@@ -1,27 +1,12 @@
 if(WITH_TESTS)
 
 	#
-	# TextMessageSanitizerTest: HTML allowlist and link scheme checks (QtCore only)
-	#
-	add_executable(TextMessageSanitizerTest
-		core/TextMessageSanitizerTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/textmessage/TextMessageSanitizer.cpp
-	)
-
-	target_include_directories(TextMessageSanitizerTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/textmessage)
-
-	target_link_libraries(TextMessageSanitizerTest PRIVATE
-		Qt${QT_MAJOR_VERSION}::Test
-		Qt${QT_MAJOR_VERSION}::Core
-	)
-
-	add_test(NAME TextMessageSanitizerTest COMMAND TextMessageSanitizerTest)
-
 	# Platform-independent unit tests (not guarded by VEYON_BUILD_LINUX)
 	#
 	add_executable(ConnectionLimiterTest
 		core/ConnectionLimiterTest.cpp
 	)
+	set_default_target_properties(ConnectionLimiterTest)
 
 	target_link_libraries(ConnectionLimiterTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
@@ -31,6 +16,24 @@ if(WITH_TESTS)
 	)
 
 	add_test(NAME ConnectionLimiterTest COMMAND ConnectionLimiterTest)
+
+	#
+	# TextMessageSanitizerTest: HTML allowlist and link scheme checks (QtCore only)
+	#
+	add_executable(TextMessageSanitizerTest
+		core/TextMessageSanitizerTest.cpp
+		${CMAKE_SOURCE_DIR}/plugins/textmessage/TextMessageSanitizer.cpp
+	)
+	set_default_target_properties(TextMessageSanitizerTest)
+
+	target_include_directories(TextMessageSanitizerTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/textmessage)
+
+	target_link_libraries(TextMessageSanitizerTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+	)
+
+	add_test(NAME TextMessageSanitizerTest COMMAND TextMessageSanitizerTest)
 
 endif()
 
