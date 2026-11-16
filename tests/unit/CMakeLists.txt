@@ -494,3 +494,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	add_test(NAME AuthenticationLimiterTest COMMAND AuthenticationLimiterTest)
 
 endif()
+
+# platform-independent tests
+add_subdirectory(core)
