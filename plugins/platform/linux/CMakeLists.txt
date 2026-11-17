@@ -24,6 +24,8 @@ build_veyon_plugin(linux-platform
 	LinuxInputDeviceFunctions.cpp
 	AuthenticationLimiter.cpp
 	AuthenticationLimiter.h
+
+	LinuxLogFileDirectory.cpp
 	InputBlockHelper.cpp
 	InputBlockHelper.h
 	LinuxNetworkFunctions.cpp
@@ -44,6 +46,7 @@ build_veyon_plugin(linux-platform
 	LinuxKeyboardInput.h
 	LinuxKeyboardInput.cpp
 	LinuxKeyboardShortcutTrapper.h
+	LinuxLogFileDirectory.h
 	LinuxNetworkFunctions.h
 	LinuxServerProcess.h
 	LinuxServiceBusInterface.h
