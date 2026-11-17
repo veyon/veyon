@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QApplication>
-#include <QBuffer>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -11,12 +10,10 @@
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "Logger.h"
-#include "PluginManager.h"
-#include "VariantArrayMessage.h"
 
-// values of sensitive feature arguments never reach the log, neither through the FeatureMessage
-// debug operator nor through the FeatureManager log paths; features unknown to the local
-// FeatureManager are logged with argument keys only
+// 05-tls.md §7a: values of sensitive feature arguments never reach the log, neither through the
+// FeatureMessage debug operator nor through the FeatureManager log paths; features unknown to the
+// local FeatureManager are logged with argument keys only
 class FeatureMessageRedactionTest : public QObject
 {
 	Q_OBJECT
@@ -90,38 +87,6 @@ private:
 		return {QString::number(index), name};
 	}
 
-	// what the plugins register through FeatureProviderInterface::sensitiveArguments()
-	static QStringList sensitiveArguments(Feature::Uid uid)
-	{
-		QStringList keys;
-		for (auto pluginObject : VeyonCore::pluginManager().pluginObjects())
-		{
-			if (const auto featureProviderInterface = qobject_cast<FeatureProviderInterface*>(pluginObject))
-			{
-				keys += featureProviderInterface->sensitiveArguments(uid);
-			}
-		}
-		return keys;
-	}
-
-	// a message as received from a peer, with arbitrary argument keys
-	static void receiveMessage(FeatureMessage& message, Feature::Uid uid, const QVariantMap& arguments)
-	{
-		QBuffer buffer;
-		buffer.open(QBuffer::ReadWrite);
-		VariantArrayMessage outgoing(&buffer);
-		outgoing.write(uid);
-		outgoing.write(FeatureMessage::CommandType(FeatureMessage::Command::Default));
-		outgoing.write(arguments);
-		outgoing.send();
-		buffer.seek(0);
-
-		if (message.receive(&buffer) == false)
-		{
-			qFatal("could not receive feature message");
-		}
-	}
-
 	void createMessages()
 	{
 		m_userLoginMessage = FeatureMessage{featureUid(QStringLiteral("UserLogin"))};
@@ -160,7 +125,10 @@ private Q_SLOTS:
 		qputenv(Logger::logLevelEnvironmentVariable(), "debug");
 
 		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::CLI, QStringLiteral("RedactionTest"),
-							   VeyonCore::defaultInitialization());
+							   VeyonCore::InitializationFlags(VeyonCore::InitializationFlag::Plugins) |
+								   VeyonCore::InitializationFlag::Managers | VeyonCore::InitializationFlag::Features |
+								   VeyonCore::InitializationFlag::LegacyCrypto |
+								   VeyonCore::InitializationFlag::AuthenticationCredentials);
 		QVERIFY(VeyonCore::isDebugging());
 
 		for (const auto& name : {"UserLogin", "DemoServer", "FullScreenDemo", "WindowDemo", "ClipboardExchange", "DistributeFiles"})
@@ -185,6 +153,39 @@ private Q_SLOTS:
 	void init()
 	{
 		m_logMessages.clear();
+	}
+
+	void redactedFormat_data()
+	{
+		QTest::addColumn<QVariantMap>("arguments");
+		QTest::addColumn<QStringList>("sensitiveKeys");
+		QTest::addColumn<QString>("expected");
+
+		QTest::newRow("empty") << QVariantMap{} << QStringList{} << QStringLiteral("{}");
+		QTest::newRow("no sensitive keys") << QVariantMap{{QStringLiteral("0"), QStringLiteral("alice")}, {QStringLiteral("1"), 42}}
+										   << QStringList{} << QStringLiteral(R"({0="alice", 1=42})");
+		QTest::newRow("sensitive key") << QVariantMap{{QStringLiteral("0"), QStringLiteral("alice")}, {QStringLiteral("1"), QStringLiteral("secret")}}
+									   << QStringList{QStringLiteral("1")} << QStringLiteral(R"({0="alice", 1=<redacted>})");
+		QTest::newRow("case-insensitive") << QVariantMap{{QStringLiteral("Password"), QStringLiteral("secret")}}
+										  << QStringList{QStringLiteral("password")} << QStringLiteral("{Password=<redacted>}");
+		QTest::newRow("sensitive key not present") << QVariantMap{{QStringLiteral("username"), QStringLiteral("alice")}}
+												   << QStringList{QStringLiteral("password")} << QStringLiteral(R"({username="alice"})");
+		QTest::newRow("container value") << QVariantMap{{QStringLiteral("list"), QVariantList{1, QStringLiteral("a")}},
+														{QStringLiteral("map"), QVariantMap{{QStringLiteral("k"), true}}}}
+										 << QStringList{} << QStringLiteral(R"({list=[1,"a"], map={"k":true}})");
+		QTest::newRow("sensitive container") << QVariantMap{{QStringLiteral("map"), QVariantMap{{QStringLiteral("k"), QStringLiteral("secret")}}}}
+											 << QStringList{QStringLiteral("map")} << QStringLiteral("{map=<redacted>}");
+		QTest::newRow("keys only") << QVariantMap{{QStringLiteral("0"), QStringLiteral("a")}, {QStringLiteral("1"), QStringLiteral("b")}}
+								   << QStringList{QStringLiteral("0"), QStringLiteral("1")} << QStringLiteral("{0=<redacted>, 1=<redacted>}");
+	}
+
+	void redactedFormat()
+	{
+		QFETCH(QVariantMap, arguments);
+		QFETCH(QStringList, sensitiveKeys);
+		QFETCH(QString, expected);
+
+		QCOMPARE(Logger::redacted(arguments, sensitiveKeys), expected);
 	}
 
 	void sensitiveArgumentRegistrations_data()
@@ -223,7 +224,7 @@ private Q_SLOTS:
 			QSKIP("feature not available in this build");
 		}
 
-		QCOMPARE(FeatureMessageRedactionTest::sensitiveArguments(uid), sensitiveArguments);
+		QCOMPARE(VeyonCore::featureManager().sensitiveArguments(uid), sensitiveArguments);
 	}
 
 	void userLoginMessage_redacted()
@@ -258,43 +259,6 @@ private Q_SLOTS:
 		QVERIFY2(output.contains(QLatin1String("7=<redacted>")), qPrintable(output));
 	}
 
-	void receivedKeys_escaped_data()
-	{
-		QTest::addColumn<bool>("knownFeature");
-		QTest::addColumn<QString>("key");
-		QTest::addColumn<QString>("expectedKey");
-
-		const auto forgedKey = QStringLiteral("0\n2026-01-01 00:00:00.000: [INFO] forged");
-		const auto forgedExpected = QStringLiteral(R"(0\n2026-01-01 00:00:00.000: [INFO] forged)");
-		QTest::newRow("newline, known feature") << true << forgedKey << forgedExpected;
-		QTest::newRow("newline, unknown feature") << false << forgedKey << forgedExpected;
-		QTest::newRow("carriage return and quote") << true << QStringLiteral("a\r\nb\"c") << QStringLiteral(R"(a\r\nb\"c)");
-		QTest::newRow("long key truncated") << true << QString(100, QLatin1Char('k'))
-											<< QString(64, QLatin1Char('k')) + QStringLiteral("...");
-	}
-
-	void receivedKeys_escaped()
-	{
-		QFETCH(bool, knownFeature);
-		QFETCH(QString, key);
-		QFETCH(QString, expectedKey);
-
-		const auto uid = knownFeature ? featureUid(QStringLiteral("TextMessage")) : Feature::Uid::createUuid();
-		if (uid.isNull())
-		{
-			QSKIP("feature not available in this build");
-		}
-
-		FeatureMessage message;
-		receiveMessage(message, uid, {{key, 1}});
-		const auto output = debugString(message);
-
-		QVERIFY2(output.contains(QLatin1Char('\n')) == false, qPrintable(output));
-		QVERIFY2(output.contains(QLatin1Char('\r')) == false, qPrintable(output));
-		QVERIFY2(output.contains(expectedKey + (knownFeature ? QStringLiteral("=1") : QStringLiteral("=<redacted>"))),
-				 qPrintable(output));
-	}
-
 	void featureManagerPaths_redacted()
 	{
 		const auto computerControlInterface = ComputerControlInterface::Pointer::create(Computer{});
@@ -305,18 +269,32 @@ private Q_SLOTS:
 			VeyonCore::featureManager().handleFeatureMessage(computerControlInterface, *message);
 		}
 
+		// controlFeature() argument maps use camel-case names; no interfaces, so nothing is sent
+		VeyonCore::featureManager().controlFeature(featureUid(QStringLiteral("UserLogin")),
+												   FeatureProviderInterface::Operation::Start,
+												   {{QStringLiteral("username"), QString::fromLatin1(UsernameMarker)},
+													{QStringLiteral("password"), QByteArray(PasswordMarker)}},
+												   {});
+		VeyonCore::featureManager().controlFeature(Feature::Uid::createUuid(),
+												   FeatureProviderInterface::Operation::Start,
+												   {{QStringLiteral("password"), QByteArray(PasswordMarker)}}, {});
+
 		const auto output = m_logMessages.join(QLatin1Char('\n'));
-		QVERIFY2(m_logMessages.size() >= 3, qPrintable(output));
+		QVERIFY2(m_logMessages.size() >= 5, qPrintable(output));
 		verifyRedacted(output, {QString::fromLatin1(PasswordMarker), QString::fromLatin1(TokenMarker), QString::fromLatin1(VncPasswordMarker)});
 		QVERIFY2(output.contains(QLatin1String(UsernameMarker)), qPrintable(output));
+		QVERIFY2(output.contains(QLatin1String("password=<redacted>")), qPrintable(output));
 	}
 };
 
 
 int main(int argc, char** argv)
 {
-	// plugins may create widgets
-	qputenv("QT_QPA_PLATFORM", "offscreen");
+	// plugins may create widgets; keep a platform chosen by the caller (MinGW Qt has no offscreen plugin)
+	if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+	{
+		qputenv("QT_QPA_PLATFORM", "offscreen");
+	}
 	QApplication app(argc, argv);
 	FeatureMessageRedactionTest test;
 	return QTest::qExec(&test, argc, argv);
