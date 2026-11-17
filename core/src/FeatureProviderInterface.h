@@ -60,7 +60,7 @@ public:
 
 	/*!
 	 * \brief Returns the keys of the arguments of a feature whose values must never be logged, e.g.
-	 * passwords and tokens; every feature that transmits a secret registers it here,
+	 * passwords and tokens (05-tls.md §7a); every feature that transmits a secret registers it here,
 	 * usually via sensitiveArgumentKeys()
 	 * \param featureUid the UID of the feature
 	 */
