@@ -80,8 +80,6 @@ bool PipeWireVncServer::runServer(int serverPort, const Password& password)
 	m_framebuffer = new PipeWireFramebuffer(&m_screenMutex);
 	connect(m_framebuffer, &PipeWireFramebuffer::streamEnded,
 			this, &PipeWireVncServer::onStreamEnded, Qt::QueuedConnection);
-	connect(m_framebuffer, &PipeWireFramebuffer::frameSizeChanged,
-			this, &PipeWireVncServer::onFrameSizeChanged, Qt::QueuedConnection);
 
 	// Start the portal flow asynchronously
 	m_portalSession->start();
@@ -133,45 +131,23 @@ void PipeWireVncServer::onPortalStarted()
 void PipeWireVncServer::onPortalFailed()
 {
 	vWarning() << "XDG Portal session failed – will retry in 5 s";
-
-	// the session may have failed while running (see PortalInputDispatcher), so never let the
-	// restart open a second stream
-	if (m_framebuffer)
-	{
-		m_framebuffer->close();
-	}
-
 	QTimer::singleShot(5000, this, [this]() { m_shouldRestart = true; });
 }
 
 void PipeWireVncServer::onStreamEnded()
 {
 	vInfo() << "PipeWire stream ended – closing session and reconnecting in 2 s";
-	closeAndRestartSession();
-}
 
-void PipeWireVncServer::closeAndRestartSession()
-{
 	if (m_framebuffer)
 	{
 		m_framebuffer->close();
 	}
 	if (m_portalSession)
 	{
-		// the portal session belongs to the VncServer thread running runServer()
-		QMetaObject::invokeMethod(m_portalSession, &PortalSession::close, Qt::QueuedConnection);
+		m_portalSession->close();
 	}
 
 	QTimer::singleShot(2000, this, [this]() { m_shouldRestart = true; });
-}
-
-void PipeWireVncServer::onFrameSizeChanged(QSize size)
-{
-	// the stream size from the portal's Start response, which xdg-desktop-portal checks pointer
-	// positions against, is outdated now (e.g. after a change of the output's resolution), so
-	// read it again; a change of the scale alone doesn't change the buffers and isn't noticed
-	vInfo() << "PipeWire stream size changed to" << size << "– closing session and reconnecting in 2 s";
-	closeAndRestartSession();
 }
 
 // ---------------------------------------------------------------------------
@@ -305,9 +281,7 @@ void PipeWireVncServer::onPtrAddEvent(int buttonMask, int x, int y, rfbClientRec
 	auto* self = static_cast<PipeWireVncServer*>(cl->screen->screenData);
 	if (self->m_portalSession)
 	{
-		// called from rfbProcessEvents() with the screen mutex held, so the size matches the
-		// framebuffer the client's position refers to, also after a resize
-		self->m_portalSession->notifyPointer(buttonMask, x, y, QSize(cl->screen->width, cl->screen->height));
+		self->m_portalSession->notifyPointer(buttonMask, x, y);
 	}
 }
 

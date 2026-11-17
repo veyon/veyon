@@ -83,146 +83,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME PipeWireVncServerTest COMMAND PipeWireVncServerTest)
 
-	#
-	# PortalPointerMappingTest: VNC framebuffer positions to the coordinate space of a portal stream
-	#
-	add_executable(PortalPointerMappingTest
-		PortalPointerMappingTest.cpp
-	)
-
-	target_include_directories(PortalPointerMappingTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/vncserver/pipewire)
-
-	target_link_libraries(PortalPointerMappingTest PRIVATE
-		Qt${QT_MAJOR_VERSION}::Test
-		Qt${QT_MAJOR_VERSION}::Core
-	)
-
-	add_test(NAME PortalPointerMappingTest COMMAND PortalPointerMappingTest)
-
-	#
-	# PortalInputDispatcherTest, PortalSessionTest: input order of the PipeWire VNC server's portal
-	# session against fake portal services; only on a private session bus (dbus-run-session), never
-	# on the desktop's bus
-	#
-	find_program(DBUS_RUN_SESSION_EXECUTABLE dbus-run-session)
-	if(TARGET pipewire-vnc-server AND DBUS_RUN_SESSION_EXECUTABLE)
-		if(WITH_QT6)
-			find_package(Qt6 COMPONENTS DBus REQUIRED)
-		else()
-			find_package(Qt5DBus REQUIRED)
-		endif()
-
-		set(PIPEWIRE_VNC_SOURCE_DIR ${CMAKE_SOURCE_DIR}/plugins/vncserver/pipewire)
-
-		add_executable(PortalInputDispatcherTest
-			PortalInputDispatcherTest.cpp
-			${PIPEWIRE_VNC_SOURCE_DIR}/PortalInputDispatcher.cpp
-		)
-
-		target_include_directories(PortalInputDispatcherTest PRIVATE ${PIPEWIRE_VNC_SOURCE_DIR})
-
-		target_link_libraries(PortalInputDispatcherTest PRIVATE
-			Qt${QT_MAJOR_VERSION}::Test
-			Qt${QT_MAJOR_VERSION}::Core
-			Qt${QT_MAJOR_VERSION}::DBus
-			veyon-core
-		)
-
-		add_test(NAME PortalInputDispatcherTest
-			COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} -- $<TARGET_FILE:PortalInputDispatcherTest>)
-		set_tests_properties(PortalInputDispatcherTest PROPERTIES
-			ENVIRONMENT VEYON_TEST_PRIVATE_SESSION_BUS=1
-			TIMEOUT 60)
-
-		set(PORTAL_DBUS_INTERFACE_SOURCES)
-		qt_add_dbus_interface(PORTAL_DBUS_INTERFACE_SOURCES
-			${PIPEWIRE_VNC_SOURCE_DIR}/dbus/org.freedesktop.portal.RemoteDesktop.xml
-			OrgFreedesktopPortalRemoteDesktop
-		)
-		qt_add_dbus_interface(PORTAL_DBUS_INTERFACE_SOURCES
-			${PIPEWIRE_VNC_SOURCE_DIR}/dbus/org.freedesktop.portal.ScreenCast.xml
-			OrgFreedesktopPortalScreenCast
-		)
-		qt_add_dbus_interface(PORTAL_DBUS_INTERFACE_SOURCES
-			${PIPEWIRE_VNC_SOURCE_DIR}/dbus/org.freedesktop.portal.Request.xml
-			OrgFreedesktopPortalRequest
-		)
-		qt_add_dbus_interface(PORTAL_DBUS_INTERFACE_SOURCES
-			${PIPEWIRE_VNC_SOURCE_DIR}/dbus/org.freedesktop.portal.Session.xml
-			OrgFreedesktopPortalSession
-		)
-
-		add_executable(PortalSessionTest
-			PortalSessionTest.cpp
-			${PIPEWIRE_VNC_SOURCE_DIR}/PortalInputDispatcher.cpp
-			${PIPEWIRE_VNC_SOURCE_DIR}/PortalSession.cpp
-			${PORTAL_DBUS_INTERFACE_SOURCES}
-		)
-
-		target_include_directories(PortalSessionTest PRIVATE
-			${PIPEWIRE_VNC_SOURCE_DIR}
-			${CMAKE_CURRENT_BINARY_DIR}
-		)
-
-		target_link_libraries(PortalSessionTest PRIVATE
-			Qt${QT_MAJOR_VERSION}::Test
-			Qt${QT_MAJOR_VERSION}::Core
-			Qt${QT_MAJOR_VERSION}::DBus
-			Qt${QT_MAJOR_VERSION}::Gui
-			veyon-core
-		)
-
-		# a bus which starts the fake portal on demand (D-Bus activation) instead of the system's portal
-		set(PORTAL_SESSION_TEST_BUS_DIR ${CMAKE_CURRENT_BINARY_DIR}/PortalSessionTestBus)
-		file(GENERATE OUTPUT ${PORTAL_SESSION_TEST_BUS_DIR}/services/org.freedesktop.portal.Desktop.service
-			CONTENT "[D-BUS Service]\nName=org.freedesktop.portal.Desktop\nExec=$<TARGET_FILE:PortalSessionTest> --fake-portal\n")
-		file(WRITE ${PORTAL_SESSION_TEST_BUS_DIR}/session.conf
-"<!DOCTYPE busconfig PUBLIC \"-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN\"
- \"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd\">
-<busconfig>
-	<type>session</type>
-	<listen>unix:tmpdir=/tmp</listen>
-	<auth>EXTERNAL</auth>
-	<servicedir>${PORTAL_SESSION_TEST_BUS_DIR}/services</servicedir>
-	<policy context=\"default\">
-		<allow send_destination=\"*\" eavesdrop=\"true\"/>
-		<allow eavesdrop=\"true\"/>
-		<allow own=\"*\"/>
-	</policy>
-</busconfig>
-")
-
-		add_test(NAME PortalSessionTest
-			COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} --config-file=${PORTAL_SESSION_TEST_BUS_DIR}/session.conf
-				-- $<TARGET_FILE:PortalSessionTest>)
-		set_tests_properties(PortalSessionTest PROPERTIES
-			ENVIRONMENT "VEYON_TEST_PRIVATE_SESSION_BUS=1;QT_QPA_PLATFORM=offscreen"
-			TIMEOUT 60)
-
-		# the same with a portal the bus can't start (no .service file), only the test's own instance
-		file(WRITE ${PORTAL_SESSION_TEST_BUS_DIR}/session-without-activation.conf
-"<!DOCTYPE busconfig PUBLIC \"-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN\"
- \"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd\">
-<busconfig>
-	<type>session</type>
-	<listen>unix:tmpdir=/tmp</listen>
-	<auth>EXTERNAL</auth>
-	<policy context=\"default\">
-		<allow send_destination=\"*\" eavesdrop=\"true\"/>
-		<allow eavesdrop=\"true\"/>
-		<allow own=\"*\"/>
-	</policy>
-</busconfig>
-")
-
-		add_test(NAME PortalSessionTestWithoutActivation
-			COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} --config-file=${PORTAL_SESSION_TEST_BUS_DIR}/session-without-activation.conf
-				-- $<TARGET_FILE:PortalSessionTest>)
-		set_tests_properties(PortalSessionTestWithoutActivation PROPERTIES
-			ENVIRONMENT "VEYON_TEST_PRIVATE_SESSION_BUS=1;VEYON_TEST_WITHOUT_PORTAL_ACTIVATION=1;QT_QPA_PLATFORM=offscreen"
-			TIMEOUT 60)
-	endif()
-
 	add_executable(VncProtocolRobustnessTest
 		VncProtocolRobustnessTest.cpp
 	)
@@ -246,6 +106,51 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 
 	add_test(NAME FilesystemSafeJoinTest COMMAND FilesystemSafeJoinTest)
+
+	# IpcServerTest: local IPC endpoints with real Unix domain sockets (peer credentials,
+	# socket/directory modes, one connection per endpoint)
+	add_executable(IpcServerTest
+		IpcServerTest.cpp
+	)
+	set_default_target_properties(IpcServerTest)
+
+	target_link_libraries(IpcServerTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		Qt${QT_MAJOR_VERSION}::Network
+		veyon-core
+	)
+
+	add_test(NAME IpcServerTest COMMAND IpcServerTest)
+
+	# IpcWorkerChannelTest: server ⇄ worker channel with a real child process (02-ipc.md §6a)
+	add_executable(IpcWorkerChannelTest
+		IpcWorkerChannelTest.cpp
+	)
+	set_default_target_properties(IpcWorkerChannelTest)
+
+	target_link_libraries(IpcWorkerChannelTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		Qt${QT_MAJOR_VERSION}::Network
+		veyon-core
+	)
+
+	add_test(NAME IpcWorkerChannelTest COMMAND IpcWorkerChannelTest)
+
+	# ProcessHardeningTest: non-dumpable server/worker processes (02-ipc.md §1a, §8.12)
+	add_executable(ProcessHardeningTest
+		ProcessHardeningTest.cpp
+	)
+	set_default_target_properties(ProcessHardeningTest)
+
+	target_link_libraries(ProcessHardeningTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		veyon-core
+	)
+
+	add_test(NAME ProcessHardeningTest COMMAND ProcessHardeningTest)
 
 	add_executable(VariantStreamTest
 		core/VariantStreamTest.cpp
@@ -478,51 +383,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 
 	add_test(NAME AuthenticationLimiterTest COMMAND AuthenticationLimiterTest)
-
-	# IpcServerTest: local IPC endpoints with real Unix domain sockets (peer credentials,
-	# socket/directory modes, one connection per endpoint)
-	add_executable(IpcServerTest
-		IpcServerTest.cpp
-	)
-	set_default_target_properties(IpcServerTest)
-
-	target_link_libraries(IpcServerTest PRIVATE
-		Qt${QT_MAJOR_VERSION}::Test
-		Qt${QT_MAJOR_VERSION}::Core
-		Qt${QT_MAJOR_VERSION}::Network
-		veyon-core
-	)
-
-	add_test(NAME IpcServerTest COMMAND IpcServerTest)
-
-	# IpcWorkerChannelTest: server ⇄ worker channel with a real child process (02-ipc.md §6a)
-	add_executable(IpcWorkerChannelTest
-		IpcWorkerChannelTest.cpp
-	)
-	set_default_target_properties(IpcWorkerChannelTest)
-
-	target_link_libraries(IpcWorkerChannelTest PRIVATE
-		Qt${QT_MAJOR_VERSION}::Test
-		Qt${QT_MAJOR_VERSION}::Core
-		Qt${QT_MAJOR_VERSION}::Network
-		veyon-core
-	)
-
-	add_test(NAME IpcWorkerChannelTest COMMAND IpcWorkerChannelTest)
-
-	# ProcessHardeningTest: non-dumpable server/worker processes (02-ipc.md §1a, §8.12)
-	add_executable(ProcessHardeningTest
-		ProcessHardeningTest.cpp
-	)
-	set_default_target_properties(ProcessHardeningTest)
-
-	target_link_libraries(ProcessHardeningTest PRIVATE
-		Qt${QT_MAJOR_VERSION}::Test
-		Qt${QT_MAJOR_VERSION}::Core
-		veyon-core
-	)
-
-	add_test(NAME ProcessHardeningTest COMMAND ProcessHardeningTest)
 
 endif()
 
