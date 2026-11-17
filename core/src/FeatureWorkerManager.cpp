@@ -234,7 +234,12 @@ void FeatureWorkerManager::discardPendingSessionWorkerMessages(Feature::Uid feat
 
 void FeatureWorkerManager::enqueueSessionWorkerMessage(const FeatureMessage& message)
 {
-	// creates the queue on first use
+	if (m_pendingSessionWorkerMessages.contains(message.featureUid()) == false)
+	{
+		vWarning() << "message queue does not exist for feature" << message.featureUid();
+		return;
+	}
+
 	auto& queue = m_pendingSessionWorkerMessages[message.featureUid()];
 	if (queue.size() >= MaximumPendingSessionWorkerMessages)
 	{

@@ -39,7 +39,7 @@ VeyonWorker::VeyonWorker(QUuid featureUid, QObject* parent) :
 
 	m_workerManagerConnection = new FeatureWorkerManagerConnection(*this, featureUid);
 
-	auto stdInReader = VeyonCore::platform().coreFunctions().createStandardInputReader(this);
+	auto stdInReader = StandardInputReader::create(this);
 	connect(stdInReader, &StandardInputReader::lineRead, this, [this, stdInReader](const QString& line) {
 		const auto authToken = line.toUtf8();
 		if (authToken.isEmpty() == false)
