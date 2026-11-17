@@ -97,21 +97,11 @@ void VeyonServerProcess::stop()
 		vInfo() << "Waiting for server to shutdown";
 		if (WaitForSingleObject(m_processHandle.get(), ServerWaitTime) == WAIT_TIMEOUT)
 		{
-			terminate();
+			vWarning() << "Terminating server";
+			TerminateProcess(m_processHandle.get(), 0);
+			WaitForSingleObject(m_processHandle.get(), ServerWaitTime);
 		}
 
 		m_processHandle.reset();
-	}
-}
-
-
-
-void VeyonServerProcess::terminate()
-{
-	if (m_processHandle)
-	{
-		vWarning() << "Terminating server";
-		TerminateProcess(m_processHandle.get(), 0);
-		WaitForSingleObject(m_processHandle.get(), ServerWaitTime);
 	}
 }
