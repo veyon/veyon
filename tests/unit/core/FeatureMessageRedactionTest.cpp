@@ -159,7 +159,8 @@ private Q_SLOTS:
 		QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, m_configurationDirectory.filePath(QStringLiteral("user")));
 		qputenv(Logger::logLevelEnvironmentVariable(), "debug");
 
-		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::CLI, QStringLiteral("RedactionTest"));
+		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::CLI, QStringLiteral("RedactionTest"),
+							   VeyonCore::defaultInitialization());
 		QVERIFY(VeyonCore::isDebugging());
 
 		for (const auto& name : {"UserLogin", "DemoServer", "FullScreenDemo", "WindowDemo", "ClipboardExchange", "DistributeFiles"})
