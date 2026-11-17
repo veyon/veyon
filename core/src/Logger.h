@@ -60,6 +60,7 @@ private:
 	void closeLogFile();
 	void clearLogFile();
 	void rotateLogFile();
+	void reportLogFileError(const QString& error, bool retrying);
 
 	void log(LogLevel logLevel, const QString& message);
 	void outputMessage(const QString& message);
@@ -78,6 +79,8 @@ private:
 	int m_lastMessageCount{0};
 	bool m_logToStdErr{false};
 	bool m_logToSystem{false};
+	bool m_logFileErrorReported{false};
+	bool m_logFileOpened{false};
 
 	QString m_appName;
 

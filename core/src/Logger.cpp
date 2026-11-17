@@ -42,14 +42,15 @@ Logger::Logger(const QString& appName) :
 
 	m_logLevel = qBound(LogLevel::Min, configuredLogLevel, LogLevel::Max);
 
+	// before the log file so that a reason for not using it reaches the system log
+	VeyonCore::platform().coreFunctions().initNativeLoggingSystem(appName);
+
 	if (m_logLevel > LogLevel::Nothing)
 	{
 		initLogFile();
 	}
 
 	qInstallMessageHandler(qtMsgHandler);
-
-	VeyonCore::platform().coreFunctions().initNativeLoggingSystem(appName);
 
 	if (QCoreApplication::instance())
 	{
@@ -114,50 +115,18 @@ Logger::LogLevel Logger::logLevelFromString(const QString& logLevelString)
 
 void Logger::initLogFile()
 {
-	QString logPath = VeyonCore::filesystem().expandPath(VeyonCore::config().logFileDirectory());
+	// the platform decides by the privileges of the process: protected system directory or a
+	// per-user directory below the configured one
+	const auto logFileDirectory = VeyonCore::platform().filesystemFunctions().prepareLogFileDirectory(
+		VeyonCore::filesystem().expandPath(VeyonCore::config().logFileDirectory()));
 
-	QFileInfo logDirInfo(logPath);
-
-	if (logDirInfo.isSymLink())
+	if (logFileDirectory.path.isEmpty())
 	{
-		vWarning() << logPath << "is a symlink/junction. Replacing with real directory";
-
-		if (!QFile::remove(logPath))
-		{
-			vCritical() << "Failed to remove symlink" << logPath << "- aborting log initialization";
-			return;
-		}
-		logDirInfo = QFileInfo(logPath);
-	}
-
-	const QString canonical = logDirInfo.canonicalFilePath();
-	const QString absolute = logDirInfo.absoluteFilePath();
-
-	if (canonical != absolute)
-	{
-		vCritical() << "Log path or one of its parent directories is a symlink/junction:" << logPath;
+		reportLogFileError(logFileDirectory.error, false);
 		return;
 	}
 
-	if (!QDir(logPath).exists())
-	{
-		if (QDir(QDir::rootPath()).mkdir(logPath))
-		{
-			QFile::setPermissions(logPath,
-								  QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner |
-									  QFile::ReadUser | QFile::WriteUser | QFile::ExeUser |
-									  QFile::ReadGroup | QFile::WriteGroup | QFile::ExeGroup |
-									  QFile::ReadOther | QFile::WriteOther | QFile::ExeOther);
-		}
-		else
-		{
-			vCritical() << "Could not create log directory" << logPath;
-			return;
-		}
-	}
-
-	logPath += QDir::separator();
-	m_logFilePath = logPath + QStringLiteral("%1.log").arg(m_appName);
+	m_logFilePath = logFileDirectory.path + QDir::separator() + QStringLiteral("%1.log").arg(m_appName);
 	m_logFile = new QFile(m_logFilePath);
 
 	openLogFile();
@@ -187,16 +156,50 @@ void Logger::openLogFile()
 	if (VeyonCore::platform().filesystemFunctions().openFileSafely(
 			m_logFile,
 			QFile::WriteOnly | QFile::Append | QFile::Unbuffered | QFile::Text,
-			QFile::ReadOwner | QFile::WriteOwner) == false)
+			QFile::ReadOwner | QFile::WriteOwner))
 	{
-		// openFileSafely() refuses symlinks, files of other users and non-regular files
-		vCritical() << m_logFilePath
-					<< "could not be opened safely (symlink, owned by another user, not a regular file "
-					   "or not accessible) and will not be written to";
-		m_logFile->close();
-		delete m_logFile;
-		m_logFile = nullptr;
+		m_logFileOpened = true;
+		return;
 	}
+
+	// openFileSafely() refuses symlinks, files of other users and non-regular files
+	const auto error = QStringLiteral("%1 could not be opened safely (symlink, owned by another user, "
+									  "not a regular file or not accessible)")
+						   .arg(m_logFilePath);
+	m_logFile->close();
+
+	if (m_logFileOpened)
+	{
+		// reopening after rotation or clearing may fail temporarily (e.g. while the process runs with
+		// another effective uid), so outputMessage() retries with the next message
+		reportLogFileError(error, true);
+		return;
+	}
+
+	reportLogFileError(error, false);
+	delete m_logFile;
+	m_logFile = nullptr;
+}
+
+
+
+void Logger::reportLogFileError(const QString& error, bool retrying)
+{
+	if (m_logFileErrorReported)
+	{
+		return;
+	}
+
+	m_logFileErrorReported = true;
+
+	// written directly (stderr and Unix: syslog) as this may happen while a message is being logged
+	const auto message = retrying ? QStringLiteral("%1: file logging interrupted, retrying with the next message: %2")
+										.arg(m_appName, error) :
+									QStringLiteral("%1: file logging disabled: %2").arg(m_appName, error);
+	logEarlyCritical(message.toUtf8().constData());
+
+	// regardless of Logging/LogToSystem, as this would go unnoticed otherwise (Windows: event log)
+	VeyonCore::platform().coreFunctions().writeToNativeLoggingSystem(message, LogLevel::Critical);
 }
 
 
@@ -354,7 +357,13 @@ void Logger::log(LogLevel logLevel, const QString& message)
 
 void Logger::outputMessage(const QString& message)
 {
-	if (m_logFile)
+	// retry after a failed reopen
+	if (m_logFile && m_logFile->isOpen() == false)
+	{
+		openLogFile();
+	}
+
+	if (m_logFile && m_logFile->isOpen())
 	{
 		m_logFile->write(message.toUtf8());
 		m_logFile->flush();
