@@ -3,9 +3,9 @@
 
 #include <utility>
 
-#include <QTcpServer>
 #include <QTcpSocket>
 
+#include "TlsSniffingServer.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
 #include "VncProxyConnection.h"
@@ -23,11 +23,8 @@ VncProxyServer::VncProxyServer(const QHostAddress& listenAddress,
 	m_listenAddress(listenAddress),
 	m_listenPort(listenPort),
 	m_connectionLimit(qMax(1, VeyonCore::config().serverConnectionLimit())),
-	m_server(new QTcpServer(this)),
 	m_connectionFactory(connectionFactory)
 {
-	connect(m_server, &QTcpServer::newConnection, this, &VncProxyServer::acceptConnection);
-	connect(m_server, &QTcpServer::acceptError, this, &VncProxyServer::handleAcceptError);
 }
 
 
@@ -39,9 +36,10 @@ VncProxyServer::~VncProxyServer()
 
 
 
-bool VncProxyServer::start(const VncServerEndpoint& vncServerEndpoint, const Password& vncServerPassword)
+bool VncProxyServer::start(const VncServerEndpoint& vncServerEndpoint, const Password& vncServerPassword,
+						   const TlsServerPolicy& tlsServerPolicy)
 {
-	if (m_server->isListening())
+	if (m_server)
 	{
 		vWarning() << "VNC proxy server is already listening";
 		return false;
@@ -50,10 +48,19 @@ bool VncProxyServer::start(const VncServerEndpoint& vncServerEndpoint, const Pas
 	m_vncServerEndpoint = vncServerEndpoint;
 	m_vncServerPassword = vncServerPassword;
 
+	const auto& config = VeyonCore::config();
+	m_server = new TlsSniffingServer(tlsServerPolicy, ConnectionLimiter::configFromConfiguration(config),
+									 qBound(1, config.connectionLimitPreAuthTimeoutSeconds(), MaximumPreAuthTimeoutSeconds) * 1000, this);
+
+	connect(m_server, &QTcpServer::newConnection, this, &VncProxyServer::acceptConnection);
+	connect(m_server, &QTcpServer::acceptError, this, &VncProxyServer::handleAcceptError);
+
 	if (m_listenPort < 0 ||
 		m_server->listen(m_listenAddress, static_cast<quint16>(m_listenPort)) == false)
 	{
 		vWarning() << "could not listen on port" << m_listenPort << m_server->errorString();
+		delete m_server;
+		m_server = nullptr;
 		return false;
 	}
 
@@ -65,15 +72,24 @@ bool VncProxyServer::start(const VncServerEndpoint& vncServerEndpoint, const Pas
 
 void VncProxyServer::stop()
 {
-	if (m_server)
-	{
-		m_server->close();
-	}
-
 	// take the list before deleting the connections so that m_connections is never modified while
 	// iterating it and no connection can be closed or deleted a second time
 	const auto connections = std::exchange(m_connections, {});
 	qDeleteAll(connections);
+
+	// also closes all connections that have not been handed over yet
+	delete m_server;
+	m_server = nullptr;
+}
+
+
+
+void VncProxyServer::reportAuthenticationResult(VncProxyConnection* connection, bool authenticated)
+{
+	if (m_server && connection)
+	{
+		m_server->reportAuthenticationResult(connection->proxyClientSocket(), authenticated);
+	}
 }
 
 
