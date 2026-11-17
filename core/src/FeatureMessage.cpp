@@ -5,6 +5,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 
+#include "DirectoryBrokerMessage.h"
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "PluginManager.h"
@@ -194,11 +195,14 @@ static QString redactedArguments(const FeatureMessage& message)
 
 QDebug operator<<(QDebug stream, const FeatureMessage& message)
 {
-	// never print the values of sensitive arguments
+	// never print the values of sensitive arguments; directory broker messages contain user names
+	// and group memberships
+	const auto arguments = message.featureUid() == DirectoryBrokerMessage::featureUid() ? QStringLiteral("<redacted>") : redactedArguments(message);
+
 	stream << QStringLiteral("FeatureMessage(%1,%2,%3)")
 				  .arg(VeyonCore::featureManager().feature(message.featureUid()).name())
 				  .arg(FeatureMessage::CommandType(message.command()))
-				  .arg(redactedArguments(message))
+				  .arg(arguments)
 				  .toUtf8()
 				  .constData();
 	return stream;
