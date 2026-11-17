@@ -7,15 +7,12 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
-#include <QScopeGuard>
-#include <QStandardPaths>
 
 #include "LinuxCoreFunctions.h"
 #include "LinuxDBusInterfaces.h"
 #include "LinuxDesktopIntegration.h"
 #include "LinuxKeyboardInput.h"
 #include "LinuxPlatformConfiguration.h"
-#include "LinuxSessionEnvironment.h"
 #include "LinuxSessionFunctions.h"
 #include "LinuxUserFunctions.h"
 #include "VeyonConfiguration.h"
@@ -26,7 +23,6 @@
 #include <X11/keysymdef.h>
 #include <algorithm>
 #include <cerrno>
-#include <csignal>
 #include <cstring>
 #include <grp.h>
 #include <pwd.h>
@@ -335,7 +331,6 @@ bool LinuxUserFunctions::performLogon(const QString& username, const Password& p
 void LinuxUserFunctions::logoff()
 {
 	VeyonCore::platform().coreFunctions().prepareSessionBusAccess();
-	auto finishSessionBusAccess = qScopeGuard([]() { LinuxCoreFunctions::finishSessionBusAccess(); });
 
 	// logout via common session managers
 	// logout via common session managers
@@ -365,42 +360,11 @@ void LinuxUserFunctions::logoff()
 		}
 	}
 
-	finishSessionBusAccess.dismiss();
-	LinuxCoreFunctions::finishSessionBusAccess();
+	// Xfce logout
+	QProcess::startDetached(QStringLiteral("xfce4-session-logout --logout"), {});
 
-	const auto sessionUser = queryCurrentUserProperty(UserProperty::LoginName);
-
-	// Xfce logout, as the session user (a GTK program, never as root)
-	const auto xfceLogout = QStandardPaths::findExecutable(QStringLiteral("xfce4-session-logout"),
-														   {QStringLiteral("/usr/bin"), QStringLiteral("/usr/local/bin")});
-	if (xfceLogout.isEmpty() == false && sessionUser.isEmpty() == false)
-	{
-		VeyonCore::platform().coreFunctions().runProgramAsUser(xfceLogout, {QStringLiteral("--logout")}, sessionUser, {});
-	}
-
-	// LXDE logout: the session user controls the variable, so only a process of that user gets the
-	// signal (this may run as root)
-	const auto lxSessionPid = LinuxSessionEnvironment::sessionEnvironment().value(QStringLiteral("_LXSESSION_PID")).toInt();
-	const auto sessionUserId = LinuxUserFunctions::userIdFromName(sessionUser);
-	if (lxSessionPid > 1 && sessionUserId != LinuxUserFunctions::InvalidUserId && sessionUserId != 0 &&
-		QFileInfo(QStringLiteral("/proc/%1").arg(lxSessionPid)).ownerId() == sessionUserId)
-	{
-		// with the session user's real and effective user ID, so that the kernel refuses a PID reused
-		// meanwhile by a process of another user or of root (the saved user ID allows switching back)
-		const auto asRoot = geteuid() == 0 && getuid() == 0;
-		if (asRoot == false)
-		{
-			::kill(lxSessionPid, SIGTERM);
-		}
-		else if (setresuid(sessionUserId, sessionUserId, 0) == 0)
-		{
-			::kill(lxSessionPid, SIGTERM);
-			if (setresuid(0, 0, 0) != 0)
-			{
-				vCritical() << "could not restore the user ID";
-			}
-		}
-	}
+	// LXDE logout
+	QProcess::startDetached(QStringLiteral("kill -TERM %1").arg(QProcessEnvironment::systemEnvironment().value(QStringLiteral("_LXSESSION_PID")).toInt()), {});
 
 	// terminate session via systemd
 	LinuxCoreFunctions::systemdLoginManager()->asyncCall(QStringLiteral("TerminateSession"),

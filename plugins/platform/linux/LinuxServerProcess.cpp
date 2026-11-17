@@ -15,7 +15,6 @@
 #include "Filesystem.h"
 #include "LinuxCoreFunctions.h"
 #include "LinuxServerProcess.h"
-#include "LinuxSessionEnvironment.h"
 #include "LinuxUserFunctions.h"
 #include "VeyonConfiguration.h"
 
@@ -34,8 +33,7 @@ LinuxServerProcess::LinuxServerProcess(const QProcessEnvironment& processEnviron
 	m_sessionPath(sessionPath),
 	m_sessionId(sessionId),
 	m_sessionType(sessionType),
-	m_sessionUserId(sessionUserId),
-	m_sessionEnvironment(processEnvironment)
+	m_sessionUserId(sessionUserId)
 {
 	setProcessEnvironment(processEnvironment);
 }
@@ -57,20 +55,6 @@ void LinuxServerProcess::start()
 	}
 
 	const auto catchsegv{QStringLiteral("/usr/bin/catchsegv")};
-
-	// a root server never runs with the toolkit, desktop or XDG configuration of the session user,
-	// which would let the user load code into it (e.g. GTK modules via Qt's gtk3 platform theme);
-	// a server running as the session user (Wayland) gets no toolkit plugin chosen by the user
-	const auto runAsSessionUser = qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS") == false &&
-		(VeyonCore::isDebugging() && QFileInfo::exists(catchsegv)) == false &&
-		m_sessionType == LinuxSessionFunctions::Type::Wayland && m_sessionUserId != LinuxUserFunctions::InvalidUserId;
-	const auto* serviceAccount = getpwuid(geteuid());
-	setProcessEnvironment(LinuxSessionEnvironment::forServer(
-		m_sessionEnvironment,
-		runAsSessionUser ? LinuxSessionEnvironment::ServerUser::SessionUser : LinuxSessionEnvironment::ServerUser::Root,
-		m_sessionUserId,
-		serviceAccount && serviceAccount->pw_dir ? QString::fromLocal8Bit(serviceAccount->pw_dir) : QStringLiteral("/root"),
-		m_sessionType == LinuxSessionFunctions::Type::Wayland));
 	if (qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS"))
 	{
 		QProcess::start(QStringLiteral("/usr/bin/valgrind"),
@@ -144,16 +128,6 @@ void LinuxServerProcess::start()
 			return reply.value().contains(QStringLiteral("org.freedesktop.host.portal.Registry"));
 		};
 
-		// with D-Bus activation the server is started by the session's activation environment, not as
-		// our child, so a launcher running as the session user gets the unchanged session environment
-		// it needs for finding the desktop (never a launcher that stays root)
-		const auto setLauncherEnvironment = [this]() {
-			if (m_sessionUserId != LinuxUserFunctions::InvalidUserId)
-			{
-				setProcessEnvironment(m_sessionEnvironment);
-			}
-		};
-
 		if (desktopPortalHasRegistry())
 		{
 			vDebug() << "xdg-desktop-portal >= 1.20 detected, launching server directly";
@@ -168,11 +142,9 @@ void LinuxServerProcess::start()
 			switch (desktopEnvironment)
 			{
 			case LinuxSessionFunctions::DesktopEnvironment::KDE:
-				setLauncherEnvironment();
 				QProcess::start(QStringLiteral("kioclient"), {QStringLiteral("exec"), desktopFile});
 				break;
 			case LinuxSessionFunctions::DesktopEnvironment::GNOME:
-				setLauncherEnvironment();
 				QProcess::start(QStringLiteral("gio"), {QStringLiteral("launch"), desktopFile});
 				break;
 			default:
