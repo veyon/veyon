@@ -41,14 +41,14 @@ public:
 private:
 	void setProcessUserId();
 
-	bool createIpcEndpoint(LinuxUserFunctions::UserId serverUserId, bool tlsHostKeyAllowed);
+	bool createIpcEndpoint(LinuxUserFunctions::UserId serverUserId, const QString& tlsHostKeyRefusal);
 	void removeIpcEndpoint();
 	void sendIpcCredentials();
 
 	bool hasDesktopPortalRegistry();
 	static bool isPtraceRestricted();
-	static void warnAboutPtraceScope();
-	void startInSystemdScope();
+	static QString nonDumpableFromExecFailure();
+	void startInSystemdScope(const QString& systemdRun);
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	void setupChildProcess() override

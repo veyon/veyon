@@ -16,6 +16,7 @@
 #endif
 #include "Filesystem.h"
 #include "LinuxCoreFunctions.h"
+#include "LinuxServerHostKeyPolicy.h"
 #include "LinuxServerProcess.h"
 #include "LinuxUserFunctions.h"
 #include "Random.h"
@@ -23,7 +24,9 @@
 #include "VeyonConfiguration.h"
 
 #include <sys/errno.h>
+#include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/vfs.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -71,17 +74,30 @@ void LinuxServerProcess::start()
 		m_sessionType == LinuxSessionFunctions::Type::Wayland &&
 		m_sessionUserId != LinuxUserFunctions::InvalidUserId;
 
-	// a new endpoint and token for every start, created before the server starts (02 §1); a
-	// server running as the session user (Wayland) connects to a socket owned by that user
-	// without Yama a process of the session user can attach to a session-user server between
-	// execve() and prctl() (T-PROC-02, 02-ipc.md §1a.4), so such a server gets no TLS host key
-	const auto tlsHostKeyAllowed = runAsSessionUser == false || isPtraceRestricted();
-	if (tlsHostKeyAllowed == false)
+	// the launch path is decided before the endpoint since it matters for the TLS host key
+	const auto debugWrapper = qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS") ||
+		(VeyonCore::isDebugging() && QFileInfo::exists(catchsegv));
+	// xdg-desktop-portal < 1.20 needs the server in a systemd scope (02 §2a.1)
+	const auto useSystemdScope = debugWrapper == false && m_sessionType == LinuxSessionFunctions::Type::Wayland &&
+		hasDesktopPortalRegistry() == false;
+	const auto systemdRun = useSystemdScope ? QStandardPaths::findExecutable(QStringLiteral("systemd-run"),
+																			 {QStringLiteral("/usr/bin"), QStringLiteral("/bin")}) :
+											  QString{};
+	if (useSystemdScope && systemdRun.isEmpty())
 	{
-		warnAboutPtraceScope();
+		vWarning() << "xdg-desktop-portal < 1.20 and systemd-run not available - launching server directly;"
+				   << "the portal may not detect the app ID io.veyon.veyon-server and portal permissions may not work";
 	}
 
-	if (createIpcEndpoint(runAsSessionUser ? m_sessionUserId : 0, tlsHostKeyAllowed) == false)
+	LinuxServerHostKeyPolicy::Conditions hostKeyConditions;
+	hostKeyConditions.runAsSessionUser = runAsSessionUser;
+	hostKeyConditions.ptraceRestricted = isPtraceRestricted();
+	hostKeyConditions.launchedThroughSystemdRun = systemdRun.isEmpty() == false;
+	hostKeyConditions.nonDumpableFromExecFailure = nonDumpableFromExecFailure();
+
+	// a new endpoint and token for every start, created before the server starts (02 §1); a
+	// server running as the session user (Wayland) connects to a socket owned by that user
+	if (createIpcEndpoint(runAsSessionUser ? m_sessionUserId : 0, LinuxServerHostKeyPolicy::refusal(hostKeyConditions)) == false)
 	{
 		vCritical() << "not starting server for session" << m_sessionPath << "without IPC endpoint";
 		return;
@@ -109,14 +125,14 @@ void LinuxServerProcess::start()
 		setChildProcessModifier([this] { setProcessUserId(); });
 #endif
 
-		if (hasDesktopPortalRegistry())
+		if (systemdRun.isEmpty())
 		{
-			vDebug() << "xdg-desktop-portal >= 1.20 detected, launching server directly";
+			vDebug() << "launching server directly";
 			QProcess::start(VeyonCore::filesystem().serverFilePath(), QStringList{});
 		}
 		else
 		{
-			startInSystemdScope();
+			startInSystemdScope(systemdRun);
 		}
 	}
 	else
@@ -214,7 +230,7 @@ void LinuxServerProcess::setProcessUserId()
 
 
 
-bool LinuxServerProcess::createIpcEndpoint(LinuxUserFunctions::UserId serverUserId, bool tlsHostKeyAllowed)
+bool LinuxServerProcess::createIpcEndpoint(LinuxUserFunctions::UserId serverUserId, const QString& tlsHostKeyRefusal)
 {
 	removeIpcEndpoint();
 
@@ -240,7 +256,7 @@ bool LinuxServerProcess::createIpcEndpoint(LinuxUserFunctions::UserId serverUser
 	auto endpoint = m_dataManager.createServerEndpoint(ipcSessionId, platformSessionId, peerPolicy, [sessionPath]() {
 		// only a login screen session has no logged on user
 		return LinuxSessionFunctions::getSessionClass(sessionPath) != LinuxSessionFunctions::Class::Greeter;
-	}, tlsHostKeyAllowed);
+	}, tlsHostKeyRefusal);
 
 	if (endpoint.has_value() == false)
 	{
@@ -337,22 +353,18 @@ bool LinuxServerProcess::hasDesktopPortalRegistry()
 
 
 
-void LinuxServerProcess::startInSystemdScope()
+void LinuxServerProcess::startInSystemdScope(const QString& systemdRun)
 {
 	// xdg-desktop-portal < 1.20 derives the app ID from the systemd unit of the caller. Instead of
 	// D-Bus activation (the server would not be our child and not get the IPC token via stdin)
 	// systemd-run registers a transient scope and then executes the server itself, so it keeps
 	// our PID and stdin (02 §2a.1). The suffix after the app ID must be a single alphanumeric
 	// token, otherwise the portal derives a wrong app ID.
-	const auto systemdRun = QStandardPaths::findExecutable(QStringLiteral("systemd-run"),
-														   {QStringLiteral("/usr/bin"), QStringLiteral("/bin")});
 	const auto unitSuffix = Veyon::Crypto::Random::hex(IpcProtocol::EndpointRandomSize);
 
-	if (systemdRun.isEmpty() || unitSuffix.has_value() == false)
+	if (unitSuffix.has_value() == false)
 	{
-		vWarning() << "xdg-desktop-portal < 1.20 and systemd-run not available - launching server directly;"
-				   << "the portal may not detect the app ID io.veyon.veyon-server and portal permissions may not work";
-		QProcess::start(VeyonCore::filesystem().serverFilePath(), QStringList{});
+		vCritical() << "failed to generate systemd unit name";
 		return;
 	}
 
@@ -373,23 +385,25 @@ void LinuxServerProcess::startInSystemdScope()
 
 bool LinuxServerProcess::isPtraceRestricted()
 {
-	// the session-user server makes itself non-dumpable only in main(), so without Yama a process
-	// of the session user can attach right after execve() (T-PROC-02, 02-ipc.md §1a.4)
 	QFile ptraceScopeFile(QStringLiteral("/proc/sys/kernel/yama/ptrace_scope"));
 	return ptraceScopeFile.open(QFile::ReadOnly) && ptraceScopeFile.readAll().trimmed().toInt() >= 1;
 }
 
 
 
-void LinuxServerProcess::warnAboutPtraceScope()
+QString LinuxServerProcess::nonDumpableFromExecFailure()
 {
-	static bool warned = false;
-	if (warned)
-	{
-		return;
-	}
-	warned = true;
+	const auto serverFilePath = VeyonCore::filesystem().serverFilePath();
+	struct stat status{};
+	const auto statSucceeded = stat(QFile::encodeName(serverFilePath).constData(), &status) == 0;
+	struct statfs fileSystemStatus{};
+	const auto statfsSucceeded = statfs(QFile::encodeName(serverFilePath).constData(), &fileSystemStatus) == 0;
+	// f_type is signed on 32 bit systems
+	const auto fileSystemType = statfsSucceeded ? quint32(fileSystemStatus.f_type) : 0U;
 
-	vWarning() << "same-user processes may attach to veyon-server during start-up;"
-			   << "set kernel.yama.ptrace_scope >= 1 - session-user servers get no TLS host key until then";
+	QFile suidDumpableFile(QStringLiteral("/proc/sys/fs/suid_dumpable"));
+	const auto suidDumpable = suidDumpableFile.open(QFile::ReadOnly) ? suidDumpableFile.readAll() : QByteArray{};
+
+	return LinuxServerHostKeyPolicy::nonDumpableFromExecFailure(serverFilePath, statSucceeded, status.st_uid,
+																status.st_mode, fileSystemType, suidDumpable);
 }
