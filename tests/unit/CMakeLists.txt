@@ -296,29 +296,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME LinuxUserFunctionsTest COMMAND LinuxUserFunctionsTest)
 
-	#
-	# DesktopServicesFeatureTest: website URLs handled by the worker after serialization
-	#
-	if(TARGET desktopservices)
-		add_executable(DesktopServicesFeatureTest
-			DesktopServicesFeatureTest.cpp
-		)
-
-		add_dependencies(DesktopServicesFeatureTest linux-platform)
-
-		target_include_directories(DesktopServicesFeatureTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/desktopservices)
-
-		target_link_libraries(DesktopServicesFeatureTest PRIVATE
-			Qt${QT_MAJOR_VERSION}::Test
-			Qt${QT_MAJOR_VERSION}::Gui
-			veyon-core
-			desktopservices
-		)
-
-		add_test(NAME DesktopServicesFeatureTest COMMAND DesktopServicesFeatureTest)
-		set_tests_properties(DesktopServicesFeatureTest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
-	endif()
-
 	# PluginLoadingTest: plugins with unresolved symbols (e.g. built for an older Veyon version) are
 	# refused at load time and logged. Linux only: on Windows a DLL with an undefined symbol does not link.
 	# Plugins built for another Veyon version or without build version are refused before instantiation.
@@ -454,6 +431,24 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 	add_test(NAME LinuxUserProcessTest COMMAND LinuxUserProcessTest)
 	set_tests_properties(LinuxUserProcessTest PROPERTIES TIMEOUT 60)
+
+	# DesktopServicesFeatureTest: website URLs handled by the worker after serialization
+	if(TARGET desktopservices)
+		add_executable(DesktopServicesFeatureTest
+			DesktopServicesFeatureTest.cpp
+		)
+		set_default_target_properties(DesktopServicesFeatureTest)
+		add_dependencies(DesktopServicesFeatureTest linux-platform)
+		target_include_directories(DesktopServicesFeatureTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/desktopservices)
+		target_link_libraries(DesktopServicesFeatureTest PRIVATE
+			Qt${QT_MAJOR_VERSION}::Test
+			Qt${QT_MAJOR_VERSION}::Gui
+			veyon-core
+			desktopservices
+		)
+		add_test(NAME DesktopServicesFeatureTest COMMAND DesktopServicesFeatureTest)
+		set_tests_properties(DesktopServicesFeatureTest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+	endif()
 
 	# LoggerTest: Logger with the Linux platform plugin in child processes (unprivileged user, root
 	# in a private mount namespace with a tmpfs on /var/log; WP23)

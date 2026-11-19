@@ -59,7 +59,8 @@ private Q_SLOTS:
 		qputenv("XDG_CONFIG_HOME", m_home.filePath(QStringLiteral(".config")).toUtf8());
 
 		m_core = std::make_unique<VeyonCore>(QCoreApplication::instance(), VeyonCore::Component::Worker,
-											 QStringLiteral("DesktopServicesFeatureTest"), VeyonCore::defaultInitialization());
+											 QStringLiteral("DesktopServicesFeatureTest"),
+											 VeyonCore::minimalInitialization());
 	}
 
 	void cleanupTestCase()
