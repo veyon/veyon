@@ -6,6 +6,7 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusReply>
+#include <QDBusServiceWatcher>
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
@@ -36,6 +37,9 @@
 // XDG Desktop Portal service and interface names
 static const auto PortalService = QStringLiteral("org.freedesktop.portal.Desktop");
 static const auto PortalObjectPath = QStringLiteral("/org/freedesktop/portal/desktop");
+static const auto RemoteDesktopInterface = QStringLiteral("org.freedesktop.portal.RemoteDesktop");
+static const auto ScreenCastInterface = QStringLiteral("org.freedesktop.portal.ScreenCast");
+static const auto SessionInterface = QStringLiteral("org.freedesktop.portal.Session");
 static const auto MutterRemoteDesktopService = QStringLiteral("org.gnome.Mutter.RemoteDesktop");
 
 namespace {
@@ -159,39 +163,96 @@ bool removeOwnFile(const QString& filePath)
 
 
 
-void PortalSession::registerHostAppId(const QString& appId)
+QDBusConnection PortalSession::portalConnection()
 {
-	auto call = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.portal.Desktop"),
-											   QStringLiteral("/org/freedesktop/host/portal/Registry"),
+	// a session bus connection of its own, so that registerHostAppId() surely comes first on it:
+	// Qt (< 6.10) may call the portal on the shared connection already while constructing
+	// QGuiApplication, e.g. the GNOME platform theme reading the Settings portal, after which the
+	// portal has derived the app ID of that connection and refuses Register(); Qt >= 6.10 registers
+	// the shared connection itself, but from a queued call which may come after CreateSession
+	return QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("veyon-portal-session"));
+}
+
+
+
+bool PortalSession::registerHostAppId()
+{
+	const auto appId = QGuiApplication::desktopFileName();
+	if (appId.isEmpty())
+	{
+		m_portalInstance.clear();
+		return true;
+	}
+
+	// exported on the same object as all portal interfaces; the only call which may start the
+	// portal, see portalCall()
+	auto call = QDBusMessage::createMethodCall(PortalService, PortalObjectPath,
 											   QStringLiteral("org.freedesktop.host.portal.Registry"),
 											   QStringLiteral("Register"));
 	call << appId << QVariantMap{};
 
 	const auto reply = m_sessionBus.call(call, QDBus::Block, RegistryCallTimeout);
-	if (reply.type() == QDBusMessage::ErrorMessage)
+	const auto errorName = reply.errorName();
+
+	// the portal is not (yet) reachable if the answer isn't from a portal instance, i.e. from the bus
+	// itself (e.g. ServiceUnknown, activation failures) or from Qt (e.g. NoReply, Disconnected): no
+	// other call may come first, so the session must wait
+	if (reply.service().startsWith(QLatin1Char(':')) == false)
 	{
-		if (reply.errorName() == QLatin1String("org.freedesktop.DBus.Error.UnknownMethod") ||
-			reply.errorName() == QLatin1String("org.freedesktop.DBus.Error.UnknownObject") ||
-			reply.errorName() == QLatin1String("org.freedesktop.DBus.Error.UnknownInterface"))
-		{
-			vDebug() << "xdg-desktop-portal without host app registry, app ID derived from the systemd scope";
-		}
-		else
-		{
-			// Qt >= 6.10 registers QGuiApplication::desktopFileName() itself, so a repeated
-			// registration fails harmlessly
-			vDebug() << "could not register app ID" << appId << "with xdg-desktop-portal:" << reply.errorMessage();
-		}
-		return;
+		vWarning() << "xdg-desktop-portal not reachable for registering app ID" << appId << ":" << errorName
+				   << reply.errorMessage();
+		return false;
 	}
 
-	vDebug() << "registered app ID" << appId << "with xdg-desktop-portal";
+	// the unique name of the portal instance which answered
+	m_portalInstance = reply.service();
+
+	if (reply.type() != QDBusMessage::ErrorMessage)
+	{
+		vDebug() << "registered app ID" << appId << "with xdg-desktop-portal";
+	}
+	else if (errorName == QLatin1String("org.freedesktop.DBus.Error.UnknownMethod") ||
+			 errorName == QLatin1String("org.freedesktop.DBus.Error.UnknownObject") ||
+			 errorName == QLatin1String("org.freedesktop.DBus.Error.UnknownInterface"))
+	{
+		vDebug() << "xdg-desktop-portal < 1.19.4 without host app registry, app ID derived from the systemd scope";
+	}
+	else if (errorName == QLatin1String("org.freedesktop.portal.Error.Failed") &&
+			 reply.errorMessage().contains(QLatin1String("already associated")))
+	{
+		// by the registration of an earlier start: no other call reaches a portal instance before
+		// it, see portalCall()
+		vDebug() << "app ID" << appId << "already registered with xdg-desktop-portal";
+	}
+	else
+	{
+		// e.g. no loadable desktop file or a sandboxed process: the portal derives the app ID itself
+		vWarning() << "could not register app ID" << appId << "with xdg-desktop-portal:" << errorName
+				   << reply.errorMessage();
+	}
+
+	return true;
+}
+
+
+
+QDBusMessage PortalSession::portalCall(const QString& path, const QString& interface, const QString& method,
+									   const QVariantList& arguments) const
+{
+	// addressed to the portal instance the app ID has been registered with: a call reaching
+	// another (restarted) one first would make it derive the app ID itself, so a call for a gone
+	// instance fails instead, and never starts the portal
+	auto message = QDBusMessage::createMethodCall(m_portalInstance.isEmpty() ? PortalService : m_portalInstance,
+												  path, interface, method);
+	message.setArguments(arguments);
+	message.setAutoStartService(false);
+	return message;
 }
 
 
 
 PortalSession::PortalSession(bool persistRestoreToken, QObject* parent) :
-	QObject(parent), m_sessionBus(QDBusConnection::sessionBus()), m_persistRestoreToken(persistRestoreToken)
+	QObject(parent), m_sessionBus(portalConnection()), m_persistRestoreToken(persistRestoreToken)
 {
 	// the portal is gone, does not respond or input can't keep up: release the session and let
 	// the owner restart it like after any other failure
@@ -200,17 +261,21 @@ PortalSession::PortalSession(bool persistRestoreToken, QObject* parent) :
 		fail();
 	});
 
-	const auto appId = QGuiApplication::desktopFileName();
+	// a pending call to a gone portal instance fails, but nothing ends the wait for its Response
+	m_portalInstanceWatcher = new QDBusServiceWatcher({}, m_sessionBus, QDBusServiceWatcher::WatchForUnregistration, this);
+	connect(m_portalInstanceWatcher, &QDBusServiceWatcher::serviceUnregistered, this,
+			&PortalSession::onPortalInstanceUnregistered);
 
 	// xdg-desktop-portal derives the app ID from the process behind the unique name of the
 	// calling connection: from its systemd unit/scope (sd_pid_get_user_unit(), "app-<id>-*.scope")
-	// or, with portal >= 1.20, from org.freedesktop.host.portal.Registry.Register() on that
+	// or, with portal >= 1.19.4, from org.freedesktop.host.portal.Registry.Register() on that
 	// connection. Well-known bus names are not consulted, so no name is registered. With portal
-	// >= 1.20 the server is started without a scope, so the app ID has to be registered here,
-	// before any other portal call on this connection; otherwise the app ID is empty and e.g.
-	// KDE's kde-authorized pre-authorization doesn't apply. Portals < 1.20 don't provide the
-	// registry and keep using the scope.
-	registerHostAppId(appId);
+	// >= 1.19.4 the server is started without a scope, so start() registers the app ID before any
+	// other portal call on this connection; otherwise the app ID is empty, restore tokens are
+	// stored for the empty app ID and e.g. KDE's kde-authorized pre-authorization doesn't apply.
+	// Older portals don't provide the registry and keep using the scope.
+
+	const auto appId = QGuiApplication::desktopFileName();
 
 	// Apply KDE pre-authorization so the consent dialog can be suppressed
 	// in unattended/kiosk scenarios. These calls are best-effort and may
@@ -222,16 +287,16 @@ PortalSession::PortalSession(bool persistRestoreToken, QObject* parent) :
 					  {QStringLiteral("permission-set"), QStringLiteral("kde-authorized"),
 					   QStringLiteral("remote-desktop"), appId, QStringLiteral("yes")});
 
-	m_remoteDesktop = new OrgFreedesktopPortalRemoteDesktopInterface(PortalService, PortalObjectPath, m_sessionBus, this);
-	m_screenCast = new OrgFreedesktopPortalScreenCastInterface(PortalService, PortalObjectPath, m_sessionBus, this);
-
-	// a token left from when persistence was enabled is removed so it no longer grants anything
-	if (m_persistRestoreToken == false)
+	// persist_mode 2 only pays off across server runs if the token outlives this process; a
+	// token left from when persistence was enabled is removed so it no longer grants anything
+	if (m_persistRestoreToken)
+	{
+		loadRestoreToken();
+	}
+	else
 	{
 		removeRestoreTokenFiles();
 	}
-
-	detectPersistenceSupport();
 }
 
 
@@ -252,7 +317,16 @@ void PortalSession::start()
 	// a failed session may still be open at the portal
 	close();
 	m_restoringSession = false;
-	// the portal may not have been reachable before
+
+	// the registration comes first, also with a restarted portal, and determines the portal
+	// instance all other calls go to; the owner retries a failed start
+	if (registerHostAppId() == false)
+	{
+		fail();
+		return;
+	}
+	m_portalInstanceWatcher->setWatchedServices(m_portalInstance.isEmpty() ? QStringList{} : QStringList{m_portalInstance});
+
 	detectPersistenceSupport();
 	m_inputDispatcher.reset();
 	m_pipewireFd = -1;
@@ -260,6 +334,31 @@ void PortalSession::start()
 	m_streamGeometry = {};
 	m_pointerMappingMode = PortalPointerMappingMode::Scale;
 	createSession();
+}
+
+
+
+void PortalSession::onPortalInstanceUnregistered(const QString& service)
+{
+	// may be delivered after a later start registered with another instance
+	if (service != m_portalInstance)
+	{
+		return;
+	}
+
+	switch (m_state)
+	{
+	case State::CreatingSession:
+	case State::SelectingDevices:
+	case State::SelectingSources:
+	case State::Starting:
+		vWarning() << "xdg-desktop-portal went away while starting the session";
+		close();
+		fail();
+		break;
+	default:
+		break;
+	}
 }
 
 
@@ -287,9 +386,7 @@ void PortalSession::close()
 
 	if (!m_sessionHandle.isEmpty())
 	{
-		OrgFreedesktopPortalSessionInterface sessionIface(
-			PortalService, m_sessionHandle, m_sessionBus);
-		sessionIface.Close();
+		m_sessionBus.asyncCall(portalCall(m_sessionHandle, SessionInterface, QStringLiteral("Close")));
 		m_sessionHandle.clear();
 	}
 
@@ -300,16 +397,17 @@ void PortalSession::close()
 
 void PortalSession::detectPersistenceSupport()
 {
-	if (m_portalVersion > 0)
+	// a portal instance answering the registration of another start may be another version
+	if (m_portalVersion > 0 && m_versionPortalInstance == m_portalInstance)
 	{
 		return;
 	}
+	m_portalVersion = 0;
 
-	auto call = QDBusMessage::createMethodCall(PortalService, PortalObjectPath,
-											   QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
-	call << m_remoteDesktop->interface() << QStringLiteral("version");
-
-	const QDBusReply<QVariant> reply = m_sessionBus.call(call, QDBus::Block, PropertyCallTimeout);
+	const QDBusReply<QVariant> reply =
+		m_sessionBus.call(portalCall(PortalObjectPath, QStringLiteral("org.freedesktop.DBus.Properties"),
+									 QStringLiteral("Get"), {RemoteDesktopInterface, QStringLiteral("version")}),
+						  QDBus::Block, PropertyCallTimeout);
 	if (reply.isValid() == false || reply.value().toUInt() == 0)
 	{
 		vWarning() << "could not read the version of the RemoteDesktop portal:" << reply.error().message();
@@ -317,6 +415,7 @@ void PortalSession::detectPersistenceSupport()
 	}
 
 	m_portalVersion = reply.value().toUInt();
+	m_versionPortalInstance = m_portalInstance;
 	vDebug() << "RemoteDesktop portal version" << m_portalVersion;
 
 	if (isPersistenceSupported() == false)
@@ -324,13 +423,6 @@ void PortalSession::detectPersistenceSupport()
 		vInfo() << "the RemoteDesktop portal (version" << m_portalVersion << ") can't remember screen sharing approvals"
 				<< "on this system (needs xdg-desktop-portal >= 1.17, e.g. not on Ubuntu 22.04 / GNOME 42),"
 				<< "so the approval is asked for on every start";
-		return;
-	}
-
-	// persist_mode 2 only pays off across server runs if the token outlives this process
-	if (m_persistRestoreToken)
-	{
-		loadRestoreToken();
 	}
 }
 
@@ -350,7 +442,8 @@ void PortalSession::createSession()
 	// race condition where the portal emits Response before we can connect.
 	connectResponseSignal(makeRequestPath(token));
 
-	auto call = m_remoteDesktop->CreateSession(options);
+	auto call = m_sessionBus.asyncCall(
+		portalCall(PortalObjectPath, RemoteDesktopInterface, QStringLiteral("CreateSession"), {options}));
 	auto* watcher = new QDBusPendingCallWatcher(call, this);
 	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
@@ -393,7 +486,8 @@ void PortalSession::selectDevices()
 
 	connectResponseSignal(makeRequestPath(token));
 
-	auto call = m_remoteDesktop->SelectDevices(QDBusObjectPath(m_sessionHandle), options);
+	auto call = m_sessionBus.asyncCall(portalCall(PortalObjectPath, RemoteDesktopInterface, QStringLiteral("SelectDevices"),
+												  {QVariant::fromValue(QDBusObjectPath(m_sessionHandle)), options}));
 	connect(new QDBusPendingCallWatcher(call, this), &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
 		QDBusPendingReply<QDBusObjectPath> reply = *w;
@@ -424,7 +518,8 @@ void PortalSession::selectSources()
 
 	connectResponseSignal(makeRequestPath(token));
 
-	auto call = m_screenCast->SelectSources(QDBusObjectPath(m_sessionHandle), options);
+	auto call = m_sessionBus.asyncCall(portalCall(PortalObjectPath, ScreenCastInterface, QStringLiteral("SelectSources"),
+												  {QVariant::fromValue(QDBusObjectPath(m_sessionHandle)), options}));
 	auto* watcher = new QDBusPendingCallWatcher(call, this);
 	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
@@ -451,10 +546,9 @@ void PortalSession::startSession()
 
 	connectResponseSignal(makeRequestPath(token));
 
-	auto call = m_remoteDesktop->Start(
-		QDBusObjectPath(m_sessionHandle),
-		QStringLiteral(""), // parent_window handle (empty for daemon/unattended use)
-		options);
+	// parent_window handle empty for daemon/unattended use
+	auto call = m_sessionBus.asyncCall(portalCall(PortalObjectPath, RemoteDesktopInterface, QStringLiteral("Start"),
+												  {QVariant::fromValue(QDBusObjectPath(m_sessionHandle)), QString(), options}));
 	auto* watcher = new QDBusPendingCallWatcher(call, this);
 	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
@@ -472,8 +566,9 @@ void PortalSession::startSession()
 
 void PortalSession::openPipeWireRemote()
 {
-	auto pending = m_screenCast->OpenPipeWireRemote(
-		QDBusObjectPath(m_sessionHandle), QVariantMap{});
+	QDBusPendingReply<QDBusUnixFileDescriptor> pending = m_sessionBus.asyncCall(
+		portalCall(PortalObjectPath, ScreenCastInterface, QStringLiteral("OpenPipeWireRemote"),
+				   {QVariant::fromValue(QDBusObjectPath(m_sessionHandle)), QVariantMap{}}));
 	pending.waitForFinished();
 
 	if (pending.isError())
@@ -1003,14 +1098,11 @@ void PortalSession::notifyKeyboardKeysym(quint32 keySym, bool down)
 
 QDBusMessage PortalSession::inputMessage(HeldInput input, bool pressed) const
 {
-	auto message = QDBusMessage::createMethodCall(
-		PortalService, PortalObjectPath, m_remoteDesktop->interface(),
-		input.type == HeldInput::Type::Button ? QStringLiteral("NotifyPointerButton")
-											  : QStringLiteral("NotifyKeyboardKeysym"));
 	// portal state: 0 = released, 1 = pressed
-	message << QVariant::fromValue(QDBusObjectPath(m_sessionHandle)) << QVariantMap{} << int(input.code)
-			<< (pressed ? 1u : 0u);
-	return message;
+	return portalCall(PortalObjectPath, RemoteDesktopInterface,
+					  input.type == HeldInput::Type::Button ? QStringLiteral("NotifyPointerButton") : QStringLiteral("NotifyKeyboardKeysym"),
+					  {QVariant::fromValue(QDBusObjectPath(m_sessionHandle)), QVariantMap{}, int(input.code),
+					   pressed ? 1u : 0u});
 }
 
 
@@ -1117,7 +1209,9 @@ void PortalSession::notifyPointer(int buttonMask, int x, int y, QSize framebuffe
 		m_inputDispatcher.enqueue(
 			PortalInputDispatcher::RequestType::PointerMotion,
 			[this, sessionPath, nodeId, px, py]() {
-			return m_remoteDesktop->NotifyPointerMotionAbsolute(sessionPath, QVariantMap{}, nodeId, px, py);
+			return m_sessionBus.asyncCall(portalCall(PortalObjectPath, RemoteDesktopInterface,
+													 QStringLiteral("NotifyPointerMotionAbsolute"),
+													 {QVariant::fromValue(sessionPath), QVariantMap{}, nodeId, px, py}));
 		},
 			[this, px, py](PortalInputDispatcher::Result result) {
 			// the pointer may not be there, so send the position again with the next event, e.g. a
@@ -1201,8 +1295,10 @@ void PortalSession::notifyPointer(int buttonMask, int x, int y, QSize framebuffe
 				{
 					m_inputDispatcher.enqueue(PortalInputDispatcher::RequestType::Default,
 											  [this, sessionPath, axis, steps]() {
-						return m_remoteDesktop->NotifyPointerAxisDiscrete(sessionPath, QVariantMap{},
-																		  static_cast<uint>(axis), steps);
+						return m_sessionBus.asyncCall(portalCall(PortalObjectPath, RemoteDesktopInterface,
+																 QStringLiteral("NotifyPointerAxisDiscrete"),
+																 {QVariant::fromValue(sessionPath), QVariantMap{},
+																  static_cast<uint>(axis), steps}));
 					});
 				}
 			}

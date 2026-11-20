@@ -13,12 +13,11 @@
 #include <QString>
 #include <QVariantMap>
 
-#include "OrgFreedesktopPortalRemoteDesktop.h"
 #include "OrgFreedesktopPortalRequest.h"
-#include "OrgFreedesktopPortalScreenCast.h"
-#include "OrgFreedesktopPortalSession.h"
 #include "PortalInputDispatcher.h"
 #include "PortalPointerMapping.h"
+
+class QDBusServiceWatcher;
 
 /**
  * @brief Manages an XDG Desktop Portal RemoteDesktop session.
@@ -29,7 +28,7 @@
  * All portal responses arrive asynchronously via the /org/freedesktop/portal/desktop/response
  * signal and are dispatched to the appropriate handler.
  *
- * The app_id used for permission-store lookups is "io.veyon.veyon-server".
+ * The app_id used for permission-store lookups is "io.veyon.veyon-server" (see registerHostAppId()).
  * KDE Plasma admins can pre-authorize unattended access via:
  *   flatpak permission-set kde-authorized screencast io.veyon.veyon-server yes
  * or directly through the DBus PermissionStore interface.
@@ -136,7 +135,7 @@ public:
 
 	/**
 	 * @brief Whether the portal can remember the approval (persist_mode, restore_token); known once
-	 * the portal answered, i.e. usually after construction.
+	 * the portal answered, i.e. after start().
 	 */
 	bool isPersistenceSupported() const { return m_portalVersion >= MinimumPersistenceVersion; }
 
@@ -177,15 +176,23 @@ Q_SIGNALS:
 private Q_SLOTS:
 	void onPortalResponse(uint response, const QVariantMap& results);
 	void onSessionClosed(const QVariantMap& details);
+	// the portal instance of a start that is waiting for a Response left the bus
+	void onPortalInstanceUnregistered(const QString& service);
 
 private:
 	static constexpr int RegistryCallTimeout = 5000;
 	static constexpr int PropertyCallTimeout = 5000;
 	static constexpr int ScreenSaverCallTimeout = 1000;
 
-	// portal >= 1.20: app ID of this connection (org.freedesktop.host.portal.Registry)
-	void registerHostAppId(const QString& appId);
-	// reads the version of the RemoteDesktop interface unless known already
+	static QDBusConnection portalConnection();
+	// portal >= 1.19.4: app ID of this connection (org.freedesktop.host.portal.Registry), before any
+	// other call to a portal instance; false if the portal can't be reached, then nothing else may
+	// be called yet
+	bool registerHostAppId();
+	// a call to the portal instance which answered registerHostAppId(), see m_portalInstance
+	QDBusMessage portalCall(const QString& path, const QString& interface, const QString& method,
+							const QVariantList& arguments = {}) const;
+	// reads the version of the RemoteDesktop interface unless known for the current portal instance
 	void detectPersistenceSupport();
 	void createSession();
 	void selectDevices();
@@ -242,8 +249,10 @@ private:
 	QString makeRequestPath(const QString& token) const;
 
 	QDBusConnection m_sessionBus;
-	OrgFreedesktopPortalRemoteDesktopInterface* m_remoteDesktop{nullptr};
-	OrgFreedesktopPortalScreenCastInterface* m_screenCast{nullptr};
+	// unique bus name of the portal instance which answered the registration; empty only without
+	// an app ID to register, then calls go to the well-known name
+	QString m_portalInstance;
+	QDBusServiceWatcher* m_portalInstanceWatcher{nullptr};
 	OrgFreedesktopPortalRequestInterface* m_requestInterface{nullptr};
 	PortalInputDispatcher m_inputDispatcher{this};
 
@@ -252,6 +261,8 @@ private:
 	const bool m_persistRestoreToken;
 	// 0 = not known yet
 	uint m_portalVersion{0};
+	// the portal instance m_portalVersion was read from
+	QString m_versionPortalInstance;
 	// the restore token has been sent with the current attempt
 	bool m_restoringSession{false};
 	State m_state{State::Idle};

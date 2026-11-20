@@ -7,20 +7,8 @@ find_package(Qt${QT_MAJOR_VERSION} COMPONENTS DBus)
 if(PipeWire_FOUND AND Qt${QT_MAJOR_VERSION}DBus_FOUND)
 
 	qt_add_dbus_interface(DBUS_GENERATED_SOURCES
-		dbus/org.freedesktop.portal.RemoteDesktop.xml
-		OrgFreedesktopPortalRemoteDesktop
-	)
-	qt_add_dbus_interface(DBUS_GENERATED_SOURCES
-		dbus/org.freedesktop.portal.ScreenCast.xml
-		OrgFreedesktopPortalScreenCast
-	)
-	qt_add_dbus_interface(DBUS_GENERATED_SOURCES
 		dbus/org.freedesktop.portal.Request.xml
 		OrgFreedesktopPortalRequest
-	)
-	qt_add_dbus_interface(DBUS_GENERATED_SOURCES
-		dbus/org.freedesktop.portal.Session.xml
-		OrgFreedesktopPortalSession
 	)
 
 	# loaded by veyon-server: starts and supervises veyon-capture-helper (02-ipc.md §1a.5)
