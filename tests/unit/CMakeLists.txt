@@ -558,20 +558,8 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 			set(PORTAL_DBUS_INTERFACE_SOURCES)
 			qt_add_dbus_interface(PORTAL_DBUS_INTERFACE_SOURCES
-				${CAPTURE_HELPER_SOURCE_DIR}/dbus/org.freedesktop.portal.RemoteDesktop.xml
-				OrgFreedesktopPortalRemoteDesktop
-			)
-			qt_add_dbus_interface(PORTAL_DBUS_INTERFACE_SOURCES
-				${CAPTURE_HELPER_SOURCE_DIR}/dbus/org.freedesktop.portal.ScreenCast.xml
-				OrgFreedesktopPortalScreenCast
-			)
-			qt_add_dbus_interface(PORTAL_DBUS_INTERFACE_SOURCES
 				${CAPTURE_HELPER_SOURCE_DIR}/dbus/org.freedesktop.portal.Request.xml
 				OrgFreedesktopPortalRequest
-			)
-			qt_add_dbus_interface(PORTAL_DBUS_INTERFACE_SOURCES
-				${CAPTURE_HELPER_SOURCE_DIR}/dbus/org.freedesktop.portal.Session.xml
-				OrgFreedesktopPortalSession
 			)
 
 			add_executable(PortalSessionTest
