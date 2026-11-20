@@ -2,12 +2,14 @@
 // SPDX-FileCopyrightText: 2026 Ajrat Makhmutov <rauty@altlinux.org>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// PortalSession input forwarding against a fake XDG Desktop Portal on a private session bus
-// (dbus-run-session). The fake portal runs in a child process since PortalSession waits for
-// OpenPipeWireRemote() synchronously.
+// PortalSession input forwarding, app ID registration and restore token handling against a fake
+// XDG Desktop Portal on a private session bus (dbus-run-session), which also starts the fake portal
+// on demand (D-Bus activation, see CMakeLists.txt). The fake portal runs in a child process since
+// PortalSession waits for OpenPipeWireRemote() synchronously.
 
 #include <QDBusArgument>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMetaType>
 #include <QDBusMessage>
 #include <QDBusUnixFileDescriptor>
@@ -19,12 +21,14 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QUuid>
 #include <QtTest>
 
 #include "PortalSession.h"
 
 #include <fcntl.h>
 #include <linux/input.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 
@@ -35,6 +39,10 @@ const auto FakePortalObjectPath = QStringLiteral("/org/freedesktop/portal/deskto
 const auto SessionPathPrefix = QStringLiteral("/org/freedesktop/portal/desktop/session/test/");
 const auto TestInterface = QStringLiteral("io.veyon.Test.FakePortal");
 const auto MutterService = QStringLiteral("org.gnome.Mutter.RemoteDesktop");
+const auto ScreenSaverService = QStringLiteral("org.gnome.ScreenSaver");
+const auto ScreenSaverObjectPath = QStringLiteral("/org/gnome/ScreenSaver");
+const auto RegistryInterface = QStringLiteral("org.freedesktop.host.portal.Registry");
+const auto TestAppId = QStringLiteral("io.veyon.PortalSessionTest");
 
 // keysyms the fake portal handles specially
 constexpr quint32 SlowKeySym = 0xffe1; // Shift_L: forwarded late, like by a busy portal thread
@@ -101,6 +109,20 @@ const QDBusArgument& operator>>(const QDBusArgument& argument, Stream& stream)
 class FakePortal : public QDBusVirtualObject
 {
 public:
+	enum class Registry {
+		Available,
+		// xdg-desktop-portal < 1.19.4
+		Missing,
+		// doesn't reply, like a portal that is still starting, but registers the connection like a
+		// portal which gets the call once it is up
+		NoReply
+	};
+
+	explicit FakePortal(Registry registry) :
+		m_registry(registry)
+	{
+	}
+
 	QString introspect(const QString& path) const override
 	{
 		Q_UNUSED(path)
@@ -110,6 +132,149 @@ public:
 	bool handleMessage(const QDBusMessage& message, const QDBusConnection& connection) override
 	{
 		const auto method = message.member();
+
+		// the screen saver belongs to another process in reality
+		if (message.interface() != TestInterface && message.path().startsWith(FakePortalObjectPath) &&
+			m_firstCalls.contains(message.service()) == false)
+		{
+			m_firstCalls[message.service()] = method;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("Quit"))
+		{
+			connection.send(message.createReply());
+			QTimer::singleShot(0, qApp, &QCoreApplication::quit);
+			return true;
+		}
+
+		if (message.path() == ScreenSaverObjectPath && method == QLatin1String("GetActive"))
+		{
+			connection.send(message.createReply(QVariant(m_screenLocked)));
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("Persistence"))
+		{
+			QStringList firstCalls;
+			for (auto it = m_firstCalls.constBegin(); it != m_firstCalls.constEnd(); ++it)
+			{
+				firstCalls.append(it.key() + QLatin1Char('=') + it.value());
+			}
+			connection.send(message.createReply({m_selectDevicesLog, m_dialogs, m_starts, m_registrations, firstCalls,
+												 m_lastToken, m_sessionCount, m_registerCalls}));
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("SetVersion"))
+		{
+			m_version = message.arguments().value(0).toUInt();
+			connection.send(message.createReply());
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("SetStreams"))
+		{
+			m_streamsMode = StreamsMode(message.arguments().value(0).toInt());
+			connection.send(message.createReply());
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("SetRotateTokens"))
+		{
+			m_rotateTokens = message.arguments().value(0).toBool();
+			connection.send(message.createReply());
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("AddToken"))
+		{
+			m_tokens.insert(message.arguments().value(0).toString());
+			connection.send(message.createReply());
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("CloseSession"))
+		{
+			// what the portal does when GNOME locks the screen or the user stops sharing
+			const QString sessionPath = SessionPathPrefix + QString::number(m_sessionCount);
+			auto closedSignal = QDBusMessage::createSignal(sessionPath, QStringLiteral("org.freedesktop.portal.Session"),
+														   QStringLiteral("Closed"));
+			closedSignal.setArguments({QVariant::fromValue(QVariantMap{})});
+			const auto sent = connection.send(closedSignal);
+			connection.send(message.createReply(QVariant(sent)));
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("SetScreenLocked"))
+		{
+			// -1: no screen saver service
+			const auto locked = message.arguments().value(0).toInt();
+			if (locked < 0)
+			{
+				QDBusConnection(connection).unregisterService(ScreenSaverService);
+			}
+			else
+			{
+				m_screenLocked = locked > 0;
+				QDBusConnection(connection).registerService(ScreenSaverService);
+			}
+			connection.send(message.createReply());
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("FailVersionReads"))
+		{
+			m_failVersionReads = message.arguments().value(0).toInt();
+			connection.send(message.createReply());
+			return true;
+		}
+
+		if (message.interface() == QLatin1String("org.freedesktop.DBus.Properties") && method == QLatin1String("Get"))
+		{
+			if (m_failVersionReads > 0)
+			{
+				--m_failVersionReads;
+				connection.send(message.createErrorReply(QDBusError::Failed, QStringLiteral("version not readable")));
+			}
+			else if (message.arguments().value(0).toString() == QLatin1String("org.freedesktop.portal.RemoteDesktop") &&
+					 message.arguments().value(1).toString() == QLatin1String("version"))
+			{
+				connection.send(message.createReply({QVariant::fromValue(QDBusVariant(m_version))}));
+			}
+			else
+			{
+				connection.send(message.createErrorReply(QDBusError::InvalidArgs, QStringLiteral("no such property")));
+			}
+			return true;
+		}
+
+		if (message.interface() == RegistryInterface && method == QLatin1String("Register"))
+		{
+			++m_registerCalls;
+			if (m_registry == Registry::Missing)
+			{
+				// answered with UnknownMethod
+				return false;
+			}
+			if (m_registry == Registry::NoReply)
+			{
+				m_registeredSenders.insert(message.service());
+				m_registrations.append(message.service() + QLatin1Char(':') + message.arguments().value(0).toString());
+				return true;
+			}
+			// like xdg-desktop-portal: once per connection, and only before any other portal call
+			if (m_registeredSenders.contains(message.service()) ||
+				m_firstCalls.value(message.service()) != QLatin1String("Register"))
+			{
+				connection.send(message.createErrorReply(QStringLiteral("org.freedesktop.portal.Error.Failed"),
+														 QStringLiteral("Connection already associated with an application ID")));
+				return true;
+			}
+			m_registeredSenders.insert(message.service());
+			m_registrations.append(message.service() + QLatin1Char(':') + message.arguments().value(0).toString());
+			connection.send(message.createReply());
+			return true;
+		}
 
 		if (message.interface() == TestInterface && method == QLatin1String("State"))
 		{
@@ -160,6 +325,21 @@ public:
 		if (message.interface() == TestInterface && method == QLatin1String("SetRejectAllMotions"))
 		{
 			m_rejectAllMotions = message.arguments().value(0).toBool();
+			connection.send(message.createReply());
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("ReplyToRegister"))
+		{
+			m_registry = Registry::Available;
+			connection.send(message.createReply());
+			return true;
+		}
+
+		if (message.interface() == TestInterface && method == QLatin1String("DropResponses"))
+		{
+			// like a consent dialog nobody answers
+			m_dropResponses = true;
 			connection.send(message.createReply());
 			return true;
 		}
@@ -325,13 +505,36 @@ private:
 			response = 2;
 		}
 
+		const auto sessionHandle = qvariant_cast<QDBusObjectPath>(message.arguments().value(0)).path();
+
 		QVariantMap results;
 		if (message.member() == QLatin1String("CreateSession"))
 		{
 			results[QStringLiteral("session_handle")] = QString(SessionPathPrefix + QString::number(++m_sessionCount));
 		}
+		else if (message.member() == QLatin1String("SelectDevices"))
+		{
+			handleSelectDevices(sessionHandle, options);
+		}
 		else if (message.member() == QLatin1String("Start"))
 		{
+			++m_starts;
+			const auto session = m_sessions.take(sessionHandle);
+			if (session.restored == false)
+			{
+				// the consent dialog
+				++m_dialogs;
+			}
+			// like xdg-desktop-portal: the token is stored again (or a new one) with a successful Start
+			if (response == 0 && session.persist)
+			{
+				m_lastToken = session.restored && m_rotateTokens == false ? session.token : makeToken();
+				m_tokens.insert(m_lastToken);
+				results[QStringLiteral("restore_token")] = m_lastToken;
+			}
+
+			const auto withStreams = m_streamsMode == StreamsMode::Always ||
+				(m_streamsMode == StreamsMode::NotOnRestore && session.restored == false);
 			Stream stream{StreamNodeId, {}};
 			stream.properties[QStringLiteral("position")] =
 				QVariant::fromValue(IntPair{m_streamPosition.x(), m_streamPosition.y()});
@@ -341,10 +544,16 @@ private:
 				stream.properties[QStringLiteral("size")] =
 					QVariant::fromValue(IntPair{m_streamSize.width(), m_streamSize.height()});
 			}
-			results[QStringLiteral("streams")] = QVariant::fromValue(QList<Stream>{stream});
+			results[QStringLiteral("streams")] =
+				QVariant::fromValue(withStreams ? QList<Stream>{stream} : QList<Stream>{});
 		}
 
 		connection.send(message.createReply({QVariant::fromValue(QDBusObjectPath(requestPath))}));
+
+		if (m_dropResponses)
+		{
+			return;
+		}
 
 		QTimer::singleShot(10, this, [connection, requestPath, response, results]() {
 			auto responseSignal = QDBusMessage::createSignal(requestPath, QStringLiteral("org.freedesktop.portal.Request"),
@@ -353,6 +562,70 @@ private:
 			connection.send(responseSignal);
 		});
 	}
+
+	enum class StreamsMode {
+		Always,
+		NotOnRestore,
+		Never
+	};
+
+	struct Session
+	{
+		bool persist = false;
+		bool restored = false;
+		QString token;
+	};
+
+	void handleSelectDevices(const QString& sessionHandle, const QVariantMap& options)
+	{
+		QStringList entry;
+		Session session;
+		if (options.contains(QStringLiteral("persist_mode")))
+		{
+			entry.append(QStringLiteral("persist_mode=%1").arg(options.value(QStringLiteral("persist_mode")).toUInt()));
+			session.persist = options.value(QStringLiteral("persist_mode")).toUInt() == 2;
+		}
+		if (options.contains(QStringLiteral("restore_token")))
+		{
+			const auto token = options.value(QStringLiteral("restore_token")).toString();
+			entry.append(QStringLiteral("restore_token=") + token);
+			// like xdg-desktop-portal: the entry is deleted when looked up
+			session.restored = m_tokens.remove(token);
+			session.token = token;
+		}
+		m_selectDevicesLog.append(entry.join(QLatin1Char(';')));
+		m_sessions[sessionHandle] = session;
+	}
+
+	QString makeToken()
+	{
+		// alternately like xdg-desktop-portal < 1.23 (UUID) and newer versions
+		++m_tokenCount;
+		if (m_tokenCount % 2 == 0)
+		{
+			return QStringLiteral("Tok_%1abcdefghijklmnop").arg(m_tokenCount);
+		}
+		return QUuid::createUuid().toString(QUuid::WithoutBraces);
+	}
+
+	Registry m_registry;
+	bool m_dropResponses = false;
+	int m_registerCalls = 0;
+	int m_failVersionReads = 0;
+	uint m_version = 2;
+	StreamsMode m_streamsMode = StreamsMode::Always;
+	bool m_rotateTokens = false;
+	bool m_screenLocked = false;
+	int m_tokenCount = 0;
+	int m_dialogs = 0;
+	int m_starts = 0;
+	QString m_lastToken;
+	QSet<QString> m_tokens;
+	QHash<QString, Session> m_sessions;
+	QStringList m_selectDevicesLog;
+	QStringList m_registrations;
+	QSet<QString> m_registeredSenders;
+	QMap<QString, QString> m_firstCalls;
 
 	int m_sessionCount = 0;
 	bool m_denyNextStart = false;
@@ -392,20 +665,12 @@ private Q_SLOTS:
 		qputenv("XDG_STATE_HOME", m_home.filePath(QStringLiteral("state")).toUtf8());
 
 		m_portal.setProcessChannelMode(QProcess::ForwardedErrorChannel);
-		m_portal.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--fake-portal")});
-		QVERIFY(m_portal.waitForStarted());
-		QVERIFY(m_portal.waitForReadyRead());
-		QCOMPARE(m_portal.readAllStandardOutput().trimmed(), QByteArrayLiteral("ready"));
+		QVERIFY(startPortal());
 	}
 
 	void cleanupTestCase()
 	{
-		m_portal.terminate();
-		if (m_portal.waitForFinished(2000) == false)
-		{
-			m_portal.kill();
-			m_portal.waitForFinished();
-		}
+		stopPortal();
 	}
 
 	void keepsInputOrder()
@@ -810,7 +1075,718 @@ private Q_SLOTS:
 		QCOMPARE(session.state(), PortalSession::State::Idle);
 	}
 
+	// every start registers first, and again on the same portal it is no reason to warn
+	void registersAppIdOnEveryStart()
+	{
+		failOnAppIdWarning();
+
+		const auto calls = registerCalls();
+		PortalSession session(false);
+		QVERIFY(startSession(session));
+		session.close();
+		QVERIFY(startSession(session));
+		const auto sessionNumber = currentSessionNumber();
+		session.notifyKeyboardKeysym('g', true);
+		QTRY_COMPARE(forwardedInput(sessionNumber), QStringList{keyEvent(sessionNumber, 'g', 1)});
+
+		// all sessions of the process share the connection
+		PortalSession secondSession(false);
+		QVERIFY(startSession(secondSession));
+
+		QCOMPARE(registerCalls(), calls + 3);
+		QCOMPARE(registeredAppIds(), QStringList{TestAppId});
+		QCOMPARE(firstCalls(), QStringList{QStringLiteral("Register")});
+	}
+
+	// systemctl --user restart xdg-desktop-portal: the stream ends and the session is closed while
+	// the new portal is running already, which knows no registration of the connection
+	void registersWithRestartedPortal()
+	{
+		failOnAppIdWarning();
+
+		PortalSession session(false);
+		QVERIFY(startSession(session));
+		session.notifyKeyboardKeysym('n', true);
+		QTRY_COMPARE(forwardedInput(currentSessionNumber()), QStringList{keyEvent(currentSessionNumber(), 'n', 1)});
+
+		restartPortal();
+
+		// the release and the closing go to the old portal, not to the new one before the registration
+		session.close();
+		QTest::qWait(200);
+		QCOMPARE(firstCalls(), QStringList{});
+
+		QVERIFY(startSession(session));
+		const auto sessionNumber = currentSessionNumber();
+		session.notifyKeyboardKeysym('n', true);
+		QTRY_COMPARE(forwardedInput(sessionNumber), QStringList{keyEvent(sessionNumber, 'n', 1)});
+
+		QCOMPARE(firstCalls(), QStringList{QStringLiteral("Register")});
+		QCOMPARE(registeredAppIds(), QStringList{TestAppId});
+		QCOMPARE(registerCalls(), 1);
+	}
+
+	// the portal went away and the session is closed while none is running: only the registration
+	// of the next start may start the portal (D-Bus activation, see CMakeLists.txt)
+	void onlyRegistrationStartsPortal()
+	{
+		failOnAppIdWarning();
+
+		PortalSession session(false);
+		QVERIFY(startSession(session));
+		session.notifyKeyboardKeysym('p', true);
+		QTRY_COMPARE(forwardedInput(currentSessionNumber()), QStringList{keyEvent(currentSessionNumber(), 'p', 1)});
+
+		stopPortal();
+		session.close();
+		QTest::qWait(300);
+		QCOMPARE(portalRunning(), false);
+
+		QVERIFY(startSession(session));
+		QVERIFY(portalRunning());
+		QCOMPARE(firstCalls(), QStringList{QStringLiteral("Register")});
+		QCOMPARE(registeredAppIds(), QStringList{TestAppId});
+
+		session.close();
+		restartPortal();
+	}
+
+	// the version and the stored token are only used once the portal has answered the registration,
+	// also when the registration starts the portal, e.g. at login
+	void restoreTokenIsSentAfterRegistration()
+	{
+		failOnAppIdWarning();
+
+		removeTokenFiles();
+		const auto token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+		writeTokenFile(PortalSession::restoreTokenFilePath(), token);
+		stopPortal();
+
+		PortalSession session(true);
+		QVERIFY(session.hasRestoreToken());
+		QVERIFY(startSession(session));
+		QVERIFY(portalRunning());
+		QVERIFY(session.isPersistenceSupported());
+		QCOMPARE(firstCalls(), QStringList{QStringLiteral("Register")});
+		QCOMPARE(registeredAppIds(), QStringList{TestAppId});
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2;restore_token=") + token);
+
+		session.close();
+		restartPortal();
+		removeTokenFiles();
+	}
+
+	// e.g. at login: the start fails while the portal doesn't reply, which gets the registration
+	// later, and the restart succeeds without a warning
+	void waitsForPortal()
+	{
+		removeTokenFiles();
+		const auto token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+		writeTokenFile(PortalSession::restoreTokenFilePath(), token);
+
+		PortalSession session(true);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+
+		restartPortal({QStringLiteral("--unreachable-registry")});
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("not reachable for registering")));
+		session.start();
+		QCOMPARE(failedSpy.size(), 1);
+		QCOMPARE(session.state(), PortalSession::State::Failed);
+		QCOMPARE(firstCalls(), QStringList{QStringLiteral("Register")});
+		QCOMPARE(registerCalls(), 1);
+		// nothing else was called, so the token is still valid
+		QCOMPARE(selectDevicesLog(), QStringList{});
+		QVERIFY(session.hasRestoreToken());
+		QCOMPARE(readTokenFile(), token);
+
+		// the portal is up now and refuses the registration as the connection is registered already
+		failOnAppIdWarning();
+		callFakePortal(QStringLiteral("ReplyToRegister"));
+		QVERIFY(startSession(session));
+		QCOMPARE(firstCalls(), QStringList{QStringLiteral("Register")});
+		QCOMPARE(registeredAppIds(), QStringList{TestAppId});
+		QCOMPARE(registerCalls(), 2);
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2;restore_token=") + token);
+		QCOMPARE(failedSpy.size(), 1);
+
+		session.close();
+		restartPortal();
+		removeTokenFiles();
+	}
+
+	// xdg-desktop-portal < 1.19.4
+	void worksWithoutRegistry()
+	{
+		failOnAppIdWarning();
+
+		PortalSession session(false);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+
+		restartPortal({QStringLiteral("--without-registry")});
+		QVERIFY(startSession(session));
+		const auto sessionNumber = currentSessionNumber();
+		session.notifyKeyboardKeysym('o', true);
+		QTRY_COMPARE(forwardedInput(sessionNumber), QStringList{keyEvent(sessionNumber, 'o', 1)});
+		session.close();
+		QVERIFY(startSession(session));
+
+		QCOMPARE(registeredAppIds(), QStringList{});
+		QCOMPARE(registerCalls(), 2);
+		QCOMPARE(failedSpy.size(), 0);
+
+		// updated to a portal with registry
+		restartPortal();
+		session.close();
+		QVERIFY(startSession(session));
+		QCOMPARE(firstCalls(), QStringList{QStringLiteral("Register")});
+		QCOMPARE(registeredAppIds(), QStringList{TestAppId});
+	}
+
+	// e.g. a portal updated while the helper runs
+	void versionIsReadAgainFromAnotherInstance()
+	{
+		PortalSession session(false);
+		setVersion(1);
+		QVERIFY(startSession(session));
+		QVERIFY(session.isPersistenceSupported() == false);
+		QCOMPARE(lastSelectDevices(), QString{});
+
+		session.close();
+		restartPortal();
+		QVERIFY(startSession(session));
+		QVERIFY(session.isPersistenceSupported());
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2"));
+	}
+
+	// without an app ID nothing is registered, and the calls to the well-known name don't start the
+	// portal either
+	void callsDontStartPortal()
+	{
+		PortalSession session(false);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+		stopPortal();
+
+		QGuiApplication::setDesktopFileName({});
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("could not read the version")));
+		QTest::ignoreMessage(QtCriticalMsg, QRegularExpression(QStringLiteral("CreateSession call failed")));
+		session.start();
+		QTRY_COMPARE(failedSpy.size(), 1);
+		QGuiApplication::setDesktopFileName(TestAppId);
+		QCOMPARE(portalRunning(), false);
+
+		QVERIFY(startPortal());
+	}
+
+	// the portal goes away while the consent dialog is open: the start fails, so that it is retried
+	void goneInstanceFailsPendingStart()
+	{
+		PortalSession session(false);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+		callFakePortal(QStringLiteral("DropResponses"));
+		session.start();
+		QCOMPARE(session.state(), PortalSession::State::CreatingSession);
+		QTest::qWait(100);
+		QCOMPARE(session.state(), PortalSession::State::CreatingSession);
+
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("went away while starting")));
+		stopPortal();
+		QTRY_COMPARE(failedSpy.size(), 1);
+		QCOMPARE(session.state(), PortalSession::State::Failed);
+
+		QVERIFY(startPortal());
+		QVERIFY(startSession(session));
+		QCOMPARE(failedSpy.size(), 1);
+	}
+
+	// the session starts without remembering the approval this time, and the stored token stays
+	void unreadableVersionKeepsToken()
+	{
+		removeTokenFiles();
+		{
+			PortalSession session(true);
+			QVERIFY(startSession(session));
+		}
+		const auto token = readTokenFile();
+		QVERIFY(token.isEmpty() == false);
+
+		callFakePortal(QStringLiteral("FailVersionReads"), {1});
+		PortalSession session(true);
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("could not read the version")));
+		QVERIFY(startSession(session));
+		QCOMPARE(lastSelectDevices(), QString{});
+		QCOMPARE(readTokenFile(), token);
+
+		// read again with the next start
+		session.close();
+		QVERIFY(startSession(session));
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2;restore_token=") + token);
+	}
+
+	void restoreTokenFormats()
+	{
+		// xdg-desktop-portal >= 1.22.1: D-Bus path element characters, 22 for 16 random bytes
+		const auto pathElementToken = QStringLiteral("AbCdEfGhIjKlMnOpQr_t9z");
+		const auto uuidToken = QStringLiteral("0f2d8a5e-3c1b-4b6a-9e7d-2a4c6e8f0b1d");
+
+		const QList<QPair<QString, QString>> tokens{
+			{pathElementToken, pathElementToken},
+			{uuidToken, uuidToken},
+			// the portal would fail SelectDevices for these
+			{QLatin1Char('{') + uuidToken + QLatin1Char('}'), {}},
+			{QStringLiteral("AbCdEfGhIjKl-MnOpQr+t9z"), {}},
+			{QString(MaximumRestoreTokenLength + 1, QLatin1Char('a')), {}},
+		};
+
+		for (const auto& token : tokens)
+		{
+			removeTokenFiles();
+			writeTokenFile(PortalSession::restoreTokenFilePath(), token.first + QLatin1Char('\n'));
+			PortalSession session(true);
+			QVERIFY(startSession(session));
+			session.close();
+			const auto expected = token.second.isEmpty() ? QStringLiteral("persist_mode=2") : QStringLiteral("persist_mode=2;restore_token=") + token.second;
+			QCOMPARE(lastSelectDevices(), expected);
+		}
+
+		removeTokenFiles();
+	}
+
+	// RemoteDesktop version 1 (xdg-desktop-portal < 1.17, e.g. Ubuntu 22.04) has no persistence
+	void noPersistModeBeforeVersion2()
+	{
+		removeTokenFiles();
+		setVersion(1);
+		writeTokenFile(PortalSession::restoreTokenFilePath(), QUuid::createUuid().toString(QUuid::WithoutBraces));
+
+		PortalSession session(true);
+		QVERIFY(startSession(session));
+		QVERIFY(session.isPersistenceSupported() == false);
+		QCOMPARE(lastSelectDevices(), QString{});
+
+		setVersion(2);
+		removeTokenFiles();
+	}
+
+	void restoreTokenRoundTrip()
+	{
+		removeTokenFiles();
+		const auto dialogs = dialogCount();
+
+		{
+			PortalSession session(true);
+			QVERIFY(session.hasRestoreToken() == false);
+			QVERIFY(startSession(session));
+			QVERIFY(session.isPersistenceSupported());
+			QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2"));
+			QCOMPARE(dialogCount(), dialogs + 1);
+		}
+
+		const auto token = lastToken();
+		QCOMPARE(readTokenFile(), token);
+
+		// the next run of the helper doesn't ask
+		PortalSession session(true);
+		QVERIFY(session.hasRestoreToken());
+		QVERIFY(startSession(session));
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2;restore_token=") + token);
+		QCOMPARE(dialogCount(), dialogs + 1);
+		QCOMPARE(readTokenFile(), token);
+	}
+
+	// the portal may hand out a new token on every start, which replaces the old one
+	void restoreTokenIsReplaced()
+	{
+		removeTokenFiles();
+		{
+			PortalSession session(true);
+			QVERIFY(startSession(session));
+		}
+		const auto oldToken = readTokenFile();
+		QVERIFY(oldToken.isEmpty() == false);
+
+		setRotateTokens(true);
+		PortalSession session(true);
+		QVERIFY(startSession(session));
+		setRotateTokens(false);
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2;restore_token=") + oldToken);
+
+		const auto newToken = lastToken();
+		QVERIFY(newToken != oldToken);
+		QCOMPARE(readTokenFile(), newToken);
+		// replaced by renaming, no temporary file is left
+		QCOMPARE(QDir(tokenDirectory()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot),
+				 QStringList{QStringLiteral("portal-restore-token")});
+		QCOMPARE(fileMode(PortalSession::restoreTokenFilePath()), 0600);
+	}
+
+	void tokenFileAndDirectoryModes()
+	{
+		removeTokenFiles();
+		QDir().rmdir(tokenDirectory());
+
+		{
+			PortalSession session(true);
+			QVERIFY(startSession(session));
+		}
+		QCOMPARE(fileMode(tokenDirectory()), 0700);
+		QCOMPARE(fileMode(PortalSession::restoreTokenFilePath()), 0600);
+
+		// e.g. created by an older version with the default umask
+		QVERIFY(::chmod(QFile::encodeName(tokenDirectory()).constData(), 0755) == 0);
+		QVERIFY(::chmod(QFile::encodeName(PortalSession::restoreTokenFilePath()).constData(), 0644) == 0);
+		PortalSession session(true);
+		QVERIFY(session.hasRestoreToken());
+		QCOMPARE(fileMode(tokenDirectory()), 0700);
+		QCOMPARE(fileMode(PortalSession::restoreTokenFilePath()), 0600);
+	}
+
+	void symbolicLinkIsRefused()
+	{
+		removeTokenFiles();
+		const auto token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+		addToken(token);
+		const auto target = m_home.filePath(QStringLiteral("elsewhere"));
+		writeTokenFile(target, token);
+		QDir().mkpath(tokenDirectory());
+		QVERIFY(QFile::link(target, PortalSession::restoreTokenFilePath()));
+
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("symbolic link")));
+		PortalSession session(true);
+		QVERIFY(session.hasRestoreToken() == false);
+		QVERIFY(startSession(session));
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2"));
+
+		// the new token replaces the link, not the file it points to
+		QVERIFY(QFileInfo(PortalSession::restoreTokenFilePath()).isSymLink() == false);
+		QCOMPARE(readTokenFile(), lastToken());
+		QFile targetFile(target);
+		QVERIFY(targetFile.open(QFile::ReadOnly));
+		QCOMPARE(QString::fromUtf8(targetFile.readAll()), token);
+		targetFile.remove();
+	}
+
+	void foreignTokenFileIsRefused()
+	{
+		if (::getuid() != 0)
+		{
+			QSKIP("changing the owner of a file needs root");
+		}
+
+		removeTokenFiles();
+		writeTokenFile(PortalSession::restoreTokenFilePath(), QUuid::createUuid().toString(QUuid::WithoutBraces));
+		QVERIFY(::chown(QFile::encodeName(PortalSession::restoreTokenFilePath()).constData(), 65534, 65534) == 0);
+
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("not a regular file owned by the user")));
+		PortalSession session(true);
+		QVERIFY(session.hasRestoreToken() == false);
+		removeTokenFiles();
+	}
+
+	void legacyTokenIsMigrated()
+	{
+		removeTokenFiles();
+		const auto token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+		addToken(token);
+		const auto legacyFilePath = PortalSession::legacyRestoreTokenFilePath();
+		QVERIFY(legacyFilePath != PortalSession::restoreTokenFilePath());
+		writeTokenFile(legacyFilePath, token);
+
+		PortalSession session(true);
+		QVERIFY(session.hasRestoreToken());
+		QCOMPARE(readTokenFile(), token);
+		QCOMPARE(fileMode(PortalSession::restoreTokenFilePath()), 0600);
+		QVERIFY(QFileInfo::exists(legacyFilePath) == false);
+		QVERIFY(QFileInfo::exists(QFileInfo(legacyFilePath).path()) == false);
+
+		QVERIFY(startSession(session));
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2;restore_token=") + token);
+	}
+
+	void disabledPersistenceRemovesTokenFiles()
+	{
+		writeTokenFile(PortalSession::restoreTokenFilePath(), QUuid::createUuid().toString(QUuid::WithoutBraces));
+		writeTokenFile(PortalSession::legacyRestoreTokenFilePath(), QUuid::createUuid().toString(QUuid::WithoutBraces));
+
+		PortalSession session(false);
+		QVERIFY(session.hasRestoreToken() == false);
+		QVERIFY(QFileInfo::exists(PortalSession::restoreTokenFilePath()) == false);
+		QVERIFY(QFileInfo::exists(PortalSession::legacyRestoreTokenFilePath()) == false);
+	}
+
+	// the portal deleted its entry when looking the token up, so it is of no use anymore
+	void failedStartDropsToken()
+	{
+		removeTokenFiles();
+		{
+			PortalSession session(true);
+			QVERIFY(startSession(session));
+		}
+		QVERIFY(readTokenFile().isEmpty() == false);
+
+		PortalSession session(true);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+		denyNextStart();
+		session.start();
+		QTRY_COMPARE(failedSpy.size(), 1);
+		QVERIFY(lastSelectDevices().contains(QStringLiteral("restore_token=")));
+		QVERIFY(session.hasRestoreToken() == false);
+		QVERIFY(QFileInfo::exists(PortalSession::restoreTokenFilePath()) == false);
+
+		// asks again
+		const auto dialogs = dialogCount();
+		QVERIFY(startSession(session));
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2"));
+		QCOMPARE(dialogCount(), dialogs + 1);
+	}
+
+	// xdg-desktop-portal-gnome restores a session without its monitor instead of asking again
+	void restoreWithoutStreamRetriesOnceWithoutToken()
+	{
+		removeTokenFiles();
+		{
+			PortalSession session(true);
+			QVERIFY(startSession(session));
+		}
+		const auto oldToken = readTokenFile();
+		const auto starts = startCount();
+		const auto dialogs = dialogCount();
+		const auto selectDevicesCount = selectDevicesLog().size();
+
+		setStreams(1); // none when restored
+		PortalSession session(true);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("without a usable stream")));
+		QVERIFY(startSession(session));
+		setStreams(0);
+
+		QCOMPARE(selectDevicesLog().mid(selectDevicesCount),
+				 (QStringList{QStringLiteral("persist_mode=2;restore_token=") + oldToken, QStringLiteral("persist_mode=2")}));
+		QCOMPARE(startCount(), starts + 2);
+		QCOMPARE(dialogCount(), dialogs + 1);
+		QCOMPARE(failedSpy.size(), 0);
+		QCOMPARE(session.pipeWireNodeId(), StreamNodeId);
+		QCOMPARE(readTokenFile(), lastToken());
+		QVERIFY(lastToken() != oldToken);
+	}
+
+	// no endless loop if the portal never provides a stream
+	void sessionWithoutStreamIsRetriedOnlyOnce()
+	{
+		removeTokenFiles();
+		{
+			PortalSession session(true);
+			QVERIFY(startSession(session));
+		}
+		const auto starts = startCount();
+
+		setStreams(2); // never
+		PortalSession session(true);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("without a usable stream")));
+		QTest::ignoreMessage(QtCriticalMsg, QRegularExpression(QStringLiteral("without a usable stream")));
+		session.start();
+		QTRY_COMPARE(failedSpy.size(), 1);
+		QTest::qWait(200);
+		setStreams(0);
+
+		QCOMPARE(startCount(), starts + 2);
+		QCOMPARE(failedSpy.size(), 1);
+		QCOMPARE(session.state(), PortalSession::State::Failed);
+		syncSessionNumber();
+	}
+
+	// GNOME closes the session on screen lock or when the user stops sharing
+	void closedSessionIsRestoredWithToken()
+	{
+		removeTokenFiles();
+		PortalSession session(true);
+		QSignalSpy closedSpy(&session, &PortalSession::closedByPortal);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+		QVERIFY(startSession(session));
+		const auto token = lastToken();
+		const QString closedSessionPath = SessionPathPrefix + QString::number(currentSessionNumber());
+		const auto dialogs = dialogCount();
+
+		closePortalSession();
+		QTRY_COMPARE(closedSpy.size(), 1);
+		QCOMPARE(failedSpy.size(), 0);
+		QCOMPARE(session.state(), PortalSession::State::Failed);
+		QVERIFY(session.hasRestoreToken());
+		// nothing to close anymore
+		QVERIFY(closedSessions().contains(closedSessionPath) == false);
+
+		// how PipeWireCaptureServer restarts it
+		QVERIFY(startSession(session));
+		QCOMPARE(lastSelectDevices(), QStringLiteral("persist_mode=2;restore_token=") + token);
+		QCOMPARE(dialogCount(), dialogs);
+		QCOMPARE(closedSpy.size(), 1);
+
+		// a session closed by PortalSession itself is not reported
+		session.close();
+		QTest::qWait(100);
+		QCOMPARE(closedSpy.size(), 1);
+	}
+
+	void detectsLockedScreen()
+	{
+		PortalSession session(false);
+		QVERIFY(session.isScreenLocked() == false);
+
+		setScreenLocked(1);
+		QVERIFY(session.isScreenLocked());
+		setScreenLocked(0);
+		QVERIFY(session.isScreenLocked() == false);
+		setScreenLocked(-1);
+		QVERIFY(session.isScreenLocked() == false);
+	}
+
 private:
+	// see PortalSession
+	static constexpr int MaximumRestoreTokenLength = 64;
+
+	static void failOnAppIdWarning()
+	{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
+		QTest::failOnWarning(QRegularExpression(QStringLiteral("app ID")));
+#endif
+	}
+
+	static bool portalRunning()
+	{
+		return QDBusConnection::sessionBus().interface()->isServiceRegistered(FakePortalService);
+	}
+
+	bool startPortal(const QStringList& arguments = {})
+	{
+		m_portal.start(QCoreApplication::applicationFilePath(), QStringList{QStringLiteral("--fake-portal")} + arguments);
+		m_sessionNumber = 0;
+		return m_portal.waitForStarted() && m_portal.waitForReadyRead() &&
+			m_portal.readAllStandardOutput().trimmed() == QByteArrayLiteral("ready");
+	}
+
+	void stopPortal()
+	{
+		if (m_portal.state() != QProcess::NotRunning)
+		{
+			m_portal.terminate();
+			if (m_portal.waitForFinished(2000) == false)
+			{
+				m_portal.kill();
+				m_portal.waitForFinished();
+			}
+		}
+		else if (portalRunning())
+		{
+			// started by the bus
+			callFakePortal(QStringLiteral("Quit"));
+		}
+		QTRY_VERIFY(portalRunning() == false);
+	}
+
+	void restartPortal(const QStringList& arguments = {})
+	{
+		stopPortal();
+		QVERIFY(startPortal(arguments));
+	}
+
+	static QVariantList persistenceState()
+	{
+		auto request = QDBusMessage::createMethodCall(FakePortalService, FakePortalObjectPath, TestInterface,
+													  QStringLiteral("Persistence"));
+		// the portal under test is started by PortalSession only
+		request.setAutoStartService(false);
+		return QDBusConnection::sessionBus().call(request).arguments();
+	}
+
+	static void callFakePortal(const QString& method, const QVariantList& arguments = {})
+	{
+		auto request = QDBusMessage::createMethodCall(FakePortalService, FakePortalObjectPath, TestInterface, method);
+		request.setArguments(arguments);
+		request.setAutoStartService(false);
+		QDBusConnection::sessionBus().call(request);
+	}
+
+	// app IDs registered with the running portal instance
+	static QStringList registeredAppIds()
+	{
+		QStringList appIds;
+		for (const auto& registration : persistenceState().value(3).toStringList())
+		{
+			appIds.append(registration.section(QLatin1Char(':'), -1));
+		}
+		return appIds;
+	}
+
+	// the method of the first portal call of each connection
+	static QStringList firstCalls()
+	{
+		QStringList methods;
+		for (const auto& firstCall : persistenceState().value(4).toStringList())
+		{
+			methods.append(firstCall.section(QLatin1Char('='), -1));
+		}
+		return methods;
+	}
+
+	static int registerCalls() { return persistenceState().value(7).toInt(); }
+
+	static void setVersion(uint version) { callFakePortal(QStringLiteral("SetVersion"), {version}); }
+	static void setStreams(int mode) { callFakePortal(QStringLiteral("SetStreams"), {mode}); }
+	static void setRotateTokens(bool rotate) { callFakePortal(QStringLiteral("SetRotateTokens"), {rotate}); }
+	static void addToken(const QString& token) { callFakePortal(QStringLiteral("AddToken"), {token}); }
+	static void closePortalSession()
+	{
+		const auto reply = QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(
+			FakePortalService, FakePortalObjectPath, TestInterface, QStringLiteral("CloseSession")));
+		QVERIFY(reply.arguments().value(0).toBool());
+	}
+	static void setScreenLocked(int locked) { callFakePortal(QStringLiteral("SetScreenLocked"), {locked}); }
+	static void denyNextStart() { callFakePortal(QStringLiteral("DenyNextStart")); }
+
+	static QStringList selectDevicesLog() { return persistenceState().value(0).toStringList(); }
+	static QString lastSelectDevices() { return selectDevicesLog().value(selectDevicesLog().size() - 1); }
+	static int dialogCount() { return persistenceState().value(1).toInt(); }
+	static int startCount() { return persistenceState().value(2).toInt(); }
+	static QString lastToken() { return persistenceState().value(5).toString(); }
+
+	void syncSessionNumber() { m_sessionNumber = persistenceState().value(6).toInt(); }
+
+	static QString tokenDirectory() { return QFileInfo(PortalSession::restoreTokenFilePath()).path(); }
+
+	static void removeTokenFiles()
+	{
+		QFile::remove(PortalSession::restoreTokenFilePath());
+		QFile::remove(PortalSession::legacyRestoreTokenFilePath());
+	}
+
+	static void writeTokenFile(const QString& filePath, const QString& token)
+	{
+		QDir().mkpath(QFileInfo(filePath).path());
+		QFile file(filePath);
+		QVERIFY(file.open(QFile::WriteOnly | QFile::Truncate));
+		file.write(token.toUtf8());
+	}
+
+	static QString readTokenFile()
+	{
+		QFile file(PortalSession::restoreTokenFilePath());
+		if (file.open(QFile::ReadOnly) == false)
+		{
+			return {};
+		}
+		return QString::fromUtf8(file.readAll());
+	}
+
+	static int fileMode(const QString& path)
+	{
+		struct stat status{};
+		if (::lstat(QFile::encodeName(path).constData(), &status) != 0)
+		{
+			return -1;
+		}
+		return int(status.st_mode & 07777);
+	}
+
 	static void setMutter(bool mutter)
 	{
 		auto request = QDBusMessage::createMethodCall(FakePortalService, FakePortalObjectPath, TestInterface,
@@ -878,7 +1854,8 @@ private:
 		}
 		// PipeWireFramebuffer takes ownership of the descriptor
 		::close(session.pipewireFd());
-		++m_sessionNumber;
+		// also counts the sessions of a retry
+		m_sessionNumber = persistenceState().value(6).toInt();
 		return true;
 	}
 
@@ -894,8 +1871,9 @@ private:
 
 	static QVariantList portalState()
 	{
-		const auto request = QDBusMessage::createMethodCall(FakePortalService, FakePortalObjectPath, TestInterface,
-															QStringLiteral("State"));
+		auto request = QDBusMessage::createMethodCall(FakePortalService, FakePortalObjectPath, TestInterface,
+													  QStringLiteral("State"));
+		request.setAutoStartService(false);
 		return QDBusConnection::sessionBus().call(request).arguments();
 	}
 
@@ -920,7 +1898,7 @@ private:
 int main(int argc, char** argv)
 {
 	QGuiApplication application(argc, argv);
-	QGuiApplication::setDesktopFileName(QStringLiteral("io.veyon.PortalSessionTest"));
+	QGuiApplication::setDesktopFileName(TestAppId);
 
 	if (application.arguments().contains(QStringLiteral("--fake-portal")))
 	{
@@ -928,11 +1906,21 @@ int main(int argc, char** argv)
 		qDBusRegisterMetaType<Stream>();
 		qDBusRegisterMetaType<QList<Stream>>();
 
-		FakePortal portal;
+		auto registry = FakePortal::Registry::Available;
+		if (application.arguments().contains(QStringLiteral("--without-registry")))
+		{
+			registry = FakePortal::Registry::Missing;
+		}
+		else if (application.arguments().contains(QStringLiteral("--unreachable-registry")))
+		{
+			registry = FakePortal::Registry::NoReply;
+		}
+		FakePortal portal(registry);
 		auto connection = QDBusConnection::sessionBus();
 		if (connection.registerService(FakePortalService) == false ||
 			connection.registerVirtualObject(QStringLiteral("/org/freedesktop/portal"), &portal,
-											 QDBusConnection::SubPath) == false)
+											 QDBusConnection::SubPath) == false ||
+			connection.registerVirtualObject(ScreenSaverObjectPath, &portal) == false)
 		{
 			return 1;
 		}
