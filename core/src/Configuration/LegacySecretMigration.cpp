@@ -7,7 +7,7 @@
 #include "Configuration/LegacySecretMigration.h"
 #include "Configuration/Object.h"
 #include "Configuration/Password.h"
-#include "Configuration/SecretProperties.h"
+#include "Configuration/SecretPropertyRegistry.h"
 #include "Configuration/SecretReference.h"
 #include "CryptoCore.h"
 #include "SecretExport.h"
@@ -57,7 +57,7 @@ static std::optional<Veyon::Crypto::SecureBuffer> decryptLegacyValue(const QStri
 
 bool LegacySecretMigration::hasLegacySecrets(const Object& configuration)
 {
-	for (const auto& secretProperty : SecretProperties)
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
 	{
 		if (secretProperty.isLegacyPassword && SecretReference::isLegacyValue(storedValue(configuration, secretProperty)))
 		{
@@ -88,7 +88,7 @@ LegacySecretMigration::Result LegacySecretMigration::migrate(Object& configurati
 
 	auto result = Result::Migrated;
 
-	for (const auto& secretProperty : SecretProperties)
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
 	{
 		const auto legacyValue = storedValue(configuration, secretProperty);
 		if (secretProperty.isLegacyPassword == false || SecretReference::isLegacyValue(legacyValue) == false)
@@ -96,7 +96,7 @@ LegacySecretMigration::Result LegacySecretMigration::migrate(Object& configurati
 			continue;
 		}
 
-		const QString propertyKey = secretProperty.parentKey + QLatin1Char('/') + secretProperty.key;
+		const auto propertyKey = secretProperty.propertyKey();
 		const auto reference = SecretReference(secretProperty.secretKey).toString();
 
 		// a legacy value (e.g. re-applied by a GPO or configuration management) never replaces a
@@ -156,7 +156,7 @@ QStringList LegacySecretMigration::missingSecretKeys(const Object& configuration
 	const auto storedKeys = SecretStore::keys();
 
 	QStringList missingKeys;
-	for (const auto& secretProperty : SecretProperties)
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
 	{
 		const auto reference = SecretReference::fromString(storedValue(configuration, secretProperty));
 		if (reference.isValid() && storedKeys.contains(reference.key()) == false &&
@@ -182,7 +182,7 @@ bool LegacySecretMigration::scrubConfiguration(Object& configuration)
 		changed = true;
 	}
 
-	for (const auto& secretProperty : SecretProperties)
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
 	{
 		const auto value = storedValue(configuration, secretProperty);
 		const auto ownReference = SecretReference(secretProperty.secretKey).toString();
@@ -195,6 +195,65 @@ bool LegacySecretMigration::scrubConfiguration(Object& configuration)
 	}
 
 	return changed;
+}
+
+
+
+static bool writeBackup(const Object& configuration)
+{
+	const auto backup = QJsonDocument(JsonStore::toJsonObject(&configuration)).toJson();
+	return backup.size() <= Veyon::Crypto::SecureBuffer::MaximumSize &&
+		SecretStore::write(LegacySecretMigration::preMigrationConfigurationKey(), Veyon::Crypto::SecureBuffer::fromByteArray(backup));
+}
+
+
+
+bool LegacySecretMigration::backUpConfiguration(const Object& storedConfiguration)
+{
+	const auto storedKeys = SecretStore::keys();
+
+	if (storedKeys.contains(preMigrationConfigurationKey()) == false)
+	{
+		return writeBackup(storedConfiguration);
+	}
+
+	// extend the backup of the first migration by the legacy values migrated now, e.g. of a
+	// plugin installed since, and keep everything else of it
+	const auto previousBackup = SecretStore::read(preMigrationConfigurationKey());
+	if (previousBackup.has_value() == false)
+	{
+		return false;
+	}
+	QJsonParseError parseError{};
+	const auto previousDocument = QJsonDocument::fromJson(previousBackup->toUnprotectedByteArray(), &parseError);
+	if (parseError.error != QJsonParseError::NoError || previousDocument.isObject() == false)
+	{
+		vCritical() << "invalid pre-migration configuration backup";
+		return false;
+	}
+	Object backup;
+	JsonStore::loadJsonObject(&backup, previousDocument.object());
+
+	auto changed = false;
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
+	{
+		// only values migrate() moves into the SecretStore, not the ones it ignores
+		const auto value = storedValue(storedConfiguration, secretProperty);
+		if (secretProperty.isLegacyPassword && SecretReference::isLegacyValue(value) &&
+			storedKeys.contains(secretProperty.secretKey) == false && storedValue(backup, secretProperty) != value)
+		{
+			backup.setValue(secretProperty.key, value, secretProperty.parentKey);
+			changed = true;
+		}
+	}
+
+	if (changed == false)
+	{
+		return true;
+	}
+
+	vInfo() << "extending the pre-migration configuration backup by newly migrated legacy values";
+	return writeBackup(backup);
 }
 
 
@@ -217,18 +276,14 @@ LegacySecretMigration::Result LegacySecretMigration::migrateStoredConfiguration(
 	{
 		if (storedConfiguration.value(SecretMigrationVersionKey, CoreGroup, 0).toInt() >= MigrationVersion)
 		{
-			vWarning() << "legacy encrypted secret re-applied by configuration management - update the policy";
+			vWarning() << "legacy encrypted secret found after the first migration - re-applied by configuration "
+						  "management (update the policy) or of a plugin installed since";
 		}
 
-		if (SecretStore::keys().contains(preMigrationConfigurationKey()) == false)
+		if (backUpConfiguration(storedConfiguration) == false)
 		{
-			const auto backup = QJsonDocument(JsonStore::toJsonObject(&storedConfiguration)).toJson();
-			if (backup.size() > Veyon::Crypto::SecureBuffer::MaximumSize ||
-				SecretStore::write(preMigrationConfigurationKey(), Veyon::Crypto::SecureBuffer::fromByteArray(backup)) == false)
-			{
-				vCritical() << "failed to back up the configuration - not migrating legacy secrets";
-				return Result::Failed;
-			}
+			vCritical() << "failed to back up the configuration - not migrating legacy secrets";
+			return Result::Failed;
 		}
 
 		result = migrate(storedConfiguration, cryptoCore);
@@ -248,7 +303,7 @@ LegacySecretMigration::Result LegacySecretMigration::migrateStoredConfiguration(
 	}
 	storedConfiguration.flushStore();
 
-	for (const auto& secretProperty : SecretProperties)
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
 	{
 		const auto value = storedValue(storedConfiguration, secretProperty);
 		if (SecretReference::fromString(value).isValid())
@@ -268,7 +323,7 @@ int LegacySecretMigration::removeLegacySecrets(Object& configuration)
 {
 	int count = 0;
 
-	for (const auto& secretProperty : SecretProperties)
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
 	{
 		if (secretProperty.isLegacyPassword && SecretReference::isLegacyValue(storedValue(configuration, secretProperty)))
 		{

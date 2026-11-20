@@ -7,7 +7,7 @@
 #include <QtTest>
 
 #include "Configuration/JsonStore.h"
-#include "Configuration/SecretProperties.h"
+#include "Configuration/SecretPropertyRegistry.h"
 #include "ExternalVncServerConfiguration.h"
 #include "LdapClient.h"
 #include "LdapConfiguration.h"
@@ -146,6 +146,26 @@ private:
 	}
 
 private Q_SLOTS:
+	// copies of the rows LdapPlugin::secretProperties() and ExternalVncServer::secretProperties()
+	// declare, since the plugins are not loaded here; SecretPropertyPluginsTest checks the real rows
+	// of the loaded plugins against their properties
+	void initTestCase()
+	{
+		QVERIFY(Configuration::SecretPropertyRegistry::add({QStringLiteral("LDAP"), QStringLiteral("BindPassword"),
+															QStringLiteral("ldap/bindPassword"), true},
+														   Plugin::Uid{QStringLiteral("6f0a491e-c1c6-4338-8244-f823b0bf8670")},
+														   QStringLiteral("LDAP")));
+		QVERIFY(Configuration::SecretPropertyRegistry::add({QStringLiteral("ExternalVncServer"), QStringLiteral("Password"),
+															QStringLiteral("vncserver-external/password"), true},
+														   Plugin::Uid{QStringLiteral("67dfc1c1-8f37-4539-a298-16e74e34fd8b")},
+														   QStringLiteral("ExternalVncServer")));
+	}
+
+	void cleanupTestCase()
+	{
+		Configuration::SecretPropertyRegistry::resetForTests();
+	}
+
 	void init()
 	{
 		m_backend.m_secrets.clear();
@@ -179,9 +199,9 @@ private Q_SLOTS:
 		runClient(counter, false);
 	}
 
-	// the property of the plugin and the static registry of secret properties agree
-	// every SecretReference property (core and plugins with secrets) has a row in the static
-	// registry with a matching default value and vice versa (WP4 re-review N6)
+	// the configuration classes and the copied rows agree: every SecretReference property has a
+	// row in the registry with a matching default value and vice versa (WP4 re-review N6; for the
+	// rows of the loaded plugins see SecretPropertyPluginsTest)
 	void registeredSecretProperties()
 	{
 		QTemporaryDir directory;
@@ -198,15 +218,15 @@ private Q_SLOTS:
 			{
 				continue;
 			}
-			const auto secretProperty = Configuration::findSecretProperty(property->parentKey(), property->key());
-			QVERIFY2(secretProperty, qPrintable(property->absoluteKey()));
+			const auto secretProperty = Configuration::SecretPropertyRegistry::find(property->parentKey(), property->key());
+			QVERIFY2(secretProperty.has_value(), qPrintable(property->absoluteKey()));
 			QCOMPARE(property->defaultValue(), Configuration::SecretReference::defaultValue(secretProperty->secretKey));
 			foundSecretKeys.append(secretProperty->secretKey);
 		}
 
-		for (const auto& secretProperty : Configuration::SecretProperties)
+		for (const auto& secretProperty : Configuration::SecretPropertyRegistry::properties())
 		{
-			QVERIFY2(foundSecretKeys.contains(secretProperty.secretKey), secretProperty.secretKey.data());
+			QVERIFY2(foundSecretKeys.contains(secretProperty.secretKey), qPrintable(secretProperty.secretKey));
 		}
 	}
 

@@ -10,6 +10,7 @@
 #include <QRadioButton>
 #include <QSpinBox>
 
+#include "Configuration/SecretPropertyRegistry.h"
 #include "Configuration/UiMapping.h"
 #include "SecretStore.h"
 
@@ -65,6 +66,18 @@ static void updateSecretWidget(const Configuration::TypedProperty<SecretReferenc
 		widget->setEnabled(false);
 		widget->setPlaceholderText(QCoreApplication::translate("Configuration::UiMapping",
 															   "requires administrator privileges"));
+		return;
+	}
+
+	// e.g. a conflicting row of another plugin: the property is disabled instead of silently
+	// ignoring what is entered (03-secretstore-config.md §3a)
+	if (Configuration::SecretPropertyRegistry::isRegistered(property) == false)
+	{
+		widget->setEnabled(false);
+		widget->setPlaceholderText(QCoreApplication::translate("Configuration::UiMapping", "not available"));
+		widget->setToolTip(QCoreApplication::translate("Configuration::UiMapping",
+													   "This secret property is not registered with its secret key. "
+													   "See the log file for details."));
 		return;
 	}
 
@@ -169,7 +182,7 @@ void UiMapping::connectWidgetToProperty(const Configuration::TypedProperty<QStri
 void UiMapping::connectWidgetToProperty(const Configuration::TypedProperty<SecretReference>& property, QLineEdit* widget)
 {
 	QObject::connect(widget, &QLineEdit::editingFinished, property.lambdaContext(), [&property, widget]() {
-		const auto reference = SecretReference::fromString(property.defaultValue().toString());
+		const auto reference = Configuration::SecretPropertyRegistry::ownReference(property);
 		if (widget->text().isEmpty() || reference.isValid() == false || SecretStore::isAvailable() == false)
 		{
 			return;

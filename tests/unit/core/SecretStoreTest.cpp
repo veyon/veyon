@@ -11,7 +11,7 @@
 #include "Configuration/JsonStore.h"
 #include "Configuration/LegacySecretMigration.h"
 #include "Configuration/Proxy.h"
-#include "Configuration/SecretProperties.h"
+#include "Configuration/SecretPropertyRegistry.h"
 #include "CryptoCore.h"
 #include "PlatformSecretFunctions.h"
 #include "SecretExport.h"
@@ -21,8 +21,13 @@
 #include <map>
 
 using Configuration::LegacySecretMigration;
+using Configuration::SecretPropertyRegistry;
 using Configuration::SecretReference;
 using Veyon::Crypto::SecureBuffer;
+
+static const Plugin::Uid LdapPluginUid{QStringLiteral("6f0a491e-c1c6-4338-8244-f823b0bf8670")};
+static const Plugin::Uid ExternalVncServerUid{QStringLiteral("67dfc1c1-8f37-4539-a298-16e74e34fd8b")};
+static const Plugin::Uid AddOnUid{QStringLiteral("d3b5e8a1-2c4f-4a96-8e17-5b0c9f6d2a78")};
 
 // in-memory backend standing in for the platform implementations (tested separately)
 class MemorySecretFunctions : public PlatformSecretFunctions
@@ -95,6 +100,13 @@ public:
 DECLARE_CONFIG_PROXY(TestSecretConfiguration, FOREACH_TEST_SECRET_CONFIG_PROPERTY)
 IMPLEMENT_CONFIG_PROXY(TestSecretConfiguration)
 
+// a secret property of a plugin which is not loaded
+#define FOREACH_UNREGISTERED_SECRET_CONFIG_PROPERTY(OP) \
+	OP(UnregisteredSecretConfiguration, m_configuration, Configuration::SecretReference, clientSecret, setClientSecret, "ClientSecret", "NotInstalled", Configuration::SecretReference::defaultValue(QStringLiteral("not-installed/clientSecret")), Configuration::Property::Flag::Standard)
+
+DECLARE_CONFIG_PROXY(UnregisteredSecretConfiguration, FOREACH_UNREGISTERED_SECRET_CONFIG_PROPERTY)
+IMPLEMENT_CONFIG_PROXY(UnregisteredSecretConfiguration)
+
 
 // 03-secretstore-config.md §6 (platform-independent part; file permissions, symlinks and
 // atomicity of the Linux backend: tests/unit/LinuxSecretFunctionsTest.cpp)
@@ -154,10 +166,27 @@ private Q_SLOTS:
 	{
 		QVERIFY(m_temporaryDirectory.isValid());
 		m_cryptoCore = new CryptoCore;
+
+		// copies of the rows of the LDAP and external VNC server plugins (LdapPlugin,
+		// ExternalVncServer; checked against the loaded plugins by SecretPropertyPluginsTest) and of
+		// an add-on, as the PluginManager adds them
+		QVERIFY(SecretPropertyRegistry::add({QStringLiteral("LDAP"), QStringLiteral("BindPassword"),
+											 QStringLiteral("ldap/bindPassword"), true},
+											LdapPluginUid, QStringLiteral("LDAP")));
+		QVERIFY(SecretPropertyRegistry::add({QStringLiteral("ExternalVncServer"), QStringLiteral("Password"),
+											 QStringLiteral("vncserver-external/password"), true},
+											ExternalVncServerUid, QStringLiteral("ExternalVncServer")));
+		QVERIFY(SecretPropertyRegistry::add({QStringLiteral("AddOn/Client"), QStringLiteral("Secret"),
+											 QStringLiteral("add-on/clientSecret"), true},
+											AddOnUid, QStringLiteral("AddOn")));
+		QVERIFY(SecretPropertyRegistry::add({QStringLiteral("AddOn/Client"), QStringLiteral("CertificateKey"),
+											 QStringLiteral("add-on/clientCertificateKey"), false},
+											AddOnUid, QStringLiteral("AddOn")));
 	}
 
 	void cleanupTestCase()
 	{
+		SecretPropertyRegistry::resetForTests();
 		delete m_cryptoCore;
 	}
 
@@ -310,24 +339,27 @@ private Q_SLOTS:
 		QCOMPARE(m_backend.value(QStringLiteral("ldap/bindPassword")), QByteArray(MarkerSecret));
 	}
 
-	// L8: the static registry decides which configuration keys are secrets
+	// L8: the registry decides which configuration keys are secrets
 	void secretPropertyRegistry()
 	{
 		QStringList secretKeys;
-		for (const auto& secretProperty : Configuration::SecretProperties)
+		for (const auto& secretProperty : SecretPropertyRegistry::properties())
 		{
 			QVERIFY(SecretStore::isValidKey(secretProperty.secretKey));
 			QVERIFY(secretKeys.contains(secretProperty.secretKey) == false);
 			secretKeys.append(secretProperty.secretKey);
-			QCOMPARE(Configuration::findSecretProperty(secretProperty.parentKey, secretProperty.key), &secretProperty);
+			const auto foundProperty = SecretPropertyRegistry::find(secretProperty.parentKey, secretProperty.key);
+			QVERIFY(foundProperty.has_value());
+			QCOMPARE(foundProperty->secretKey, secretProperty.secretKey);
 		}
+		QCOMPARE(SecretPropertyRegistry::secretKeys(), secretKeys);
 		QVERIFY(secretKeys.contains(QStringLiteral("ldap/bindPassword")));
 		QVERIFY(secretKeys.contains(QStringLiteral("vncserver-external/password")));
-		QVERIFY(Configuration::findSecretProperty(QStringLiteral("LDAP"), QStringLiteral("BindDN")) == nullptr);
-		QVERIFY(Configuration::findSecretProperty(QStringLiteral("Foo"), QStringLiteral("MyPassword")) == nullptr);
+		QVERIFY(SecretPropertyRegistry::find(QStringLiteral("LDAP"), QStringLiteral("BindDN")).has_value() == false);
+		QVERIFY(SecretPropertyRegistry::find(QStringLiteral("Foo"), QStringLiteral("MyPassword")).has_value() == false);
 
 		// N4: case variants and empty key components never bypass the registry
-		QVERIFY(Configuration::findSecretProperty(QStringLiteral("ldap"), QStringLiteral("bindpassword")));
+		QVERIFY(SecretPropertyRegistry::find(QStringLiteral("ldap"), QStringLiteral("bindpassword")).has_value());
 		QString key;
 		QString parentKey;
 		QVERIFY(Configuration::splitConfigurationKey(QStringLiteral("LDAP/BindPassword"), key, parentKey));
@@ -342,13 +374,17 @@ private Q_SLOTS:
 		}
 
 		// N7: unsetting a group removes the secrets of its properties
-		QCOMPARE(Configuration::secretKeysBelow(QStringLiteral("LDAP")), QStringList{QStringLiteral("ldap/bindPassword")});
-		QCOMPARE(Configuration::secretKeysBelow(QStringLiteral("ldap/bindpassword")), QStringList{QStringLiteral("ldap/bindPassword")});
-		QCOMPARE(Configuration::secretKeysBelow(QStringLiteral("ExternalVncServer")),
+		QCOMPARE(SecretPropertyRegistry::secretKeysBelow(QStringLiteral("LDAP")), QStringList{QStringLiteral("ldap/bindPassword")});
+		QCOMPARE(SecretPropertyRegistry::secretKeysBelow(QStringLiteral("ldap/bindpassword")), QStringList{QStringLiteral("ldap/bindPassword")});
+		QCOMPARE(SecretPropertyRegistry::secretKeysBelow(QStringLiteral("ExternalVncServer")),
 				 QStringList{QStringLiteral("vncserver-external/password")});
-		QVERIFY(Configuration::secretKeysBelow(QStringLiteral("LDAP/BindDN")).isEmpty());
-		QVERIFY(Configuration::secretKeysBelow(QStringLiteral("LDA")).isEmpty());
-		QVERIFY(Configuration::secretKeysBelow(QStringLiteral("Network")).isEmpty());
+		QVERIFY(SecretPropertyRegistry::secretKeysBelow(QStringLiteral("LDAP/BindDN")).isEmpty());
+		QVERIFY(SecretPropertyRegistry::secretKeysBelow(QStringLiteral("LDA")).isEmpty());
+		QVERIFY(SecretPropertyRegistry::secretKeysBelow(QStringLiteral("Network")).isEmpty());
+		// rows of plugins (add-ons), also in sub groups
+		QCOMPARE(SecretPropertyRegistry::secretKeysBelow(QStringLiteral("AddOn")),
+				 (QStringList{QStringLiteral("add-on/clientSecret"), QStringLiteral("add-on/clientCertificateKey")}));
+		QVERIFY(SecretPropertyRegistry::secretKeysBelow(QStringLiteral("NotInstalled")).isEmpty());
 	}
 
 	void secretReference()
@@ -389,6 +425,64 @@ private Q_SLOTS:
 		proxy.setBindPassword(SecretReference(QStringLiteral("ldap/bindPassword")));
 		QCOMPARE(value(configuration, QStringLiteral("BindPassword"), QStringLiteral("LDAP")),
 				 QStringLiteral("secret:ldap/bindPassword"));
+	}
+
+	// §3a: a property which is not in the registry (e.g. its row was rejected) is never resolved
+	void unregisteredSecretReferenceProperty()
+	{
+		Configuration::JsonStore store(Configuration::Store::Scope::System, configurationFile(QStringLiteral("unregistered")));
+		VeyonConfiguration configuration(&store);
+		UnregisteredSecretConfiguration proxy(&configuration);
+
+		QVERIFY(proxy.clientSecretProperty().isSecretReference());
+		QVERIFY(proxy.clientSecret().isValid() == false);
+		QCOMPARE(m_logMessages.filter(QStringLiteral("is not registered")).size(), 1);
+
+		// logged once per property, not on every access (WP26 review L5)
+		QVERIFY(proxy.clientSecret().isValid() == false);
+		QVERIFY(SecretPropertyRegistry::isRegistered(proxy.clientSecretProperty()) == false);
+		QCOMPARE(m_logMessages.filter(QStringLiteral("is not registered")).size(), 1);
+	}
+
+	// a row whose secret key differs from the property's default value doesn't resolve either
+	void secretKeyDiffersFromDefault()
+	{
+		Configuration::Object configuration;
+		Configuration::TypedProperty<SecretReference> property(&configuration, QStringLiteral("Secret"), QStringLiteral("Mismatch"),
+															   SecretReference::defaultValue(QStringLiteral("mismatch/secret")),
+															   Configuration::Property::Flag::Standard);
+		QVERIFY(SecretPropertyRegistry::add({QStringLiteral("Mismatch"), QStringLiteral("Secret"), QStringLiteral("mismatch/other"), false},
+											AddOnUid, QStringLiteral("AddOn")));
+		m_backend.m_secrets.emplace(QStringLiteral("mismatch/other"), SecureBuffer::fromByteArray(MarkerSecret));
+		configuration.setValue(QStringLiteral("Secret"), QStringLiteral("secret:mismatch/other"), QStringLiteral("Mismatch"));
+
+		QVERIFY(property.value().isValid() == false);
+		QVERIFY(SecretPropertyRegistry::isRegistered(property) == false);
+	}
+
+	// M1 of the WP26 review: config clear and the configurator reset remove all secrets outside
+	// the reserved scopes, also those of plugins which are not loaded
+	void removeUnreservedSecrets()
+	{
+		for (const auto& key : {QStringLiteral("ldap/bindPassword"), QStringLiteral("not-installed/clientSecret"),
+								QStringLiteral("add-on/ownKey"), QStringLiteral("core/preMigrationConfig"),
+								QStringLiteral("core/brokerClientKey"), QStringLiteral("tls/hostKey"),
+								QStringLiteral("pki/caKey"), QStringLiteral("ipc/key")})
+		{
+			m_backend.m_secrets.emplace(key, SecureBuffer::fromByteArray(MarkerSecret));
+		}
+
+		auto removedKeys = SecretPropertyRegistry::removeUnreservedSecrets();
+		QVERIFY(removedKeys.has_value());
+		removedKeys->sort();
+		QCOMPARE(*removedKeys, (QStringList{QStringLiteral("add-on/ownKey"), QStringLiteral("ldap/bindPassword"),
+											QStringLiteral("not-installed/clientSecret")}));
+		auto keys = SecretStore::keys();
+		keys.sort();
+		QCOMPARE(keys, (QStringList{QStringLiteral("core/brokerClientKey"), QStringLiteral("core/preMigrationConfig"),
+									QStringLiteral("ipc/key"), QStringLiteral("pki/caKey"), QStringLiteral("tls/hostKey")}));
+
+		QCOMPARE(SecretPropertyRegistry::removeUnreservedSecrets(), QStringList());
 	}
 
 	// H1 of the WP4 review: top-level values (e.g. the secrets document of an export) must be removable
@@ -458,6 +552,120 @@ private Q_SLOTS:
 		m_backend.m_secrets.erase(QStringLiteral("ldap/bindPassword"));
 		QCOMPARE(LegacySecretMigration::migrate(configuration, *m_cryptoCore), LegacySecretMigration::Result::NothingToMigrate);
 		QVERIFY(m_backend.m_secrets.count(QStringLiteral("ldap/bindPassword")) == 0);
+	}
+
+	// a former password property declared by a plugin (add-on) is migrated like the core ones;
+	// its non-legacy secret property is not touched
+	void migrationOfPluginSecret()
+	{
+		Configuration::JsonStore store(Configuration::Store::Scope::System, configurationFile(QStringLiteral("add-on")));
+		VeyonConfiguration configuration(&store);
+		configuration.setValue(QStringLiteral("Secret"), legacyValue(MarkerSecret), QStringLiteral("AddOn/Client"));
+		configuration.setValue(QStringLiteral("CertificateKey"), QStringLiteral("plain"), QStringLiteral("AddOn/Client"));
+
+		QVERIFY(LegacySecretMigration::hasLegacySecrets(configuration));
+		QCOMPARE(LegacySecretMigration::migrate(configuration, *m_cryptoCore), LegacySecretMigration::Result::Migrated);
+		QCOMPARE(m_backend.value(QStringLiteral("add-on/clientSecret")), QByteArray(MarkerSecret));
+		QCOMPARE(value(configuration, QStringLiteral("Secret"), QStringLiteral("AddOn/Client")),
+				 QStringLiteral("secret:add-on/clientSecret"));
+		QCOMPARE(value(configuration, QStringLiteral("CertificateKey"), QStringLiteral("AddOn/Client")), QStringLiteral("plain"));
+		QVERIFY(m_backend.m_secrets.count(QStringLiteral("add-on/clientCertificateKey")) == 0);
+		QVERIFY(LegacySecretMigration::hasLegacySecrets(configuration) == false);
+	}
+
+	// §3a: values of properties of plugins which are not loaded are left untouched, also at
+	// privileged start, so that they can be migrated once the plugin is installed
+	void unregisteredPropertiesUntouched()
+	{
+		const auto fileName = configurationFile(QStringLiteral("not-installed"));
+		const auto legacyPassword = legacyValue(MarkerSecret);
+		Configuration::JsonStore store(Configuration::Store::Scope::System, fileName);
+		VeyonConfiguration stored(&store);
+		stored.setValue(QStringLiteral("ClientSecret"), legacyPassword, QStringLiteral("NotInstalled"));
+		stored.setValue(QStringLiteral("ClientCertificateKey"), QStringLiteral("secret:not-installed/clientCertificateKey"),
+						QStringLiteral("NotInstalled"));
+		stored.setValue(QStringLiteral("Other"), QStringLiteral("secret:pki/caKey"), QStringLiteral("NotInstalled"));
+		VeyonConfiguration running(&store);
+
+		QVERIFY(LegacySecretMigration::hasLegacySecrets(stored) == false);
+		QCOMPARE(LegacySecretMigration::migrateStoredConfiguration(stored, running, *m_cryptoCore),
+				 LegacySecretMigration::Result::NothingToMigrate);
+		QVERIFY(LegacySecretMigration::scrubConfiguration(stored) == false);
+		QCOMPARE(LegacySecretMigration::removeLegacySecrets(stored), 0);
+		QVERIFY(LegacySecretMigration::missingSecretKeys(stored).isEmpty());
+
+		QCOMPARE(value(stored, QStringLiteral("ClientSecret"), QStringLiteral("NotInstalled")), legacyPassword);
+		QCOMPARE(value(stored, QStringLiteral("ClientCertificateKey"), QStringLiteral("NotInstalled")),
+				 QStringLiteral("secret:not-installed/clientCertificateKey"));
+		QCOMPARE(value(stored, QStringLiteral("Other"), QStringLiteral("NotInstalled")), QStringLiteral("secret:pki/caKey"));
+		QVERIFY(m_backend.m_secrets.empty());
+
+		// once the plugin is installed, the next privileged start migrates the legacy value
+		QVERIFY(SecretPropertyRegistry::add({QStringLiteral("NotInstalled"), QStringLiteral("ClientSecret"),
+											 QStringLiteral("not-installed/clientSecret"), true},
+											Plugin::Uid{QStringLiteral("0c6a4f1e-3b8d-4e27-9f50-7d2a1c9e8b43")},
+											QStringLiteral("NotInstalled")));
+		QCOMPARE(LegacySecretMigration::migrateStoredConfiguration(stored, running, *m_cryptoCore),
+				 LegacySecretMigration::Result::Migrated);
+		QCOMPARE(m_backend.value(QStringLiteral("not-installed/clientSecret")), QByteArray(MarkerSecret));
+		QCOMPARE(value(stored, QStringLiteral("ClientSecret"), QStringLiteral("NotInstalled")),
+				 QStringLiteral("secret:not-installed/clientSecret"));
+		QCOMPARE(value(running, QStringLiteral("ClientSecret"), QStringLiteral("NotInstalled")),
+				 QStringLiteral("secret:not-installed/clientSecret"));
+		QCOMPARE(value(stored, QStringLiteral("Other"), QStringLiteral("NotInstalled")), QStringLiteral("secret:pki/caKey"));
+	}
+
+	// L2 of the WP26 review: a plugin installed after the first migration; its legacy value is
+	// added to the existing pre-migration backup, the rest of the backup is kept
+	void backupExtendedByLaterMigration()
+	{
+		const auto fileName = configurationFile(QStringLiteral("installed-later"));
+		const auto ldapPassword = legacyValue(MarkerSecret);
+		const auto laterPassword = legacyValue("later-secret");
+		Configuration::JsonStore store(Configuration::Store::Scope::System, fileName);
+		VeyonConfiguration stored(&store);
+		stored.setValue(QStringLiteral("BindPassword"), ldapPassword, QStringLiteral("LDAP"));
+		stored.setValue(QStringLiteral("ClientSecret"), laterPassword, QStringLiteral("InstalledLater"));
+		VeyonConfiguration running(&store);
+
+		QCOMPARE(LegacySecretMigration::migrateStoredConfiguration(stored, running, *m_cryptoCore),
+				 LegacySecretMigration::Result::Migrated);
+		const auto firstBackup = m_backend.value(QStringLiteral("core/preMigrationConfig"));
+		QVERIFY(firstBackup.contains(ldapPassword.toLatin1()));
+
+		// the backup is not rewritten as long as nothing is migrated
+		QCOMPARE(LegacySecretMigration::migrateStoredConfiguration(stored, running, *m_cryptoCore),
+				 LegacySecretMigration::Result::NothingToMigrate);
+		QCOMPARE(m_backend.value(QStringLiteral("core/preMigrationConfig")), firstBackup);
+
+		QVERIFY(SecretPropertyRegistry::add({QStringLiteral("InstalledLater"), QStringLiteral("ClientSecret"),
+											 QStringLiteral("installed-later/clientSecret"), true},
+											Plugin::Uid{QStringLiteral("8e1f2b6c-4d7a-4c39-a05e-3f9b2d6c1e84")},
+											QStringLiteral("InstalledLater")));
+		// other changes since the first backup don't go into it
+		stored.setValue(QStringLiteral("Port"), 1234, QStringLiteral("InstalledLater"));
+		m_logMessages.clear();
+		QCOMPARE(LegacySecretMigration::migrateStoredConfiguration(stored, running, *m_cryptoCore),
+				 LegacySecretMigration::Result::Migrated);
+		QCOMPARE(m_backend.value(QStringLiteral("installed-later/clientSecret")), QByteArray("later-secret"));
+		QVERIFY(m_logMessages.filter(QStringLiteral("plugin installed since")).isEmpty() == false);
+
+		const auto backup = QJsonDocument::fromJson(m_backend.value(QStringLiteral("core/preMigrationConfig")));
+		QVERIFY(backup.isObject());
+		Configuration::Object backupConfiguration;
+		Configuration::JsonStore::loadJsonObject(&backupConfiguration, backup.object());
+		QCOMPARE(value(backupConfiguration, QStringLiteral("BindPassword"), QStringLiteral("LDAP")), ldapPassword);
+		QCOMPARE(value(backupConfiguration, QStringLiteral("ClientSecret"), QStringLiteral("InstalledLater")), laterPassword);
+		QVERIFY(backupConfiguration.hasValue(QStringLiteral("Port"), QStringLiteral("InstalledLater")) == false);
+
+		// an unreadable backup stops the migration instead of losing it
+		stored.setValue(QStringLiteral("ClientSecret"), legacyValue("other-secret"), QStringLiteral("InstalledLater"));
+		m_backend.m_secrets.erase(QStringLiteral("installed-later/clientSecret"));
+		m_backend.m_secrets[QStringLiteral("core/preMigrationConfig")] = SecureBuffer::fromByteArray("no json");
+		QCOMPARE(LegacySecretMigration::migrateStoredConfiguration(stored, running, *m_cryptoCore),
+				 LegacySecretMigration::Result::Failed);
+		QVERIFY(m_backend.m_secrets.count(QStringLiteral("installed-later/clientSecret")) == 0);
+		QCOMPARE(m_backend.value(QStringLiteral("core/preMigrationConfig")), QByteArray("no json"));
 	}
 
 	void migrationOfSpecialValues()
