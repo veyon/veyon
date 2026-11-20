@@ -105,8 +105,13 @@ left to Qt: Qt ≥ 6.10 registers `QGuiApplication::desktopFileName()` (set to
 and older Qt versions may call e.g. the Settings portal on it before. A refused
 registration because the connection is registered with that instance already
 (by an earlier start) is logged at debug level; portals without the registry
-keep using the systemd scope. Restore tokens are stored per app ID, so a
-changed app ID silently invalidates them.
+keep using the systemd scope. If the portal doesn't answer the registration
+(e.g. it is still starting at login), no session is started, since another
+call would make the portal derive the app ID itself, and the start is retried
+after 5 s. A start waiting for a response of a portal instance which goes
+away (e.g. while the consent dialog is open) fails and is retried the same way.
+Restore tokens are stored per app ID, so a changed app ID silently
+invalidates them.
 
 The **XDG `.desktop` file** `io.veyon.veyon-server.desktop` is installed to
 `/usr/share/applications/`. The portal reads `Name=Veyon Server` from it to
@@ -144,6 +149,13 @@ is the only supported way to avoid a dialog per user and login.
   token in the location used by builds with Qt < 6.7
   (`~/.local/share/veyon/portal-restore-token`) is moved once and the old file
   removed.
+* **Shared home directories:** the token file is per home directory, the
+  approval it names per computer (the portal's permission store and the
+  monitor stored with it). With one account whose home (e.g. on NFS) is used
+  on several computers, a login on another computer finds a token for a
+  monitor that isn't there, takes the restore-without-stream path below and
+  asks again, and the computers overwrite each other's token. That is no worse
+  than without persistence, but persistence doesn't help such setups.
 * **Token lifecycle:** xdg-desktop-portal deletes its entry for a token when
   `SelectDevices` receives it and stores it again only if `Start` succeeds.
   The token returned by `Start` therefore always replaces the stored one, and
