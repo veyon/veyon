@@ -81,13 +81,10 @@ public:
 	QString outputDirectory() const;
 
 	QString outputFilePath(ComputerControlInterface::Pointer computerControlInterface,
-						   const QString& remoteFileName) const;
+						   const QString& fileName) const;
 
 	// maps characters not allowed in file names to "_"
 	static QString safeGroupingValue(QString value);
-	static QString withoutHiddenComponents(const QString& relativePath);
-	static bool hasHiddenDirectory(const QString& baseDirectory, const QString& outputDirectory);
-	static QString unusedFilePath(const QString& filePath);
 
 	void start();
 	void stop();

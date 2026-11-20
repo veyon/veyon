@@ -207,16 +207,6 @@ QStringList FileTransferPlugin::sensitiveArguments(Feature::Uid featureUid) cons
 bool FileTransferPlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 										const ComputerControlInterfaceList& computerControlInterfaces)
 {
-	// distributing and collecting files reads and writes local files of the calling process; never in
-	// veyon-service (WebAPI), which runs as root/SYSTEM and would read or write files there for any
-	// network client (security review S3)
-	if ((featureUid == m_distributeFilesFeature.uid() || featureUid == m_collectFilesFeature.uid()) &&
-		VeyonCore::component() != VeyonCore::Component::Master && VeyonCore::component() != VeyonCore::Component::CLI)
-	{
-		vWarning() << "file transfer features are not available in component" << VeyonCore::component();
-		return false;
-	}
-
 	if (featureUid == m_distributeFilesFeature.uid())
 	{
 		return controlDistributeFilesFeature(operation, arguments, computerControlInterfaces);
@@ -691,7 +681,7 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 		else
 		{
 			QMessageBox::critical(nullptr, tr("File transfer"),
-								  tr("Could not receive file %1 as it could not be opened for writing!").arg(m_currentFileName));
+								  tr("Could not receive file %1 as it could not be opened for writing!").arg(m_currentFile.fileName()));
 		}
 		return true;
 
@@ -709,10 +699,7 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	case FeatureCommand::CancelFileTransfer:
 		if (m_currentFile.isOpen() && message.argument(Argument::TransferId).toUuid() == m_currentTransferId)
 		{
-			// QFile::remove() does not work after opening via openFileSafely() (no file name)
-			m_currentFile.close();
-			m_currentFile.setFileName({});
-			QFile::remove(m_currentFileName);
+			m_currentFile.remove();
 			m_currentFileName.clear();
 			m_currentTransferId = QUuid();
 		}
