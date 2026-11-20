@@ -12,6 +12,10 @@ else()
 	set(DLL_DDENGINE "ddengine.dll")
 endif()
 
+if(WITH_ULTRAVNC)
+	set(VNCHOOKS_INSTALL_COMMAND COMMAND mv ${WINDOWS_INSTALL_FILES}/plugins/vnchooks.dll ${WINDOWS_INSTALL_FILES})
+endif()
+
 if(WITH_BUNDLED_LIBVNC)
 	# the bundled LibVNCServer/LibVNCClient are linked statically; the TurboJPEG library is needed if it
 	# was found instead of using LibVNCServer's TurboJPEG shim on top of libjpeg
@@ -36,7 +40,7 @@ add_custom_target(windows-binaries
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/plugins
 	COMMAND find plugins/ -name '*.dll' -exec cp '{}' ${WINDOWS_INSTALL_FILES}/plugins/ '\;'
 	COMMAND mv ${WINDOWS_INSTALL_FILES}/plugins/lib*.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND mv ${WINDOWS_INSTALL_FILES}/plugins/vnchooks.dll ${WINDOWS_INSTALL_FILES}
+	${VNCHOOKS_INSTALL_COMMAND}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/translations
 	COMMAND cp translations/*qm ${WINDOWS_INSTALL_FILES}/translations/
 	COMMAND cp ${DLLDIR}/libjpeg-62.dll ${WINDOWS_INSTALL_FILES}

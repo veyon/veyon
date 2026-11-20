@@ -18,6 +18,7 @@ option(WITH_FUZZERS "Build LLVM fuzzer tests (implies WITH_TESTS=ON)" OFF)
 # the VNC server and client are built from 3rdparty/libvncserver with only the features Veyon needs, so
 # security fixes of LibVNCServer/LibVNCClient don't depend on the libraries of the system or toolchain
 option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" ON)
+option(WITH_ULTRAVNC "Build the components based on the bundled UltraVNC sources (Windows only)" ON)
 option(WITH_WEBAPI "Build WebAPI plugin" ON)
 
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake/modules ${CMAKE_MODULE_PATH})
@@ -427,6 +428,7 @@ message("\n"
 	"* Stack protection            : ${WITH_STACK_PROTECTION}\n"
 	"* Use precompiled headers     : ${WITH_PCH}\n"
 	"* Use unity build             : ${WITH_UNITY_BUILD}\n"
+	"* UltraVNC (Windows only)     : ${WITH_ULTRAVNC}\n"
 	)
 
 if(VEYON_BUILD_ANDROID)
