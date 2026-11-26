@@ -621,13 +621,13 @@ void DemoFeaturePlugin::controlDemoServer()
 	if (demoServerActive)
 	{
 		const auto demoServerPort = demoServerArguments.value(argToString(Argument::DemoServerPort),
-																VeyonCore::config().demoServerPort() + VeyonCore::sessionId())
+															  VeyonCore::config().demoServerPort() + VeyonCore::sessionId())
 										.toInt();
 		const auto vncServerPortOffset = demoServerArguments.value(argToString(Argument::VncServerPortOffset),
-																	 VeyonCore::sessionId())
+																   VeyonCore::sessionId())
 											 .toInt();
 		const auto demoAccessToken = demoServerArguments.value(argToString(Argument::DemoAccessToken),
-																 m_demoAccessToken.toByteArray())
+															   m_demoAccessToken.toByteArray())
 										 .toByteArray();
 
 		sendFeatureMessage(FeatureMessage{m_demoServerFeature.uid(), FeatureCommand::StartDemoServer}
