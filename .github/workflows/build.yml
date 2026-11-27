@@ -21,3 +21,41 @@ jobs:
           submodules: recursive
       - run: git config --global --add safe.directory $GITHUB_WORKSPACE
       - run: .ci/linux.${{matrix.dist}}/script.sh $GITHUB_WORKSPACE /tmp
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Install dependencies
+        run: brew install ninja qtbase qttools qt5compat qthttpserver qtwebsockets qtsvg qca openssl openldap lzo jpeg-turbo libpng
+      # Homebrew provides its libraries for the macOS release of the runner, so the bundles cannot run on an
+      # older one. Without an explicit deployment target the compiler uses the exact version of the runner
+      # while the Info.plist files say <major>.0 (see CMakeLists.txt).
+      - name: Determine deployment target
+        run: echo "VEYON_DEPLOYMENT_TARGET=$(sw_vers -productVersion | cut -d. -f1).0" >> "$GITHUB_ENV"
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix)"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET="$VEYON_DEPLOYMENT_TARGET"
+      - name: Build
+        run: cmake --build build
+      - name: Build installer package
+        run: cmake --build build --target macos-pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veyon-macos
+          path: build/veyon-*-macos-*.pkg
+          if-no-files-found: error
+      # Tests need a build of their own: with WITH_TESTS=ON all symbols are exported and the service cannot be
+      # registered. Only OsXPlatformPluginTest is run, which needs neither a graphical session nor permissions:
+      # the other OsX*Test programs work with the live system (launchd, event taps, firewall, applications).
+      - name: Configure tests
+        run: >
+          cmake -S . -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix)"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET="$VEYON_DEPLOYMENT_TARGET" -DWITH_TESTS=ON -DWITH_TRANSLATIONS=OFF
+      - name: Build tests
+        run: cmake --build build-tests --target OsXPlatformPluginTest
+      - name: Run tests
+        run: ctest --test-dir build-tests -R '^OsXPlatformPluginTest$' --output-on-failure --no-tests=error
