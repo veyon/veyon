@@ -1,0 +1,10 @@
+#!/bin/sh
+# Debian maintainer script: revert changes of the system state made by plugins at
+# runtime (e.g. disabled devices), which otherwise would persist after uninstalling
+set -e
+
+if [ "$1" = "remove" ] && [ -x "@CMAKE_INSTALL_FULL_BINDIR@/veyon-cli" ]; then
+	"@CMAKE_INSTALL_FULL_BINDIR@/veyon-cli" plugin revertruntimestate || true
+fi
+
+exit 0

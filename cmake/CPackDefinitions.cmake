@@ -45,6 +45,12 @@ endif()
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_COMPRESSION_TYPE "xz")
 
+# revert runtime state of plugins (e.g. disabled devices) when uninstalling but not when upgrading
+configure_file(${CMAKE_CURRENT_LIST_DIR}/packaging/prerm.in ${CMAKE_BINARY_DIR}/packaging/prerm @ONLY
+	FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+configure_file(${CMAKE_CURRENT_LIST_DIR}/packaging/preun.in ${CMAKE_BINARY_DIR}/packaging/preun @ONLY)
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA ${CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA} ${CMAKE_BINARY_DIR}/packaging/prerm)
+
 function(ReadRelease valuename FROM filename INTO varname)
 	file (STRINGS ${filename} _distrib
 		REGEX "^${valuename}="
@@ -83,6 +89,7 @@ endif()
 set(CPACK_RPM_PACKAGE_LICENSE "GPLv2")
 set(CPACK_RPM_PACKAGE_DESCRIPTION ${CPACK_DEBIAN_PACKAGE_DESCRIPTION})
 set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /lib)
+set(CPACK_RPM_PRE_UNINSTALL_SCRIPT_FILE ${CMAKE_BINARY_DIR}/packaging/preun)
 
 
 # Generators
