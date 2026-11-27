@@ -178,14 +178,9 @@ void ComputerControlServer::showAuthenticationMessage(VncServerClient* client)
 				}
 				m_failedAuthHosts += client->hostAddress();
 
-				const auto fqdn = HostAddress(client->hostAddress()).tryConvert(HostAddress::Type::FullyQualifiedDomainName);
-
-				VeyonCore::builtinFeatures().systemTrayIcon().showMessage(
-					tr("Authentication error"),
-					tr("User \"%1\" at host \"%2\" attempted to access this computer "
-					   "but could not authenticate successfully.")
-						.arg(client->username(), fqdn),
-					m_featureWorkerManager);
+				showClientMessage(client, tr("Authentication error"),
+								  tr("User \"%1\" at host \"%2\" attempted to access this computer "
+									 "but could not authenticate successfully."));
 			}
 		}
 	}
@@ -203,12 +198,8 @@ void ComputerControlServer::showAccessControlMessage(VncServerClient* client)
 		if (VeyonCore::config().remoteConnectionNotificationsEnabled() &&
 			VeyonCore::platform().sessionFunctions().currentSessionHasUser())
 		{
-			const auto fqdn = HostAddress(client->hostAddress()).tryConvert(HostAddress::Type::FullyQualifiedDomainName);
-
-			VeyonCore::builtinFeatures().systemTrayIcon().showMessage(
-				tr("Remote access"),
-				tr("User \"%1\" at host \"%2\" is now accessing this computer.").arg(client->username(), fqdn),
-				m_featureWorkerManager);
+			showClientMessage(client, tr("Remote access"),
+							  tr("User \"%1\" at host \"%2\" is now accessing this computer."));
 		}
 
 		updateTrayIconToolTip();
@@ -229,17 +220,34 @@ void ComputerControlServer::showAccessControlMessage(VncServerClient* client)
 				}
 				m_failedAccessControlHosts += client->hostAddress();
 
-				const auto fqdn = HostAddress(client->hostAddress()).tryConvert(HostAddress::Type::FullyQualifiedDomainName);
-
-				VeyonCore::builtinFeatures().systemTrayIcon().showMessage(
-					tr("Access control error"),
-					tr("User \"%1\" at host \"%2\" attempted to access this computer "
-					   "but has been blocked due to access control settings.")
-						.arg(client->username(), fqdn),
-					m_featureWorkerManager);
+				showClientMessage(client, tr("Access control error"),
+								  tr("User \"%1\" at host \"%2\" attempted to access this computer "
+									 "but has been blocked due to access control settings."));
 			}
 		}
 	}
+}
+
+
+
+void ComputerControlServer::showClientMessage(VncServerClient* client, const QString& title, const QString& message)
+{
+	const auto host = client->hostAddress();
+	const auto showMessage = [this, title, message, username = client->username()](const QString& hostName) {
+		VeyonCore::builtinFeatures().systemTrayIcon().showMessage(title, message.arg(username, hostName),
+																  m_featureWorkerManager);
+	};
+
+#ifdef Q_OS_MACOS
+	// A reverse lookup can take more than half a minute on macOS (e.g. as long as access to the local network
+	// has not been granted), during which no client would be served - so never resolve in the event loop
+	auto watcher = resolveFQDNs({host});
+	connect(watcher, &QFutureWatcher<QMap<QString, QString>>::finished, this, [watcher, host, showMessage]() {
+		showMessage(watcher->result().value(host, host));
+	});
+#else
+	showMessage(HostAddress(host).tryConvert(HostAddress::Type::FullyQualifiedDomainName));
+#endif
 }
 
 

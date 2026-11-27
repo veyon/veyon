@@ -11,6 +11,10 @@
 #include "VncServerPluginInterface.h"
 #include "rfb/rfbproto.h"
 
+#ifdef Q_OS_MACOS
+#include <cstdlib>
+#endif
+
 
 VncServer::VncServer(QObject* parent) :
 	QThread(parent),
@@ -67,6 +71,25 @@ VncServer::VncServer(QObject* parent) :
 VncServer::~VncServer()
 {
 	vDebug();
+
+#ifdef Q_OS_MACOS
+	// the application can be quit regularly on macOS (e.g. by the system after privacy settings changed)
+	// not every VNC server plugin returns from runServer() when asked to
+	// below the ExitTimeOut of the LaunchAgent (10 s), after which launchd sends SIGKILL
+	static constexpr auto ThreadExitTimeout = 8000;
+
+	requestInterruption();
+	quit();
+	if (wait(ThreadExitTimeout) == false)
+	{
+		// QThread::terminate() could cancel the thread while it holds locks of the VNC library (or of the
+		// allocator), which the remaining shutdown would then wait for forever. The process is quitting
+		// anyway, so leave it at once instead: no destructors, no atexit() handlers and no flushing of
+		// stdio run, none of them can block. Non-zero as this is not a regular exit.
+		vCritical() << "VNC server thread did not finish within" << ThreadExitTimeout << "ms, exiting";
+		std::_Exit(1);
+	}
+#endif
 }
 
 
