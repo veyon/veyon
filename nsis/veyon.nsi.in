@@ -303,6 +303,10 @@ System::Call 'wer::WerRemoveExcludedApplication(w "veyon-configurator.exe", i 1)
 # make sure the service is stopped and all file handles are released
 Sleep 2000
 
+# revert changes of the system state made by plugins (e.g. disabled devices),
+# which otherwise would persist after uninstalling
+ExecWait '"$INSTDIR\veyon-wcli.exe" plugin revertruntimestate'
+
 ${GetParameters} $R0
 ${GetOptions} $R0 "/ClearConfig" $R1
 ${IfNot} ${Errors}
