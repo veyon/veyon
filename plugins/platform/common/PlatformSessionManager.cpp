@@ -11,6 +11,31 @@
 #include "VeyonConfiguration.h"
 
 
+#ifdef Q_OS_MACOS
+namespace {
+QString g_serverNameOverride;
+}
+
+void PlatformSessionManager::setServerNameForTesting(const QString& serverName)
+{
+	g_serverNameOverride = serverName;
+}
+
+
+
+QString PlatformSessionManager::macServerName()
+{
+	if (g_serverNameOverride.isEmpty() == false)
+	{
+		return g_serverNameOverride;
+	}
+
+	return QStringLiteral("/var/run/io.veyon.VeyonSessionManager");
+}
+#endif
+
+
+
 PlatformSessionManager::PlatformSessionManager(QObject* parent) :
 	QThread(parent),
 	m_mode(VeyonCore::config().multiSessionModeEnabled() ? Mode::Multi :
@@ -42,7 +67,15 @@ void PlatformSessionManager::run()
 	{
 		auto server = new QLocalServer;
 		server->setSocketOptions(QLocalServer::WorldAccessOption);
+#ifdef Q_OS_MACOS
+		QLocalServer::removeServer(serverName());
+		if (server->listen(serverName()) == false)
+		{
+			vWarning() << "could not listen on" << serverName() << ":" << server->errorString();
+		}
+#else
 		server->listen(serverName());
+#endif
 
 		connect(server, &QLocalServer::newConnection, server, [this, server]() {
 			auto connection = server->nextPendingConnection();
