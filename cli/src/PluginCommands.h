@@ -60,6 +60,7 @@ public:
 public Q_SLOTS:
 	CommandLinePluginInterface::RunResult handle_list(const QStringList& arguments);
 	CommandLinePluginInterface::RunResult handle_show(const QStringList& arguments);
+	CommandLinePluginInterface::RunResult handle_revertruntimestate(const QStringList& arguments);
 
 private:
 	const QMap<QString, QString> m_commands;
