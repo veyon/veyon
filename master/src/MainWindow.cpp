@@ -14,6 +14,7 @@
 #include "AccessControlProvider.h"
 #include "AuthenticationCredentials.h"
 #include "BuiltinFeatures.h"
+#include "CheckableItemProxyModel.h"
 #include "ComputerControlListModel.h"
 #include "ComputerManager.h"
 #include "ComputerSelectPanel.h"
@@ -386,6 +387,18 @@ void MainWindow::closeEvent(QCloseEvent* event)
 
 	m_master.userConfig().setWindowState(QString::fromLatin1(saveState().toBase64()));
 	m_master.userConfig().setWindowGeometry(QString::fromLatin1(saveGeometry().toBase64()));
+
+#ifdef Q_OS_MACOS
+	// QApplication::exec() does not return when the application is quit through the menu or the Dock, so the
+	// destructors which save the state on the other platforms never run
+	auto* computerTreeModel = qobject_cast<CheckableItemProxyModel*>(m_master.computerManager().computerTreeModel());
+	if (computerTreeModel)
+	{
+		m_master.userConfig().setCheckedNetworkObjects(computerTreeModel->saveStates());
+	}
+
+	m_master.userConfig().flushStore();
+#endif
 
 	QMainWindow::closeEvent(event);
 }
