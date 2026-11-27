@@ -16,6 +16,20 @@
 #include <QSysInfo>
 #include <QToolTip>
 
+#ifdef Q_OS_MACOS
+#include <QFile>
+#include <QFileInfo>
+
+#include <algorithm>
+#include <array>
+#include <climits>
+#include <crt_externs.h>
+#include <cstdlib>
+#include <mach-o/dyld.h>
+#include <openssl/crypto.h>
+#include <openssl/provider.h>
+#endif
+
 #include "BuiltinFeatures.h"
 #include "FeatureManager.h"
 #include "Filesystem.h"
@@ -37,6 +51,128 @@
 
 VeyonCore* VeyonCore::s_instance = nullptr;
 
+#ifdef Q_OS_MACOS
+namespace {
+
+// resolved path of the running program (available before the application object exists)
+QString macExecutableFilePath()
+{
+	std::array<char, PATH_MAX> path{};
+	std::array<char, PATH_MAX> resolvedPath{};
+	auto size = uint32_t(path.size());
+	if (_NSGetExecutablePath(path.data(), &size) != 0 || realpath(path.data(), resolvedPath.data()) == nullptr)
+	{
+		return {};
+	}
+
+	return QString::fromLocal8Bit(resolvedPath.data());
+}
+
+// path of Contents/ if the running program is part of an application bundle
+QString macBundleContentsPath()
+{
+	const auto executable = macExecutableFilePath();
+	if (executable.isEmpty())
+	{
+		return {};
+	}
+
+	QDir contentsDir(QFileInfo(executable).absolutePath());
+	if (contentsDir.dirName() != QLatin1String("MacOS") || contentsDir.cdUp() == false ||
+		contentsDir.dirName() != QLatin1String("Contents"))
+	{
+		return {};
+	}
+
+	return contentsDir.absolutePath();
+}
+
+// The server is started by launchd in the session of the user and inherits (as do its workers) every variable the
+// user has set in the launchd domain of the session ("launchctl setenv"). Many variables make Qt, QCA, OpenSSL,
+// OpenLDAP or dyld load other code or configuration or change their behaviour in a way which stops the program
+// or the screen lock from working (QT_QPA_PLATFORM, QT_QPA_GENERIC_PLUGINS, QT_FATAL_WARNINGS, QT_SCALE_FACTOR,
+// QCA_PLUGIN_PATH, OPENSSL_CONF, SSL_CERT_FILE, LDAPTLS_REQCERT ...). Nothing sets such variables on purpose for
+// these programs, so all of them are dropped by prefix rather than by a list which had to follow every library
+// release. The programs a user starts himself (Master, Configurator, CLI) keep their environment like on the
+// other platforms - there it is the user's own program and e.g. QT_SCALE_FACTOR or QT_QPA_PLATFORM are legitimate.
+// The service runs in the system domain, whose variables only an administrator can set.
+// dyld has evaluated its variables already when this code runs, so dropping them only protects child processes.
+void sanitizeSessionEnvironment()
+{
+	static constexpr std::array programs{"veyon-server", "veyon-worker"};
+	static constexpr std::array prefixes{"QT_", "QML", "QSG_", "QV4_", "QCA_", "OPENSSL_", "SSL_", "LDAP", "DYLD_"};
+
+	const auto program = QFileInfo(macExecutableFilePath()).fileName();
+	if (std::none_of(programs.cbegin(), programs.cend(),
+					 [&program](const char* name) { return program == QLatin1String(name); }))
+	{
+		return;
+	}
+
+	// unsetenv() modifies the array, so collect the names first
+	QByteArrayList names;
+	const auto environment = _NSGetEnviron();
+	for (auto variable = environment ? *environment : nullptr; variable && *variable; ++variable)
+	{
+		const QByteArray entry(*variable);
+		const auto separator = entry.indexOf('=');
+		if (separator > 0 &&
+			std::any_of(prefixes.cbegin(), prefixes.cend(),
+						[&entry](const char* prefix) { return entry.startsWith(prefix); }))
+		{
+			names.append(entry.left(separator));
+		}
+	}
+
+	for (const auto& name : std::as_const(names))
+	{
+		qunsetenv(name.constData());
+	}
+}
+
+// Makes a program which is part of an application bundle use the code shipped in the bundle only. Has to happen
+// before OpenSSL is used for the first time, i.e. before Qt and QCA are initialized.
+void setupBundleEnvironment()
+{
+	const auto contentsPath = macBundleContentsPath();
+	if (contentsPath.isEmpty())
+	{
+		return;
+	}
+
+	// before anything below sets a variable (QCA_NO_PLUGINS) on purpose
+	sanitizeSessionEnvironment();
+
+	// The OpenSSL library still refers to the configuration file and the module directory of the installation it
+	// has been built in (e.g. below /opt/homebrew). Neither exists on the target computers by default and both
+	// may be writable by ordinary users, so never read them: OpenSSL runs with its built-in defaults and only
+	// loads the providers shipped in the bundle.
+	if (QDir(contentsPath + QStringLiteral("/Frameworks")).entryList({QStringLiteral("libcrypto*.dylib")}).isEmpty() == false)
+	{
+		OPENSSL_init_crypto(OPENSSL_INIT_NO_LOAD_CONFIG, nullptr);
+		OSSL_PROVIDER_set_default_search_path(nullptr, QFile::encodeName(contentsPath + QStringLiteral("/Frameworks/ossl-modules")).constData());
+	}
+
+	// QCA must not scan its plugin directories if the bundle ships the plugin (see CryptoCore). QCA evaluates the
+	// variable on every scan, so it stays set and is inherited by child processes.
+	if (QFileInfo::exists(contentsPath + QStringLiteral("/PlugIns/crypto/libqca-ossl.dylib")))
+	{
+		qputenv("QCA_NO_PLUGINS", "1");
+	}
+
+	// Qt plugins are loaded from the bundle only (see the constructor of VeyonCore). QGuiApplication loads the
+	// platform plugin in its constructor already, so plugin directories from the environment have to be gone
+	// before: programs started by launchd inherit whatever the user has set in the launchd domain of the session.
+	if (QFileInfo(contentsPath + QStringLiteral("/PlugIns")).isDir())
+	{
+		qunsetenv("QT_PLUGIN_PATH");
+		qunsetenv("QT_QPA_PLATFORM_PLUGIN_PATH");
+	}
+}
+
+}
+#endif
+
 
 VeyonCore::VeyonCore(QCoreApplication* application, Component component, const QString& appComponentName) :
 	QObject(application),
@@ -57,6 +193,15 @@ VeyonCore::VeyonCore(QCoreApplication* application, Component component, const Q
 	Q_ASSERT(application != nullptr);
 
 	s_instance = this;
+
+#ifdef Q_OS_MACOS
+	// inside an application bundle load Qt plugins from the bundle only, whatever QT_PLUGIN_PATH says
+	if (const auto contentsPath = macBundleContentsPath();
+		contentsPath.isEmpty() == false && QFileInfo(contentsPath + QStringLiteral("/PlugIns")).isDir())
+	{
+		QCoreApplication::setLibraryPaths({contentsPath + QStringLiteral("/PlugIns")});
+	}
+#endif
 
 	initPlatformPlugin();
 
@@ -201,6 +346,16 @@ QString VeyonCore::sessionIdEnvironmentVariable()
 
 void VeyonCore::setupApplicationParameters()
 {
+#ifdef Q_OS_MACOS
+	setupBundleEnvironment();
+
+	// Nothing sets these variables on purpose on macOS: the session is always determined by the platform plugin
+	// and workers are always started directly. The server however inherits the variables of the launchd domain of
+	// the session, which every process of the user can change.
+	qunsetenv(sessionIdEnvironmentVariable().toLatin1().constData());
+	qunsetenv("VEYON_VALGRIND_WORKERS");
+#endif
+
 	QCoreApplication::setOrganizationName(QStringLiteral("Veyon Solutions"));
 	QCoreApplication::setOrganizationDomain(QStringLiteral("veyon.io"));
 	QCoreApplication::setApplicationName(QStringLiteral("Veyon"));

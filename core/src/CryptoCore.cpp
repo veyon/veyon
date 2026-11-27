@@ -2,13 +2,61 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QRandomGenerator>
+#ifdef Q_OS_MACOS
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QPluginLoader>
+#endif
 
 #include "CryptoCore.h"
+
+#ifdef Q_OS_MACOS
+namespace {
+
+// Application bundles ship the QCA OpenSSL plugin. QCA would additionally scan the plugin directory it has been
+// built for and load whatever is found there, i.e. a second copy of the plugin linked against other Qt and QCA
+// libraries. Therefore VeyonCore::setupApplicationParameters() turns off QCA's plugin scanning for bundles and
+// the bundled plugin is registered explicitly. The plugin always belongs to the bundled QCA library (both are
+// copied from the same installation), so the version check done by QCA's plugin scanner is not needed.
+QString bundledQcaPlugin()
+{
+	const auto plugin = QDir(QCoreApplication::applicationDirPath())
+							.absoluteFilePath(QStringLiteral("../PlugIns/crypto/libqca-ossl.dylib"));
+	return QFileInfo::exists(plugin) ? QFileInfo(plugin).canonicalFilePath() : QString{};
+}
+
+void loadBundledQcaPlugin(const QString& pluginPath)
+{
+	QPluginLoader loader(pluginPath);
+	auto plugin = qobject_cast<QCAPlugin*>(loader.instance());
+	if (plugin == nullptr)
+	{
+		vCritical() << "failed to load" << pluginPath << loader.errorString();
+		return;
+	}
+
+	if (QCA::insertProvider(plugin->createProvider()) == false)
+	{
+		vCritical() << "failed to register QCA provider from" << pluginPath;
+	}
+}
+
+}
+#endif
+
 
 CryptoCore::CryptoCore() :
 	m_qcaInitializer(),
 	m_defaultPrivateKey()
 {
+#ifdef Q_OS_MACOS
+	if (const auto bundledPlugin = bundledQcaPlugin(); bundledPlugin.isEmpty() == false)
+	{
+		loadBundledQcaPlugin(bundledPlugin);
+	}
+#endif
+
 	const auto features = QCA::supportedFeatures();
 
 	vDebug() << "CryptoCore instance created - features supported by QCA" << qcaVersionStr() << features;

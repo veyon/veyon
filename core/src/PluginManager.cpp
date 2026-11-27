@@ -13,6 +13,10 @@
 
 #include <veyonconfig.h>
 
+#ifdef Q_OS_MACOS
+#include <unistd.h>
+#endif
+
 #if defined(Q_OS_WIN)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -285,6 +289,13 @@ void PluginManager::initPluginSearchPath()
 		QCoreApplication::addLibraryPath(pluginSearchPath);
 	}
 #if defined(VEYON_WITH_TESTS)
+#ifdef Q_OS_MACOS
+	// never load plugins from the (user-writable) build tree into a process running as root
+	if (geteuid() == 0)
+	{
+		return;
+	}
+#endif
 	for (const auto& baseDir : {QStringLiteral(CMAKE_BINARY_DIR "/plugins/platform"),
 								QStringLiteral(CMAKE_BINARY_DIR "/plugins/vncserver"),
 								QStringLiteral(CMAKE_BINARY_DIR "/plugins/")})
