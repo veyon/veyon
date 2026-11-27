@@ -342,6 +342,20 @@ if(NOT WITH_CORE_ONLY)
 	add_subdirectory(configurator)
 	add_subdirectory(cli)
 	add_subdirectory(worker)
+	if(VEYON_BUILD_APPLE)
+		if(EXISTS "${CMAKE_SOURCE_DIR}/3rdparty/macvnc/CMakeLists.txt")
+			# only the library is needed, neither the standalone macVNC application nor its install rules
+			add_subdirectory(3rdparty/macvnc EXCLUDE_FROM_ALL)
+			# macvnc keeps a CGDisplayStream code path for macOS 12 which is only chosen at
+			# runtime there; the API is obsoleted in the macOS 15 SDK, so compile these
+			# targets for the oldest system they support
+			foreach(_macvnc_target macvnc_lib macVNC)
+				target_compile_options(${_macvnc_target} PRIVATE "-mmacosx-version-min=12.0")
+			endforeach()
+		else()
+			message(WARNING "3rdparty/macvnc is missing - skipping macOS VNC helper library")
+		endif()
+	endif()
 	add_subdirectory(plugins)
 	add_subdirectory(tests)
 	add_subdirectory(translations)
