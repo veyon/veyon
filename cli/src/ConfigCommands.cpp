@@ -5,12 +5,77 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QJsonObject>
 
 #include "CommandLineIO.h"
 #include "ConfigCommands.h"
 #include "Configuration/JsonStore.h"
 #include "ConfigurationManager.h"
 #include "CryptoCore.h"
+
+#ifdef Q_OS_MACOS
+#include <QCryptographicHash>
+#include <QTemporaryFile>
+
+#include <cerrno>
+#include <cstring>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+// Reads the regular file with the given name completely and exactly once. The file belongs to an unprivileged
+// user while the caller runs as root: a symbolic link as last path component is not followed, anything but a
+// regular file (FIFO, device, directory) is refused without blocking, and so is an empty or oversized file.
+static bool readRegularFile(const QString& fileName, QByteArray* data)
+{
+	static constexpr qsizetype MaximumSize = 16 * 1024 * 1024;
+	static constexpr qsizetype ChunkSize = 64 * 1024;
+
+	const auto fd = ::open(QFile::encodeName(fileName).constData(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+	if (fd < 0)
+	{
+		vCritical() << "could not open" << fileName << "-" << strerror(errno);
+		return false;
+	}
+
+	struct stat st{};
+	if (::fstat(fd, &st) != 0 || S_ISREG(st.st_mode) == false || st.st_size <= 0 || st.st_size > MaximumSize)
+	{
+		vCritical() << fileName << "is not a regular file with a size between 1 and" << MaximumSize << "bytes";
+		::close(fd);
+		return false;
+	}
+
+	data->clear();
+
+	QByteArray chunk(ChunkSize, Qt::Uninitialized);
+	while (true)
+	{
+		const auto bytesRead = ::read(fd, chunk.data(), size_t(chunk.size()));
+		if (bytesRead == 0)
+		{
+			break;
+		}
+		if (bytesRead < 0 && errno == EINTR)
+		{
+			continue;
+		}
+		// the file can grow after fstat()
+		if (bytesRead < 0 || data->size() + qsizetype(bytesRead) > MaximumSize)
+		{
+			vCritical() << "could not read" << fileName << "or it is too large";
+			::close(fd);
+			data->clear();
+			return false;
+		}
+		data->append(chunk.constData(), qsizetype(bytesRead));
+	}
+
+	::close(fd);
+
+	return true;
+}
+#endif
 
 
 ConfigCommands::ConfigCommands(QObject* parent) :
@@ -93,6 +158,65 @@ CommandLinePluginInterface::RunResult ConfigCommands::handle_import(const QStrin
 	}
 
 	Configuration::JsonStore xs(Configuration::Store::Scope::System, fileName);
+
+#ifdef Q_OS_MACOS
+	// Veyon Configurator saves the system-wide configuration through this command on macOS, so settings it
+	// removed must not survive
+	if (arguments.value(1) == QLatin1String("--replace"))
+	{
+		// The file is in the temporary directory of the unprivileged user while this command runs as root, so
+		// it can be replaced or truncated at any time: read it exactly once and only accept the content the
+		// Configurator has written (it passes the SHA-256 hash of it, which is part of the command the
+		// administrator agrees to).
+		const auto expectedHash = arguments.value(2).toLatin1().toLower();
+		QByteArray configurationData;
+		if (expectedHash.isEmpty())
+		{
+			vCritical() << "--replace requires the SHA-256 hash of the configuration file as next argument";
+			return operationError(tr("Configuration file is not readable!"));
+		}
+		if (readRegularFile(fileName, &configurationData) == false)
+		{
+			return operationError(tr("Configuration file is not readable!"));
+		}
+		if (QCryptographicHash::hash(configurationData, QCryptographicHash::Sha256).toHex() != expectedHash)
+		{
+			vCritical() << "the content of" << fileName << "does not have the expected SHA-256 hash";
+			return operationError(tr("Configuration file is not readable!"));
+		}
+
+		// Import the verified bytes, not the file of the user again: JsonStore reads from a path, so give it a
+		// private copy. The copy is only ever accessed through the open descriptor (/dev/fd/<n> refers to the
+		// descriptor itself and shares its file position), so it does not matter where the temporary file is
+		// and whether somebody can replace its directory entry.
+		QTemporaryFile verifiedFile;
+		if (verifiedFile.open() == false ||
+			verifiedFile.write(configurationData) != configurationData.size() ||
+			verifiedFile.flush() == false ||
+			verifiedFile.seek(0) == false ||
+			::lseek(verifiedFile.handle(), 0, SEEK_SET) != 0)
+		{
+			vCritical() << "could not create a private copy of" << fileName;
+			return operationError(tr("Configuration file is not readable!"));
+		}
+
+		Configuration::JsonStore verifiedStore(Configuration::Store::Scope::System,
+											   QStringLiteral("/dev/fd/%1").arg(verifiedFile.handle()));
+
+		// Never replace the configuration by nothing (JsonStore yields an empty object for an unreadable,
+		// truncated or invalid file).
+		const VeyonConfiguration loadedConfiguration(&verifiedStore);
+		if (loadedConfiguration.data().isEmpty())
+		{
+			return operationError(tr("Configuration file is not readable!"));
+		}
+
+		VeyonCore::config().clear();
+		VeyonCore::config() += loadedConfiguration;
+
+		return applyConfiguration();
+	}
+#endif
 
 	// merge configuration
 	VeyonCore::config() += VeyonConfiguration(&xs);

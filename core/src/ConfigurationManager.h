@@ -27,4 +27,8 @@ public:
 private:
 	VeyonConfiguration& m_configuration;
 	QString m_errorString;
+#ifdef Q_OS_MACOS
+	// set by saveConfiguration() if the configuration has been saved and applied by the elevated command line tool
+	bool m_appliedByElevatedSave{false};
+#endif
 };
