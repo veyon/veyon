@@ -15,7 +15,12 @@ option(WITH_ADDRESS_SANITIZER "Build with address sanitizer" OFF)
 option(WITH_THREAD_SANITIZER "Build with thread sanitizer" OFF)
 option(WITH_UB_SANITIZER "Build with undefined behavior sanitizer" OFF)
 option(WITH_FUZZERS "Build LLVM fuzzer tests (implies WITH_TESTS=ON)" OFF)
-option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" OFF)
+if(APPLE)
+	# the VNC server and client are built from 3rdparty/libvncserver with only the features Veyon needs
+	option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" ON)
+else()
+	option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" OFF)
+endif()
 option(WITH_WEBAPI "Build WebAPI plugin" ON)
 
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake/modules ${CMAKE_MODULE_PATH})
@@ -138,6 +143,24 @@ else()
 	if(WIN32)
 		set(VEYON_PLUGIN_DIR "plugins")
 		set(VEYON_TRANSLATIONS_DIR "translations")
+	elseif(APPLE)
+		# self-contained application bundles: everything is looked up relative to Contents/MacOS
+		set(VEYON_MACOS_BUNDLE_DIR "Applications/Veyon")
+		# veyon-server.app contains everything which runs as root or with administrator privileges (service,
+		# command line tool), so it is installed where only root can modify the directories leading to it -
+		# /Applications is writable by all members of group admin
+		set(VEYON_MACOS_SERVER_BUNDLE_DIR "Library/Application Support/Veyon")
+		set(VEYON_MACOS_BUNDLES veyon-server veyon-master veyon-configurator)
+		set(VEYON_PLUGIN_DIR "../PlugIns/veyon")
+		set(VEYON_TRANSLATIONS_DIR "../Resources/translations")
+		set(VEYON_MACOS_UI_ELEMENT false)
+		# without an explicit deployment target the result runs on the build system's macOS release or newer
+		if(CMAKE_OSX_DEPLOYMENT_TARGET)
+			set(VEYON_MACOS_MINIMUM_SYSTEM_VERSION "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+		else()
+			execute_process(COMMAND sw_vers -productVersion OUTPUT_VARIABLE VEYON_MACOS_MINIMUM_SYSTEM_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
+			string(REGEX REPLACE "^([0-9]+)\\..*" "\\1.0" VEYON_MACOS_MINIMUM_SYSTEM_VERSION "${VEYON_MACOS_MINIMUM_SYSTEM_VERSION}")
+		endif()
 	else()
 		set(VEYON_PLUGIN_DIR "../${VEYON_LIB_DIR}")
 		set(VEYON_TRANSLATIONS_DIR "../share/veyon/translations")
@@ -203,9 +226,18 @@ if(WITH_BUNDLED_LIBVNC)
 	set(WITH_TIGHTVNC_FILETRANSFER OFF)
 	set(WITH_XCB OFF)
 	set(LIBVNCSERVER_INSTALL OFF)
+	if(APPLE)
+		# Veyon only speaks plain RFB
+		set(WITH_WEBSOCKETS OFF)
+	endif()
 
 	add_subdirectory(${libvncserver_SOURCE_DIR})
 	set(WITH_TESTS ${VEYON_SAVED_WITH_TESTS})
+
+	if(APPLE)
+		# WITH_TESTS above only applies to LibVNCServer, Veyon's own option of the same name is used from here on
+		unset(WITH_TESTS)
+	endif()
 
 	set_default_target_properties(vncclient)
 	set_default_target_properties(vncserver)
@@ -225,7 +257,30 @@ if(WITH_BUNDLED_LIBVNC)
 	set_property(TARGET vncclient PROPERTY PUBLIC_HEADER)
 	set_property(TARGET vncserver PROPERTY PUBLIC_HEADER)
 
-	install(TARGETS vncclient vncserver LIBRARY DESTINATION "${VEYON_LIB_DIR}")
+	if(APPLE)
+		# third-party code and warning options above which Clang does not know
+		target_compile_options(vncclient PRIVATE "-Wno-error;-Wno-unknown-warning-option")
+		target_compile_options(vncserver PRIVATE "-Wno-error;-Wno-unknown-warning-option")
+		# the headers of a LibVNCServer installed by a package manager must never be used with these libraries
+		foreach(_libvnc_target vncclient vncserver)
+			target_include_directories(${_libvnc_target} BEFORE PUBLIC
+				${libvncserver_SOURCE_DIR}/src/common
+				${libvncserver_SOURCE_DIR}/include
+				${libvncserver_BINARY_DIR}/include)
+		endforeach()
+		# name of the target exported by LibVNCServer itself, used by 3rdparty/macvnc
+		add_library(LibVNCServer::vncserver ALIAS vncserver)
+		if(NOT WITH_CORE_ONLY)
+			include(MacOSBundleHelpers)
+			foreach(_bundle ${VEYON_MACOS_BUNDLES})
+				veyon_macos_bundle_dir(_bundle_dir ${_bundle})
+				install(TARGETS vncclient vncserver
+					LIBRARY DESTINATION "${_bundle_dir}/${_bundle}.app/Contents/Frameworks" NAMELINK_SKIP)
+			endforeach()
+		endif()
+	else()
+		install(TARGETS vncclient vncserver LIBRARY DESTINATION "${VEYON_LIB_DIR}")
+	endif()
 else()
 	find_package(LibVNCServer 0.9.14)
 	find_package(LibVNCClient 0.9.14)
@@ -362,6 +417,10 @@ if(NOT WITH_CORE_ONLY)
 endif()
 if(WITH_ADDONS)
 	add_subdirectory(addons)
+endif()
+if(VEYON_BUILD_APPLE AND NOT WITH_CORE_ONLY)
+	# has to be the last directory as its install rules complete and sign the application bundles
+	add_subdirectory(macos)
 endif()
 
 #

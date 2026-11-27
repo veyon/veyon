@@ -5,6 +5,7 @@
 
 include(SetDefaultTargetProperties)
 include(WindowsBuildHelpers)
+include(MacOSBundleHelpers)
 
 set(VEYON_PLUGIN_BUILD_VERSION_TEMPLATE "${CMAKE_CURRENT_LIST_DIR}/VeyonPluginBuildVersion.cpp.in")
 
@@ -48,7 +49,9 @@ function(build_veyon_plugin TARGET)
 	if(APPLE)
 		set_target_properties(${TARGET} PROPERTIES SUFFIX ".dylib")
 	endif()
-	if(${TARGET}_COMPONENT)
+	if(APPLE)
+		veyon_macos_install_to_bundles(PlugIns/veyon TARGETS ${TARGET})
+	elseif(${TARGET}_COMPONENT)
 		install(TARGETS ${TARGET} COMPONENT ${${TARGET}_COMPONENT} LIBRARY DESTINATION ${VEYON_INSTALL_PLUGIN_DIR})
 	else()
 		install(TARGETS ${TARGET} LIBRARY DESTINATION ${VEYON_INSTALL_PLUGIN_DIR})

@@ -3,6 +3,8 @@
 # description: create Qt translation files
 # usage: create_translations(<TS FILES> <SOURCE FILES>)
 
+include(MacOSBundleHelpers)
+
 function(create_translations name ts_files source_files)
 
 	if(NOT WITH_TRANSLATIONS)
@@ -29,7 +31,11 @@ function(create_translations name ts_files source_files)
 
 		list(APPEND qm_targets "${qm_target}")
 
-		install(FILES ${qm_file} DESTINATION ${VEYON_INSTALL_DATA_DIR}/translations)
+		if(APPLE)
+			veyon_macos_install_to_bundles(Resources/translations FILES ${qm_file})
+		else()
+			install(FILES ${qm_file} DESTINATION ${VEYON_INSTALL_DATA_DIR}/translations)
+		endif()
 	endforeach()
 
 	add_custom_target("${name}-translations" ALL DEPENDS "${qm_targets}")

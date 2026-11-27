@@ -1,5 +1,10 @@
 include(BuildVeyonApplication)
 
+# background application without Dock icon and menu bar on macOS (see macos/MacOSXBundleInfo.plist.in)
+if(APPLE)
+	set(VEYON_MACOS_UI_ELEMENT true)
+endif()
+
 build_veyon_application(veyon-server
 	NAME Server
 	SOURCES
@@ -33,14 +38,16 @@ configure_file(
 	@ONLY
 )
 
-install(
-	FILES "${CMAKE_CURRENT_BINARY_DIR}/data/io.veyon.veyon-server.desktop"
-	DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
-	COMPONENT pipewire-vnc-server
-)
+if(NOT APPLE)
+	install(
+		FILES "${CMAKE_CURRENT_BINARY_DIR}/data/io.veyon.veyon-server.desktop"
+		DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
+		COMPONENT pipewire-vnc-server
+	)
 
-install(
-	FILES "${CMAKE_CURRENT_BINARY_DIR}/data/io.veyon.veyon-server.service"
-	DESTINATION "${CMAKE_INSTALL_DATADIR}/dbus-1/services"
-	COMPONENT pipewire-vnc-server
-)
+	install(
+		FILES "${CMAKE_CURRENT_BINARY_DIR}/data/io.veyon.veyon-server.service"
+		DESTINATION "${CMAKE_INSTALL_DATADIR}/dbus-1/services"
+		COMPONENT pipewire-vnc-server
+	)
+endif()

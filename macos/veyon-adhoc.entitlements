@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SPDX-FileCopyrightText: 2026 Veyon Community
+  SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<plist version="1.0">
+<dict>
+	<!-- log off, restart and shut down are requested from the system through Apple events -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<!-- ad-hoc signatures carry no team identifier, so library validation would reject the bundled
+	     libraries and plugins; not used when signing with a Developer ID -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+</dict>
+</plist>

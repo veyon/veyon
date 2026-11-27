@@ -1,0 +1,62 @@
+#!/bin/sh
+# preinstall - run as root before the files of the Veyon installer package are installed
+#
+# SPDX-FileCopyrightText: 2026 Veyon Community
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# arguments passed by the installer: $1 package path, $2 install location, $3 target volume, $4 system root
+
+TARGET="${3:-/}"
+CLI="${TARGET%/}/Library/Application Support/Veyon/veyon-server.app/Contents/MacOS/veyon-cli"
+APPLICATIONS_DIR="${TARGET%/}/Applications/Veyon"
+SERVER_DIR="${TARGET%/}/Library/Application Support/Veyon"
+
+# Members of group admin can replace entries of /Applications. The installer follows a symbolic link which is in
+# the place of a directory of the package, i.e. the applications would be installed to wherever it points to.
+# Refuse to install in this case, before anything of a previous installation has been touched.
+if [ -L "$APPLICATIONS_DIR" ] || { [ -e "$APPLICATIONS_DIR" ] && [ ! -d "$APPLICATIONS_DIR" ]; }; then
+	echo "preinstall: $APPLICATIONS_DIR exists but is not a directory - remove it and run the installer again" >&2
+	exit 1
+fi
+
+# stop and unregister the service of a previous installation so that its files can be replaced; the
+# registration is renewed by postinstall. Only for the running system: the command line tool of another
+# volume must not be run as root, and it would act on the service of this system.
+if [ -z "${TARGET%/}" ] && [ -x "$CLI" ]; then
+	"$CLI" service stop > /dev/null 2>&1
+	"$CLI" service unregister > /dev/null 2>&1
+fi
+
+# remove the bundles of a previous installation: files a newer version no longer ships (e.g. plugins) would
+# stay behind otherwise and be loaded
+if [ -d "$SERVER_DIR" ] && [ ! -L "$SERVER_DIR" ]; then
+	if ! /bin/rm -rf "$SERVER_DIR/veyon-server.app"; then
+		echo "preinstall: failed to remove $SERVER_DIR/veyon-server.app" >&2
+		exit 1
+	fi
+fi
+if [ -d "$APPLICATIONS_DIR" ]; then
+	# The directory can still be replaced between the check at the top and the removal: enter it, make sure
+	# that this really is the expected one (/bin/pwd asks the system, the builtin of the shell works with the
+	# path it remembers) and remove relative to it.
+	(
+		cd -P "$APPLICATIONS_DIR" 2> /dev/null || exit 2
+		[ "$(/bin/pwd -P)" = "$APPLICATIONS_DIR" ] || exit 2
+		# veyon-server.app was installed here by early packages
+		/bin/rm -rf ./veyon-master.app ./veyon-configurator.app ./veyon-server.app || exit 1
+		exit 0
+	)
+	case $? in
+		0) ;;
+		2)
+			echo "preinstall: $APPLICATIONS_DIR is not the expected directory any more, not installing" >&2
+			exit 1
+			;;
+		*)
+			echo "preinstall: failed to remove the applications of a previous installation in $APPLICATIONS_DIR" >&2
+			exit 1
+			;;
+	esac
+fi
+
+exit 0

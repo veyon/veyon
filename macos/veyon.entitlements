@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SPDX-FileCopyrightText: 2026 Veyon Community
+  SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<plist version="1.0">
+<dict>
+	<!-- log off, restart and shut down are requested from the system through Apple events -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+</dict>
+</plist>

@@ -2,6 +2,8 @@ include(BuildVeyonApplication)
 
 build_veyon_application(veyon-service
 	NAME Service
+	NO_BUNDLE
+	MACOS_BUNDLES veyon-server
 	SOURCES
 	src/main.cpp)
 

@@ -28,6 +28,12 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #=============================================================================
 
+if(APPLE AND TARGET LibVNCServer::vncserver)
+	# the bundled LibVNCServer is built as part of this project (WITH_BUNDLED_LIBVNC)
+	set(LibVNCServer_FOUND TRUE)
+	return()
+endif()
+
 find_package(PkgConfig QUIET)
 pkg_check_modules(PC_LIBVNCCLIENT QUIET libvncserver)
 
