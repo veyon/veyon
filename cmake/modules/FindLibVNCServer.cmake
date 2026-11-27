@@ -45,13 +45,18 @@ find_package_handle_standard_args(LibVNCServer
 
 mark_as_advanced(LibVNCServer_INCLUDE_DIRS LibVNCServer_LIBRARIES)
 
-if(LibVNCServer_FOUND AND NOT TARGET LibVNCServer::LibVNCServer)
+if(LibVNCServer_FOUND AND NOT TARGET LibVNC::LibVNCServer)
 	add_library(LibVNC::LibVNCServer UNKNOWN IMPORTED)
 	set_target_properties(LibVNC::LibVNCServer PROPERTIES
 		IMPORTED_LOCATION "${LibVNCServer_LIBRARIES}"
 		INTERFACE_INCLUDE_DIRECTORIES "${LibVNCServer_INCLUDE_DIRS}"
 		INTERFACE_COMPILE_DEFINITIONS "${PC_LIBVNCCLIENT_CFLAGS_OTHER}"
 	)
+endif()
+
+if(APPLE AND LibVNCServer_FOUND AND NOT TARGET LibVNCServer::vncserver)
+	# name of the target exported by LibVNCServer itself, used by 3rdparty/macvnc
+	add_library(LibVNCServer::vncserver ALIAS LibVNC::LibVNCServer)
 endif()
 
 include(FeatureSummary)

@@ -87,7 +87,13 @@ if(WITH_PCH)
 	target_precompile_headers(veyon-core PRIVATE ${PCH})
 
 	add_pch_target(veyon-application-pch ${PCH})
-	set_target_properties(veyon-application-pch PROPERTIES COMPILE_OPTIONS "${CMAKE_COMPILE_OPTIONS_PIE}")
+	if(APPLE)
+		# clang refuses to reuse a PCH built with different stack protector flags,
+		# so keep the default target options instead of replacing them
+		set_property(TARGET veyon-application-pch APPEND PROPERTY COMPILE_OPTIONS "${CMAKE_COMPILE_OPTIONS_PIE}")
+	else()
+		set_target_properties(veyon-application-pch PROPERTIES COMPILE_OPTIONS "${CMAKE_COMPILE_OPTIONS_PIE}")
+	endif()
 	set_target_properties(veyon-application-pch PROPERTIES LINK_OPTIONS "${CMAKE_LINK_OPTIONS_PIE}")
 
 	add_pch_target(veyon-library-pch ${PCH})
