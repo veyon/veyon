@@ -87,6 +87,8 @@ inline constexpr auto SetSessionData = QLatin1String("SetSessionData");
 inline constexpr auto GetTlsHostKey = QLatin1String("GetTlsHostKey");
 inline constexpr auto GetExternalVncServerPassword = QLatin1String("GetExternalVncServerPassword");
 inline constexpr auto Authenticate = QLatin1String("Authenticate");
+// §6c: passed on to a plugin implementing ServiceIpcHandlerInterface
+inline constexpr auto PluginRequest = QLatin1String("PluginRequest");
 } // namespace Command
 
 namespace Error {
@@ -96,6 +98,8 @@ inline constexpr auto BadRequestError = QLatin1String("bad-request");
 inline constexpr auto RateLimitedError = QLatin1String("rate-limited");
 // GetTlsHostKey: the server's memory may be readable by other processes (T-PROC-02)
 inline constexpr auto HostKeyWithheldError = QLatin1String("host-key-withheld");
+// PluginRequest: the answer of the plugin doesn't fit into one record
+inline constexpr auto TooLargeError = QLatin1String("too-large");
 } // namespace Error
 
 namespace Key {
@@ -111,10 +115,17 @@ inline constexpr auto CertificateChain = QLatin1String("certificateChain");
 inline constexpr auto Password = QLatin1String("password");
 inline constexpr auto Username = QLatin1String("username");
 inline constexpr auto Authenticated = QLatin1String("authenticated");
+inline constexpr auto Plugin = QLatin1String("plugin");
 } // namespace Key
 
 // §6 session data
 inline constexpr int SessionDataLifetime = 120 * 1000;
 inline constexpr int MaximumTlsHostKeyRequests = 2;
+
+// §6c plugin requests, per server connection: unanswered requests and a token bucket
+inline constexpr int MaximumPendingPluginRequests = 8;
+inline constexpr int PluginRequestBurst = 32;
+inline constexpr int PluginRequestRate = 16; // per second
+inline constexpr qsizetype MaximumPluginCommandSize = 64;
 
 } // namespace IpcProtocol

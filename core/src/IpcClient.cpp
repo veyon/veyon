@@ -156,6 +156,34 @@ void IpcClient::callAsync(const QString& command, const QJsonObject& arguments, 
 
 
 
+IpcClient::Response IpcClient::callPlugin(Plugin::Uid pluginUid, const QString& command, const QJsonObject& arguments,
+										  int timeout)
+{
+	return call(IpcProtocol::Command::PluginRequest, pluginRequestArguments(pluginUid, command, arguments), timeout);
+}
+
+
+
+void IpcClient::callPluginAsync(Plugin::Uid pluginUid, const QString& command, const QJsonObject& arguments,
+								const ResponseHandler& handler, int timeout)
+{
+	callAsync(IpcProtocol::Command::PluginRequest, pluginRequestArguments(pluginUid, command, arguments), handler,
+			  timeout);
+}
+
+
+
+QJsonObject IpcClient::pluginRequestArguments(Plugin::Uid pluginUid, const QString& command, const QJsonObject& arguments)
+{
+	return {
+		{IpcProtocol::Key::Plugin, pluginUid.toString(QUuid::WithoutBraces)},
+		{IpcProtocol::Key::Command, command},
+		{IpcProtocol::Key::Arguments, arguments},
+	};
+}
+
+
+
 void IpcClient::handleMessage(const QByteArray& message)
 {
 	if (m_asyncCalls.empty() == false)
