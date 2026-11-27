@@ -23,6 +23,9 @@ VncViewWidget::VncViewWidget(const ComputerControlInterface::Pointer& computerCo
 	connectUpdateFunctions(this);
 
 	connect(connection(), &VncConnection::stateChanged, this, &VncViewWidget::updateConnectionState);
+#ifdef Q_OS_MACOS
+	connect(connection(), &VncConnection::framebufferUpdateComplete, this, &VncViewWidget::updateConnectionState);
+#endif
 	connect(&m_busyIndicatorTimer, &QTimer::timeout, this, QOverload<>::of(&QWidget::repaint));
 
 	// set up mouse border signal timer
@@ -64,12 +67,22 @@ VncViewWidget::~VncViewWidget()
 
 QSize VncViewWidget::sizeHint() const
 {
+#ifdef Q_OS_MACOS
+	// a window can not span multiple displays on macOS
+	QSize availableSize{QGuiApplication::primaryScreen()->availableSize()};
+	const auto* windowScreen = screen();
+	if (windowScreen)
+	{
+		availableSize = windowScreen->availableSize();
+	}
+#else
 	QSize availableSize{QGuiApplication::primaryScreen()->availableVirtualSize()};
 	const auto* windowScreen = screen();
 	if (windowScreen)
 	{
 		availableSize = windowScreen->availableVirtualSize();
 	}
+#endif
 
 	availableSize -= window()->frameSize() - window()->size();
 
@@ -256,7 +269,13 @@ void VncViewWidget::paintEvent(QPaintEvent* paintEvent)
 
 	const auto& image = connection()->image();
 
+#ifdef Q_OS_MACOS
+	// show the busy indicator until the first framebuffer update has arrived
+	if (connection()->hasValidFramebuffer() == false ||
+		image.isNull() || image.format() == QImage::Format_Invalid)
+#else
 	if (image.isNull() || image.format() == QImage::Format_Invalid)
+#endif
 	{
 		p.fillRect(paintEvent->rect(), Qt::black);
 		drawBusyIndicator(&p);
@@ -369,7 +388,12 @@ void VncViewWidget::drawBusyIndicator(QPainter* painter)
 
 void VncViewWidget::updateConnectionState()
 {
+#ifdef Q_OS_MACOS
+	if (connection()->state() != VncConnection::State::Connected ||
+		connection()->hasValidFramebuffer() == false)
+#else
 	if (connection()->state() != VncConnection::State::Connected)
+#endif
 	{
 		m_busyIndicatorTimer.start(BusyIndicatorUpdateInterval);
 	}
