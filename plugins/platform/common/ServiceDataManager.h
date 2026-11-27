@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QMutex>
+#include <QPointer>
 #include <QSemaphore>
 #include <QSet>
 #include <QThread>
@@ -72,6 +73,24 @@ private:
 	void handleDirectoryBrokerRequest(const QString& endpointName, IpcConnection* connection,
 									  const IpcMessage::Request& request);
 
+	// relays answers of plugins (any thread) into the IPC thread; disabled when the thread finishes
+	struct PluginResponseRelay
+	{
+		QMutex mutex;
+		QObject* context = nullptr;
+	};
+
+	struct PluginRequestHandler
+	{
+		QPointer<QObject> object;
+		ServiceIpcHandlerInterface* handler = nullptr;
+	};
+
+	void initPluginRequestHandlers();
+	bool dispatchPluginRequest(Plugin::Uid pluginUid, const ServiceIpcHandlerInterface::Client& client,
+							   const QString& command, const QJsonObject& arguments,
+							   const ServiceIpcHandlerInterface::ResponseHandler& responseHandler);
+
 	static std::optional<Veyon::Crypto::SecureBuffer> externalVncServerPassword();
 	static std::optional<ServiceIpcCommandHandler::TlsHostKey> tlsHostKey();
 
@@ -82,6 +101,10 @@ private:
 	ServiceIpcCommandHandler m_commandHandler;
 	std::map<QString, Endpoint> m_endpoints;
 	DirectoryBrokerService* m_directoryBrokerService = nullptr;
+
+	// not modified after construction
+	std::map<Plugin::Uid, PluginRequestHandler> m_pluginRequestHandlers;
+	const std::shared_ptr<PluginResponseRelay> m_pluginResponseRelay = std::make_shared<PluginResponseRelay>();
 
 	mutable QMutex m_failedEndpointsMutex;
 	QSet<QString> m_failedEndpoints;

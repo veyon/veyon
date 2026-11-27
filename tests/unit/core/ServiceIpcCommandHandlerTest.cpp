@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QJsonArray>
 #include <QtTest>
 
 #include "IpcAuthenticationRequest.h"
+#include "IpcClient.h"
 #include "ServiceIpcCommandHandler.h"
 
 #include <memory>
@@ -98,6 +100,50 @@ private:
 		ServiceIpcCommandHandler::ResponseHandler handler()
 		{
 			return [this](const IpcMessage::Response& response) { received.append(response); };
+		}
+	};
+
+	static inline const Plugin::Uid TestPluginUid{QStringLiteral("8c1c3b67-0e6f-4a39-9a43-34fa5ad5b2c1")};
+
+	static IpcMessage::Request pluginRequest(const QJsonObject& envelope)
+	{
+		return request(IpcProtocol::Command::PluginRequest, envelope);
+	}
+
+	static IpcMessage::Request pluginRequest(const QString& command, const QJsonObject& arguments = {})
+	{
+		return pluginRequest(IpcClient::pluginRequestArguments(TestPluginUid, command, arguments));
+	}
+
+	// fake plugin: records requests, answers when answer() is called
+	struct FakePlugin
+	{
+		struct Call
+		{
+			ServiceIpcHandlerInterface::Client client;
+			QString command;
+			QJsonObject arguments;
+			ServiceIpcHandlerInterface::ResponseHandler responseHandler;
+		};
+
+		QList<Call> calls;
+		bool answerImmediately = false;
+
+		ServiceIpcCommandHandler::PluginRequestDispatcher dispatcher()
+		{
+			return [this](Plugin::Uid pluginUid, const ServiceIpcHandlerInterface::Client& client, const QString& command,
+						  const QJsonObject& arguments, const ServiceIpcHandlerInterface::ResponseHandler& responseHandler) {
+				if (pluginUid != TestPluginUid)
+				{
+					return false;
+				}
+				calls.append({client, command, arguments, responseHandler});
+				if (answerImmediately)
+				{
+					responseHandler(IpcMessage::success(0, {{QStringLiteral("echo"), command}}));
+				}
+				return true;
+			};
 		}
 	};
 
@@ -631,6 +677,192 @@ private Q_SLOTS:
 		QVERIFY(response.ok);
 		QCOMPARE(QByteArray::fromBase64(response.result.value(IpcProtocol::Key::Password).toString().toLatin1()),
 				 QByteArray("vnc-password"));
+	}
+
+	void pluginRequest()
+	{
+		ServiceIpcCommandHandler handler([this]() { return m_now; });
+		FakePlugin plugin;
+		handler.setPluginRequestDispatcher(plugin.dispatcher());
+		Responses responses;
+		auto server = client(3, true, QStringLiteral("seat1"));
+
+		const auto setRequest = pluginRequest(QStringLiteral("SetState"), {{QStringLiteral("value"), 42}});
+		handler.handleRequest(server, setRequest, nullptr, responses.handler());
+
+		QCOMPARE(plugin.calls.size(), 1);
+		QCOMPARE(plugin.calls[0].client.sessionId, 3);
+		QCOMPARE(plugin.calls[0].client.platformSessionId, QStringLiteral("seat1"));
+		QCOMPARE(plugin.calls[0].command, QStringLiteral("SetState"));
+		QCOMPARE(plugin.calls[0].arguments, QJsonObject({{QStringLiteral("value"), 42}}));
+		QVERIFY(responses.received.isEmpty());
+
+		// asynchronous answer gets the request ID, a repeated answer is dropped
+		plugin.calls[0].responseHandler(IpcMessage::success(0, {{QStringLiteral("state"), 1}}));
+		plugin.calls[0].responseHandler(IpcMessage::success(0));
+		QCOMPARE(responses.received.size(), 1);
+		QCOMPARE(responses.received[0].id, setRequest.id);
+		QVERIFY(responses.received[0].ok);
+		QCOMPARE(responses.received[0].result.value(QStringLiteral("state")).toInt(), 1);
+
+		// arguments are optional, errors of the plugin are passed on
+		handler.handleRequest(server, pluginRequest(QJsonObject{{IpcProtocol::Key::Plugin, TestPluginUid.toString()}, {IpcProtocol::Key::Command, QStringLiteral("Get")}}),
+							  nullptr, responses.handler());
+		QCOMPARE(plugin.calls.size(), 2);
+		QVERIFY(plugin.calls[1].arguments.isEmpty());
+		plugin.calls[1].responseHandler(IpcMessage::failure(0, IpcProtocol::Error::BadRequestError));
+		QCOMPARE(responses.received.size(), 2);
+		QCOMPARE(responses.received[1].error, QStringLiteral("bad-request"));
+	}
+
+	void pluginRequestUnknownPlugin()
+	{
+		ServiceIpcCommandHandler handler([this]() { return m_now; });
+		Responses responses;
+		auto server = client(1);
+
+		// no dispatcher at all
+		handler.handleRequest(server, pluginRequest(QStringLiteral("Get")), nullptr, responses.handler());
+		QCOMPARE(responses.received.size(), 1);
+		QCOMPARE(responses.received[0].error, QStringLiteral("unknown-command"));
+
+		FakePlugin plugin;
+		handler.setPluginRequestDispatcher(plugin.dispatcher());
+		handler.handleRequest(server,
+							  pluginRequest(IpcClient::pluginRequestArguments(Plugin::Uid::createUuid(), QStringLiteral("Get"), {})),
+							  nullptr, responses.handler());
+		QCOMPARE(responses.received.size(), 2);
+		QCOMPARE(responses.received[1].error, QStringLiteral("unknown-command"));
+		QVERIFY(plugin.calls.isEmpty());
+	}
+
+	void pluginRequestBlockingOverloadDenied()
+	{
+		ServiceIpcCommandHandler handler([this]() { return m_now; });
+		FakePlugin plugin;
+		handler.setPluginRequestDispatcher(plugin.dispatcher());
+		auto server = client(1);
+
+		QCOMPARE(handler.handleRequest(server, pluginRequest(QStringLiteral("Get"))).error, QStringLiteral("denied"));
+		QVERIFY(plugin.calls.isEmpty());
+	}
+
+	void pluginRequestMalformed_data()
+	{
+		QTest::addColumn<QJsonObject>("envelope");
+
+		const auto uid = TestPluginUid.toString(QUuid::WithoutBraces);
+		const auto cmd = QStringLiteral("Get");
+
+		QTest::newRow("empty") << QJsonObject{};
+		QTest::newRow("no plugin") << QJsonObject{{IpcProtocol::Key::Command, cmd}};
+		QTest::newRow("no command") << QJsonObject{{IpcProtocol::Key::Plugin, uid}};
+		QTest::newRow("plugin not a string") << QJsonObject{{IpcProtocol::Key::Plugin, 1}, {IpcProtocol::Key::Command, cmd}};
+		QTest::newRow("plugin no UUID") << QJsonObject{{IpcProtocol::Key::Plugin, QStringLiteral("auvidus")},
+													   {IpcProtocol::Key::Command, cmd}};
+		QTest::newRow("command not a string") << QJsonObject{{IpcProtocol::Key::Plugin, uid}, {IpcProtocol::Key::Command, 1}};
+		QTest::newRow("empty command") << QJsonObject{{IpcProtocol::Key::Plugin, uid}, {IpcProtocol::Key::Command, QString()}};
+		QTest::newRow("long command") << QJsonObject{{IpcProtocol::Key::Plugin, uid},
+													 {IpcProtocol::Key::Command, QString(IpcProtocol::MaximumPluginCommandSize + 1, QLatin1Char('x'))}};
+		QTest::newRow("arguments not an object") << QJsonObject{{IpcProtocol::Key::Plugin, uid},
+																{IpcProtocol::Key::Command, cmd},
+																{IpcProtocol::Key::Arguments, QJsonArray{}}};
+		QTest::newRow("extra member") << QJsonObject{{IpcProtocol::Key::Plugin, uid},
+													 {IpcProtocol::Key::Command, cmd},
+													 {QStringLiteral("session"), 2}};
+	}
+
+	void pluginRequestMalformed()
+	{
+		QFETCH(QJsonObject, envelope);
+
+		ServiceIpcCommandHandler handler([this]() { return m_now; });
+		FakePlugin plugin;
+		handler.setPluginRequestDispatcher(plugin.dispatcher());
+		Responses responses;
+		auto server = client(1);
+
+		handler.handleRequest(server, pluginRequest(envelope), nullptr, responses.handler());
+		QCOMPARE(responses.received.size(), 1);
+		QCOMPARE(responses.received[0].error, QStringLiteral("bad-request"));
+		QVERIFY(plugin.calls.isEmpty());
+	}
+
+	void pluginRequestPendingLimit()
+	{
+		ServiceIpcCommandHandler handler([this]() { return m_now; });
+		FakePlugin plugin;
+		handler.setPluginRequestDispatcher(plugin.dispatcher());
+		Responses responses;
+		auto server = client(1);
+		auto otherServer = client(1);
+
+		for (int i = 0; i < IpcProtocol::MaximumPendingPluginRequests; ++i)
+		{
+			handler.handleRequest(server, pluginRequest(QStringLiteral("Get")), nullptr, responses.handler());
+		}
+		QCOMPARE(plugin.calls.size(), IpcProtocol::MaximumPendingPluginRequests);
+		QVERIFY(responses.received.isEmpty());
+
+		handler.handleRequest(server, pluginRequest(QStringLiteral("Get")), nullptr, responses.handler());
+		QCOMPARE(responses.received.size(), 1);
+		QCOMPARE(responses.received[0].error, QStringLiteral("rate-limited"));
+
+		// limits are per server connection
+		handler.handleRequest(otherServer, pluginRequest(QStringLiteral("Get")), nullptr, responses.handler());
+		QCOMPARE(plugin.calls.size(), IpcProtocol::MaximumPendingPluginRequests + 1);
+
+		// an answer frees a slot
+		plugin.calls[0].responseHandler(IpcMessage::success(0));
+		handler.handleRequest(server, pluginRequest(QStringLiteral("Get")), nullptr, responses.handler());
+		QCOMPARE(plugin.calls.size(), IpcProtocol::MaximumPendingPluginRequests + 2);
+	}
+
+	void pluginRequestRateLimit()
+	{
+		ServiceIpcCommandHandler handler([this]() { return m_now; });
+		FakePlugin plugin;
+		plugin.answerImmediately = true;
+		handler.setPluginRequestDispatcher(plugin.dispatcher());
+		Responses responses;
+		auto server = client(1);
+
+		const auto send = [&]() {
+			handler.handleRequest(server, pluginRequest(QStringLiteral("Get")), nullptr, responses.handler());
+			return responses.received.last();
+		};
+
+		for (int i = 0; i < IpcProtocol::PluginRequestBurst; ++i)
+		{
+			QVERIFY(send().ok);
+		}
+		QCOMPARE(send().error, QStringLiteral("rate-limited"));
+		// malformed requests count as well
+		handler.handleRequest(server, pluginRequest(QJsonObject{}), nullptr, responses.handler());
+		QCOMPARE(responses.received.last().error, QStringLiteral("rate-limited"));
+
+		m_now += 1000;
+		for (int i = 0; i < IpcProtocol::PluginRequestRate; ++i)
+		{
+			QVERIFY(send().ok);
+		}
+		QCOMPARE(send().error, QStringLiteral("rate-limited"));
+		QCOMPARE(plugin.calls.size(), IpcProtocol::PluginRequestBurst + IpcProtocol::PluginRequestRate);
+	}
+
+	void pluginRequestTooLargeAnswer()
+	{
+		ServiceIpcCommandHandler handler([this]() { return m_now; });
+		FakePlugin plugin;
+		handler.setPluginRequestDispatcher(plugin.dispatcher());
+		Responses responses;
+		auto server = client(1);
+
+		handler.handleRequest(server, pluginRequest(QStringLiteral("Get")), nullptr, responses.handler());
+		plugin.calls[0].responseHandler(
+			IpcMessage::success(0, {{QStringLiteral("blob"), QString(IpcProtocol::MaximumRecordPlaintextSize, QLatin1Char('x'))}}));
+		QCOMPARE(responses.received.size(), 1);
+		QCOMPARE(responses.received[0].error, QStringLiteral("too-large"));
 	}
 };
 

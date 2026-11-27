@@ -7,6 +7,7 @@
 #include "DirectoryBrokerService.h"
 #include "IpcConnection.h"
 #include "NetworkObjectDirectoryManager.h"
+#include "PluginManager.h"
 #include "SecretStore.h"
 #include "ServiceDataManager.h"
 #include "TlsHostCredentials.h"
@@ -62,6 +63,16 @@ ServiceDataManager::ServiceDataManager(QObject* parent) :
 
 	m_commandHandler.setExternalVncServerPasswordProvider(&ServiceDataManager::externalVncServerPassword);
 	m_commandHandler.setTlsHostKeyProvider(&ServiceDataManager::tlsHostKey);
+
+	initPluginRequestHandlers();
+	if (m_pluginRequestHandlers.empty() == false)
+	{
+		m_commandHandler.setPluginRequestDispatcher([this](Plugin::Uid pluginUid, const ServiceIpcHandlerInterface::Client& client,
+														   const QString& command, const QJsonObject& arguments,
+														   const ServiceIpcHandlerInterface::ResponseHandler& responseHandler) {
+			return dispatchPluginRequest(pluginUid, client, command, arguments, responseHandler);
+		});
+	}
 
 	start();
 
@@ -206,7 +217,18 @@ void ServiceDataManager::run()
 
 	m_contextReady.release();
 
+	{
+		QMutexLocker locker(&m_pluginResponseRelay->mutex);
+		m_pluginResponseRelay->context = &context;
+	}
+
 	exec();
+
+	{
+		// answers of plugins arriving later are dropped
+		QMutexLocker locker(&m_pluginResponseRelay->mutex);
+		m_pluginResponseRelay->context = nullptr;
+	}
 
 	for (auto& endpoint : m_endpoints)
 	{
@@ -216,6 +238,61 @@ void ServiceDataManager::run()
 
 	m_directoryBrokerService = nullptr;
 	m_context = nullptr;
+}
+
+
+
+void ServiceDataManager::initPluginRequestHandlers()
+{
+	if (VeyonCore::instance() == nullptr)
+	{
+		return;
+	}
+
+	const auto pluginObjects = VeyonCore::pluginManager().pluginObjects();
+	for (auto pluginObject : pluginObjects)
+	{
+		auto pluginInterface = qobject_cast<PluginInterface*>(pluginObject);
+		auto handler = qobject_cast<ServiceIpcHandlerInterface*>(pluginObject);
+		if (pluginInterface && handler)
+		{
+			vDebug() << "plugin" << pluginInterface->name() << "handles service IPC requests";
+			m_pluginRequestHandlers[pluginInterface->uid()] = {pluginObject, handler};
+		}
+	}
+}
+
+
+
+// called in the IPC thread
+bool ServiceDataManager::dispatchPluginRequest(Plugin::Uid pluginUid, const ServiceIpcHandlerInterface::Client& client,
+											   const QString& command, const QJsonObject& arguments,
+											   const ServiceIpcHandlerInterface::ResponseHandler& responseHandler)
+{
+	const auto it = m_pluginRequestHandlers.find(pluginUid);
+	if (it == m_pluginRequestHandlers.end() || it->second.object.isNull())
+	{
+		return false;
+	}
+
+	// the plugin may answer from any thread, the response handler has to run in the IPC thread
+	const auto relay = m_pluginResponseRelay;
+	const auto relayedResponseHandler = [relay, responseHandler](const IpcMessage::Response& response) {
+		QMutexLocker locker(&relay->mutex);
+		if (relay->context)
+		{
+			QMetaObject::invokeMethod(relay->context, [responseHandler, response]() { responseHandler(response); },
+									  Qt::QueuedConnection);
+		}
+	};
+
+	// plugin objects live in the main thread
+	auto handler = it->second.handler;
+	QMetaObject::invokeMethod(it->second.object, [handler, client, command, arguments, relayedResponseHandler]() {
+		handler->handleServiceIpcRequest(client, command, arguments, relayedResponseHandler);
+	}, Qt::QueuedConnection);
+
+	return true;
 }
 
 

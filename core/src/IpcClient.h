@@ -8,6 +8,7 @@
 
 #include "IpcConnection.h"
 #include "IpcMessage.h"
+#include "Plugin.h"
 
 #include <functional>
 #include <map>
@@ -41,6 +42,15 @@ public:
 	// this function has returned; failures are reported like for call()
 	void callAsync(const QString& command, const QJsonObject& arguments, const ResponseHandler& handler,
 				   int timeout = IpcProtocol::DefaultCallTimeout);
+
+	// PluginRequest (§6c) to the plugin with the given UID inside veyon-service, e.g. from a
+	// plugin in the session server; the result is the plugin's, failures as for call()/callAsync()
+	[[nodiscard]] Response callPlugin(Plugin::Uid pluginUid, const QString& command, const QJsonObject& arguments = {},
+									  int timeout = IpcProtocol::DefaultCallTimeout);
+	void callPluginAsync(Plugin::Uid pluginUid, const QString& command, const QJsonObject& arguments,
+						 const ResponseHandler& handler, int timeout = IpcProtocol::DefaultCallTimeout);
+
+	static QJsonObject pluginRequestArguments(Plugin::Uid pluginUid, const QString& command, const QJsonObject& arguments);
 
 private:
 	void handleMessage(const QByteArray& message);
