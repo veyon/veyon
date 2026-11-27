@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QScopeGuard>
+#include <QSet>
 
 #include "IpcAuthenticationRequest.h"
 #include "ServiceIpcCommandHandler.h"
+
+#include <algorithm>
 
 
 ServiceIpcCommandHandler::ServiceIpcCommandHandler(const Clock& clock) :
@@ -38,7 +41,8 @@ IpcMessage::Response ServiceIpcCommandHandler::handleRequest(Client& client, con
 		return getExternalVncServerPassword(request.id);
 	}
 
-	if (request.command == IpcProtocol::Command::Authenticate)
+	if (request.command == IpcProtocol::Command::Authenticate ||
+		request.command == IpcProtocol::Command::PluginRequest)
 	{
 		// asynchronous, see the other overload
 		return IpcMessage::failure(request.id, IpcProtocol::Error::DeniedError);
@@ -56,6 +60,12 @@ void ServiceIpcCommandHandler::handleRequest(Client& client, const IpcMessage::R
 	{
 		vDebug() << "session" << client.sessionId << "command" << request.command;
 		authenticate(client, request, context, responseHandler);
+		return;
+	}
+
+	if (request.command == IpcProtocol::Command::PluginRequest)
+	{
+		pluginRequest(client, request, responseHandler);
 		return;
 	}
 
@@ -254,4 +264,115 @@ void ServiceIpcCommandHandler::authenticate(const Client& client, const IpcMessa
 		}
 		responseHandler(IpcMessage::success(requestId, {{IpcProtocol::Key::Authenticated, authenticated}}));
 	});
+}
+
+
+
+void ServiceIpcCommandHandler::pluginRequest(Client& client, const IpcMessage::Request& request,
+											 const ResponseHandler& responseHandler)
+{
+	// malformed requests count as well
+	if (admitPluginRequest(client) == false)
+	{
+		responseHandler(IpcMessage::failure(request.id, IpcProtocol::Error::RateLimitedError));
+		return;
+	}
+
+	const auto& envelope = request.arguments;
+	static const QSet<QString> envelopeKeys{IpcProtocol::Key::Plugin, IpcProtocol::Key::Command,
+											IpcProtocol::Key::Arguments};
+	const auto pluginValue = envelope.value(IpcProtocol::Key::Plugin);
+	const auto commandValue = envelope.value(IpcProtocol::Key::Command);
+	const auto argumentsValue = envelope.value(IpcProtocol::Key::Arguments);
+	const auto pluginUid = QUuid::fromString(pluginValue.toString());
+	const auto command = commandValue.toString();
+
+	const auto keys = envelope.keys();
+	const auto hasOnlyEnvelopeKeys = std::all_of(keys.cbegin(), keys.cend(), [](const QString& key) {
+		return envelopeKeys.contains(key);
+	});
+
+	if (hasOnlyEnvelopeKeys == false || pluginValue.isString() == false || pluginUid.isNull() ||
+		commandValue.isString() == false || command.isEmpty() || command.size() > IpcProtocol::MaximumPluginCommandSize ||
+		(argumentsValue.isUndefined() == false && argumentsValue.isObject() == false))
+	{
+		vWarning() << "malformed plugin request from session" << client.sessionId;
+		responseHandler(IpcMessage::failure(request.id, IpcProtocol::Error::BadRequestError));
+		return;
+	}
+
+	vDebug() << "session" << client.sessionId << "plugin" << pluginUid << "command" << command;
+
+	if (m_pluginRequestDispatcher == nullptr)
+	{
+		responseHandler(IpcMessage::failure(request.id, IpcProtocol::Error::UnknownCommandError));
+		return;
+	}
+
+	const auto budget = client.pluginRequestBudget;
+	const auto requestId = request.id;
+	const auto answered = std::make_shared<bool>(false);
+	++budget->pendingRequests;
+
+	const auto dispatched = m_pluginRequestDispatcher(
+		pluginUid, {client.sessionId, client.platformSessionId}, command, argumentsValue.toObject(),
+		[budget, answered, requestId, responseHandler, pluginUid, command](const IpcMessage::Response& pluginResponse) {
+		if (*answered)
+		{
+			vWarning() << "ignoring repeated answer of plugin" << pluginUid << "to command" << command;
+			return;
+		}
+		*answered = true;
+		--budget->pendingRequests;
+
+		auto response = pluginResponse;
+		response.id = requestId;
+		if (IpcMessage::encodeResponse(response).size() > IpcProtocol::MaximumRecordPlaintextSize)
+		{
+			vCritical() << "answer of plugin" << pluginUid << "to command" << command << "too large for IPC";
+			response = IpcMessage::failure(requestId, IpcProtocol::Error::TooLargeError);
+		}
+		responseHandler(response);
+	});
+
+	if (dispatched == false)
+	{
+		--budget->pendingRequests;
+		vDebug() << "no plugin" << pluginUid << "handles service IPC requests";
+		responseHandler(IpcMessage::failure(request.id, IpcProtocol::Error::UnknownCommandError));
+	}
+}
+
+
+
+bool ServiceIpcCommandHandler::admitPluginRequest(Client& client)
+{
+	const auto now = m_clock();
+
+	if (client.pluginRequestBudget == nullptr)
+	{
+		client.pluginRequestBudget = std::make_shared<PluginRequestBudget>();
+		client.pluginRequestBudget->lastRefill = now;
+	}
+
+	auto& budget = *client.pluginRequestBudget;
+	budget.tokens = qMin(double(IpcProtocol::PluginRequestBurst),
+						 budget.tokens + double(qMax<qint64>(0, now - budget.lastRefill)) * IpcProtocol::PluginRequestRate / 1000);
+	budget.lastRefill = now;
+
+	if (budget.pendingRequests >= IpcProtocol::MaximumPendingPluginRequests || budget.tokens < 1)
+	{
+		// log once per series of rejections
+		if (budget.rejectionLogged == false)
+		{
+			vWarning() << "rate-limiting plugin requests from session" << client.sessionId;
+			budget.rejectionLogged = true;
+		}
+		return false;
+	}
+
+	budget.tokens -= 1;
+	budget.rejectionLogged = false;
+
+	return true;
 }

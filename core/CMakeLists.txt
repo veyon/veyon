@@ -142,6 +142,7 @@ set(veyoncore_SOURCES
 	src/SecretStore.h
 	src/ServiceControl.cpp
 	src/ServiceControl.h
+	src/ServiceIpcHandlerInterface.h
 	src/SniffClassifier.cpp
 	src/SniffClassifier.h
 	src/SniffedConnection.cpp
