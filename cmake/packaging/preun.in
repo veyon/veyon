@@ -1,0 +1,6 @@
+# RPM scriptlet: revert changes of the system state made by plugins at runtime
+# (e.g. disabled devices), which otherwise would persist after uninstalling;
+# $1 is 0 when the package is erased and 1 when it's upgraded
+if [ "$1" -eq 0 ] && [ -x "@CMAKE_INSTALL_FULL_BINDIR@/veyon-cli" ]; then
+	"@CMAKE_INSTALL_FULL_BINDIR@/veyon-cli" plugin revertruntimestate || true
+fi
