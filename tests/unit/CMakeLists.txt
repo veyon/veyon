@@ -286,6 +286,24 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		)
 
 		add_test(NAME FileCollectTest COMMAND FileCollectTest)
+
+		add_executable(RemoteFileBrowserTest
+			RemoteFileBrowserTest.cpp
+		)
+
+		add_dependencies(RemoteFileBrowserTest linux-platform)
+
+		target_include_directories(RemoteFileBrowserTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/filetransfer)
+
+		target_link_libraries(RemoteFileBrowserTest PRIVATE
+			Qt${QT_MAJOR_VERSION}::Test
+			Qt${QT_MAJOR_VERSION}::Core
+			Qt${QT_MAJOR_VERSION}::Widgets
+			veyon-core
+			filetransfer
+		)
+
+		add_test(NAME RemoteFileBrowserTest COMMAND RemoteFileBrowserTest)
 	endif()
 
 	#

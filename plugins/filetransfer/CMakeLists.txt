@@ -31,5 +31,11 @@ build_veyon_plugin(filetransfer
 	FileReadThread.h
 	ProgressItemDelegate.cpp
 	ProgressItemDelegate.h
+	RemoteFileBrowser.cpp
+	RemoteFileBrowser.h
+	RemoteFileBrowserController.cpp
+	RemoteFileBrowserController.h
+	RemoteFileBrowserDialog.cpp
+	RemoteFileBrowserDialog.h
 	filetransfer.qrc
 	)

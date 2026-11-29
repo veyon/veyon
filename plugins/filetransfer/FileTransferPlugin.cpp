@@ -19,6 +19,9 @@
 #include "Filesystem.h"
 #include "PlatformCoreFunctions.h"
 #include "PlatformFilesystemFunctions.h"
+#include "RemoteFileBrowser.h"
+#include "RemoteFileBrowserController.h"
+#include "RemoteFileBrowserDialog.h"
 #include "SystemTrayIcon.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
@@ -68,6 +71,13 @@ FileTransferPlugin::FileTransferPlugin(QObject* parent) :
 						  tr("Collect"), {},
 						  tr("Click this button to collect files from all computers to your computer."),
 						  QStringLiteral(":/filetransfer/collect-files.png")),
+	m_browseFilesFeature(QStringLiteral("BrowseFiles"),
+						 Feature::Flag::Action | Feature::Flag::AllComponents,
+						 Feature::Uid("6573024f-ed00-4b37-be89-9e760726be43"),
+						 Feature::Uid(),
+						 tr("Browse files"), {},
+						 tr("Click this button to browse files on a remote computer and download or upload files."),
+						 QStringLiteral(":/core/document-open.png")),
 	m_configuration(&VeyonCore::config())
 {
 }
@@ -77,6 +87,7 @@ FileTransferPlugin::FileTransferPlugin(QObject* parent) :
 FileTransferPlugin::~FileTransferPlugin()
 {
 	delete m_fileTransferController;
+	delete m_fileBrowserController;
 }
 
 
@@ -105,6 +116,11 @@ bool FileTransferPlugin::controlFeature(Feature::Uid featureUid, Operation opera
 	if (featureUid == m_collectFilesFeature.uid())
 	{
 		return controlCollectFilesFeature(operation, arguments, computerControlInterfaces);
+	}
+
+	if (featureUid == m_browseFilesFeature.uid())
+	{
+		return controlBrowseFilesFeature(operation, arguments, computerControlInterfaces);
 	}
 
 	return false;
@@ -157,6 +173,25 @@ bool FileTransferPlugin::startFeature(VeyonMasterInterface& master, const Featur
 		return true;
 	}
 
+	if (feature == m_browseFilesFeature)
+	{
+		if (controlFeature(feature.uid(), Operation::Initialize, {}, computerControlInterfaces))
+		{
+			if (m_fileBrowserController->interfaces().isEmpty())
+			{
+				QMessageBox::information(master.mainWindow(),
+										 tr("Browse client files"),
+										 tr("Please select at least one connected computer to browse its files."));
+				return true;
+			}
+
+			RemoteFileBrowserDialog dialog(this, m_fileBrowserController, master.mainWindow());
+			dialog.exec();
+		}
+
+		return true;
+	}
+
 	return false;
 }
 
@@ -169,42 +204,69 @@ bool FileTransferPlugin::handleFeatureMessage(ComputerControlInterface::Pointer 
 		const auto collectionId = message.argument(Argument::CollectionId).toUuid();
 		const auto transferId = message.argument(Argument::TransferId).toUuid();
 
+		FileCollectController* controller = m_fileCollectController;
+		if (m_fileBrowserController && m_fileBrowserController->collectController() &&
+			m_fileBrowserController->collectController()->hasCollection(collectionId))
+		{
+			controller = m_fileBrowserController->collectController();
+		}
+		if (controller == nullptr)
+		{
+			return true;
+		}
+
 		switch (message.command<FeatureCommand>())
 		{
 		case FeatureCommand::InitFileCollection:
-			m_fileCollectController->initCollection(computerControlInterface,
-													collectionId,
-													message.argument(Argument::Files).toStringList());
+			controller->initCollection(computerControlInterface,
+									   collectionId,
+									   message.argument(Argument::Files).toStringList());
 			break;
 		case FeatureCommand::StartFileTransfer:
-			m_fileCollectController->startFileTransfer(computerControlInterface,
-													   collectionId,
-													   transferId,
-													   message.argument(Argument::FileName).toString(),
-													   message.argument(Argument::FileSize).toLongLong());
+			controller->startFileTransfer(computerControlInterface,
+										  collectionId,
+										  transferId,
+										  message.argument(Argument::FileName).toString(),
+										  message.argument(Argument::FileSize).toLongLong());
 			break;
 		case FeatureCommand::ContinueFileTransfer:
-			m_fileCollectController->continueFileTransfer(computerControlInterface,
-														  collectionId,
-														  message.argument(Argument::TransferId).toUuid(),
-														  message.argument(Argument::DataChunk).toByteArray());
+			controller->continueFileTransfer(computerControlInterface,
+											 collectionId,
+											 message.argument(Argument::TransferId).toUuid(),
+											 message.argument(Argument::DataChunk).toByteArray());
 			break;
 		case FeatureCommand::FinishFileTransfer:
-			m_fileCollectController->finishFileTransfer(computerControlInterface,
-														collectionId,
-														message.argument(Argument::TransferId).toUuid());
+			controller->finishFileTransfer(computerControlInterface,
+										   collectionId,
+										   message.argument(Argument::TransferId).toUuid());
 			break;
 		case FeatureCommand::SkipFileTransfer:
-			m_fileCollectController->skipToNextFileTransfer(computerControlInterface, collectionId);
+			controller->skipToNextFileTransfer(computerControlInterface, collectionId);
 			break;
 		case FeatureCommand::RetryFileTransfer:
-			m_fileCollectController->retryFileTransfer(computerControlInterface, collectionId);
+			controller->retryFileTransfer(computerControlInterface, collectionId);
 			break;
 		case FeatureCommand::FinishFileCollection:
-			m_fileCollectController->finishFileCollection(computerControlInterface, collectionId);
+			controller->finishFileCollection(computerControlInterface, collectionId);
 			break;
 		default:
 			break;
+		}
+		return true;
+	}
+
+	if (message.featureUid() == m_browseFilesFeature.uid())
+	{
+		if (m_fileBrowserController && message.command<FeatureCommand>() == FeatureCommand::BrowseDirectory)
+		{
+			m_fileBrowserController->handleBrowseDirectoryReply(
+				computerControlInterface,
+				message.argument(Argument::BrowserSessionId).toUuid(),
+				message.argument(Argument::Success).toBool(),
+				message.argument(Argument::DirectoryPath).toString(),
+				message.argument(Argument::ParentDirectory).toString(),
+				message.argument(Argument::DirectoryEntries).toByteArray(),
+				message.argument(Argument::ErrorMessage).toString());
 		}
 		return true;
 	}
@@ -269,6 +331,37 @@ bool FileTransferPlugin::handleFeatureMessage(VeyonServerInterface& server,
 		return true;
 	}
 
+	if (message.featureUid() == m_browseFilesFeature.uid())
+	{
+		const auto sessionId = message.argument(Argument::BrowserSessionId).toUuid();
+
+		if (message.command<FeatureCommand>() == FeatureCommand::CloseFileBrowser)
+		{
+			const auto knownSession = m_fileBrowserContexts.remove(sessionId) > 0;
+
+			if (m_fileBrowserContexts.isEmpty())
+			{
+				server.featureWorkerManager().discardPendingSessionWorkerMessages(message.featureUid());
+				server.featureWorkerManager().stopWorker(message.featureUid());
+				return true;
+			}
+
+			if (knownSession == false)
+			{
+				return true;
+			}
+		}
+		else if (m_fileBrowserContexts.contains(sessionId) == false)
+		{
+			m_fileBrowserContexts[sessionId] = messageContext;
+		}
+
+		// forward message to worker
+		server.featureWorkerManager().sendMessageToUnmanagedSessionWorker(message);
+
+		return true;
+	}
+
 	return false;
 }
 
@@ -283,6 +376,13 @@ bool FileTransferPlugin::handleFeatureMessageFromWorker(VeyonServerInterface& se
 		// forward message to master - if collectionId does not exist, default constructed MessageContext has
 		// ioDevice=nullptr so sendFeatureMessageReply() will do nothing
 		return server.sendFeatureMessageReply(m_fileCollectionContexts.value(collectionId), message);
+	}
+
+	if (message.featureUid() == m_browseFilesFeature.uid() &&
+		message.hasArgument(Argument::BrowserSessionId))
+	{
+		const auto sessionId = message.argument(Argument::BrowserSessionId).toUuid();
+		return server.sendFeatureMessageReply(m_fileBrowserContexts.value(sessionId), message);
 	}
 
 	return false;
@@ -300,6 +400,11 @@ bool FileTransferPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, cons
 	if (m_collectFilesFeature.uid() == message.featureUid())
 	{
 		return handleCollectFilesMessage(worker, message);
+	}
+
+	if (m_browseFilesFeature.uid() == message.featureUid())
+	{
+		return handleBrowseFilesMessage(worker, message);
 	}
 
 	return false;
@@ -378,7 +483,8 @@ void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& col
 													   ComputerControlInterface::Pointer computerControlInterface,
 													   const QString& sourceDirectory,
 													   const QString& filePattern,
-													   FileCollectController::SubfolderHandling subfolderHandling)
+													   FileCollectController::SubfolderHandling subfolderHandling,
+													   const QStringList& explicitFiles)
 {
 	FeatureMessage msg(m_collectFilesFeature.uid(), FeatureCommand::InitFileCollection);
 	msg.addArgument(Argument::CollectionId, collection.id);
@@ -396,8 +502,64 @@ void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& col
 		msg.addArgument(Argument::CollectRecursively,
 						subfolderHandling == FileCollectController::SubfolderHandling::Recursive);
 	}
+	if (explicitFiles.isEmpty() == false)
+	{
+		msg.addArgument(Argument::Files, explicitFiles);
+	}
 
 	computerControlInterface->sendFeatureMessage(msg);
+}
+
+
+
+void FileTransferPlugin::sendBrowseDirectoryMessage(const QUuid& sessionId,
+													  ComputerControlInterface::Pointer computerControlInterface,
+													  const QString& directoryPath,
+													  bool includeHidden)
+{
+	FeatureMessage msg(m_browseFilesFeature.uid(), FeatureCommand::BrowseDirectory);
+	msg.addArgument(Argument::BrowserSessionId, sessionId);
+	msg.addArgument(Argument::DirectoryPath, directoryPath);
+	msg.addArgument(Argument::IncludeHidden, includeHidden);
+	computerControlInterface->sendFeatureMessage(msg);
+}
+
+
+
+void FileTransferPlugin::sendCloseFileBrowserMessage(const QUuid& sessionId,
+													   ComputerControlInterface::Pointer computerControlInterface)
+{
+	FeatureMessage msg(m_browseFilesFeature.uid(), FeatureCommand::CloseFileBrowser);
+	msg.addArgument(Argument::BrowserSessionId, sessionId);
+	computerControlInterface->sendFeatureMessage(msg);
+}
+
+
+
+void FileTransferPlugin::startUploadToDirectory(QWidget* parent,
+												  ComputerControlInterface::Pointer computerControlInterface,
+												  const QStringList& files,
+												  const QString& destinationDirectory,
+												  const std::function<void()>& onFinished)
+{
+	if (computerControlInterface.isNull() || files.isEmpty())
+	{
+		return;
+	}
+
+	if (controlDistributeFilesFeature(Operation::Initialize,
+									  {{argToString(Argument::Files), files},
+									   {argToString(Argument::DestinationDirectory), destinationDirectory}},
+									  {computerControlInterface}))
+	{
+		auto dialog = new FileTransferDialog(m_fileTransferController, parent);
+		connect(dialog, &QDialog::finished, dialog, &QDialog::deleteLater);
+		if (onFinished)
+		{
+			connect(dialog, &QDialog::finished, this, [onFinished](int) { onFinished(); });
+		}
+		dialog->open();
+	}
 }
 
 
@@ -651,12 +813,13 @@ bool FileTransferPlugin::handleCollectFilesMessage(VeyonWorkerInterface& worker,
 		{
 			const auto sourceDir = message.argument(Argument::SourceDirectory).toString();
 			const auto filePattern = message.argument(Argument::FilePattern).toString();
+			const auto explicitFiles = message.argument(Argument::Files).toStringList();
 			auto collectRecursively = m_configuration.collectFilesRecursively();
 			if (message.hasArgument(Argument::CollectRecursively))
 			{
 				collectRecursively = message.argument(Argument::CollectRecursively).toBool();
 			}
-			fileCollectWorker = new FileCollectWorker(this, sourceDir, filePattern, collectRecursively);
+			fileCollectWorker = new FileCollectWorker(this, sourceDir, filePattern, collectRecursively, explicitFiles);
 			m_fileCollectWorkers[collectionId] = fileCollectWorker;
 		}
 		worker.sendFeatureMessageReply(reply.addArgument(Argument::Files, fileCollectWorker->files()));
@@ -736,6 +899,55 @@ bool FileTransferPlugin::handleCollectFilesMessage(VeyonWorkerInterface& worker,
 	}
 
 	vCritical() << "unhandled command" << command << "or invalid file collectionID" << collectionId;
+
+	return false;
+}
+
+
+
+bool FileTransferPlugin::handleBrowseFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message)
+{
+	const auto command = message.command<FeatureCommand>();
+	const auto sessionId = message.argument(Argument::BrowserSessionId).toUuid();
+
+	switch (command)
+	{
+	case FeatureCommand::BrowseDirectory:
+	{
+		const auto requestedPath = message.argument(Argument::DirectoryPath).toString();
+		const auto includeHidden = message.argument(Argument::IncludeHidden).toBool();
+
+		QString resolvedPath;
+		QString parentPath;
+		QList<RemoteFileEntry> entries;
+		QString errorMessage;
+
+		const auto ok = RemoteFileBrowser::listDirectory(requestedPath, includeHidden,
+														 resolvedPath, parentPath, entries, errorMessage);
+
+		FeatureMessage reply(m_browseFilesFeature.uid(), FeatureCommand::BrowseDirectory);
+		reply.addArgument(Argument::BrowserSessionId, sessionId);
+		reply.addArgument(Argument::Success, ok);
+		if (ok)
+		{
+			reply.addArgument(Argument::DirectoryPath, resolvedPath);
+			reply.addArgument(Argument::ParentDirectory, parentPath);
+			reply.addArgument(Argument::DirectoryEntries, RemoteFileBrowser::serializeEntries(entries));
+		}
+		else
+		{
+			reply.addArgument(Argument::ErrorMessage, errorMessage);
+		}
+		worker.sendFeatureMessageReply(reply);
+		return true;
+	}
+
+	case FeatureCommand::CloseFileBrowser:
+		return true;
+
+	default:
+		break;
+	}
 
 	return false;
 }
@@ -846,6 +1058,38 @@ bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const Q
 			m_fileCollectController = nullptr;
 		}
 
+		return true;
+	}
+
+	return false;
+}
+
+
+
+bool FileTransferPlugin::controlBrowseFilesFeature(Operation operation, const QVariantMap& arguments,
+													 const ComputerControlInterfaceList& computerControlInterfaces)
+{
+	Q_UNUSED(arguments)
+
+	if (operation == Operation::Initialize)
+	{
+		if (m_fileBrowserController == nullptr)
+		{
+			m_fileBrowserController = new RemoteFileBrowserController(this);
+		}
+
+		m_fileBrowserController->setInterfaces(computerControlInterfaces);
+		return true;
+	}
+
+	if (operation == Operation::Stop)
+	{
+		if (m_fileBrowserController)
+		{
+			m_fileBrowserController->closeSession();
+			m_fileBrowserController->deleteLater();
+			m_fileBrowserController = nullptr;
+		}
 		return true;
 	}
 
