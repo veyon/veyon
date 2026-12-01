@@ -206,6 +206,18 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME FilesystemSafeJoinTest COMMAND FilesystemSafeJoinTest)
 
+	add_executable(VariantStreamTest
+		core/VariantStreamTest.cpp
+	)
+
+	target_link_libraries(VariantStreamTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		veyon-core
+	)
+
+	add_test(NAME VariantStreamTest COMMAND VariantStreamTest)
+
 	# redaction of sensitive feature arguments in logs, with the plugins of the build tree
 	add_executable(FeatureMessageRedactionTest
 		core/FeatureMessageRedactionTest.cpp
