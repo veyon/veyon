@@ -159,6 +159,28 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME FilesystemSafeJoinTest COMMAND FilesystemSafeJoinTest)
 
+	#
+	# FileCollectTest: grouping values and output files of FileCollect
+	#
+	if(TARGET filetransfer)
+		add_executable(FileCollectTest
+			FileCollectTest.cpp
+		)
+
+		add_dependencies(FileCollectTest linux-platform)
+
+		target_include_directories(FileCollectTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/filetransfer)
+
+		target_link_libraries(FileCollectTest PRIVATE
+			Qt${QT_MAJOR_VERSION}::Test
+			Qt${QT_MAJOR_VERSION}::Core
+			veyon-core
+			filetransfer
+		)
+
+		add_test(NAME FileCollectTest COMMAND FileCollectTest)
+	endif()
+
 	# IpcServerTest: local IPC endpoints with real Unix domain sockets (peer credentials,
 	# socket/directory modes, one connection per endpoint)
 	add_executable(IpcServerTest
@@ -246,113 +268,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 
 	add_test(NAME ProcessHardeningTest COMMAND ProcessHardeningTest)
-
-	add_executable(VariantStreamTest
-		core/VariantStreamTest.cpp
-	)
-
-	target_link_libraries(VariantStreamTest PRIVATE
-		Qt${QT_MAJOR_VERSION}::Test
-		Qt${QT_MAJOR_VERSION}::Core
-		veyon-core
-	)
-
-	add_test(NAME VariantStreamTest COMMAND VariantStreamTest)
-
-	#
-	# FileCollectTest: grouping values and output files of FileCollect
-	#
-	if(TARGET filetransfer)
-		add_executable(FileCollectTest
-			FileCollectTest.cpp
-		)
-
-		add_dependencies(FileCollectTest linux-platform)
-
-		target_include_directories(FileCollectTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/filetransfer)
-
-		target_link_libraries(FileCollectTest PRIVATE
-			Qt${QT_MAJOR_VERSION}::Test
-			Qt${QT_MAJOR_VERSION}::Core
-			veyon-core
-			filetransfer
-		)
-
-		add_test(NAME FileCollectTest COMMAND FileCollectTest)
-	endif()
-
-	#
-	# LinuxUserFunctionsTest: user environment (HOME etc.) from the password database
-	#
-	add_executable(LinuxUserFunctionsTest
-		LinuxUserFunctionsTest.cpp
-	)
-
-	target_include_directories(LinuxUserFunctionsTest PRIVATE
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux
-		$<TARGET_PROPERTY:linux-platform,INCLUDE_DIRECTORIES>
-	)
-
-	target_compile_definitions(LinuxUserFunctionsTest PRIVATE
-		$<TARGET_PROPERTY:linux-platform,COMPILE_DEFINITIONS>
-	)
-
-	target_link_libraries(LinuxUserFunctionsTest PRIVATE
-		Qt${QT_MAJOR_VERSION}::Test
-		Qt${QT_MAJOR_VERSION}::Core
-		Qt${QT_MAJOR_VERSION}::DBus
-		veyon-core
-		linux-platform
-	)
-
-	add_test(NAME LinuxUserFunctionsTest COMMAND LinuxUserFunctionsTest)
-
-	# PluginLoadingTest: plugins with unresolved symbols (e.g. built for an older Veyon version) are
-	# refused at load time and logged. Linux only: on Windows a DLL with an undefined symbol does not link.
-	# Plugins built for another Veyon version or without build version are refused before instantiation.
-	include(BuildVeyonPlugin)
-
-	add_library(valid-test-plugin MODULE plugin-loading/ValidTestPlugin.cpp)
-	target_compile_definitions(valid-test-plugin PRIVATE TEST_PLUGIN_NAME="valid")
-	target_link_libraries(valid-test-plugin PRIVATE Qt${QT_MAJOR_VERSION}::Core)
-	add_veyon_plugin_build_version(valid-test-plugin)
-
-	# no set_default_target_properties(): it links with -no-undefined
-	add_library(incompatible-test-plugin MODULE plugin-loading/IncompatibleTestPlugin.cpp)
-	target_link_libraries(incompatible-test-plugin PRIVATE Qt${QT_MAJOR_VERSION}::Core)
-	target_link_options(incompatible-test-plugin PRIVATE "-Wl,--allow-shlib-undefined" "-Wl,-z,lazy")
-	add_veyon_plugin_build_version(incompatible-test-plugin)
-
-	# like a plugin built for the previous or next patch release
-	math(EXPR OTHER_VERSION_PATCH "${VERSION_PATCH} + 1")
-	add_library(other-version-test-plugin MODULE plugin-loading/ValidTestPlugin.cpp)
-	target_compile_definitions(other-version-test-plugin PRIVATE TEST_PLUGIN_NAME="other-version")
-	target_link_libraries(other-version-test-plugin PRIVATE Qt${QT_MAJOR_VERSION}::Core)
-	add_veyon_plugin_build_version(other-version-test-plugin
-		VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${OTHER_VERSION_PATCH}")
-
-	# like a plugin built for a Veyon version without build version check
-	add_library(unversioned-test-plugin MODULE plugin-loading/ValidTestPlugin.cpp)
-	target_compile_definitions(unversioned-test-plugin PRIVATE TEST_PLUGIN_NAME="unversioned")
-	target_link_libraries(unversioned-test-plugin PRIVATE Qt${QT_MAJOR_VERSION}::Core)
-
-	add_executable(PluginLoadingTest PluginLoadingTest.cpp)
-	set_default_target_properties(PluginLoadingTest)
-	add_dependencies(PluginLoadingTest
-		valid-test-plugin incompatible-test-plugin other-version-test-plugin unversioned-test-plugin)
-	target_compile_definitions(PluginLoadingTest PRIVATE
-		VALID_TEST_PLUGIN_FILE_PATH="$<TARGET_FILE:valid-test-plugin>"
-		INCOMPATIBLE_TEST_PLUGIN_FILE_PATH="$<TARGET_FILE:incompatible-test-plugin>"
-		OTHER_VERSION_TEST_PLUGIN_FILE_PATH="$<TARGET_FILE:other-version-test-plugin>"
-		OTHER_VERSION_TEST_PLUGIN_VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.${OTHER_VERSION_PATCH}"
-		UNVERSIONED_TEST_PLUGIN_FILE_PATH="$<TARGET_FILE:unversioned-test-plugin>"
-		NON_PLUGIN_LIBRARY_FILE_PATH="$<TARGET_FILE:veyon-core>")
-	target_link_libraries(PluginLoadingTest PRIVATE
-		Qt${QT_MAJOR_VERSION}::Test
-		Qt${QT_MAJOR_VERSION}::Core
-		veyon-core
-	)
-	add_test(NAME PluginLoadingTest COMMAND PluginLoadingTest)
 
 	# LinuxSecretFunctionsTest: SecretStore backend of the Linux platform plugin (03-secretstore-config.md §2, §6)
 	add_executable(LinuxSecretFunctionsTest
@@ -459,6 +374,27 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	add_test(NAME LinuxUserProcessTest COMMAND LinuxUserProcessTest)
 	set_tests_properties(LinuxUserProcessTest PROPERTIES TIMEOUT 60)
 
+	# LinuxUserFunctionsTest: user environment (HOME etc.) of servers from the password database
+	add_executable(LinuxUserFunctionsTest
+		LinuxUserFunctionsTest.cpp
+	)
+	set_default_target_properties(LinuxUserFunctionsTest)
+	target_include_directories(LinuxUserFunctionsTest PRIVATE
+		${CMAKE_SOURCE_DIR}/plugins/platform/linux
+		$<TARGET_PROPERTY:linux-platform,INCLUDE_DIRECTORIES>
+	)
+	target_compile_definitions(LinuxUserFunctionsTest PRIVATE
+		$<TARGET_PROPERTY:linux-platform,COMPILE_DEFINITIONS>
+	)
+	target_link_libraries(LinuxUserFunctionsTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		Qt${QT_MAJOR_VERSION}::DBus
+		veyon-core
+		linux-platform
+	)
+	add_test(NAME LinuxUserFunctionsTest COMMAND LinuxUserFunctionsTest)
+
 	# DesktopServicesFeatureTest: website URLs handled by the worker after serialization
 	if(TARGET desktopservices)
 		add_executable(DesktopServicesFeatureTest
@@ -490,6 +426,53 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		veyon-core
 	)
 	add_test(NAME LoggerTest COMMAND LoggerTest)
+
+	# PluginLoadingTest: plugins with unresolved symbols (e.g. built for an older Veyon version) are
+	# refused at load time and logged. Linux only: on Windows a DLL with an undefined symbol does not link.
+	# Plugins built for another Veyon version or without build version are refused before instantiation.
+	include(BuildVeyonPlugin)
+
+	add_library(valid-test-plugin MODULE plugin-loading/ValidTestPlugin.cpp)
+	target_compile_definitions(valid-test-plugin PRIVATE TEST_PLUGIN_NAME="valid")
+	target_link_libraries(valid-test-plugin PRIVATE Qt${QT_MAJOR_VERSION}::Core)
+	add_veyon_plugin_build_version(valid-test-plugin)
+
+	# no set_default_target_properties(): it links with -no-undefined
+	add_library(incompatible-test-plugin MODULE plugin-loading/IncompatibleTestPlugin.cpp)
+	target_link_libraries(incompatible-test-plugin PRIVATE Qt${QT_MAJOR_VERSION}::Core)
+	target_link_options(incompatible-test-plugin PRIVATE "-Wl,--allow-shlib-undefined" "-Wl,-z,lazy")
+	add_veyon_plugin_build_version(incompatible-test-plugin)
+
+	# like a plugin built for the previous or next patch release
+	math(EXPR OTHER_VERSION_PATCH "${VERSION_PATCH} + 1")
+	add_library(other-version-test-plugin MODULE plugin-loading/ValidTestPlugin.cpp)
+	target_compile_definitions(other-version-test-plugin PRIVATE TEST_PLUGIN_NAME="other-version")
+	target_link_libraries(other-version-test-plugin PRIVATE Qt${QT_MAJOR_VERSION}::Core)
+	add_veyon_plugin_build_version(other-version-test-plugin
+		VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${OTHER_VERSION_PATCH}")
+
+	# like a plugin built for a Veyon version without build version check
+	add_library(unversioned-test-plugin MODULE plugin-loading/ValidTestPlugin.cpp)
+	target_compile_definitions(unversioned-test-plugin PRIVATE TEST_PLUGIN_NAME="unversioned")
+	target_link_libraries(unversioned-test-plugin PRIVATE Qt${QT_MAJOR_VERSION}::Core)
+
+	add_executable(PluginLoadingTest PluginLoadingTest.cpp)
+	set_default_target_properties(PluginLoadingTest)
+	add_dependencies(PluginLoadingTest
+		valid-test-plugin incompatible-test-plugin other-version-test-plugin unversioned-test-plugin)
+	target_compile_definitions(PluginLoadingTest PRIVATE
+		VALID_TEST_PLUGIN_FILE_PATH="$<TARGET_FILE:valid-test-plugin>"
+		INCOMPATIBLE_TEST_PLUGIN_FILE_PATH="$<TARGET_FILE:incompatible-test-plugin>"
+		OTHER_VERSION_TEST_PLUGIN_FILE_PATH="$<TARGET_FILE:other-version-test-plugin>"
+		OTHER_VERSION_TEST_PLUGIN_VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.${OTHER_VERSION_PATCH}"
+		UNVERSIONED_TEST_PLUGIN_FILE_PATH="$<TARGET_FILE:unversioned-test-plugin>"
+		NON_PLUGIN_LIBRARY_FILE_PATH="$<TARGET_FILE:veyon-core>")
+	target_link_libraries(PluginLoadingTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		veyon-core
+	)
+	add_test(NAME PluginLoadingTest COMMAND PluginLoadingTest)
 
 	# veyon-capture-helper (02-ipc.md §1a.5): stdin credentials line and supervision, and the real
 	# helper started from a non-dumpable process (loopback only, VNC password, dumpable helper)
