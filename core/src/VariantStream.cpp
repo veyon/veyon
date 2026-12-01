@@ -22,6 +22,9 @@ QVariant VariantStream::read() // Flawfinder: ignore
 	m_dataStream.startTransaction();
 	const auto isValid = checkVariant(0);
 	m_dataStream.rollbackTransaction();
+	// rollbackTransaction() leaves the status at ReadPastEnd and QDataStream
+	// refuses to read unless the status is Ok (observed with Qt 6.12.1)
+	m_dataStream.resetStatus();
 
 	if (isValid == false)
 	{
