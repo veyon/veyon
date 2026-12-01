@@ -97,6 +97,12 @@ if(WITH_TESTS)
 	target_link_libraries(IpcChannelTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME IpcChannelTest COMMAND IpcChannelTest)
 
+	# values survive the validation pass of VariantStream::read() (Qt 6.12.1 regression)
+	add_executable(VariantStreamTest VariantStreamTest.cpp)
+	set_default_target_properties(VariantStreamTest)
+	target_link_libraries(VariantStreamTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	add_test(NAME VariantStreamTest COMMAND VariantStreamTest)
+
 	# server-side cache and request collection of the IdentifyUser feature (MonitoringMode)
 	add_executable(UserIdentificationCacheTest UserIdentificationCacheTest.cpp)
 	set_default_target_properties(UserIdentificationCacheTest)
