@@ -2251,7 +2251,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Warnings and errors</source>
-        <translation>Ostrzeżenia i błedy</translation>
+        <translation>Ostrzeżenia i błędy</translation>
     </message>
     <message>
         <source>Information, warnings and errors</source>

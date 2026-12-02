@@ -3446,7 +3446,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer and user name</source>
-        <translation>켬퓨터 및 사용자 이름</translation>
+        <translation>컴퓨터 및 사용자 이름</translation>
     </message>
     <message>
         <source>Only user name</source>
