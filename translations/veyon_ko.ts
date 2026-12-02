@@ -252,7 +252,7 @@ Veyon 번역에 관심이 있거나 번역을 개선하실 의향이 있으신 �
     </message>
     <message>
         <source>Local computer is already being accessed</source>
-        <translation>로컬 컴퓨터에 이미 접근 중임</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1390,7 +1390,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share selected user&apos;s screen in fullscreen mode</source>
-        <translation>선택한 사용자의 화면을 전체 화면 모드로 공유</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>In this mode the screen of the selected user is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
@@ -1398,7 +1398,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share selected user&apos;s screen in a window</source>
-        <translation>선택한 사용자의 화면을 창으로 공유</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>In this mode the screen of the selected user being displayed in a window on all computers. The users are able to switch to other windows as needed.</source>
@@ -1627,11 +1627,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Displays a list with the names of all available features.</source>
-        <translation>사용 가능한 모든 기능의 이름 목록을 표시합니다.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Displays a table with detailed information about all available features. This information include a description, the UID, the name of the plugin providing the respective feature and some other implementation-related details.</source>
-        <translation>사용 가능한 모든 기능에 대한 자세한 정보가 담긴 표를 표시합니다. 이 정보에는 설명, UID, 해당 기능을 제공하는 플러그인의 이름 및 기타 구현 관련 세부 정보가 포함됩니다.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>HOST ADDRESS</source>
@@ -1647,7 +1647,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation>원격에서 실행 중인 Veyon Server에 연결하여 지정한 호스트에서 지정한 기능을 시작합니다. 기능은 이름 또는 UID로 지정할 수 있습니다. 사용 가능한 모든 기능을 보려면 ``show`` 명령을 사용하세요. 기능에 따라 추가 인수(예: 표시할 텍스트 메시지)를 하나의 JSON 문자열로 인코딩하여 지정해야 합니다. 자세한 내용은 개발자 문서를 참조하세요</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -1667,7 +1667,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation>원격에서 실행 중인 Veyon Server에 연결하여 지정한 호스트에서 지정한 기능을 중지합니다. 기능은 이름 또는 UID로 지정할 수 있습니다. 사용 가능한 모든 기능을 보려면 ``show`` 명령을 사용하세요.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -1726,70 +1726,11 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Failed to control feature on host %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Feature-related CLI operations</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Commands for controlling features</source>
-        <translation type="unfinished"/>
-    </message>
-</context>
-<context>
-    <name>FileCollectController</name>
-    <message>
-        <source>The collection was cancelled.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was interrupted.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The announced file size is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file name is not supported on this computer.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path contains a hidden directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path is outside of the collection directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file already exists.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file is larger than announced.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be written.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file was skipped on the computer because it is still open in an application.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was not started.</source>
         <translation type="unfinished"/>
     </message>
 </context>
@@ -1805,7 +1746,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation>하위 폴더 처리</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
@@ -1813,11 +1754,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File pattern</source>
-        <translation>파일 패턴</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation>로컬 대상 디렉토리</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
@@ -1825,11 +1766,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation>원격 컴퓨터의 소스 디렉토리</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
-        <translation>기본값</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Files in source directory only</source>
@@ -1875,18 +1816,6 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation type="unfinished"/>
     </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1902,18 +1831,6 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation type="unfinished"/>
     </message>
-    <message>
-        <source>1 file could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 files could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 (%2 not collected)</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1923,15 +1840,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation>파일 배포 설정</translation>
-    </message>
-    <message>
-        <source>Allow master to choose the destination directory</source>
-        <translation>마스터가 대상 디렉터리를 선택하도록 허용</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation>파일 수집 설정</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No</source>
@@ -2019,7 +1932,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation>하위 디렉터리까지 파일 수집</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Destination directory (remote):</source>
@@ -2047,11 +1960,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Remember last source directory</source>
-        <translation>마지막 소스 디렉터리 기억</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Create destination directory if it does not exist</source>
-        <translation>대상 디렉터리가 없으면 생성</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2152,18 +2065,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because its name is invalid.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -2339,11 +2240,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User groups</source>
-        <translation>사용자 그룹</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Include user groups from domain</source>
-        <translation>도메인의 사용자 그룹 포함</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Missing user groups backend</source>
@@ -2407,7 +2308,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query timeout</source>
-        <translation>조회 시간 제한</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Bind DN</source>
@@ -2643,7 +2544,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation>사용자 속성에서 사용자 그룹 조회</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -2655,7 +2556,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation>식별이름 (Samba/AD/FreeIPA)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
@@ -2687,7 +2588,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User groups</source>
-        <translation>사용자 그룹</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>List all user groups</source>
@@ -3067,7 +2968,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation>컨테이너/OU 구조를 위치에 1:1로 매핑</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3137,7 +3038,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Minimum session lifetime before server start</source>
-        <translation>서버 시작 전 최소 세션 수명</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User login</source>
@@ -3145,7 +3046,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Login key sequence</source>
-        <translation>로그인 키 시퀀스</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Input start delay</source>
@@ -3153,11 +3054,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation>텍스트 입력용 키 입력 간격</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation>입력란 제어용 키 입력 간격</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3244,8 +3145,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>화일에 설정 저장</translation>
     </message>
     <message>
-        <source>Ctrl+Shift+S</source>
-        <translation type="unfinished"/>
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3309,11 +3210,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Slideshow</source>
-        <translation>슬라이드쇼</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Spotlight</source>
-        <translation>스포트라이트</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Only show computers with logged on users</source>
@@ -3324,32 +3225,12 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Apply configuration (%1)</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Load settings from file</source>
         <translation>화일에서 설정 불러오기</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>JSON files (*.json)</translation>
-    </message>
-    <message>
-        <source>Could not open the file %1 for reading: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file %1 does not contain valid settings.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not open the file %1 for writing: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not write the settings to the file %1.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3502,7 +3383,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation>게스트 세션의 사용자 식별</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Never</source>
@@ -3522,7 +3403,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation>게스트 사용자 신원 확장</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -3554,7 +3435,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Automatically adjust computer icon size</source>
-        <translation>컴퓨터 아이콘 크기 자동 조정</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Automatically open computer select panel</source>
@@ -3578,7 +3459,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Hide local session</source>
-        <translation>로컬 세션 숨김</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hide empty locations</source>
@@ -3610,7 +3491,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Open feature windows on the same screen as the main window</source>
-        <translation>기능 창을 기본 창과 같은 화면에 열기</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Features</source>
@@ -3630,23 +3511,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation>항상 모든 위치 펼치기</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configuration templates</source>
-        <translation>구성 템플릿</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation>모니터링 보기</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation>표시 모드</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation>화면 비율</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Normal</source>
@@ -3662,23 +3543,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation>그리드 간격</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Image quality</source>
-        <translation>이미지 품질</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Display label</source>
-        <translation>표시 레이블</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation>새로 고침 빈도</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation>그리드 크기 조정 모드</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3698,11 +3579,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer name source</source>
-        <translation>컴퓨터 이름 소스</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
-        <translation>기본값</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Host address</source>
@@ -3722,7 +3603,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Session metadata</source>
-        <translation>세션 메타데이터</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full name of user</source>
@@ -3734,7 +3615,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer UID role</source>
-        <translation>컴퓨터 UID 역할</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Session meta data hash</source>
@@ -3764,11 +3645,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Identify users</source>
-        <translation>사용자 식별</translation>
-    </message>
-    <message>
-        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <source>Identify users in guest sessions</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -3857,7 +3734,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation>재시작 후에도 화면 공유 승인 기억</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -4173,7 +4050,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Lock input devices</source>
-        <translation>입력 장치 잠금</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unlock input devices</source>
@@ -4316,7 +4193,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation>최대 동시 서버 연결 수</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
@@ -4348,11 +4225,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Session mode</source>
-        <translation>세션 모드</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Local session mode (single server instance for primary local session)</source>
-        <translation>로컬 세션 모드(기본 로컬 세션에 대한 단일 서버 인스턴스)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
@@ -4361,38 +4238,32 @@ Typically this is required to support terminal servers.</source>
 일반적으로 터미널 서버를 지원하는데 필요합니다.</translation>
     </message>
     <message>
-        <source>Enter the full path of a registry value to read in the context of the session user.
-
-Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <source>Active session mode (single server instance for active local or remote session)</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Active session mode (single server instance for active local or remote session)</source>
-        <translation>활성 세션 모드(활성 로컬 또는 원격 세션에 대한 단일 서버 인스턴스)</translation>
-    </message>
-    <message>
         <source>Multi session mode (distinct server instance for each local and remote desktop session)</source>
-        <translation>멀티 세션 모드(각 로컬 및 원격 데스크톱 세션에 대한 개별 서버 인스턴스)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximum session count</source>
-        <translation>최대 세션 수</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Network port numbers</source>
-        <translation>네트워크 포트 번호</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Veyon server</source>
-        <translation>Veyon 서버</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Internal VNC server</source>
-        <translation>내부 VNC 서버</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Feature manager</source>
-        <translation>기능 관리자</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Demo server</source>
@@ -4400,7 +4271,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Miscellaneous settings</source>
-        <translation>기타 설정</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable firewall exception</source>
@@ -4412,7 +4283,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Disable clipboard synchronization</source>
-        <translation>클립보드 동기화 비활성화</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>VNC server</source>
@@ -4436,11 +4307,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation>세션 메타데이터</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Content</source>
-        <translation>내용</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -4455,16 +4326,22 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+
+Example: [^-]*-(PC[0-9]*)</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Environment variable name</source>
-        <translation>환경 변수 이름</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation>레지스트리 키 이름</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4603,7 +4480,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Spotlight</source>
-        <translation>스포트라이트</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please select at least one computer to add.</source>
@@ -4724,7 +4601,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Maximum CPU usage</source>
-        <translation>최대 CPU 사용률</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Low accuracy (turbo mode)</source>
@@ -4910,19 +4787,19 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Network port</source>
-        <translation>네트워크 포트</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable WebAPI server</source>
-        <translation>WebAPI 서버 활성화</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection settings</source>
-        <translation>연결 설정</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation>수명</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source> h</source>
@@ -4934,27 +4811,27 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Idle timeout</source>
-        <translation>유휴 시간 제한</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Authentication timeout</source>
-        <translation>인증 시간 제한</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximum number of open connections</source>
-        <translation>최대 동시 연결 수</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection encryption</source>
-        <translation>연결 암호화</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>TLS certificate file</source>
-        <translation>TLS 인증서 파일</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>TLS private key file</source>
-        <translation>TLS 개인 키 파일</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>...</source>
@@ -4962,21 +4839,13 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use HTTPS with TLS 1.3 instead of HTTP</source>
-        <translation>HTTP 대신 TLS 1.3을 사용하는 HTTPS 사용</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>WebApiPlugin</name>
     <message>
-        <source>Show help about command</source>
-        <translation>명령어에 대한 도움말 보여줌</translation>
-    </message>
-    <message>
         <source>Run WebAPI server</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -5039,7 +4908,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Confirm legal notice (message displayed before user logs in)</source>
-        <translation>법적 고지 확인(사용자 로그인 전에 표시되는 메시지)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Screen lock</source>
@@ -5059,27 +4928,27 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation>전원 및 절전 버튼이 비활성화된 사용자 지정 전원 구성표 사용</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Use input device interception driver</source>
-        <translation>입력 장치 Interception 드라이버 사용</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation>터치패드 및 터치스크린 비활성화</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation>키보드 장치 비활성화</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation>마우스 장치 비활성화</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Handling of interfering windows</source>
-        <translation>방해하는 창 처리</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
