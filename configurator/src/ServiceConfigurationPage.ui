@@ -408,9 +408,9 @@ Typically this is required to support terminal servers.</string>
       <item row="2" column="1">
        <widget class="QLineEdit" name="sessionMetaDataRegistryKey">
         <property name="toolTip">
-         <string>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+         <string>Enter the full path of a registry value to read in the context of the session user.
 
-Example: [^-]*-(PC[0-9]*)</string>
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</string>
         </property>
        </widget>
       </item>
