@@ -67,8 +67,8 @@ set(veyoncore_SOURCES
 	src/FeatureWorkerManager.h
 	src/Filesystem.cpp
 	src/Filesystem.h
-	src/FileSystemBrowser.cpp
-	src/FileSystemBrowser.h
+	src/FilesystemBrowser.cpp
+	src/FilesystemBrowser.h
 	src/HashList.h
 	src/HostAddress.cpp
 	src/HostAddress.h

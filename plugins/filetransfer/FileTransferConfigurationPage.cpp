@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "Configuration/UiMapping.h"
-#include "FileSystemBrowser.h"
 #include "FileTransferConfiguration.h"
 #include "FileTransferConfigurationPage.h"
+#include "FilesystemBrowser.h"
 
 #include "ui_FileTransferConfigurationPage.h"
 
@@ -67,26 +67,26 @@ void FileTransferConfigurationPage::applyConfiguration()
 
 void FileTransferConfigurationPage::browseDefaultSourceDirectory()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->fileTransferDefaultSourceDirectory);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->fileTransferDefaultSourceDirectory);
 }
 
 
 
 void FileTransferConfigurationPage::browseDestinationDirectory()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->fileTransferDestinationDirectory);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->fileTransferDestinationDirectory);
 }
 
 
 
 void FileTransferConfigurationPage::browseFilesToCollectSourceDirectory()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->filesToCollectSourceDirectory);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->filesToCollectSourceDirectory);
 }
 
 
 
 void FileTransferConfigurationPage::browseCollectedFilesDestinationDirectory()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->collectedFilesDestinationDirectory);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->collectedFilesDestinationDirectory);
 }

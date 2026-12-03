@@ -7,7 +7,7 @@
 
 class QLineEdit;
 
-class VEYON_CORE_EXPORT FileSystemBrowser
+class VEYON_CORE_EXPORT FilesystemBrowser
 {
 public:
 	enum BrowseModes {
@@ -18,7 +18,7 @@ public:
 	};
 	using BrowseMode = BrowseModes;
 
-	explicit FileSystemBrowser(BrowseMode m, QWidget* parent) :
+	explicit FilesystemBrowser(BrowseMode m, QWidget* parent) :
 		m_parent(parent),
 		m_browseMode(m),
 		m_expandPath(true),

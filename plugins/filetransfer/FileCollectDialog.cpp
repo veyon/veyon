@@ -11,8 +11,8 @@
 #include "FileCollectController.h"
 #include "FileCollectDialog.h"
 #include "FileCollectTreeModel.h"
-#include "FileSystemBrowser.h"
 #include "Filesystem.h"
+#include "FilesystemBrowser.h"
 #include "ProgressItemDelegate.h"
 
 #include "ui_FileCollectDialog.h"
