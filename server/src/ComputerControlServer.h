@@ -73,6 +73,7 @@ private:
 	void reportAuthenticationResult(VncServerClient* client);
 	void showAuthenticationMessage(VncServerClient* client);
 	void showAccessControlMessage(VncServerClient* client);
+	void showClientMessage(VncServerClient* client, const QString& title, const QString& message);
 	QFutureWatcher<QMap<QString, QString>>* resolveFQDNs(const QStringList& hosts);
 
 	void sendAsyncFeatureMessages(VncProxyConnection* connection);
