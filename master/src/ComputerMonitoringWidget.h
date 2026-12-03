@@ -20,7 +20,7 @@ public:
 	explicit ComputerMonitoringWidget(QWidget* parent = nullptr);
 	~ComputerMonitoringWidget() override = default;
 
-	ComputerControlInterfaceList selectedComputerControlInterfaces() const override;
+	ComputerControllerList selectedComputerControllers() const override;
 
 	void setUseCustomComputerPositions(bool enabled) override;
 	void alignComputers() override;
@@ -48,7 +48,7 @@ private:
 
 	void handleSizeHintChanges(const QModelIndex& topLeft, const QModelIndex& bottomRight, const QVector<int>& roles);
 
-	void populateFeatureMenu(const ComputerControlInterfaceList& computerControlInterfaces);
+	void populateFeatureMenu(const ComputerControllerList& computerControllers);
 	void addFeatureToMenu(const Feature& feature, const QString& label);
 	void addSubFeaturesToMenu(const Feature& parentFeature, const FeatureList& subFeatures, const QString& label);
 

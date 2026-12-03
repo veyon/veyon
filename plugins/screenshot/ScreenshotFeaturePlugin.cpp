@@ -3,7 +3,7 @@
 
 #include <QMessageBox>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "Screenshot.h"
 #include "ScreenshotFeaturePlugin.h"
 #include "VeyonMasterInterface.h"
@@ -33,13 +33,13 @@ const FeatureList& ScreenshotFeaturePlugin::featureList() const
 
 bool ScreenshotFeaturePlugin::controlFeature(Feature::Uid featureUid,
 											 Operation operation, const QVariantMap& arguments,
-											 const ComputerControlInterfaceList& computerControlInterfaces)
+											 const ComputerControllerList& computerControllers)
 {
 	Q_UNUSED(arguments)
 
 	if (hasFeature(featureUid) && operation == Operation::Start)
 	{
-		for (const auto& controlInterface : computerControlInterfaces)
+		for (const auto& controlInterface : computerControllers)
 		{
 			if (VeyonCore::component() == VeyonCore::Component::CLI &&
 				controlInterface->hasValidFramebuffer() == false)
@@ -50,7 +50,7 @@ bool ScreenshotFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 				QEventLoop eventLoop;
 				QTimer::singleShot(FramebufferWaitTimeout, &eventLoop, &QEventLoop::quit);
-				connect(controlInterface.data(), &ComputerControlInterface::framebufferUpdated,
+				connect(controlInterface.data(), &ComputerController::framebufferUpdated,
 						&eventLoop, &QEventLoop::quit);
 				eventLoop.exec();
 
@@ -73,13 +73,13 @@ bool ScreenshotFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 
 bool ScreenshotFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
-										   const ComputerControlInterfaceList& computerControlInterfaces)
+										   const ComputerControllerList& computerControllers)
 {
-	if (controlFeature(feature.uid(), Operation::Start, {}, computerControlInterfaces))
+	if (controlFeature(feature.uid(), Operation::Start, {}, computerControllers))
 	{
 		QMessageBox::information(master.mainWindow(),
 								 tr("Screenshots taken"),
-								 tr("Screenshot of %1 computer have been taken successfully.").arg(computerControlInterfaces.count()));
+								 tr("Screenshot of %1 computer have been taken successfully.").arg(computerControllers.count()));
 
 		return true;
 	}

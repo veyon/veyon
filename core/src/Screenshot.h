@@ -6,10 +6,10 @@
 #include <QDate>
 #include <QImage>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "VeyonCore.h"
 
-class ComputerControlInterface;
+class ComputerController;
 
 class VEYON_CORE_EXPORT Screenshot : public QObject
 {
@@ -25,7 +25,7 @@ public:
 
 	explicit Screenshot(const QString& fileName = {}, QObject* parent = nullptr);
 
-	void take(const ComputerControlInterface::Pointer& computerControlInterface);
+	void take(const ComputerController::Pointer& computerController);
 
 	bool isValid() const
 	{

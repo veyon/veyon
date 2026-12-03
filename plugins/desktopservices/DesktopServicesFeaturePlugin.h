@@ -63,10 +63,10 @@ public:
 	}
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override;
+						const ComputerControllerList& computerControllers) override;
 
 	bool startFeature(VeyonMasterInterface& master, const Feature& feature,
-					  const ComputerControlInterfaceList& computerControlInterfaces) override;
+					  const ComputerControllerList& computerControllers) override;
 
 	bool handleFeatureMessage(VeyonServerInterface& server,
 							  const MessageContext& messageContext,
@@ -87,14 +87,14 @@ private:
 	void openMenu(const QString& objectName);
 
 	void executeStartAppDialog(VeyonMasterInterface& master,
-							   const ComputerControlInterfaceList& computerControlInterfaces);
+							   const ComputerControllerList& computerControllers);
 	void startApp(const QString& app, const QString& saveItemName,
-				  VeyonMasterInterface& master, const ComputerControlInterfaceList& computerControlInterfaces);
+				  VeyonMasterInterface& master, const ComputerControllerList& computerControllers);
 
 	void executeOpenWebsiteDialog(VeyonMasterInterface& master,
-								  const ComputerControlInterfaceList& computerControlInterfaces);
+								  const ComputerControllerList& computerControllers);
 	void openWebsite(const QString& website, const QString& saveItemName,
-					 VeyonMasterInterface& master, const ComputerControlInterfaceList& computerControlInterfaces);
+					 VeyonMasterInterface& master, const ComputerControllerList& computerControllers);
 
 	void runApplicationAsUser(const QString& commandLine);
 	bool openWebsite(const QString& urlString);

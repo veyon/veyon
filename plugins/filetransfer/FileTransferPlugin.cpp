@@ -96,16 +96,16 @@ QStringList FileTransferPlugin::sensitiveArguments(Feature::Uid featureUid) cons
 
 
 bool FileTransferPlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-										const ComputerControlInterfaceList& computerControlInterfaces)
+										const ComputerControllerList& computerControllers)
 {
 	if (featureUid == m_distributeFilesFeature.uid())
 	{
-		return controlDistributeFilesFeature(operation, arguments, computerControlInterfaces);
+		return controlDistributeFilesFeature(operation, arguments, computerControllers);
 	}
 
 	if (featureUid == m_collectFilesFeature.uid())
 	{
-		return controlCollectFilesFeature(operation, arguments, computerControlInterfaces);
+		return controlCollectFilesFeature(operation, arguments, computerControllers);
 	}
 
 	return false;
@@ -114,7 +114,7 @@ bool FileTransferPlugin::controlFeature(Feature::Uid featureUid, Operation opera
 
 
 bool FileTransferPlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
-									  const ComputerControlInterfaceList& computerControlInterfaces)
+									  const ComputerControllerList& computerControllers)
 {
 	if (feature == m_distributeFilesFeature)
 	{
@@ -135,7 +135,7 @@ bool FileTransferPlugin::startFeature(VeyonMasterInterface& master, const Featur
 			config.setLastFileTransferSourceDirectory(QFileInfo(files.first()).absolutePath());
 
 			if (controlFeature(feature.uid(), Operation::Initialize,
-							   {{argToString(Argument::Files), files}}, computerControlInterfaces))
+							   {{argToString(Argument::Files), files}}, computerControllers))
 			{
 				auto dialog = new FileTransferDialog(m_fileTransferController, master.mainWindow());
 				connect(dialog, &QDialog::finished, dialog, &QDialog::deleteLater);
@@ -148,7 +148,7 @@ bool FileTransferPlugin::startFeature(VeyonMasterInterface& master, const Featur
 
 	if (feature == m_collectFilesFeature)
 	{
-		if (controlFeature(feature.uid(), Operation::Initialize, {}, computerControlInterfaces))
+		if (controlFeature(feature.uid(), Operation::Initialize, {}, computerControllers))
 		{
 			auto dialog = new FileCollectDialog(m_fileCollectController, master.mainWindow());
 			connect(dialog, &QDialog::finished, dialog, &QDialog::deleteLater);
@@ -163,7 +163,7 @@ bool FileTransferPlugin::startFeature(VeyonMasterInterface& master, const Featur
 
 
 
-bool FileTransferPlugin::handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface, const FeatureMessage& message)
+bool FileTransferPlugin::handleFeatureMessage(ComputerController::Pointer computerController, const FeatureMessage& message)
 {
 	if (message.featureUid() == m_collectFilesFeature.uid())
 	{
@@ -173,36 +173,36 @@ bool FileTransferPlugin::handleFeatureMessage(ComputerControlInterface::Pointer 
 		switch (message.command<FeatureCommand>())
 		{
 		case FeatureCommand::InitFileCollection:
-			m_fileCollectController->initCollection(computerControlInterface,
+			m_fileCollectController->initCollection(computerController,
 													collectionId,
 													message.argument(Argument::Files).toStringList());
 			break;
 		case FeatureCommand::StartFileTransfer:
-			m_fileCollectController->startFileTransfer(computerControlInterface,
+			m_fileCollectController->startFileTransfer(computerController,
 													   collectionId,
 													   transferId,
 													   message.argument(Argument::FileName).toString(),
 													   message.argument(Argument::FileSize).toLongLong());
 			break;
 		case FeatureCommand::ContinueFileTransfer:
-			m_fileCollectController->continueFileTransfer(computerControlInterface,
+			m_fileCollectController->continueFileTransfer(computerController,
 														  collectionId,
 														  message.argument(Argument::TransferId).toUuid(),
 														  message.argument(Argument::DataChunk).toByteArray());
 			break;
 		case FeatureCommand::FinishFileTransfer:
-			m_fileCollectController->finishFileTransfer(computerControlInterface,
+			m_fileCollectController->finishFileTransfer(computerController,
 														collectionId,
 														message.argument(Argument::TransferId).toUuid());
 			break;
 		case FeatureCommand::SkipFileTransfer:
-			m_fileCollectController->skipToNextFileTransfer(computerControlInterface, collectionId);
+			m_fileCollectController->skipToNextFileTransfer(computerController, collectionId);
 			break;
 		case FeatureCommand::RetryFileTransfer:
-			m_fileCollectController->retryFileTransfer(computerControlInterface, collectionId);
+			m_fileCollectController->retryFileTransfer(computerController, collectionId);
 			break;
 		case FeatureCommand::FinishFileCollection:
-			m_fileCollectController->finishFileCollection(computerControlInterface, collectionId);
+			m_fileCollectController->finishFileCollection(computerController, collectionId);
 			break;
 		default:
 			break;
@@ -302,7 +302,7 @@ bool FileTransferPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, cons
 
 
 void FileTransferPlugin::sendStartMessage(QUuid transferId, const QString& fileName,
-										  bool overwriteExistingFile, const ComputerControlInterfaceList& interfaces,
+										  bool overwriteExistingFile, const ComputerControllerList& interfaces,
 										  const QString& destinationDirectory)
 {
 	FeatureMessage msg(m_distributeFilesFeature.uid(), FeatureCommand::StartFileTransfer);
@@ -321,7 +321,7 @@ void FileTransferPlugin::sendStartMessage(QUuid transferId, const QString& fileN
 
 
 void FileTransferPlugin::sendDataMessage(QUuid transferId, const QByteArray& data,
-										 const ComputerControlInterfaceList& interfaces)
+										 const ComputerControllerList& interfaces)
 {
 	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::ContinueFileTransfer).addArgument(Argument::TransferId, transferId).addArgument(Argument::DataChunk, data),
 					   interfaces);
@@ -330,7 +330,7 @@ void FileTransferPlugin::sendDataMessage(QUuid transferId, const QByteArray& dat
 
 
 void FileTransferPlugin::sendCancelMessage(QUuid transferId,
-										   const ComputerControlInterfaceList& interfaces)
+										   const ComputerControllerList& interfaces)
 {
 	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::CancelFileTransfer).addArgument(Argument::TransferId, transferId), interfaces);
 }
@@ -338,21 +338,21 @@ void FileTransferPlugin::sendCancelMessage(QUuid transferId,
 
 
 void FileTransferPlugin::sendFinishMessage(QUuid transferId, const QString& fileName,
-										   bool openFileInApplication, const ComputerControlInterfaceList& interfaces)
+										   bool openFileInApplication, const ComputerControllerList& interfaces)
 {
 	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::FinishFileTransfer).addArgument(Argument::TransferId, transferId).addArgument(Argument::FileName, fileName).addArgument(Argument::OpenFileInApplication, openFileInApplication), interfaces);
 }
 
 
 
-void FileTransferPlugin::sendOpenTransferFolderMessage(const ComputerControlInterfaceList& interfaces)
+void FileTransferPlugin::sendOpenTransferFolderMessage(const ComputerControllerList& interfaces)
 {
 	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::OpenTransferFolder), interfaces);
 }
 
 
 
-void FileTransferPlugin::sendStopWorkerMessage(const ComputerControlInterfaceList& interfaces)
+void FileTransferPlugin::sendStopWorkerMessage(const ComputerControllerList& interfaces)
 {
 	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::StopWorker), interfaces);
 }
@@ -360,16 +360,16 @@ void FileTransferPlugin::sendStopWorkerMessage(const ComputerControlInterfaceLis
 
 
 void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& collection,
-													   ComputerControlInterface::Pointer computerControlInterface)
+													   ComputerController::Pointer computerController)
 {
-	computerControlInterface->sendFeatureMessage(
+	computerController->sendFeatureMessage(
 		FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::InitFileCollection)
 			.addArgument(Argument::CollectionId, collection.id));
 }
 
 
 void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& collection,
-													   ComputerControlInterface::Pointer computerControlInterface,
+													   ComputerController::Pointer computerController,
 													   const QString& sourceDirectory,
 													   const QString& filePattern,
 													   FileCollectController::SubfolderHandling subfolderHandling)
@@ -391,15 +391,15 @@ void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& col
 						subfolderHandling == FileCollectController::SubfolderHandling::Recursive);
 	}
 
-	computerControlInterface->sendFeatureMessage(msg);
+	computerController->sendFeatureMessage(msg);
 }
 
 
 
 void FileTransferPlugin::sendFinishFileCollectionMessage(const FileCollection& collection,
-														 ComputerControlInterface::Pointer computerControlInterface)
+														 ComputerController::Pointer computerController)
 {
-	computerControlInterface->sendFeatureMessage(
+	computerController->sendFeatureMessage(
 		FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::FinishFileCollection)
 			.addArgument(Argument::CollectionId, collection.id));
 }
@@ -407,9 +407,9 @@ void FileTransferPlugin::sendFinishFileCollectionMessage(const FileCollection& c
 
 
 void FileTransferPlugin::sendStartFileTransferMessage(const FileCollection& collection,
-													  ComputerControlInterface::Pointer computerControlInterface)
+													  ComputerController::Pointer computerController)
 {
-	computerControlInterface->sendFeatureMessage(
+	computerController->sendFeatureMessage(
 		FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::StartFileTransfer)
 			.addArgument(Argument::CollectionId, collection.id));
 }
@@ -417,9 +417,9 @@ void FileTransferPlugin::sendStartFileTransferMessage(const FileCollection& coll
 
 
 void FileTransferPlugin::sendContinueFileTransferMessage(const FileCollection& collection,
-														 ComputerControlInterface::Pointer computerControlInterface)
+														 ComputerController::Pointer computerController)
 {
-	computerControlInterface->sendFeatureMessage(
+	computerController->sendFeatureMessage(
 		FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::ContinueFileTransfer)
 			.addArgument(Argument::CollectionId, collection.id)
 			.addArgument(Argument::TransferId, collection.currentTransferId));
@@ -737,7 +737,7 @@ bool FileTransferPlugin::handleCollectFilesMessage(VeyonWorkerInterface& worker,
 
 
 bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, const QVariantMap& arguments,
-													   const ComputerControlInterfaceList& computerControlInterfaces)
+													   const ComputerControllerList& computerControllers)
 {
 	if (operation == Operation::Initialize)
 	{
@@ -762,7 +762,7 @@ bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, cons
 		}
 
 		m_fileTransferController->setFiles(files);
-		m_fileTransferController->setInterfaces(computerControlInterfaces);
+		m_fileTransferController->setInterfaces(computerControllers);
 
 		// Set custom destination directory if provided
 		if (arguments.contains(argToString(Argument::DestinationDirectory)))
@@ -800,7 +800,7 @@ bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, cons
 
 
 bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const QVariantMap& arguments,
-													const ComputerControlInterfaceList& computerControlInterfaces)
+													const ComputerControllerList& computerControllers)
 {
 	Q_UNUSED(arguments)
 
@@ -811,14 +811,14 @@ bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const Q
 			m_fileCollectController = new FileCollectController(this);
 		}
 
-		m_fileCollectController->setInterfaces(computerControlInterfaces);
+		m_fileCollectController->setInterfaces(computerControllers);
 
 		return true;
 	}
 
 	if (operation == Operation::Start)
 	{
-		controlCollectFilesFeature(Operation::Initialize, arguments, computerControlInterfaces);
+		controlCollectFilesFeature(Operation::Initialize, arguments, computerControllers);
 
 		if (m_fileCollectController->isRunning())
 		{

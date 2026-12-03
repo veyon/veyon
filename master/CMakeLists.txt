@@ -3,8 +3,8 @@ include(BuildVeyonApplication)
 set(master_SOURCES
 	src/CheckableItemProxyModel.cpp
 	src/CheckableItemProxyModel.h
-	src/ComputerControlListModel.cpp
-	src/ComputerControlListModel.h
+	src/ComputerControllerListModel.cpp
+	src/ComputerControllerListModel.h
 	src/ComputerItemDelegate.cpp
 	src/ComputerItemDelegate.h
 	src/ComputerManager.cpp

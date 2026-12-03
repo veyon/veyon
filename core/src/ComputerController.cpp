@@ -4,7 +4,7 @@
 #include "AccessControlProvider.h"
 #include "BuiltinFeatures.h"
 #include "Computer.h"
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "FeatureManager.h"
 #include "HostAddress.h"
 #include "MonitoringMode.h"
@@ -13,7 +13,7 @@
 #include "VncConnection.h"
 
 
-ComputerControlInterface::ComputerControlInterface(const Computer& computer, int port, QObject* parent) :
+ComputerController::ComputerController(const Computer& computer, int port, QObject* parent) :
 	QObject(parent),
 	m_computer(computer),
 	m_port(port),
@@ -21,11 +21,11 @@ ComputerControlInterface::ComputerControlInterface(const Computer& computer, int
 {
 	m_pingTimer.setInterval(ConnectionWatchdogPingDelay);
 	m_pingTimer.setSingleShot(true);
-	connect(&m_pingTimer, &QTimer::timeout, this, &ComputerControlInterface::ping);
+	connect(&m_pingTimer, &QTimer::timeout, this, &ComputerController::ping);
 
 	m_connectionWatchdogTimer.setInterval(ConnectionWatchdogTimeout);
 	m_connectionWatchdogTimer.setSingleShot(true);
-	connect(&m_connectionWatchdogTimer, &QTimer::timeout, this, &ComputerControlInterface::restartConnection);
+	connect(&m_connectionWatchdogTimer, &QTimer::timeout, this, &ComputerController::restartConnection);
 
 	m_serverVersionQueryTimer.setInterval(ServerVersionQueryTimeout);
 	m_serverVersionQueryTimer.setSingleShot(true);
@@ -42,14 +42,14 @@ ComputerControlInterface::ComputerControlInterface(const Computer& computer, int
 
 
 
-ComputerControlInterface::~ComputerControlInterface()
+ComputerController::~ComputerController()
 {
 	stop();
 }
 
 
 
-void ComputerControlInterface::start(QSize scaledFramebufferSize, UpdateMode updateMode, AuthenticationProxy* authenticationProxy)
+void ComputerController::start(QSize scaledFramebufferSize, UpdateMode updateMode, AuthenticationProxy* authenticationProxy)
 {
 	// make sure we do not leak
 	stop();
@@ -68,22 +68,22 @@ void ComputerControlInterface::start(QSize scaledFramebufferSize, UpdateMode upd
 			vncConnection->setPort(m_port);
 		}
 		vncConnection->setScaledSize(m_scaledFramebufferSize);
-		connect(vncConnection, &VncConnection::framebufferUpdateComplete, this, &ComputerControlInterface::resetWatchdog);
-		connect(vncConnection, &VncConnection::framebufferUpdateComplete, this, &ComputerControlInterface::framebufferUpdated);
+		connect(vncConnection, &VncConnection::framebufferUpdateComplete, this, &ComputerController::resetWatchdog);
+		connect(vncConnection, &VncConnection::framebufferUpdateComplete, this, &ComputerController::framebufferUpdated);
 
-		connect(vncConnection, &VncConnection::framebufferSizeChanged, this, &ComputerControlInterface::framebufferSizeChanged);
+		connect(vncConnection, &VncConnection::framebufferSizeChanged, this, &ComputerController::framebufferSizeChanged);
 
-		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::updateState);
-		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::setMinimumFramebufferUpdateInterval);
-		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::updateServerVersion);
-		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::updateUser);
-		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::updateSessionInfo);
-		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::updateActiveFeatures);
-		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::updateScreens);
-		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerControlInterface::stateChanged);
+		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateState);
+		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::setMinimumFramebufferUpdateInterval);
+		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateServerVersion);
+		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateUser);
+		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateSessionInfo);
+		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateActiveFeatures);
+		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateScreens);
+		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::stateChanged);
 
-		connect(m_connection, &VeyonConnection::featureMessageReceived, this, &ComputerControlInterface::handleFeatureMessage);
-		connect(m_connection, &VeyonConnection::featureMessageReceived, this, &ComputerControlInterface::resetWatchdog);
+		connect(m_connection, &VeyonConnection::featureMessageReceived, this, &ComputerController::handleFeatureMessage);
+		connect(m_connection, &VeyonConnection::featureMessageReceived, this, &ComputerController::resetWatchdog);
 
 		setUpdateMode(updateMode);
 
@@ -97,7 +97,7 @@ void ComputerControlInterface::start(QSize scaledFramebufferSize, UpdateMode upd
 
 
 
-void ComputerControlInterface::stop()
+void ComputerController::stop()
 {
 	if (m_connection)
 	{
@@ -113,7 +113,7 @@ void ComputerControlInterface::stop()
 
 
 
-QString ComputerControlInterface::computerName() const
+QString ComputerController::computerName() const
 {
 	const auto propertyOrFallback = [this](const QString& value) {
 		return value.isEmpty() ?
@@ -139,14 +139,14 @@ QString ComputerControlInterface::computerName() const
 
 
 
-bool ComputerControlInterface::hasValidFramebuffer() const
+bool ComputerController::hasValidFramebuffer() const
 {
 	return vncConnection() && vncConnection()->hasValidFramebuffer();
 }
 
 
 
-QSize ComputerControlInterface::screenSize() const
+QSize ComputerController::screenSize() const
 {
 	if (vncConnection())
 	{
@@ -158,7 +158,7 @@ QSize ComputerControlInterface::screenSize() const
 
 
 
-void ComputerControlInterface::setScaledFramebufferSize(QSize scaledFramebufferSize)
+void ComputerController::setScaledFramebufferSize(QSize scaledFramebufferSize)
 {
 	m_scaledFramebufferSize = scaledFramebufferSize;
 
@@ -170,7 +170,7 @@ void ComputerControlInterface::setScaledFramebufferSize(QSize scaledFramebufferS
 
 
 
-QImage ComputerControlInterface::scaledFramebuffer() const
+QImage ComputerController::scaledFramebuffer() const
 {
 	if (vncConnection() && vncConnection()->isConnected())
 	{
@@ -182,7 +182,7 @@ QImage ComputerControlInterface::scaledFramebuffer() const
 
 
 
-QImage ComputerControlInterface::framebuffer() const
+QImage ComputerController::framebuffer() const
 {
 	if (vncConnection() && vncConnection()->isConnected())
 	{
@@ -194,7 +194,7 @@ QImage ComputerControlInterface::framebuffer() const
 
 
 
-void ComputerControlInterface::setAccessControlFailed(const QString& details)
+void ComputerController::setAccessControlFailed(const QString& details)
 {
 	lock();
 	m_accessControlDetails = details;
@@ -212,7 +212,7 @@ void ComputerControlInterface::setAccessControlFailed(const QString& details)
 
 
 
-void ComputerControlInterface::setServerVersion(VeyonCore::ApplicationVersion version)
+void ComputerController::setServerVersion(VeyonCore::ApplicationVersion version)
 {
 	m_serverVersionQueryTimer.stop();
 
@@ -245,7 +245,7 @@ void ComputerControlInterface::setServerVersion(VeyonCore::ApplicationVersion ve
 
 
 
-void ComputerControlInterface::setUserInformation(const QString& userLoginName, const QString& userFullName)
+void ComputerController::setUserInformation(const QString& userLoginName, const QString& userFullName)
 {
 	if (userLoginName != m_userLoginName ||
 		userFullName != m_userFullName)
@@ -259,7 +259,7 @@ void ComputerControlInterface::setUserInformation(const QString& userLoginName, 
 
 
 
-void ComputerControlInterface::setSessionInfo(const Veyon::Platform::SessionFunctions::SessionInfo& sessionInfo)
+void ComputerController::setSessionInfo(const Veyon::Platform::SessionFunctions::SessionInfo& sessionInfo)
 {
 	if (sessionInfo != m_sessionInfo)
 	{
@@ -270,7 +270,7 @@ void ComputerControlInterface::setSessionInfo(const Veyon::Platform::SessionFunc
 
 
 
-void ComputerControlInterface::setScreens(const ScreenList& screens)
+void ComputerController::setScreens(const ScreenList& screens)
 {
 	if (screens != m_screens)
 	{
@@ -282,7 +282,7 @@ void ComputerControlInterface::setScreens(const ScreenList& screens)
 
 
 
-void ComputerControlInterface::setActiveFeatures(const FeatureUidList& activeFeatures)
+void ComputerController::setActiveFeatures(const FeatureUidList& activeFeatures)
 {
 	if (activeFeatures != m_activeFeatures)
 	{
@@ -294,7 +294,7 @@ void ComputerControlInterface::setActiveFeatures(const FeatureUidList& activeFea
 
 
 
-void ComputerControlInterface::sendFeatureMessage(const FeatureMessage& featureMessage)
+void ComputerController::sendFeatureMessage(const FeatureMessage& featureMessage)
 {
 	if (m_connection && m_connection->isConnected())
 	{
@@ -304,7 +304,7 @@ void ComputerControlInterface::sendFeatureMessage(const FeatureMessage& featureM
 
 
 
-bool ComputerControlInterface::isMessageQueueEmpty()
+bool ComputerController::isMessageQueueEmpty()
 {
 	if (vncConnection() && vncConnection()->isConnected())
 	{
@@ -316,7 +316,7 @@ bool ComputerControlInterface::isMessageQueueEmpty()
 
 
 
-void ComputerControlInterface::setUpdateMode(UpdateMode updateMode)
+void ComputerController::setUpdateMode(UpdateMode updateMode)
 {
 	m_updateMode = updateMode;
 
@@ -334,7 +334,7 @@ void ComputerControlInterface::setUpdateMode(UpdateMode updateMode)
 
 
 
-void ComputerControlInterface::setProperty(QUuid propertyId, const QVariant& data)
+void ComputerController::setProperty(QUuid propertyId, const QVariant& data)
 {
 	if (propertyId.isNull() == false)
 	{
@@ -348,7 +348,7 @@ void ComputerControlInterface::setProperty(QUuid propertyId, const QVariant& dat
 
 
 
-QVariant ComputerControlInterface::queryProperty(QUuid propertyId)
+QVariant ComputerController::queryProperty(QUuid propertyId)
 {
 	lock();
 	const auto data = m_properties.value(propertyId);
@@ -359,14 +359,14 @@ QVariant ComputerControlInterface::queryProperty(QUuid propertyId)
 
 
 
-ComputerControlInterface::Pointer ComputerControlInterface::weakPointer()
+ComputerController::Pointer ComputerController::weakPointer()
 {
-	return Pointer(this, [](ComputerControlInterface*) {});
+	return Pointer(this, [](ComputerController*) {});
 }
 
 
 
-void ComputerControlInterface::ping()
+void ComputerController::ping()
 {
 	if (m_serverVersion >= VeyonCore::ApplicationVersion::Version_4_7)
 	{
@@ -376,7 +376,7 @@ void ComputerControlInterface::ping()
 
 
 
-void ComputerControlInterface::setMinimumFramebufferUpdateInterval()
+void ComputerController::setMinimumFramebufferUpdateInterval()
 {
 	auto updateInterval = -1;
 
@@ -415,7 +415,7 @@ void ComputerControlInterface::setMinimumFramebufferUpdateInterval()
 
 
 
-void ComputerControlInterface::setQuality()
+void ComputerController::setQuality()
 {
 	auto quality = VncConnectionConfiguration::Quality::Highest;
 
@@ -447,7 +447,7 @@ void ComputerControlInterface::setQuality()
 
 
 
-void ComputerControlInterface::resetWatchdog()
+void ComputerController::resetWatchdog()
 {
 	if (state() == State::Connected || state() == State::AccessControlFailed)
 	{
@@ -458,7 +458,7 @@ void ComputerControlInterface::resetWatchdog()
 
 
 
-void ComputerControlInterface::restartConnection()
+void ComputerController::restartConnection()
 {
 	if (vncConnection())
 	{
@@ -471,7 +471,7 @@ void ComputerControlInterface::restartConnection()
 
 
 
-void ComputerControlInterface::updateState()
+void ComputerController::updateState()
 {
 	lock();
 
@@ -492,7 +492,7 @@ void ComputerControlInterface::updateState()
 
 
 
-void ComputerControlInterface::updateServerVersion()
+void ComputerController::updateServerVersion()
 {
 	lock();
 
@@ -507,7 +507,7 @@ void ComputerControlInterface::updateServerVersion()
 
 
 
-void ComputerControlInterface::updateActiveFeatures()
+void ComputerController::updateActiveFeatures()
 {
 	lock();
 
@@ -525,7 +525,7 @@ void ComputerControlInterface::updateActiveFeatures()
 
 
 
-void ComputerControlInterface::updateUser()
+void ComputerController::updateUser()
 {
 	lock();
 
@@ -546,7 +546,7 @@ void ComputerControlInterface::updateUser()
 
 
 
-void ComputerControlInterface::updateSessionInfo()
+void ComputerController::updateSessionInfo()
 {
 	lock();
 
@@ -565,7 +565,7 @@ void ComputerControlInterface::updateSessionInfo()
 
 
 
-void ComputerControlInterface::updateScreens()
+void ComputerController::updateScreens()
 {
 	lock();
 
@@ -584,7 +584,7 @@ void ComputerControlInterface::updateScreens()
 
 
 
-void ComputerControlInterface::handleFeatureMessage(const FeatureMessage& message)
+void ComputerController::handleFeatureMessage(const FeatureMessage& message)
 {
 	lock();
 	VeyonCore::featureManager().handleFeatureMessage(weakPointer(), message);
@@ -593,26 +593,26 @@ void ComputerControlInterface::handleFeatureMessage(const FeatureMessage& messag
 
 
 
-QDebug operator<<(QDebug stream, ComputerControlInterface::Pointer computerControlInterface)
+QDebug operator<<(QDebug stream, ComputerController::Pointer computerController)
 {
-	if (computerControlInterface.isNull() == false)
+	if (computerController.isNull() == false)
 	{
-		stream << qUtf8Printable(computerControlInterface->computer().hostName());
+		stream << qUtf8Printable(computerController->computer().hostName());
 	}
 	return stream;
 }
 
 
 
-QDebug operator<<(QDebug stream, const ComputerControlInterfaceList& computerControlInterfaces)
+QDebug operator<<(QDebug stream, const ComputerControllerList& computerControllers)
 {
 	QStringList hostAddresses;
-	hostAddresses.reserve(computerControlInterfaces.size());
-	for (const auto& computerControlInterface : computerControlInterfaces)
+	hostAddresses.reserve(computerControllers.size());
+	for (const auto& computerController : computerControllers)
 	{
-		if (computerControlInterface.isNull() == false)
+		if (computerController.isNull() == false)
 		{
-			hostAddresses.append(computerControlInterface->computer().hostName());
+			hostAddresses.append(computerController->computer().hostName());
 		}
 	}
 
@@ -623,7 +623,7 @@ QDebug operator<<(QDebug stream, const ComputerControlInterfaceList& computerCon
 
 
 
-void ComputerControlInterfaceList::removeLocalHostInterfaces()
+void ComputerControllerList::removeLocalHostInterfaces()
 {
 	for (auto it = begin(); it != end();)
 	{

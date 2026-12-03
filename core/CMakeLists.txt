@@ -22,8 +22,8 @@ set(veyoncore_SOURCES
 	src/CommandLinePluginInterface.h
 	src/Computer.cpp
 	src/Computer.h
-	src/ComputerControlInterface.cpp
-	src/ComputerControlInterface.h
+	src/ComputerController.cpp
+	src/ComputerController.h
 	src/ComputerListModel.cpp
 	src/ComputerListModel.h
 	src/ConfigurationManager.cpp

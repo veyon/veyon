@@ -6,7 +6,7 @@
 #include <QSortFilterProxyModel>
 #include <QTimer>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
 class SlideshowModel : public QSortFilterProxyModel
 {
@@ -34,5 +34,5 @@ private:
 	QTimer m_timer;
 
 	int m_currentRow{0};
-	ComputerControlInterface::Pointer m_currentControlInterface;
+	ComputerController::Pointer m_currentControlInterface;
 };

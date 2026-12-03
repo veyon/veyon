@@ -57,25 +57,25 @@ void SystemTrayIcon::showMessage(const QString& messageTitle,
 
 
 
-void SystemTrayIcon::showMessage(const ComputerControlInterfaceList& computerControlInterfaces,
+void SystemTrayIcon::showMessage(const ComputerControllerList& computerControllers,
 								 const QString& messageTitle, const QString& messageText)
 {
 	sendFeatureMessage(FeatureMessage{m_systemTrayIconFeature.uid(), FeatureCommand::ShowMessage}
 						   .addArgument(Argument::MessageTitle, messageTitle)
 						   .addArgument(Argument::MessageText, messageText),
-					   computerControlInterfaces);
+					   computerControllers);
 }
 
 
 
-void SystemTrayIcon::setOverlay(const ComputerControlInterfaceList& computerControlInterfaces,
+void SystemTrayIcon::setOverlay(const ComputerControllerList& computerControllers,
 								const QString& iconUrl)
 {
 	if (m_hidden == false)
 	{
 		sendFeatureMessage(FeatureMessage{m_systemTrayIconFeature.uid(), FeatureCommand::SetOverlayIcon}
 							   .addArgument(Argument::OverlayIconUrl, iconUrl),
-						   computerControlInterfaces);
+						   computerControllers);
 	}
 }
 

@@ -5,21 +5,21 @@
 
 #include <QSortFilterProxyModel>
 
-#include "ComputerControlListModel.h"
+#include "ComputerControllerListModel.h"
 
 class SpotlightModel : public QSortFilterProxyModel
 {
 	Q_OBJECT
 public:
-	static constexpr auto ControlInterfaceRole = ComputerControlListModel::ControlInterfaceRole;
+	static constexpr auto ControlInterfaceRole = ComputerControllerListModel::ControlInterfaceRole;
 
 	SpotlightModel(QAbstractItemModel* sourceModel, QObject* parent = nullptr);
 
 	void setIconSize(QSize size);
 	void setUpdateInRealtime(bool enabled);
 
-	void add(const ComputerControlInterface::Pointer& controlInterface);
-	void remove(const ComputerControlInterface::Pointer& controlInterface);
+	void add(const ComputerController::Pointer& controlInterface);
+	void remove(const ComputerController::Pointer& controlInterface);
 
 	QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
@@ -30,5 +30,5 @@ private:
 	QSize m_iconSize;
 	bool m_updateInRealtime{false};
 
-	ComputerControlInterfaceList m_controlInterfaces;
+	ComputerControllerList m_controlInterfaces;
 };

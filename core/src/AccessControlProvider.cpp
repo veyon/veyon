@@ -306,11 +306,11 @@ bool AccessControlProvider::hasDirectoryQueryFailed() const
 
 
 
-bool AccessControlProvider::handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface, const FeatureMessage& message)
+bool AccessControlProvider::handleFeatureMessage(ComputerController::Pointer computerController, const FeatureMessage& message)
 {
 	if (message.featureUid() == m_accessControlFeature.uid())
 	{
-		computerControlInterface->setAccessControlFailed(message.argument(Argument::Details).toString());
+		computerController->setAccessControlFailed(message.argument(Argument::Details).toString());
 		return true;
 	}
 

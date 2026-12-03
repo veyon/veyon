@@ -47,7 +47,7 @@ QStringList UserSessionControlPlugin::sensitiveArguments(Feature::Uid featureUid
 
 
 bool UserSessionControlPlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-											  const ComputerControlInterfaceList& computerControlInterfaces)
+											  const ComputerControllerList& computerControllers)
 {
 	if (operation != Operation::Start)
 	{
@@ -66,14 +66,14 @@ bool UserSessionControlPlugin::controlFeature(Feature::Uid featureUid, Operation
 		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
 							   .addArgument(Argument::Username, username)
 							   .addArgument(Argument::Password, VeyonCore::cryptoCore().encryptPassword(password)),
-						   computerControlInterfaces);
+						   computerControllers);
 
 		return true;
 	}
 
 	if (featureUid == m_userLogoffFeature.uid())
 	{
-		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}, computerControlInterfaces);
+		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}, computerControllers);
 
 		return true;
 	}
@@ -84,7 +84,7 @@ bool UserSessionControlPlugin::controlFeature(Feature::Uid featureUid, Operation
 
 
 bool UserSessionControlPlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
-											const ComputerControlInterfaceList& computerControlInterfaces)
+											const ComputerControllerList& computerControllers)
 {
 	Q_UNUSED(master)
 
@@ -96,20 +96,20 @@ bool UserSessionControlPlugin::startFeature(VeyonMasterInterface& master, const 
 			return controlFeature(feature.uid(), Operation::Start,
 								  {{argToString(Argument::Username), loginDialog.username()},
 								   {argToString(Argument::Password), loginDialog.password().toByteArray()}},
-								  computerControlInterfaces);
+								  computerControllers);
 		}
 	}
 	else if (feature == m_userLogoffFeature)
 	{
 		const auto executeOnAllComputers =
-			computerControlInterfaces.size() >= master.filteredComputerControlInterfaces().size();
+			computerControllers.size() >= master.filteredComputerControllers().size();
 
 		if (confirmFeatureExecution(feature, executeOnAllComputers, master.mainWindow()) == false)
 		{
 			return true;
 		}
 
-		return controlFeature(feature.uid(), Operation::Start, {}, computerControlInterfaces);
+		return controlFeature(feature.uid(), Operation::Start, {}, computerControllers);
 	}
 
 	return false;

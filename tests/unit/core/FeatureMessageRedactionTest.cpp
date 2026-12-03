@@ -6,7 +6,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "Logger.h"
@@ -268,12 +268,12 @@ private Q_SLOTS:
 
 	void featureManagerPaths_redacted()
 	{
-		const auto computerControlInterface = ComputerControlInterface::Pointer::create(Computer{});
+		const auto computerController = ComputerController::Pointer::create(Computer{});
 
 		// master path (messages received from a server)
 		for (const auto* message : {&m_userLoginMessage, &m_startDemoServerMessage, &m_startDemoClientMessage})
 		{
-			VeyonCore::featureManager().handleFeatureMessage(computerControlInterface, *message);
+			VeyonCore::featureManager().handleFeatureMessage(computerController, *message);
 		}
 
 		// controlFeature() argument maps use camel-case names; no interfaces, so nothing is sent

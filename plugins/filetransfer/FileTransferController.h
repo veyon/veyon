@@ -5,7 +5,7 @@
 
 #include <QTimer>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
 class FileReadThread;
 class FileTransferPlugin;
@@ -28,7 +28,7 @@ public:
 	~FileTransferController() override;
 
 	void setFiles(const QStringList& files);
-	void setInterfaces(const ComputerControlInterfaceList& interfaces);
+	void setInterfaces(const ComputerControllerList& interfaces);
 	void setFlags(Flags flags);
 	void setDestinationDirectory(const QString& destDir);
 
@@ -74,7 +74,7 @@ private:
 	QUuid m_currentTransferId;
 	QStringList m_files;
 	Flags m_flags;
-	ComputerControlInterfaceList m_interfaces;
+	ComputerControllerList m_interfaces;
 
 	FileReadThread* m_fileReadThread;
 

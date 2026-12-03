@@ -67,17 +67,17 @@ public:
 	}
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override
+						const ComputerControllerList& computerControllers) override
 	{
 		Q_UNUSED(featureUid)
 		Q_UNUSED(operation)
 		Q_UNUSED(arguments)
-		Q_UNUSED(computerControlInterfaces)
+		Q_UNUSED(computerControllers)
 
 		return false;
 	}
 
-	bool handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+	bool handleFeatureMessage(ComputerController::Pointer computerController,
 							  const FeatureMessage& message) override;
 
 	bool handleFeatureMessage(VeyonServerInterface& server,

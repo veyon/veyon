@@ -60,10 +60,10 @@ public:
 	QStringList sensitiveArguments(Feature::Uid featureUid) const override;
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override;
+						const ComputerControllerList& computerControllers) override;
 
 	bool startFeature(VeyonMasterInterface& master, const Feature& feature,
-					  const ComputerControlInterfaceList& computerControlInterfaces) override;
+					  const ComputerControllerList& computerControllers) override;
 
 	bool handleFeatureMessage(VeyonServerInterface& server,
 							  const MessageContext& messageContext,

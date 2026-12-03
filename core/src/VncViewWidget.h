@@ -6,14 +6,14 @@
 #include <QTimer>
 #include <QWidget>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "VncView.h"
 
 class VEYON_CORE_EXPORT VncViewWidget : public QWidget, public VncView
 {
 	Q_OBJECT
 public:
-	VncViewWidget(const ComputerControlInterface::Pointer& computerControlInterface, QRect viewport,
+	VncViewWidget(const ComputerController::Pointer& computerController, QRect viewport,
 				  QWidget* parent);
 
 	~VncViewWidget() override;

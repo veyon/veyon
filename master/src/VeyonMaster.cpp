@@ -5,7 +5,7 @@
 #include <QMessageBox>
 
 #include "BuiltinFeatures.h"
-#include "ComputerControlListModel.h"
+#include "ComputerControllerListModel.h"
 #include "ComputerManager.h"
 #include "ComputerMonitoringModel.h"
 #include "FeatureManager.h"
@@ -22,7 +22,7 @@ VeyonMaster::VeyonMaster(QObject* parent) :
 	m_userConfig(new UserConfig(QStringLiteral("VeyonMaster"))),
 	m_features(featureList()),
 	m_computerManager(new ComputerManager(*m_userConfig, this)),
-	m_computerControlListModel(new ComputerControlListModel(this, this)),
+	m_computerControllerListModel(new ComputerControllerListModel(this, this)),
 	m_computerMonitoringModel(new ComputerMonitoringModel(this)),
 	m_localSessionControlInterface(Computer(NetworkObject::Uid::createUuid(),
 											QStringLiteral("localhost"),
@@ -40,23 +40,23 @@ VeyonMaster::VeyonMaster(QObject* parent) :
 									"file path using Veyon Configurator."));
 	}
 
-	connect(m_computerControlListModel, &ComputerControlListModel::modelAboutToBeReset,
-			this, &VeyonMaster::computerControlListModelAboutToReset);
+	connect(m_computerControllerListModel, &ComputerControllerListModel::modelAboutToBeReset,
+			this, &VeyonMaster::computerControllerListModelAboutToReset);
 
 	if (VeyonCore::config().enforceSelectedModeForClients())
 	{
-		connect(m_computerControlListModel, &ComputerControlListModel::activeFeaturesChanged,
+		connect(m_computerControllerListModel, &ComputerControllerListModel::activeFeaturesChanged,
 				this, &VeyonMaster::enforceDesignatedMode);
-		connect(m_computerControlListModel, &ComputerControlListModel::stateChanged,
+		connect(m_computerControllerListModel, &ComputerControllerListModel::stateChanged,
 				this, &VeyonMaster::enforceDesignatedMode);
 	}
 
-	m_localSessionControlInterface.start({}, ComputerControlInterface::UpdateMode::Disabled);
+	m_localSessionControlInterface.start({}, ComputerController::UpdateMode::Disabled);
 
 	// attach computer list model to proxy model
-	m_computerMonitoringModel->setSourceModel(m_computerControlListModel);
+	m_computerMonitoringModel->setSourceModel(m_computerControllerListModel);
 	m_computerMonitoringModel->setSortRole(Qt::InitialSortOrderRole);
-	m_computerMonitoringModel->setStateRole(ComputerControlListModel::StateRole);
+	m_computerMonitoringModel->setStateRole(ComputerControllerListModel::StateRole);
 	m_computerMonitoringModel->sort(0);
 
 	m_mainWindow = new MainWindow(*this);
@@ -146,64 +146,64 @@ void VeyonMaster::reloadSubFeatures()
 
 
 
-const ComputerControlInterfaceList& VeyonMaster::allComputerControlInterfaces() const
+const ComputerControllerList& VeyonMaster::allComputerControllers() const
 {
-	return m_computerControlListModel->computerControlInterfaces();
+	return m_computerControllerListModel->computerControllers();
 }
 
 
 
-ComputerControlInterfaceList VeyonMaster::selectedComputerControlInterfaces() const
+ComputerControllerList VeyonMaster::selectedComputerControllers() const
 {
-	return m_mainWindow->selectedComputerControlInterfaces();
+	return m_mainWindow->selectedComputerControllers();
 }
 
 
 
-ComputerControlInterfaceList VeyonMaster::filteredComputerControlInterfaces() const
+ComputerControllerList VeyonMaster::filteredComputerControllers() const
 {
 	const auto rowCount = m_computerMonitoringModel->rowCount();
 
-	ComputerControlInterfaceList computerControlInterfaces;
-	computerControlInterfaces.reserve(rowCount);
+	ComputerControllerList computerControllers;
+	computerControllers.reserve(rowCount);
 
 	for (int i = 0; i < rowCount; ++i)
 	{
 		const auto index = m_computerMonitoringModel->index(i, 0);
 		const auto sourceIndex = m_computerMonitoringModel->mapToSource(index);
-		computerControlInterfaces.append(m_computerControlListModel->computerControlInterface(sourceIndex));
+		computerControllers.append(m_computerControllerListModel->computerController(sourceIndex));
 	}
 
-	return computerControlInterfaces;
+	return computerControllers;
 }
 
 
 
 void VeyonMaster::runFeature(const Feature& feature)
 {
-	const auto computerControlInterfaces = filteredComputerControlInterfaces();
+	const auto computerControllers = filteredComputerControllers();
 
 	if (feature.testFlag(Feature::Flag::Mode))
 	{
-		stopAllFeatures(computerControlInterfaces);
+		stopAllFeatures(computerControllers);
 
 		if (m_currentMode == feature.uid() ||
 			subFeatures(feature.uid()).contains(VeyonCore::featureManager().feature(m_currentMode)))
 		{
 			const Feature& monitoringModeFeature = VeyonCore::builtinFeatures().monitoringMode().feature();
 
-			VeyonCore::featureManager().startFeature(*this, monitoringModeFeature, computerControlInterfaces);
+			VeyonCore::featureManager().startFeature(*this, monitoringModeFeature, computerControllers);
 			m_currentMode = monitoringModeFeature.uid();
 		}
 		else
 		{
-			VeyonCore::featureManager().startFeature(*this, feature, computerControlInterfaces);
+			VeyonCore::featureManager().startFeature(*this, feature, computerControllers);
 			m_currentMode = feature.uid();
 		}
 	}
 	else
 	{
-		VeyonCore::featureManager().startFeature(*this, feature, computerControlInterfaces);
+		VeyonCore::featureManager().startFeature(*this, feature, computerControllers);
 	}
 }
 
@@ -211,8 +211,8 @@ void VeyonMaster::runFeature(const Feature& feature)
 
 void VeyonMaster::enforceDesignatedMode(const QModelIndex& index)
 {
-	auto controlInterface = m_computerControlListModel->computerControlInterface(index);
-	if (controlInterface && controlInterface->state() == ComputerControlInterface::State::Connected)
+	auto controlInterface = m_computerControllerListModel->computerController(index);
+	if (controlInterface && controlInterface->state() == ComputerController::State::Connected)
 	{
 		const auto designatedModeFeature = controlInterface->designatedModeFeature();
 
@@ -229,13 +229,13 @@ void VeyonMaster::enforceDesignatedMode(const QModelIndex& index)
 
 
 
-void VeyonMaster::stopAllFeatures(const ComputerControlInterfaceList& computerControlInterfaces)
+void VeyonMaster::stopAllFeatures(const ComputerControllerList& computerControllers)
 {
 	const auto features = allFeatures();
 
 	for (const auto& feature : features)
 	{
-		VeyonCore::featureManager().stopFeature(*this, feature, computerControlInterfaces);
+		VeyonCore::featureManager().stopFeature(*this, feature, computerControllers);
 	}
 }
 
@@ -243,12 +243,12 @@ void VeyonMaster::stopAllFeatures(const ComputerControlInterfaceList& computerCo
 
 void VeyonMaster::shutdown()
 {
-	stopAllFeatures(m_computerControlListModel->computerControlInterfaces());
+	stopAllFeatures(m_computerControllerListModel->computerControllers());
 
 	const auto allMessageQueuesEmpty = [&]() {
-		for (const auto& computerControlInterface : m_computerControlListModel->computerControlInterfaces())
+		for (const auto& computerController : m_computerControllerListModel->computerControllers())
 		{
-			if (computerControlInterface->isMessageQueueEmpty() == false)
+			if (computerController->isMessageQueueEmpty() == false)
 			{
 				return false;
 			}

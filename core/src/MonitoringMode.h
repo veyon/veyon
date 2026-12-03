@@ -81,27 +81,27 @@ public:
 		return m_features;
 	}
 
-	void ping(const ComputerControlInterfaceList& computerControlInterfaces);
+	void ping(const ComputerControllerList& computerControllers);
 
-	void setMinimumFramebufferUpdateInterval(const ComputerControlInterfaceList& computerControlInterfaces,
+	void setMinimumFramebufferUpdateInterval(const ComputerControllerList& computerControllers,
 											 int interval);
 
-	void queryApplicationVersion(const ComputerControlInterfaceList& computerControlInterfaces);
+	void queryApplicationVersion(const ComputerControllerList& computerControllers);
 
-	void queryActiveFeatures(const ComputerControlInterfaceList& computerControlInterfaces);
+	void queryActiveFeatures(const ComputerControllerList& computerControllers);
 
-	void queryUserInfo(const ComputerControlInterfaceList& computerControlInterfaces);
+	void queryUserInfo(const ComputerControllerList& computerControllers);
 
-	void querySessionInfo(const ComputerControlInterfaceList& computerControlInterfaces);
+	void querySessionInfo(const ComputerControllerList& computerControllers);
 
-	void queryScreens(const ComputerControlInterfaceList& computerControlInterfaces);
+	void queryScreens(const ComputerControllerList& computerControllers);
 
-	void identifyUser(const ComputerControlInterfaceList& computerControlInterfaces);
+	void identifyUser(const ComputerControllerList& computerControllers);
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override;
+						const ComputerControllerList& computerControllers) override;
 
-	bool handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+	bool handleFeatureMessage(ComputerController::Pointer computerController,
 							  const FeatureMessage& message) override;
 
 	bool handleFeatureMessage(VeyonServerInterface& server,

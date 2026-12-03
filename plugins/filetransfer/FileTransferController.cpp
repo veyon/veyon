@@ -46,7 +46,7 @@ void FileTransferController::setFiles(const QStringList& files)
 
 
 
-void FileTransferController::setInterfaces(const ComputerControlInterfaceList& interfaces)
+void FileTransferController::setInterfaces(const ComputerControllerList& interfaces)
 {
 	m_interfaces = interfaces;
 }

@@ -4,12 +4,12 @@
 #include <QImageWriter>
 #include <QTimer>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "WebApiConnection.h"
 
 
 WebApiConnection::WebApiConnection(const QString& hostAddress) :
-	m_controlInterface(ComputerControlInterface::Pointer::create(Computer({}, hostAddress, hostAddress))),
+	m_controlInterface(ComputerController::Pointer::create(Computer({}, hostAddress, hostAddress))),
 	m_idleTimer(new QTimer),
 	m_lifetimeTimer(new QTimer)
 {

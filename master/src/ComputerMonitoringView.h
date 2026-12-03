@@ -5,7 +5,7 @@
 
 #include <QTimer>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
 class ComputerMonitoringModel;
 class VeyonMaster;
@@ -32,8 +32,8 @@ public:
 
 	ComputerMonitoringModel* dataModel() const;
 
-	virtual ComputerControlInterfaceList selectedComputerControlInterfaces() const = 0;
-	ComputerControlInterfaceList filteredComputerControlInterfaces() const;
+	virtual ComputerControllerList selectedComputerControllers() const = 0;
+	ComputerControllerList filteredComputerControllers() const;
 
 	QString searchFilter() const;
 	void setSearchFilter(const QString& searchFilter);
@@ -72,7 +72,7 @@ protected:
 
 	void runFeature(const Feature& feature);
 
-	bool isFeatureOrRelatedFeatureActive(const ComputerControlInterfaceList& computerControlInterfaces,
+	bool isFeatureOrRelatedFeatureActive(const ComputerControllerList& computerControllers,
 										 Feature::Uid featureUid) const;
 
 private:

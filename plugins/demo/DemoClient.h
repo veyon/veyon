@@ -5,7 +5,7 @@
 
 #include <QObject>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
 class VncViewWidget;
 
@@ -25,6 +25,6 @@ private:
 
 	QWidget* m_toplevel{nullptr};
 
-	ComputerControlInterface::Pointer m_computerControlInterface;
+	ComputerController::Pointer m_computerController;
 	VncViewWidget* m_vncView{nullptr};
 };

@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "EnumHelper.h"
 #include "Feature.h"
 #include "FeatureMessage.h"
@@ -91,51 +91,51 @@ public:
 	 * \param featureUid the UID of the feature to control
 	 * \param operation the operation to perform for the feature
 	 * \param arguments the arguments specifying what and how to control
-	 * \param computerControlInterfaces a list of ComputerControlInterfaces to operate on
+	 * \param computerControllers a list of ComputerControllers to operate on
 	 */
 	virtual bool controlFeature(Feature::Uid featureUid,
 								Operation operation, const QVariantMap& arguments,
-								const ComputerControlInterfaceList& computerControlInterfaces) = 0;
+								const ComputerControllerList& computerControllers) = 0;
 
 	/*!
 	 * \brief Start a feature on master side for given computer control interfaces
 	 * \param master a reference to a master instance implementing the VeyonMasterInterface
 	 * \param feature the feature to start
-	 * \param computerControlInterfaces a list of ComputerControlInterfaces to operate on
+	 * \param computerControllers a list of ComputerControllers to operate on
 	 */
 	virtual bool startFeature(VeyonMasterInterface& master,
 							  const Feature& feature,
-							  const ComputerControlInterfaceList& computerControlInterfaces)
+							  const ComputerControllerList& computerControllers)
 	{
 		Q_UNUSED(master)
 
-		return controlFeature(feature.uid(), Operation::Start, {}, computerControlInterfaces);
+		return controlFeature(feature.uid(), Operation::Start, {}, computerControllers);
 	}
 
 	/*!
 	 * \brief Stops a feature on master side for given computer control interfaces
 	 * \param master a reference to a master instance implementing the VeyonMasterInterface
 	 * \param feature the feature to stop
-	 * \param computerControlInterfaces a list of ComputerControlInterfaces to operate on
+	 * \param computerControllers a list of ComputerControllers to operate on
 	 */
 	virtual bool stopFeature(VeyonMasterInterface& master,
 							 const Feature& feature,
-							 const ComputerControlInterfaceList& computerControlInterfaces)
+							 const ComputerControllerList& computerControllers)
 	{
 		Q_UNUSED(master)
 
-		return controlFeature(feature.uid(), Operation::Stop, {}, computerControlInterfaces);
+		return controlFeature(feature.uid(), Operation::Stop, {}, computerControllers);
 	}
 
 	/*!
-	 * \brief Handles a received feature message received on a certain ComputerControlInterface
+	 * \brief Handles a received feature message received on a certain ComputerController
 	 * \param message the message which has been received and needs to be handled
-	 * \param computerControlInterfaces the interface over which the message has been received
+	 * \param computerControllers the interface over which the message has been received
 	 */
-	virtual bool handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+	virtual bool handleFeatureMessage(ComputerController::Pointer computerController,
 									  const FeatureMessage& message)
 	{
-		Q_UNUSED(computerControlInterface)
+		Q_UNUSED(computerController)
 		Q_UNUSED(message)
 
 		return false;
@@ -197,9 +197,9 @@ public:
 	}
 
 protected:
-	void sendFeatureMessage(const FeatureMessage& message, const ComputerControlInterfaceList& computerControlInterfaces)
+	void sendFeatureMessage(const FeatureMessage& message, const ComputerControllerList& computerControllers)
 	{
-		for (const auto& controlInterface : computerControlInterfaces)
+		for (const auto& controlInterface : computerControllers)
 		{
 			controlInterface->sendFeatureMessage(message);
 		}

@@ -8,7 +8,7 @@
 #include <QToolButton>
 #include <QUrl>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "DesktopServicesConfigurationPage.h"
 #include "DesktopServicesFeaturePlugin.h"
 #include "FeatureWorkerManager.h"
@@ -60,7 +60,7 @@ void DesktopServicesFeaturePlugin::upgrade(const QVersionNumber& oldVersion)
 
 
 bool DesktopServicesFeaturePlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-												  const ComputerControlInterfaceList& computerControlInterfaces)
+												  const ComputerControllerList& computerControllers)
 {
 	if (operation != Operation::Start)
 	{
@@ -73,7 +73,7 @@ bool DesktopServicesFeaturePlugin::controlFeature(Feature::Uid featureUid, Opera
 
 		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
 							   .addArgument(Argument::Applications, apps),
-						   computerControlInterfaces);
+						   computerControllers);
 
 		return true;
 	}
@@ -84,7 +84,7 @@ bool DesktopServicesFeaturePlugin::controlFeature(Feature::Uid featureUid, Opera
 
 		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
 							   .addArgument(Argument::WebsiteUrls, websites),
-						   computerControlInterfaces);
+						   computerControllers);
 
 		return true;
 	}
@@ -95,25 +95,25 @@ bool DesktopServicesFeaturePlugin::controlFeature(Feature::Uid featureUid, Opera
 
 
 bool DesktopServicesFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
-												const ComputerControlInterfaceList& computerControlInterfaces)
+												const ComputerControllerList& computerControllers)
 {
 	if (feature == m_startAppFeature)
 	{
-		executeStartAppDialog(master, computerControlInterfaces);
+		executeStartAppDialog(master, computerControllers);
 	}
 	else if (feature == m_openWebsiteFeature)
 	{
-		executeOpenWebsiteDialog(master, computerControlInterfaces);
+		executeOpenWebsiteDialog(master, computerControllers);
 	}
 	else if (m_predefinedAppsFeatures.contains(feature))
 	{
 		sendFeatureMessage(FeatureMessage(m_startAppFeature.uid(), FeatureMessage::Command::Default).addArgument(Argument::Applications, predefinedServicePath(feature.uid())),
-						   computerControlInterfaces);
+						   computerControllers);
 	}
 	else if (m_predefinedWebsitesFeatures.contains(feature))
 	{
 		sendFeatureMessage(FeatureMessage(m_openWebsiteFeature.uid(), FeatureMessage::Command::Default).addArgument(Argument::WebsiteUrls, predefinedServicePath(feature.uid())),
-						   computerControlInterfaces);
+						   computerControllers);
 	}
 	else
 	{
@@ -266,7 +266,7 @@ void DesktopServicesFeaturePlugin::openMenu(const QString& objectName)
 
 
 void DesktopServicesFeaturePlugin::executeStartAppDialog(VeyonMasterInterface& master,
-														 const ComputerControlInterfaceList& computerControlInterfaces)
+														 const ComputerControllerList& computerControllers)
 {
 	StartAppDialog startAppDialog(master.mainWindow());
 
@@ -274,7 +274,7 @@ void DesktopServicesFeaturePlugin::executeStartAppDialog(VeyonMasterInterface& m
 	{
 		startApp(startAppDialog.apps(),
 				 startAppDialog.remember() ? startAppDialog.presetName() : QString{},
-				 master, computerControlInterfaces);
+				 master, computerControllers);
 	}
 }
 
@@ -282,11 +282,11 @@ void DesktopServicesFeaturePlugin::executeStartAppDialog(VeyonMasterInterface& m
 
 void DesktopServicesFeaturePlugin::startApp(const QString& app, const QString& saveItemName,
 											VeyonMasterInterface& master,
-											const ComputerControlInterfaceList& computerControlInterfaces)
+											const ComputerControllerList& computerControllers)
 {
 	controlFeature(m_startAppFeature.uid(), Operation::Start,
 				   {{argToString(Argument::Applications), app.split(QLatin1Char('\n'))}},
-				   computerControlInterfaces);
+				   computerControllers);
 
 	if (saveItemName.isEmpty() == false)
 	{
@@ -305,7 +305,7 @@ void DesktopServicesFeaturePlugin::startApp(const QString& app, const QString& s
 
 
 void DesktopServicesFeaturePlugin::executeOpenWebsiteDialog(VeyonMasterInterface& master,
-															const ComputerControlInterfaceList& computerControlInterfaces)
+															const ComputerControllerList& computerControllers)
 {
 	OpenWebsiteDialog openWebsiteDialog(master.mainWindow());
 
@@ -313,7 +313,7 @@ void DesktopServicesFeaturePlugin::executeOpenWebsiteDialog(VeyonMasterInterface
 	{
 		openWebsite(openWebsiteDialog.website(),
 					openWebsiteDialog.remember() ? openWebsiteDialog.presetName() : QString{},
-					master, computerControlInterfaces);
+					master, computerControllers);
 	}
 }
 
@@ -321,11 +321,11 @@ void DesktopServicesFeaturePlugin::executeOpenWebsiteDialog(VeyonMasterInterface
 
 void DesktopServicesFeaturePlugin::openWebsite(const QString& website, const QString& saveItemName,
 											   VeyonMasterInterface& master,
-											   const ComputerControlInterfaceList& computerControlInterfaces)
+											   const ComputerControllerList& computerControllers)
 {
 	controlFeature(m_openWebsiteFeature.uid(), Operation::Start,
 				   {{argToString(Argument::WebsiteUrls), website}},
-				   computerControlInterfaces);
+				   computerControllers);
 
 	if (saveItemName.isEmpty() == false)
 	{

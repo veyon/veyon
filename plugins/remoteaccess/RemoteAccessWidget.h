@@ -6,7 +6,7 @@
 #include <QTimeLine>
 #include <QWidget>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
 class QActionGroup;
 
@@ -63,13 +63,13 @@ class RemoteAccessWidget : public QWidget
 {
 	Q_OBJECT
 public:
-	explicit RemoteAccessWidget(const ComputerControlInterface::Pointer& computerControlInterface,
+	explicit RemoteAccessWidget(const ComputerController::Pointer& computerController,
 								bool startViewOnly, bool showViewOnlyToggleButton);
 	~RemoteAccessWidget() override;
 
-	ComputerControlInterface::Pointer computerControlInterface() const
+	ComputerController::Pointer computerController() const
 	{
-		return m_computerControlInterface;
+		return m_computerController;
 	}
 
 	VncView* vncView() const;
@@ -92,7 +92,7 @@ private:
 	void updateSize();
 	void updateRemoteAccessTitle();
 
-	ComputerControlInterface::Pointer m_computerControlInterface;
+	ComputerController::Pointer m_computerController;
 	VncViewWidget* m_vncView;
 	RemoteAccessWidgetToolBar* m_toolBar;
 

@@ -6,7 +6,7 @@
 #include <QHash>
 #include <QObject>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "Feature.h"
 #include "FeatureProviderInterface.h"
 #include "Plugin.h"
@@ -49,16 +49,16 @@ public:
 	void controlFeature(Feature::Uid featureUid,
 						FeatureProviderInterface::Operation operation,
 						const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) const;
+						const ComputerControllerList& computerControllers) const;
 
 	void startFeature(VeyonMasterInterface& master,
 					  const Feature& feature,
-					  const ComputerControlInterfaceList& computerControlInterfaces) const;
+					  const ComputerControllerList& computerControllers) const;
 	void stopFeature(VeyonMasterInterface& master,
 					 const Feature& feature,
-					 const ComputerControlInterfaceList& computerControlInterfaces) const;
+					 const ComputerControllerList& computerControllers) const;
 
-	void handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+	void handleFeatureMessage(ComputerController::Pointer computerController,
 							  const FeatureMessage& message) const;
 	void handleFeatureMessage(VeyonServerInterface& server,
 							  const MessageContext& messageContext,

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "ComputerControlListModel.h"
+#include "ComputerControllerListModel.h"
 #include "ComputerManager.h"
 #include "ComputerMonitoringModel.h"
 #include "ComputerMonitoringView.h"
@@ -30,7 +30,7 @@ void ComputerMonitoringView::initializeView(QObject* self)
 	QObject::connect(&m_iconSizeAutoAdjustTimer, &QTimer::timeout, self, [this]() { performIconSizeAutoAdjust(); });
 	QObject::connect(dataModel(), &ComputerMonitoringModel::rowsInserted, self, autoAdjust);
 	QObject::connect(dataModel(), &ComputerMonitoringModel::rowsRemoved, self, autoAdjust);
-	QObject::connect(&m_master->computerControlListModel(), &ComputerControlListModel::computerScreenSizeChanged, self,
+	QObject::connect(&m_master->computerControllerListModel(), &ComputerControllerListModel::computerScreenSizeChanged, self,
 					 [this]() { updateIconSize(); });
 
 	setColors(VeyonCore::config().computerMonitoringBackgroundColor(),
@@ -47,7 +47,7 @@ void ComputerMonitoringView::initializeView(QObject* self)
 
 void ComputerMonitoringView::saveConfiguration()
 {
-	m_master->userConfig().setFilterPoweredOnComputers(dataModel()->stateFilter() != ComputerControlInterface::State::None);
+	m_master->userConfig().setFilterPoweredOnComputers(dataModel()->stateFilter() != ComputerController::State::None);
 	m_master->userConfig().setFilterComputersWithLoggedOnUsers(dataModel()->filterNonEmptyUserLoginNames());
 	m_master->userConfig().setComputerPositions(saveComputerPositions());
 	m_master->userConfig().setUseCustomComputerPositions(useCustomComputerPositions());
@@ -78,8 +78,8 @@ void ComputerMonitoringView::setSearchFilter(const QString& searchFilter)
 
 void ComputerMonitoringView::setFilterPoweredOnComputers(bool enabled)
 {
-	dataModel()->setStateFilter(enabled ? ComputerControlInterface::State::Connected :
-										  ComputerControlInterface::State::None);
+	dataModel()->setStateFilter(enabled ? ComputerController::State::Connected :
+										  ComputerController::State::None);
 }
 
 
@@ -103,7 +103,7 @@ void ComputerMonitoringView::setComputerScreenSize(int size)
 
 		m_master->userConfig().setMonitoringScreenSize(size);
 
-		m_master->computerControlListModel().updateComputerScreenSize();
+		m_master->computerControllerListModel().updateComputerScreenSize();
 	}
 }
 
@@ -146,21 +146,21 @@ void ComputerMonitoringView::initiateIconSizeAutoAdjust()
 
 void ComputerMonitoringView::updateIconSize()
 {
-	setIconSize(m_master->computerControlListModel().computerScreenSize());
+	setIconSize(m_master->computerControllerListModel().computerScreenSize());
 }
 
 
 
 void ComputerMonitoringView::runFeature(const Feature& feature)
 {
-	auto computerControlInterfaces = selectedComputerControlInterfaces();
-	if (computerControlInterfaces.isEmpty())
+	auto computerControllers = selectedComputerControllers();
+	if (computerControllers.isEmpty())
 	{
-		computerControlInterfaces = m_master->filteredComputerControlInterfaces();
+		computerControllers = m_master->filteredComputerControllers();
 	}
 
 	const auto alreadyActive = feature.testFlag(Feature::Flag::Mode) &&
-		isFeatureOrRelatedFeatureActive(computerControlInterfaces, feature.uid());
+		isFeatureOrRelatedFeatureActive(computerControllers, feature.uid());
 
 	if (feature.testFlag(Feature::Flag::Mode))
 	{
@@ -169,12 +169,12 @@ void ComputerMonitoringView::runFeature(const Feature& feature)
 			// stop already active or all other active mode features
 			if (currentFeature.testFlag(Feature::Flag::Mode) && (alreadyActive || currentFeature != feature))
 			{
-				VeyonCore::featureManager().stopFeature(*m_master, currentFeature, computerControlInterfaces);
+				VeyonCore::featureManager().stopFeature(*m_master, currentFeature, computerControllers);
 
 				const auto subFeatures = m_master->subFeatures(currentFeature.uid());
 				for (const auto& subFeature : subFeatures)
 				{
-					VeyonCore::featureManager().stopFeature(*m_master, subFeature, computerControlInterfaces);
+					VeyonCore::featureManager().stopFeature(*m_master, subFeature, computerControllers);
 				}
 			}
 		}
@@ -182,18 +182,18 @@ void ComputerMonitoringView::runFeature(const Feature& feature)
 
 	if (alreadyActive == false)
 	{
-		VeyonCore::featureManager().startFeature(*m_master, feature, computerControlInterfaces);
+		VeyonCore::featureManager().startFeature(*m_master, feature, computerControllers);
 	}
 }
 
 
 
-bool ComputerMonitoringView::isFeatureOrRelatedFeatureActive(const ComputerControlInterfaceList& computerControlInterfaces,
+bool ComputerMonitoringView::isFeatureOrRelatedFeatureActive(const ComputerControllerList& computerControllers,
 															 Feature::Uid featureUid) const
 {
 	const auto& relatedFeatures = VeyonCore::featureManager().relatedFeatures(featureUid);
 
-	for (const auto& controlInterface : computerControlInterfaces)
+	for (const auto& controlInterface : computerControllers)
 	{
 		if (controlInterface->activeFeatures().contains(featureUid) ||
 			std::find_if(relatedFeatures.begin(), relatedFeatures.end(),

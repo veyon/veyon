@@ -12,7 +12,7 @@
 #include <QRegularExpression>
 
 #include "Computer.h"
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "Filesystem.h"
 #include "Screenshot.h"
 #include "VeyonConfiguration.h"
@@ -32,9 +32,9 @@ Screenshot::Screenshot(const QString& fileName, QObject* parent) :
 
 
 
-void Screenshot::take(const ComputerControlInterface::Pointer& computerControlInterface)
+void Screenshot::take(const ComputerController::Pointer& computerController)
 {
-	auto userLogin = computerControlInterface->userLoginName();
+	auto userLogin = computerController->userLoginName();
 	if (userLogin.isEmpty())
 	{
 		userLogin = tr("unknown");
@@ -55,7 +55,7 @@ void Screenshot::take(const ComputerControlInterface::Pointer& computerControlIn
 	}
 
 	// construct filename
-	m_fileName = dir + QDir::separator() + constructFileName(userLogin, computerControlInterface->computer().hostName());
+	m_fileName = dir + QDir::separator() + constructFileName(userLogin, computerController->computer().hostName());
 
 	QFile outputFile(m_fileName);
 	if (VeyonCore::platform().filesystemFunctions().openFileSafely(
@@ -75,18 +75,18 @@ void Screenshot::take(const ComputerControlInterface::Pointer& computerControlIn
 
 	// construct caption
 	auto user = userLogin;
-	if (computerControlInterface->userFullName().isEmpty() == false)
+	if (computerController->userFullName().isEmpty() == false)
 	{
-		user = QStringLiteral("%1 (%2)").arg(userLogin, computerControlInterface->userFullName());
+		user = QStringLiteral("%1 (%2)").arg(userLogin, computerController->userFullName());
 	}
 
-	const auto host = computerControlInterface->computer().hostName();
+	const auto host = computerController->computer().hostName();
 	const auto date = QDate::currentDate().toString(Qt::ISODate);
 	const auto time = QTime::currentTime().toString(Qt::ISODate);
 
 	const auto caption = QStringLiteral("%1@%2 %3 %4").arg(user, host, date, time);
 
-	m_image = computerControlInterface->framebuffer();
+	m_image = computerController->framebuffer();
 
 	QPixmap icon(QStringLiteral(":/core/icon16.png"));
 

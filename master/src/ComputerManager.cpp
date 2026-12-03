@@ -125,7 +125,7 @@ bool ComputerManager::saveComputerAndUsersList(const QString& fileName)
 
 
 
-void ComputerManager::updateUser(const ComputerControlInterface::Pointer& controlInterface) const
+void ComputerManager::updateUser(const ComputerController::Pointer& controlInterface) const
 {
 	const auto networkObjectIndex = findNetworkObject(controlInterface->computer().networkObjectUid());
 
@@ -161,7 +161,7 @@ void ComputerManager::updateUser(const ComputerControlInterface::Pointer& contro
 
 
 
-void ComputerManager::updateSessionInfo(const ComputerControlInterface::Pointer& controlInterface) const
+void ComputerManager::updateSessionInfo(const ComputerController::Pointer& controlInterface) const
 {
 	const auto networkObjectIndex = findNetworkObject(controlInterface->computer().networkObjectUid());
 
@@ -201,7 +201,7 @@ void ComputerManager::updateSessionInfo(const ComputerControlInterface::Pointer&
 
 
 
-void ComputerManager::clearOverlayModelData(const ComputerControlInterface::Pointer& controlInterface) const
+void ComputerManager::clearOverlayModelData(const ComputerController::Pointer& controlInterface) const
 {
 	const auto networkObjectIndex = findNetworkObject(controlInterface->computer().networkObjectUid());
 

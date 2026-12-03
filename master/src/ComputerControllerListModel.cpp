@@ -3,7 +3,7 @@
 
 #include <QPainter>
 
-#include "ComputerControlListModel.h"
+#include "ComputerControllerListModel.h"
 #include "ComputerManager.h"
 #include "FeatureManager.h"
 #include "UserConfig.h"
@@ -17,7 +17,7 @@ void qt_blurImage(QImage& blurImage, qreal radius, bool quality, int transposed)
 #endif
 
 
-ComputerControlListModel::ComputerControlListModel(VeyonMaster* masterCore, QObject* parent) :
+ComputerControllerListModel::ComputerControllerListModel(VeyonMaster* masterCore, QObject* parent) :
 	ComputerListModel(parent),
 	m_master(masterCore),
 	m_iconHostOffline(QStringLiteral(":/master/host-offline.png")),
@@ -31,9 +31,9 @@ ComputerControlListModel::ComputerControlListModel(VeyonMaster* masterCore, QObj
 #endif
 
 	connect(&m_master->computerManager(), &ComputerManager::computerSelectionReset,
-			this, &ComputerControlListModel::reload);
+			this, &ComputerControllerListModel::reload);
 	connect(&m_master->computerManager(), &ComputerManager::computerSelectionChanged,
-			this, &ComputerControlListModel::update);
+			this, &ComputerControllerListModel::update);
 
 	updateComputerScreenSize();
 
@@ -42,32 +42,32 @@ ComputerControlListModel::ComputerControlListModel(VeyonMaster* masterCore, QObj
 
 
 
-int ComputerControlListModel::rowCount(const QModelIndex& parent) const
+int ComputerControllerListModel::rowCount(const QModelIndex& parent) const
 {
 	if (parent.isValid())
 	{
 		return 0;
 	}
 
-	return m_computerControlInterfaces.count();
+	return m_computerControllers.count();
 }
 
 
 
-QVariant ComputerControlListModel::data(const QModelIndex& index, int role) const
+QVariant ComputerControllerListModel::data(const QModelIndex& index, int role) const
 {
 	if (index.isValid() == false)
 	{
 		return {};
 	}
 
-	if (index.row() >= m_computerControlInterfaces.count())
+	if (index.row() >= m_computerControllers.count())
 	{
 		vCritical() << "index out of range!";
 		return {};
 	}
 
-	const auto computerControl = m_computerControlInterfaces[index.row()];
+	const auto computerControl = m_computerControllers[index.row()];
 
 	switch (role)
 	{
@@ -107,7 +107,7 @@ QVariant ComputerControlListModel::data(const QModelIndex& index, int role) cons
 
 
 
-void ComputerControlListModel::updateComputerScreenSize()
+void ComputerControllerListModel::updateComputerScreenSize()
 {
 	auto ratio = 16.0 / 9.0;
 
@@ -123,7 +123,7 @@ void ComputerControlListModel::updateComputerScreenSize()
 	const QSize newSize{m_master->userConfig().monitoringScreenSize(),
 						int(m_master->userConfig().monitoringScreenSize() / ratio)};
 
-	for (auto& controlInterface : m_computerControlInterfaces)
+	for (auto& controlInterface : m_computerControllers)
 	{
 		controlInterface->setScaledFramebufferSize(newSize);
 	}
@@ -145,33 +145,33 @@ void ComputerControlListModel::updateComputerScreenSize()
 
 
 
-ComputerControlInterface::Pointer ComputerControlListModel::computerControlInterface(const QModelIndex& index) const
+ComputerController::Pointer ComputerControllerListModel::computerController(const QModelIndex& index) const
 {
-	if (index.isValid() == false || index.row() >= m_computerControlInterfaces.count())
+	if (index.isValid() == false || index.row() >= m_computerControllers.count())
 	{
-		vCritical() << "invalid ComputerControlInterface requested!";
-		return ComputerControlInterface::Pointer();
+		vCritical() << "invalid ComputerController requested!";
+		return ComputerController::Pointer();
 	}
 
-	return m_computerControlInterfaces[index.row()];
+	return m_computerControllers[index.row()];
 }
 
 
 
-void ComputerControlListModel::reload()
+void ComputerControllerListModel::reload()
 {
 	beginResetModel();
 
 	const auto computerList = m_master->computerManager().selectedComputers(QModelIndex());
 
-	m_computerControlInterfaces.clear();
-	m_computerControlInterfaces.reserve(computerList.size());
+	m_computerControllers.clear();
+	m_computerControllers.reserve(computerList.size());
 
 	for (const auto& computer : computerList)
 	{
-		const auto controlInterface = ComputerControlInterface::Pointer::create(computer);
-		m_computerControlInterfaces.append(controlInterface);
-		startComputerControlInterface(controlInterface.data());
+		const auto controlInterface = ComputerController::Pointer::create(computer);
+		m_computerControllers.append(controlInterface);
+		startComputerController(controlInterface.data());
 	}
 
 	endResetModel();
@@ -179,20 +179,20 @@ void ComputerControlListModel::reload()
 
 
 
-void ComputerControlListModel::update()
+void ComputerControllerListModel::update()
 {
 	const auto newComputerList = m_master->computerManager().selectedComputers(QModelIndex());
 
 	int row = 0;
 
-	for (auto it = m_computerControlInterfaces.begin(); it != m_computerControlInterfaces.end();) // clazy:exclude=detaching-member
+	for (auto it = m_computerControllers.begin(); it != m_computerControllers.end();) // clazy:exclude=detaching-member
 	{
 		if (newComputerList.contains((*it)->computer()) == false)
 		{
-			stopComputerControlInterface(*it);
+			stopComputerController(*it);
 
 			beginRemoveRows(QModelIndex(), row, row);
-			it = m_computerControlInterfaces.erase(it);
+			it = m_computerControllers.erase(it);
 			endRemoveRows();
 		}
 		else
@@ -206,20 +206,20 @@ void ComputerControlListModel::update()
 
 	for (const auto& computer : newComputerList)
 	{
-		if (row < m_computerControlInterfaces.count() && m_computerControlInterfaces[row]->computer() != computer)
+		if (row < m_computerControllers.count() && m_computerControllers[row]->computer() != computer)
 		{
 			beginInsertRows(QModelIndex(), row, row);
-			const auto controlInterface = ComputerControlInterface::Pointer::create(computer);
-			m_computerControlInterfaces.insert(row, controlInterface);
-			startComputerControlInterface(controlInterface.data());
+			const auto controlInterface = ComputerController::Pointer::create(computer);
+			m_computerControllers.insert(row, controlInterface);
+			startComputerController(controlInterface.data());
 			endInsertRows();
 		}
-		else if (row >= m_computerControlInterfaces.count())
+		else if (row >= m_computerControllers.count())
 		{
 			beginInsertRows(QModelIndex(), row, row);
-			const auto controlInterface = ComputerControlInterface::Pointer::create(computer);
-			m_computerControlInterfaces.append(controlInterface);
-			startComputerControlInterface(controlInterface.data());
+			const auto controlInterface = ComputerController::Pointer::create(computer);
+			m_computerControllers.append(controlInterface);
+			startComputerController(controlInterface.data());
 			endInsertRows();
 		}
 
@@ -231,14 +231,14 @@ void ComputerControlListModel::update()
 
 
 
-QModelIndex ComputerControlListModel::interfaceIndex(ComputerControlInterface* controlInterface) const
+QModelIndex ComputerControllerListModel::interfaceIndex(ComputerController* controlInterface) const
 {
-	return ComputerListModel::index(m_computerControlInterfaces.indexOf(controlInterface->weakPointer()), 0);
+	return ComputerListModel::index(m_computerControllers.indexOf(controlInterface->weakPointer()), 0);
 }
 
 
 
-QVariant ComputerControlListModel::uidRoleData(const ComputerControlInterface::Pointer& controlInterface) const
+QVariant ComputerControllerListModel::uidRoleData(const ComputerController::Pointer& controlInterface) const
 {
 	static const QUuid uidRoleNamespace(QStringLiteral("7480c1c0-2b9f-46f1-92a6-0978bbfcd191"));
 
@@ -259,7 +259,7 @@ QVariant ComputerControlListModel::uidRoleData(const ComputerControlInterface::P
 
 
 
-void ComputerControlListModel::updateState(const QModelIndex& index)
+void ComputerControllerListModel::updateState(const QModelIndex& index)
 {
 	Q_EMIT stateChanged(index);
 	Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::DecorationRole, Qt::SizeHintRole, Qt::ToolTipRole, FramebufferRole});
@@ -267,21 +267,21 @@ void ComputerControlListModel::updateState(const QModelIndex& index)
 
 
 
-void ComputerControlListModel::updateAccessControlDetails(const QModelIndex& index)
+void ComputerControllerListModel::updateAccessControlDetails(const QModelIndex& index)
 {
 	Q_EMIT dataChanged(index, index, {Qt::ToolTipRole});
 }
 
 
 
-void ComputerControlListModel::updateScreen(const QModelIndex& index)
+void ComputerControllerListModel::updateScreen(const QModelIndex& index)
 {
 	Q_EMIT dataChanged(index, index, {Qt::DecorationRole, FramebufferRole});
 }
 
 
 
-void ComputerControlListModel::updateActiveFeatures(const QModelIndex& index)
+void ComputerControllerListModel::updateActiveFeatures(const QModelIndex& index)
 {
 	Q_EMIT dataChanged(index, index, {Qt::ToolTipRole});
 	Q_EMIT activeFeaturesChanged(index);
@@ -289,11 +289,11 @@ void ComputerControlListModel::updateActiveFeatures(const QModelIndex& index)
 
 
 
-void ComputerControlListModel::updateUser(const QModelIndex& index)
+void ComputerControllerListModel::updateUser(const QModelIndex& index)
 {
 	Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::ToolTipRole, Qt::SizeHintRole});
 
-	auto controlInterface = computerControlInterface(index);
+	auto controlInterface = computerController(index);
 	if (controlInterface.isNull() == false)
 	{
 		m_master->computerManager().updateUser(controlInterface);
@@ -302,7 +302,7 @@ void ComputerControlListModel::updateUser(const QModelIndex& index)
 
 
 
-void ComputerControlListModel::updateSessionInfo(const QModelIndex& index)
+void ComputerControllerListModel::updateSessionInfo(const QModelIndex& index)
 {
 	if (uidRoleContent() == UidRoleContent::SessionMetaDataHash)
 	{
@@ -313,7 +313,7 @@ void ComputerControlListModel::updateSessionInfo(const QModelIndex& index)
 		Q_EMIT dataChanged(index, index, {Qt::ToolTipRole});
 	}
 
-	auto controlInterface = computerControlInterface(index);
+	auto controlInterface = computerController(index);
 	if (controlInterface.isNull() == false)
 	{
 		m_master->computerManager().updateSessionInfo(controlInterface);
@@ -322,35 +322,35 @@ void ComputerControlListModel::updateSessionInfo(const QModelIndex& index)
 
 
 
-void ComputerControlListModel::startComputerControlInterface(ComputerControlInterface* controlInterface)
+void ComputerControllerListModel::startComputerController(ComputerController* controlInterface)
 {
-	controlInterface->start(computerScreenSize(), ComputerControlInterface::UpdateMode::Monitoring);
+	controlInterface->start(computerScreenSize(), ComputerController::UpdateMode::Monitoring);
 
-	connect(controlInterface, &ComputerControlInterface::framebufferSizeChanged,
-			this, &ComputerControlListModel::updateComputerScreenSize);
+	connect(controlInterface, &ComputerController::framebufferSizeChanged,
+			this, &ComputerControllerListModel::updateComputerScreenSize);
 
-	connect(controlInterface, &ComputerControlInterface::framebufferUpdated,
+	connect(controlInterface, &ComputerController::framebufferUpdated,
 			this, [=, this]() { updateScreen(interfaceIndex(controlInterface)); });
 
-	connect(controlInterface, &ComputerControlInterface::activeFeaturesChanged,
+	connect(controlInterface, &ComputerController::activeFeaturesChanged,
 			this, [=, this]() { updateActiveFeatures(interfaceIndex(controlInterface)); });
 
-	connect(controlInterface, &ComputerControlInterface::stateChanged,
+	connect(controlInterface, &ComputerController::stateChanged,
 			this, [=, this]() { updateState(interfaceIndex(controlInterface)); });
 
-	connect(controlInterface, &ComputerControlInterface::userChanged,
+	connect(controlInterface, &ComputerController::userChanged,
 			this, [=, this]() { updateUser(interfaceIndex(controlInterface)); });
 
-	connect(controlInterface, &ComputerControlInterface::sessionInfoChanged,
+	connect(controlInterface, &ComputerController::sessionInfoChanged,
 			this, [=, this]() { updateSessionInfo(interfaceIndex(controlInterface)); });
 
-	connect(controlInterface, &ComputerControlInterface::accessControlDetailsChanged,
+	connect(controlInterface, &ComputerController::accessControlDetailsChanged,
 			this, [=, this]() { updateAccessControlDetails(interfaceIndex(controlInterface)); });
 }
 
 
 
-void ComputerControlListModel::stopComputerControlInterface(const ComputerControlInterface::Pointer& controlInterface)
+void ComputerControllerListModel::stopComputerController(const ComputerController::Pointer& controlInterface)
 {
 	m_master->stopAllFeatures({controlInterface});
 
@@ -362,11 +362,11 @@ void ComputerControlListModel::stopComputerControlInterface(const ComputerContro
 
 
 
-double ComputerControlListModel::averageAspectRatio() const
+double ComputerControllerListModel::averageAspectRatio() const
 {
 	QSize size{16, 9};
 
-	for (const auto& controlInterface : m_computerControlInterfaces)
+	for (const auto& controlInterface : m_computerControllers)
 	{
 		const auto currentSize = controlInterface->screenSize();
 		if (currentSize.isValid())
@@ -380,7 +380,7 @@ double ComputerControlListModel::averageAspectRatio() const
 
 
 
-QImage ComputerControlListModel::scaleAndAlignIcon(const QImage& icon, QSize size) const
+QImage ComputerControllerListModel::scaleAndAlignIcon(const QImage& icon, QSize size) const
 {
 	const auto scaledIcon = icon.scaled(size.width(), size.height(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
 
@@ -397,11 +397,11 @@ QImage ComputerControlListModel::scaleAndAlignIcon(const QImage& icon, QSize siz
 
 
 
-QImage ComputerControlListModel::computerDecorationRole(const ComputerControlInterface::Pointer& controlInterface) const
+QImage ComputerControllerListModel::computerDecorationRole(const ComputerController::Pointer& controlInterface) const
 {
 	switch (controlInterface->state())
 	{
-	case ComputerControlInterface::State::Connected:
+	case ComputerController::State::Connected:
 	{
 		auto image = controlInterface->scaledFramebuffer();
 		if (image.isNull() == false)
@@ -421,16 +421,16 @@ QImage ComputerControlListModel::computerDecorationRole(const ComputerControlInt
 		return scaleAndAlignIcon(m_iconHostOnline, controlInterface->scaledFramebufferSize());
 	}
 
-	case ComputerControlInterface::State::HostNameResolutionFailed:
+	case ComputerController::State::HostNameResolutionFailed:
 		return scaleAndAlignIcon(m_iconHostNameResolutionFailed, controlInterface->scaledFramebufferSize());
 
-	case ComputerControlInterface::State::ServerNotRunning:
+	case ComputerController::State::ServerNotRunning:
 		return scaleAndAlignIcon(m_iconHostServiceError, controlInterface->scaledFramebufferSize());
 
-	case ComputerControlInterface::State::AuthenticationFailed:
+	case ComputerController::State::AuthenticationFailed:
 		return scaleAndAlignIcon(m_iconHostAccessDenied, controlInterface->scaledFramebufferSize());
 
-	case ComputerControlInterface::State::AccessControlFailed:
+	case ComputerController::State::AccessControlFailed:
 		return scaleAndAlignIcon(m_iconHostAccessDenied, controlInterface->scaledFramebufferSize());
 
 	default:
@@ -442,7 +442,7 @@ QImage ComputerControlListModel::computerDecorationRole(const ComputerControlInt
 
 
 
-QString ComputerControlListModel::computerToolTipRole(const ComputerControlInterface::Pointer& controlInterface) const
+QString ComputerControllerListModel::computerToolTipRole(const ComputerController::Pointer& controlInterface) const
 {
 	const QString state(computerStateDescription(controlInterface));
 	const QString name(tr("Name: %1").arg(controlInterface->computerName()));
@@ -454,7 +454,7 @@ QString ComputerControlListModel::computerToolTipRole(const ComputerControlInter
 	const QString user(userInformation(controlInterface));
 	const QString features = activeFeaturesInformation(controlInterface);
 
-	if (controlInterface->state() != ComputerControlInterface::State::Connected)
+	if (controlInterface->state() != ComputerController::State::Connected)
 	{
 		return QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4").arg(state, name, location, host);
 	}
@@ -464,10 +464,10 @@ QString ComputerControlListModel::computerToolTipRole(const ComputerControlInter
 
 
 
-QString ComputerControlListModel::computerDisplayRole(const ComputerControlInterface::Pointer& controlInterface) const
+QString ComputerControllerListModel::computerDisplayRole(const ComputerController::Pointer& controlInterface) const
 {
 	if (displayRoleContent() != DisplayRoleContent::ComputerName &&
-		controlInterface->state() == ComputerControlInterface::State::Connected &&
+		controlInterface->state() == ComputerController::State::Connected &&
 		controlInterface->userLoginName().isEmpty() == false)
 	{
 		auto user = controlInterface->userFullName();
@@ -499,7 +499,7 @@ QString ComputerControlListModel::computerDisplayRole(const ComputerControlInter
 
 
 
-QString ComputerControlListModel::computerSortRole(const ComputerControlInterface::Pointer& controlInterface) const
+QString ComputerControllerListModel::computerSortRole(const ComputerController::Pointer& controlInterface) const
 {
 	switch (sortOrder())
 	{
@@ -534,33 +534,33 @@ QString ComputerControlListModel::computerSortRole(const ComputerControlInterfac
 
 
 
-QString ComputerControlListModel::computerStateDescription(const ComputerControlInterface::Pointer& controlInterface)
+QString ComputerControllerListModel::computerStateDescription(const ComputerController::Pointer& controlInterface)
 {
 	switch (controlInterface->state())
 	{
-	case ComputerControlInterface::State::Connected:
+	case ComputerController::State::Connected:
 		if (controlInterface->hasValidFramebuffer())
 		{
 			return tr("Online and connected");
 		}
 		[[fallthrough]];
 
-	case ComputerControlInterface::State::Connecting:
+	case ComputerController::State::Connecting:
 		return tr("Establishing connection");
 
-	case ComputerControlInterface::State::HostOffline:
+	case ComputerController::State::HostOffline:
 		return tr("Computer offline or switched off");
 
-	case ComputerControlInterface::State::HostNameResolutionFailed:
+	case ComputerController::State::HostNameResolutionFailed:
 		return tr("Hostname could not be resolved");
 
-	case ComputerControlInterface::State::ServerNotRunning:
+	case ComputerController::State::ServerNotRunning:
 		return tr("Veyon Server unreachable or not running");
 
-	case ComputerControlInterface::State::AuthenticationFailed:
+	case ComputerController::State::AuthenticationFailed:
 		return tr("Authentication failed or access denied");
 
-	case ComputerControlInterface::State::AccessControlFailed:
+	case ComputerController::State::AccessControlFailed:
 		return controlInterface->accessControlDetails();
 
 	default:
@@ -572,7 +572,7 @@ QString ComputerControlListModel::computerStateDescription(const ComputerControl
 
 
 
-QString ComputerControlListModel::userInformation(const ComputerControlInterface::Pointer& controlInterface)
+QString ComputerControllerListModel::userInformation(const ComputerController::Pointer& controlInterface)
 {
 	if (controlInterface->userLoginName().isEmpty())
 	{
@@ -590,7 +590,7 @@ QString ComputerControlListModel::userInformation(const ComputerControlInterface
 
 
 
-QString ComputerControlListModel::activeFeaturesInformation(const ComputerControlInterface::Pointer& controlInterface)
+QString ComputerControllerListModel::activeFeaturesInformation(const ComputerController::Pointer& controlInterface)
 {
 	QStringList featureNames;
 	featureNames.reserve(controlInterface->activeFeatures().size());

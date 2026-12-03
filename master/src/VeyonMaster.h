@@ -4,14 +4,14 @@
 #pragma once
 
 #include "Computer.h"
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "Feature.h"
 #include "VeyonMasterInterface.h"
 
 class QModelIndex;
 
 class BuiltinFeatures;
-class ComputerControlListModel;
+class ComputerControllerListModel;
 class ComputerManager;
 class ComputerMonitoringModel;
 class MainWindow;
@@ -34,9 +34,9 @@ public:
 		return *m_computerManager;
 	}
 
-	ComputerControlListModel& computerControlListModel()
+	ComputerControllerListModel& computerControllerListModel()
 	{
-		return *m_computerControlListModel;
+		return *m_computerControllerListModel;
 	}
 
 	ComputerMonitoringModel* computerMonitoringModel() const
@@ -62,21 +62,21 @@ public:
 	Configuration::Object* userConfigurationObject() override;
 	void reloadSubFeatures() override;
 
-	ComputerControlInterface& localSessionControlInterface() override
+	ComputerController& localSessionControlInterface() override
 	{
 		return m_localSessionControlInterface;
 	}
 
-	const ComputerControlInterfaceList& allComputerControlInterfaces() const override;
+	const ComputerControllerList& allComputerControllers() const override;
 
-	ComputerControlInterfaceList selectedComputerControlInterfaces() const override;
+	ComputerControllerList selectedComputerControllers() const override;
 
-	ComputerControlInterfaceList filteredComputerControlInterfaces() const override;
+	ComputerControllerList filteredComputerControllers() const override;
 
 public Q_SLOTS:
 	void runFeature(const Feature& feature);
 	void enforceDesignatedMode(const QModelIndex& index);
-	void stopAllFeatures(const ComputerControlInterfaceList& computerControlInterfaces);
+	void stopAllFeatures(const ComputerControllerList& computerControllers);
 
 private:
 	void shutdown();
@@ -86,10 +86,10 @@ private:
 	UserConfig* m_userConfig;
 	const FeatureList m_features;
 	ComputerManager* m_computerManager;
-	ComputerControlListModel* m_computerControlListModel;
+	ComputerControllerListModel* m_computerControllerListModel;
 	ComputerMonitoringModel* m_computerMonitoringModel;
 
-	ComputerControlInterface m_localSessionControlInterface;
+	ComputerController m_localSessionControlInterface;
 
 	MainWindow* m_mainWindow;
 

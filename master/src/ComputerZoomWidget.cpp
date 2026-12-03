@@ -14,9 +14,9 @@
 #include "platform/Platform.h"
 
 
-ComputerZoomWidget::ComputerZoomWidget(const ComputerControlInterface::Pointer& computerControlInterface) :
+ComputerZoomWidget::ComputerZoomWidget(const ComputerController::Pointer& computerController) :
 	QWidget(),
-	m_vncView(new VncViewWidget(computerControlInterface, {}, this))
+	m_vncView(new VncViewWidget(computerController, {}, this))
 {
 	QApplication::setOverrideCursor(Qt::BlankCursor);
 
@@ -33,7 +33,7 @@ ComputerZoomWidget::ComputerZoomWidget(const ComputerControlInterface::Pointer& 
 	}
 
 	updateComputerZoomWidgetTitle();
-	connect(m_vncView->computerControlInterface().data(), &ComputerControlInterface::userChanged,
+	connect(m_vncView->computerController().data(), &ComputerController::userChanged,
 			this, &ComputerZoomWidget::updateComputerZoomWidgetTitle);
 
 	setWindowIcon(QPixmap(QStringLiteral(":/remoteaccess/kmag.png")));
@@ -64,7 +64,7 @@ bool ComputerZoomWidget::eventFilter(QObject* object, QEvent* event)
 	{
 		Q_EMIT keypressInComputerZoomWidget();
 
-		const auto screens = m_vncView->computerControlInterface()->screens();
+		const auto screens = m_vncView->computerController()->screens();
 		const auto key = static_cast<QKeyEvent*>(event)->key();
 		if (screens.size() > 1 && (key == Qt::Key_Tab || key == Qt::Key_Backtab))
 		{
@@ -119,17 +119,17 @@ bool ComputerZoomWidget::eventFilter(QObject* object, QEvent* event)
 
 void ComputerZoomWidget::updateComputerZoomWidgetTitle()
 {
-	const auto username = m_vncView->computerControlInterface()->userFullName().isEmpty() ?
-		VeyonCore::stripDomain(m_vncView->computerControlInterface()->userLoginName()) :
-		m_vncView->computerControlInterface()->userFullName();
+	const auto username = m_vncView->computerController()->userFullName().isEmpty() ?
+		VeyonCore::stripDomain(m_vncView->computerController()->userLoginName()) :
+		m_vncView->computerController()->userFullName();
 
 	if (username.isEmpty())
 	{
-		setWindowTitle(QStringLiteral("%1 - Veyon").arg(m_vncView->computerControlInterface()->computerName()));
+		setWindowTitle(QStringLiteral("%1 - Veyon").arg(m_vncView->computerController()->computerName()));
 	}
 	else
 	{
-		setWindowTitle(QStringLiteral("%1 - %2 - Veyon").arg(username, m_vncView->computerControlInterface()->computerName()));
+		setWindowTitle(QStringLiteral("%1 - %2 - Veyon").arg(username, m_vncView->computerController()->computerName()));
 	}
 }
 

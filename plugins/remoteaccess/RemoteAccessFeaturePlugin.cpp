@@ -75,14 +75,14 @@ QStringList RemoteAccessFeaturePlugin::sensitiveArguments(Feature::Uid featureUi
 
 
 bool RemoteAccessFeaturePlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-											   const ComputerControlInterfaceList& computerControlInterfaces)
+											   const ComputerControllerList& computerControllers)
 {
 	if (hasFeature(featureUid) &&
 		operation == Operation::Start)
 	{
 		sendFeatureMessage(FeatureMessage{featureUid}
 							   .addArgument(Argument::HostName, arguments.value(argToString(Argument::HostName))),
-						   computerControlInterfaces);
+						   computerControllers);
 		return true;
 	}
 
@@ -92,9 +92,9 @@ bool RemoteAccessFeaturePlugin::controlFeature(Feature::Uid featureUid, Operatio
 
 
 bool RemoteAccessFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
-											 const ComputerControlInterfaceList& computerControlInterfaces)
+											 const ComputerControllerList& computerControllers)
 {
-	Q_UNUSED(computerControlInterfaces)
+	Q_UNUSED(computerControllers)
 
 	if (hasFeature(feature.uid()) == false)
 	{
@@ -104,13 +104,13 @@ bool RemoteAccessFeaturePlugin::startFeature(VeyonMasterInterface& master, const
 	const auto viewOnly = feature.uid() == m_remoteViewFeature.uid() ||
 		remoteControlEnabled() == false;
 
-	const auto selectedComputerControlInterfaces = master.selectedComputerControlInterfaces();
+	const auto selectedComputerControllers = master.selectedComputerControllers();
 
-	if (selectedComputerControlInterfaces.count() > 0)
+	if (selectedComputerControllers.count() > 0)
 	{
-		for (const auto& computerControlInterface : selectedComputerControlInterfaces)
+		for (const auto& computerController : selectedComputerControllers)
 		{
-			createRemoteAccessWindow(computerControlInterface, viewOnly);
+			createRemoteAccessWindow(computerController, viewOnly);
 		}
 	}
 	else
@@ -128,7 +128,7 @@ bool RemoteAccessFeaturePlugin::startFeature(VeyonMasterInterface& master, const
 		customComputer.setHostAddress(hostAddress);
 		customComputer.setDisplayName(hostAddress);
 
-		createRemoteAccessWindow(ComputerControlInterface::Pointer::create(customComputer), viewOnly);
+		createRemoteAccessWindow(ComputerController::Pointer::create(customComputer), viewOnly);
 	}
 
 	return false;
@@ -136,16 +136,16 @@ bool RemoteAccessFeaturePlugin::startFeature(VeyonMasterInterface& master, const
 
 
 
-bool RemoteAccessFeaturePlugin::handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+bool RemoteAccessFeaturePlugin::handleFeatureMessage(ComputerController::Pointer computerController,
 													 const FeatureMessage& message)
 {
-	Q_UNUSED(computerControlInterface)
+	Q_UNUSED(computerController)
 
 	if (message.featureUid() == m_clipboardExchangeFeature.uid() && m_clipboardSynchronizationDisabled == false)
 	{
 		for (auto it = m_vncViews.constBegin(), end = m_vncViews.constEnd(); it != end; ++it)
 		{
-			if (it->first && it->second->computerControlInterface() == computerControlInterface)
+			if (it->first && it->second->computerController() == computerController)
 			{
 				loadClipboardData(message);
 			}
@@ -349,22 +349,22 @@ bool RemoteAccessFeaturePlugin::remoteAccess(const QString& hostAddress, bool vi
 		viewOnly = true;
 	}
 
-	createRemoteAccessWindow(ComputerControlInterface::Pointer::create(remoteComputer), viewOnly);
+	createRemoteAccessWindow(ComputerController::Pointer::create(remoteComputer), viewOnly);
 
 	return true;
 }
 
 
 
-void RemoteAccessFeaturePlugin::createRemoteAccessWindow(const ComputerControlInterface::Pointer& computerControlInterface,
+void RemoteAccessFeaturePlugin::createRemoteAccessWindow(const ComputerController::Pointer& computerController,
 														 bool viewOnly)
 {
-	auto widget = new RemoteAccessWidget(computerControlInterface, viewOnly,
+	auto widget = new RemoteAccessWidget(computerController, viewOnly,
 										 remoteViewEnabled() && remoteControlEnabled());
 
 	// forward clipboard changes as long as the widget exists
 	connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, widget, [=, this]() {
-		sendClipboardData(widget->computerControlInterface());
+		sendClipboardData(widget->computerController());
 	});
 
 	connect(widget, &QObject::destroyed, this, [this](QObject* view) {
@@ -426,7 +426,7 @@ void RemoteAccessFeaturePlugin::loadClipboardData(const FeatureMessage& message)
 
 
 
-void RemoteAccessFeaturePlugin::sendClipboardData(ComputerControlInterface::Pointer computerControlInterface)
+void RemoteAccessFeaturePlugin::sendClipboardData(ComputerController::Pointer computerController)
 {
 	if (m_clipboardSynchronizationDisabled)
 	{
@@ -440,7 +440,7 @@ void RemoteAccessFeaturePlugin::sendClipboardData(ComputerControlInterface::Poin
 	// TODO: better support for image I/O on Windows via QWindowsMime
 	storeClipboardData(&message, clipboard->text(), clipboard->image());
 
-	computerControlInterface->sendFeatureMessage(message);
+	computerController->sendFeatureMessage(message);
 }
 
 

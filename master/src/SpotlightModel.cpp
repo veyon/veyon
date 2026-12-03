@@ -27,13 +27,13 @@ void SpotlightModel::setUpdateInRealtime(bool enabled)
 
 	for (const auto& controlInterface : std::as_const(m_controlInterfaces))
 	{
-		controlInterface->setUpdateMode(m_updateInRealtime ? ComputerControlInterface::UpdateMode::Live : ComputerControlInterface::UpdateMode::Monitoring);
+		controlInterface->setUpdateMode(m_updateInRealtime ? ComputerController::UpdateMode::Live : ComputerController::UpdateMode::Monitoring);
 	}
 }
 
 
 
-void SpotlightModel::add(const ComputerControlInterface::Pointer& controlInterface)
+void SpotlightModel::add(const ComputerController::Pointer& controlInterface)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
 	beginFilterChange();
@@ -41,7 +41,7 @@ void SpotlightModel::add(const ComputerControlInterface::Pointer& controlInterfa
 
 	m_controlInterfaces.append(controlInterface);
 
-	controlInterface->setUpdateMode(m_updateInRealtime ? ComputerControlInterface::UpdateMode::Live : ComputerControlInterface::UpdateMode::Monitoring);
+	controlInterface->setUpdateMode(m_updateInRealtime ? ComputerController::UpdateMode::Live : ComputerController::UpdateMode::Monitoring);
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
 	endFilterChange(Direction::Rows);
@@ -54,7 +54,7 @@ void SpotlightModel::add(const ComputerControlInterface::Pointer& controlInterfa
 
 
 
-void SpotlightModel::remove(const ComputerControlInterface::Pointer& controlInterface)
+void SpotlightModel::remove(const ComputerController::Pointer& controlInterface)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
 	beginFilterChange();
@@ -62,7 +62,7 @@ void SpotlightModel::remove(const ComputerControlInterface::Pointer& controlInte
 
 	m_controlInterfaces.removeAll(controlInterface);
 
-	controlInterface->setUpdateMode(ComputerControlInterface::UpdateMode::Monitoring);
+	controlInterface->setUpdateMode(ComputerController::UpdateMode::Monitoring);
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
 	endFilterChange(Direction::Rows);
@@ -103,5 +103,5 @@ bool SpotlightModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourcePa
 {
 	return m_controlInterfaces.contains(sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent),
 															ComputerListModel::ControlInterfaceRole)
-											.value<ComputerControlInterface::Pointer>());
+											.value<ComputerController::Pointer>());
 }

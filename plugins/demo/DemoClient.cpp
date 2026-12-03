@@ -13,7 +13,7 @@
 
 DemoClient::DemoClient(const QString& host, int port, bool fullscreen, QRect viewport, QObject* parent) :
 	QObject(parent),
-	m_computerControlInterface(ComputerControlInterface::Pointer::create(Computer({}, host, host), port, this))
+	m_computerController(ComputerController::Pointer::create(Computer({}, host, host), port, this))
 {
 	if (fullscreen)
 	{
@@ -31,7 +31,7 @@ DemoClient::DemoClient(const QString& host, int port, bool fullscreen, QRect vie
 	m_toplevel->setAttribute(Qt::WA_DeleteOnClose, false);
 	m_toplevel->installEventFilter(this);
 
-	m_vncView = new VncViewWidget(m_computerControlInterface, viewport, m_toplevel);
+	m_vncView = new VncViewWidget(m_computerController, viewport, m_toplevel);
 
 	connect(m_toplevel, &QObject::destroyed, this, &DemoClient::viewDestroyed);
 	connect(m_vncView, &VncViewWidget::sizeHintChanged, this, &DemoClient::resizeToplevelWidget);

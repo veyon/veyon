@@ -295,7 +295,7 @@ private:
 	void initPlugins();
 	void initManagers();
 	void initFeatures();
-	void initLocalComputerControlInterface();
+	void initLocalComputerController();
 	bool initLogonAuthentication();
 	bool initKeyFileAuthentication();
 	void initSystemInfo();
