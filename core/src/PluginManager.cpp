@@ -24,6 +24,7 @@
 #include <windows.h>
 #else
 #include <dlfcn.h>
+#include <unistd.h>
 #endif
 
 namespace {
@@ -287,6 +288,13 @@ void PluginManager::initPluginSearchPath()
 		QCoreApplication::addLibraryPath(pluginSearchPath);
 	}
 #if defined(VEYON_WITH_TESTS)
+#ifdef Q_OS_MACOS
+	// never load plugins from the (user-writable) build tree into a process running as root
+	if (geteuid() == 0)
+	{
+		return;
+	}
+#endif
 	for (const auto& baseDir : {QStringLiteral(CMAKE_BINARY_DIR "/plugins/vncserver"),
 								QStringLiteral(CMAKE_BINARY_DIR "/plugins/")})
 	{
