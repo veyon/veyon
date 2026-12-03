@@ -13,6 +13,10 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#ifdef Q_OS_MACOS
+#include <sys/ucred.h>
+#include <sys/un.h>
+#endif
 
 
 // Unix domain socket in an endpoint directory (QLocalServer)
@@ -249,6 +253,26 @@ std::optional<IpcServer::PeerIdentity> IpcServer::peerIdentity(QLocalSocket* soc
 	}
 
 	return PeerIdentity{ProcessId(credentials.pid), qint64(credentials.uid), -1};
+#elif defined(Q_OS_MACOS)
+	// credentials of the peer at connect() time and the ID of its process
+	const auto socketDescriptor = int(socket->socketDescriptor());
+	xucred credentials{};
+	socklen_t size = sizeof(credentials);
+	if (getsockopt(socketDescriptor, SOL_LOCAL, LOCAL_PEERCRED, &credentials, &size) != 0 ||
+		size != sizeof(credentials) || credentials.cr_version != XUCRED_VERSION)
+	{
+		return {};
+	}
+
+	pid_t processId = 0;
+	size = sizeof(processId);
+	if (getsockopt(socketDescriptor, SOL_LOCAL, LOCAL_PEERPID, &processId, &size) != 0 || size != sizeof(processId) ||
+		processId <= 0)
+	{
+		return {};
+	}
+
+	return PeerIdentity{ProcessId(processId), qint64(credentials.cr_uid), -1};
 #else
 	Q_UNUSED(socket)
 	return {};

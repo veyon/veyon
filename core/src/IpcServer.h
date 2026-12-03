@@ -17,10 +17,11 @@ class QLocalSocket;
 
 // One local IPC endpoint for exactly one child process (docs/specs/02-ipc.md §1, §6a): created
 // before the child starts, accepts one authenticated connection and closes the listener
-// afterwards. Every connection must pass the peer check (Linux: SO_PEERCRED uid and pid; Windows:
-// client process ID and session ID) before a single byte is parsed. Failed peer checks and
-// handshakes close that connection; after MaximumFailedHandshakes failed handshakes the endpoint
-// fails. Connections failing the peer check are dropped without counting.
+// afterwards. Every connection must pass the peer check (Linux: SO_PEERCRED uid and pid; macOS:
+// LOCAL_PEERCRED uid and LOCAL_PEERPID; Windows: client process ID and session ID) before a single
+// byte is parsed. Failed peer checks and handshakes close that connection; after
+// MaximumFailedHandshakes failed handshakes the endpoint fails. Connections failing the peer check
+// are dropped without counting.
 class VEYON_CORE_EXPORT IpcServer : public QObject
 {
 	Q_OBJECT
