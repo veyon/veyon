@@ -27,18 +27,18 @@ class AuthenticationCredentials;
 class BuiltinFeatures;
 class CryptoCore;
 class FeatureManager;
-class Paths;
 class IpcClient;
 class IpcEndpointCredentials;
 class Logger;
 class ObjectDirectoryManager;
+class Paths;
 class PluginManager;
+class UserGroupsBackendManager;
+class VeyonConfiguration;
 
 namespace Veyon::Platform {
 class Platform;
 }
-class UserGroupsBackendManager;
-class VeyonConfiguration;
 
 // clazy:excludeall=ctor-missing-parent-argument
 
