@@ -17,13 +17,13 @@
 #include "NetworkObjectFilterProxyModel.h"
 #include "NetworkObjectOverlayDataModel.h"
 #include "NetworkObjectTreeModel.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
 
 
-ComputerManager::ComputerManager(UserConfig& config, QObject* parent) :
+ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent) :
 	QObject(parent),
 	m_config(config),
 	m_networkObjectDirectory(VeyonCore::networkObjectDirectoryManager().configuredDirectory()),

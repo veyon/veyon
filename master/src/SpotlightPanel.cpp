@@ -8,12 +8,12 @@
 #include "ComputerMonitoringWidget.h"
 #include "SpotlightModel.h"
 #include "SpotlightPanel.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 
 #include "ui_SpotlightPanel.h"
 
 
-SpotlightPanel::SpotlightPanel(UserConfig& config, ComputerMonitoringWidget* computerMonitoringWidget, QWidget* parent) :
+SpotlightPanel::SpotlightPanel(UserConfiguration& config, ComputerMonitoringWidget* computerMonitoringWidget, QWidget* parent) :
 	QWidget(parent),
 	ui(new Ui::SpotlightPanel),
 	m_config(config),

@@ -6,7 +6,7 @@
 #include "ComputerMonitoringModel.h"
 #include "ComputerMonitoringView.h"
 #include "FeatureManager.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
 
@@ -15,7 +15,7 @@ ComputerMonitoringView::ComputerMonitoringView() :
 	m_master(VeyonCore::instance()->findChild<VeyonMaster*>())
 {
 	m_autoAdjustIconSize = VeyonCore::config().autoAdjustMonitoringIconSize() ||
-		master()->userConfig().autoAdjustMonitoringIconSize();
+		master()->userConfiguration().autoAdjustMonitoringIconSize();
 
 	m_iconSizeAutoAdjustTimer.setInterval(IconSizeAdjustDelay);
 	m_iconSizeAutoAdjustTimer.setSingleShot(true);
@@ -36,21 +36,21 @@ void ComputerMonitoringView::initializeView(QObject* self)
 	setColors(VeyonCore::config().computerMonitoringBackgroundColor(),
 			  VeyonCore::config().computerMonitoringTextColor());
 
-	setComputerScreenSize(m_master->userConfig().monitoringScreenSize());
+	setComputerScreenSize(m_master->userConfiguration().monitoringScreenSize());
 	updateIconSize();
 
-	loadComputerPositions(m_master->userConfig().computerPositions());
-	setUseCustomComputerPositions(m_master->userConfig().useCustomComputerPositions());
+	loadComputerPositions(m_master->userConfiguration().computerPositions());
+	setUseCustomComputerPositions(m_master->userConfiguration().useCustomComputerPositions());
 }
 
 
 
 void ComputerMonitoringView::saveConfiguration()
 {
-	m_master->userConfig().setFilterPoweredOnComputers(dataModel()->stateFilter() != ComputerController::State::None);
-	m_master->userConfig().setFilterComputersWithLoggedOnUsers(dataModel()->filterNonEmptyUserLoginNames());
-	m_master->userConfig().setComputerPositions(saveComputerPositions());
-	m_master->userConfig().setUseCustomComputerPositions(useCustomComputerPositions());
+	m_master->userConfiguration().setFilterPoweredOnComputers(dataModel()->stateFilter() != ComputerController::State::None);
+	m_master->userConfiguration().setFilterComputersWithLoggedOnUsers(dataModel()->filterNonEmptyUserLoginNames());
+	m_master->userConfiguration().setComputerPositions(saveComputerPositions());
+	m_master->userConfiguration().setUseCustomComputerPositions(useCustomComputerPositions());
 }
 
 
@@ -101,7 +101,7 @@ void ComputerMonitoringView::setComputerScreenSize(int size)
 
 		m_computerScreenSize = size;
 
-		m_master->userConfig().setMonitoringScreenSize(size);
+		m_master->userConfiguration().setMonitoringScreenSize(size);
 
 		m_master->computerControllerListModel().updateComputerScreenSize();
 	}

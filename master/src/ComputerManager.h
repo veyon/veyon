@@ -12,13 +12,13 @@ class QHostAddress;
 class NetworkObjectDirectory;
 class NetworkObjectFilterProxyModel;
 class NetworkObjectOverlayDataModel;
-class UserConfig;
+class UserConfiguration;
 
 class ComputerManager : public QObject
 {
 	Q_OBJECT
 public:
-	ComputerManager(UserConfig& config, QObject* parent);
+	ComputerManager(UserConfiguration& config, QObject* parent);
 	~ComputerManager() override;
 
 	QAbstractItemModel* networkObjectModel() const
@@ -68,7 +68,7 @@ private:
 	static constexpr int OverlayDataUsernameColumn = 1;
 	static constexpr int OverlayDataSessionUptimeColumn = 2;
 
-	UserConfig& m_config;
+	UserConfiguration& m_config;
 
 	NetworkObjectDirectory* m_networkObjectDirectory;
 	QAbstractItemModel* m_networkObjectModel;

@@ -5,12 +5,12 @@
 #include "ComputerMonitoringWidget.h"
 #include "SlideshowModel.h"
 #include "SlideshowPanel.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 
 #include "ui_SlideshowPanel.h"
 
 
-SlideshowPanel::SlideshowPanel(UserConfig& config, ComputerMonitoringWidget* computerMonitoringWidget, QWidget* parent) :
+SlideshowPanel::SlideshowPanel(UserConfiguration& config, ComputerMonitoringWidget* computerMonitoringWidget, QWidget* parent) :
 	QWidget(parent),
 	ui(new Ui::SlideshowPanel),
 	m_config(config),

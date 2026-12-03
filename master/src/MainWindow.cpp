@@ -26,7 +26,7 @@
 #include "SlideshowPanel.h"
 #include "SpotlightPanel.h"
 #include "ToolButton.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
 #include "platform/Platform.h"
@@ -43,8 +43,8 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 {
 	ui->setupUi(this);
 
-	restoreState(QByteArray::fromBase64(m_master.userConfig().windowState().toUtf8()));
-	restoreGeometry(QByteArray::fromBase64(m_master.userConfig().windowGeometry().toUtf8()));
+	restoreState(QByteArray::fromBase64(m_master.userConfiguration().windowState().toUtf8()));
+	restoreGeometry(QByteArray::fromBase64(m_master.userConfiguration().windowGeometry().toUtf8()));
 
 	// add widgets to status bar
 	ui->statusBar->addWidget(ui->panelButtons);
@@ -76,8 +76,8 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 
 	auto computerSelectPanel = new ComputerSelectPanel(m_master.computerManager());
 	auto screenshotManagementPanel = new ScreenshotManagementPanel();
-	auto slideshowPanel = new SlideshowPanel(m_master.userConfig(), ui->computerMonitoringWidget);
-	auto spotlightPanel = new SpotlightPanel(m_master.userConfig(), ui->computerMonitoringWidget);
+	auto slideshowPanel = new SlideshowPanel(m_master.userConfiguration(), ui->computerMonitoringWidget);
+	auto spotlightPanel = new SpotlightPanel(m_master.userConfiguration(), ui->computerMonitoringWidget);
 
 	slideshowSpotlightSplitter->addWidget(slideshowPanel);
 	slideshowSpotlightSplitter->addWidget(spotlightPanel);
@@ -119,7 +119,7 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 
 		int index = 0;
 
-		const auto splitterStates = m_master.userConfig().splitterStates()[splitter->objectName()].toArray();
+		const auto splitterStates = m_master.userConfiguration().splitterStates()[splitter->objectName()].toArray();
 		splitterSizes.clear();
 		splitterSizes.reserve(splitterStates.size());
 
@@ -182,8 +182,8 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 			this, [this](bool enabled) { ui->computerMonitoringWidget->setFilterPoweredOnComputers(enabled); });
 	connect(ui->filterComputersWithLoggedOnUsersButton, &QToolButton::toggled,
 			this, [this](bool enabled) { ui->computerMonitoringWidget->setFilterComputersWithLoggedOnUsers(enabled); });
-	ui->filterPoweredOnComputersButton->setChecked(m_master.userConfig().filterPoweredOnComputers());
-	ui->filterComputersWithLoggedOnUsersButton->setChecked(m_master.userConfig().filterComputersWithLoggedOnUsers());
+	ui->filterPoweredOnComputersButton->setChecked(m_master.userConfiguration().filterPoweredOnComputers());
+	ui->filterComputersWithLoggedOnUsersButton->setChecked(m_master.userConfiguration().filterComputersWithLoggedOnUsers());
 
 	// initialize monitoring screen size slider
 	ui->gridSizeSlider->setMinimum(ComputerMonitoringWidget::MinimumComputerScreenSize);
@@ -198,13 +198,13 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 	connect(ui->autoAdjustComputerIconSizeButton, &QToolButton::toggled,
 			this, [this](bool enabled) {
 		ui->computerMonitoringWidget->setAutoAdjustIconSize(enabled);
-		m_master.userConfig().setAutoAdjustMonitoringIconSize(enabled);
+		m_master.userConfiguration().setAutoAdjustMonitoringIconSize(enabled);
 	});
 
 	int size = ComputerMonitoringWidget::DefaultComputerScreenSize;
-	if (m_master.userConfig().monitoringScreenSize() >= ComputerMonitoringWidget::MinimumComputerScreenSize)
+	if (m_master.userConfiguration().monitoringScreenSize() >= ComputerMonitoringWidget::MinimumComputerScreenSize)
 	{
-		size = m_master.userConfig().monitoringScreenSize();
+		size = m_master.userConfiguration().monitoringScreenSize();
 	}
 
 	ui->gridSizeSlider->setValue(size);
@@ -221,7 +221,7 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 												  this, &MainWindow::saveComputerPositions);
 	ui->useCustomComputerPositionsButton->setMenu(customComputerPositionsControlMenu);
 
-	ui->useCustomComputerPositionsButton->setChecked(m_master.userConfig().useCustomComputerPositions());
+	ui->useCustomComputerPositionsButton->setChecked(m_master.userConfiguration().useCustomComputerPositions());
 	connect(ui->useCustomComputerPositionsButton, &QToolButton::toggled,
 			ui->computerMonitoringWidget, &ComputerMonitoringWidget::setUseCustomComputerPositions);
 	connect(ui->alignComputersButton, &QToolButton::clicked,
@@ -383,10 +383,10 @@ void MainWindow::closeEvent(QCloseEvent* event)
 		splitterStates[splitter->objectName()] = splitterSizes;
 	}
 
-	m_master.userConfig().setSplitterStates(splitterStates);
+	m_master.userConfiguration().setSplitterStates(splitterStates);
 
-	m_master.userConfig().setWindowState(QString::fromLatin1(saveState().toBase64()));
-	m_master.userConfig().setWindowGeometry(QString::fromLatin1(saveGeometry().toBase64()));
+	m_master.userConfiguration().setWindowState(QString::fromLatin1(saveState().toBase64()));
+	m_master.userConfiguration().setWindowGeometry(QString::fromLatin1(saveGeometry().toBase64()));
 
 	QMainWindow::closeEvent(event);
 }
@@ -554,7 +554,7 @@ void MainWindow::loadComputerPositions()
 	{
 		if (QFile file(fileName); file.open(QFile::ReadOnly))
 		{
-			const auto& computerPositionsProperty = m_master.userConfig().computerPositionsProperty();
+			const auto& computerPositionsProperty = m_master.userConfiguration().computerPositionsProperty();
 			const auto config = QJsonDocument::fromJson(file.readAll()).object();
 			const auto uiConfig = config[computerPositionsProperty.parentKey()].toObject();
 			const auto computerPositions = uiConfig[computerPositionsProperty.key()].toObject()[QStringLiteral("JsonStoreArray")].toArray();
@@ -576,9 +576,9 @@ void MainWindow::saveComputerPositions()
 	{
 		if (QFile file(fileName); file.open(QFile::WriteOnly | QFile::Truncate))
 		{
-			const auto& computerPositionsProperty = m_master.userConfig().computerPositionsProperty();
+			const auto& computerPositionsProperty = m_master.userConfiguration().computerPositionsProperty();
 
-			// create structure identical to UserConfig so file with positions can be used as template for UserConfig
+			// create structure identical to UserConfiguration so file with positions can be used as template for UserConfiguration
 			QJsonObject computerPositions;
 			computerPositions[QStringLiteral("JsonStoreArray")] = ui->computerMonitoringWidget->savePositions();
 			QJsonObject uiConfig;

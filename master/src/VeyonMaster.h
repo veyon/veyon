@@ -15,7 +15,7 @@ class ComputerControllerListModel;
 class ComputerManager;
 class ComputerMonitoringModel;
 class MainWindow;
-class UserConfig;
+class UserConfiguration;
 
 class VeyonMaster : public VeyonMasterInterface
 {
@@ -24,9 +24,9 @@ public:
 	explicit VeyonMaster(QObject* parent = nullptr);
 	~VeyonMaster() override;
 
-	UserConfig& userConfig()
+	UserConfiguration& userConfiguration()
 	{
-		return *m_userConfig;
+		return *m_userConfiguration;
 	}
 
 	ComputerManager& computerManager()
@@ -83,7 +83,7 @@ private:
 
 	FeatureList featureList() const;
 
-	UserConfig* m_userConfig;
+	UserConfiguration* m_userConfiguration;
 	const FeatureList m_features;
 	ComputerManager* m_computerManager;
 	ComputerControllerListModel* m_computerControllerListModel;

@@ -54,8 +54,8 @@ set(master_SOURCES
 	src/SpotlightPanel.cpp
 	src/SpotlightPanel.h
 	src/SpotlightPanel.ui
-	src/UserConfig.cpp
-	src/UserConfig.h
+	src/UserConfiguration.cpp
+	src/UserConfiguration.h
 	src/VeyonMaster.cpp
 	src/VeyonMaster.h
 	)
