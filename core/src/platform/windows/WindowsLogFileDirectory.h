@@ -5,7 +5,7 @@
 
 #include <windows.h>
 
-#include "PlatformFilesystemFunctions.h"
+#include "FilesystemFunctions.h"
 #include "WindowsSmartObjects.h"
 
 // log file directories on Windows: processes running as SYSTEM or with an elevated token log to
@@ -14,7 +14,7 @@
 class WindowsLogFileDirectory
 {
 public:
-	using Result = PlatformFilesystemFunctions::LogFileDirectory;
+	using Result = Veyon::Platform::FilesystemFunctions::LogFileDirectory;
 
 	// SDDL of the protected DACL of the system log file directory, inherited by the log files
 	static QString systemDirectorySecurityDescriptor();

@@ -4,9 +4,9 @@
 #pragma once
 
 #include "ConfigurationPagePluginInterface.h"
+#include "FilesystemFunctions.h"
 #include "InputDeviceFunctions.h"
 #include "LinuxCoreFunctions.h"
-#include "LinuxFilesystemFunctions.h"
 #include "LinuxSessionFunctions.h"
 #include "LinuxUserFunctions.h"
 #include "NetworkFunctions.h"
@@ -62,9 +62,9 @@ public:
 		return m_linuxCoreFunctions;
 	}
 
-	PlatformFilesystemFunctions& filesystemFunctions() override
+	Veyon::Platform::FilesystemFunctions& filesystemFunctions() override
 	{
-		return m_linuxFilesystemFunctions;
+		return m_filesystemFunctions;
 	}
 
 	Veyon::Platform::InputDeviceFunctions& inputDeviceFunctions() override
@@ -100,7 +100,7 @@ public:
 
 private:
 	LinuxCoreFunctions m_linuxCoreFunctions{};
-	LinuxFilesystemFunctions m_linuxFilesystemFunctions{};
+	Veyon::Platform::FilesystemFunctions m_filesystemFunctions{};
 	Veyon::Platform::InputDeviceFunctions m_inputDeviceFunctions{};
 	Veyon::Platform::NetworkFunctions m_networkFunctions{};
 	Veyon::Platform::ServiceFunctions m_serviceFunctions{};

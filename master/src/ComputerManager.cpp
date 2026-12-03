@@ -17,9 +17,10 @@
 #include "NetworkObjectFilterProxyModel.h"
 #include "NetworkObjectOverlayDataModel.h"
 #include "NetworkObjectTreeModel.h"
-#include "PlatformFilesystemFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "UserConfig.h"
 #include "VeyonConfiguration.h"
+#include "platform/FilesystemFunctions.h"
 
 
 ComputerManager::ComputerManager(UserConfig& config, QObject* parent) :

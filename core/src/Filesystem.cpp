@@ -9,9 +9,10 @@
 #include <QStandardPaths>
 
 #include "Filesystem.h"
-#include "PlatformFilesystemFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "PlatformUserFunctions.h"
 #include "VeyonConfiguration.h"
+#include "platform/FilesystemFunctions.h"
 
 
 namespace {

@@ -339,7 +339,7 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	# LinuxLogFileDirectoryTest: log file directories of root and unprivileged processes (WP23)
 	add_executable(LinuxLogFileDirectoryTest
 		LinuxLogFileDirectoryTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxFilesystemFunctions.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux/FilesystemFunctionsLinux.cpp
 		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxLogFileDirectory.cpp
 	)
 	set_default_target_properties(LinuxLogFileDirectoryTest)

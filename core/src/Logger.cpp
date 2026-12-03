@@ -11,8 +11,9 @@
 #include "Filesystem.h"
 #include "Logger.h"
 #include "PlatformCoreFunctions.h"
-#include "PlatformFilesystemFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
+#include "platform/FilesystemFunctions.h"
 
 QAtomicPointer<Logger> Logger::s_instance = nullptr;
 QMutex Logger::s_instanceMutex;

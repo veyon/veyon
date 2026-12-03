@@ -14,9 +14,10 @@
 #include "Computer.h"
 #include "ComputerControlInterface.h"
 #include "Filesystem.h"
-#include "PlatformFilesystemFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "Screenshot.h"
 #include "VeyonConfiguration.h"
+#include "platform/FilesystemFunctions.h"
 
 Screenshot::Screenshot(const QString& fileName, QObject* parent) :
 	QObject(parent),

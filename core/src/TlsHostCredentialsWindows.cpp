@@ -3,9 +3,9 @@
 
 #include <QDir>
 
-#include "PlatformFilesystemFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "TlsHostCredentials.h"
+#include "platform/FilesystemFunctions.h"
 
 
 QString TlsHostCredentials::defaultCertificateFilePath()

@@ -11,12 +11,13 @@
 #include "GeneralConfigurationPage.h"
 #include "LocalCredentialsVerifier.h"
 #include "NetworkObjectDirectoryManager.h"
-#include "PlatformFilesystemFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "PluginManager.h"
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
 #include "VeyonServiceControl.h"
+#include "platform/FilesystemFunctions.h"
 
 #include "ui_GeneralConfigurationPage.h"
 
