@@ -25,7 +25,11 @@ public:
 	static constexpr int DefaultConnectionRetryInterval = 1000;
 	static constexpr int DefaultMessageWaitTimeout = 500;
 	static constexpr int DefaultFastFramebufferUpdateInterval = 100;
+#ifdef Q_OS_MACOS
+	static constexpr int DefaultInitialFramebufferUpdateTimeout = 2000;
+#else
 	static constexpr int DefaultInitialFramebufferUpdateTimeout = 10000;
+#endif
 	static constexpr int DefaultFramebufferUpdateTimeout = 60000;
 	static constexpr int DefaultSocketKeepaliveIdleTime = 1000;
 	static constexpr int DefaultSocketKeepaliveInterval = 500;
