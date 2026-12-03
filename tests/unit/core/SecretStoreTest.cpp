@@ -475,12 +475,20 @@ private Q_SLOTS:
 		auto removedKeys = SecretPropertyRegistry::removeUnreservedSecrets();
 		QVERIFY(removedKeys.has_value());
 		removedKeys->sort();
-		QCOMPARE(*removedKeys, (QStringList{QStringLiteral("add-on/ownKey"), QStringLiteral("ldap/bindPassword"),
-											QStringLiteral("not-installed/clientSecret")}));
+		QCOMPARE(*removedKeys, (QStringList{
+								   QStringLiteral("add-on/ownKey"),
+								   QStringLiteral("ldap/bindPassword"),
+								   QStringLiteral("not-installed/clientSecret"),
+							   }));
 		auto keys = SecretStore::keys();
 		keys.sort();
-		QCOMPARE(keys, (QStringList{QStringLiteral("core/brokerClientKey"), QStringLiteral("core/preMigrationConfig"),
-									QStringLiteral("ipc/key"), QStringLiteral("pki/caKey"), QStringLiteral("tls/hostKey")}));
+		QCOMPARE(keys, (QStringList{
+						   QStringLiteral("core/brokerClientKey"),
+						   QStringLiteral("core/preMigrationConfig"),
+						   QStringLiteral("ipc/key"),
+						   QStringLiteral("pki/caKey"),
+						   QStringLiteral("tls/hostKey"),
+					   }));
 
 		QCOMPARE(SecretPropertyRegistry::removeUnreservedSecrets(), QStringList());
 	}

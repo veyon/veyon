@@ -86,8 +86,8 @@ CommandLinePluginInterface::RunResult PluginCommands::handle_revertruntimestate(
 	const auto pluginObjects = VeyonCore::pluginManager().pluginObjects();
 	for (auto pluginObject : pluginObjects)
 	{
-		auto pluginInterface = qobject_cast<PluginInterface *>(pluginObject);
-		auto runtimeStateInterface = qobject_cast<RuntimeStateInterface *>(pluginObject);
+		auto pluginInterface = qobject_cast<PluginInterface*>(pluginObject);
+		auto runtimeStateInterface = qobject_cast<RuntimeStateInterface*>(pluginObject);
 		if (pluginInterface && runtimeStateInterface)
 		{
 			if (runtimeStateInterface->revertRuntimeState())

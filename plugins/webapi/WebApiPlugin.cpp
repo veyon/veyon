@@ -11,10 +11,8 @@ WebApiPlugin::WebApiPlugin(QObject* parent) :
 	QObject(parent),
 	m_configuration(&VeyonCore::config()),
 	m_httpServerThread(this),
-	m_commands({
-		{QStringLiteral("help"), tr("Show help about command")},
-		{QStringLiteral("runserver"), tr("Run WebAPI server")}
-	})
+	m_commands({{QStringLiteral("help"), tr("Show help about command")},
+				{QStringLiteral("runserver"), tr("Run WebAPI server")}})
 {
 	if (VeyonCore::component() == VeyonCore::Component::Service &&
 		m_configuration.httpServerEnabled())
