@@ -114,7 +114,6 @@ set(veyoncore_SOURCES
 	src/PlatformFilesystemFunctions.h
 	src/PlatformPluginInterface.h
 	src/PlatformSecretFunctions.h
-	src/PlatformServiceFunctions.h
 	src/PlatformSessionFunctions.h
 	src/PlatformUserFunctions.h
 	src/Plugin.h
@@ -321,8 +320,7 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsServiceControl.h
 		src/platform/windows/WindowsServiceCore.cpp
 		src/platform/windows/WindowsServiceCore.h
-		src/platform/windows/WindowsServiceFunctions.cpp
-		src/platform/windows/WindowsServiceFunctions.h
+		src/platform/windows/ServiceFunctionsWindows.cpp
 		src/platform/windows/WindowsSessionFunctions.cpp
 		src/platform/windows/WindowsSessionFunctions.h
 		src/platform/windows/WindowsSmartObjects.h
@@ -370,8 +368,7 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxServerProcess.h
 		src/platform/linux/LinuxServiceCore.cpp
 		src/platform/linux/LinuxServiceCore.h
-		src/platform/linux/LinuxServiceFunctions.cpp
-		src/platform/linux/LinuxServiceFunctions.h
+		src/platform/linux/ServiceFunctionsLinux.cpp
 		src/platform/linux/LinuxSessionControl.cpp
 		src/platform/linux/LinuxSessionControl.h
 		src/platform/linux/LinuxSessionFunctions.cpp
@@ -383,7 +380,7 @@ elseif(VEYON_BUILD_LINUX)
 else()
 	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
 endif()
-list(APPEND veyoncore_SOURCES src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h ${platform_SOURCES})
+list(APPEND veyoncore_SOURCES src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h ${platform_SOURCES})
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/builddata.qrc.in ${CMAKE_CURRENT_BINARY_DIR}/builddata.qrc)
 set(core_RESOURCES

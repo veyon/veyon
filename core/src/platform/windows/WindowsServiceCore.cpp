@@ -17,7 +17,7 @@ WindowsServiceCore* WindowsServiceCore::s_instance = nullptr;
 
 
 WindowsServiceCore::WindowsServiceCore(const QString& name,
-									   const PlatformServiceFunctions::ServiceEntryPoint& serviceEntryPoint) :
+									   const Veyon::Platform::ServiceFunctions::ServiceEntryPoint& serviceEntryPoint) :
 	m_name(WindowsCoreFunctions::toWCharArray(name)),
 	m_serviceEntryPoint(serviceEntryPoint)
 {
