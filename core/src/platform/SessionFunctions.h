@@ -71,6 +71,7 @@ public:
 	QVariant querySettingsValueInCurrentSession(const QString& key) const;
 
 private:
+	// OS-specific state, null on OSes without state
 	std::unique_ptr<SessionFunctionsPrivate> d;
 };
 

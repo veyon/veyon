@@ -14,16 +14,14 @@
 
 namespace Veyon::Platform {
 
+// no state on Linux, so d stays null; defined only for the destructor of std::unique_ptr
 class SessionFunctionsPrivate
 {
 };
 
 
 
-SessionFunctions::SessionFunctions() :
-	d(std::make_unique<SessionFunctionsPrivate>())
-{
-}
+SessionFunctions::SessionFunctions() = default;
 
 
 
