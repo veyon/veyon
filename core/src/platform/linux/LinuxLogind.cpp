@@ -1,17 +1,13 @@
 // SPDX-FileCopyrightText: 2020-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QCoreApplication>
 #include <QDBusReply>
 #include <QDateTime>
-#include <QHostInfo>
 #include <QProcessEnvironment>
-#include <QSettings>
 
 #include "LinuxDBusInterfaces.h"
 #include "LinuxLogind.h"
 #include "LinuxProcesses.h"
-#include "SessionManager.h"
 
 
 QStringList LinuxLogind::listSessions()
@@ -164,45 +160,6 @@ LinuxLogind::Type LinuxLogind::getSessionType(const QString& session)
 	}
 
 	return Type::Unspecified;
-}
-
-
-
-LinuxLogind::DesktopEnvironment LinuxLogind::getSessionDesktopEnvironment(const QString& session)
-{
-	const auto currentDesktop = getSessionProperty(session, QStringLiteral("Desktop")).toString();
-
-	if (currentDesktop == QLatin1String("KDE"))
-	{
-		return DesktopEnvironment::KDE;
-	}
-
-	if (currentDesktop.contains(QLatin1String("GNOME")))
-	{
-		return DesktopEnvironment::GNOME;
-	}
-
-	if (currentDesktop == QLatin1String("Xfce"))
-	{
-		return DesktopEnvironment::Xfce;
-	}
-
-	if (currentDesktop == QLatin1String("LXDE"))
-	{
-		return DesktopEnvironment::LXDE;
-	}
-
-	if (currentDesktop == QLatin1String("LXQt"))
-	{
-		return DesktopEnvironment::LXQt;
-	}
-
-	if (currentDesktop == QLatin1String("MATE"))
-	{
-		return DesktopEnvironment::MATE;
-	}
-
-	return DesktopEnvironment::Generic;
 }
 
 
@@ -420,16 +377,5 @@ LinuxLogind::DBusInterfacePointer LinuxLogind::systemdLoginManager()
 	return DBusInterfacePointer::create(LogindManagerInterface::ServiceName,
 										LogindManagerInterface::ObjectPath,
 										LogindManagerInterface::InterfaceName,
-										QDBusConnection::systemBus());
-}
-
-
-
-/*! Returns DBus interface for ConsoleKit manager */
-LinuxLogind::DBusInterfacePointer LinuxLogind::consoleKitManager()
-{
-	return DBusInterfacePointer::create(ConsoleKitManagerInterface::ServiceName,
-										ConsoleKitManagerInterface::ObjectPath,
-										ConsoleKitManagerInterface::InterfaceName,
 										QDBusConnection::systemBus());
 }

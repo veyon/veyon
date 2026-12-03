@@ -18,9 +18,8 @@ public:
 	using SessionUptime = Veyon::Platform::SessionFunctions::SessionUptime;
 	using DBusInterfacePointer = QSharedPointer<QDBusInterface>;
 
-	// D-Bus interfaces of the login managers (logind, ConsoleKit)
+	// D-Bus interface of the login manager (logind)
 	static DBusInterfacePointer systemdLoginManager();
-	static DBusInterfacePointer consoleKitManager();
 
 	using LoginDBusSession = struct LoginDBusSession
 	{
@@ -65,17 +64,6 @@ public:
 	};
 	Q_ENUM(Type)
 
-	enum class DesktopEnvironment {
-		Generic,
-		KDE,
-		GNOME,
-		Xfce,
-		LXQt,
-		LXDE,
-		MATE,
-	};
-	Q_ENUM(DesktopEnvironment)
-
 	static QStringList listSessions();
 
 	static QVariant getSessionProperty(const QString& session, const QString& property, bool logErrors = true);
@@ -84,7 +72,6 @@ public:
 	static SessionUptime getSessionUptimeSeconds(const QString& session);
 	static Class getSessionClass(const QString& session);
 	static Type getSessionType(const QString& session);
-	static DesktopEnvironment getSessionDesktopEnvironment(const QString& session);
 	static QString getSessionId(const QString& session, bool logErrors = true);
 	static QString getSessionUser(const QString& session);
 	static State getSessionState(const QString& session);
