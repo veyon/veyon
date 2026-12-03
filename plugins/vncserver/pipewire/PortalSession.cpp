@@ -531,9 +531,14 @@ void PortalSession::createSession()
 	auto call = m_sessionBus.asyncCall(
 		portalCall(PortalObjectPath, RemoteDesktopInterface, QStringLiteral("CreateSession"), {options}));
 	auto* watcher = new QDBusPendingCallWatcher(call, this);
-	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
+	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, requestState = m_state](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
 		QDBusPendingReply<QDBusObjectPath> reply = *w;
+		// the start failed already (e.g. the portal instance went away) or a later one is running
+		if (m_state != requestState)
+		{
+			return;
+		}
 		if (reply.isError())
 		{
 			vCritical() << "CreateSession call failed:" << reply.error().message();
@@ -574,9 +579,14 @@ void PortalSession::selectDevices()
 
 	auto call = m_sessionBus.asyncCall(portalCall(PortalObjectPath, RemoteDesktopInterface, QStringLiteral("SelectDevices"),
 												  {QVariant::fromValue(QDBusObjectPath(m_sessionHandle)), options}));
-	connect(new QDBusPendingCallWatcher(call, this), &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
+	connect(new QDBusPendingCallWatcher(call, this), &QDBusPendingCallWatcher::finished, this, [this, requestState = m_state](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
 		QDBusPendingReply<QDBusObjectPath> reply = *w;
+		// the start failed already (e.g. the portal instance went away) or a later one is running
+		if (m_state != requestState)
+		{
+			return;
+		}
 		if (reply.isError())
 		{
 			vCritical() << "SelectDevices call failed:" << reply.error().message();
@@ -607,9 +617,14 @@ void PortalSession::selectSources()
 	auto call = m_sessionBus.asyncCall(portalCall(PortalObjectPath, ScreenCastInterface, QStringLiteral("SelectSources"),
 												  {QVariant::fromValue(QDBusObjectPath(m_sessionHandle)), options}));
 	auto* watcher = new QDBusPendingCallWatcher(call, this);
-	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
+	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, requestState = m_state](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
 		QDBusPendingReply<QDBusObjectPath> reply = *w;
+		// the start failed already (e.g. the portal instance went away) or a later one is running
+		if (m_state != requestState)
+		{
+			return;
+		}
 		if (reply.isError())
 		{
 			vCritical() << "SelectSources call failed:" << reply.error().message();
@@ -636,9 +651,14 @@ void PortalSession::startSession()
 	auto call = m_sessionBus.asyncCall(portalCall(PortalObjectPath, RemoteDesktopInterface, QStringLiteral("Start"),
 												  {QVariant::fromValue(QDBusObjectPath(m_sessionHandle)), QString(), options}));
 	auto* watcher = new QDBusPendingCallWatcher(call, this);
-	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
+	connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, requestState = m_state](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
 		QDBusPendingReply<QDBusObjectPath> reply = *w;
+		// the start failed already (e.g. the portal instance went away) or a later one is running
+		if (m_state != requestState)
+		{
+			return;
+		}
 		if (reply.isError())
 		{
 			vCritical() << "Start call failed:" << reply.error().message();
