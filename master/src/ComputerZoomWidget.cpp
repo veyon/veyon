@@ -7,10 +7,11 @@
 #include <QScreen>
 
 #include "ComputerZoomWidget.h"
-#include "PlatformCoreFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
 #include "VncViewWidget.h"
+#include "platform/CoreFunctions.h"
 
 
 ComputerZoomWidget::ComputerZoomWidget(const ComputerControlInterface::Pointer& computerControlInterface) :

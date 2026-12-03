@@ -8,7 +8,7 @@
 #include <QProcessEnvironment>
 #include <QSettings>
 
-#include "LinuxCoreFunctions.h"
+#include "CoreFunctions.h"
 #include "LinuxLogind.h"
 #include "PlatformSessionManager.h"
 #include "SessionFunctions.h"

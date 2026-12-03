@@ -14,7 +14,7 @@
 #include <QStandardPaths>
 #include <QWidget>
 
-#include "LinuxCoreFunctions.h"
+#include "CoreFunctions.h"
 #include "LinuxDBusInterfaces.h"
 #include "LinuxProcesses.h"
 #include "LinuxSessionControl.h"
@@ -29,15 +29,74 @@
 #include <grp.h>
 #include <unistd.h>
 
+namespace Veyon::Platform {
 
-LinuxCoreFunctions::LinuxCoreFunctions() :
+class CoreFunctionsPrivate
+{
+public:
+	CoreFunctionsPrivate();
+
+	bool applyConfiguration();
+
+	bool prepareSessionBusAccess();
+
+	void initNativeLoggingSystem(const QString& appName);
+	void writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel);
+
+
+	void reboot();
+	void powerDown(bool installUpdates);
+
+	void raiseWindow(QWidget* widget, bool stayOnTop);
+
+	void disableScreenSaver();
+	void restoreScreenSaverSettings();
+
+	void setSystemUiState(bool enabled);
+
+	QString activeDesktopName();
+
+	bool isRunningAsAdmin() const;
+	bool runProgramAsAdmin(const QString& program, const QStringList& parameters);
+
+	bool runProgramAsUser(const QString& program, const QStringList& parameters,
+						  const QString& username,
+						  const QString& desktop,
+						  const QByteArray& stdInData);
+
+	QString genericUrlHandler() const;
+
+	QString queryDisplayDeviceName(const QScreen& screen) const;
+
+	QString getApplicationName(CoreFunctions::ProcessId processId) const;
+
+private:
+	int m_screenSaverTimeout{0};
+	int m_screenSaverPreferBlanking{0};
+	bool m_dpmsEnabled{false};
+	unsigned short m_dpmsStandbyTimeout{0};
+	unsigned short m_dpmsSuspendTimeout{0};
+	unsigned short m_dpmsOffTimeout{0};
+
+	// Wayland screen saver inhibition via DBus
+	const bool m_isWaylandSession;
+	static constexpr auto WaylandScreenSaverInhibitCookie = 0;
+	unsigned m_waylandInhibitCookie{0};
+
+	void disableScreenSaverWayland();
+	void restoreScreenSaverSettingsWayland();
+};
+
+
+
+CoreFunctionsPrivate::CoreFunctionsPrivate() :
 	m_isWaylandSession(qEnvironmentVariableIsSet("WAYLAND_DISPLAY"))
 {
 }
 
 
 
-bool LinuxCoreFunctions::prepareSessionBusAccess()
+bool CoreFunctionsPrivate::prepareSessionBusAccess()
 {
 	const auto currentUser = VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName);
 	const auto uid = LinuxUserAccounts::userIdFromName(currentUser);
@@ -60,21 +119,21 @@ bool LinuxCoreFunctions::prepareSessionBusAccess()
 
 
 
-bool LinuxCoreFunctions::applyConfiguration()
+bool CoreFunctionsPrivate::applyConfiguration()
 {
 	return true;
 }
 
 
 
-void LinuxCoreFunctions::initNativeLoggingSystem(const QString& appName)
+void CoreFunctionsPrivate::initNativeLoggingSystem(const QString& appName)
 {
 	Q_UNUSED(appName)
 }
 
 
 
-void LinuxCoreFunctions::writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel)
+void CoreFunctionsPrivate::writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel)
 {
 	Q_UNUSED(message)
 	Q_UNUSED(loglevel)
@@ -82,14 +141,14 @@ void LinuxCoreFunctions::writeToNativeLoggingSystem(const QString& message, Logg
 
 
 
-void LinuxCoreFunctions::reboot()
+void CoreFunctionsPrivate::reboot()
 {
 	LinuxSessionControl::create().requestReboot();
 }
 
 
 
-void LinuxCoreFunctions::powerDown(bool installUpdates)
+void CoreFunctionsPrivate::powerDown(bool installUpdates)
 {
 	Q_UNUSED(installUpdates)
 
@@ -98,7 +157,7 @@ void LinuxCoreFunctions::powerDown(bool installUpdates)
 
 
 
-void LinuxCoreFunctions::raiseWindow(QWidget* widget, bool stayOnTop)
+void CoreFunctionsPrivate::raiseWindow(QWidget* widget, bool stayOnTop)
 {
 	if (stayOnTop)
 	{
@@ -122,7 +181,7 @@ void LinuxCoreFunctions::raiseWindow(QWidget* widget, bool stayOnTop)
 }
 
 
-void LinuxCoreFunctions::disableScreenSaver()
+void CoreFunctionsPrivate::disableScreenSaver()
 {
 	// On Wayland use DBus-based inhibition
 	if (m_isWaylandSession)
@@ -169,7 +228,7 @@ void LinuxCoreFunctions::disableScreenSaver()
 
 
 
-void LinuxCoreFunctions::restoreScreenSaverSettings()
+void CoreFunctionsPrivate::restoreScreenSaverSettings()
 {
 	// On Wayland use DBus-based restoration
 	if (m_isWaylandSession)
@@ -206,7 +265,7 @@ void LinuxCoreFunctions::restoreScreenSaverSettings()
 
 
 
-void LinuxCoreFunctions::disableScreenSaverWayland()
+void CoreFunctionsPrivate::disableScreenSaverWayland()
 {
 	// Try org.freedesktop.portal.Inhibit first (xdg-desktop-portal, works on all DEs)
 	const auto appName = QCoreApplication::applicationName();
@@ -253,7 +312,7 @@ void LinuxCoreFunctions::disableScreenSaverWayland()
 
 
 
-void LinuxCoreFunctions::restoreScreenSaverSettingsWayland()
+void CoreFunctionsPrivate::restoreScreenSaverSettingsWayland()
 {
 	if (m_waylandInhibitCookie == 0)
 	{
@@ -291,28 +350,28 @@ void LinuxCoreFunctions::restoreScreenSaverSettingsWayland()
 
 
 
-void LinuxCoreFunctions::setSystemUiState(bool enabled)
+void CoreFunctionsPrivate::setSystemUiState(bool enabled)
 {
 	Q_UNUSED(enabled)
 }
 
 
 
-QString LinuxCoreFunctions::activeDesktopName()
+QString CoreFunctionsPrivate::activeDesktopName()
 {
 	return QString();
 }
 
 
 
-bool LinuxCoreFunctions::isRunningAsAdmin() const
+bool CoreFunctionsPrivate::isRunningAsAdmin() const
 {
 	return getuid() == 0 || geteuid() == 0;
 }
 
 
 
-bool LinuxCoreFunctions::runProgramAsAdmin(const QString& program, const QStringList& parameters)
+bool CoreFunctionsPrivate::runProgramAsAdmin(const QString& program, const QStringList& parameters)
 {
 	const auto commandLine = QStringList(program) + parameters;
 
@@ -321,9 +380,9 @@ bool LinuxCoreFunctions::runProgramAsAdmin(const QString& program, const QString
 
 
 
-bool LinuxCoreFunctions::runProgramAsUser(const QString& program, const QStringList& parameters,
-										  const QString& username, const QString& desktop,
-										  const QByteArray& stdInData)
+bool CoreFunctionsPrivate::runProgramAsUser(const QString& program, const QStringList& parameters,
+											const QString& username, const QString& desktop,
+											const QByteArray& stdInData)
 {
 	Q_UNUSED(desktop);
 
@@ -404,14 +463,14 @@ bool LinuxCoreFunctions::runProgramAsUser(const QString& program, const QStringL
 
 
 
-QString LinuxCoreFunctions::genericUrlHandler() const
+QString CoreFunctionsPrivate::genericUrlHandler() const
 {
 	return QStringLiteral("xdg-open");
 }
 
 
 
-QString LinuxCoreFunctions::queryDisplayDeviceName(const QScreen& screen) const
+QString CoreFunctionsPrivate::queryDisplayDeviceName(const QScreen& screen) const
 {
 	QStringList nameParts;
 	nameParts.append(screen.manufacturer());
@@ -427,7 +486,7 @@ QString LinuxCoreFunctions::queryDisplayDeviceName(const QScreen& screen) const
 
 
 
-QString LinuxCoreFunctions::getApplicationName(ProcessId processId) const
+QString CoreFunctionsPrivate::getApplicationName(CoreFunctions::ProcessId processId) const
 {
 	QFile file(QStringLiteral("/proc/%1/comm").arg(processId));
 	if (file.open(QFile::ReadOnly))
@@ -437,3 +496,135 @@ QString LinuxCoreFunctions::getApplicationName(ProcessId processId) const
 
 	return {};
 }
+
+
+
+CoreFunctions::CoreFunctions() :
+	d(std::make_unique<CoreFunctionsPrivate>())
+{
+}
+
+
+
+CoreFunctions::~CoreFunctions() = default;
+
+
+
+bool CoreFunctions::applyConfiguration()
+{
+	return d->applyConfiguration();
+}
+
+
+
+bool CoreFunctions::prepareSessionBusAccess()
+{
+	return d->prepareSessionBusAccess();
+}
+
+
+
+void CoreFunctions::initNativeLoggingSystem(const QString& appName)
+{
+	d->initNativeLoggingSystem(appName);
+}
+
+
+
+void CoreFunctions::writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel)
+{
+	d->writeToNativeLoggingSystem(message, loglevel);
+}
+
+
+
+void CoreFunctions::reboot()
+{
+	d->reboot();
+}
+
+
+
+void CoreFunctions::powerDown(bool installUpdates)
+{
+	d->powerDown(installUpdates);
+}
+
+
+
+void CoreFunctions::raiseWindow(QWidget* widget, bool stayOnTop)
+{
+	d->raiseWindow(widget, stayOnTop);
+}
+
+
+
+void CoreFunctions::disableScreenSaver()
+{
+	d->disableScreenSaver();
+}
+
+
+
+void CoreFunctions::restoreScreenSaverSettings()
+{
+	d->restoreScreenSaverSettings();
+}
+
+
+
+void CoreFunctions::setSystemUiState(bool enabled)
+{
+	d->setSystemUiState(enabled);
+}
+
+
+
+QString CoreFunctions::activeDesktopName()
+{
+	return d->activeDesktopName();
+}
+
+
+
+bool CoreFunctions::isRunningAsAdmin() const
+{
+	return d->isRunningAsAdmin();
+}
+
+
+
+bool CoreFunctions::runProgramAsAdmin(const QString& program, const QStringList& parameters)
+{
+	return d->runProgramAsAdmin(program, parameters);
+}
+
+
+
+bool CoreFunctions::runProgramAsUser(const QString& program, const QStringList& parameters, const QString& username, const QString& desktop, const QByteArray& stdInData)
+{
+	return d->runProgramAsUser(program, parameters, username, desktop, stdInData);
+}
+
+
+
+QString CoreFunctions::genericUrlHandler() const
+{
+	return d->genericUrlHandler();
+}
+
+
+
+QString CoreFunctions::queryDisplayDeviceName(const QScreen& screen) const
+{
+	return d->queryDisplayDeviceName(screen);
+}
+
+
+
+QString CoreFunctions::getApplicationName(ProcessId processId) const
+{
+	return d->getApplicationName(processId);
+}
+
+} // namespace Veyon::Platform

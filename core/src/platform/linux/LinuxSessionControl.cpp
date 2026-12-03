@@ -7,10 +7,10 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 
+#include "CoreFunctions.h"
 #include "LinuxDBusInterfaces.h"
 #include "LinuxDesktopIntegration.h"
 #include "LinuxSessionControl.h"
-#include "PlatformCoreFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "VeyonCore.h"
 

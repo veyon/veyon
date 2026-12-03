@@ -7,14 +7,14 @@
 
 #include <QStringList>
 
-#include "PlatformCoreFunctions.h"
+#include "CoreFunctions.h"
 #include "WindowsSmartObjects.h"
 
 // processes of this system and of user sessions
 class VEYON_CORE_EXPORT WindowsProcesses
 {
 public:
-	using ProcessId = PlatformCoreFunctions::ProcessId;
+	using ProcessId = Veyon::Platform::CoreFunctions::ProcessId;
 
 	static SmartHandle runProgramInSession(const QString& program,
 										   const QStringList& parameters,

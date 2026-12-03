@@ -5,11 +5,12 @@
 #include <windows.h>
 #include <QCoreApplication>
 #include <QProcess>
+#include "PlatformPluginInterface.h"
 #include "ConfigurationManager.h"
 #include "ServiceFunctions.h"
 #include "ProcessHelper.h"
 #include "VeyonConfiguration.h"
-#include "WindowsCoreFunctions.h"
+#include "CoreFunctions.h"
 #include "WindowsDeviceFunctions.h"
 #include "InputDeviceFunctions.h"
 #include "WindowsKeyboardShortcutTrapper.h"

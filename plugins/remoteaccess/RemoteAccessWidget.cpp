@@ -11,7 +11,7 @@
 
 #include "Computer.h"
 #include "ComputerControlInterface.h"
-#include "PlatformCoreFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "RemoteAccessFeaturePlugin.h"
 #include "RemoteAccessWidget.h"
 #include "Screenshot.h"
@@ -20,6 +20,7 @@
 #include "VeyonConnection.h"
 #include "VeyonMasterInterface.h"
 #include "VncViewWidget.h"
+#include "platform/CoreFunctions.h"
 #include "rfb/keysym.h"
 
 

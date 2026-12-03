@@ -351,7 +351,7 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 	add_test(NAME LinuxLogFileDirectoryTest COMMAND LinuxLogFileDirectoryTest)
 
-	# LinuxUserProcessTest: programs started by LinuxCoreFunctions::runProgramAsUser() outlive the
+	# LinuxUserProcessTest: programs started by CoreFunctions::runProgramAsUser() on Linux outlive the
 	# starting process without being killed by SIGPIPE
 	add_executable(LinuxUserProcessTest
 		LinuxUserProcessTest.cpp

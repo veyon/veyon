@@ -12,7 +12,8 @@
 #include <QFileInfo>
 #include <QScopeGuard>
 
-#include "PlatformCoreFunctions.h"
+#include "PlatformPluginInterface.h"
+#include "CoreFunctions.h"
 #include "WindowsSecretStorage.h"
 #include "WindowsSmartObjects.h"
 #include "Random.h"

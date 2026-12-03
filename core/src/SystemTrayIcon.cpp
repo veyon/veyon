@@ -9,11 +9,12 @@
 #include <QTimer>
 
 #include "FeatureWorkerManager.h"
-#include "PlatformCoreFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "SystemTrayIcon.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
 #include "VeyonServerInterface.h"
+#include "platform/CoreFunctions.h"
 
 
 SystemTrayIcon::SystemTrayIcon(QObject* parent) :

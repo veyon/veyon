@@ -22,7 +22,7 @@ public:
 	// fs.suid_dumpable (02-ipc.md §1a.3): any future in-process credential change of the server or
 	// worker must call this function again right afterwards. Today neither process changes its
 	// credentials after execve() (privileges are dropped in the child before exec, see
-	// LinuxServerProcess::setProcessUserId() and LinuxCoreFunctions::runProgramAsUser()).
+	// LinuxServerProcess::setProcessUserId() and CoreFunctions::runProgramAsUser() on Linux).
 	//
 	// TODO(T-PROC-02): a same-uid process can still attach between execve() and prctl() unless
 	// Yama ptrace_scope >= 1; before GetTlsHostKey gets a provider, make the binaries non-readable

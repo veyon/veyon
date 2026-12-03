@@ -110,7 +110,6 @@ set(veyoncore_SOURCES
 	src/PasswordDialog.cpp
 	src/PasswordDialog.h
 	src/PasswordDialog.ui
-	src/PlatformCoreFunctions.h
 	src/PlatformPluginInterface.h
 	src/Plugin.h
 	src/PluginInterface.h
@@ -286,8 +285,7 @@ if(VEYON_BUILD_WINDOWS)
 		${platform_shared_SOURCES}
 		src/platform/windows/SasEventListener.cpp
 		src/platform/windows/SasEventListener.h
-		src/platform/windows/WindowsCoreFunctions.cpp
-		src/platform/windows/WindowsCoreFunctions.h
+		src/platform/windows/CoreFunctionsWindows.cpp
 		src/platform/windows/WindowsDeviceFunctions.cpp
 		src/platform/windows/WindowsDeviceFunctions.h
 		src/platform/windows/FilesystemFunctionsWindows.cpp
@@ -343,8 +341,7 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/InputBlockHelper.h
 		src/platform/linux/LinuxAuthHelperClient.cpp
 		src/platform/linux/LinuxAuthHelperClient.h
-		src/platform/linux/LinuxCoreFunctions.cpp
-		src/platform/linux/LinuxCoreFunctions.h
+		src/platform/linux/CoreFunctionsLinux.cpp
 		src/platform/linux/LinuxDBusInterfaces.h
 		src/platform/linux/LinuxDesktopIntegration.h
 		src/platform/linux/FilesystemFunctionsLinux.cpp
@@ -388,7 +385,7 @@ elseif(VEYON_BUILD_LINUX)
 else()
 	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
 endif()
-list(APPEND veyoncore_SOURCES src/platform/FilesystemFunctions.h src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h src/platform/SessionFunctions.h src/platform/UserFunctions.h ${platform_SOURCES})
+list(APPEND veyoncore_SOURCES src/platform/CoreFunctions.h src/platform/FilesystemFunctions.h src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h src/platform/SessionFunctions.h src/platform/UserFunctions.h ${platform_SOURCES})
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/builddata.qrc.in ${CMAKE_CURRENT_BINARY_DIR}/builddata.qrc)
 set(core_RESOURCES
@@ -516,7 +513,7 @@ elseif(VEYON_BUILD_LINUX)
 
 	# X11 headers define macros such as None
 	set_source_files_properties(
-		src/platform/linux/LinuxCoreFunctions.cpp
+		src/platform/linux/CoreFunctionsLinux.cpp
 		src/platform/linux/InputDeviceFunctionsLinux.cpp
 		src/platform/linux/LinuxKeyboardInput.cpp
 		src/platform/linux/UserFunctionsLinux.cpp
