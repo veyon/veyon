@@ -11,7 +11,7 @@
 #include "LinuxDBusInterfaces.h"
 #include "LinuxLogind.h"
 #include "LinuxProcesses.h"
-#include "PlatformSessionManager.h"
+#include "SessionManager.h"
 
 
 QStringList LinuxLogind::listSessions()

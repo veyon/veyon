@@ -8,7 +8,7 @@
 #include <windows.h>
 
 #include "ServiceFunctions.h"
-#include "PlatformSessionManager.h"
+#include "SessionManager.h"
 #include "ServiceDataManager.h"
 #include "WindowsSmartObjects.h"
 #include "WtsSessionManager.h"
@@ -53,7 +53,7 @@ private:
 	QAtomicInt m_consoleSessionUserChanged{0};
 
 	ServiceDataManager m_dataManager{};
-	PlatformSessionManager m_sessionManager{};
+	Veyon::Platform::SessionManager m_sessionManager{};
 
 	static constexpr auto SessionPollingInterval = 5000;
 	static constexpr auto MinimumServerUptimeTime = 10000;

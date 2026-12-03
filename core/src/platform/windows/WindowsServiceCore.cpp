@@ -25,7 +25,7 @@ WindowsServiceCore::WindowsServiceCore(const QString& name,
 	s_instance = this;
 
 	// allocate session 0 (Veyon::Platform::SessionFunctions::DefaultSessionId) so we can always assign it to the console session
-	if (m_sessionManager.mode() != PlatformSessionManager::Mode::Active ||
+	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Active ||
 		(WtsSessionManager::activeSessions().size() <= 1 &&
 		 WtsSessionManager::activeConsoleSession() != WtsSessionManager::InvalidSession))
 	{
@@ -74,7 +74,7 @@ void WindowsServiceCore::manageServerInstances()
 	m_serverShutdownEvent = CreateEvent(nullptr, false, false, L"Global\\SessionEventVeyon");
 	ResetEvent(m_serverShutdownEvent);
 
-	if (m_sessionManager.mode() != PlatformSessionManager::Mode::Local)
+	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Local)
 	{
 		manageServersForAllSessions();
 	}
@@ -92,7 +92,7 @@ void WindowsServiceCore::manageServersForAllSessions()
 {
 	QMap<WtsSessionManager::SessionId, VeyonServerProcess*> serverProcesses;
 
-	const auto activeSessionOnly = m_sessionManager.mode() == PlatformSessionManager::Mode::Active;
+	const auto activeSessionOnly = m_sessionManager.mode() == Veyon::Platform::SessionManager::Mode::Active;
 
 	do
 	{
@@ -274,7 +274,7 @@ void WindowsServiceCore::waitForSessionChangesToSettle()
 
 int WindowsServiceCore::serverSessionId(WtsSessionManager::SessionId wtsSessionId)
 {
-	if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi ||
+	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi ||
 		wtsSessionId == WtsSessionManager::activeConsoleSession())
 	{
 		return Veyon::Platform::SessionFunctions::DefaultSessionId;

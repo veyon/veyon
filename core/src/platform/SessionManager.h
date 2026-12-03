@@ -11,9 +11,11 @@
 
 class QLocalSocket;
 
+namespace Veyon::Platform {
+
 // clazy:excludeall=copyable-polymorphic
 
-class VEYON_CORE_EXPORT PlatformSessionManager : public QThread
+class VEYON_CORE_EXPORT SessionManager : public QThread
 {
 	Q_OBJECT
 public:
@@ -24,11 +26,11 @@ public:
 	};
 	Q_ENUM(Mode)
 
-	using SessionId = Veyon::Platform::SessionFunctions::SessionId;
+	using SessionId = SessionFunctions::SessionId;
 	using PlatformSessionId = QString;
 
-	PlatformSessionManager(QObject* parent = nullptr);
-	~PlatformSessionManager() override;
+	SessionManager(QObject* parent = nullptr);
+	~SessionManager() override;
 
 	SessionId openSession(const PlatformSessionId& platformSessionId);
 	void closeSession(const PlatformSessionId& platformSessionId);
@@ -71,3 +73,5 @@ private:
 	QMutex m_mutex;
 	QVariantMap m_sessions;
 };
+
+} // namespace Veyon::Platform

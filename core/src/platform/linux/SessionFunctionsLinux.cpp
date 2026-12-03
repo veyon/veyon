@@ -10,8 +10,8 @@
 
 #include "CoreFunctions.h"
 #include "LinuxLogind.h"
-#include "PlatformSessionManager.h"
 #include "SessionFunctions.h"
+#include "SessionManager.h"
 
 namespace Veyon::Platform {
 
@@ -34,7 +34,7 @@ SessionFunctions::~SessionFunctions() = default;
 
 SessionFunctions::SessionId SessionFunctions::currentSessionId()
 {
-	return PlatformSessionManager::resolveSessionId(LinuxLogind::currentSessionPath());
+	return SessionManager::resolveSessionId(LinuxLogind::currentSessionPath());
 }
 
 
