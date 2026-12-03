@@ -71,6 +71,10 @@ public:
 
 private:
 	static Backend* availableBackend();
-	// the storage of this platform (SecretStoreLinux.cpp, SecretStoreWindows.cpp)
+	// the storage of this platform (SecretStoreLinux.cpp, SecretStoreWindows.cpp): a function-local
+	// static, created at first use and destroyed at process exit (after VeyonCore); it therefore
+	// reads its storage location (in test builds VEYON_SECRET_DIR) only once per process, also when
+	// several VeyonCore instances are created one after another (tests needing another directory
+	// construct their own LinuxSecretStorage/WindowsSecretStorage or use setTestBackend())
 	static Backend& platformBackend();
 };
