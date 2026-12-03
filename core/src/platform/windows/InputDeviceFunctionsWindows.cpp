@@ -1,21 +1,57 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <interception.h>
 #include <windows.h>
-
 #include <QCoreApplication>
 #include <QProcess>
-
 #include "ConfigurationManager.h"
 #include "PlatformServiceFunctions.h"
 #include "ProcessHelper.h"
 #include "VeyonConfiguration.h"
 #include "WindowsCoreFunctions.h"
 #include "WindowsDeviceFunctions.h"
-#include "WindowsInputDeviceFunctions.h"
+#include "InputDeviceFunctions.h"
 #include "WindowsKeyboardShortcutTrapper.h"
 #include "WindowsPlatformConfiguration.h"
 #include "WtsSessionManager.h"
+
+namespace Veyon::Platform {
+
+class InputDeviceFunctionsPrivate
+{
+public:
+	InputDeviceFunctionsPrivate() = default;
+	~InputDeviceFunctionsPrivate();
+
+	void enableInputDevices();
+	void disableInputDevices();
+
+	KeyboardShortcutTrapper* createKeyboardShortcutTrapper(QObject* parent);
+
+private:
+	const QUuid CustomPowerSchemeId{QStringLiteral("2699bf3e-30c6-4c74-914a-47d4504203f6")};
+	const QString CustomPowerSchemeIdString = CustomPowerSchemeId.toString(QUuid::WithoutBraces);
+
+	static constexpr auto OnScreenKeyboardTerminateTimeout = 5000;
+
+	void enableInterception();
+	void disableInterception();
+	void initHIDServiceStatus();
+	void stopHIDService();
+	void restoreHIDService();
+	void setCustomPowerScheme();
+	void restorePowerScheme();
+
+	bool m_inputDevicesDisabled{false};
+	InterceptionContext m_interceptionContext{nullptr};
+	HHOOK m_keyboardHook{nullptr};
+	QString m_hidServiceName{QStringLiteral("hidserv")};
+	bool m_hidServiceStatusInitialized{false};
+	bool m_hidServiceActivated{false};
+	QString m_originalPowerSchemeId{};
+};
+
 
 
 class Powercfg : public ProcessHelper
@@ -62,7 +98,7 @@ static WindowsDeviceFunctions::DeviceList inputDevicesToDisable()
 
 
 
-WindowsInputDeviceFunctions::~WindowsInputDeviceFunctions()
+InputDeviceFunctionsPrivate::~InputDeviceFunctionsPrivate()
 {
 	if (m_inputDevicesDisabled)
 	{
@@ -72,7 +108,7 @@ WindowsInputDeviceFunctions::~WindowsInputDeviceFunctions()
 
 
 
-void WindowsInputDeviceFunctions::enableInputDevices()
+void InputDeviceFunctionsPrivate::enableInputDevices()
 {
 	disableInterception();
 	restoreHIDService();
@@ -85,7 +121,7 @@ void WindowsInputDeviceFunctions::enableInputDevices()
 
 
 
-void WindowsInputDeviceFunctions::disableInputDevices()
+void InputDeviceFunctionsPrivate::disableInputDevices()
 {
 	if (m_inputDevicesDisabled == false)
 	{
@@ -101,43 +137,9 @@ void WindowsInputDeviceFunctions::disableInputDevices()
 
 
 
-KeyboardShortcutTrapper* WindowsInputDeviceFunctions::createKeyboardShortcutTrapper(QObject* parent)
+KeyboardShortcutTrapper* InputDeviceFunctionsPrivate::createKeyboardShortcutTrapper(QObject* parent)
 {
 	return new WindowsKeyboardShortcutTrapper(parent);
-}
-
-
-
-void WindowsInputDeviceFunctions::checkInterceptionInstallation()
-{
-	if (VeyonCore::config().multiSessionModeEnabled())
-	{
-		uninstallInterception();
-	}
-	else if (WindowsPlatformConfiguration(&VeyonCore::config()).useInterceptionDriver())
-	{
-		const auto context = interception_create_context();
-		if (context)
-		{
-			// a valid context means the interception driver is installed properly
-			// so nothing to do here
-			interception_destroy_context(context);
-		}
-		// try to (re)install interception driver
-		else if (installInterception() == false)
-		{
-			// failed to uninstall it so we can try to install it again on next reboot
-			uninstallInterception();
-		}
-	}
-}
-
-
-
-void WindowsInputDeviceFunctions::stopOnScreenKeyboard()
-{
-	WindowsCoreFunctions::terminateProcess(WtsSessionManager::findProcessId(QStringLiteral("osk.exe")));
-	WindowsCoreFunctions::terminateProcess(WtsSessionManager::findProcessId(QStringLiteral("tabtip.exe")));
 }
 
 
@@ -161,7 +163,7 @@ static LRESULT CALLBACK swallowPhysicalKeyboardInput(int code, WPARAM wParam, LP
 
 
 
-void WindowsInputDeviceFunctions::enableInterception()
+void InputDeviceFunctionsPrivate::enableInterception()
 {
 	if (WindowsPlatformConfiguration(&VeyonCore::config()).useInterceptionDriver())
 	{
@@ -192,7 +194,7 @@ void WindowsInputDeviceFunctions::enableInterception()
 
 
 
-void WindowsInputDeviceFunctions::disableInterception()
+void InputDeviceFunctionsPrivate::disableInterception()
 {
 	if (m_interceptionContext)
 	{
@@ -210,7 +212,7 @@ void WindowsInputDeviceFunctions::disableInterception()
 
 
 
-void WindowsInputDeviceFunctions::initHIDServiceStatus()
+void InputDeviceFunctionsPrivate::initHIDServiceStatus()
 {
 	if (m_hidServiceStatusInitialized == false)
 	{
@@ -221,7 +223,7 @@ void WindowsInputDeviceFunctions::initHIDServiceStatus()
 
 
 
-void WindowsInputDeviceFunctions::restoreHIDService()
+void InputDeviceFunctionsPrivate::restoreHIDService()
 {
 	if (m_hidServiceActivated)
 	{
@@ -231,7 +233,7 @@ void WindowsInputDeviceFunctions::restoreHIDService()
 
 
 
-void WindowsInputDeviceFunctions::setCustomPowerScheme()
+void InputDeviceFunctionsPrivate::setCustomPowerScheme()
 {
 	if (WindowsPlatformConfiguration(&VeyonCore::config()).useCustomPowerSchemeForScreenLock() == false ||
 		m_originalPowerSchemeId.isEmpty() == false)
@@ -265,7 +267,7 @@ void WindowsInputDeviceFunctions::setCustomPowerScheme()
 
 
 
-void WindowsInputDeviceFunctions::restorePowerScheme()
+void InputDeviceFunctionsPrivate::restorePowerScheme()
 {
 	if (m_originalPowerSchemeId.isNull() == false)
 	{
@@ -276,7 +278,7 @@ void WindowsInputDeviceFunctions::restorePowerScheme()
 
 
 
-void WindowsInputDeviceFunctions::stopHIDService()
+void InputDeviceFunctionsPrivate::stopHIDService()
 {
 	initHIDServiceStatus();
 
@@ -288,21 +290,34 @@ void WindowsInputDeviceFunctions::stopHIDService()
 
 
 
-bool WindowsInputDeviceFunctions::installInterception()
+InputDeviceFunctions::InputDeviceFunctions() :
+	d(std::make_unique<InputDeviceFunctionsPrivate>())
 {
-	return interceptionInstaller(QStringLiteral("/install")) == 0;
 }
 
 
 
-bool WindowsInputDeviceFunctions::uninstallInterception()
+InputDeviceFunctions::~InputDeviceFunctions() = default;
+
+
+
+void InputDeviceFunctions::enableInputDevices()
 {
-	return interceptionInstaller(QStringLiteral("/uninstall")) == 0;
+	d->enableInputDevices();
 }
 
 
 
-int WindowsInputDeviceFunctions::interceptionInstaller(const QString& argument)
+void InputDeviceFunctions::disableInputDevices()
 {
-	return QProcess::execute(QCoreApplication::applicationDirPath() + QStringLiteral("/interception/install-interception.exe"), {argument});
+	d->disableInputDevices();
 }
+
+
+
+KeyboardShortcutTrapper* InputDeviceFunctions::createKeyboardShortcutTrapper(QObject* parent)
+{
+	return d->createKeyboardShortcutTrapper(parent);
+}
+
+} // namespace Veyon::Platform

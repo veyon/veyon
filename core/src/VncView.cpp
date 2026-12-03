@@ -7,10 +7,11 @@
 #include <QtMath>
 
 #include "KeyboardShortcutTrapper.h"
-#include "PlatformInputDeviceFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "VeyonConnection.h"
 #include "VncConnection.h"
 #include "VncView.h"
+#include "platform/InputDeviceFunctions.h"
 
 #include <array>
 #include <rfb/keysym.h>

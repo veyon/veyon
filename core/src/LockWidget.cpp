@@ -8,7 +8,8 @@
 
 #include "LockWidget.h"
 #include "PlatformCoreFunctions.h"
-#include "PlatformInputDeviceFunctions.h"
+#include "PlatformPluginInterface.h"
+#include "platform/InputDeviceFunctions.h"
 
 
 LockWidget::LockWidget(Mode mode, const QPixmap& background, QWidget* parent) :

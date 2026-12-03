@@ -7,13 +7,13 @@
 
 class PlatformCoreFunctions;
 class PlatformFilesystemFunctions;
-class PlatformInputDeviceFunctions;
 class PlatformSecretFunctions;
 class PlatformServiceFunctions;
 class PlatformSessionFunctions;
 class PlatformUserFunctions;
 
 namespace Veyon::Platform {
+class InputDeviceFunctions;
 class NetworkFunctions;
 }
 
@@ -24,7 +24,7 @@ class PlatformPluginInterface
 public:
 	virtual PlatformCoreFunctions& coreFunctions() = 0;
 	virtual PlatformFilesystemFunctions& filesystemFunctions() = 0;
-	virtual PlatformInputDeviceFunctions& inputDeviceFunctions() = 0;
+	virtual Veyon::Platform::InputDeviceFunctions& inputDeviceFunctions() = 0;
 	virtual Veyon::Platform::NetworkFunctions& networkFunctions() = 0;
 	virtual PlatformSecretFunctions& secretFunctions() = 0;
 	virtual PlatformServiceFunctions& serviceFunctions() = 0;
