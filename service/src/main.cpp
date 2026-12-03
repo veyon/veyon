@@ -4,6 +4,8 @@
 #include <QCoreApplication>
 
 #include "ProcessHardening.h"
+#include "TlsDefaultHostCertificate.h"
+#include "VeyonConfiguration.h"
 #include "VeyonServiceController.h"
 #include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
@@ -25,8 +27,12 @@ int main(int argc, char** argv)
 
 	auto& serviceFunctions = core.platform().serviceFunctions();
 
-	if (serviceFunctions.runAsService(VeyonServiceController::name(),
-									  [&]() { serviceFunctions.manageServerInstances(); }))
+	if (serviceFunctions.runAsService(VeyonServiceController::name(), [&]() {
+		// before any session server asks for the host key via GetTlsHostKey (05-tls.md §2a); the
+		// servers start without TLS credentials if this fails (Optional: plain only, Required: refused)
+		(void)TlsDefaultHostCertificate::provision(VeyonCore::config());
+		serviceFunctions.manageServerInstances();
+	}))
 	{
 		return 0;
 	}
