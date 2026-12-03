@@ -12,9 +12,9 @@
 #include <QSslServer>
 #endif
 
-#include "Filesystem.h"
 #include "HostAddress.h"
 #include "Logger.h"
+#include "Paths.h"
 #include "ProcessHelper.h"
 #include "WebApiConfiguration.h"
 #include "WebApiController.h"
@@ -323,7 +323,7 @@ bool WebApiHttpServer::start()
 
 bool WebApiHttpServer::setupTls()
 {
-	QFile certFile(VeyonCore::filesystem().expandPath(m_configuration.tlsCertificateFile()));
+	QFile certFile(VeyonCore::paths().expandPath(m_configuration.tlsCertificateFile()));
 
 	if (certFile.exists() == false)
 	{
@@ -344,7 +344,7 @@ bool WebApiHttpServer::setupTls()
 		return false;
 	}
 
-	QFile privateKeyFile(VeyonCore::filesystem().expandPath(m_configuration.tlsPrivateKeyFile()));
+	QFile privateKeyFile(VeyonCore::paths().expandPath(m_configuration.tlsPrivateKeyFile()));
 
 	if (privateKeyFile.exists() == false)
 	{

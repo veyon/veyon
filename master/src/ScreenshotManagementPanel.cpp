@@ -5,7 +5,7 @@
 #include <QFileInfo>
 #include <QMessageBox>
 
-#include "Filesystem.h"
+#include "Paths.h"
 #include "Screenshot.h"
 #include "ScreenshotManagementPanel.h"
 #include "VeyonConfiguration.h"
@@ -20,16 +20,16 @@ ScreenshotManagementPanel::ScreenshotManagementPanel(QWidget* parent) :
 {
 	ui->setupUi(this);
 
-	VeyonCore::filesystem().ensurePathExists(VeyonCore::config().screenshotDirectory());
+	VeyonCore::paths().ensurePathExists(VeyonCore::config().screenshotDirectory());
 
-	m_fsWatcher.addPath(VeyonCore::filesystem().screenshotDirectoryPath());
+	m_fsWatcher.addPath(VeyonCore::paths().screenshotDirectoryPath());
 	connect(&m_fsWatcher, &QFileSystemWatcher::directoryChanged, this, &ScreenshotManagementPanel::updateModel);
 
 	m_reloadTimer.setInterval(FsModelResetDelay);
 	m_reloadTimer.setSingleShot(true);
 
 	connect(&m_reloadTimer, &QTimer::timeout, this, &ScreenshotManagementPanel::updateModel);
-	connect(&VeyonCore::filesystem(), &Filesystem::screenshotDirectoryModified,
+	connect(&VeyonCore::paths(), &Paths::screenshotDirectoryModified,
 			&m_reloadTimer, QOverload<>::of(&QTimer::start));
 
 	ui->list->setModel(&m_model);
@@ -86,7 +86,7 @@ void ScreenshotManagementPanel::updateModel()
 {
 	const auto currentFile = m_model.data(ui->list->currentIndex(), Qt::DisplayRole).toString();
 
-	const QDir dir{VeyonCore::filesystem().screenshotDirectoryPath()};
+	const QDir dir{VeyonCore::paths().screenshotDirectoryPath()};
 	const auto files = dir.entryList({QStringLiteral("*.png")},
 									 QDir::Filter::Files, QDir::SortFlag::Name);
 
@@ -99,7 +99,7 @@ void ScreenshotManagementPanel::updateModel()
 
 QString ScreenshotManagementPanel::filePath(const QModelIndex& index) const
 {
-	return VeyonCore::filesystem().screenshotDirectoryPath() + QDir::separator() + m_model.data(index, Qt::DisplayRole).toString();
+	return VeyonCore::paths().screenshotDirectoryPath() + QDir::separator() + m_model.data(index, Qt::DisplayRole).toString();
 }
 
 

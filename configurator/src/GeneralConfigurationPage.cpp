@@ -6,11 +6,11 @@
 
 #include "AuthenticationCredentials.h"
 #include "Configuration/UiMapping.h"
-#include "Filesystem.h"
 #include "FilesystemBrowser.h"
 #include "GeneralConfigurationPage.h"
 #include "LocalCredentialsVerifier.h"
 #include "NetworkObjectDirectoryManager.h"
+#include "Paths.h"
 #include "PluginManager.h"
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
@@ -191,7 +191,7 @@ void GeneralConfigurationPage::openLogFileDirectory()
 void GeneralConfigurationPage::updateLogFileLocations()
 {
 	const auto& filesystemFunctions = VeyonCore::platform().filesystemFunctions();
-	const auto baseDirectory = VeyonCore::filesystem().expandPath(ui->logFileDirectory->text());
+	const auto baseDirectory = VeyonCore::paths().expandPath(ui->logFileDirectory->text());
 
 	ui->logFileLocations->setText(
 		tr("Log files of the Veyon Service and other privileged processes are written to %1, log files of "
@@ -269,7 +269,7 @@ void GeneralConfigurationPage::clearLogFiles()
 QStringList GeneralConfigurationPage::logFileDirectories()
 {
 	const auto& filesystemFunctions = VeyonCore::platform().filesystemFunctions();
-	const auto baseDirectory = VeyonCore::filesystem().expandPath(VeyonCore::config().logFileDirectory());
+	const auto baseDirectory = VeyonCore::paths().expandPath(VeyonCore::config().logFileDirectory());
 
 	QStringList directories{filesystemFunctions.systemLogFileDirectory()};
 

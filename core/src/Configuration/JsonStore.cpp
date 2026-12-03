@@ -8,7 +8,7 @@
 
 #include "Configuration/JsonStore.h"
 #include "Configuration/Object.h"
-#include "Filesystem.h"
+#include "Paths.h"
 #include "SecretExport.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
@@ -197,9 +197,9 @@ QString JsonStore::configurationFilePath() const
 		break;
 	}
 
-	base = VeyonCore::filesystem().expandPath(base);
+	base = VeyonCore::paths().expandPath(base);
 
-	VeyonCore::filesystem().ensurePathExists(base);
+	VeyonCore::paths().ensurePathExists(base);
 
 	auto fileNameBase = name();
 	if (fileNameBase.isEmpty())

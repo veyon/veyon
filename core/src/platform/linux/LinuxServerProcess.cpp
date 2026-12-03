@@ -8,12 +8,12 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
-#include "Filesystem.h"
 #include "LinuxLogind.h"
 #include "LinuxProcesses.h"
 #include "LinuxServerHostKeyPolicy.h"
 #include "LinuxServerProcess.h"
 #include "LinuxUserAccounts.h"
+#include "Paths.h"
 #include "Random.h"
 #include "ServiceDataManager.h"
 #include "VeyonConfiguration.h"
@@ -106,11 +106,11 @@ void LinuxServerProcess::start()
 		QProcess::start(QStringLiteral("/usr/bin/valgrind"),
 						{QStringLiteral("--error-limit=no"),
 						 QStringLiteral("--log-file=valgrind-veyon-server-%1.log").arg(m_sessionId),
-						 VeyonCore::filesystem().serverFilePath()});
+						 VeyonCore::paths().serverFilePath()});
 	}
 	else if (VeyonCore::isDebugging() && QFileInfo::exists(catchsegv))
 	{
-		QProcess::start(catchsegv, {VeyonCore::filesystem().serverFilePath()});
+		QProcess::start(catchsegv, {VeyonCore::paths().serverFilePath()});
 	}
 	else if (m_sessionType == LinuxLogind::Type::Wayland)
 	{
@@ -126,7 +126,7 @@ void LinuxServerProcess::start()
 		if (systemdRun.isEmpty())
 		{
 			vDebug() << "launching server directly";
-			QProcess::start(VeyonCore::filesystem().serverFilePath(), QStringList{});
+			QProcess::start(VeyonCore::paths().serverFilePath(), QStringList{});
 		}
 		else
 		{
@@ -135,7 +135,7 @@ void LinuxServerProcess::start()
 	}
 	else
 	{
-		QProcess::start(VeyonCore::filesystem().serverFilePath(), QStringList{});
+		QProcess::start(VeyonCore::paths().serverFilePath(), QStringList{});
 	}
 }
 
@@ -363,7 +363,7 @@ void LinuxServerProcess::startInSystemdScope(const QString& systemdRun)
 
 	const auto unitName = QStringLiteral("app-io.veyon.veyon\\x2dserver-s%1%2").arg(m_sessionId).arg(*unitSuffix);
 
-	QProcess::start(systemdRun, {QStringLiteral("--user"), QStringLiteral("--scope"), QStringLiteral("--collect"), QStringLiteral("--unit=%1").arg(unitName), QStringLiteral("--"), VeyonCore::filesystem().serverFilePath()});
+	QProcess::start(systemdRun, {QStringLiteral("--user"), QStringLiteral("--scope"), QStringLiteral("--collect"), QStringLiteral("--unit=%1").arg(unitName), QStringLiteral("--"), VeyonCore::paths().serverFilePath()});
 }
 
 
@@ -378,7 +378,7 @@ bool LinuxServerProcess::isPtraceRestricted()
 
 QString LinuxServerProcess::nonDumpableFromExecFailure()
 {
-	const auto serverFilePath = VeyonCore::filesystem().serverFilePath();
+	const auto serverFilePath = VeyonCore::paths().serverFilePath();
 	struct stat status{};
 	const auto statSucceeded = stat(QFile::encodeName(serverFilePath).constData(), &status) == 0;
 	struct statfs fileSystemStatus{};

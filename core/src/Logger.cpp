@@ -8,8 +8,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 
-#include "Filesystem.h"
 #include "Logger.h"
+#include "Paths.h"
 #include "VeyonConfiguration.h"
 #include "platform/CoreFunctions.h"
 #include "platform/FilesystemFunctions.h"
@@ -169,7 +169,7 @@ void Logger::initLogFile()
 	// the platform decides by the privileges of the process: protected system directory or a
 	// per-user directory below the configured one
 	const auto logFileDirectory = VeyonCore::platform().filesystemFunctions().prepareLogFileDirectory(
-		VeyonCore::filesystem().expandPath(VeyonCore::config().logFileDirectory()));
+		VeyonCore::paths().expandPath(VeyonCore::config().logFileDirectory()));
 
 	if (logFileDirectory.path.isEmpty())
 	{

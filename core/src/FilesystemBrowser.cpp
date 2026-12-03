@@ -4,8 +4,8 @@
 #include <QFileDialog>
 #include <QLineEdit>
 
-#include "Filesystem.h"
 #include "FilesystemBrowser.h"
+#include "Paths.h"
 
 
 QString FilesystemBrowser::exec(const QString& path,
@@ -15,7 +15,7 @@ QString FilesystemBrowser::exec(const QString& path,
 	QString browsePath = path;
 	if (m_expandPath)
 	{
-		browsePath = VeyonCore::filesystem().expandPath(browsePath);
+		browsePath = VeyonCore::paths().expandPath(browsePath);
 	}
 
 	switch (m_browseMode)
@@ -64,7 +64,7 @@ QString FilesystemBrowser::exec(const QString& path,
 	{
 		if (m_shrinkPath)
 		{
-			return VeyonCore::filesystem().shrinkPath(chosenPath);
+			return VeyonCore::paths().shrinkPath(chosenPath);
 		}
 		return chosenPath;
 	}

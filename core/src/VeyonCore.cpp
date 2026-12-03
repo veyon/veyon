@@ -20,13 +20,13 @@
 #include "BuiltinFeatures.h"
 #include "Configuration/LegacySecretMigration.h"
 #include "FeatureManager.h"
-#include "Filesystem.h"
 #include "HostAddress.h"
 #include "IpcClient.h"
 #include "IpcServer.h"
 #include "Logger.h"
 #include "NetworkObjectDirectoryManager.h"
 #include "PasswordDialog.h"
+#include "Paths.h"
 #include "PluginManager.h"
 #include "SecretStore.h"
 #include "TranslationLoader.h"
@@ -49,7 +49,7 @@ static constexpr auto TlsBackendName = QLatin1String("openssl");
 VeyonCore::VeyonCore(QCoreApplication* application, Component component, const QString& appComponentName,
 					 InitializationFlags flags) :
 	QObject(application),
-	m_filesystem(new Filesystem),
+	m_paths(new Paths),
 	m_config(nullptr),
 	m_logger(nullptr),
 	m_authenticationCredentials(nullptr),
@@ -134,8 +134,8 @@ VeyonCore::~VeyonCore()
 	delete m_config;
 	m_config = nullptr;
 
-	delete m_filesystem;
-	m_filesystem = nullptr;
+	delete m_paths;
+	m_paths = nullptr;
 
 	delete m_cryptoCore;
 	m_cryptoCore = nullptr;
@@ -817,7 +817,7 @@ bool VeyonCore::initKeyFileAuthentication()
 	if (authKeyName.isEmpty() == false)
 	{
 		if (isAuthenticationKeyNameValid(authKeyName) &&
-			m_authenticationCredentials->loadPrivateKey(VeyonCore::filesystem().privateKeyPath(authKeyName)))
+			m_authenticationCredentials->loadPrivateKey(VeyonCore::paths().privateKeyPath(authKeyName)))
 		{
 			m_authenticationCredentials->setAuthenticationKeyName(authKeyName);
 			return true;
@@ -826,12 +826,12 @@ bool VeyonCore::initKeyFileAuthentication()
 	else
 	{
 		// try to auto-detect private key file by searching for readable file
-		const auto privateKeyBaseDir = VeyonCore::filesystem().expandPath(VeyonCore::config().privateKeyBaseDir());
+		const auto privateKeyBaseDir = VeyonCore::paths().expandPath(VeyonCore::config().privateKeyBaseDir());
 		const auto privateKeyDirs = QDir(privateKeyBaseDir).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
 
 		for (const auto& privateKeyDir : privateKeyDirs)
 		{
-			if (m_authenticationCredentials->loadPrivateKey(VeyonCore::filesystem().privateKeyPath(privateKeyDir)))
+			if (m_authenticationCredentials->loadPrivateKey(VeyonCore::paths().privateKeyPath(privateKeyDir)))
 			{
 				m_authenticationCredentials->setAuthenticationKeyName(privateKeyDir);
 				return true;

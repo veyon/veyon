@@ -8,8 +8,8 @@
 
 #include "FeatureManager.h"
 #include "FeatureWorkerManager.h"
-#include "Filesystem.h"
 #include "IpcConnection.h"
+#include "Paths.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
 #include "platform/CoreFunctions.h"
@@ -108,12 +108,12 @@ bool FeatureWorkerManager::startManagedSystemWorker(Feature::Uid featureUid)
 										  QStringLiteral("--leak-check=full"),
 										  QStringLiteral("--show-leak-kinds=all"),
 										  QStringLiteral("--log-file=valgrind-%1.log").arg(featureUid.toString(QUuid::WithoutBraces)),
-										  VeyonCore::filesystem().workerFilePath()} +
+										  VeyonCore::paths().workerFilePath()} +
 								  arguments);
 	}
 	else
 	{
-		worker.process->start(VeyonCore::filesystem().workerFilePath(), arguments);
+		worker.process->start(VeyonCore::paths().workerFilePath(), arguments);
 	}
 
 	m_workersMutex.lock();
@@ -160,7 +160,7 @@ bool FeatureWorkerManager::startUnmanagedSessionWorker(Feature::Uid featureUid)
 	// authenticators of unmanaged workers (02 §6a)
 	auto stdInData = endpoint->credentialsLine().toUnprotectedByteArray();
 	const auto ret = VeyonCore::platform().coreFunctions().runProgramAsUser(
-		VeyonCore::filesystem().workerFilePath(), {featureUid.toString(), IpcServer::workerEndpointDirectory()},
+		VeyonCore::paths().workerFilePath(), {featureUid.toString(), IpcServer::workerEndpointDirectory()},
 		currentUser, VeyonCore::platform().coreFunctions().activeDesktopName(), stdInData);
 	stdInData.fill(0);
 

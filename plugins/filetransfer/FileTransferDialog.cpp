@@ -8,7 +8,7 @@
 #include "FileTransferController.h"
 #include "FileTransferDialog.h"
 #include "FileTransferListModel.h"
-#include "Filesystem.h"
+#include "Paths.h"
 
 #include "ui_FileTransferDialog.h"
 

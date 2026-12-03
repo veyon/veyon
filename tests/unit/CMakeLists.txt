@@ -142,17 +142,17 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME VncProtocolRobustnessTest COMMAND VncProtocolRobustnessTest)
 
-	add_executable(FilesystemSafeJoinTest
-		core/FilesystemSafeJoinTest.cpp
+	add_executable(PathsSafeJoinTest
+		core/PathsSafeJoinTest.cpp
 	)
 
-	target_link_libraries(FilesystemSafeJoinTest PRIVATE
+	target_link_libraries(PathsSafeJoinTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
 		veyon-core
 	)
 
-	add_test(NAME FilesystemSafeJoinTest COMMAND FilesystemSafeJoinTest)
+	add_test(NAME PathsSafeJoinTest COMMAND PathsSafeJoinTest)
 
 	#
 	# FileCollectTest: grouping values and output files of FileCollect

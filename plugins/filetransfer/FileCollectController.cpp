@@ -6,7 +6,7 @@
 
 #include "FileCollectController.h"
 #include "FileTransferPlugin.h"
-#include "Filesystem.h"
+#include "Paths.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
 
@@ -26,7 +26,7 @@ bool isPathWithinBase(const QString& path, const QString& base)
 FileCollectController::FileCollectController(FileTransferPlugin* plugin) :
 	QObject(plugin),
 	m_plugin(plugin),
-	m_destinationDirectory(VeyonCore::filesystem().expandPath(plugin->configuration().collectedFilesDestinationDirectory())),
+	m_destinationDirectory(VeyonCore::paths().expandPath(plugin->configuration().collectedFilesDestinationDirectory())),
 	m_collectionDirectory(configuration().collectionDirectory()),
 	m_collectedFilesGroupingMode(configuration().collectedFilesGroupingMode()),
 	m_collectedFilesGroupingAttributes({configuration().collectedFilesGroupingAttribute1(),
@@ -139,7 +139,7 @@ QString FileCollectController::safeGroupingValue(QString value)
 		value.chop(1);
 	}
 
-	return Filesystem::isSafePathComponent(value) ? value : QStringLiteral("_");
+	return Paths::isSafePathComponent(value) ? value : QStringLiteral("_");
 }
 
 
@@ -150,7 +150,7 @@ QString FileCollectController::outputFilePath(ComputerController::Pointer comput
 	const auto baseDirectory = outputDirectory();
 	if (m_collectedFilesGroupingMode == CollectedFilesGroupingMode::None)
 	{
-		return Filesystem::safeJoin(baseDirectory, fileName);
+		return Paths::safeJoin(baseDirectory, fileName);
 	}
 
 	const auto groupingValues = std::accumulate(m_collectedFilesGroupingAttributes.cbegin(),
@@ -191,16 +191,16 @@ QString FileCollectController::outputFilePath(ComputerController::Pointer comput
 	const auto rawGroupingValue = groupingValues.join(QLatin1Char('_'));
 	if (rawGroupingValue.isEmpty())
 	{
-		return Filesystem::safeJoin(baseDirectory, fileName);
+		return Paths::safeJoin(baseDirectory, fileName);
 	}
 	const auto groupingValue = safeGroupingValue(rawGroupingValue);
 
 	switch (m_collectedFilesGroupingMode)
 	{
 	case CollectedFilesGroupingMode::CreateSubdirectories:
-		return Filesystem::safeJoin(baseDirectory, groupingValue + QLatin1Char('/') + fileName);
+		return Paths::safeJoin(baseDirectory, groupingValue + QLatin1Char('/') + fileName);
 	case CollectedFilesGroupingMode::PrefixFilenames:
-		return Filesystem::safeJoin(baseDirectory, groupingValue + QStringLiteral("_") + fileName);
+		return Paths::safeJoin(baseDirectory, groupingValue + QStringLiteral("_") + fileName);
 	case CollectedFilesGroupingMode::None:
 		break;
 	}
@@ -350,7 +350,7 @@ void FileCollectController::startFileTransfer(ComputerController::Pointer comput
 
 		collection.currentOutputFile = new QFile(outputFilePath);
 		const auto effectiveOutputPath = QFileInfo(collection.currentOutputFile->fileName()).absolutePath();
-		if (VeyonCore::filesystem().ensurePathExists(effectiveOutputPath) == false)
+		if (VeyonCore::paths().ensurePathExists(effectiveOutputPath) == false)
 		{
 			vCritical() << "failed to create directory" << effectiveOutputPath;
 			collection.closeCurrentOutputFile();

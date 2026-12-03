@@ -16,7 +16,7 @@
 #include "FileTransferDialog.h"
 #include "FileTransferPlugin.h"
 #include "FileTransferUserConfiguration.h"
-#include "Filesystem.h"
+#include "Paths.h"
 #include "SystemTrayIcon.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
@@ -124,7 +124,7 @@ bool FileTransferPlugin::startFeature(VeyonMasterInterface& master, const Featur
 		if (m_configuration.rememberLastFileTransferSourceDirectory() == false ||
 			QDir(m_lastFileTransferSourceDirectory).exists() == false)
 		{
-			m_lastFileTransferSourceDirectory = VeyonCore::filesystem().expandPath(m_configuration.fileTransferDefaultSourceDirectory());
+			m_lastFileTransferSourceDirectory = VeyonCore::paths().expandPath(m_configuration.fileTransferDefaultSourceDirectory());
 		}
 		const auto files = QFileDialog::getOpenFileNames(master.mainWindow(),
 														 tr("Select one or more files to transfer"),
@@ -429,10 +429,10 @@ void FileTransferPlugin::sendContinueFileTransferMessage(const FileCollection& c
 
 QString FileTransferPlugin::destinationDirectory() const
 {
-	auto dir = VeyonCore::filesystem().expandPath(m_configuration.fileTransferDestinationDirectory());
+	auto dir = VeyonCore::paths().expandPath(m_configuration.fileTransferDestinationDirectory());
 	if (QDir(dir).exists() == false &&
 		m_configuration.fileTransferCreateDestinationDirectory() &&
-		VeyonCore::filesystem().ensurePathExists(dir) == false)
+		VeyonCore::paths().ensurePathExists(dir) == false)
 	{
 		return QDir::homePath();
 	}
@@ -526,14 +526,14 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 				destDir = destinationDirectory();
 			}
 			if (QDir(destDir).exists() == false &&
-				VeyonCore::filesystem().ensurePathExists(destDir) == false)
+				VeyonCore::paths().ensurePathExists(destDir) == false)
 			{
 				QMessageBox::critical(nullptr, tr("File transfer"),
 									  tr("Could not receive the file because the destination directory could not be created."));
 				return true;
 			}
 
-			m_currentFileName = Filesystem::safeJoin(destDir, message.argument(Argument::FileName).toString());
+			m_currentFileName = Paths::safeJoin(destDir, message.argument(Argument::FileName).toString());
 			if (m_currentFileName.isEmpty())
 			{
 				QMessageBox::critical(nullptr, tr("File transfer"),

@@ -6,7 +6,7 @@
 
 #include "FileCollectWorker.h"
 #include "FileTransferPlugin.h"
-#include "Filesystem.h"
+#include "Paths.h"
 
 
 static QStringList listFilesInDirectory(const QString& dirPath, const QList<QRegularExpression>& excludeRegExes, bool recursive = false)
@@ -66,7 +66,7 @@ FileCollectWorker::FileCollectWorker(FileTransferPlugin* plugin,
 	QObject(plugin),
 	m_configuration(plugin->configuration()),
 	m_sourceDirectory(sourceDirectory.isEmpty() ?
-						  VeyonCore::filesystem().expandPath(m_configuration.filesToCollectSourceDirectory()) :
+						  VeyonCore::paths().expandPath(m_configuration.filesToCollectSourceDirectory()) :
 						  (QDir::isAbsolutePath(sourceDirectory) ?
 							   sourceDirectory :
 							   QDir::toNativeSeparators(QDir::homePath() + QLatin1Char('/') + sourceDirectory))),
