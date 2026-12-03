@@ -9,6 +9,8 @@ set(veyoncrypto_SOURCES
 	src/Aead.h
 	src/Certificate.cpp
 	src/Certificate.h
+	src/CertificateBuilder.cpp
+	src/CertificateBuilder.h
 	src/CertificateRequest.cpp
 	src/CertificateRequest.h
 	src/ConstantTime.cpp
