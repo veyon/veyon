@@ -3,7 +3,7 @@
 
 #include "AuthenticationCredentials.h"
 #include "CryptoCore.h"
-#include "Filesystem.h"
+#include "Paths.h"
 #include "ServerAuthenticationManager.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
@@ -123,7 +123,7 @@ VncServerClient::AuthState ServerAuthenticationManager::performKeyAuthentication
 			return VncServerClient::AuthState::Failed;
 		}
 
-		const auto publicKeyPath = VeyonCore::filesystem().publicKeyPath(authKeyName);
+		const auto publicKeyPath = VeyonCore::paths().publicKeyPath(authKeyName);
 
 		CryptoCore::PublicKey publicKey(publicKeyPath);
 		if (publicKey.isNull() || publicKey.isPublic() == false)

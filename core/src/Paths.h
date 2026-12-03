@@ -8,7 +8,7 @@
 // clazy:excludeall=rule-of-three
 
 // clazy:excludeall=ctor-missing-parent-argument
-class VEYON_CORE_EXPORT Filesystem : public QObject
+class VEYON_CORE_EXPORT Paths : public QObject
 {
 	Q_OBJECT
 public:

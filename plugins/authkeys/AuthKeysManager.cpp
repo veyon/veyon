@@ -8,7 +8,7 @@
 #include "AuthKeysManager.h"
 #include "CommandLineIO.h"
 #include "CryptoCore.h"
-#include "Filesystem.h"
+#include "Paths.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
@@ -37,8 +37,8 @@ bool AuthKeysManager::createKeyPair(const QString& name)
 		return false;
 	}
 
-	const auto privateKeyFileName = VeyonCore::filesystem().privateKeyPath(name);
-	const auto publicKeyFileName = VeyonCore::filesystem().publicKeyPath(name);
+	const auto privateKeyFileName = VeyonCore::paths().privateKeyPath(name);
+	const auto publicKeyFileName = VeyonCore::paths().publicKeyPath(name);
 
 	if (QFileInfo::exists(privateKeyFileName) || QFileInfo::exists(publicKeyFileName))
 	{
@@ -113,7 +113,7 @@ bool AuthKeysManager::exportKey(const QString& name, const QString& type, const 
 
 	const auto keyFileName = keyFilePathFromType(name, type);
 
-	if (VeyonCore::filesystem().ensurePathExists(QFileInfo(outputFile).path()) == false)
+	if (VeyonCore::paths().ensurePathExists(QFileInfo(outputFile).path()) == false)
 	{
 		m_resultMessage = tr("Failed to create directory for output file.");
 		return false;
@@ -163,7 +163,7 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 			return false;
 		}
 
-		keyFileName = VeyonCore::filesystem().privateKeyPath(name);
+		keyFileName = VeyonCore::paths().privateKeyPath(name);
 	}
 	else if (type == m_keyTypePublic)
 	{
@@ -174,7 +174,7 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 			return false;
 		}
 
-		keyFileName = VeyonCore::filesystem().publicKeyPath(name);
+		keyFileName = VeyonCore::paths().publicKeyPath(name);
 	}
 	else
 	{
@@ -188,7 +188,7 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 		return false;
 	}
 
-	if (VeyonCore::filesystem().ensurePathExists(QFileInfo(keyFileName).path()) == false)
+	if (VeyonCore::paths().ensurePathExists(QFileInfo(keyFileName).path()) == false)
 	{
 		m_resultMessage = tr("Failed to create directory for key file.") + QLatin1Char(' ') + m_checkPermissions;
 		return false;
@@ -217,10 +217,10 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 
 QStringList AuthKeysManager::listKeys()
 {
-	const auto privateKeyBaseDir = VeyonCore::filesystem().expandPath(VeyonCore::config().privateKeyBaseDir());
+	const auto privateKeyBaseDir = VeyonCore::paths().expandPath(VeyonCore::config().privateKeyBaseDir());
 	const auto privateKeyDirs = QDir(privateKeyBaseDir).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
 
-	const auto publicKeyBaseDir = VeyonCore::filesystem().expandPath(VeyonCore::config().publicKeyBaseDir());
+	const auto publicKeyBaseDir = VeyonCore::paths().expandPath(VeyonCore::config().publicKeyBaseDir());
 	const auto publicKeyDirs = QDir(publicKeyBaseDir).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
 
 	QStringList keys;
@@ -257,8 +257,8 @@ bool AuthKeysManager::extractPublicFromPrivateKey(const QString& name)
 		return false;
 	}
 
-	const auto privateKeyFileName = VeyonCore::filesystem().privateKeyPath(name);
-	const auto publicKeyFileName = VeyonCore::filesystem().publicKeyPath(name);
+	const auto privateKeyFileName = VeyonCore::paths().privateKeyPath(name);
+	const auto publicKeyFileName = VeyonCore::paths().publicKeyPath(name);
 
 	if (QFileInfo::exists(privateKeyFileName) == false)
 	{
@@ -286,7 +286,7 @@ bool AuthKeysManager::extractPublicFromPrivateKey(const QString& name)
 
 bool AuthKeysManager::writePrivateKeyFile(const CryptoCore::PrivateKey& privateKey, const QString& privateKeyFileName)
 {
-	if (VeyonCore::filesystem().ensurePathExists(QFileInfo(privateKeyFileName).path()) == false)
+	if (VeyonCore::paths().ensurePathExists(QFileInfo(privateKeyFileName).path()) == false)
 	{
 		m_resultMessage = tr("Failed to create directory for private key file \"%1\".").arg(privateKeyFileName) + QLatin1Char(' ') + m_checkPermissions;
 		return false;
@@ -311,7 +311,7 @@ bool AuthKeysManager::writePrivateKeyFile(const CryptoCore::PrivateKey& privateK
 
 bool AuthKeysManager::writePublicKeyFile(const CryptoCore::PublicKey& publicKey, const QString& publicKeyFileName)
 {
-	if (VeyonCore::filesystem().ensurePathExists(QFileInfo(publicKeyFileName).path()) == false)
+	if (VeyonCore::paths().ensurePathExists(QFileInfo(publicKeyFileName).path()) == false)
 	{
 		m_resultMessage = tr("Failed to create directory for public key file \"%1\".").arg(publicKeyFileName) + QLatin1Char(' ') + m_checkPermissions;
 		return false;
@@ -492,11 +492,11 @@ QString AuthKeysManager::keyFilePathFromType(const QString& name, const QString&
 {
 	if (type == m_keyTypePrivate)
 	{
-		return VeyonCore::filesystem().privateKeyPath(name);
+		return VeyonCore::paths().privateKeyPath(name);
 	}
 	else if (type == m_keyTypePublic)
 	{
-		return VeyonCore::filesystem().publicKeyPath(name);
+		return VeyonCore::paths().publicKeyPath(name);
 	}
 
 	return {};

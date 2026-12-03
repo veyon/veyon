@@ -11,8 +11,8 @@
 #include "FileCollectController.h"
 #include "FileCollectDialog.h"
 #include "FileCollectTreeModel.h"
-#include "Filesystem.h"
 #include "FilesystemBrowser.h"
+#include "Paths.h"
 #include "ProgressItemDelegate.h"
 
 #include "ui_FileCollectDialog.h"
@@ -120,7 +120,7 @@ void FileCollectDialog::start()
 		m_controller->setFilePattern(filePattern);
 	}
 
-	if (VeyonCore::filesystem().ensurePathExists(m_controller->outputDirectory()) == false)
+	if (VeyonCore::paths().ensurePathExists(m_controller->outputDirectory()) == false)
 	{
 		QMessageBox::critical(this, tr("Output directory creation failed"),
 							  tr("The output directory \"%1\" does not exist and could not be created. "

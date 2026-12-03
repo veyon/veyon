@@ -13,7 +13,7 @@
 
 #include "Computer.h"
 #include "ComputerController.h"
-#include "Filesystem.h"
+#include "Paths.h"
 #include "Screenshot.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
@@ -40,9 +40,9 @@ void Screenshot::take(const ComputerController::Pointer& computerController)
 		userLogin = tr("unknown");
 	}
 
-	const auto dir = VeyonCore::filesystem().screenshotDirectoryPath();
+	const auto dir = VeyonCore::paths().screenshotDirectoryPath();
 
-	if (VeyonCore::filesystem().ensurePathExists(dir) == false)
+	if (VeyonCore::paths().ensurePathExists(dir) == false)
 	{
 		const auto msg = tr("Could not take a screenshot as directory %1 doesn't exist and couldn't be created.").arg(dir);
 		vCritical() << msg.toUtf8().constData();
@@ -123,7 +123,7 @@ void Screenshot::take(const ComputerController::Pointer& computerController)
 
 	m_image.save(&outputFile, "PNG", 50);
 
-	Q_EMIT VeyonCore::filesystem().screenshotDirectoryModified();
+	Q_EMIT VeyonCore::paths().screenshotDirectoryModified();
 }
 
 

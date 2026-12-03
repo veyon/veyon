@@ -6,9 +6,9 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-#include "Filesystem.h"
+#include "Paths.h"
 
-class FilesystemSafeJoinTest : public QObject
+class PathsSafeJoinTest : public QObject
 {
 	Q_OBJECT
 
@@ -20,7 +20,7 @@ private Q_SLOTS:
 	void safePathComponent();
 };
 
-void FilesystemSafeJoinTest::safeJoin_data()
+void PathsSafeJoinTest::safeJoin_data()
 {
 	QTest::addColumn<QString>("relativePath");
 	QTest::addColumn<bool>("accepted");
@@ -57,7 +57,7 @@ void FilesystemSafeJoinTest::safeJoin_data()
 	QTest::newRow("too-long") << QString(4097, QLatin1Char('a')) << false << QString{};
 }
 
-void FilesystemSafeJoinTest::safeJoin()
+void PathsSafeJoinTest::safeJoin()
 {
 	QFETCH(QString, relativePath);
 	QFETCH(bool, accepted);
@@ -66,7 +66,7 @@ void FilesystemSafeJoinTest::safeJoin()
 	QTemporaryDir temporaryDir;
 	QVERIFY(temporaryDir.isValid());
 
-	const auto result = Filesystem::safeJoin(temporaryDir.path(), relativePath);
+	const auto result = Paths::safeJoin(temporaryDir.path(), relativePath);
 	if (accepted)
 	{
 		QCOMPARE(result, QDir::cleanPath(temporaryDir.path() + QLatin1Char('/') + cleanedPath));
@@ -77,7 +77,7 @@ void FilesystemSafeJoinTest::safeJoin()
 	}
 }
 
-void FilesystemSafeJoinTest::safeJoinRejectsSymlinkEscape()
+void PathsSafeJoinTest::safeJoinRejectsSymlinkEscape()
 {
 #ifdef Q_OS_WIN
 	QSKIP("Creating directory symlinks requires elevated privileges on Windows");
@@ -91,11 +91,11 @@ void FilesystemSafeJoinTest::safeJoinRejectsSymlinkEscape()
 	QVERIFY(QDir().mkpath(outsideDir));
 	QVERIFY(QFile::link(outsideDir, baseDir + QStringLiteral("/link")));
 
-	QVERIFY(Filesystem::safeJoin(baseDir, QStringLiteral("link/x")).isEmpty());
+	QVERIFY(Paths::safeJoin(baseDir, QStringLiteral("link/x")).isEmpty());
 #endif
 }
 
-void FilesystemSafeJoinTest::safePathComponent_data()
+void PathsSafeJoinTest::safePathComponent_data()
 {
 	QTest::addColumn<QString>("component");
 	QTest::addColumn<bool>("accepted");
@@ -116,14 +116,14 @@ void FilesystemSafeJoinTest::safePathComponent_data()
 	QTest::newRow("trailing-dot") << QStringLiteral("x.") << false;
 }
 
-void FilesystemSafeJoinTest::safePathComponent()
+void PathsSafeJoinTest::safePathComponent()
 {
 	QFETCH(QString, component);
 	QFETCH(bool, accepted);
 
-	QCOMPARE(Filesystem::isSafePathComponent(component), accepted);
+	QCOMPARE(Paths::isSafePathComponent(component), accepted);
 }
 
-QTEST_MAIN(FilesystemSafeJoinTest)
+QTEST_MAIN(PathsSafeJoinTest)
 
-#include "FilesystemSafeJoinTest.moc"
+#include "PathsSafeJoinTest.moc"

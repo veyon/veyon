@@ -4,7 +4,7 @@
 #include "Configuration/LocalStore.h"
 #include "ConfigurationManager.h"
 #include "DirectoryBrokerClient.h"
-#include "Filesystem.h"
+#include "Paths.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServiceController.h"
 #include "platform/CoreFunctions.h"
@@ -41,7 +41,7 @@ bool ConfigurationManager::applyConfiguration()
 
 	auto& network = VeyonCore::platform().networkFunctions();
 
-	if (network.configureFirewallException(VeyonCore::filesystem().serverFilePath(),
+	if (network.configureFirewallException(VeyonCore::paths().serverFilePath(),
 										   QStringLiteral("Veyon Server"),
 										   m_configuration.isFirewallExceptionEnabled()) == false)
 	{
@@ -49,7 +49,7 @@ bool ConfigurationManager::applyConfiguration()
 		return false;
 	}
 
-	if (network.configureFirewallException(VeyonCore::filesystem().workerFilePath(),
+	if (network.configureFirewallException(VeyonCore::paths().workerFilePath(),
 										   QStringLiteral("Veyon Worker"),
 										   m_configuration.isFirewallExceptionEnabled()) == false)
 	{

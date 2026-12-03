@@ -8,7 +8,7 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 
-#include "Filesystem.h"
+#include "Paths.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
@@ -43,7 +43,7 @@ bool isPathWithinBase(const QString& path, const QString& base)
 
 
 
-bool Filesystem::isSafePathComponent(const QString& name)
+bool Paths::isSafePathComponent(const QString& name)
 {
 	// Windows device names (incl. COM0/LPT0, superscript digits and CONIN$/CONOUT$) are reserved
 	// regardless of extension; trailing spaces before the extension are ignored by Windows
@@ -66,7 +66,7 @@ bool Filesystem::isSafePathComponent(const QString& name)
 
 
 
-QString Filesystem::safeJoin(const QString& baseDir, const QString& relativePath)
+QString Paths::safeJoin(const QString& baseDir, const QString& relativePath)
 {
 	if (baseDir.isEmpty() || relativePath.isEmpty() || relativePath.size() > 4096 || hasUnsafeCharacters(relativePath))
 	{
@@ -153,7 +153,7 @@ QString Filesystem::safeJoin(const QString& baseDir, const QString& relativePath
 
 
 
-QString Filesystem::expandPath(QString path) const
+QString Paths::expandPath(QString path) const
 {
 	const auto p = QDir::toNativeSeparators(path.replace(QStringLiteral("%HOME%"), QDir::homePath()).replace(QStringLiteral("$HOME"), QDir::homePath()).replace(QStringLiteral("%HOSTNAME%"), QHostInfo::localHostName()).replace(QStringLiteral("$HOSTNAME"), QHostInfo::localHostName()).replace(QStringLiteral("%PROFILE%"), QDir::homePath()).replace(QStringLiteral("$PROFILE"), QDir::homePath()).replace(QStringLiteral("%USER%"), VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName)).replace(QStringLiteral("%DESKTOP%"), QStandardPaths::writableLocation(QStandardPaths::DesktopLocation)).replace(QStringLiteral("%DOCUMENTS%"), QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).replace(QStringLiteral("%DOWNLOADS%"), QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)).replace(QStringLiteral("%PICTURES%"), QStandardPaths::writableLocation(QStandardPaths::PicturesLocation)).replace(QStringLiteral("%VIDEOS%"), QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)).replace(QStringLiteral("%APPDATA%"), VeyonCore::platform().filesystemFunctions().personalAppDataPath()).replace(QStringLiteral("$APPDATA"), VeyonCore::platform().filesystemFunctions().personalAppDataPath()).replace(QStringLiteral("%GLOBALAPPDATA%"), VeyonCore::platform().filesystemFunctions().globalAppDataPath()).replace(QStringLiteral("$GLOBALAPPDATA"), VeyonCore::platform().filesystemFunctions().globalAppDataPath()).replace(QStringLiteral("%TMP%"), QDir::tempPath()).replace(QStringLiteral("$TMP"), QDir::tempPath()).replace(QStringLiteral("%TEMP%"), QDir::tempPath()).replace(QStringLiteral("$TEMP"), QDir::tempPath()));
 
@@ -169,7 +169,7 @@ QString Filesystem::expandPath(QString path) const
 
 
 
-QString Filesystem::shrinkPath(QString path) const
+QString Paths::shrinkPath(QString path) const
 {
 	path = QDir::toNativeSeparators(path);
 
@@ -214,9 +214,9 @@ QString Filesystem::shrinkPath(QString path) const
 
 
 
-bool Filesystem::ensurePathExists(const QString& path) const
+bool Paths::ensurePathExists(const QString& path) const
 {
-	const QString expandedPath = VeyonCore::filesystem().expandPath(path);
+	const QString expandedPath = VeyonCore::paths().expandPath(path);
 
 	if (path.isEmpty() || QDir(expandedPath).exists())
 	{
@@ -244,9 +244,9 @@ bool Filesystem::ensurePathExists(const QString& path) const
 
 
 
-QString Filesystem::privateKeyPath(const QString& name) const
+QString Paths::privateKeyPath(const QString& name) const
 {
-	const QString d = VeyonCore::filesystem().expandPath(VeyonCore::config().privateKeyBaseDir()) +
+	const QString d = VeyonCore::paths().expandPath(VeyonCore::config().privateKeyBaseDir()) +
 		QDir::separator() + name + QDir::separator() + QStringLiteral("key");
 
 	return QDir::toNativeSeparators(d);
@@ -254,9 +254,9 @@ QString Filesystem::privateKeyPath(const QString& name) const
 
 
 
-QString Filesystem::publicKeyPath(const QString& name) const
+QString Paths::publicKeyPath(const QString& name) const
 {
-	const QString d = VeyonCore::filesystem().expandPath(VeyonCore::config().publicKeyBaseDir()) +
+	const QString d = VeyonCore::paths().expandPath(VeyonCore::config().publicKeyBaseDir()) +
 		QDir::separator() + name + QDir::separator() + QStringLiteral("key");
 
 	return QDir::toNativeSeparators(d);
@@ -264,14 +264,14 @@ QString Filesystem::publicKeyPath(const QString& name) const
 
 
 
-QString Filesystem::screenshotDirectoryPath() const
+QString Paths::screenshotDirectoryPath() const
 {
 	return expandPath(VeyonCore::config().screenshotDirectory());
 }
 
 
 
-QString Filesystem::serverFilePath() const
+QString Paths::serverFilePath() const
 {
 	return QDir::toNativeSeparators(QCoreApplication::applicationDirPath() + QDir::separator() +
 									QStringLiteral("veyon-server") + VeyonCore::executableSuffix());
@@ -279,7 +279,7 @@ QString Filesystem::serverFilePath() const
 
 
 
-QString Filesystem::workerFilePath() const
+QString Paths::workerFilePath() const
 {
 	return QDir::toNativeSeparators(QCoreApplication::applicationDirPath() + QDir::separator() +
 									QStringLiteral("veyon-worker") + VeyonCore::executableSuffix());

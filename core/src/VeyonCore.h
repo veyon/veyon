@@ -27,7 +27,7 @@ class AuthenticationCredentials;
 class BuiltinFeatures;
 class CryptoCore;
 class FeatureManager;
-class Filesystem;
+class Paths;
 class IpcClient;
 class IpcEndpointCredentials;
 class Logger;
@@ -199,9 +199,9 @@ public:
 		return *(instance()->m_networkObjectDirectoryManager);
 	}
 
-	static Filesystem& filesystem()
+	static Paths& paths()
 	{
-		return *(instance()->m_filesystem);
+		return *(instance()->m_paths);
 	}
 
 	// connection of a session server to veyon-service (02-ipc.md §6), nullptr if not connected
@@ -302,7 +302,7 @@ private:
 
 	static VeyonCore* s_instance;
 
-	Filesystem* m_filesystem;
+	Paths* m_paths;
 	VeyonConfiguration* m_config;
 	Logger* m_logger;
 	AuthenticationCredentials* m_authenticationCredentials;
