@@ -6,7 +6,8 @@
 #include "AccessControlProvider.h"
 #include "AccessControlRulesTestDialog.h"
 #include "HostAddress.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
+#include "platform/UserFunctions.h"
 
 #include "ui_AccessControlRulesTestDialog.h"
 
@@ -17,7 +18,7 @@ AccessControlRulesTestDialog::AccessControlRulesTestDialog(QWidget* parent) :
 {
 	ui->setupUi(this);
 
-	ui->localUserLineEdit->setText(VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName));
+	ui->localUserLineEdit->setText(VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName));
 	ui->localComputerLineEdit->setText(HostAddress::localFQDN());
 }
 

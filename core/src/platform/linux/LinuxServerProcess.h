@@ -6,7 +6,7 @@
 #include <QProcess>
 
 #include "LinuxLogind.h"
-#include "LinuxUserFunctions.h"
+#include "LinuxUserAccounts.h"
 #include "SecureBuffer.h"
 
 class ServiceDataManager;
@@ -19,7 +19,7 @@ class LinuxServerProcess : public QProcess
 public:
 	explicit LinuxServerProcess(const QProcessEnvironment& processEnvironment,
 								const QString& sessionPath, int sessionId,
-								LinuxUserFunctions::UserId sessionUserId,
+								LinuxUserAccounts::UserId sessionUserId,
 								LinuxLogind::Type sessionType,
 								ServiceDataManager& dataManager,
 								QObject* parent = nullptr);
@@ -28,7 +28,7 @@ public:
 	void start();
 	void stop();
 
-	LinuxUserFunctions::UserId sessionUserId() const
+	LinuxUserAccounts::UserId sessionUserId() const
 	{
 		return m_sessionUserId;
 	}
@@ -41,7 +41,7 @@ public:
 private:
 	void setProcessUserId();
 
-	bool createIpcEndpoint(LinuxUserFunctions::UserId serverUserId, const QString& tlsHostKeyRefusal);
+	bool createIpcEndpoint(LinuxUserAccounts::UserId serverUserId, const QString& tlsHostKeyRefusal);
 	void removeIpcEndpoint();
 	void sendIpcCredentials();
 
@@ -68,7 +68,7 @@ private:
 	const QString m_sessionPath;
 	int m_sessionId;
 	const LinuxLogind::Type m_sessionType;
-	LinuxUserFunctions::UserId m_sessionUserId{LinuxUserFunctions::InvalidUserId};
+	LinuxUserAccounts::UserId m_sessionUserId{LinuxUserAccounts::InvalidUserId};
 	ServiceDataManager& m_dataManager;
 
 	QString m_ipcEndpointName;

@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusReply>
 #include <QDir>
 #include <QFileInfo>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QRegularExpression>
 
 #include "IpcAuthenticationRequest.h"
@@ -16,7 +18,9 @@
 #include "LinuxLogind.h"
 #include "LinuxPlatformConfiguration.h"
 #include "LinuxSessionControl.h"
-#include "LinuxUserFunctions.h"
+#include "LinuxUserAccounts.h"
+#include "LogonHelper.h"
+#include "UserFunctions.h"
 #include "VeyonConfiguration.h"
 
 #define XK_MISCELLANY
@@ -35,21 +39,52 @@
 #undef None
 #endif
 
+namespace Veyon::Platform {
 
-QString LinuxUserFunctions::queryCurrentUserProperty(UserProperty property)
+class UserFunctionsPrivate
+{
+public:
+	QString queryCurrentUserProperty(UserFunctions::UserProperty property);
+
+	QStringList userGroups(bool queryDomainGroups);
+	QStringList groupsOfUser(const QString& username, bool queryDomainGroups);
+	QString userGroupSecurityIdentifier(const QString& groupName);
+
+	bool isAnyUserLoggedOn();
+
+	UserFunctions::UserIdentity queryUserIdentity(const QString& username);
+
+	bool prepareLogon(const QString& username, const UserFunctions::Password& password);
+	bool performLogon(const QString& username, const UserFunctions::Password& password);
+	void logoff();
+
+	bool authenticate(const QString& username, const UserFunctions::Password& password);
+
+private:
+	QString currentUserLoginName() const;
+	QString currentUserFullName() const;
+
+	QDBusConnection m_systemBus = QDBusConnection::systemBus();
+
+	LogonHelper m_logonHelper{};
+};
+
+
+
+QString UserFunctionsPrivate::queryCurrentUserProperty(UserFunctions::UserProperty property)
 {
 	switch (property)
 	{
-	case UserProperty::LoginName: return currentUserLoginName();
-	case UserProperty::FullName: return currentUserFullName();
-	case UserProperty::None: break;
+	case UserFunctions::UserProperty::LoginName: return currentUserLoginName();
+	case UserFunctions::UserProperty::FullName: return currentUserFullName();
+	case UserFunctions::UserProperty::None: break;
 	}
 	return {};
 }
 
 
 
-QStringList LinuxUserFunctions::userGroups(bool queryDomainGroups)
+QStringList UserFunctionsPrivate::userGroups(bool queryDomainGroups)
 {
 	Q_UNUSED(queryDomainGroups)
 
@@ -155,7 +190,7 @@ QStringList LinuxUserFunctions::userGroups(bool queryDomainGroups)
 
 
 
-QStringList LinuxUserFunctions::groupsOfUser(const QString& username, bool queryDomainGroups)
+QStringList UserFunctionsPrivate::groupsOfUser(const QString& username, bool queryDomainGroups)
 {
 	Q_UNUSED(queryDomainGroups)
 
@@ -224,7 +259,7 @@ QStringList LinuxUserFunctions::groupsOfUser(const QString& username, bool query
 
 
 
-QString LinuxUserFunctions::userGroupSecurityIdentifier(const QString& groupName)
+QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupName)
 {
 	const auto group = getgrnam(groupName.toUtf8().constData());
 	if (group)
@@ -237,7 +272,7 @@ QString LinuxUserFunctions::userGroupSecurityIdentifier(const QString& groupName
 
 
 
-bool LinuxUserFunctions::isAnyUserLoggedOn()
+bool UserFunctionsPrivate::isAnyUserLoggedOn()
 {
 	const auto sessions = LinuxLogind::listSessions();
 	for (const auto& session : sessions)
@@ -255,7 +290,7 @@ bool LinuxUserFunctions::isAnyUserLoggedOn()
 
 
 
-bool LinuxUserFunctions::prepareLogon(const QString& username, const Password& password)
+bool UserFunctionsPrivate::prepareLogon(const QString& username, const UserFunctions::Password& password)
 {
 	if (m_logonHelper.prepare(username, password))
 	{
@@ -268,7 +303,7 @@ bool LinuxUserFunctions::prepareLogon(const QString& username, const Password& p
 
 
 
-bool LinuxUserFunctions::performLogon(const QString& username, const Password& password)
+bool UserFunctionsPrivate::performLogon(const QString& username, const UserFunctions::Password& password)
 {
 	LinuxKeyboardInput input;
 
@@ -330,14 +365,14 @@ bool LinuxUserFunctions::performLogon(const QString& username, const Password& p
 
 
 
-void LinuxUserFunctions::logoff()
+void UserFunctionsPrivate::logoff()
 {
 	LinuxCoreFunctions::sessionControl().requestLogout();
 }
 
 
 
-bool LinuxUserFunctions::authenticate(const QString& username, const Password& password)
+bool UserFunctionsPrivate::authenticate(const QString& username, const UserFunctions::Password& password)
 {
 	// a session server started by veyon-service has the credentials of remote masters checked by
 	// the service through the authenticated service IPC (02-ipc.md §6b)
@@ -357,10 +392,10 @@ bool LinuxUserFunctions::authenticate(const QString& username, const Password& p
 
 
 
-LinuxUserFunctions::UserIdentity LinuxUserFunctions::queryUserIdentity(const QString& username)
+UserFunctions::UserIdentity UserFunctionsPrivate::queryUserIdentity(const QString& username)
 {
-	const auto userId = userIdFromName(username);
-	if (userId == InvalidUserId)
+	const auto userId = LinuxUserAccounts::userIdFromName(username);
+	if (userId == LinuxUserAccounts::InvalidUserId)
 	{
 		return {};
 	}
@@ -370,150 +405,7 @@ LinuxUserFunctions::UserIdentity LinuxUserFunctions::queryUserIdentity(const QSt
 
 
 
-LinuxUserFunctions::UserId LinuxUserFunctions::userIdFromName(const QString& username)
-{
-	const auto pw_entry = getpwnam(username.toUtf8().constData());
-
-	if (pw_entry)
-	{
-		return pw_entry->pw_uid;
-	}
-
-	return InvalidUserId;
-}
-
-
-
-LinuxUserFunctions::GroupId LinuxUserFunctions::userGroupIdFromName(const QString& username)
-{
-	const auto pw_entry = getpwnam(username.toUtf8().constData());
-
-	if (pw_entry)
-	{
-		return pw_entry->pw_gid;
-	}
-
-	return InvalidGroupId;
-}
-
-
-
-// sets HOME, USER, LOGNAME and SHELL from the password database and removes XDG base directory
-// variables which point outside the user's home directory
-bool LinuxUserFunctions::setUserEnvironment(QProcessEnvironment& environment, UserId userId)
-{
-	const auto suggestedBufferSize = sysconf(_SC_GETPW_R_SIZE_MAX);
-	QByteArray buffer(suggestedBufferSize > 0 ? int(suggestedBufferSize) : 16384, Qt::Uninitialized);
-
-	struct passwd pwEntry{};
-	struct passwd* result = nullptr;
-	int error = 0;
-	while ((error = getpwuid_r(userId, &pwEntry, buffer.data(), size_t(buffer.size()), &result)) == ERANGE &&
-		   buffer.size() < 1024 * 1024)
-	{
-		buffer.resize(buffer.size() * 2);
-	}
-
-	if (error != 0 || result == nullptr)
-	{
-		vWarning() << "could not look up user with ID" << userId << "-" << (error != 0 ? strerror(error) : "user not found");
-		return false;
-	}
-
-	const auto homeDirectory = QDir::cleanPath(QString::fromUtf8(pwEntry.pw_dir));
-	const auto userName = QString::fromUtf8(pwEntry.pw_name);
-
-	environment.insert(QStringLiteral("HOME"), homeDirectory);
-	environment.insert(QStringLiteral("USER"), userName);
-	environment.insert(QStringLiteral("LOGNAME"), userName);
-	if (pwEntry.pw_shell && *pwEntry.pw_shell)
-	{
-		environment.insert(QStringLiteral("SHELL"), QString::fromUtf8(pwEntry.pw_shell));
-	}
-	else
-	{
-		environment.remove(QStringLiteral("SHELL"));
-	}
-
-	// keep XDG base directories which are located in the home directory (also if it is reached via a
-	// symlink) or in a directory owned by the user (e.g. /var/tmp/<user> with NFS homes), so that
-	// values derived from a wrong HOME (e.g. "/.config") or pointing to other users are dropped
-	const auto homeDirectoryPrefix = homeDirectory.endsWith(QLatin1Char('/')) ? homeDirectory : homeDirectory + QLatin1Char('/');
-	const auto canonicalHomeDirectory = QFileInfo(homeDirectory).canonicalFilePath();
-	const auto isUserDirectory = [&](const QString& path) {
-		if (QDir::isAbsolutePath(path) == false)
-		{
-			return false;
-		}
-
-		if (QDir::cleanPath(path).startsWith(homeDirectoryPrefix))
-		{
-			return true;
-		}
-
-		const QFileInfo fileInfo(path);
-		const auto canonicalPath = fileInfo.canonicalFilePath();
-		if (canonicalPath.isEmpty())
-		{
-			return false;
-		}
-
-		return (canonicalHomeDirectory.isEmpty() == false &&
-				(canonicalPath == canonicalHomeDirectory ||
-				 canonicalPath.startsWith(canonicalHomeDirectory + QLatin1Char('/')))) ||
-			QFileInfo(canonicalPath).ownerId() == userId;
-	};
-
-	for (const auto& variable : {QStringLiteral("XDG_CONFIG_HOME"), QStringLiteral("XDG_DATA_HOME"),
-								 QStringLiteral("XDG_CACHE_HOME"), QStringLiteral("XDG_STATE_HOME")})
-	{
-		if (environment.contains(variable) && isUserDirectory(environment.value(variable)) == false)
-		{
-			vDebug() << "discarding" << variable << "neither below home directory" << homeDirectory
-					 << "nor owned by user";
-			environment.remove(variable);
-		}
-	}
-
-	return true;
-}
-
-
-
-QVariant LinuxUserFunctions::getUserProperty(const QString& userPath, const QString& property, bool logErrors)
-{
-	QDBusInterface loginManager(QStringLiteral("org.freedesktop.login1"),
-								userPath,
-								QStringLiteral("org.freedesktop.DBus.Properties"),
-								QDBusConnection::systemBus());
-
-	if (loginManager.connection().isConnected() == false)
-	{
-		vDebug() << "system bus not connected";
-		return {};
-	}
-
-	const QDBusReply<QDBusVariant> reply = loginManager.call(QStringLiteral("Get"),
-															 QStringLiteral("org.freedesktop.login1.User"),
-															 property);
-
-	if (reply.isValid() == false)
-	{
-		if (logErrors)
-		{
-			vCritical() << "Could not query property" << property
-						<< "of user" << userPath
-						<< "error:" << reply.error().message();
-		}
-		return {};
-	}
-
-	return reply.value().variant();
-}
-
-
-
-QString LinuxUserFunctions::currentUserLoginName() const
+QString UserFunctionsPrivate::currentUserLoginName() const
 {
 	QString username;
 
@@ -525,7 +417,7 @@ QString LinuxUserFunctions::currentUserLoginName() const
 			const auto sessionUserPath = LinuxLogind::getSessionUser(sessionPath);
 			if (sessionUserPath.isEmpty() == false)
 			{
-				username = getUserProperty(sessionUserPath, QStringLiteral("Name")).toString();
+				username = LinuxLogind::getUserProperty(sessionUserPath, QStringLiteral("Name")).toString();
 				if (username.isEmpty() == false)
 				{
 					return username;
@@ -571,7 +463,7 @@ QString LinuxUserFunctions::currentUserLoginName() const
 
 
 
-QString LinuxUserFunctions::currentUserFullName() const
+QString UserFunctionsPrivate::currentUserFullName() const
 {
 	const auto username = currentUserLoginName();
 	const auto pw_entry = getpwnam(username.toUtf8().constData());
@@ -592,3 +484,86 @@ QString LinuxUserFunctions::currentUserFullName() const
 
 	return {};
 }
+
+
+
+UserFunctions::UserFunctions() :
+	d(std::make_unique<UserFunctionsPrivate>())
+{
+}
+
+
+
+UserFunctions::~UserFunctions() = default;
+
+
+
+QString UserFunctions::queryCurrentUserProperty(UserProperty property)
+{
+	return d->queryCurrentUserProperty(property);
+}
+
+
+
+QStringList UserFunctions::userGroups(bool queryDomainGroups)
+{
+	return d->userGroups(queryDomainGroups);
+}
+
+
+
+QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomainGroups)
+{
+	return d->groupsOfUser(username, queryDomainGroups);
+}
+
+
+
+QString UserFunctions::userGroupSecurityIdentifier(const QString& groupName)
+{
+	return d->userGroupSecurityIdentifier(groupName);
+}
+
+
+
+bool UserFunctions::isAnyUserLoggedOn()
+{
+	return d->isAnyUserLoggedOn();
+}
+
+
+
+UserFunctions::UserIdentity UserFunctions::queryUserIdentity(const QString& username)
+{
+	return d->queryUserIdentity(username);
+}
+
+
+
+bool UserFunctions::prepareLogon(const QString& username, const Password& password)
+{
+	return d->prepareLogon(username, password);
+}
+
+
+
+bool UserFunctions::performLogon(const QString& username, const Password& password)
+{
+	return d->performLogon(username, password);
+}
+
+
+
+void UserFunctions::logoff()
+{
+	d->logoff();
+}
+
+
+
+bool UserFunctions::authenticate(const QString& username, const Password& password)
+{
+	return d->authenticate(username, password);
+}
+
+} // namespace Veyon::Platform

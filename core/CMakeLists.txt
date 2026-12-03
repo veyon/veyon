@@ -112,7 +112,6 @@ set(veyoncore_SOURCES
 	src/PasswordDialog.ui
 	src/PlatformCoreFunctions.h
 	src/PlatformPluginInterface.h
-	src/PlatformUserFunctions.h
 	src/Plugin.h
 	src/PluginInterface.h
 	src/PluginManager.cpp
@@ -322,8 +321,7 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsInterferingWindows.cpp
 		src/platform/windows/WindowsInterferingWindows.h
 		src/platform/windows/WindowsSmartObjects.h
-		src/platform/windows/WindowsUserFunctions.cpp
-		src/platform/windows/WindowsUserFunctions.h
+		src/platform/windows/UserFunctionsWindows.cpp
 		src/platform/windows/WtsSessionManager.cpp
 		src/platform/windows/WtsSessionManager.h
 		src/platform/windows/XEventLog.cpp
@@ -372,14 +370,15 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxLogind.cpp
 		src/platform/linux/LinuxLogind.h
 		src/platform/linux/SessionFunctionsLinux.cpp
-		src/platform/linux/LinuxUserFunctions.cpp
-		src/platform/linux/LinuxUserFunctions.h
+		src/platform/linux/LinuxUserAccounts.cpp
+		src/platform/linux/LinuxUserAccounts.h
+		src/platform/linux/UserFunctionsLinux.cpp
 		src/platform/linux/linux.qrc
 		)
 else()
 	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
 endif()
-list(APPEND veyoncore_SOURCES src/platform/FilesystemFunctions.h src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h src/platform/SessionFunctions.h ${platform_SOURCES})
+list(APPEND veyoncore_SOURCES src/platform/FilesystemFunctions.h src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h src/platform/SessionFunctions.h src/platform/UserFunctions.h ${platform_SOURCES})
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/builddata.qrc.in ${CMAKE_CURRENT_BINARY_DIR}/builddata.qrc)
 set(core_RESOURCES
@@ -478,7 +477,7 @@ if(VEYON_BUILD_WINDOWS)
 		set_property(SOURCE
 			${platform_windows_ultravnc_SOURCES}
 			src/platform/windows/DesktopInputController.cpp
-			src/platform/windows/WindowsUserFunctions.cpp
+			src/platform/windows/UserFunctionsWindows.cpp
 			APPEND PROPERTY INCLUDE_DIRECTORIES
 			${ultravnc_DIR}/addon/ms-logon/authSSP
 			${ultravnc_DIR}/winvnc/winvnc
@@ -510,7 +509,7 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxCoreFunctions.cpp
 		src/platform/linux/InputDeviceFunctionsLinux.cpp
 		src/platform/linux/LinuxKeyboardInput.cpp
-		src/platform/linux/LinuxUserFunctions.cpp
+		src/platform/linux/UserFunctionsLinux.cpp
 		PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)
 
 	pkg_check_modules(procps libproc2)

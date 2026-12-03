@@ -9,9 +9,10 @@
 #include "IpcEndpointCredentials.h"
 #include "IpcServer.h"
 #include "LinuxAuthHelperClient.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "ServiceDataManager.h"
 #include "VeyonCore.h"
+#include "platform/UserFunctions.h"
 
 #include <unistd.h>
 
@@ -74,7 +75,7 @@ private:
 	static bool authenticate(const QString& username, const QByteArray& password)
 	{
 		return VeyonCore::platform().userFunctions().authenticate(username,
-																  PlatformUserFunctions::Password(password));
+																  Veyon::Platform::UserFunctions::Password(password));
 	}
 
 private Q_SLOTS:

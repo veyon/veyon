@@ -16,9 +16,10 @@
 #endif
 #include "Filesystem.h"
 #include "LinuxCoreFunctions.h"
+#include "LinuxLogind.h"
 #include "LinuxServerHostKeyPolicy.h"
 #include "LinuxServerProcess.h"
-#include "LinuxUserFunctions.h"
+#include "LinuxUserAccounts.h"
 #include "Random.h"
 #include "ServiceDataManager.h"
 #include "VeyonConfiguration.h"
@@ -33,7 +34,7 @@
 
 LinuxServerProcess::LinuxServerProcess(const QProcessEnvironment& processEnvironment,
 									   const QString& sessionPath, int sessionId,
-									   LinuxUserFunctions::UserId sessionUserId,
+									   LinuxUserAccounts::UserId sessionUserId,
 									   LinuxLogind::Type sessionType,
 									   ServiceDataManager& dataManager,
 									   QObject* parent) :
@@ -72,7 +73,7 @@ void LinuxServerProcess::start()
 	const auto runAsSessionUser = qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS") == false &&
 		(VeyonCore::isDebugging() && QFileInfo::exists(catchsegv)) == false &&
 		m_sessionType == LinuxLogind::Type::Wayland &&
-		m_sessionUserId != LinuxUserFunctions::InvalidUserId;
+		m_sessionUserId != LinuxUserAccounts::InvalidUserId;
 
 	// the launch path is decided before the endpoint since it matters for the TLS host key
 	const auto debugWrapper = qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS") ||
@@ -116,7 +117,7 @@ void LinuxServerProcess::start()
 	}
 	else if (m_sessionType == LinuxLogind::Type::Wayland)
 	{
-		if (m_sessionUserId == LinuxUserFunctions::InvalidUserId)
+		if (m_sessionUserId == LinuxUserAccounts::InvalidUserId)
 		{
 			vCritical() << "failed to determine user ID of session user for" << m_sessionPath;
 		}
@@ -206,7 +207,7 @@ void LinuxServerProcess::stop()
 
 void LinuxServerProcess::setProcessUserId()
 {
-	if (m_sessionUserId != LinuxUserFunctions::InvalidUserId)
+	if (m_sessionUserId != LinuxUserAccounts::InvalidUserId)
 	{
 		// Look up the user's full credential data before dropping privileges
 		const auto pw_entry = getpwuid(m_sessionUserId);
@@ -230,7 +231,7 @@ void LinuxServerProcess::setProcessUserId()
 
 
 
-bool LinuxServerProcess::createIpcEndpoint(LinuxUserFunctions::UserId serverUserId, const QString& tlsHostKeyRefusal)
+bool LinuxServerProcess::createIpcEndpoint(LinuxUserAccounts::UserId serverUserId, const QString& tlsHostKeyRefusal)
 {
 	removeIpcEndpoint();
 

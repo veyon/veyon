@@ -10,10 +10,12 @@
 
 #include <QBuffer>
 
+#include "LogonHelper.h"
+#include "UserFunctions.h"
 #include "VeyonConfiguration.h"
 #include "WindowsCoreFunctions.h"
+#include "WindowsOnScreenKeyboard.h"
 #include "WindowsPlatformConfiguration.h"
-#include "WindowsUserFunctions.h"
 #include "WtsSessionManager.h"
 
 #ifdef VEYON_WITH_ULTRAVNC
@@ -23,10 +25,48 @@
 #define XK_MISCELLANY
 
 #include "keysymdef.h"
-#include "WindowsOnScreenKeyboard.h"
 #endif
 
 #include <vector>
+
+namespace Veyon::Platform {
+
+class UserFunctionsPrivate
+{
+public:
+	QString queryCurrentUserProperty(UserFunctions::UserProperty property);
+
+	QStringList userGroups(bool queryDomainGroups);
+	QStringList groupsOfUser(const QString& username, bool queryDomainGroups);
+	QString userGroupSecurityIdentifier(const QString& groupName);
+
+	bool isAnyUserLoggedOn();
+
+	UserFunctions::UserIdentity queryUserIdentity(const QString& username);
+
+	bool prepareLogon(const QString& username, const UserFunctions::Password& password);
+	bool performLogon(const QString& username, const UserFunctions::Password& password);
+
+	void logoff();
+
+	bool authenticate(const QString& username, const UserFunctions::Password& password);
+
+
+private:
+	static QString currentUserLoginName();
+	static QString currentUserFullName();
+
+	static QString domainFromUsername(const QString& username);
+	static QString domainController(const QString& domainName = {});
+	static QStringList domainUserGroups();
+	static QStringList domainGroupsOfUser(const QString& username);
+
+	static QStringList localUserGroups();
+	static QStringList localGroupsOfUser(const QString& username);
+
+	LogonHelper m_logonHelper{};
+};
+
 
 
 static std::optional<QByteArray> tokenUserSid(HANDLE token)
@@ -93,20 +133,20 @@ static bool isCurrentEffectiveUser(const SmartToken& sessionToken)
 
 
 
-QString WindowsUserFunctions::queryCurrentUserProperty(UserProperty property)
+QString UserFunctionsPrivate::queryCurrentUserProperty(UserFunctions::UserProperty property)
 {
 	switch (property)
 	{
-	case UserProperty::LoginName: return currentUserLoginName();
-	case UserProperty::FullName: return currentUserFullName();
-	case UserProperty::None: break;
+	case UserFunctions::UserProperty::LoginName: return currentUserLoginName();
+	case UserFunctions::UserProperty::FullName: return currentUserFullName();
+	case UserFunctions::UserProperty::None: break;
 	}
 	return {};
 }
 
 
 
-QStringList WindowsUserFunctions::userGroups(bool queryDomainGroups)
+QStringList UserFunctionsPrivate::userGroups(bool queryDomainGroups)
 {
 	auto groupList = localUserGroups();
 
@@ -123,7 +163,7 @@ QStringList WindowsUserFunctions::userGroups(bool queryDomainGroups)
 
 
 
-QStringList WindowsUserFunctions::groupsOfUser(const QString& username, bool queryDomainGroups)
+QStringList UserFunctionsPrivate::groupsOfUser(const QString& username, bool queryDomainGroups)
 {
 	auto groupList = localGroupsOfUser(username);
 
@@ -140,7 +180,7 @@ QStringList WindowsUserFunctions::groupsOfUser(const QString& username, bool que
 
 
 
-QString WindowsUserFunctions::userGroupSecurityIdentifier(const QString& groupName)
+QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupName)
 {
 	WindowsCoreFunctions::SecurityIdentifierBuffer groupSid{};
 	DWORD sidLen = groupSid.size();
@@ -163,7 +203,7 @@ QString WindowsUserFunctions::userGroupSecurityIdentifier(const QString& groupNa
 
 
 
-bool WindowsUserFunctions::isAnyUserLoggedOn()
+bool UserFunctionsPrivate::isAnyUserLoggedOn()
 {
 	const auto sessions = WtsSessionManager::activeSessions();
 	for (const auto session : sessions)
@@ -179,7 +219,7 @@ bool WindowsUserFunctions::isAnyUserLoggedOn()
 
 
 
-WindowsUserFunctions::UserIdentity WindowsUserFunctions::queryUserIdentity(const QString& username)
+UserFunctions::UserIdentity UserFunctionsPrivate::queryUserIdentity(const QString& username)
 {
 	const auto accountName = WindowsCoreFunctions::toWCharArray(username);
 
@@ -216,7 +256,7 @@ WindowsUserFunctions::UserIdentity WindowsUserFunctions::queryUserIdentity(const
 
 
 
-bool WindowsUserFunctions::prepareLogon(const QString& username, const Password& password)
+bool UserFunctionsPrivate::prepareLogon(const QString& username, const UserFunctions::Password& password)
 {
 #ifndef VEYON_WITH_ULTRAVNC
 	Q_UNUSED(username)
@@ -236,7 +276,7 @@ bool WindowsUserFunctions::prepareLogon(const QString& username, const Password&
 
 
 
-bool WindowsUserFunctions::performLogon(const QString& username, const Password& password)
+bool UserFunctionsPrivate::performLogon(const QString& username, const UserFunctions::Password& password)
 {
 #ifndef VEYON_WITH_ULTRAVNC
 	Q_UNUSED(username)
@@ -291,14 +331,14 @@ bool WindowsUserFunctions::performLogon(const QString& username, const Password&
 
 
 
-void WindowsUserFunctions::logoff()
+void UserFunctionsPrivate::logoff()
 {
 	ExitWindowsEx(EWX_LOGOFF | (EWX_FORCE | EWX_FORCEIFHUNG), SHTDN_REASON_MAJOR_OTHER);
 }
 
 
 
-bool WindowsUserFunctions::authenticate(const QString& username, const Password& password)
+bool UserFunctionsPrivate::authenticate(const QString& username, const UserFunctions::Password& password)
 {
 	QString domain;
 	QString user;
@@ -351,7 +391,7 @@ bool WindowsUserFunctions::authenticate(const QString& username, const Password&
 
 
 
-QString WindowsUserFunctions::currentUserLoginName()
+QString UserFunctionsPrivate::currentUserLoginName()
 {
 	const auto sessionId = WtsSessionManager::currentSession();
 
@@ -382,7 +422,7 @@ QString WindowsUserFunctions::currentUserLoginName()
 
 
 
-QString WindowsUserFunctions::currentUserFullName()
+QString UserFunctionsPrivate::currentUserFullName()
 {
 	HANDLE sessionTokenRaw = nullptr;
 	const auto sessionId = WtsSessionManager::currentSession();
@@ -434,7 +474,7 @@ QString WindowsUserFunctions::currentUserFullName()
 
 
 
-QString WindowsUserFunctions::domainFromUsername(const QString& username)
+QString UserFunctionsPrivate::domainFromUsername(const QString& username)
 {
 	const auto nameParts = username.split(QLatin1Char('\\'));
 	if (nameParts.size() > 1)
@@ -447,7 +487,7 @@ QString WindowsUserFunctions::domainFromUsername(const QString& username)
 
 
 
-QString WindowsUserFunctions::domainController(const QString& domainName)
+QString UserFunctionsPrivate::domainController(const QString& domainName)
 {
 	const auto domainNamePointer = domainName.isEmpty() ? nullptr : WindowsCoreFunctions::toConstWCharArray(domainName);
 
@@ -483,7 +523,7 @@ QString WindowsUserFunctions::domainController(const QString& domainName)
 
 
 
-QStringList WindowsUserFunctions::domainUserGroups()
+QStringList UserFunctionsPrivate::domainUserGroups()
 {
 	const auto dc = domainController();
 
@@ -524,7 +564,7 @@ QStringList WindowsUserFunctions::domainUserGroups()
 
 
 
-QStringList WindowsUserFunctions::domainGroupsOfUser(const QString& username)
+QStringList UserFunctionsPrivate::domainGroupsOfUser(const QString& username)
 {
 	const auto dc = domainController(domainFromUsername(username));
 	const auto usernameWithoutDomain = VeyonCore::stripDomain(username);
@@ -569,7 +609,7 @@ QStringList WindowsUserFunctions::domainGroupsOfUser(const QString& username)
 
 
 
-QStringList WindowsUserFunctions::localUserGroups()
+QStringList UserFunctionsPrivate::localUserGroups()
 {
 	LPBYTE outBuffer = nullptr;
 	DWORD entriesRead = 0;
@@ -608,7 +648,7 @@ QStringList WindowsUserFunctions::localUserGroups()
 
 
 
-QStringList WindowsUserFunctions::localGroupsOfUser(const QString& username)
+QStringList UserFunctionsPrivate::localGroupsOfUser(const QString& username)
 {
 	LPBYTE outBuffer = nullptr;
 	DWORD entriesRead = 0;
@@ -645,3 +685,86 @@ QStringList WindowsUserFunctions::localGroupsOfUser(const QString& username)
 
 	return {};
 }
+
+
+
+UserFunctions::UserFunctions() :
+	d(std::make_unique<UserFunctionsPrivate>())
+{
+}
+
+
+
+UserFunctions::~UserFunctions() = default;
+
+
+
+QString UserFunctions::queryCurrentUserProperty(UserProperty property)
+{
+	return d->queryCurrentUserProperty(property);
+}
+
+
+
+QStringList UserFunctions::userGroups(bool queryDomainGroups)
+{
+	return d->userGroups(queryDomainGroups);
+}
+
+
+
+QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomainGroups)
+{
+	return d->groupsOfUser(username, queryDomainGroups);
+}
+
+
+
+QString UserFunctions::userGroupSecurityIdentifier(const QString& groupName)
+{
+	return d->userGroupSecurityIdentifier(groupName);
+}
+
+
+
+bool UserFunctions::isAnyUserLoggedOn()
+{
+	return d->isAnyUserLoggedOn();
+}
+
+
+
+UserFunctions::UserIdentity UserFunctions::queryUserIdentity(const QString& username)
+{
+	return d->queryUserIdentity(username);
+}
+
+
+
+bool UserFunctions::prepareLogon(const QString& username, const Password& password)
+{
+	return d->prepareLogon(username, password);
+}
+
+
+
+bool UserFunctions::performLogon(const QString& username, const Password& password)
+{
+	return d->performLogon(username, password);
+}
+
+
+
+void UserFunctions::logoff()
+{
+	d->logoff();
+}
+
+
+
+bool UserFunctions::authenticate(const QString& username, const Password& password)
+{
+	return d->authenticate(username, password);
+}
+
+} // namespace Veyon::Platform

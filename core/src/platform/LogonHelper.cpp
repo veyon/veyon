@@ -5,7 +5,7 @@
 #include "LogonHelper.h"
 #include "PersistentLogonCredentials.h"
 #include "PlatformPluginInterface.h"
-#include "PlatformUserFunctions.h"
+#include "UserFunctions.h"
 
 
 LogonHelper::LogonHelper(QObject* parent) :

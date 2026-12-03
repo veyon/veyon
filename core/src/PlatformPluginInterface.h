@@ -6,7 +6,6 @@
 #include "PluginInterface.h"
 
 class PlatformCoreFunctions;
-class PlatformUserFunctions;
 
 namespace Veyon::Platform {
 class FilesystemFunctions;
@@ -14,6 +13,7 @@ class InputDeviceFunctions;
 class NetworkFunctions;
 class ServiceFunctions;
 class SessionFunctions;
+class UserFunctions;
 }
 
 // clazy:excludeall=copyable-polymorphic
@@ -27,7 +27,7 @@ public:
 	virtual Veyon::Platform::NetworkFunctions& networkFunctions() = 0;
 	virtual Veyon::Platform::ServiceFunctions& serviceFunctions() = 0;
 	virtual Veyon::Platform::SessionFunctions& sessionFunctions() = 0;
-	virtual PlatformUserFunctions& userFunctions() = 0;
+	virtual Veyon::Platform::UserFunctions& userFunctions() = 0;
 };
 
 using PlatformPluginInterfaceList = QList<PlatformPluginInterface*>;

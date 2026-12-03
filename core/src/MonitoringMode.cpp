@@ -13,11 +13,12 @@
 #include "FeatureWorkerManager.h"
 #include "MonitoringMode.h"
 #include "PlatformCoreFunctions.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "UserIdentificationCache.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServerInterface.h"
 #include "VeyonWorkerInterface.h"
+#include "platform/UserFunctions.h"
 
 
 namespace {
@@ -36,7 +37,7 @@ UserIdentificationCache& userIdentificationCache()
 bool isIdentifyUserFeatureAvailable()
 {
 	return VeyonCore::component() != VeyonCore::Component::Master ||
-		(VeyonCore::config().guestUserProperty() != PlatformUserFunctions::UserProperty::None &&
+		(VeyonCore::config().guestUserProperty() != Veyon::Platform::UserFunctions::UserProperty::None &&
 		 VeyonCore::config().guestUserValue().isEmpty() == false);
 }
 }
@@ -559,8 +560,8 @@ void MonitoringMode::updateUserInfo()
 
 		if (VeyonCore::platform().sessionFunctions().currentSessionHasUser())
 		{
-			const auto userLoginName = VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName);
-			const auto userFullName = VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::FullName);
+			const auto userLoginName = VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName);
+			const auto userFullName = VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::FullName);
 
 			if (!guard)
 			{

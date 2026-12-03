@@ -4,9 +4,9 @@
 #include <QMessageBox>
 
 #include "PlatformPluginInterface.h"
-#include "PlatformUserFunctions.h"
 #include "TextMessageDialog.h"
 #include "VeyonCore.h"
+#include "platform/UserFunctions.h"
 
 #include "ui_TextMessageDialog.h"
 
@@ -19,10 +19,10 @@ TextMessageDialog::TextMessageDialog(QString& msgStr, QString& titleStr, QWidget
 {
 	ui->setupUi(this);
 
-	auto username = VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::FullName);
+	auto username = VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::FullName);
 	if (username.isEmpty())
 	{
-		username = VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName);
+		username = VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName);
 	}
 
 	if (username.isEmpty())
