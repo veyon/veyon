@@ -11,7 +11,7 @@
 // same uid (on Wayland: the student) must not be able to read their memory via ptrace,
 // process_vm_readv, /proc/<pid>/mem or core dumps. All functions only use plain system calls (no
 // Qt logging) since hardenCurrentProcess() has to run as the first statement of main(), before
-// QCoreApplication, VeyonCore and the platform plugin exist and before anything is read from stdin.
+// QCoreApplication, VeyonCore and the platform layer exist and before anything is read from stdin.
 class VEYON_CORE_EXPORT ProcessHardening
 {
 public:

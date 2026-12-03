@@ -115,8 +115,6 @@ set(veyoncore_SOURCES
 	src/PlatformInputDeviceFunctions.h
 	src/PlatformNetworkFunctions.h
 	src/PlatformPluginInterface.h
-	src/PlatformPluginManager.cpp
-	src/PlatformPluginManager.h
 	src/PlatformSecretFunctions.h
 	src/PlatformServiceFunctions.h
 	src/PlatformSessionFunctions.h
@@ -259,6 +257,136 @@ else()
 		)
 endif()
 
+# platform layer (formerly the platform plugins, WP25): exactly one implementation per build
+set(platform_shared_SOURCES
+	src/platform/AuthenticationLimiter.cpp
+	src/platform/AuthenticationLimiter.h
+	src/platform/IpcAuthenticationRequest.cpp
+	src/platform/IpcAuthenticationRequest.h
+	src/platform/LogonHelper.cpp
+	src/platform/LogonHelper.h
+	src/platform/PersistentLogonCredentials.cpp
+	src/platform/PersistentLogonCredentials.h
+	src/platform/PlatformSessionManager.cpp
+	src/platform/PlatformSessionManager.h
+	src/platform/ServiceDataManager.cpp
+	src/platform/ServiceDataManager.h
+	src/platform/ServiceIpcCommandHandler.cpp
+	src/platform/ServiceIpcCommandHandler.h
+	)
+
+if(VEYON_BUILD_WINDOWS)
+	# keyboard input for the user logon (keysym mapping) and SSPI-based user authentication are
+	# based on bundled UltraVNC sources
+	if(WITH_ULTRAVNC)
+		set(platform_windows_ultravnc_SOURCES
+			${ultravnc_DIR}/winvnc/winvnc/vnckeymap.cpp
+			${ultravnc_DIR}/addon/ms-logon/authSSP/authSSP.cpp
+			${ultravnc_DIR}/addon/ms-logon/authSSP/GenClientServerContext.cpp
+			)
+		set(platform_windows_input_SOURCES
+			src/platform/windows/DesktopInputController.cpp
+			src/platform/windows/DesktopInputController.h
+			)
+	endif()
+	set(platform_SOURCES
+		${platform_shared_SOURCES}
+		src/platform/windows/SasEventListener.cpp
+		src/platform/windows/SasEventListener.h
+		src/platform/windows/WindowsCoreFunctions.cpp
+		src/platform/windows/WindowsCoreFunctions.h
+		src/platform/windows/WindowsDeviceFunctions.cpp
+		src/platform/windows/WindowsDeviceFunctions.h
+		src/platform/windows/WindowsFilesystemFunctions.cpp
+		src/platform/windows/WindowsFilesystemFunctions.h
+		src/platform/windows/WindowsInputDeviceFunctions.cpp
+		src/platform/windows/WindowsInputDeviceFunctions.h
+		src/platform/windows/WindowsKeyboardShortcutTrapper.cpp
+		src/platform/windows/WindowsKeyboardShortcutTrapper.h
+		src/platform/windows/WindowsLogFileDirectory.cpp
+		src/platform/windows/WindowsLogFileDirectory.h
+		src/platform/windows/WindowsNetworkFunctions.cpp
+		src/platform/windows/WindowsNetworkFunctions.h
+		src/platform/windows/WindowsPlatformConfiguration.h
+		src/platform/windows/WindowsPlatformConfigurationPage.cpp
+		src/platform/windows/WindowsPlatformConfigurationPage.h
+		src/platform/windows/WindowsPlatformConfigurationPage.ui
+		src/platform/windows/WindowsPlatformPlugin.cpp
+		src/platform/windows/WindowsPlatformPlugin.h
+		src/platform/windows/WindowsSecretFunctions.cpp
+		src/platform/windows/WindowsSecretFunctions.h
+		src/platform/windows/WindowsServerProcess.cpp
+		src/platform/windows/WindowsServerProcess.h
+		src/platform/windows/WindowsServiceControl.cpp
+		src/platform/windows/WindowsServiceControl.h
+		src/platform/windows/WindowsServiceCore.cpp
+		src/platform/windows/WindowsServiceCore.h
+		src/platform/windows/WindowsServiceFunctions.cpp
+		src/platform/windows/WindowsServiceFunctions.h
+		src/platform/windows/WindowsSessionFunctions.cpp
+		src/platform/windows/WindowsSessionFunctions.h
+		src/platform/windows/WindowsSmartObjects.h
+		src/platform/windows/WindowsUserFunctions.cpp
+		src/platform/windows/WindowsUserFunctions.h
+		src/platform/windows/WtsSessionManager.cpp
+		src/platform/windows/WtsSessionManager.h
+		src/platform/windows/XEventLog.cpp
+		src/platform/windows/XEventLog.h
+		src/platform/windows/windows.qrc
+		${platform_windows_input_SOURCES}
+		${platform_windows_ultravnc_SOURCES}
+		)
+elseif(VEYON_BUILD_LINUX)
+	set(platform_SOURCES
+		${platform_shared_SOURCES}
+		src/platform/linux/InputBlockHelper.cpp
+		src/platform/linux/InputBlockHelper.h
+		src/platform/linux/LinuxAuthHelperClient.cpp
+		src/platform/linux/LinuxAuthHelperClient.h
+		src/platform/linux/LinuxCoreFunctions.cpp
+		src/platform/linux/LinuxCoreFunctions.h
+		src/platform/linux/LinuxDBusInterfaces.h
+		src/platform/linux/LinuxDesktopIntegration.h
+		src/platform/linux/LinuxFilesystemFunctions.cpp
+		src/platform/linux/LinuxFilesystemFunctions.h
+		src/platform/linux/LinuxInputDeviceFunctions.cpp
+		src/platform/linux/LinuxInputDeviceFunctions.h
+		src/platform/linux/LinuxKeyboardInput.cpp
+		src/platform/linux/LinuxKeyboardInput.h
+		src/platform/linux/LinuxKeyboardShortcutTrapper.h
+		src/platform/linux/LinuxLogFileDirectory.cpp
+		src/platform/linux/LinuxLogFileDirectory.h
+		src/platform/linux/LinuxNetworkFunctions.cpp
+		src/platform/linux/LinuxNetworkFunctions.h
+		src/platform/linux/LinuxPlatformConfiguration.h
+		src/platform/linux/LinuxPlatformConfigurationPage.cpp
+		src/platform/linux/LinuxPlatformConfigurationPage.h
+		src/platform/linux/LinuxPlatformConfigurationPage.ui
+		src/platform/linux/LinuxPlatformPlugin.cpp
+		src/platform/linux/LinuxPlatformPlugin.h
+		src/platform/linux/LinuxSecretFunctions.cpp
+		src/platform/linux/LinuxSecretFunctions.h
+		src/platform/linux/LinuxServerHostKeyPolicy.cpp
+		src/platform/linux/LinuxServerHostKeyPolicy.h
+		src/platform/linux/LinuxServerProcess.cpp
+		src/platform/linux/LinuxServerProcess.h
+		src/platform/linux/LinuxServiceCore.cpp
+		src/platform/linux/LinuxServiceCore.h
+		src/platform/linux/LinuxServiceFunctions.cpp
+		src/platform/linux/LinuxServiceFunctions.h
+		src/platform/linux/LinuxSessionControl.cpp
+		src/platform/linux/LinuxSessionControl.h
+		src/platform/linux/LinuxSessionFunctions.cpp
+		src/platform/linux/LinuxSessionFunctions.h
+		src/platform/linux/LinuxUserFunctions.cpp
+		src/platform/linux/LinuxUserFunctions.h
+		src/platform/linux/linux.qrc
+		)
+else()
+	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
+endif()
+list(APPEND veyoncore_SOURCES src/platform/Platform.h ${platform_SOURCES})
+
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/builddata.qrc.in ${CMAKE_CURRENT_BINARY_DIR}/builddata.qrc)
 set(core_RESOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/resources/core.qrc
@@ -331,6 +459,103 @@ endif()
 
 if(VEYON_BUILD_WINDOWS)
 	target_compile_definitions(veyon-core PUBLIC _WIN32_WINNT=0x0602)
+endif()
+
+# dependencies of the platform layer
+target_include_directories(veyon-core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/platform)
+
+if(VEYON_BUILD_WINDOWS)
+	set(QT_NO_PRIVATE_MODULE_WARNING ON)
+	find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+
+	target_include_directories(veyon-core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/windows)
+	target_link_libraries(veyon-core PRIVATE
+		Qt6::GuiPrivate
+		-lwtsapi32 -lnetapi32 -luserenv -limm32 -lntdll -linterception -liphlpapi -lsetupapi -lsecur32 -lcrypt32)
+
+	# e.g. MSVC-only pragmas in Windows headers
+	target_compile_options(veyon-core PRIVATE -Wno-unknown-pragmas)
+	set_source_files_properties(src/platform/windows/WindowsNetworkFunctions.cpp PROPERTIES
+		SKIP_UNITY_BUILD_INCLUSION TRUE SKIP_PRECOMPILE_HEADERS TRUE)
+
+	if(WITH_ULTRAVNC)
+		# only for the sources using UltraVNC headers: e.g. its rfb/rfbproto.h would shadow the one of
+		# libvncclient
+		set_property(SOURCE
+			${platform_windows_ultravnc_SOURCES}
+			src/platform/windows/DesktopInputController.cpp
+			src/platform/windows/WindowsUserFunctions.cpp
+			APPEND PROPERTY INCLUDE_DIRECTORIES
+			${ultravnc_DIR}/addon/ms-logon/authSSP
+			${ultravnc_DIR}/winvnc/winvnc
+			${ultravnc_DIR})
+		target_compile_definitions(veyon-core PRIVATE ULTRAVNC_VEYON_SUPPORT VEYON_WITH_ULTRAVNC)
+		# defines XK_KOREAN itself, which veyon-core defines for VncView.cpp
+		set_property(SOURCE ${ultravnc_DIR}/winvnc/winvnc/vnckeymap.cpp APPEND PROPERTY COMPILE_OPTIONS -UXK_KOREAN)
+		set_source_files_properties(${ultravnc_DIR}/winvnc/winvnc/vnckeymap.cpp PROPERTIES
+			SKIP_PRECOMPILE_HEADERS TRUE SKIP_UNITY_BUILD_INCLUSION TRUE)
+		set_property(SOURCE ${platform_windows_ultravnc_SOURCES} APPEND PROPERTY COMPILE_OPTIONS
+			-flarge-source-files -Wno-misleading-indentation)
+	else()
+		message(STATUS "veyon-core: building without UltraVNC - SSPI-based user authentication and user logon via keyboard input are not available")
+	endif()
+elseif(VEYON_BUILD_LINUX)
+	if(WITH_QT6)
+		find_package(Qt6 COMPONENTS DBus REQUIRED)
+	else()
+		find_package(Qt5DBus REQUIRED)
+	endif()
+	find_package(X11 REQUIRED)
+	find_package(PkgConfig REQUIRED)
+
+	target_include_directories(veyon-core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/linux)
+	target_link_libraries(veyon-core PRIVATE Qt${QT_MAJOR_VERSION}::DBus ${X11_LIBRARIES})
+
+	# X11 headers define macros such as None
+	set_source_files_properties(
+		src/platform/linux/LinuxCoreFunctions.cpp
+		src/platform/linux/LinuxInputDeviceFunctions.cpp
+		src/platform/linux/LinuxKeyboardInput.cpp
+		src/platform/linux/LinuxUserFunctions.cpp
+		PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)
+
+	pkg_check_modules(procps libproc2)
+	if(procps_FOUND)
+		target_compile_definitions(veyon-core PRIVATE HAVE_LIBPROC2)
+		include(CheckCXXSourceCompiles)
+		check_cxx_source_compiles("#include <libproc2/pids.h>
+			int main()
+			{
+			pids_stack* stack = nullptr;
+			(void) PIDS_VAL(0, s_int, stack);
+			}
+			" LIBPROC2_PIDS_VAL_NEW_API)
+		if(NOT LIBPROC2_PIDS_VAL_NEW_API)
+			target_compile_definitions(veyon-core PRIVATE LIBPROC2_PIDS_VAL_OLD_API)
+		endif()
+	else()
+		pkg_check_modules(procps libprocps)
+		if(procps_FOUND)
+			target_compile_definitions(veyon-core PRIVATE HAVE_LIBPROCPS)
+		else()
+			message(FATAL_ERROR "libproc2/libprocps not found")
+		endif()
+	endif()
+	target_include_directories(veyon-core PRIVATE ${procps_INCLUDE_DIRS})
+	target_link_libraries(veyon-core PRIVATE ${procps_LDFLAGS})
+
+	pkg_check_modules(fakekey libfakekey)
+	if(fakekey_FOUND)
+		target_include_directories(veyon-core PRIVATE ${fakekey_INCLUDE_DIRS})
+		target_link_libraries(veyon-core PRIVATE ${fakekey_LDFLAGS})
+	else()
+		target_sources(veyon-core PRIVATE ${libfakekey_DIR}/src/libfakekey.c)
+		set_source_files_properties(${libfakekey_DIR}/src/libfakekey.c PROPERTIES
+			COMPILE_FLAGS "-Wno-deprecated-declarations -Wno-pointer-sign"
+			SKIP_PRECOMPILE_HEADERS TRUE)
+		target_include_directories(veyon-core PRIVATE ${libfakekey_DIR})
+		target_link_libraries(veyon-core PRIVATE ${X11_XTest_LIB})
+	endif()
 endif()
 
 if(WITH_PCH)

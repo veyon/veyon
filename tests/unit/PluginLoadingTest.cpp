@@ -107,7 +107,7 @@ private Q_SLOTS:
 		QVERIFY(message.first().contains(QStringLiteral("veyonMissingSymbolForTest")));
 		QCOMPARE(PluginManager::incompatiblePluginFiles(), QStringList{filePath});
 
-		// further attempts (e.g. loadPlatformPlugins() and loadPlugins()) do not log again
+		// further attempts (e.g. by another PluginManager) do not log again
 		QPluginLoader anotherPluginLoader(filePath);
 		QCOMPARE(PluginManager::loadPluginInstance(anotherPluginLoader), nullptr);
 		QCOMPARE(messageCount(QStringLiteral("is incompatible with this Veyon version")), 1);

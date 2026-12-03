@@ -5,8 +5,8 @@
 #include <QDBusConnection>
 #include <QDBusError>
 
-#include "../LinuxDBusInterfaces.h"
-#include "../LinuxPlatformConfiguration.h"
+#include "LinuxDBusInterfaces.h"
+#include "LinuxPlatformConfiguration.h"
 #include "VeyonConfiguration.h"
 
 #include <cstdlib>

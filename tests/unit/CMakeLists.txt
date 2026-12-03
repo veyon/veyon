@@ -38,6 +38,9 @@ if(WITH_TESTS)
 endif()
 
 if(WITH_TESTS AND VEYON_BUILD_LINUX)
+	# Some tests compile single sources of the platform layer although veyon-core contains them
+	# (WP25 step 1): they test them in isolation, and on Windows veyon-core only exports
+	# VEYON_CORE_EXPORT symbols. Step 2 exports the platform classes and drops these copies.
 
 	find_package(X11 REQUIRED)
 
@@ -47,12 +50,12 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	#
 	add_executable(LinuxKeyboardMappingTest
 		LinuxKeyboardMappingTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux/LinuxKeyboardInput.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxKeyboardInput.cpp
 		${CMAKE_SOURCE_DIR}/3rdparty/libfakekey/src/libfakekey.c
 	)
 
 	target_include_directories(LinuxKeyboardMappingTest PRIVATE
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux
 		${CMAKE_SOURCE_DIR}/3rdparty/libfakekey
 		${CMAKE_SOURCE_DIR}/core/src
 		${CMAKE_SOURCE_DIR}/core/src/Configuration
@@ -81,11 +84,11 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_executable(LinuxSessionControlTest
 		LinuxSessionControlTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux/LinuxSessionControl.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxSessionControl.cpp
 	)
 	set_default_target_properties(LinuxSessionControlTest)
 
-	target_include_directories(LinuxSessionControlTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/linux)
+	target_include_directories(LinuxSessionControlTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 
 	target_link_libraries(LinuxSessionControlTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
@@ -167,8 +170,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 			FileCollectTest.cpp
 		)
 
-		add_dependencies(FileCollectTest linux-platform)
-
 		target_include_directories(FileCollectTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/filetransfer)
 
 		target_link_libraries(FileCollectTest PRIVATE
@@ -200,11 +201,11 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	# LinuxServerHostKeyPolicyTest: TLS host key decision for session servers (T-PROC-02)
 	add_executable(LinuxServerHostKeyPolicyTest
 		LinuxServerHostKeyPolicyTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux/LinuxServerHostKeyPolicy.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxServerHostKeyPolicy.cpp
 	)
 	set_default_target_properties(LinuxServerHostKeyPolicyTest)
 
-	target_include_directories(LinuxServerHostKeyPolicyTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/linux)
+	target_include_directories(LinuxServerHostKeyPolicyTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 
 	target_link_libraries(LinuxServerHostKeyPolicyTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
@@ -219,15 +220,15 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		TlsHostKeyIpcTest.cpp
 		core/TlsTestHostCredentials.h
 		core/PkiTestCertificates.h
-		${CMAKE_SOURCE_DIR}/plugins/platform/common/AuthenticationLimiter.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/common/IpcAuthenticationRequest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/common/ServiceIpcCommandHandler.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/AuthenticationLimiter.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/IpcAuthenticationRequest.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/ServiceIpcCommandHandler.cpp
 	)
 	set_default_target_properties(TlsHostKeyIpcTest)
 
 	target_include_directories(TlsHostKeyIpcTest PRIVATE
 		${CMAKE_CURRENT_SOURCE_DIR}/core
-		${CMAKE_SOURCE_DIR}/plugins/platform/common
+		${CMAKE_SOURCE_DIR}/core/src/platform
 	)
 	target_compile_definitions(TlsHostKeyIpcTest PRIVATE OPENSSL_API_COMPAT=10101)
 
@@ -269,14 +270,14 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME ProcessHardeningTest COMMAND ProcessHardeningTest)
 
-	# LinuxSecretFunctionsTest: SecretStore backend of the Linux platform plugin (03-secretstore-config.md §2, §6)
+	# LinuxSecretFunctionsTest: SecretStore backend of the Linux platform layer (03-secretstore-config.md §2, §6)
 	add_executable(LinuxSecretFunctionsTest
 		LinuxSecretFunctionsTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux/LinuxSecretFunctions.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxSecretFunctions.cpp
 	)
 	set_default_target_properties(LinuxSecretFunctionsTest)
 
-	target_include_directories(LinuxSecretFunctionsTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/linux)
+	target_include_directories(LinuxSecretFunctionsTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 
 	target_link_libraries(LinuxSecretFunctionsTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
@@ -286,8 +287,8 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME LinuxSecretFunctionsTest COMMAND LinuxSecretFunctionsTest)
 
-	set(PLATFORM_LINUX_SOURCE_DIR ${CMAKE_SOURCE_DIR}/plugins/platform/linux)
-	set(PLATFORM_COMMON_SOURCE_DIR ${CMAKE_SOURCE_DIR}/plugins/platform/common)
+	set(PLATFORM_LINUX_SOURCE_DIR ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
+	set(PLATFORM_COMMON_SOURCE_DIR ${CMAKE_SOURCE_DIR}/core/src/platform)
 
 	if(WITH_QT6)
 		find_package(Qt6 COMPONENTS DBus REQUIRED)
@@ -296,7 +297,7 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	endif()
 
 	# LinuxServiceAuthenticationTest: Logon authentication of the session server through the
-	# service IPC with the real platform plugin and ServiceDataManager (02-ipc.md §6b)
+	# service IPC with the real platform layer and ServiceDataManager (02-ipc.md §6b)
 	add_executable(LinuxServiceAuthenticationTest
 		LinuxServiceAuthenticationTest.cpp
 		${PLATFORM_COMMON_SOURCE_DIR}/AuthenticationLimiter.cpp
@@ -306,7 +307,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		${PLATFORM_LINUX_SOURCE_DIR}/LinuxAuthHelperClient.cpp
 	)
 	set_default_target_properties(LinuxServiceAuthenticationTest)
-	add_dependencies(LinuxServiceAuthenticationTest linux-platform)
 	target_include_directories(LinuxServiceAuthenticationTest PRIVATE
 		${PLATFORM_LINUX_SOURCE_DIR}
 		${PLATFORM_COMMON_SOURCE_DIR}
@@ -324,7 +324,7 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	# match their properties (03-secretstore-config.md §3a)
 	add_executable(SecretPropertyPluginsTest SecretPropertyPluginsTest.cpp)
 	set_default_target_properties(SecretPropertyPluginsTest)
-	add_dependencies(SecretPropertyPluginsTest linux-platform external-vnc-server)
+	add_dependencies(SecretPropertyPluginsTest external-vnc-server)
 	if(TARGET ldap)
 		add_dependencies(SecretPropertyPluginsTest ldap)
 		target_compile_definitions(SecretPropertyPluginsTest PRIVATE VEYON_TEST_WITH_LDAP_PLUGIN)
@@ -339,11 +339,11 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	# LinuxLogFileDirectoryTest: log file directories of root and unprivileged processes (WP23)
 	add_executable(LinuxLogFileDirectoryTest
 		LinuxLogFileDirectoryTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux/LinuxFilesystemFunctions.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux/LinuxLogFileDirectory.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxFilesystemFunctions.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxLogFileDirectory.cpp
 	)
 	set_default_target_properties(LinuxLogFileDirectoryTest)
-	target_include_directories(LinuxLogFileDirectoryTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/linux)
+	target_include_directories(LinuxLogFileDirectoryTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 	target_link_libraries(LinuxLogFileDirectoryTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
@@ -358,18 +358,17 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 	set_default_target_properties(LinuxUserProcessTest)
 	target_include_directories(LinuxUserProcessTest PRIVATE
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux
-		$<TARGET_PROPERTY:linux-platform,INCLUDE_DIRECTORIES>
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux
+		$<TARGET_PROPERTY:veyon-core,INCLUDE_DIRECTORIES>
 	)
 	target_compile_definitions(LinuxUserProcessTest PRIVATE
-		$<TARGET_PROPERTY:linux-platform,COMPILE_DEFINITIONS>
+		$<TARGET_PROPERTY:veyon-core,COMPILE_DEFINITIONS>
 	)
 	target_link_libraries(LinuxUserProcessTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
 		Qt${QT_MAJOR_VERSION}::DBus
 		veyon-core
-		linux-platform
 	)
 	add_test(NAME LinuxUserProcessTest COMMAND LinuxUserProcessTest)
 	set_tests_properties(LinuxUserProcessTest PROPERTIES TIMEOUT 60)
@@ -380,18 +379,17 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 	set_default_target_properties(LinuxUserFunctionsTest)
 	target_include_directories(LinuxUserFunctionsTest PRIVATE
-		${CMAKE_SOURCE_DIR}/plugins/platform/linux
-		$<TARGET_PROPERTY:linux-platform,INCLUDE_DIRECTORIES>
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux
+		$<TARGET_PROPERTY:veyon-core,INCLUDE_DIRECTORIES>
 	)
 	target_compile_definitions(LinuxUserFunctionsTest PRIVATE
-		$<TARGET_PROPERTY:linux-platform,COMPILE_DEFINITIONS>
+		$<TARGET_PROPERTY:veyon-core,COMPILE_DEFINITIONS>
 	)
 	target_link_libraries(LinuxUserFunctionsTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
 		Qt${QT_MAJOR_VERSION}::DBus
 		veyon-core
-		linux-platform
 	)
 	add_test(NAME LinuxUserFunctionsTest COMMAND LinuxUserFunctionsTest)
 
@@ -401,7 +399,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 			DesktopServicesFeatureTest.cpp
 		)
 		set_default_target_properties(DesktopServicesFeatureTest)
-		add_dependencies(DesktopServicesFeatureTest linux-platform)
 		target_include_directories(DesktopServicesFeatureTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/desktopservices)
 		target_link_libraries(DesktopServicesFeatureTest PRIVATE
 			Qt${QT_MAJOR_VERSION}::Test
@@ -413,13 +410,12 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		set_tests_properties(DesktopServicesFeatureTest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 	endif()
 
-	# LoggerTest: Logger with the Linux platform plugin in child processes (unprivileged user, root
+	# LoggerTest: Logger with the Linux platform layer in child processes (unprivileged user, root
 	# in a private mount namespace with a tmpfs on /var/log; WP23)
 	add_executable(LoggerTest
 		LoggerTest.cpp
 	)
 	set_default_target_properties(LoggerTest)
-	add_dependencies(LoggerTest linux-platform)
 	target_link_libraries(LoggerTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
@@ -494,7 +490,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 		add_executable(CaptureHelperCoreTest CaptureHelperCoreTest.cpp)
 		set_default_target_properties(CaptureHelperCoreTest)
-		add_dependencies(CaptureHelperCoreTest linux-platform)
 		target_link_libraries(CaptureHelperCoreTest PRIVATE
 			Qt${QT_MAJOR_VERSION}::Test
 			Qt${QT_MAJOR_VERSION}::Core

@@ -1,6 +1,6 @@
 include(BuildVeyonFuzzer)
 
-set(PLATFORM_COMMON_DIR ${CMAKE_SOURCE_DIR}/plugins/platform/common)
+set(PLATFORM_COMMON_DIR ${CMAKE_SOURCE_DIR}/core/src/platform)
 
 build_veyon_fuzzer(ipcauthenticationrequest
 	main.cpp

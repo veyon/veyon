@@ -56,7 +56,7 @@ int main(int argc, char** argv)
 	QGuiApplication::setDesktopFileName(QStringLiteral("io.veyon.veyon-server"));
 	QGuiApplication app(argc, argv);
 
-	// dumpable: platform plugin, read-only configuration, logger and session ID only; neither
+	// dumpable: platform layer, read-only configuration, logger and session ID only; neither
 	// service IPC nor SecretStore
 	VeyonCore core(&app, VeyonCore::Component::CaptureHelper, QStringLiteral("CaptureHelper"),
 				   VeyonCore::minimalInitialization());

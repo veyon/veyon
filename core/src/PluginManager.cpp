@@ -61,13 +61,6 @@ PluginManager::~PluginManager()
 
 
 
-void PluginManager::loadPlatformPlugins()
-{
-	loadPlugins(QStringLiteral("*-platform") + VeyonCore::sharedLibrarySuffix());
-}
-
-
-
 void PluginManager::loadPlugins()
 {
 	loadPlugins(QStringLiteral("*") + VeyonCore::sharedLibrarySuffix());
@@ -112,8 +105,9 @@ void PluginManager::registerExtraPluginInterface(QObject* pluginObject)
 		m_pluginInterfaces += pluginInterface;
 		m_pluginObjects += pluginObject;
 
-		// registered after the legacy secret migration (VeyonCore::initFeatures()), i.e. legacy
-		// values of these rows are migrated at the next privileged start only
+		// the built-in features and CLI commands are registered after the legacy secret migration
+		// (VeyonCore::initFeatures()), i.e. legacy values of their rows are migrated at the next
+		// privileged start only; the platform layer is registered before it
 		Configuration::SecretPropertyRegistry::addPluginProperties(*pluginInterface);
 	}
 }
@@ -290,8 +284,7 @@ void PluginManager::initPluginSearchPath()
 		QCoreApplication::addLibraryPath(pluginSearchPath);
 	}
 #if defined(VEYON_WITH_TESTS)
-	for (const auto& baseDir : {QStringLiteral(CMAKE_BINARY_DIR "/plugins/platform"),
-								QStringLiteral(CMAKE_BINARY_DIR "/plugins/vncserver"),
+	for (const auto& baseDir : {QStringLiteral(CMAKE_BINARY_DIR "/plugins/vncserver"),
 								QStringLiteral(CMAKE_BINARY_DIR "/plugins/")})
 	{
 		const auto pluginDirs = QDir(baseDir).entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
@@ -324,6 +317,18 @@ void PluginManager::loadPlugins(const QString& nameFilter)
 			continue;
 		}
 
+		// the platform plugins of Veyon < 4.12 are part of veyon-core now and must not be loaded a
+		// second time if an update left them behind
+		if (fileName.startsWith(QLatin1String("linux-platform.")) ||
+			fileName.startsWith(QLatin1String("windows-platform.")))
+		{
+			if (m_noDebugMessages == false)
+			{
+				vDebug() << "ignoring obsolete platform plugin" << fileInfo.filePath();
+			}
+			continue;
+		}
+
 		auto pluginLoader = new QPluginLoader(fileInfo.filePath(), this);
 		auto pluginObject = loadPluginInstance(*pluginLoader);
 		auto pluginInterface = qobject_cast<PluginInterface*>(pluginObject);
@@ -351,12 +356,11 @@ void PluginManager::loadPlugins(const QString& nameFilter)
 							<< "does not implement the plugin interface of this Veyon version and was not loaded";
 			}
 			// loadPluginInstance() calls QPluginLoader::load() explicitly, which takes an unload reference
-			// even if the library has been loaded by another QPluginLoader already (e.g. platform plugins
-			// are loaded by both loadPlatformPlugins() and loadPlugins()). Deleting a QPluginLoader does not
+			// even if the library has been loaded by another QPluginLoader already. Deleting a QPluginLoader does not
 			// release this reference, so balance it here. Otherwise the plugin instance is not deleted in
 			// ~PluginManager() but only by QtCore's library cleanup at process exit, i.e. after the
 			// application object has been destroyed, which crashes in plugins owning GUI objects such as
-			// the dummy QWindow of the Windows platform plugin.
+			// a dummy QWindow.
 			pluginLoader->unload();
 			delete pluginLoader;
 		}
