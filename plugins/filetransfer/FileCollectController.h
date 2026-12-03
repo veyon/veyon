@@ -69,6 +69,10 @@ public:
 	void setFilePattern(const QString& pattern);
 	void setSubfolderHandling(SubfolderHandling subfolderHandling);
 	void setDestinationDirectory(const QString& destDir);
+	void setGroupingMode(CollectedFilesGroupingMode mode);
+	void setCollectionDirectory(CollectionDirectory dir);
+	void setSelectedFiles(const QStringList& files);
+	bool hasCollection(FileCollection::Id collectionId) const;
 
 	QString collectSourceDirectory() const { return m_collectSourceDirectory; }
 	QString filePattern() const { return m_filePattern; }
@@ -151,6 +155,7 @@ private:
 
 	QString m_collectSourceDirectory;
 	QString m_filePattern;
+	QStringList m_selectedFiles;
 	SubfolderHandling m_subfolderHandling = SubfolderHandling::Default;
 
 	bool m_running = false;

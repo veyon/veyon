@@ -62,7 +62,8 @@ static QStringList listFilesInDirectory(const QString& dirPath, const QList<QReg
 FileCollectWorker::FileCollectWorker(FileTransferPlugin* plugin,
 									 const QString& sourceDirectory,
 									 const QString& filePattern,
-									 bool collectRecursively) :
+									 bool collectRecursively,
+									 const QStringList& explicitFiles) :
 	QObject(plugin),
 	m_configuration(plugin->configuration()),
 	m_sourceDirectory(sourceDirectory.isEmpty() ?
@@ -71,7 +72,8 @@ FileCollectWorker::FileCollectWorker(FileTransferPlugin* plugin,
 							   sourceDirectory :
 							   QDir::toNativeSeparators(QDir::homePath() + QLatin1Char('/') + sourceDirectory))),
 	m_filePattern(filePattern),
-	m_collectRecursively(collectRecursively || m_configuration.collectFilesRecursively())
+	m_collectRecursively(collectRecursively || m_configuration.collectFilesRecursively()),
+	m_explicitFiles(explicitFiles)
 {
 	if (m_sourceDirectory.endsWith(QDir::separator()) == false)
 	{
@@ -144,6 +146,25 @@ bool FileCollectWorker::currentFileAtEnd() const
 
 void FileCollectWorker::initFiles()
 {
+	if (m_explicitFiles.isEmpty() == false)
+	{
+		m_files.clear();
+		for (const auto& fileName : std::as_const(m_explicitFiles))
+		{
+			if (Filesystem::isSafePathComponent(fileName) == false)
+			{
+				vWarning() << "rejecting unsafe explicit file name" << fileName;
+				continue;
+			}
+			const QFileInfo fi(m_sourceDirectory + fileName);
+			if (fi.exists() && fi.isFile() && fi.isReadable())
+			{
+				m_files.append(fileName);
+			}
+		}
+		return;
+	}
+
 	m_files = listFilesInDirectory(m_sourceDirectory, excludeRegExes(), m_collectRecursively);
 
 	m_files = filterFilesByPattern(m_files, m_filePattern);

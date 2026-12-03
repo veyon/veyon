@@ -4,14 +4,19 @@
 #pragma once
 
 #include <QFile>
+#include <QPointer>
+#include <QSet>
+#include <functional>
 
 #include "ConfigurationPagePluginInterface.h"
 #include "FeatureProviderInterface.h"
 #include "FileCollection.h"
 #include "FileTransferConfiguration.h"
+#include "RemoteFileBrowser.h"
 
 class FileCollectWorker;
 class FileTransferController;
+class RemoteFileBrowserController;
 
 class FileTransferPlugin : public QObject, FeatureProviderInterface, PluginInterface, ConfigurationPagePluginInterface
 {
@@ -32,6 +37,11 @@ public:
 		FinishFileCollection,
 		RetryFileTransfer,
 		SkipFileTransfer,
+		BrowseDirectory,
+		CloseFileBrowser,
+		QueryBrowseRoots,
+		BrowseFileContent,
+		DeleteRemotePath,
 	};
 	Q_ENUM(FeatureCommand)
 
@@ -48,6 +58,22 @@ public:
 		FilePattern,
 		CollectRecursively,
 		DestinationDirectory,
+		BrowserSessionId,
+		DirectoryPath,
+		ParentDirectory,
+		DirectoryEntries,
+		IncludeHidden,
+		Success,
+		ErrorMessage,
+		BrowserRequestId,
+		BrowseOffset,
+		BrowseTotalCount,
+		BrowseIsLastPage,
+		BrowseRoots,
+		BrowseFileData,
+		BrowseFileSize,
+		BrowseIsTruncated,
+		BrowseMaxBytes,
 	};
 	Q_ENUM(Argument)
 
@@ -129,7 +155,31 @@ public:
 									   ComputerControlInterface::Pointer computerControlInterface,
 									   const QString& sourceDirectory,
 									   const QString& filePattern,
-									   FileCollectController::SubfolderHandling subfolderHandling);
+									   FileCollectController::SubfolderHandling subfolderHandling,
+									   const QStringList& explicitFiles = {});
+	void sendQueryBrowseRootsMessage(const QUuid& sessionId,
+									   ComputerControlInterface::Pointer computerControlInterface);
+	void sendBrowseDirectoryMessage(const QUuid& sessionId,
+									ComputerControlInterface::Pointer computerControlInterface,
+									const QString& directoryPath,
+									bool includeHidden,
+									int offset = 0,
+									const QUuid& requestId = {});
+	void sendReadBrowseFileMessage(const QUuid& sessionId,
+								   ComputerControlInterface::Pointer computerControlInterface,
+								   const QString& filePath,
+								   qint64 maxBytes = 0);
+	void sendDeleteRemotePathMessage(const QUuid& sessionId,
+									 ComputerControlInterface::Pointer computerControlInterface,
+									 const QString& remotePath);
+	void sendCloseFileBrowserMessage(const QUuid& sessionId,
+									 ComputerControlInterface::Pointer computerControlInterface);
+	static bool processBrowseRequest(const FeatureMessage& request, FeatureMessage& reply, const QString& homePath = {});
+	void startUploadToDirectory(QWidget* parent,
+								ComputerControlInterface::Pointer computerControlInterface,
+								const QStringList& files,
+								const QString& destinationDirectory,
+								const std::function<void()>& onFinished = {});
 	void sendFinishFileCollectionMessage(const FileCollection& collection,
 										 ComputerControlInterface::Pointer computerControlInterface);
 
@@ -148,11 +198,15 @@ private:
 
 	bool handleDistributeFilesMessage(const FeatureMessage& message);
 	bool handleCollectFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message);
+	bool handleBrowseFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message);
+	void pruneDeadBrowserContexts();
 
 	bool controlDistributeFilesFeature(Operation operation, const QVariantMap& arguments,
 									   const ComputerControlInterfaceList& computerControlInterfaces);
 	bool controlCollectFilesFeature(Operation operation, const QVariantMap& arguments,
 									const ComputerControlInterfaceList& computerControlInterfaces);
+	bool controlBrowseFilesFeature(Operation operation, const QVariantMap& arguments,
+								   const ComputerControlInterfaceList& computerControlInterfaces);
 
 	QString destinationDirectory() const;
 
@@ -162,7 +216,8 @@ private:
 
 	const Feature m_distributeFilesFeature;
 	const Feature m_collectFilesFeature;
-	const FeatureList m_features = {m_distributeFilesFeature, m_collectFilesFeature};
+	const Feature m_browseFilesFeature;
+	const FeatureList m_features = {m_distributeFilesFeature, m_collectFilesFeature, m_browseFilesFeature};
 
 	FileTransferConfiguration m_configuration;
 
@@ -175,7 +230,20 @@ private:
 	QUuid m_currentTransferId{};
 
 	FileCollectController* m_fileCollectController = nullptr;
+	RemoteFileBrowserController* m_fileBrowserController = nullptr;
 
 	QMap<FileCollection::Id, FileCollectWorker*> m_fileCollectWorkers;
 	QMap<FileCollection::Id, MessageContext> m_fileCollectionContexts;
+	QMap<QUuid, MessageContext> m_fileBrowserContexts;
+	QSet<QIODevice*> m_watchedBrowserContextDevices;
+
+	struct CachedBrowseListing
+	{
+		QUuid sessionId;
+		QUuid requestId;
+		QString resolvedPath;
+		QString parentPath;
+		QList<RemoteFileEntry> entries;
+	};
+	CachedBrowseListing m_cachedBrowseListing;
 };

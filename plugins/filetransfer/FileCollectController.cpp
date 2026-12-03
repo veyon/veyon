@@ -80,6 +80,36 @@ void FileCollectController::setDestinationDirectory(const QString& destDir)
 
 
 
+void FileCollectController::setGroupingMode(CollectedFilesGroupingMode mode)
+{
+	m_collectedFilesGroupingMode = mode;
+}
+
+
+
+void FileCollectController::setCollectionDirectory(CollectionDirectory dir)
+{
+	m_collectionDirectory = dir;
+}
+
+
+
+void FileCollectController::setSelectedFiles(const QStringList& files)
+{
+	m_selectedFiles = files;
+}
+
+
+
+bool FileCollectController::hasCollection(FileCollection::Id collectionId) const
+{
+	return std::any_of(m_collections.cbegin(), m_collections.cend(), [collectionId](const FileCollection& collection) {
+		return collection.id == collectionId;
+	});
+}
+
+
+
 void FileCollectController::setInterfaces(const ComputerControlInterfaceList& computerControlInterfaces)
 {
 	if (isRunning() == false)
@@ -216,7 +246,8 @@ void FileCollectController::start()
 		for (auto it = m_collections.constBegin(), end = m_collections.constEnd(); it != end; ++it)
 		{
 			m_plugin->sendInitFileCollectionMessage(it.value(), it.key(),
-													m_collectSourceDirectory, m_filePattern, m_subfolderHandling);
+													m_collectSourceDirectory, m_filePattern, m_subfolderHandling,
+													m_selectedFiles);
 		}
 
 		m_running = true;
