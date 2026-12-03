@@ -336,18 +336,19 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	add_test(NAME LinuxUserProcessTest COMMAND LinuxUserProcessTest)
 	set_tests_properties(LinuxUserProcessTest PROPERTIES TIMEOUT 60)
 
-	# LinuxUserFunctionsTest: user environment (HOME etc.) of servers from the password database
-	add_executable(LinuxUserFunctionsTest
-		LinuxUserFunctionsTest.cpp
+	# LinuxUserAccountsTest: user environment (HOME etc.) of servers from the password database
+	# (LinuxUserAccounts::setUserEnvironment())
+	add_executable(LinuxUserAccountsTest
+		LinuxUserAccountsTest.cpp
 	)
-	set_default_target_properties(LinuxUserFunctionsTest)
-	target_link_libraries(LinuxUserFunctionsTest PRIVATE
+	set_default_target_properties(LinuxUserAccountsTest)
+	target_link_libraries(LinuxUserAccountsTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
 		Qt${QT_MAJOR_VERSION}::DBus
 		veyon-core
 	)
-	add_test(NAME LinuxUserFunctionsTest COMMAND LinuxUserFunctionsTest)
+	add_test(NAME LinuxUserAccountsTest COMMAND LinuxUserAccountsTest)
 
 	# DesktopServicesFeatureTest: website URLs handled by the worker after serialization
 	if(TARGET desktopservices)
