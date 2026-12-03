@@ -3,11 +3,10 @@
 
 #pragma once
 
+#include <QIODevice>
 #include <QPointer>
 
 #include "VeyonCore.h"
-
-class QIODevice;
 
 class VEYON_CORE_EXPORT MessageContext
 {
