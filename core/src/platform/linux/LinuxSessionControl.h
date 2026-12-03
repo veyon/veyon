@@ -8,6 +8,8 @@
 #include <QList>
 #include <QProcessEnvironment>
 
+#include "VeyonCore.h"
+
 #include <functional>
 
 // Requests logout, reboot and power-off via D-Bus: reboot and power-off first from the system login
@@ -33,9 +35,8 @@
 // legacy KSMServer interface is used only when org.kde.Shutdown is unavailable (older Plasma versions).
 //
 // All D-Bus calls and the logout commands go through the functions passed to the constructor, so that
-// the decisions can be tested without a bus. LinuxCoreFunctions::sessionControl() connects them to the
-// real buses.
-class LinuxSessionControl
+// the decisions can be tested without a bus. create() connects them to the real buses.
+class VEYON_CORE_EXPORT LinuxSessionControl
 {
 public:
 	enum class Action {
@@ -67,6 +68,9 @@ public:
 	static constexpr int SessionBusCallTimeout = 5000;
 
 	LinuxSessionControl(const Backend& backend, const QProcessEnvironment& environment);
+
+	// with the system and session bus and the environment of this process
+	static LinuxSessionControl create();
 
 	Result requestReboot() const;
 	Result requestPowerOff() const;

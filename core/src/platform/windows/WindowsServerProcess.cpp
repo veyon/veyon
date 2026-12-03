@@ -5,7 +5,7 @@
 #include <wtsapi32.h>
 
 #include "Filesystem.h"
-#include "WindowsCoreFunctions.h"
+#include "WindowsProcesses.h"
 #include "WindowsServerProcess.h"
 
 
@@ -142,9 +142,9 @@ void VeyonServerProcess::start()
 	endpoint->credentialsLine.clear();
 
 	vInfo() << "Starting server for WTS session" << m_wtsSessionId << "with user" << user;
-	m_processHandle = WindowsCoreFunctions::runProgramInSession(VeyonCore::filesystem().serverFilePath(), {},
-																{},
-																baseProcessId, {}, stdInData);
+	m_processHandle = WindowsProcesses::runProgramInSession(VeyonCore::filesystem().serverFilePath(), {},
+															{},
+															baseProcessId, {}, stdInData);
 
 	SecureZeroMemory(stdInData.data(), size_t(stdInData.size()));
 

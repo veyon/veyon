@@ -12,12 +12,12 @@
 
 #include "IpcAuthenticationRequest.h"
 #include "IpcClient.h"
-#include "LinuxCoreFunctions.h"
 #include "LinuxDBusInterfaces.h"
 #include "LinuxKeyboardInput.h"
 #include "LinuxLogind.h"
 #include "LinuxPlatformConfiguration.h"
 #include "LinuxSessionControl.h"
+#include "LinuxSystemd.h"
 #include "LinuxUserAccounts.h"
 #include "LogonHelper.h"
 #include "UserFunctions.h"
@@ -294,7 +294,7 @@ bool UserFunctionsPrivate::prepareLogon(const QString& username, const UserFunct
 {
 	if (m_logonHelper.prepare(username, password))
 	{
-		LinuxCoreFunctions::restartDisplayManagers();
+		LinuxSystemd::restartDisplayManagers();
 		return true;
 	}
 
@@ -367,7 +367,7 @@ bool UserFunctionsPrivate::performLogon(const QString& username, const UserFunct
 
 void UserFunctionsPrivate::logoff()
 {
-	LinuxCoreFunctions::sessionControl().requestLogout();
+	LinuxSessionControl::create().requestLogout();
 }
 
 

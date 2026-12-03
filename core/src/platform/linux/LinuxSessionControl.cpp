@@ -4,10 +4,14 @@
 
 #include <QDBusConnection>
 #include <QDBusError>
+#include <QProcess>
+#include <QProcessEnvironment>
 
 #include "LinuxDBusInterfaces.h"
 #include "LinuxDesktopIntegration.h"
 #include "LinuxSessionControl.h"
+#include "PlatformCoreFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "VeyonCore.h"
 
 #include <algorithm>
@@ -341,4 +345,30 @@ bool LinuxSessionControl::hasSessionBusOwner(const QString& serviceName) const
 bool LinuxSessionControl::isAccepted(const QDBusMessage& reply)
 {
 	return reply.type() == QDBusMessage::ReplyMessage;
+}
+
+
+
+LinuxSessionControl LinuxSessionControl::create()
+{
+	const auto callSystemBus = [](const QDBusMessage& methodCall) {
+		return QDBusConnection::systemBus().call(methodCall);
+	};
+	const auto callSessionBus = [](const QDBusMessage& methodCall) {
+		return LinuxSessionControl::callSessionBus(methodCall);
+	};
+	const auto prepareSessionBusAccess = []() {
+		VeyonCore::platform().coreFunctions().prepareSessionBusAccess();
+	};
+	const auto runLogoutCommands = []() {
+		// Xfce logout
+		QProcess::startDetached(QStringLiteral("xfce4-session-logout --logout"), {});
+
+		// LXDE logout
+		const auto lxSessionPid = QProcessEnvironment::systemEnvironment().value(QStringLiteral("_LXSESSION_PID")).toInt();
+		QProcess::startDetached(QStringLiteral("kill -TERM %1").arg(lxSessionPid), {});
+	};
+
+	return LinuxSessionControl({callSystemBus, callSessionBus, prepareSessionBusAccess, runLogoutCommands},
+							   QProcessEnvironment::systemEnvironment());
 }

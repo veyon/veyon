@@ -13,6 +13,9 @@
 
 #include "VeyonConfiguration.h"
 #include "WindowsCoreFunctions.h"
+#include "WindowsProcesses.h"
+#include "WindowsSecurity.h"
+#include "WindowsStrings.h"
 #include "WindowsPlatformConfiguration.h"
 #include "WindowsPlatformPlugin.h"
 #include "WtsSessionManager.h"
@@ -79,7 +82,7 @@ void WindowsCoreFunctions::initNativeLoggingSystem(const QString& appName)
 	setvbuf(stdout, nullptr, _IOFBF, ConsoleOutputBufferSize);
 	setvbuf(stderr, nullptr, _IOFBF, ConsoleOutputBufferSize);
 
-	m_eventLog = new CXEventLog(toConstWCharArray(appName));
+	m_eventLog = new CXEventLog(WindowsStrings::toConstWCharArray(appName));
 }
 
 
@@ -99,7 +102,7 @@ void WindowsCoreFunctions::writeToNativeLoggingSystem(const QString& message, Lo
 
 	if (messageType > 0 && m_eventLog)
 	{
-		m_eventLog->Write(static_cast<WORD>(messageType), toConstWCharArray(message));
+		m_eventLog->Write(static_cast<WORD>(messageType), WindowsStrings::toConstWCharArray(message));
 	}
 }
 
@@ -107,7 +110,7 @@ void WindowsCoreFunctions::writeToNativeLoggingSystem(const QString& message, Lo
 
 void WindowsCoreFunctions::reboot()
 {
-	enablePrivilege(SE_SHUTDOWN_NAME, true);
+	WindowsSecurity::enablePrivilege(SE_SHUTDOWN_NAME, true);
 	InitiateShutdown(nullptr, nullptr, 0, ShutdownFlags | SHUTDOWN_RESTART, ShutdownReason);
 }
 
@@ -115,7 +118,7 @@ void WindowsCoreFunctions::reboot()
 
 void WindowsCoreFunctions::powerDown(bool installUpdates)
 {
-	enablePrivilege(SE_SHUTDOWN_NAME, true);
+	WindowsSecurity::enablePrivilege(SE_SHUTDOWN_NAME, true);
 	InitiateShutdown(nullptr, nullptr, 0,
 					 ShutdownFlags | SHUTDOWN_POWEROFF | (installUpdates ? SHUTDOWN_INSTALL_UPDATES : 0),
 					 ShutdownReason);
@@ -254,9 +257,9 @@ bool WindowsCoreFunctions::runProgramAsAdmin(const QString& program, const QStri
 	SHELLEXECUTEINFO sei{};
 	sei.cbSize = sizeof(sei);
 	sei.lpVerb = L"runas";
-	sei.lpFile = toConstWCharArray(program);
+	sei.lpFile = WindowsStrings::toConstWCharArray(program);
 	sei.hwnd = GetForegroundWindow();
-	sei.lpParameters = toConstWCharArray(parametersJoined);
+	sei.lpParameters = WindowsStrings::toConstWCharArray(parametersJoined);
 	sei.nShow = SW_NORMAL;
 
 	if (ShellExecuteEx(&sei) == false)
@@ -284,7 +287,7 @@ bool WindowsCoreFunctions::runProgramAsUser(const QString& program,
 		return false;
 	}
 
-	return runProgramInSession(program, parameters, {}, baseProcessId, desktop, stdInData).isValid();
+	return WindowsProcesses::runProgramInSession(program, parameters, {}, baseProcessId, desktop, stdInData).isValid();
 }
 
 
@@ -303,7 +306,7 @@ QString WindowsCoreFunctions::queryDisplayDeviceName(const QScreen& screen) cons
 		return {};
 	}
 
-	const auto screenDeviceName = toConstWCharArray(screen.name());
+	const auto screenDeviceName = WindowsStrings::toConstWCharArray(screen.name());
 
 	const auto fallbackEnumDisplayDevices = [&]() -> QString {
 		DISPLAY_DEVICE displayDevice{};
@@ -464,346 +467,6 @@ QString WindowsCoreFunctions::getApplicationName(ProcessId processId) const
 	}
 
 	return data.title;
-}
-
-
-
-bool WindowsCoreFunctions::enablePrivilege(LPCWSTR privilegeName, bool enable)
-{
-	SmartToken processToken;
-	if (!OpenProcessToken(GetCurrentProcess(),
-						  TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY | TOKEN_READ, processToken.put()))
-	{
-		vCritical() << "could not open process token";
-		return false;
-	}
-
-	LUID luid{};
-	if (!LookupPrivilegeValue(nullptr, privilegeName, &luid))
-	{
-		vCritical() << "could not lookup privilege value" << privilegeName;
-		return false;
-	}
-
-	TOKEN_PRIVILEGES tokenPrivileges{};
-	tokenPrivileges.PrivilegeCount = 1;
-	tokenPrivileges.Privileges[0].Luid = luid;
-	tokenPrivileges.Privileges[0].Attributes = enable ? SE_PRIVILEGE_ENABLED : 0;
-
-	const auto ret = AdjustTokenPrivileges(processToken.get(), false, &tokenPrivileges, 0, nullptr, nullptr);
-	if (ret == false || GetLastError() != ERROR_SUCCESS)
-	{
-		vCritical() << "could not enable or disable privilege" << privilegeName;
-		return false;
-	}
-
-	return true;
-}
-
-
-
-SmartWCharPtr WindowsCoreFunctions::toWCharArray(const QString& qstring)
-{
-	auto wcharArray = new wchar_t[qstring.size() + 1];
-	qstring.toWCharArray(wcharArray);
-	wcharArray[qstring.size()] = 0;
-
-	return SmartWCharPtr{wcharArray};
-}
-
-
-
-const wchar_t* WindowsCoreFunctions::toConstWCharArray(const QString& qstring)
-{
-	return reinterpret_cast<const wchar_t*>(qstring.utf16());
-}
-
-
-
-QString WindowsCoreFunctions::securityIdentifierToString(const SecurityIdentifierBuffer& sidBuffer)
-{
-	SmartStringSID stringSid;
-	if (ConvertSidToStringSidW(reinterpret_cast<PSID>(const_cast<std::byte*>(sidBuffer.data())), stringSid.put()))
-	{
-		const auto sidString = QString::fromWCharArray(stringSid.get());
-		return sidString;
-	}
-
-	vCritical() << "Could not convert SID to string:" << GetLastError();
-
-	return {};
-}
-
-
-
-bool WindowsCoreFunctions::stringToSecurityIdentifier(const QString& sidString, WindowsCoreFunctions::SecurityIdentifierBuffer& sidBuffer)
-{
-	memset(sidBuffer.data(), 0, sidBuffer.size());
-
-	SmartSID sid;
-	if (ConvertStringSidToSid(toConstWCharArray(sidString), sid.put()) && sid)
-	{
-		const auto sidLength = GetLengthSid(sid.get());
-		if (sidLength <= sidBuffer.size())
-		{
-			memcpy(sidBuffer.data(), sid.get(), sidLength);
-		}
-		return true;
-	}
-
-	vCritical() << "Could not convert SID string to SID:" << GetLastError();
-
-	return false;
-}
-
-
-
-SmartHandle WindowsCoreFunctions::runProgramInSession(const QString& program,
-													  const QStringList& parameters,
-													  const QStringList& extraEnvironment,
-													  DWORD baseProcessId,
-													  const QString& desktop,
-													  const QByteArray& stdInData)
-{
-	vDebug() << program << parameters << extraEnvironment << baseProcessId;
-
-	enablePrivilege(SE_ASSIGNPRIMARYTOKEN_NAME, true);
-	enablePrivilege(SE_INCREASE_QUOTA_NAME, true);
-	enablePrivilege(SE_TCB_NAME, true);
-
-	SmartHandle userProcessHandle{OpenProcess(PROCESS_ALL_ACCESS, false, baseProcessId)};
-	if (userProcessHandle.isInvalid())
-	{
-		vCritical() << "OpenProcess()" << GetLastError();
-		return {};
-	}
-
-	SmartToken userProcessToken;
-	if (OpenProcessToken(userProcessHandle.get(), MAXIMUM_ALLOWED, userProcessToken.put()) == false)
-	{
-		vCritical() << "OpenProcessToken()" << GetLastError();
-		return {};
-	}
-
-	SmartEnvBlockPtr userEnvironment;
-	if (CreateEnvironmentBlock(userEnvironment.put(), userProcessToken.get(), false) == false)
-	{
-		vCritical() << "CreateEnvironmentBlock()" << GetLastError();
-		return {};
-	}
-
-	SmartCoTaskMemPtr<wchar_t> profileDir;
-	if (SHGetKnownFolderPath(FOLDERID_Profile, 0, userProcessToken.get(), profileDir.put()) != S_OK)
-	{
-		vCritical() << "SHGetKnownFolderPath()" << GetLastError();
-		return {};
-	}
-
-	if (ImpersonateLoggedOnUser(userProcessToken.get()) == false) // Flawfinder: ignore
-	{
-		vCritical() << "ImpersonateLoggedOnUser()" << GetLastError();
-		return {};
-	}
-
-	const auto revertToSelfGuard = qScopeGuard(RevertToSelf);
-
-	auto desktopWide = toWCharArray(desktop);
-
-	if (desktop.isEmpty())
-	{
-		desktopWide = toWCharArray(QStringLiteral("Winsta0\\Default"));
-	}
-
-	STARTUPINFO si{};
-	si.cb = sizeof(STARTUPINFO);
-	si.lpDesktop = desktopWide.get();
-
-	const SmartWCharPtr fullEnvironment{appendToEnvironmentBlock(reinterpret_cast<const wchar_t*>(userEnvironment.get()), extraEnvironment)};
-
-	SmartToken newToken;
-	if (DuplicateTokenEx(userProcessToken.get(), TOKEN_ASSIGN_PRIMARY | TOKEN_ALL_ACCESS, nullptr,
-						 SecurityImpersonation, TokenPrimary, newToken.put()) == false ||
-		newToken.isInvalid())
-	{
-		vCritical() << "DuplicateTokenEx()" << GetLastError();
-		return {};
-	}
-
-	SmartFileHandle stdinRead;
-	SmartFileHandle stdinWrite;
-
-	if (stdInData.isEmpty() == false)
-	{
-		SECURITY_ATTRIBUTES sa{};
-		sa.nLength = sizeof(sa);
-		sa.lpSecurityDescriptor = nullptr;
-		sa.bInheritHandle = true;
-
-		if (CreatePipe(stdinRead.put(), stdinWrite.put(), &sa, 0) == false)
-		{
-			vCritical() << "could not create stdin pipe";
-			return {};
-		}
-
-		if (SetHandleInformation(stdinWrite.get(), HANDLE_FLAG_INHERIT, 0) == false)
-		{
-			return {};
-		}
-
-		si.dwFlags |= STARTF_USESTDHANDLES;
-		si.hStdInput = stdinRead.get();
-		si.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-		si.hStdError = GetStdHandle(STD_ERROR_HANDLE);
-	}
-
-	const auto commandLine = toWCharArray(QStringLiteral("\"%1\" %2").arg(program, parameters.join(QLatin1Char(' '))));
-
-	PROCESS_INFORMATION pi{};
-	if (CreateProcessAsUser(
-			newToken.get(),													 // client's access token
-			nullptr,														 // file to execute
-			commandLine.get(),												 // command line
-			nullptr,														 // pointer to process SECURITY_ATTRIBUTES
-			nullptr,														 // pointer to thread SECURITY_ATTRIBUTES
-			stdInData.isEmpty() == false,									 // handles are inheritable when we need to pass data via stdin
-			CREATE_UNICODE_ENVIRONMENT | NORMAL_PRIORITY_CLASS,				 // creation flags
-			fullEnvironment ? fullEnvironment.get() : userEnvironment.get(), // pointer to new environment block
-			profileDir.get(),												 // name of current directory
-			&si,															 // pointer to STARTUPINFO structure
-			&pi																 // receives information about new process
-			) == false)
-	{
-		vCritical() << "CreateProcessAsUser()" << GetLastError();
-		return {};
-	}
-
-	SmartHandle threadHandle{pi.hThread};
-	SmartHandle processHandle{pi.hProcess};
-
-	if (stdInData.isEmpty() == false)
-	{
-		DWORD written = 0;
-		const auto stdInDataSize = DWORD(stdInData.size());
-		if (WriteFile(stdinWrite.get(), stdInData.constData(), stdInDataSize, &written, nullptr) == false ||
-			written != stdInDataSize)
-		{
-			vCritical() << "failed to write stdin data";
-		}
-	}
-
-	return processHandle;
-}
-
-
-
-QStringList WindowsCoreFunctions::queryProcessEnvironmentVariables(DWORD processId)
-{
-	SmartHandle processHandle{OpenProcess(PROCESS_QUERY_INFORMATION, false, processId)};
-	if (processHandle.isInvalid())
-	{
-		vCritical() << "OpenProcess()" << GetLastError();
-		return {};
-	}
-
-	SmartToken processToken;
-	if (OpenProcessToken(processHandle.get(), MAXIMUM_ALLOWED, processToken.put()) == false)
-	{
-		vCritical() << "OpenProcessToken()" << GetLastError();
-		return {};
-	}
-
-	SmartEnvBlockPtr envBlock;
-	if (CreateEnvironmentBlock(envBlock.put(), processToken.get(), false) == false ||
-		envBlock.isInvalid())
-	{
-		vCritical() << "CreateEnvironmentBlock()" << GetLastError();
-		return {};
-	}
-
-	const auto env = reinterpret_cast<const wchar_t*>(envBlock.get());
-	size_t envPos = 0;
-	size_t envCurVarStart = 0;
-
-	QStringList envVars;
-	while (envPos < MaximumEnvironmentBlockSize - 1 && !(env[envPos] == 0 && env[envPos + 1] == 0))
-	{
-		if (env[envPos] == 0)
-		{
-			envVars.append(QString::fromWCharArray(env + envCurVarStart));
-			envCurVarStart = envPos + 1;
-		}
-		++envPos;
-	}
-
-	return envVars;
-}
-
-
-
-bool WindowsCoreFunctions::terminateProcess(ProcessId processId, DWORD timeout)
-{
-	if (processId != WtsSessionManager::InvalidProcess)
-	{
-		SmartHandle processHandle{OpenProcess(PROCESS_TERMINATE, false, processId)};
-		if (processHandle)
-		{
-			const auto result = TerminateProcess(processHandle.get(), 0);
-			WaitForSingleObject(processHandle.get(), timeout);
-
-			return result;
-		}
-
-		vCritical() << "could not open process with ID" << processId;
-	}
-
-	return false;
-}
-
-
-
-wchar_t* WindowsCoreFunctions::appendToEnvironmentBlock(const wchar_t* env, const QStringList& strings)
-{
-	if (env == nullptr)
-	{
-		return nullptr;
-	}
-
-	static constexpr auto MaximumExtraStringsLength = 1024 * 1024;
-
-	size_t envPos = 0;
-	while (envPos < MaximumEnvironmentBlockSize - 1 && !(env[envPos] == 0 && env[envPos + 1] == 0))
-	{
-		++envPos;
-	}
-
-	++envPos;
-
-	if (envPos >= MaximumEnvironmentBlockSize - 1)
-	{
-		return nullptr;
-	}
-
-	const auto stringsTotalLength = size_t(strings.join(QLatin1Char(' ')).size());
-	if (stringsTotalLength >= MaximumExtraStringsLength)
-	{
-		return nullptr;
-	}
-
-	auto newEnv = new wchar_t[envPos + stringsTotalLength + 2];
-	memcpy(newEnv, env, envPos * 2); // Flawfinder: ignore
-
-	for (const auto& string : strings)
-	{
-		const auto stringLength = size_t(string.size());
-		memcpy(&newEnv[envPos], toConstWCharArray(string), stringLength * sizeof(wchar_t)); // Flawfinder: ignore
-		envPos += stringLength;
-		newEnv[envPos] = 0;
-		++envPos;
-	}
-
-	newEnv[envPos] = 0;
-
-	return newEnv;
 }
 
 

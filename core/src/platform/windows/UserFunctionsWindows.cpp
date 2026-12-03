@@ -13,14 +13,15 @@
 #include "LogonHelper.h"
 #include "UserFunctions.h"
 #include "VeyonConfiguration.h"
-#include "WindowsCoreFunctions.h"
 #include "WindowsOnScreenKeyboard.h"
 #include "WindowsPlatformConfiguration.h"
+#include "WindowsSecurity.h"
+#include "WindowsStrings.h"
 #include "WtsSessionManager.h"
 
 #ifdef VEYON_WITH_ULTRAVNC
-#include "DesktopInputController.h"
 #include "authSSP.h"
+#include "DesktopInputController.h"
 
 #define XK_MISCELLANY
 
@@ -182,7 +183,7 @@ QStringList UserFunctionsPrivate::groupsOfUser(const QString& username, bool que
 
 QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupName)
 {
-	WindowsCoreFunctions::SecurityIdentifierBuffer groupSid{};
+	WindowsSecurity::SecurityIdentifierBuffer groupSid{};
 	DWORD sidLen = groupSid.size();
 	std::array<wchar_t, DOMAIN_LENGTH> domain{};
 
@@ -190,7 +191,7 @@ QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupNa
 
 	SID_NAME_USE sidNameUse;
 
-	if (LookupAccountName(nullptr, WindowsCoreFunctions::toConstWCharArray(groupName),
+	if (LookupAccountName(nullptr, WindowsStrings::toConstWCharArray(groupName),
 						  groupSid.data(), &sidLen,
 						  domain.data(), &domainLen, &sidNameUse) == false)
 	{
@@ -198,7 +199,7 @@ QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupNa
 		return {};
 	}
 
-	return WindowsCoreFunctions::securityIdentifierToString(groupSid);
+	return WindowsSecurity::securityIdentifierToString(groupSid);
 }
 
 
@@ -221,7 +222,7 @@ bool UserFunctionsPrivate::isAnyUserLoggedOn()
 
 UserFunctions::UserIdentity UserFunctionsPrivate::queryUserIdentity(const QString& username)
 {
-	const auto accountName = WindowsCoreFunctions::toWCharArray(username);
+	const auto accountName = WindowsStrings::toWCharArray(username);
 
 	DWORD sidSize = 0;
 	DWORD domainSize = 0;
@@ -354,9 +355,9 @@ bool UserFunctionsPrivate::authenticate(const QString& username, const UserFunct
 		user = username;
 	}
 
-	auto domainWide = WindowsCoreFunctions::toWCharArray(domain);
-	auto userWide = WindowsCoreFunctions::toWCharArray(user);
-	auto passwordWide = WindowsCoreFunctions::toWCharArray(QString::fromUtf8(password.toByteArray()));
+	auto domainWide = WindowsStrings::toWCharArray(domain);
+	auto userWide = WindowsStrings::toWCharArray(user);
+	auto passwordWide = WindowsStrings::toWCharArray(QString::fromUtf8(password.toByteArray()));
 
 #ifdef VEYON_WITH_ULTRAVNC
 	if (WindowsPlatformConfiguration(&VeyonCore::config()).disableSSPIBasedUserAuthentication() == false)
@@ -489,7 +490,7 @@ QString UserFunctionsPrivate::domainFromUsername(const QString& username)
 
 QString UserFunctionsPrivate::domainController(const QString& domainName)
 {
-	const auto domainNamePointer = domainName.isEmpty() ? nullptr : WindowsCoreFunctions::toConstWCharArray(domainName);
+	const auto domainNamePointer = domainName.isEmpty() ? nullptr : WindowsStrings::toConstWCharArray(domainName);
 
 	PDOMAIN_CONTROLLER_INFO dcInfo;
 
@@ -531,7 +532,7 @@ QStringList UserFunctionsPrivate::domainUserGroups()
 	DWORD entriesRead = 0;
 	DWORD totalEntries = 0;
 
-	const auto status = NetGroupEnum(WindowsCoreFunctions::toConstWCharArray(dc), 0, &outBuffer, MAX_PREFERRED_LENGTH,
+	const auto status = NetGroupEnum(WindowsStrings::toConstWCharArray(dc), 0, &outBuffer, MAX_PREFERRED_LENGTH,
 									 &entriesRead, &totalEntries, nullptr);
 	if (status == NERR_Success)
 	{
@@ -573,8 +574,8 @@ QStringList UserFunctionsPrivate::domainGroupsOfUser(const QString& username)
 	DWORD entriesRead = 0;
 	DWORD totalEntries = 0;
 
-	const auto status = NetUserGetGroups(WindowsCoreFunctions::toConstWCharArray(dc),
-										 WindowsCoreFunctions::toConstWCharArray(usernameWithoutDomain),
+	const auto status = NetUserGetGroups(WindowsStrings::toConstWCharArray(dc),
+										 WindowsStrings::toConstWCharArray(usernameWithoutDomain),
 										 0, &outBuffer, MAX_PREFERRED_LENGTH,
 										 &entriesRead, &totalEntries);
 	if (status == NERR_Success)
@@ -654,7 +655,7 @@ QStringList UserFunctionsPrivate::localGroupsOfUser(const QString& username)
 	DWORD entriesRead = 0;
 	DWORD totalEntries = 0;
 
-	const auto result = NetUserGetLocalGroups(nullptr, WindowsCoreFunctions::toConstWCharArray(username),
+	const auto result = NetUserGetLocalGroups(nullptr, WindowsStrings::toConstWCharArray(username),
 											  0, 0, &outBuffer, MAX_PREFERRED_LENGTH,
 											  &entriesRead, &totalEntries);
 	if (result == NERR_Success)

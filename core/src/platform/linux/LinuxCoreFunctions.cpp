@@ -14,15 +14,11 @@
 #include <QStandardPaths>
 #include <QWidget>
 
-#include <grp.h>
-#include <unistd.h>
-#ifdef HAVE_LIBPROCPS
-#include <proc/readproc.h>
-#endif
-
 #include "LinuxCoreFunctions.h"
 #include "LinuxDBusInterfaces.h"
+#include "LinuxProcesses.h"
 #include "LinuxSessionControl.h"
+#include "LinuxSystemd.h"
 #include "LinuxUserAccounts.h"
 #include "PlatformPluginInterface.h"
 #include "ProcessHelper.h"
@@ -30,25 +26,8 @@
 
 #include <X11/XKBlib.h>
 #include <X11/extensions/dpms.h>
-
-
-static QString systemctlPath()
-{
-	static const auto DefaultSystemctlPath = QStringLiteral("/usr/bin/systemctl");
-	static const auto LegacySystemctlPath = QStringLiteral("/bin/systemctl");
-
-	if (QFile::exists(DefaultSystemctlPath))
-	{
-		return DefaultSystemctlPath;
-	}
-
-	if (QFile::exists(LegacySystemctlPath))
-	{
-		return LegacySystemctlPath;
-	}
-
-	return {};
-}
+#include <grp.h>
+#include <unistd.h>
 
 
 LinuxCoreFunctions::LinuxCoreFunctions() :
@@ -105,7 +84,7 @@ void LinuxCoreFunctions::writeToNativeLoggingSystem(const QString& message, Logg
 
 void LinuxCoreFunctions::reboot()
 {
-	sessionControl().requestReboot();
+	LinuxSessionControl::create().requestReboot();
 }
 
 
@@ -114,7 +93,7 @@ void LinuxCoreFunctions::powerDown(bool installUpdates)
 {
 	Q_UNUSED(installUpdates)
 
-	sessionControl().requestPowerOff();
+	LinuxSessionControl::create().requestPowerOff();
 }
 
 
@@ -457,194 +436,4 @@ QString LinuxCoreFunctions::getApplicationName(ProcessId processId) const
 	}
 
 	return {};
-}
-
-
-
-/*! Returns DBus interface for systemd login manager */
-LinuxCoreFunctions::DBusInterfacePointer LinuxCoreFunctions::systemdLoginManager()
-{
-	return DBusInterfacePointer::create(LogindManagerInterface::ServiceName,
-										LogindManagerInterface::ObjectPath,
-										LogindManagerInterface::InterfaceName,
-										QDBusConnection::systemBus());
-}
-
-
-
-/*! Returns DBus interface for ConsoleKit manager */
-LinuxCoreFunctions::DBusInterfacePointer LinuxCoreFunctions::consoleKitManager()
-{
-	return DBusInterfacePointer::create(ConsoleKitManagerInterface::ServiceName,
-										ConsoleKitManagerInterface::ObjectPath,
-										ConsoleKitManagerInterface::InterfaceName,
-										QDBusConnection::systemBus());
-}
-
-
-
-LinuxSessionControl LinuxCoreFunctions::sessionControl()
-{
-	const auto callSystemBus = [](const QDBusMessage& methodCall) {
-		return QDBusConnection::systemBus().call(methodCall);
-	};
-	const auto callSessionBus = [](const QDBusMessage& methodCall) {
-		return LinuxSessionControl::callSessionBus(methodCall);
-	};
-	const auto prepareSessionBusAccess = []() {
-		VeyonCore::platform().coreFunctions().prepareSessionBusAccess();
-	};
-	const auto runLogoutCommands = []() {
-		// Xfce logout
-		QProcess::startDetached(QStringLiteral("xfce4-session-logout --logout"), {});
-
-		// LXDE logout
-		const auto lxSessionPid = QProcessEnvironment::systemEnvironment().value(QStringLiteral("_LXSESSION_PID")).toInt();
-		QProcess::startDetached(QStringLiteral("kill -TERM %1").arg(lxSessionPid), {});
-	};
-
-	return LinuxSessionControl({callSystemBus, callSessionBus, prepareSessionBusAccess, runLogoutCommands},
-							   QProcessEnvironment::systemEnvironment());
-}
-
-
-
-bool LinuxCoreFunctions::isSystemdManaged()
-{
-	if (QFile::exists(QStringLiteral("/sbin/systemd")) == false &&
-		QFile::exists(QStringLiteral("/usr/sbin/systemd")) == false &&
-		QFile::exists(QStringLiteral("/lib/systemd/systemd")) == false)
-	{
-		return false;
-	}
-
-	const auto status = ProcessHelper(::systemctlPath(), {QStringLiteral("is-system-running")}).runAndReadAll().trimmed();
-	return status.isEmpty() == false && status != "offline";
-}
-
-
-
-int LinuxCoreFunctions::systemctl(const QStringList& arguments)
-{
-	QProcess process;
-	process.start(::systemctlPath(),
-				  QStringList({QStringLiteral("--no-pager"), QStringLiteral("-q")}) + arguments);
-
-	if (process.waitForFinished() && process.exitStatus() == QProcess::NormalExit)
-	{
-		return process.exitCode();
-	}
-
-	return -1;
-}
-
-
-
-void LinuxCoreFunctions::restartDisplayManagers()
-{
-	for (const auto& displayManager : {
-			 QStringLiteral("gdm"),
-			 QStringLiteral("lightdm"),
-			 QStringLiteral("lxdm"),
-			 QStringLiteral("nodm"),
-			 QStringLiteral("sddm"),
-			 QStringLiteral("wdm"),
-			 QStringLiteral("xdm")})
-	{
-		systemctl({QStringLiteral("restart"), displayManager});
-	}
-}
-
-
-
-#ifdef HAVE_LIBPROCPS
-void LinuxCoreFunctions::forEachChildProcess(const std::function<bool(proc_t*)>& visitor,
-											 int parentPid, int flags, bool visitParent)
-{
-	QProcessEnvironment sessionEnv;
-
-	const auto proc = openproc(flags | PROC_FILLSTAT /* required for proc_t::ppid */);
-	proc_t* procInfo = nullptr;
-
-	QList<int> ppids;
-
-	while ((procInfo = readproc(proc, nullptr)))
-	{
-		if (procInfo->tgid == parentPid)
-		{
-			if (visitParent == false || visitor(procInfo))
-			{
-				ppids.append(procInfo->tgid);
-			}
-		}
-		else if (ppids.contains(procInfo->ppid) && visitor(procInfo))
-		{
-			ppids.append(procInfo->tgid);
-		}
-
-		freeproc(procInfo);
-	}
-
-	closeproc(proc);
-}
-#elif defined(HAVE_LIBPROC2)
-void LinuxCoreFunctions::forEachChildProcess(const std::function<bool(const pids_stack*)>& visitor,
-											 int parentPid, const std::vector<pids_item>& items, bool visitParent)
-{
-	QProcessEnvironment sessionEnv;
-
-	pids_info* info = nullptr;
-	pids_stack* stack;
-	QList<int> ppids;
-
-	std::vector<pids_item> allItems{PIDS_ID_PID, PIDS_ID_PPID};
-	static constexpr auto PidItemIndex = 0;
-	static constexpr auto PPidItemIndex = 1;
-
-	allItems.insert(allItems.end(), items.cbegin(), items.cend());
-
-	if (procps_pids_new(&info, allItems.data(), allItems.size()) < 0)
-	{
-		return;
-	}
-
-	while ((stack = procps_pids_get(info, PIDS_FETCH_TASKS_ONLY)))
-	{
-		const auto currentPid = PIDS_VAL(PidItemIndex, s_int, stack);
-		const auto currentPPid = PIDS_VAL(PPidItemIndex, s_int, stack);
-
-		if (currentPid == parentPid)
-		{
-			if (visitParent == false || visitor(stack))
-			{
-				ppids.append(currentPid);
-			}
-		}
-		else if (ppids.contains(currentPPid) && visitor(stack))
-		{
-			ppids.append(currentPid);
-		}
-	}
-
-	procps_pids_unref(&info);
-}
-#endif
-
-
-bool LinuxCoreFunctions::waitForProcess(qint64 pid, int timeout, int sleepInterval)
-{
-	QElapsedTimer timeoutTimer;
-	timeoutTimer.start();
-
-	while (QFileInfo::exists(QStringLiteral("/proc/%1").arg(pid)))
-	{
-		if (timeoutTimer.elapsed() >= timeout)
-		{
-			return false;
-		}
-
-		QThread::msleep(static_cast<uint64_t>(sleepInterval));
-	}
-
-	return true;
 }

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "WindowsCoreFunctions.h"
 #include "WindowsServiceControl.h"
+#include "WindowsStrings.h"
 
 
 WindowsServiceControl::WindowsServiceControl(const QString& name) :
@@ -14,7 +14,7 @@ WindowsServiceControl::WindowsServiceControl(const QString& name) :
 
 	if (m_serviceManager)
 	{
-		m_serviceHandle = OpenService(m_serviceManager, WindowsCoreFunctions::toConstWCharArray(m_name),
+		m_serviceHandle = OpenService(m_serviceManager, WindowsStrings::toConstWCharArray(m_name),
 									  SERVICE_ALL_ACCESS);
 		if (m_serviceHandle == nullptr)
 		{
@@ -179,20 +179,20 @@ bool WindowsServiceControl::install(const QString& filePath, const QString& disp
 	}
 
 	m_serviceHandle = CreateService(
-		m_serviceManager,									  // SCManager database
-		WindowsCoreFunctions::toConstWCharArray(m_name),	  // name of service
-		WindowsCoreFunctions::toConstWCharArray(displayName), // name to display
-		SERVICE_ALL_ACCESS,									  // desired access
+		m_serviceManager,								// SCManager database
+		WindowsStrings::toConstWCharArray(m_name),		// name of service
+		WindowsStrings::toConstWCharArray(displayName), // name to display
+		SERVICE_ALL_ACCESS,								// desired access
 		SERVICE_WIN32_OWN_PROCESS,
 		// service type
-		SERVICE_AUTO_START,									 // start type
-		SERVICE_ERROR_NORMAL,								 // error control type
-		WindowsCoreFunctions::toConstWCharArray(binaryPath), // service's binary
-		nullptr,											 // no load ordering group
-		nullptr,											 // no tag identifier
-		dependencies,										 // dependencies
-		nullptr,											 // LocalSystem account
-		nullptr);											 // no password
+		SERVICE_AUTO_START,							   // start type
+		SERVICE_ERROR_NORMAL,						   // error control type
+		WindowsStrings::toConstWCharArray(binaryPath), // service's binary
+		nullptr,									   // no load ordering group
+		nullptr,									   // no tag identifier
+		dependencies,								   // dependencies
+		nullptr,									   // LocalSystem account
+		nullptr);									   // no password
 
 	if (m_serviceHandle == nullptr)
 	{
