@@ -7,11 +7,11 @@
 #include "LinuxCoreFunctions.h"
 #include "LinuxFilesystemFunctions.h"
 #include "LinuxInputDeviceFunctions.h"
-#include "LinuxNetworkFunctions.h"
 #include "LinuxSecretFunctions.h"
 #include "LinuxServiceFunctions.h"
 #include "LinuxSessionFunctions.h"
 #include "LinuxUserFunctions.h"
+#include "NetworkFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "PluginInterface.h"
 
@@ -73,9 +73,9 @@ public:
 		return m_linuxInputDeviceFunctions;
 	}
 
-	PlatformNetworkFunctions& networkFunctions() override
+	Veyon::Platform::NetworkFunctions& networkFunctions() override
 	{
-		return m_linuxNetworkFunctions;
+		return m_networkFunctions;
 	}
 
 	PlatformSecretFunctions& secretFunctions() override
@@ -107,7 +107,7 @@ private:
 	LinuxCoreFunctions m_linuxCoreFunctions{};
 	LinuxFilesystemFunctions m_linuxFilesystemFunctions{};
 	LinuxInputDeviceFunctions m_linuxInputDeviceFunctions{};
-	LinuxNetworkFunctions m_linuxNetworkFunctions{};
+	Veyon::Platform::NetworkFunctions m_networkFunctions{};
 	LinuxSecretFunctions m_linuxSecretFunctions{};
 	LinuxServiceFunctions m_linuxServiceFunctions{};
 	LinuxSessionFunctions m_linuxSessionFunctions{};

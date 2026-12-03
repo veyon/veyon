@@ -113,7 +113,6 @@ set(veyoncore_SOURCES
 	src/PlatformCoreFunctions.h
 	src/PlatformFilesystemFunctions.h
 	src/PlatformInputDeviceFunctions.h
-	src/PlatformNetworkFunctions.h
 	src/PlatformPluginInterface.h
 	src/PlatformSecretFunctions.h
 	src/PlatformServiceFunctions.h
@@ -305,8 +304,7 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsKeyboardShortcutTrapper.h
 		src/platform/windows/WindowsLogFileDirectory.cpp
 		src/platform/windows/WindowsLogFileDirectory.h
-		src/platform/windows/WindowsNetworkFunctions.cpp
-		src/platform/windows/WindowsNetworkFunctions.h
+		src/platform/windows/NetworkFunctionsWindows.cpp
 		src/platform/windows/WindowsPlatformConfiguration.h
 		src/platform/windows/WindowsPlatformConfigurationPage.cpp
 		src/platform/windows/WindowsPlatformConfigurationPage.h
@@ -356,8 +354,7 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxKeyboardShortcutTrapper.h
 		src/platform/linux/LinuxLogFileDirectory.cpp
 		src/platform/linux/LinuxLogFileDirectory.h
-		src/platform/linux/LinuxNetworkFunctions.cpp
-		src/platform/linux/LinuxNetworkFunctions.h
+		src/platform/linux/NetworkFunctionsLinux.cpp
 		src/platform/linux/LinuxPlatformConfiguration.h
 		src/platform/linux/LinuxPlatformConfigurationPage.cpp
 		src/platform/linux/LinuxPlatformConfigurationPage.h
@@ -385,7 +382,7 @@ elseif(VEYON_BUILD_LINUX)
 else()
 	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
 endif()
-list(APPEND veyoncore_SOURCES src/platform/Platform.h ${platform_SOURCES})
+list(APPEND veyoncore_SOURCES src/platform/NetworkFunctions.h src/platform/Platform.h ${platform_SOURCES})
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/builddata.qrc.in ${CMAKE_CURRENT_BINARY_DIR}/builddata.qrc)
 set(core_RESOURCES
@@ -475,7 +472,7 @@ if(VEYON_BUILD_WINDOWS)
 
 	# e.g. MSVC-only pragmas in Windows headers
 	target_compile_options(veyon-core PRIVATE -Wno-unknown-pragmas)
-	set_source_files_properties(src/platform/windows/WindowsNetworkFunctions.cpp PROPERTIES
+	set_source_files_properties(src/platform/windows/NetworkFunctionsWindows.cpp PROPERTIES
 		SKIP_UNITY_BUILD_INCLUSION TRUE SKIP_PRECOMPILE_HEADERS TRUE)
 
 	if(WITH_ULTRAVNC)

@@ -6,9 +6,9 @@
 #include "DirectoryBrokerClient.h"
 #include "Filesystem.h"
 #include "PlatformCoreFunctions.h"
-#include "PlatformNetworkFunctions.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServiceControl.h"
+#include "platform/NetworkFunctions.h"
 
 
 

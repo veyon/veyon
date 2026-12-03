@@ -17,7 +17,16 @@
 
 #include "HostAddress.h"
 #include "WindowsCoreFunctions.h"
-#include "WindowsNetworkFunctions.h"
+#include "NetworkFunctions.h"
+
+namespace Veyon::Platform {
+
+static constexpr auto WindowsFirewallServiceError = HRESULT(0x800706D9);
+
+static bool pingIPv4Address(const QString& hostAddress, NetworkFunctions::PingResult* result);
+static bool pingIPv6Address(const QString& hostAddress, NetworkFunctions::PingResult* result);
+static bool pingViaUtility(const QString& hostAddress, NetworkFunctions::PingResult* result);
+
 
 
 static HRESULT WindowsFirewallInitialize2(INetFwPolicy2** fwPolicy2)
@@ -174,7 +183,7 @@ static bool configureFirewallException(INetFwPolicy2* fwPolicy2, const wchar_t* 
 		if (hr != S_OK)
 		{
 			// failed because firewall service not running / disabled?
-			if (hr == WindowsNetworkFunctions::WindowsFirewallServiceError)
+			if (hr == WindowsFirewallServiceError)
 			{
 				// then assume this is intended, log a warning and
 				// pretend everything went well
@@ -192,8 +201,7 @@ static bool configureFirewallException(INetFwPolicy2* fwPolicy2, const wchar_t* 
 
 
 
-WindowsNetworkFunctions::WindowsNetworkFunctions() :
-	PlatformNetworkFunctions()
+NetworkFunctions::NetworkFunctions()
 {
 	WSADATA wsadata;
 	const auto error = WSAStartup(MAKEWORD(2, 0), &wsadata);
@@ -205,7 +213,7 @@ WindowsNetworkFunctions::WindowsNetworkFunctions() :
 
 
 
-WindowsNetworkFunctions::PingResult WindowsNetworkFunctions::ping(const QString& hostAddress)
+NetworkFunctions::PingResult NetworkFunctions::ping(const QString& hostAddress)
 {
 	auto result = PingResult::Unknown;
 
@@ -235,7 +243,7 @@ WindowsNetworkFunctions::PingResult WindowsNetworkFunctions::ping(const QString&
 
 
 
-bool WindowsNetworkFunctions::configureFirewallException(const QString& applicationPath, const QString& description, bool enabled)
+bool NetworkFunctions::configureFirewallException(const QString& applicationPath, const QString& description, bool enabled)
 {
 	HRESULT hr = S_OK;
 
@@ -264,10 +272,10 @@ bool WindowsNetworkFunctions::configureFirewallException(const QString& applicat
 		return false;
 	}
 
-	bool result = ::configureFirewallException(fwPolicy2,
-											   WindowsCoreFunctions::toConstWCharArray(applicationPath),
-											   WindowsCoreFunctions::toConstWCharArray(description),
-											   enabled);
+	bool result = Veyon::Platform::configureFirewallException(fwPolicy2,
+															  WindowsCoreFunctions::toConstWCharArray(applicationPath),
+															  WindowsCoreFunctions::toConstWCharArray(description),
+															  enabled);
 
 	WindowsFirewallCleanup2(fwPolicy2);
 
@@ -282,7 +290,7 @@ bool WindowsNetworkFunctions::configureFirewallException(const QString& applicat
 
 
 
-bool WindowsNetworkFunctions::configureSocketKeepalive(Socket socket, bool enabled, int idleTime, int interval, int probes)
+bool NetworkFunctions::configureSocketKeepalive(Socket socket, bool enabled, int idleTime, int interval, int probes)
 {
 	Q_UNUSED(probes)
 
@@ -317,7 +325,7 @@ bool WindowsNetworkFunctions::configureSocketKeepalive(Socket socket, bool enabl
 
 
 
-QNetworkInterface WindowsNetworkFunctions::defaultRouteNetworkInterface()
+QNetworkInterface NetworkFunctions::defaultRouteNetworkInterface()
 {
 	QNetworkInterface networkInterface;
 
@@ -379,7 +387,7 @@ QNetworkInterface WindowsNetworkFunctions::defaultRouteNetworkInterface()
 
 
 
-int WindowsNetworkFunctions::networkInterfaceSpeedInMBitPerSecond(const QNetworkInterface& networkInterface)
+int NetworkFunctions::networkInterfaceSpeedInMBitPerSecond(const QNetworkInterface& networkInterface)
 {
 
 	MIB_IF_ROW2 ifRow;
@@ -397,14 +405,14 @@ int WindowsNetworkFunctions::networkInterfaceSpeedInMBitPerSecond(const QNetwork
 
 
 
-bool WindowsNetworkFunctions::pingIPv4Address(const QString& hostAddress, PingResult* result)
+static bool pingIPv4Address(const QString& hostAddress, NetworkFunctions::PingResult* result)
 {
 	if (result == nullptr)
 	{
 		return false;
 	}
 
-	*result = PingResult::Unknown;
+	*result = NetworkFunctions::PingResult::Unknown;
 
 	const IPAddr ipAddress = inet_addr(hostAddress.toLatin1().constData());
 	if (ipAddress == INADDR_NONE)
@@ -430,20 +438,20 @@ bool WindowsNetworkFunctions::pingIPv4Address(const QString& hostAddress, PingRe
 	std::array<char, sizeof(ICMP_ECHO_REPLY) + sendData.size()> replyBuffer;
 
 	const auto success = IcmpSendEcho(icmpHandle.get(), ipAddress, sendData.data(), sendData.size(),
-									  nullptr, replyBuffer.data(), replyBuffer.size(), PingTimeout) > 0 &&
+									  nullptr, replyBuffer.data(), replyBuffer.size(), NetworkFunctions::PingTimeout) > 0 &&
 		reinterpret_cast<ICMP_ECHO_REPLY*>(replyBuffer.data())->Status == IP_SUCCESS;
 
 	const auto error = GetLastError();
 
 	if (success)
 	{
-		*result = PingResult::ReplyReceived;
+		*result = NetworkFunctions::PingResult::ReplyReceived;
 		return true;
 	}
 
 	if (error == IP_REQ_TIMED_OUT)
 	{
-		*result = PingResult::TimedOut;
+		*result = NetworkFunctions::PingResult::TimedOut;
 		return true;
 	}
 
@@ -452,14 +460,14 @@ bool WindowsNetworkFunctions::pingIPv4Address(const QString& hostAddress, PingRe
 
 
 
-bool WindowsNetworkFunctions::pingIPv6Address(const QString& hostAddress, PingResult* result)
+static bool pingIPv6Address(const QString& hostAddress, NetworkFunctions::PingResult* result)
 {
 	if (result == nullptr)
 	{
 		return false;
 	}
 
-	*result = PingResult::Unknown;
+	*result = NetworkFunctions::PingResult::Unknown;
 
 	SOCKADDR_IN6 icmp6LocalAddr{};
 	icmp6LocalAddr.sin6_addr = in6addr_any;
@@ -518,7 +526,7 @@ bool WindowsNetworkFunctions::pingIPv6Address(const QString& hostAddress, PingRe
 										&icmp6LocalAddr,
 										&icmp6RemoteAddr,
 										sendData.data(), sendData.size(),
-										nullptr, replyBuffer.data(), replyBuffer.size(), PingTimeout) > 0 &&
+										nullptr, replyBuffer.data(), replyBuffer.size(), NetworkFunctions::PingTimeout) > 0 &&
 		reinterpret_cast<ICMPV6_ECHO_REPLY*>(replyBuffer.data())->Status == IP_SUCCESS;
 
 	const auto error = GetLastError();
@@ -527,13 +535,13 @@ bool WindowsNetworkFunctions::pingIPv6Address(const QString& hostAddress, PingRe
 
 	if (success)
 	{
-		*result = PingResult::ReplyReceived;
+		*result = NetworkFunctions::PingResult::ReplyReceived;
 		return true;
 	}
 
 	if (error == IP_REQ_TIMED_OUT)
 	{
-		*result = PingResult::TimedOut;
+		*result = NetworkFunctions::PingResult::TimedOut;
 		return true;
 	}
 
@@ -542,45 +550,47 @@ bool WindowsNetworkFunctions::pingIPv6Address(const QString& hostAddress, PingRe
 
 
 
-bool WindowsNetworkFunctions::pingViaUtility(const QString& hostAddress, PingResult* result)
+static bool pingViaUtility(const QString& hostAddress, NetworkFunctions::PingResult* result)
 {
 	if (result == nullptr)
 	{
 		return false;
 	}
 
-	*result = PingResult::Unknown;
+	*result = NetworkFunctions::PingResult::Unknown;
 
 	const QStringList pingArguments = {
 		QStringLiteral("-n"), QStringLiteral("1"),
-		QStringLiteral("-w"), QString::number(PingTimeout),
+		QStringLiteral("-w"), QString::number(NetworkFunctions::PingTimeout),
 		hostAddress};
 
 	QProcess pingProcess;
 	pingProcess.start(QStringLiteral("ping"), pingArguments);
-	if (pingProcess.waitForStarted(PingProcessTimeout))
+	if (pingProcess.waitForStarted(NetworkFunctions::PingProcessTimeout))
 	{
-		if (pingProcess.waitForFinished(PingProcessTimeout))
+		if (pingProcess.waitForFinished(NetworkFunctions::PingProcessTimeout))
 		{
 			if (QString::fromUtf8(pingProcess.readAll()).split(QLatin1Char('\n')).filter(QStringLiteral("=")).size() >= 2)
 			{
-				*result = PingResult::ReplyReceived;
+				*result = NetworkFunctions::PingResult::ReplyReceived;
 			}
 			else if (pingProcess.exitCode() == 1)
 			{
-				*result = PingResult::NameResolutionFailed;
+				*result = NetworkFunctions::PingResult::NameResolutionFailed;
 			}
 			else
 			{
-				*result = PingResult::TimedOut;
+				*result = NetworkFunctions::PingResult::TimedOut;
 			}
 		}
 		else
 		{
-			*result = PingResult::NameResolutionFailed;
+			*result = NetworkFunctions::PingResult::NameResolutionFailed;
 		}
 		return true;
 	}
 
 	return false;
 }
+
+} // namespace Veyon::Platform

@@ -8,11 +8,11 @@
 #include <QRegularExpression>
 #include <QTime>
 
-#include "PlatformNetworkFunctions.h"
 #include "SocketDevice.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
 #include "VncEvents.h"
+#include "platform/NetworkFunctions.h"
 
 #include <cstdio>
 #include <rfb/rfbclient.h>
@@ -553,7 +553,7 @@ void VncConnection::establishConnection()
 			m_fullFramebufferUpdateTimer.restart();
 			m_incrementalFramebufferUpdateTimer.restart();
 
-			VeyonCore::platform().networkFunctions().configureSocketKeepalive(static_cast<PlatformNetworkFunctions::Socket>(m_client->sock), true,
+			VeyonCore::platform().networkFunctions().configureSocketKeepalive(static_cast<Veyon::Platform::NetworkFunctions::Socket>(m_client->sock), true,
 																			  m_socketKeepaliveIdleTime, m_socketKeepaliveInterval, m_socketKeepaliveCount);
 
 			setState(State::Connected);
@@ -572,10 +572,10 @@ void VncConnection::establishConnection()
 					const auto pingResult = VeyonCore::platform().networkFunctions().ping(m_host);
 					switch (pingResult)
 					{
-					case PlatformNetworkFunctions::PingResult::ReplyReceived:
+					case Veyon::Platform::NetworkFunctions::PingResult::ReplyReceived:
 						setState(State::ServerNotRunning);
 						break;
-					case PlatformNetworkFunctions::PingResult::NameResolutionFailed:
+					case Veyon::Platform::NetworkFunctions::PingResult::NameResolutionFailed:
 						setState(State::HostNameResolutionFailed);
 						break;
 					default:

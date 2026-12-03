@@ -8,10 +8,10 @@
 
 #include "ComputerControlInterface.h"
 #include "FeatureManager.h"
-#include "PlatformNetworkFunctions.h"
 #include "WebApiAuthenticationProxy.h"
 #include "WebApiConfiguration.h"
 #include "WebApiController.h"
+#include "platform/NetworkFunctions.h"
 
 
 WebApiController::WebApiController(const WebApiConfiguration& configuration, QObject* parent) :
@@ -54,7 +54,7 @@ WebApiController::Response WebApiController::getHostState(const Request& request
 		return QVariantMap{{k2s(Key::State), QByteArrayLiteral("online")}};
 	}
 
-	if (VeyonCore::platform().networkFunctions().ping(host) == PlatformNetworkFunctions::PingResult::ReplyReceived)
+	if (VeyonCore::platform().networkFunctions().ping(host) == Veyon::Platform::NetworkFunctions::PingResult::ReplyReceived)
 	{
 		return QByteArrayLiteral("up");
 	}
