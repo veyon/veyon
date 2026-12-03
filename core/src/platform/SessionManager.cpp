@@ -81,7 +81,7 @@ SessionManager::SessionId SessionManager::openSession(const PlatformSessionId& p
 
 	vWarning() << "Failed to allocate session for platform session" << platformSessionId;
 
-	return Veyon::Platform::SessionFunctions::InvalidSessionId;
+	return SessionFunctions::InvalidSessionId;
 }
 
 
@@ -101,7 +101,7 @@ SessionManager::SessionId SessionManager::sessionId(const PlatformSessionId& pla
 {
 	QMutexLocker l(&m_mutex);
 
-	return m_sessions.value(platformSessionId, Veyon::Platform::SessionFunctions::InvalidSessionId).toInt();
+	return m_sessions.value(platformSessionId, SessionFunctions::InvalidSessionId).toInt();
 }
 
 
@@ -110,7 +110,7 @@ SessionManager::SessionId SessionManager::resolveSessionId(const PlatformSession
 {
 	if (VeyonCore::component() == VeyonCore::Component::Service)
 	{
-		return Veyon::Platform::SessionFunctions::DefaultSessionId;
+		return SessionFunctions::DefaultSessionId;
 	}
 
 	QLocalSocket socket;
@@ -123,19 +123,19 @@ SessionManager::SessionId SessionManager::resolveSessionId(const PlatformSession
 			vCritical() << "could not read session map";
 		}
 
-		return Veyon::Platform::SessionFunctions::InvalidSessionId;
+		return SessionFunctions::InvalidSessionId;
 	}
 
 	if (waitForMessage(&socket))
 	{
 		VariantArrayMessage message(&socket);
 		message.receive();
-		return message.read().toMap().value(platformSessionId, Veyon::Platform::SessionFunctions::InvalidSessionId).toInt();
+		return message.read().toMap().value(platformSessionId, SessionFunctions::InvalidSessionId).toInt();
 	}
 
 	vCritical() << "could not receive session map";
 
-	return Veyon::Platform::SessionFunctions::InvalidSessionId;
+	return SessionFunctions::InvalidSessionId;
 }
 
 
