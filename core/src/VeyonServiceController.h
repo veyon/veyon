@@ -3,15 +3,15 @@
 
 #pragma once
 
-#include "ServiceControl.h"
+#include "ServiceController.h"
 
 // clazy:excludeall=ctor-missing-parent-argument
 
-class VEYON_CORE_EXPORT VeyonServiceControl : public ServiceControl
+class VEYON_CORE_EXPORT VeyonServiceController : public ServiceController
 {
 	Q_OBJECT
 public:
-	explicit VeyonServiceControl(QWidget* parent = nullptr);
+	explicit VeyonServiceController(QWidget* parent = nullptr);
 
 	bool setAutostart(bool enabled);
 

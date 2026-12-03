@@ -6,7 +6,7 @@
 #include "DirectoryBrokerClient.h"
 #include "Filesystem.h"
 #include "VeyonConfiguration.h"
-#include "VeyonServiceControl.h"
+#include "VeyonServiceController.h"
 #include "platform/CoreFunctions.h"
 #include "platform/NetworkFunctions.h"
 #include "platform/Platform.h"
@@ -33,7 +33,7 @@ bool ConfigurationManager::clearConfiguration()
 bool ConfigurationManager::applyConfiguration()
 {
 	// update Veyon Service configuration
-	if (VeyonServiceControl().setAutostart(m_configuration.autostartService()) == false)
+	if (VeyonServiceController().setAutostart(m_configuration.autostartService()) == false)
 	{
 		m_errorString = tr("Could not modify the autostart property for the Veyon Service.");
 		return false;

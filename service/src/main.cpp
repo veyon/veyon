@@ -4,7 +4,7 @@
 #include <QCoreApplication>
 
 #include "ProcessHardening.h"
-#include "VeyonServiceControl.h"
+#include "VeyonServiceController.h"
 #include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
 
@@ -25,7 +25,7 @@ int main(int argc, char** argv)
 
 	auto& serviceFunctions = core.platform().serviceFunctions();
 
-	if (serviceFunctions.runAsService(VeyonServiceControl::name(),
+	if (serviceFunctions.runAsService(VeyonServiceController::name(),
 									  [&]() { serviceFunctions.manageServerInstances(); }))
 	{
 		return 0;

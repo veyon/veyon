@@ -129,8 +129,8 @@ set(veyoncore_SOURCES
 	src/SecretExport.h
 	src/SecretStore.cpp
 	src/SecretStore.h
-	src/ServiceControl.cpp
-	src/ServiceControl.h
+	src/ServiceController.cpp
+	src/ServiceController.h
 	src/ServiceIpcHandlerInterface.h
 	src/SniffClassifier.cpp
 	src/SniffClassifier.h
@@ -170,8 +170,8 @@ set(veyoncore_SOURCES
 	src/VeyonCore.h
 	src/VeyonMasterInterface.h
 	src/VeyonServerInterface.h
-	src/VeyonServiceControl.cpp
-	src/VeyonServiceControl.h
+	src/VeyonServiceController.cpp
+	src/VeyonServiceController.h
 	src/VeyonWorkerInterface.h
 	src/VncClientProtocol.cpp
 	src/VncClientProtocol.h
