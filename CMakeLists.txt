@@ -15,7 +15,12 @@ option(WITH_ADDRESS_SANITIZER "Build with address sanitizer" OFF)
 option(WITH_THREAD_SANITIZER "Build with thread sanitizer" OFF)
 option(WITH_UB_SANITIZER "Build with undefined behavior sanitizer" OFF)
 option(WITH_FUZZERS "Build LLVM fuzzer tests (implies WITH_TESTS=ON)" OFF)
-option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" OFF)
+if(APPLE)
+	# the VNC server and client are built from 3rdparty/libvncserver with only the features Veyon needs
+	option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" ON)
+else()
+	option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" OFF)
+endif()
 option(WITH_ULTRAVNC "Build the components based on the bundled UltraVNC sources (Windows only)" ON)
 option(WITH_WEBAPI "Build WebAPI plugin" ON)
 
@@ -109,6 +114,9 @@ if(WIN32)
 endif()
 if(APPLE)
 	set(VEYON_BUILD_APPLE 1)
+	if(NOT IOS)
+		set(VEYON_BUILD_MACOS 1)
+	endif()
 endif()
 if(UNIX AND NOT ANDROID AND NOT APPLE)
 	set(VEYON_BUILD_LINUX 1)
@@ -203,6 +211,10 @@ if(WITH_BUNDLED_LIBVNC)
 	set(WITH_TIGHTVNC_FILETRANSFER OFF)
 	set(WITH_XCB OFF)
 	set(LIBVNCSERVER_INSTALL OFF)
+	if(APPLE)
+		# Veyon only speaks plain RFB
+		set(WITH_WEBSOCKETS OFF)
+	endif()
 
 	add_subdirectory(${libvncserver_SOURCE_DIR})
 	set(WITH_TESTS ${VEYON_SAVED_WITH_TESTS})
@@ -221,6 +233,19 @@ if(WITH_BUNDLED_LIBVNC)
 		${libvncserver_SOURCE_DIR}/src/common
 		${libvncserver_SOURCE_DIR}/include
 		${libvncserver_BINARY_DIR}/include)
+
+	if(APPLE)
+		# third-party code and warning options above which Clang does not know
+		target_compile_options(vncclient PRIVATE "-Wno-error;-Wno-unknown-warning-option")
+		target_compile_options(vncserver PRIVATE "-Wno-error;-Wno-unknown-warning-option")
+		# the headers of a LibVNCServer installed by a package manager must never be used with these libraries
+		foreach(_libvnc_target vncclient vncserver)
+			target_include_directories(${_libvnc_target} BEFORE PUBLIC
+				${libvncserver_SOURCE_DIR}/src/common
+				${libvncserver_SOURCE_DIR}/include
+				${libvncserver_BINARY_DIR}/include)
+		endforeach()
+	endif()
 
 	set_property(TARGET vncclient PROPERTY PUBLIC_HEADER)
 	set_property(TARGET vncserver PROPERTY PUBLIC_HEADER)
