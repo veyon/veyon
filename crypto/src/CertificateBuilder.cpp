@@ -9,11 +9,14 @@
 
 namespace Veyon::Crypto::Internal {
 
-bool isValidDnsName(const QString& name)
+bool isValidDnsName(const QString& name, DnsNameSyntax syntax)
 {
 	// anchoredPattern(): "$" would also match before a trailing newline
-	static const QRegularExpression labelPattern(
+	static const QRegularExpression ldhLabelPattern(
 		QRegularExpression::anchoredPattern(QStringLiteral("[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?")));
+	static const QRegularExpression underscoreLabelPattern(
+		QRegularExpression::anchoredPattern(QStringLiteral("[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?")));
+	const auto& labelPattern = syntax == DnsNameSyntax::Ldh ? ldhLabelPattern : underscoreLabelPattern;
 
 	if (name.isEmpty() || name.size() > 253 || QHostAddress(name).isNull() == false)
 	{

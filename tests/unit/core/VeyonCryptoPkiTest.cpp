@@ -10,6 +10,7 @@
 #include "CryptoPrivate.h"
 #include "Hash.h"
 #include "PrivateKey.h"
+#include "SelfSignedCertificate.h"
 
 #include <algorithm>
 #include <ctime>
@@ -147,6 +148,11 @@ private Q_SLOTS:
 	void issueEndEntity_data();
 	void issueEndEntity();
 	void issueRejectsInvalidInput();
+
+	void selfSignedCertificate_data();
+	void selfSignedCertificate();
+	void selfSignedCertificateRejectsInvalidInput();
+	void selfSignedDetection();
 
 	void certificatePemChain();
 	void certificateDerStrictness();
@@ -667,6 +673,160 @@ void VeyonCryptoPkiTest::issueRejectsInvalidInput()
 	maximumProfile.validityDays = CertificateAuthority::MaximumEndEntityValidityDays;
 	maximumProfile.dnsNames = QStringList{QString(63, QLatin1Char('a')) + QStringLiteral(".example")};
 	QVERIFY(CertificateAuthority::issue(m_caCertificate, m_caKey, *request, maximumProfile).has_value());
+}
+
+
+
+void VeyonCryptoPkiTest::selfSignedCertificate_data()
+{
+	QTest::addColumn<KeyAlgorithm>("algorithm");
+	QTest::newRow("ec-p256") << KeyAlgorithm::EcP256;
+	QTest::newRow("rsa-3072") << KeyAlgorithm::Rsa;
+}
+
+
+
+// self-signed default host certificate (05-tls.md §2a)
+void VeyonCryptoPkiTest::selfSignedCertificate()
+{
+	QFETCH(KeyAlgorithm, algorithm);
+
+	SelfSignedCertificate::Parameters parameters;
+	parameters.commonName = QStringLiteral("pc01");
+	parameters.dnsNames = QStringList{QStringLiteral("pc01"), QStringLiteral("pc01.school.example")};
+	parameters.ipAddresses = {QHostAddress(QStringLiteral("192.0.2.10")), QHostAddress(QStringLiteral("2001:db8::10"))};
+	parameters.validityDays = 3650;
+	parameters.currentTime = m_now;
+
+	const auto certificate = SelfSignedCertificate::create(key(algorithm), parameters);
+	QVERIFY2(certificate.has_value(), qPrintable(lastError()));
+
+	QCOMPARE(certificate->subjectCommonName(), QStringLiteral("pc01"));
+	QCOMPARE(certificate->issuer(), certificate->subject());
+	QCOMPARE(certificate->dnsNames(), parameters.dnsNames);
+	QCOMPARE(certificate->ipAddresses(), parameters.ipAddresses);
+	QCOMPARE(certificate->publicKey(), key(algorithm).publicKey());
+	QVERIFY(certificate->isSignedBy(key(algorithm).publicKey()));
+	QVERIFY(certificate->isSelfSigned());
+
+	// end entity for TLS servers only, no CA functions
+	QVERIFY(certificate->isCa() == false);
+	QVERIFY(certificate->criticalExtensions().contains(QStringLiteral("2.5.29.19")));
+	QVERIFY(certificate->hasUnsupportedCriticalExtension() == false);
+	QVERIFY(certificate->hasExtendedKeyUsageExtension());
+	QVERIFY(certificate->hasExtendedKeyUsage(Certificate::ExtendedKeyUsage::ServerAuth));
+	QVERIFY(certificate->hasExtendedKeyUsage(Certificate::ExtendedKeyUsage::ClientAuth) == false);
+	QVERIFY(certificate->hasKeyUsage(Certificate::KeyUsage::DigitalSignature));
+	QCOMPARE(certificate->hasKeyUsage(Certificate::KeyUsage::KeyEncipherment), algorithm == KeyAlgorithm::Rsa);
+	QVERIFY(certificate->hasKeyUsage(Certificate::KeyUsage::KeyCertSign) == false);
+	QVERIFY(certificate->hasKeyUsage(Certificate::KeyUsage::CrlSign) == false);
+
+	QCOMPARE(certificate->notBefore(), m_now.addSecs(-SelfSignedCertificate::NotBeforeBackdateSeconds));
+	QCOMPARE(certificate->notAfter(), m_now.addDays(3650));
+
+	// random serial
+	QVERIFY(certificate->serialNumber().size() >= 8 && certificate->serialNumber().size() <= SelfSignedCertificate::SerialNumberSize);
+	const auto secondCertificate = SelfSignedCertificate::create(key(algorithm), parameters);
+	QVERIFY(secondCertificate.has_value());
+	QVERIFY(secondCertificate->serialNumber() != certificate->serialNumber());
+
+	// usable by Qt's TLS stack (OpenSSL's notion of "self-signed" requires keyCertSign, which an end
+	// entity doesn't have, so QSslCertificate::isSelfSigned() is false)
+	const auto qsslCertificate = certificate->toQSslCertificate();
+	QVERIFY(qsslCertificate.isNull() == false);
+	QCOMPARE(qsslCertificate.toDer(), certificate->toDer());
+
+	// without names (pins identify the key, not the names)
+	parameters.dnsNames.clear();
+	parameters.ipAddresses.clear();
+	const auto withoutNames = SelfSignedCertificate::create(key(algorithm), parameters);
+	QVERIFY2(withoutNames.has_value(), qPrintable(lastError()));
+	QVERIFY(withoutNames->dnsNames().isEmpty() && withoutNames->ipAddresses().isEmpty());
+	QVERIFY(withoutNames->criticalExtensions().contains(QStringLiteral("2.5.29.17")) == false);
+	QVERIFY(withoutNames->isSelfSigned());
+}
+
+
+
+void VeyonCryptoPkiTest::selfSignedCertificateRejectsInvalidInput()
+{
+	SelfSignedCertificate::Parameters parameters;
+	parameters.commonName = QStringLiteral("pc01");
+	parameters.dnsNames = QStringList{QStringLiteral("pc01")};
+	parameters.currentTime = m_now;
+	QVERIFY(SelfSignedCertificate::create(key(KeyAlgorithm::EcP256), parameters).has_value());
+
+	// keys QSslKey can't use, null keys
+	QVERIFY(SelfSignedCertificate::create(key(KeyAlgorithm::Ed25519), parameters).has_value() == false);
+	QVERIFY(SelfSignedCertificate::create(PrivateKey(), parameters).has_value() == false);
+
+	const auto rejects = [&](const std::function<void(SelfSignedCertificate::Parameters&)>& modify) {
+		auto modifiedParameters = parameters;
+		modify(modifiedParameters);
+		return SelfSignedCertificate::create(key(KeyAlgorithm::EcP256), modifiedParameters).has_value() == false;
+	};
+
+	QVERIFY(rejects([](auto& p) { p.validityDays = 0; }));
+	QVERIFY(rejects([](auto& p) { p.validityDays = SelfSignedCertificate::MaximumValidityDays + 1; }));
+	QVERIFY(rejects([](auto& p) { p.commonName.clear(); }));
+	QVERIFY(rejects([](auto& p) { p.commonName = QString(65, QLatin1Char('a')); }));
+	for (const auto& invalidName : {"PC01", "*.example", "example.", "a..b", "-a", "a-", "192.0.2.1", "a b", "", "host\n"})
+	{
+		QVERIFY2(rejects([&](auto& p) { p.dnsNames = QStringList{QString::fromLatin1(invalidName)}; }), invalidName);
+		QVERIFY(SelfSignedCertificate::isValidDnsName(QString::fromLatin1(invalidName)) == false);
+	}
+	// underscores in host names (Windows computer names), unlike for CA-issued certificates
+	QVERIFY(rejects([](auto& p) { p.dnsNames = QStringList{QStringLiteral("pc_01"), QStringLiteral("pc_01.school.example")}; }) == false);
+	QVERIFY(SelfSignedCertificate::isValidDnsName(QStringLiteral("_a_")));
+	QVERIFY(rejects([](auto& p) { p.ipAddresses = {QHostAddress()}; }));
+	QVERIFY(rejects([](auto& p) { p.ipAddresses = {QHostAddress(QStringLiteral("fe80::1%eth0"))}; }));
+	QVERIFY(SelfSignedCertificate::isValidIpAddress(QHostAddress(QStringLiteral("fe80::1%eth0"))) == false);
+	QVERIFY(rejects([](auto& p) {
+		p.dnsNames.clear();
+		for (int i = 0; i <= SelfSignedCertificate::MaximumSubjectAlternativeNames; ++i)
+		{
+			p.dnsNames.append(QStringLiteral("host%1").arg(i));
+		}
+	}));
+
+	// the maximum validity is accepted
+	QVERIFY(rejects([](auto& p) { p.validityDays = SelfSignedCertificate::MaximumValidityDays; }) == false);
+}
+
+
+
+void VeyonCryptoPkiTest::selfSignedDetection()
+{
+	SelfSignedCertificate::Parameters parameters;
+	parameters.commonName = QStringLiteral("pc01");
+	parameters.currentTime = m_now;
+	const auto selfSigned = SelfSignedCertificate::create(key(KeyAlgorithm::EcP256), parameters);
+	QVERIFY(selfSigned.has_value());
+	QVERIFY(selfSigned->isSelfSigned());
+
+	// issued by a CA: issuer differs from the subject
+	const auto request = CertificateRequest::create(key(KeyAlgorithm::EcP256), QStringLiteral("pc01"));
+	QVERIFY(request.has_value());
+	const auto issued = CertificateAuthority::issue(m_caCertificate, m_caKey, *request, profile());
+	QVERIFY(issued.has_value());
+	QVERIFY(issued->isSelfSigned() == false);
+
+	// issued by a CA whose name equals the subject: the signature does not verify with the own key
+	CertificateAuthority::CaParameters caParameters;
+	caParameters.commonName = QStringLiteral("pc01");
+	caParameters.currentTime = m_now;
+	const auto sameNameCa = CertificateAuthority::createCaCertificate(m_caKey, caParameters);
+	QVERIFY(sameNameCa.has_value());
+	auto sameNameIssuanceProfile = profile();
+	sameNameIssuanceProfile.commonName = QStringLiteral("pc01");
+	const auto sameNameIssued = CertificateAuthority::issue(*sameNameCa, m_caKey, *request, sameNameIssuanceProfile);
+	QVERIFY2(sameNameIssued.has_value(), qPrintable(lastError()));
+	QCOMPARE(sameNameIssued->issuer(), sameNameIssued->subject());
+	QVERIFY(sameNameIssued->isSelfSigned() == false);
+
+	// a self-signed CA certificate is self-signed as well
+	QVERIFY(m_caCertificate.isSelfSigned());
+	QVERIFY(Certificate().isSelfSigned() == false);
 }
 
 
