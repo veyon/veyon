@@ -125,7 +125,9 @@
 	OP(VeyonConfiguration, VeyonCore::config(), PlatformUserFunctions::UserProperty, guestUserProperty, setGuestUserProperty, "GuestUserProperty", "Master", QVariant::fromValue(PlatformUserFunctions::UserProperty::None), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), QString, guestUserValue, setGuestUserValue, "GuestUserValue", "Master", VeyonCore::tr("Guest"), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), MonitoringMode::GuestUserIdentityExtensionType, guestUserIdentityExtensionType, setGuestUserIdentityExtensionType, "GuestUserIdentityExtensionType", "Master", QVariant::fromValue(MonitoringMode::GuestUserIdentityExtensionType::None), Configuration::Property::Flag::Advanced) \
-	OP(VeyonConfiguration, VeyonCore::config(), QString, guestUserIdentityExtensionValue, setGuestUserIdentityExtensionValue, "GuestUserIdentityExtensionValue", "Master", QString{}, Configuration::Property::Flag::Advanced)
+	OP(VeyonConfiguration, VeyonCore::config(), QString, guestUserIdentityExtensionValue, setGuestUserIdentityExtensionValue, "GuestUserIdentityExtensionValue", "Master", QString{}, Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), QString, wakeOnLanBroadcastAddresses, setWakeOnLanBroadcastAddresses, "WakeOnLanBroadcastAddresses", "Master", QString{}, Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), int, wakeOnLanPort, setWakeOnLanPort, "WakeOnLanPort", "Master", 9, Configuration::Property::Flag::Advanced)
 
 #define FOREACH_VEYON_AUTHENTICATION_CONFIG_PROPERTY(OP) \
 	OP(VeyonConfiguration, VeyonCore::config(), VeyonCore::AuthenticationMethod, authenticationMethod, setAuthenticationMethod, "Method", "Authentication", QVariant::fromValue(VeyonCore::AuthenticationMethod::LogonAuthentication), Configuration::Property::Flag::Standard)

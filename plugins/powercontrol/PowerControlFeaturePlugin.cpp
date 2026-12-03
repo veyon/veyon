@@ -6,6 +6,7 @@
 #include <QNetworkInterface>
 #include <QProgressBar>
 #include <QProgressDialog>
+#include <QRegularExpression>
 #include <QUdpSocket>
 #include <QtConcurrent>
 
@@ -372,8 +373,33 @@ bool PowerControlFeaturePlugin::broadcastWOLPacket(QString macAddress)
 
 	QUdpSocket udpSocket;
 
+	static constexpr auto DefaultWakeOnLanPort = 9;
+	auto configuredPort = VeyonCore::config().wakeOnLanPort();
+	if (configuredPort < 1 || configuredPort > 65535)
+	{
+		vWarning() << "invalid WOL port" << configuredPort << "- using" << DefaultWakeOnLanPort;
+		configuredPort = DefaultWakeOnLanPort;
+	}
+	const auto port = quint16(configuredPort);
+
 	vDebug() << "broadcasting WOL packet for" << originalMacAddress;
-	bool success = (udpSocket.writeDatagram(datagram, QHostAddress::Broadcast, 9) == datagram.size());
+	bool success = (udpSocket.writeDatagram(datagram, QHostAddress::Broadcast, port) == datagram.size());
+
+	const auto additionalAddresses = VeyonCore::config().wakeOnLanBroadcastAddresses().split(QRegularExpression(QStringLiteral("[,;\\s]+")), Qt::SkipEmptyParts);
+	for (const auto& addressString : additionalAddresses)
+	{
+		const QHostAddress broadcastAddress(addressString);
+		if (broadcastAddress.protocol() != QAbstractSocket::IPv4Protocol)
+		{
+			CommandLineIO::error(tr("Invalid Wake-on-LAN broadcast address \"%1\" configured!").arg(addressString));
+			vWarning() << "invalid WOL broadcast address" << addressString;
+			success = false;
+			continue;
+		}
+
+		vDebug() << "broadcasting WOL packet for" << originalMacAddress << "via" << broadcastAddress.toString();
+		success &= (udpSocket.writeDatagram(datagram, broadcastAddress, port) == datagram.size());
+	}
 
 	const auto networkInterfaces = QNetworkInterface::allInterfaces();
 	for (const auto& networkInterface : networkInterfaces)
@@ -384,7 +410,7 @@ bool PowerControlFeaturePlugin::broadcastWOLPacket(QString macAddress)
 			if (addressEntry.broadcast().isNull() == false)
 			{
 				vDebug() << "broadcasting WOL packet for" << originalMacAddress << "via" << addressEntry.broadcast().toString();
-				success &= (udpSocket.writeDatagram(datagram, addressEntry.broadcast(), 9) == datagram.size());
+				success &= (udpSocket.writeDatagram(datagram, addressEntry.broadcast(), port) == datagram.size());
 			}
 		}
 	}
