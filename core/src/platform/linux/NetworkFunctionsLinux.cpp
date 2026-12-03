@@ -5,13 +5,19 @@
 #include <QProcess>
 #include <QRegularExpression>
 
-#include "LinuxNetworkFunctions.h"
+#include "NetworkFunctions.h"
 #include "ProcessHelper.h"
 
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 
-LinuxNetworkFunctions::PingResult LinuxNetworkFunctions::ping(const QString& hostAddress)
+namespace Veyon::Platform {
+
+NetworkFunctions::NetworkFunctions() = default;
+
+
+
+NetworkFunctions::PingResult NetworkFunctions::ping(const QString& hostAddress)
 {
 	QProcess pingProcess;
 	pingProcess.start(QStringLiteral("ping"), {QStringLiteral("-c"), QStringLiteral("1"), QStringLiteral("-w"), QString::number(PingTimeout / 1000), hostAddress});
@@ -32,7 +38,7 @@ LinuxNetworkFunctions::PingResult LinuxNetworkFunctions::ping(const QString& hos
 
 
 
-bool LinuxNetworkFunctions::configureFirewallException(const QString& applicationPath, const QString& description, bool enabled)
+bool NetworkFunctions::configureFirewallException(const QString& applicationPath, const QString& description, bool enabled)
 {
 	Q_UNUSED(applicationPath)
 	Q_UNUSED(description)
@@ -43,7 +49,7 @@ bool LinuxNetworkFunctions::configureFirewallException(const QString& applicatio
 
 
 
-bool LinuxNetworkFunctions::configureSocketKeepalive(Socket socket, bool enabled, int idleTime, int interval, int probes)
+bool NetworkFunctions::configureSocketKeepalive(Socket socket, bool enabled, int idleTime, int interval, int probes)
 {
 	int optval;
 	socklen_t optlen = sizeof(optval);
@@ -83,7 +89,7 @@ bool LinuxNetworkFunctions::configureSocketKeepalive(Socket socket, bool enabled
 
 
 
-QNetworkInterface LinuxNetworkFunctions::defaultRouteNetworkInterface()
+QNetworkInterface NetworkFunctions::defaultRouteNetworkInterface()
 {
 	const auto routes = ProcessHelper(QStringLiteral("ip"), {QStringLiteral("route")}).runAndReadAll().split('\n') +
 		ProcessHelper(QStringLiteral("ip"), {QStringLiteral("-6"), QStringLiteral("route")}).runAndReadAll().split('\n');
@@ -176,7 +182,7 @@ static int getInterfaceSpeedFromSysFS(const QString& interfaceName)
 
 
 
-int LinuxNetworkFunctions::networkInterfaceSpeedInMBitPerSecond(const QNetworkInterface& networkInterface)
+int NetworkFunctions::networkInterfaceSpeedInMBitPerSecond(const QNetworkInterface& networkInterface)
 {
 	if (networkInterface.isValid())
 	{
@@ -205,3 +211,5 @@ int LinuxNetworkFunctions::networkInterfaceSpeedInMBitPerSecond(const QNetworkIn
 
 	return 0;
 }
+
+} // namespace Veyon::Platform

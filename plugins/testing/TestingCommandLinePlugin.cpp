@@ -3,8 +3,8 @@
 
 #include "AccessControlProvider.h"
 #include "CommandLineIO.h"
-#include "PlatformNetworkFunctions.h"
 #include "TestingCommandLinePlugin.h"
+#include "platform/NetworkFunctions.h"
 
 
 TestingCommandLinePlugin::TestingCommandLinePlugin(QObject* parent) :
@@ -110,5 +110,5 @@ CommandLinePluginInterface::RunResult TestingCommandLinePlugin::handle_ping(cons
 		return NotEnoughArguments;
 	}
 
-	return VeyonCore::platform().networkFunctions().ping(arguments.first()) == PlatformNetworkFunctions::PingResult::ReplyReceived ? Successful : Failed;
+	return VeyonCore::platform().networkFunctions().ping(arguments.first()) == Veyon::Platform::NetworkFunctions::PingResult::ReplyReceived ? Successful : Failed;
 }
