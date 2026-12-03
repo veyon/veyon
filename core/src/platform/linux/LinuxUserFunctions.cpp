@@ -438,8 +438,7 @@ bool LinuxUserFunctions::setUserEnvironment(QProcessEnvironment& environment, Us
 	// keep XDG base directories which are located in the home directory (also if it is reached via a
 	// symlink) or in a directory owned by the user (e.g. /var/tmp/<user> with NFS homes), so that
 	// values derived from a wrong HOME (e.g. "/.config") or pointing to other users are dropped
-	const auto homeDirectoryPrefix = homeDirectory.endsWith(QLatin1Char('/')) ? homeDirectory
-																			   : homeDirectory + QLatin1Char('/');
+	const auto homeDirectoryPrefix = homeDirectory.endsWith(QLatin1Char('/')) ? homeDirectory : homeDirectory + QLatin1Char('/');
 	const auto canonicalHomeDirectory = QFileInfo(homeDirectory).canonicalFilePath();
 	const auto isUserDirectory = [&](const QString& path) {
 		if (QDir::isAbsolutePath(path) == false)
@@ -462,7 +461,7 @@ bool LinuxUserFunctions::setUserEnvironment(QProcessEnvironment& environment, Us
 		return (canonicalHomeDirectory.isEmpty() == false &&
 				(canonicalPath == canonicalHomeDirectory ||
 				 canonicalPath.startsWith(canonicalHomeDirectory + QLatin1Char('/')))) ||
-			   QFileInfo(canonicalPath).ownerId() == userId;
+			QFileInfo(canonicalPath).ownerId() == userId;
 	};
 
 	for (const auto& variable : {QStringLiteral("XDG_CONFIG_HOME"), QStringLiteral("XDG_DATA_HOME"),

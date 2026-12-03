@@ -14,7 +14,7 @@
 #include "VeyonCore.h"
 
 // minimal core of veyon-capture-helper (02-ipc.md §1a.5): with minimalInitialization() the dumpable
-// helper loads only the platform plugin, never changes the configuration and never connects to the
+// helper loads no plugins (only the platform layer of veyon-core is registered), never changes the configuration and never connects to the
 // service IPC; the behaviour follows the initialization flags only, never the component
 class CaptureHelperCoreTest : public QObject
 {

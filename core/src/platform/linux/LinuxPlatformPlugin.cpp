@@ -4,6 +4,7 @@
 #include "LinuxPlatformConfiguration.h"
 #include "LinuxPlatformConfigurationPage.h"
 #include "LinuxPlatformPlugin.h"
+#include "platform/Platform.h"
 
 #include <csignal>
 #include <execinfo.h>
@@ -72,3 +73,10 @@ QString LinuxPlatformPlugin::formattedBacktraceString()
 
 
 IMPLEMENT_CONFIG_PROXY(LinuxPlatformConfiguration)
+
+
+
+QObject* Veyon::Platform::create(QObject* parent)
+{
+	return new LinuxPlatformPlugin(parent);
+}

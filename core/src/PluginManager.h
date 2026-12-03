@@ -17,7 +17,6 @@ public:
 	explicit PluginManager(QObject* parent = nullptr);
 	~PluginManager();
 
-	void loadPlatformPlugins();
 	void loadPlugins();
 	void upgradePlugins();
 

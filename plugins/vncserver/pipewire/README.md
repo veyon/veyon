@@ -51,7 +51,7 @@ every portal call and the PipeWire stream run in the separate executable
   without VNC authentication. VNC authentication uses only the first 8 password
   bytes (56 bits) and is defence in depth.
 * The helper refuses to run as root, stays dumpable (only `RLIMIT_CORE` 0),
-  loads no plugins besides the platform plugin, has no service IPC and dies
+  loads no plugins (only the platform layer of veyon-core), has no service IPC and dies
   with the server (`PR_SET_PDEATHSIG`); when it exits, the server restarts it
   with an increasing delay (1 s … 30 s).
 * Residual risk: the session user can kill, trace or replace the helper (or

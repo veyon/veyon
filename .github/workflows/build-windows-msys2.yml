@@ -52,7 +52,7 @@ jobs:
             mingw-w64-ucrt-x86_64-zlib
             mingw-w64-ucrt-x86_64-openldap
             mingw-w64-ucrt-x86_64-cyrus-sasl
-      # the Windows platform plugin links the Interception library
+      # the Windows platform layer in veyon-core links the Interception library
       - name: Interception library (not packaged in MSYS2)
         run: |
           url=https://raw.githubusercontent.com/oblitum/Interception/v1.0.1/library
@@ -112,13 +112,7 @@ jobs:
           export PATH="$PWD/build/crypto:$PWD/build/core:$PATH"
           openssl version -a
           git config --get core.autocrlf || true
-          # fallback: tests which load the platform plugin can only run if it was built
-          ctest_args=""
-          if [ -z "$(find build -name 'windows-platform*.dll' 2>/dev/null)" ]; then
-            echo "windows-platform plugin not built - skipping tests labelled platform-plugin"
-            ctest_args="-LE platform-plugin"
-          fi
-          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --no-tests=error $ctest_args || {
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --no-tests=error || {
             cat build/Testing/Temporary/LastTest.log
             exit 1
           }

@@ -16,7 +16,7 @@
 #include <unistd.h>
 
 // Logon authentication of the session server through the service IPC (docs/specs/02-ipc.md §6b):
-// the real platform plugin in a core with service IPC, connected to a real ServiceDataManager
+// the real platform layer in a core with service IPC, connected to a real ServiceDataManager
 // endpoint whose PAM backend is a fake. There is no system bus here, so a successful check can
 // only have taken the IPC path.
 class LinuxServiceAuthenticationTest : public QObject

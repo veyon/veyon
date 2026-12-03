@@ -86,8 +86,8 @@ if(WITH_TESTS)
 		# the RFB headers need winsock2.h before windows.h (veyon-server gets it from its precompiled header)
 		target_compile_options(VncProxyServerTlsTest PRIVATE -include winsock2.h)
 	endif()
-	# needs a VeyonCore instance with the platform plugin from the build tree, which the Windows
-	# CI job does not provide (and its TLS cases need the OpenSSL backend, which MSYS2 lacks)
+	# not registered on Windows yet: the TLS cases need the OpenSSL backend, which MSYS2 lacks (the
+	# platform layer it needs as well is part of veyon-core now, see WP6 review R3)
 	if(NOT VEYON_BUILD_WINDOWS)
 		add_test(NAME VncProxyServerTlsTest COMMAND VncProxyServerTlsTest)
 	endif()
@@ -111,10 +111,10 @@ if(WITH_TESTS)
 
 	add_executable(AuthenticationLimiterTest
 		AuthenticationLimiterTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/common/AuthenticationLimiter.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/AuthenticationLimiter.cpp
 		)
 	set_default_target_properties(AuthenticationLimiterTest)
-	target_include_directories(AuthenticationLimiterTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/common)
+	target_include_directories(AuthenticationLimiterTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform)
 	target_link_libraries(AuthenticationLimiterTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME AuthenticationLimiterTest COMMAND AuthenticationLimiterTest)
 
@@ -126,12 +126,12 @@ if(WITH_TESTS)
 
 	add_executable(ServiceIpcCommandHandlerTest
 		ServiceIpcCommandHandlerTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/common/AuthenticationLimiter.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/common/IpcAuthenticationRequest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/common/ServiceIpcCommandHandler.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/AuthenticationLimiter.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/IpcAuthenticationRequest.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/ServiceIpcCommandHandler.cpp
 		)
 	set_default_target_properties(ServiceIpcCommandHandlerTest)
-	target_include_directories(ServiceIpcCommandHandlerTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/common)
+	target_include_directories(ServiceIpcCommandHandlerTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform)
 	target_link_libraries(ServiceIpcCommandHandlerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME ServiceIpcCommandHandlerTest COMMAND ServiceIpcCommandHandlerTest)
 
@@ -226,20 +226,12 @@ if(WITH_TESTS)
 		endif()
 	endif()
 
-	# platform plugin of the build tree for tests that create a VeyonCore instance
-	if(VEYON_BUILD_WINDOWS)
-		set(VEYON_TEST_PLATFORM_PLUGIN windows-platform)
-	else()
-		set(VEYON_TEST_PLATFORM_PLUGIN linux-platform)
-	endif()
-
 	# redaction of sensitive feature arguments in logs (05-tls.md §7a), with the plugins of the build tree
 	add_executable(FeatureMessageRedactionTest FeatureMessageRedactionTest.cpp)
 	set_default_target_properties(FeatureMessageRedactionTest)
 	target_link_libraries(FeatureMessageRedactionTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
-	add_dependencies(FeatureMessageRedactionTest ${VEYON_TEST_PLATFORM_PLUGIN} usersessioncontrol demo remoteaccess filetransfer)
+	add_dependencies(FeatureMessageRedactionTest usersessioncontrol demo remoteaccess filetransfer)
 	add_test(NAME FeatureMessageRedactionTest COMMAND FeatureMessageRedactionTest)
-	set_tests_properties(FeatureMessageRedactionTest PROPERTIES LABELS platform-plugin)
 
 	# debug output of the WebAPI plugin (05-tls.md §7a)
 	if(WITH_WEBAPI)
@@ -259,21 +251,17 @@ if(WITH_TESTS)
 	set_default_target_properties(VeyonAuthenticationTest)
 	target_include_directories(VeyonAuthenticationTest PRIVATE ${CMAKE_SOURCE_DIR}/server/src)
 	target_link_libraries(VeyonAuthenticationTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Network veyon-core)
-	add_dependencies(VeyonAuthenticationTest ${VEYON_TEST_PLATFORM_PLUGIN})
 	add_test(NAME VeyonAuthenticationTest COMMAND VeyonAuthenticationTest)
-	set_tests_properties(VeyonAuthenticationTest PROPERTIES LABELS platform-plugin)
 
 	# logon credentials in the service data blob (05-tls.md §7)
 	add_executable(PersistentLogonCredentialsTest
 		PersistentLogonCredentialsTest.cpp
-		${CMAKE_SOURCE_DIR}/plugins/platform/common/PersistentLogonCredentials.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/PersistentLogonCredentials.cpp
 		)
 	set_default_target_properties(PersistentLogonCredentialsTest)
-	target_include_directories(PersistentLogonCredentialsTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/common)
+	target_include_directories(PersistentLogonCredentialsTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform)
 	target_link_libraries(PersistentLogonCredentialsTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
-	add_dependencies(PersistentLogonCredentialsTest ${VEYON_TEST_PLATFORM_PLUGIN})
 	add_test(NAME PersistentLogonCredentialsTest COMMAND PersistentLogonCredentialsTest)
-	set_tests_properties(PersistentLogonCredentialsTest PROPERTIES LABELS platform-plugin)
 
 	if(VEYON_BUILD_WINDOWS)
 		# DACLs of the IPC endpoint pipes (02-ipc.md §1, §6a)
@@ -285,10 +273,10 @@ if(WITH_TESTS)
 		# log file directories and the protected DACL of the system log file directory (WP23)
 		add_executable(WindowsLogFileDirectoryTest
 			WindowsLogFileDirectoryTest.cpp
-			${CMAKE_SOURCE_DIR}/plugins/platform/windows/WindowsLogFileDirectory.cpp
+			${CMAKE_SOURCE_DIR}/core/src/platform/windows/WindowsLogFileDirectory.cpp
 			)
 		set_default_target_properties(WindowsLogFileDirectoryTest)
-		target_include_directories(WindowsLogFileDirectoryTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/windows)
+		target_include_directories(WindowsLogFileDirectoryTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/windows)
 		target_link_libraries(WindowsLogFileDirectoryTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core advapi32)
 		add_test(NAME WindowsLogFileDirectoryTest COMMAND WindowsLogFileDirectoryTest)
 	endif()

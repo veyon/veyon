@@ -15,7 +15,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-// log file locations of the Logger with the Linux platform plugin (WP23). Each case runs the Logger
+// log file locations of the Logger with the Linux platform layer (WP23). Each case runs the Logger
 // in a child process of this test: as an unprivileged user (nobody if this test runs as root) with
 // its log file directory in a shared, sticky directory, or as root in a private mount namespace with
 // a tmpfs on /var/log, so that the real /var/log is never touched.

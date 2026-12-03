@@ -28,7 +28,6 @@
 #include "NetworkObjectDirectoryManager.h"
 #include "PasswordDialog.h"
 #include "PlatformCoreFunctions.h"
-#include "PlatformPluginManager.h"
 #include "PlatformSessionFunctions.h"
 #include "PluginManager.h"
 #include "SecretStore.h"
@@ -36,6 +35,7 @@
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
+#include "platform/Platform.h"
 
 #include <veyonconfig.h>
 
@@ -55,7 +55,7 @@ VeyonCore::VeyonCore(QCoreApplication* application, Component component, const Q
 	m_authenticationCredentials(nullptr),
 	m_cryptoCore(nullptr),
 	m_pluginManager(nullptr),
-	m_platformPluginManager(nullptr),
+	m_platformObject(nullptr),
 	m_platformPlugin(nullptr),
 	m_builtinFeatures(nullptr),
 	m_userGroupsBackendManager(nullptr),
@@ -124,11 +124,14 @@ VeyonCore::~VeyonCore()
 	delete m_logger;
 	m_logger = nullptr;
 
-	delete m_platformPluginManager;
-	m_platformPluginManager = nullptr;
-
 	delete m_pluginManager;
 	m_pluginManager = nullptr;
+
+	// after the plugins, which may use it while being destroyed; its own destructors may use it as
+	// well (e.g. WindowsInputDeviceFunctions re-enabling input devices)
+	delete m_platformObject;
+	m_platformObject = nullptr;
+	m_platformPlugin = nullptr;
 
 	delete m_config;
 	m_config = nullptr;
@@ -550,13 +553,17 @@ int VeyonCore::exec()
 
 void VeyonCore::initPlatformPlugin()
 {
-	// initialize plugin manager and load platform plugins first
 	m_pluginManager = new PluginManager(this);
-	m_pluginManager->loadPlatformPlugins();
 
-	// initialize platform plugin manager and initialize used platform plugin
-	m_platformPluginManager = new PlatformPluginManager(*m_pluginManager);
-	m_platformPlugin = m_platformPluginManager->platformPlugin();
+	// part of veyon-core (WP25); still registered like a plugin, e.g. for its configuration page
+	m_platformObject = Veyon::Platform::create(this);
+	m_platformPlugin = qobject_cast<PlatformPluginInterface*>(m_platformObject);
+	if (m_platformPlugin == nullptr)
+	{
+		qFatal("VeyonCore: no platform implementation available!");
+	}
+
+	m_pluginManager->registerExtraPluginInterface(m_platformObject);
 }
 
 
@@ -759,7 +766,7 @@ void VeyonCore::initPlugins()
 		return;
 	}
 
-	// load all other (non-platform) plugins
+	// load all plugins (the platform layer is part of veyon-core and registered already)
 	m_pluginManager->loadPlugins();
 	m_pluginManager->upgradePlugins();
 }

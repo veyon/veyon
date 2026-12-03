@@ -5,6 +5,7 @@
 #include <QWindow>
 
 #include "WindowsPlatformPlugin.h"
+#include "platform/Platform.h"
 #include "WindowsPlatformConfigurationPage.h"
 
 WindowsPlatformPlugin::WindowsPlatformPlugin(QObject* parent) :
@@ -36,3 +37,10 @@ ConfigurationPage* WindowsPlatformPlugin::createConfigurationPage()
 
 
 IMPLEMENT_CONFIG_PROXY(WindowsPlatformConfiguration)
+
+
+
+QObject* Veyon::Platform::create(QObject* parent)
+{
+	return new WindowsPlatformPlugin(parent);
+}

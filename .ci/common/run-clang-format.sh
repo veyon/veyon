@@ -42,8 +42,8 @@ list_files()
 		-e '^core/src/d3des\.(c|h)$' \
 		-e '^core/src/Toast\.(cpp|h)$' \
 		-e '^master/src/KExtraColumnsProxyModel\.(cpp|h)$' \
-		-e '^plugins/platform/windows/XEventLog\.(cpp|h)$' \
-		-e '^plugins/platform/windows/netfw\.h$' \
+		-e '^core/src/platform/windows/XEventLog\.(cpp|h)$' \
+		-e '^core/src/platform/windows/netfw\.h$' \
 		-e '^plugins/vncserver/x11vnc-builtin/x11vnc-veyon\.c$'
 }
 

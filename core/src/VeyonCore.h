@@ -33,7 +33,6 @@ class IpcEndpointCredentials;
 class Logger;
 class NetworkObjectDirectoryManager;
 class PlatformPluginInterface;
-class PlatformPluginManager;
 class PluginManager;
 class UserGroupsBackendManager;
 class VeyonConfiguration;
@@ -95,7 +94,7 @@ public:
 		Translations = 0x0002,
 		LegacyCrypto = 0x0004, // legacy QCA-based crypto wrapper (cryptoCore())
 		AuthenticationCredentials = 0x0008,
-		Plugins = 0x0010, // all non-platform plugins (the platform plugin is always loaded)
+		Plugins = 0x0010, // all plugins (the platform layer is part of veyon-core and always available)
 		Managers = 0x0020,
 		Features = 0x0040,
 		WritableConfiguration = 0x0080, // configuration upgrade and generation of the installation ID
@@ -115,7 +114,7 @@ public:
 			InitializationFlag::Plugins | InitializationFlag::Managers | InitializationFlag::Features |
 			InitializationFlag::WritableConfiguration;
 	}
-	// platform plugin, read-only configuration, logger and session ID only
+	// platform layer, read-only configuration, logger and session ID only
 	static constexpr InitializationFlags minimalInitialization()
 	{
 		return {};
@@ -306,7 +305,8 @@ private:
 	AuthenticationCredentials* m_authenticationCredentials;
 	CryptoCore* m_cryptoCore;
 	PluginManager* m_pluginManager;
-	PlatformPluginManager* m_platformPluginManager;
+	// the platform implementation of this build, see Veyon::Platform::create()
+	QObject* m_platformObject;
 	PlatformPluginInterface* m_platformPlugin;
 	BuiltinFeatures* m_builtinFeatures;
 	FeatureManager* m_featureManager{nullptr};

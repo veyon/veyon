@@ -1,0 +1,5 @@
+# helper executables of the platform layer (core/src/platform)
+if(VEYON_BUILD_LINUX)
+	add_subdirectory(auth-helper)
+	add_subdirectory(input-helper)
+endif()
