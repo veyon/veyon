@@ -10,13 +10,13 @@
 
 #include "BuiltinFeatures.h"
 #include "ComputerManager.h"
+#include "DirectoryFilterProxyModel.h"
+#include "DirectoryObject.h"
+#include "DirectoryOverlayDataModel.h"
+#include "DirectoryTreeModel.h"
 #include "MonitoringMode.h"
-#include "NetworkObject.h"
-#include "NetworkObjectDirectory.h"
-#include "NetworkObjectDirectoryManager.h"
-#include "NetworkObjectFilterProxyModel.h"
-#include "NetworkObjectOverlayDataModel.h"
-#include "NetworkObjectTreeModel.h"
+#include "ObjectDirectory.h"
+#include "ObjectDirectoryManager.h"
 #include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
@@ -26,17 +26,17 @@
 ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent) :
 	QObject(parent),
 	m_config(config),
-	m_networkObjectDirectory(VeyonCore::networkObjectDirectoryManager().configuredDirectory()),
-	m_networkObjectModel(new NetworkObjectTreeModel(m_networkObjectDirectory, this)),
-	m_networkObjectOverlayDataModel(new NetworkObjectOverlayDataModel({tr("User"), tr("Logged in since")}, this)),
-	m_computerTreeModel(new CheckableItemProxyModel(NetworkObjectModel::UidRole, this)),
-	m_networkObjectFilterProxyModel(new NetworkObjectFilterProxyModel(this)),
+	m_objectDirectory(VeyonCore::objectDirectoryManager().configuredDirectory()),
+	m_directoryObjectModel(new DirectoryTreeModel(m_objectDirectory, this)),
+	m_directoryOverlayDataModel(new DirectoryOverlayDataModel({tr("User"), tr("Logged in since")}, this)),
+	m_computerTreeModel(new CheckableItemProxyModel(DirectoryObjectModel::UidRole, this)),
+	m_directoryFilterProxyModel(new DirectoryFilterProxyModel(this)),
 	m_localHostNames(QHostInfo::localHostName().toLower()),
 	m_localHostAddresses(QHostInfo::fromName(QHostInfo::localHostName()).addresses()),
 	m_guestUserProperty(VeyonCore::config().guestUserProperty()),
 	m_guestUserValue(VeyonCore::config().guestUserValue())
 {
-	if (m_networkObjectDirectory == nullptr)
+	if (m_objectDirectory == nullptr)
 	{
 		QMessageBox::critical(nullptr,
 							  tr("Missing network object directory plugin"),
@@ -53,7 +53,7 @@ ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent) :
 								QHostInfo::localDomainName().toLower());
 	}
 
-	initNetworkObjectLayer();
+	initDirectoryObjectLayer();
 	initLocations();
 	initComputerTreeModel();
 }
@@ -62,7 +62,7 @@ ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent) :
 
 ComputerManager::~ComputerManager()
 {
-	m_config.setCheckedNetworkObjects(m_computerTreeModel->saveStates());
+	m_config.setCheckedDirectoryObjects(m_computerTreeModel->saveStates());
 }
 
 
@@ -96,11 +96,11 @@ bool ComputerManager::saveComputerAndUsersList(const QString& fileName)
 
 	for (const auto& computer : computers)
 	{
-		const auto networkObjectIndex = findNetworkObject(computer.networkObjectUid());
-		if (networkObjectIndex.isValid())
+		const auto directoryObjectIndex = findDirectoryObject(computer.directoryObjectUid());
+		if (directoryObjectIndex.isValid())
 		{
 			// fetch user
-			const auto user = m_networkObjectOverlayDataModel->data(mapToUserNameModelIndex(networkObjectIndex)).toString();
+			const auto user = m_directoryOverlayDataModel->data(mapToUserNameModelIndex(directoryObjectIndex)).toString();
 			// create new line with computer and user
 			lines += computer.displayName() + QLatin1Char(';') + computer.hostName() + QLatin1Char(';') + user; // clazy:exclude=reserve-candidates
 		}
@@ -127,16 +127,16 @@ bool ComputerManager::saveComputerAndUsersList(const QString& fileName)
 
 void ComputerManager::updateUser(const ComputerController::Pointer& controlInterface) const
 {
-	const auto networkObjectIndex = findNetworkObject(controlInterface->computer().networkObjectUid());
+	const auto directoryObjectIndex = findDirectoryObject(controlInterface->computer().directoryObjectUid());
 
-	if (networkObjectIndex.isValid())
+	if (directoryObjectIndex.isValid())
 	{
 		auto user = controlInterface->userFullName();
 		if (user.isEmpty())
 		{
 			user = VeyonCore::stripDomain(controlInterface->userLoginName());
 		}
-		m_networkObjectOverlayDataModel->setData(mapToUserNameModelIndex(networkObjectIndex), user);
+		m_directoryOverlayDataModel->setData(mapToUserNameModelIndex(directoryObjectIndex), user);
 
 		if (controlInterface->computerNameSource() == Computer::NameSource::UserFullName ||
 			controlInterface->computerNameSource() == Computer::NameSource::UserLoginName)
@@ -144,8 +144,8 @@ void ComputerManager::updateUser(const ComputerController::Pointer& controlInter
 			const auto computerName = controlInterface->computerName();
 			if (computerName.isEmpty() == false)
 			{
-				m_networkObjectOverlayDataModel->setData(m_networkObjectOverlayDataModel->mapFromSource(networkObjectIndex),
-														 computerName);
+				m_directoryOverlayDataModel->setData(m_directoryOverlayDataModel->mapFromSource(directoryObjectIndex),
+													 computerName);
 			}
 		}
 
@@ -163,9 +163,9 @@ void ComputerManager::updateUser(const ComputerController::Pointer& controlInter
 
 void ComputerManager::updateSessionInfo(const ComputerController::Pointer& controlInterface) const
 {
-	const auto networkObjectIndex = findNetworkObject(controlInterface->computer().networkObjectUid());
+	const auto directoryObjectIndex = findDirectoryObject(controlInterface->computer().directoryObjectUid());
 
-	if (networkObjectIndex.isValid())
+	if (directoryObjectIndex.isValid())
 	{
 		const auto uptime24h = controlInterface->sessionInfo().uptime % (60 * 60 * 24);
 		const auto uptimeDays = controlInterface->sessionInfo().uptime / (60 * 60 * 24);
@@ -173,9 +173,9 @@ void ComputerManager::updateSessionInfo(const ComputerController::Pointer& contr
 										  ((uptimeDays > 1 ? tr("%1 days").arg(uptimeDays) : tr("1 day")) + QStringLiteral(", ")) :
 										  QString()) +
 			QTime::fromMSecsSinceStartOfDay(uptime24h * 1000).toString(QStringLiteral("hh:mm:ss"));
-		m_networkObjectOverlayDataModel->setData(mapToSessionUptimeModelIndex(networkObjectIndex),
-												 uptimeString,
-												 Qt::DisplayRole);
+		m_directoryOverlayDataModel->setData(mapToSessionUptimeModelIndex(directoryObjectIndex),
+											 uptimeString,
+											 Qt::DisplayRole);
 
 		switch (controlInterface->computerNameSource())
 		{
@@ -188,8 +188,8 @@ void ComputerManager::updateSessionInfo(const ComputerController::Pointer& contr
 			const auto computerName = controlInterface->computerName();
 			if (computerName.isEmpty() == false)
 			{
-				m_networkObjectOverlayDataModel->setData(m_networkObjectOverlayDataModel->mapFromSource(networkObjectIndex),
-														 computerName);
+				m_directoryOverlayDataModel->setData(m_directoryOverlayDataModel->mapFromSource(directoryObjectIndex),
+													 computerName);
 			}
 			break;
 		}
@@ -203,13 +203,13 @@ void ComputerManager::updateSessionInfo(const ComputerController::Pointer& contr
 
 void ComputerManager::clearOverlayModelData(const ComputerController::Pointer& controlInterface) const
 {
-	const auto networkObjectIndex = findNetworkObject(controlInterface->computer().networkObjectUid());
+	const auto directoryObjectIndex = findDirectoryObject(controlInterface->computer().directoryObjectUid());
 
-	if (networkObjectIndex.isValid())
+	if (directoryObjectIndex.isValid())
 	{
-		m_networkObjectOverlayDataModel->setData(mapToUserNameModelIndex(networkObjectIndex), {});
-		m_networkObjectOverlayDataModel->setData(mapToSessionUptimeModelIndex(networkObjectIndex), {});
-		m_networkObjectOverlayDataModel->setData(m_networkObjectOverlayDataModel->mapFromSource(networkObjectIndex), {});
+		m_directoryOverlayDataModel->setData(mapToUserNameModelIndex(directoryObjectIndex), {});
+		m_directoryOverlayDataModel->setData(mapToSessionUptimeModelIndex(directoryObjectIndex), {});
+		m_directoryOverlayDataModel->setData(m_directoryOverlayDataModel->mapFromSource(directoryObjectIndex), {});
 	}
 }
 
@@ -268,14 +268,14 @@ void ComputerManager::initLocations()
 
 
 
-void ComputerManager::initNetworkObjectLayer()
+void ComputerManager::initDirectoryObjectLayer()
 {
-	m_networkObjectDirectory->update();
-	m_networkObjectDirectory->setUpdateInterval(VeyonCore::config().networkObjectDirectoryUpdateInterval());
-	m_networkObjectOverlayDataModel->setSourceModel(m_networkObjectModel);
-	m_networkObjectFilterProxyModel->setSourceModel(m_networkObjectOverlayDataModel);
-	m_computerTreeModel->setException(NetworkObjectModel::TypeRole, QVariant::fromValue(NetworkObject::Type::Label));
-	m_computerTreeModel->setSourceModel(m_networkObjectFilterProxyModel);
+	m_objectDirectory->update();
+	m_objectDirectory->setUpdateInterval(VeyonCore::config().objectDirectoryUpdateInterval());
+	m_directoryOverlayDataModel->setSourceModel(m_directoryObjectModel);
+	m_directoryFilterProxyModel->setSourceModel(m_directoryOverlayDataModel);
+	m_computerTreeModel->setException(DirectoryObjectModel::TypeRole, QVariant::fromValue(DirectoryObject::Type::Label));
+	m_computerTreeModel->setSourceModel(m_directoryFilterProxyModel);
 
 	const auto hideLocalComputer = VeyonCore::config().hideLocalComputer();
 	const auto hideOwnSession = VeyonCore::config().hideOwnSession();
@@ -318,17 +318,17 @@ void ComputerManager::initNetworkObjectLayer()
 			localHostNames.clear();
 		}
 
-		m_networkObjectFilterProxyModel->setComputerExcludeFilter(localHostNames + ownSessionNames);
+		m_directoryFilterProxyModel->setComputerExcludeFilter(localHostNames + ownSessionNames);
 	}
 
-	m_networkObjectFilterProxyModel->setEmptyGroupsExcluded(VeyonCore::config().hideEmptyLocations());
+	m_directoryFilterProxyModel->setEmptyGroupsExcluded(VeyonCore::config().hideEmptyLocations());
 }
 
 
 
 void ComputerManager::initComputerTreeModel()
 {
-	QJsonArray checkedNetworkObjects;
+	QJsonArray checkedDirectoryObjects;
 	if (VeyonCore::config().autoSelectCurrentLocation())
 	{
 		for (const auto& location : std::as_const(m_currentLocations))
@@ -336,16 +336,16 @@ void ComputerManager::initComputerTreeModel()
 			const auto computersAtLocation = getComputersAtLocation(location);
 			for (const auto& computer : computersAtLocation)
 			{
-				checkedNetworkObjects += computer.networkObjectUid().toString();
+				checkedDirectoryObjects += computer.directoryObjectUid().toString();
 			}
 		}
 	}
 	else
 	{
-		checkedNetworkObjects = m_config.checkedNetworkObjects();
+		checkedDirectoryObjects = m_config.checkedDirectoryObjects();
 	}
 
-	m_computerTreeModel->loadStates(checkedNetworkObjects);
+	m_computerTreeModel->loadStates(checkedDirectoryObjects);
 
 	connect(computerTreeModel(), &QAbstractItemModel::modelReset,
 			this, &ComputerManager::computerSelectionReset);
@@ -366,7 +366,7 @@ void ComputerManager::updateLocationFilterList()
 {
 	if (VeyonCore::config().showCurrentLocationOnly())
 	{
-		m_networkObjectFilterProxyModel->setGroupFilter(m_locationFilterList);
+		m_directoryFilterProxyModel->setGroupFilter(m_locationFilterList);
 	}
 }
 
@@ -375,16 +375,16 @@ void ComputerManager::updateLocationFilterList()
 QString ComputerManager::findLocationOfComputer(const QStringList& hostNames, const QList<QHostAddress>& hostAddresses,
 												const QModelIndex& parent) const
 {
-	QAbstractItemModel* model = networkObjectModel();
+	QAbstractItemModel* model = directoryObjectModel();
 
 	int rows = model->rowCount(parent);
 
 	for (int i = 0; i < rows; ++i)
 	{
 		const auto entryIndex = model->index(i, 0, parent);
-		const auto objectType = NetworkObject::Type(model->data(entryIndex, NetworkObjectModel::TypeRole).toInt());
+		const auto objectType = DirectoryObject::Type(model->data(entryIndex, DirectoryObjectModel::TypeRole).toInt());
 
-		if (NetworkObject::isContainer(objectType))
+		if (DirectoryObject::isContainer(objectType))
 		{
 			if (model->canFetchMore(entryIndex))
 			{
@@ -397,15 +397,15 @@ QString ComputerManager::findLocationOfComputer(const QStringList& hostNames, co
 				return location;
 			}
 		}
-		else if (objectType == NetworkObject::Type::Host)
+		else if (objectType == DirectoryObject::Type::Host)
 		{
-			QString currentHost = model->data(entryIndex, NetworkObjectModel::HostAddressRole).toString().toLower();
+			QString currentHost = model->data(entryIndex, DirectoryObjectModel::HostAddressRole).toString().toLower();
 			QHostAddress currentHostAddress;
 
 			if (hostNames.contains(currentHost) ||
 				(currentHostAddress.setAddress(currentHost) && hostAddresses.contains(currentHostAddress)))
 			{
-				return model->data(parent, NetworkObjectModel::NameRole).toString();
+				return model->data(parent, DirectoryObjectModel::NameRole).toString();
 			}
 		}
 	}
@@ -427,9 +427,9 @@ ComputerList ComputerManager::getComputersAtLocation(const QString& locationName
 	for (int i = 0; i < rows; ++i)
 	{
 		const auto entryIndex = model->index(i, 0, parent);
-		const auto objectType = NetworkObject::Type(model->data(entryIndex, NetworkObjectModel::TypeRole).toInt());
-		const auto objectName = model->data(entryIndex, NetworkObjectModel::NameRole).toString();
-		if (NetworkObject::isContainer(objectType))
+		const auto objectType = DirectoryObject::Type(model->data(entryIndex, DirectoryObjectModel::TypeRole).toInt());
+		const auto objectName = model->data(entryIndex, DirectoryObjectModel::NameRole).toString();
+		if (DirectoryObject::isContainer(objectType))
 		{
 			const auto currentLocationMatches = objectName == locationName;
 			if (parentMatches || currentLocationMatches || hasSubLocations(entryIndex))
@@ -437,14 +437,14 @@ ComputerList ComputerManager::getComputersAtLocation(const QString& locationName
 				computers += getComputersAtLocation(locationName, entryIndex, parentMatches || currentLocationMatches);
 			}
 		}
-		else if (objectType == NetworkObject::Type::Host)
+		else if (objectType == DirectoryObject::Type::Host)
 		{
 			if (parentMatches)
 			{
-				computers += Computer(model->data(entryIndex, NetworkObjectModel::UidRole).toUuid(),
+				computers += Computer(model->data(entryIndex, DirectoryObjectModel::UidRole).toUuid(),
 									  objectName,
-									  model->data(entryIndex, NetworkObjectModel::HostAddressRole).toString(),
-									  model->data(entryIndex, NetworkObjectModel::MacAddressRole).toString());
+									  model->data(entryIndex, DirectoryObjectModel::HostAddressRole).toString(),
+									  model->data(entryIndex, DirectoryObjectModel::MacAddressRole).toString());
 			}
 		}
 	}
@@ -461,11 +461,11 @@ bool ComputerManager::hasSubLocations(const QModelIndex& index) const
 
 	for (int i = 0; i < rows; ++i)
 	{
-		const auto objectType = NetworkObject::Type(model->data(model->index(i, 0, index),
-																NetworkObjectModel::TypeRole)
-														.toInt());
+		const auto objectType = DirectoryObject::Type(model->data(model->index(i, 0, index),
+																  DirectoryObjectModel::TypeRole)
+														  .toInt());
 
-		if (objectType == NetworkObject::Type::Location || objectType == NetworkObject::Type::DesktopGroup)
+		if (objectType == DirectoryObject::Type::Location || objectType == DirectoryObject::Type::DesktopGroup)
 		{
 			return true;
 		}
@@ -488,24 +488,24 @@ ComputerList ComputerManager::selectedComputers(const QModelIndex& parent) const
 	{
 		QModelIndex entryIndex = model->index(i, 0, parent);
 
-		if (model->data(entryIndex, NetworkObjectModel::CheckStateRole).value<Qt::CheckState>() == Qt::Unchecked)
+		if (model->data(entryIndex, DirectoryObjectModel::CheckStateRole).value<Qt::CheckState>() == Qt::Unchecked)
 		{
 			continue;
 		}
 
-		const auto objectType = NetworkObject::Type(model->data(entryIndex, NetworkObjectModel::TypeRole).toInt());
+		const auto objectType = DirectoryObject::Type(model->data(entryIndex, DirectoryObjectModel::TypeRole).toInt());
 
-		if (NetworkObject::isContainer(objectType))
+		if (DirectoryObject::isContainer(objectType))
 		{
 			computers += selectedComputers(entryIndex);
 		}
-		else if (objectType == NetworkObject::Type::Host)
+		else if (objectType == DirectoryObject::Type::Host)
 		{
-			computers += Computer(model->data(entryIndex, NetworkObjectModel::UidRole).toUuid(),
-								  model->data(entryIndex, NetworkObjectModel::NameRole).toString(),
-								  model->data(entryIndex, NetworkObjectModel::HostAddressRole).toString(),
-								  model->data(entryIndex, NetworkObjectModel::MacAddressRole).toString(),
-								  model->data(parent, NetworkObjectModel::NameRole).toString());
+			computers += Computer(model->data(entryIndex, DirectoryObjectModel::UidRole).toUuid(),
+								  model->data(entryIndex, DirectoryObjectModel::NameRole).toString(),
+								  model->data(entryIndex, DirectoryObjectModel::HostAddressRole).toString(),
+								  model->data(entryIndex, DirectoryObjectModel::MacAddressRole).toString(),
+								  model->data(parent, DirectoryObjectModel::NameRole).toString());
 		}
 	}
 
@@ -514,9 +514,9 @@ ComputerList ComputerManager::selectedComputers(const QModelIndex& parent) const
 
 
 
-QModelIndex ComputerManager::findNetworkObject(NetworkObject::Uid networkObjectUid, const QModelIndex& parent) const
+QModelIndex ComputerManager::findDirectoryObject(DirectoryObject::Uid directoryObjectUid, const QModelIndex& parent) const
 {
-	QAbstractItemModel* model = networkObjectModel();
+	QAbstractItemModel* model = directoryObjectModel();
 
 	int rows = model->rowCount(parent);
 
@@ -524,19 +524,19 @@ QModelIndex ComputerManager::findNetworkObject(NetworkObject::Uid networkObjectU
 	{
 		QModelIndex entryIndex = model->index(i, 0, parent);
 
-		const auto objectType = NetworkObject::Type(model->data(entryIndex, NetworkObjectModel::TypeRole).toInt());
+		const auto objectType = DirectoryObject::Type(model->data(entryIndex, DirectoryObjectModel::TypeRole).toInt());
 
-		if (NetworkObject::isContainer(objectType))
+		if (DirectoryObject::isContainer(objectType))
 		{
-			QModelIndex index = findNetworkObject(networkObjectUid, entryIndex);
+			QModelIndex index = findDirectoryObject(directoryObjectUid, entryIndex);
 			if (index.isValid())
 			{
 				return index;
 			}
 		}
-		else if (objectType == NetworkObject::Type::Host)
+		else if (objectType == DirectoryObject::Type::Host)
 		{
-			if (model->data(entryIndex, NetworkObjectModel::UidRole).toUuid() == networkObjectUid)
+			if (model->data(entryIndex, DirectoryObjectModel::UidRole).toUuid() == directoryObjectUid)
 			{
 				return entryIndex;
 			}
@@ -548,20 +548,20 @@ QModelIndex ComputerManager::findNetworkObject(NetworkObject::Uid networkObjectU
 
 
 
-QModelIndex ComputerManager::mapToUserNameModelIndex(const QModelIndex& networkObjectIndex) const
+QModelIndex ComputerManager::mapToUserNameModelIndex(const QModelIndex& directoryObjectIndex) const
 {
-	// map arbitrary index from m_networkObjectModel to username column in m_networkObjectOverlayDataModel
-	const auto parent = m_networkObjectOverlayDataModel->mapFromSource(networkObjectIndex.parent());
+	// map arbitrary index from m_directoryObjectModel to username column in m_directoryOverlayDataModel
+	const auto parent = m_directoryOverlayDataModel->mapFromSource(directoryObjectIndex.parent());
 
-	return m_networkObjectOverlayDataModel->index(networkObjectIndex.row(), OverlayDataUsernameColumn, parent);
+	return m_directoryOverlayDataModel->index(directoryObjectIndex.row(), OverlayDataUsernameColumn, parent);
 }
 
 
 
-QModelIndex ComputerManager::mapToSessionUptimeModelIndex(const QModelIndex& networkObjectIndex) const
+QModelIndex ComputerManager::mapToSessionUptimeModelIndex(const QModelIndex& directoryObjectIndex) const
 {
-	// map arbitrary index from m_networkObjectModel to username column in m_networkObjectOverlayDataModel
-	const auto parent = m_networkObjectOverlayDataModel->mapFromSource(networkObjectIndex.parent());
+	// map arbitrary index from m_directoryObjectModel to username column in m_directoryOverlayDataModel
+	const auto parent = m_directoryOverlayDataModel->mapFromSource(directoryObjectIndex.parent());
 
-	return m_networkObjectOverlayDataModel->index(networkObjectIndex.row(), OverlayDataSessionUptimeColumn, parent);
+	return m_directoryOverlayDataModel->index(directoryObjectIndex.row(), OverlayDataSessionUptimeColumn, parent);
 }

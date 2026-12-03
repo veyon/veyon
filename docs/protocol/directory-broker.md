@@ -66,7 +66,7 @@ enumerate rooms, computers and group memberships (R-11).
 | `UserGroups.GroupSecurityIdentifier` | `GroupName` | `Sid` |
 | `Error` (reply) | – | `Code` (`unavailable`, `denied`, `too-large`, `bad-request`, `timeout`, `rate-limited`), `Message` |
 
-- `Objects` are `NetworkObject::toJson()` objects, `Type`/`Attribute` arguments are enumerator
+- `Objects` are `DirectoryObject::toJson()` objects, `Type`/`Attribute` arguments are enumerator
   names (numbers are rejected), UIDs are strings. Unknown commands, arguments, enumerator names,
   strings over 256 UTF-8 bytes or with control characters are rejected with `bad-request`.
 - `ObjectUid` can only address objects the service returned before to the same session server
@@ -136,9 +136,9 @@ created is tried again after 30 s.
 
 ## Plugin interfaces (WP15, out-of-tree plugins)
 
-`NetworkObjectDirectoryPluginInterface` and `UserGroupsBackendInterface` have new IIDs
+`ObjectDirectoryPluginInterface` and `UserGroupsBackendInterface` have new IIDs
 (`…/2`) in 4.12 because of new virtual functions (`requiresSecrets()`, `tryQueryGroupsOfUser()`,
-`NetworkObjectDirectory::tryQueryObjects()/tryQueryParents()`): plugins built for 4.11 (e.g. the
+`ObjectDirectory::tryQueryObjects()/tryQueryParents()`): plugins built for 4.11 (e.g. the
 Entra ID connector) are not loaded as directory/user groups backends until rebuilt. Backends
 reading the SecretStore return `true` from `requiresSecrets()` and should implement the `try…()`
 functions so that failures are not taken as empty results.

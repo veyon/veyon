@@ -458,14 +458,14 @@ DirectoryBrokerMessage::Reply DirectoryBrokerMessage::fromIpcResponse(quint32 re
 
 
 
-QVariant DirectoryBrokerMessage::objectToVariant(const NetworkObject& object)
+QVariant DirectoryBrokerMessage::objectToVariant(const DirectoryObject& object)
 {
 	return object.toJson().toVariantMap();
 }
 
 
 
-std::optional<NetworkObject> DirectoryBrokerMessage::objectFromVariant(const QVariant& value)
+std::optional<DirectoryObject> DirectoryBrokerMessage::objectFromVariant(const QVariant& value)
 {
 	if (value.userType() != QMetaType::QVariantMap)
 	{
@@ -487,7 +487,7 @@ std::optional<NetworkObject> DirectoryBrokerMessage::objectFromVariant(const QVa
 		}
 	}
 
-	// NetworkObject::toJson() encodes the type as number (JSON double over IPC, int otherwise)
+	// DirectoryObject::toJson() encodes the type as number (JSON double over IPC, int otherwise)
 	const auto typeValue = map.value(QStringLiteral("Type"));
 	const auto typeValueType = typeValue.userType();
 	if (typeValueType != QMetaType::Int && typeValueType != QMetaType::UInt &&
@@ -503,9 +503,9 @@ std::optional<NetworkObject> DirectoryBrokerMessage::objectFromVariant(const QVa
 		return {};
 	}
 
-	const auto type = NetworkObject::Type(int(typeNumber));
-	if ((type != NetworkObject::Type::Location && type != NetworkObject::Type::Host &&
-		 type != NetworkObject::Type::Label && type != NetworkObject::Type::DesktopGroup))
+	const auto type = DirectoryObject::Type(int(typeNumber));
+	if ((type != DirectoryObject::Type::Location && type != DirectoryObject::Type::Host &&
+		 type != DirectoryObject::Type::Label && type != DirectoryObject::Type::DesktopGroup))
 	{
 		return {};
 	}
@@ -513,7 +513,7 @@ std::optional<NetworkObject> DirectoryBrokerMessage::objectFromVariant(const QVa
 	auto json = QJsonObject::fromVariantMap(map);
 	json[QStringLiteral("Type")] = int(type);
 
-	NetworkObject object(json);
+	DirectoryObject object(json);
 	if (object.uid().isNull() ||
 		(map.contains(QStringLiteral("ParentUid")) && object.parentUid().isNull()))
 	{
@@ -525,42 +525,42 @@ std::optional<NetworkObject> DirectoryBrokerMessage::objectFromVariant(const QVa
 
 
 
-QString DirectoryBrokerMessage::typeName(NetworkObject::Type type)
+QString DirectoryBrokerMessage::typeName(DirectoryObject::Type type)
 {
-	return QString::fromLatin1(QMetaEnum::fromType<NetworkObject::Type>().valueToKey(int(type)));
+	return QString::fromLatin1(QMetaEnum::fromType<DirectoryObject::Type>().valueToKey(int(type)));
 }
 
 
 
-QString DirectoryBrokerMessage::attributeName(NetworkObject::Attribute attribute)
+QString DirectoryBrokerMessage::attributeName(DirectoryObject::Attribute attribute)
 {
-	return QString::fromLatin1(QMetaEnum::fromType<NetworkObject::Attribute>().valueToKey(int(attribute)));
+	return QString::fromLatin1(QMetaEnum::fromType<DirectoryObject::Attribute>().valueToKey(int(attribute)));
 }
 
 
 
-std::optional<NetworkObject::Type> DirectoryBrokerMessage::typeFromName(const QVariant& value)
+std::optional<DirectoryObject::Type> DirectoryBrokerMessage::typeFromName(const QVariant& value)
 {
-	return enumFromName<NetworkObject::Type>(value);
+	return enumFromName<DirectoryObject::Type>(value);
 }
 
 
 
-std::optional<NetworkObject::Attribute> DirectoryBrokerMessage::attributeFromName(const QVariant& value)
+std::optional<DirectoryObject::Attribute> DirectoryBrokerMessage::attributeFromName(const QVariant& value)
 {
-	return enumFromName<NetworkObject::Attribute>(value);
+	return enumFromName<DirectoryObject::Attribute>(value);
 }
 
 
 
-std::optional<NetworkObject::Uid> DirectoryBrokerMessage::uidFromVariant(const QVariant& value)
+std::optional<DirectoryObject::Uid> DirectoryBrokerMessage::uidFromVariant(const QVariant& value)
 {
 	if (isString(value) == false || value.toString().size() > 38)
 	{
 		return {};
 	}
 
-	const auto uid = NetworkObject::Uid(value.toString());
+	const auto uid = DirectoryObject::Uid(value.toString());
 	if (uid.isNull())
 	{
 		return {};

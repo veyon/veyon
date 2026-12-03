@@ -98,14 +98,14 @@ set(veyoncore_SOURCES
 	src/MessageContext.h
 	src/MonitoringMode.cpp
 	src/MonitoringMode.h
-	src/NetworkObject.cpp
-	src/NetworkObject.h
-	src/NetworkObjectDirectory.cpp
-	src/NetworkObjectDirectory.h
-	src/NetworkObjectDirectoryManager.cpp
-	src/NetworkObjectDirectoryManager.h
-	src/NetworkObjectDirectoryPluginInterface.h
-	src/NetworkObjectModel.h
+	src/DirectoryObject.cpp
+	src/DirectoryObject.h
+	src/ObjectDirectory.cpp
+	src/ObjectDirectory.h
+	src/ObjectDirectoryManager.cpp
+	src/ObjectDirectoryManager.h
+	src/ObjectDirectoryPluginInterface.h
+	src/DirectoryObjectModel.h
 	src/ObjectManager.h
 	src/PasswordDialog.cpp
 	src/PasswordDialog.h
@@ -118,8 +118,8 @@ set(veyoncore_SOURCES
 	src/ProcessHardening.h
 	src/ProcessHelper.cpp
 	src/ProcessHelper.h
-	src/RemoteNetworkObjectDirectory.cpp
-	src/RemoteNetworkObjectDirectory.h
+	src/RemoteObjectDirectory.cpp
+	src/RemoteObjectDirectory.h
 	src/RemoteUserGroupsBackend.cpp
 	src/RemoteUserGroupsBackend.h
 	src/RfbVeyonAuth.h

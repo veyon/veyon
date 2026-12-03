@@ -3,12 +3,12 @@
 
 #include "Computer.h"
 
-Computer::Computer(NetworkObject::Uid networkObjectUid,
+Computer::Computer(DirectoryObject::Uid directoryObjectUid,
 				   const QString& displayName,
 				   const QString& hostAddress,
 				   const QString& macAddress,
 				   const QString& location) :
-	m_networkObjectUid(networkObjectUid),
+	m_directoryObjectUid(directoryObjectUid),
 	m_displayName(displayName),
 	m_hostName(hostAddress),
 	m_hostAddress(hostAddress),

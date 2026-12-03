@@ -4,7 +4,7 @@
 #pragma once
 
 #include "ConfigurationPage.h"
-#include "NetworkObject.h"
+#include "DirectoryObject.h"
 
 namespace Ui {
 class BuiltinDirectoryConfigurationPage;
@@ -39,8 +39,8 @@ private:
 	void populateLocations();
 	void populateComputers();
 
-	NetworkObject currentLocationObject() const;
-	NetworkObject currentComputerObject() const;
+	DirectoryObject currentLocationObject() const;
+	DirectoryObject currentComputerObject() const;
 
 	Ui::BuiltinDirectoryConfigurationPage* ui;
 

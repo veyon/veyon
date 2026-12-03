@@ -10,7 +10,7 @@
 #include "HashList.h"
 #include "VeyonCore.h"
 
-class VEYON_CORE_EXPORT NetworkObject
+class VEYON_CORE_EXPORT DirectoryObject
 {
 	Q_GADGET
 public:
@@ -40,21 +40,21 @@ public:
 	};
 	Q_ENUM(Attribute)
 
-	NetworkObject(const NetworkObject& other);
-	explicit NetworkObject(Type type = Type::None,
-						   const Name& name = {},
-						   const QString& hostAddress = {},
-						   const QString& macAddress = {},
-						   const QString& directoryAddress = {},
-						   Uid uid = {},
-						   Uid parentUid = {});
-	explicit NetworkObject(const QJsonObject& jsonObject);
-	~NetworkObject() = default;
+	DirectoryObject(const DirectoryObject& other);
+	explicit DirectoryObject(Type type = Type::None,
+							 const Name& name = {},
+							 const QString& hostAddress = {},
+							 const QString& macAddress = {},
+							 const QString& directoryAddress = {},
+							 Uid uid = {},
+							 Uid parentUid = {});
+	explicit DirectoryObject(const QJsonObject& jsonObject);
+	~DirectoryObject() = default;
 
-	NetworkObject& operator=(const NetworkObject& other);
+	DirectoryObject& operator=(const DirectoryObject& other);
 
-	bool operator==(const NetworkObject& other) const;
-	bool exactMatch(const NetworkObject& other) const;
+	bool operator==(const DirectoryObject& other) const;
+	bool exactMatch(const DirectoryObject& other) const;
 
 	bool isValid() const
 	{
@@ -142,10 +142,10 @@ private:
 	Uid m_parentUid;
 	bool m_populated;
 
-	static const QUuid networkObjectNamespace;
+	static const QUuid directoryObjectNamespace;
 };
 
-Q_DECLARE_METATYPE(NetworkObject::Type)
+Q_DECLARE_METATYPE(DirectoryObject::Type)
 
-using NetworkObjectList = QVector<NetworkObject>;
-using NetworkObjectUidList = HashList<NetworkObject::Uid>;
+using DirectoryObjectList = QVector<DirectoryObject>;
+using DirectoryObjectUidList = HashList<DirectoryObject::Uid>;

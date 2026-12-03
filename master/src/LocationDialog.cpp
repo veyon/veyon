@@ -11,10 +11,10 @@ LocationDialog::LocationDialog(QAbstractItemModel* locationListModel, QWidget* p
 {
 	ui->setupUi(this);
 
-	m_networkObjectFilterProxyModel.setSourceModel(locationListModel);
-	m_networkObjectFilterProxyModel.setComputersExcluded(true);
+	m_directoryFilterProxyModel.setSourceModel(locationListModel);
+	m_directoryFilterProxyModel.setComputersExcluded(true);
 
-	m_sortFilterProxyModel.setSourceModel(&m_networkObjectFilterProxyModel);
+	m_sortFilterProxyModel.setSourceModel(&m_directoryFilterProxyModel);
 	m_sortFilterProxyModel.setRecursiveFilteringEnabled(true);
 	m_sortFilterProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);
 	m_sortFilterProxyModel.sort(0);

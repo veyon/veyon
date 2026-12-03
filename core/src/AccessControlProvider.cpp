@@ -7,8 +7,8 @@
 
 #include "AccessControlProvider.h"
 #include "HostAddress.h"
-#include "NetworkObjectDirectory.h"
-#include "NetworkObjectDirectoryManager.h"
+#include "ObjectDirectory.h"
+#include "ObjectDirectoryManager.h"
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
@@ -18,13 +18,13 @@
 
 AccessControlProvider::AccessControlProvider() :
 	m_userGroupsBackend(VeyonCore::userGroupsBackendManager().configuredBackend()),
-	m_networkObjectDirectory(VeyonCore::networkObjectDirectoryManager().configuredDirectory()),
+	m_objectDirectory(VeyonCore::objectDirectoryManager().configuredDirectory()),
 	m_useDomainUserGroups(VeyonCore::config().useDomainUserGroups()),
 	m_accessControlFeature(QLatin1String(staticMetaObject.className()),
 						   Feature::Flag::Meta | Feature::Flag::Builtin,
 						   Feature::Uid{QStringLiteral("1815941e-eaef-43ab-b9cd-5403dca3f749")}, {}, {}, {}, {}, {}),
 	m_authorizedUserGroups(VeyonCore::config().authorizedUserGroups()),
-	m_directoryQueries(m_userGroupsBackend, m_networkObjectDirectory, m_useDomainUserGroups)
+	m_directoryQueries(m_userGroupsBackend, m_objectDirectory, m_useDomainUserGroups)
 {
 	loadAccessControlRules(VeyonCore::config().accessControlRules());
 }
@@ -32,16 +32,16 @@ AccessControlProvider::AccessControlProvider() :
 
 
 AccessControlProvider::AccessControlProvider(UserGroupsBackendInterface* userGroupsBackend,
-											 NetworkObjectDirectory* networkObjectDirectory,
+											 ObjectDirectory* objectDirectory,
 											 const QJsonArray& accessControlRules,
 											 const AccessControlDirectoryQueries::Clock& clock) :
 	m_userGroupsBackend(userGroupsBackend),
-	m_networkObjectDirectory(networkObjectDirectory),
+	m_objectDirectory(objectDirectory),
 	m_useDomainUserGroups(false),
 	m_accessControlFeature(QLatin1String(staticMetaObject.className()),
 						   Feature::Flag::Meta | Feature::Flag::Builtin,
 						   Feature::Uid{QStringLiteral("1815941e-eaef-43ab-b9cd-5403dca3f749")}, {}, {}, {}, {}, {}),
-	m_directoryQueries(m_userGroupsBackend, m_networkObjectDirectory, m_useDomainUserGroups, clock)
+	m_directoryQueries(m_userGroupsBackend, m_objectDirectory, m_useDomainUserGroups, clock)
 {
 	loadAccessControlRules(accessControlRules);
 }
@@ -87,8 +87,8 @@ QStringList AccessControlProvider::userGroups() const
 
 QStringList AccessControlProvider::locations() const
 {
-	auto locationList = objectNames(m_networkObjectDirectory->queryObjects(NetworkObject::Type::Location,
-																		   NetworkObject::Attribute::None, {}));
+	auto locationList = objectNames(m_objectDirectory->queryObjects(DirectoryObject::Type::Location,
+																	DirectoryObject::Attribute::None, {}));
 
 	std::sort(locationList.begin(), locationList.end());
 
@@ -549,7 +549,7 @@ bool AccessControlProvider::matchConditions(const AccessControlRule& rule,
 
 
 
-QStringList AccessControlProvider::objectNames(const NetworkObjectList& objects)
+QStringList AccessControlProvider::objectNames(const DirectoryObjectList& objects)
 {
 	QStringList nameList;
 	nameList.reserve(objects.size());

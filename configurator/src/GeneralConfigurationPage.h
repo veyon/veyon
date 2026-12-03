@@ -30,7 +30,7 @@ private:
 	void clearLogFiles();
 	static QStringList logFileDirectories();
 
-	void populateNetworkObjectDirectories();
+	void populateObjectDirectories();
 
 	// login name for Veyon::Platform::FilesystemFunctions::userLogFileDirectory() matching all users
 	static constexpr auto AllUsersPattern = QLatin1String("*");

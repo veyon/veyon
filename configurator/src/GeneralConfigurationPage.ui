@@ -145,7 +145,7 @@
        </widget>
       </item>
       <item row="0" column="1">
-       <widget class="QComboBox" name="networkObjectDirectoryPlugin"/>
+       <widget class="QComboBox" name="objectDirectoryPlugin"/>
       </item>
       <item row="1" column="0">
        <widget class="QLabel" name="label_40">
@@ -155,7 +155,7 @@
        </widget>
       </item>
       <item row="1" column="1">
-       <widget class="QSpinBox" name="networkObjectDirectoryUpdateInterval">
+       <widget class="QSpinBox" name="objectDirectoryUpdateInterval">
         <property name="suffix">
          <string> seconds</string>
         </property>
@@ -419,8 +419,8 @@
   <tabstop>uiColorScheme</tabstop>
   <tabstop>authenticationMethod</tabstop>
   <tabstop>testAuthenticationButton</tabstop>
-  <tabstop>networkObjectDirectoryPlugin</tabstop>
-  <tabstop>networkObjectDirectoryUpdateInterval</tabstop>
+  <tabstop>objectDirectoryPlugin</tabstop>
+  <tabstop>objectDirectoryUpdateInterval</tabstop>
   <tabstop>userGroupsBackend</tabstop>
   <tabstop>logFileDirectory</tabstop>
   <tabstop>openLogFileDirectory</tabstop>

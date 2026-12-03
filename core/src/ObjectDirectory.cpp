@@ -3,22 +3,22 @@
 
 #include <QTimer>
 
-#include "NetworkObjectDirectory.h"
+#include "ObjectDirectory.h"
 
 
-NetworkObjectDirectory::NetworkObjectDirectory(QObject* parent) :
+ObjectDirectory::ObjectDirectory(QObject* parent) :
 	QObject(parent),
 	m_updateTimer(new QTimer(this)),
 	m_propagateChangedObjectsTimer(new QTimer(this)),
 	m_objects(),
-	m_invalidObject(NetworkObject::Type::None),
-	m_rootObject(NetworkObject::Type::Root),
+	m_invalidObject(DirectoryObject::Type::None),
+	m_rootObject(DirectoryObject::Type::Root),
 	m_defaultObjectList()
 {
-	connect(m_updateTimer, &QTimer::timeout, this, &NetworkObjectDirectory::update);
+	connect(m_updateTimer, &QTimer::timeout, this, &ObjectDirectory::update);
 
 	connect(m_propagateChangedObjectsTimer, &QTimer::timeout,
-			this, &NetworkObjectDirectory::propagateChildObjectChanges);
+			this, &ObjectDirectory::propagateChildObjectChanges);
 	m_propagateChangedObjectsTimer->setInterval(ObjectChangePropagationTimeout);
 	m_propagateChangedObjectsTimer->setSingleShot(true);
 
@@ -28,7 +28,7 @@ NetworkObjectDirectory::NetworkObjectDirectory(QObject* parent) :
 
 
 
-void NetworkObjectDirectory::setUpdateInterval(int interval)
+void ObjectDirectory::setUpdateInterval(int interval)
 {
 	if (interval >= MinimumUpdateInterval)
 	{
@@ -42,9 +42,9 @@ void NetworkObjectDirectory::setUpdateInterval(int interval)
 
 
 
-const NetworkObjectList& NetworkObjectDirectory::objects(const NetworkObject& parent) const
+const DirectoryObjectList& ObjectDirectory::objects(const DirectoryObject& parent) const
 {
-	if (parent.type() == NetworkObject::Type::Root || parent.isContainer())
+	if (parent.type() == DirectoryObject::Type::Root || parent.isContainer())
 	{
 		const auto it = m_objects.constFind(parent.modelId());
 		if (it != m_objects.end())
@@ -58,7 +58,7 @@ const NetworkObjectList& NetworkObjectDirectory::objects(const NetworkObject& pa
 
 
 
-const NetworkObject& NetworkObjectDirectory::object(NetworkObject::ModelId parent, NetworkObject::ModelId object) const
+const DirectoryObject& ObjectDirectory::object(DirectoryObject::ModelId parent, DirectoryObject::ModelId object) const
 {
 	if (object == rootId())
 	{
@@ -82,7 +82,7 @@ const NetworkObject& NetworkObjectDirectory::object(NetworkObject::ModelId paren
 
 
 
-int NetworkObjectDirectory::index(NetworkObject::ModelId parent, NetworkObject::ModelId child) const
+int ObjectDirectory::index(DirectoryObject::ModelId parent, DirectoryObject::ModelId child) const
 {
 	const auto it = m_objects.constFind(parent);
 	if (it != m_objects.end())
@@ -103,7 +103,7 @@ int NetworkObjectDirectory::index(NetworkObject::ModelId parent, NetworkObject::
 
 
 
-int NetworkObjectDirectory::childCount(NetworkObject::ModelId parent) const
+int ObjectDirectory::childCount(DirectoryObject::ModelId parent) const
 {
 	const auto it = m_objects.constFind(parent);
 	if (it != m_objects.end())
@@ -116,7 +116,7 @@ int NetworkObjectDirectory::childCount(NetworkObject::ModelId parent) const
 
 
 
-NetworkObject::ModelId NetworkObjectDirectory::childId(NetworkObject::ModelId parent, int index) const
+DirectoryObject::ModelId ObjectDirectory::childId(DirectoryObject::ModelId parent, int index) const
 {
 	const auto it = m_objects.constFind(parent);
 	if (it != m_objects.end())
@@ -132,7 +132,7 @@ NetworkObject::ModelId NetworkObjectDirectory::childId(NetworkObject::ModelId pa
 
 
 
-NetworkObject::ModelId NetworkObjectDirectory::parentId(NetworkObject::ModelId child) const
+DirectoryObject::ModelId ObjectDirectory::parentId(DirectoryObject::ModelId child) const
 {
 	if (child == rootId())
 	{
@@ -157,14 +157,14 @@ NetworkObject::ModelId NetworkObjectDirectory::parentId(NetworkObject::ModelId c
 
 
 
-NetworkObject::ModelId NetworkObjectDirectory::rootId() const
+DirectoryObject::ModelId ObjectDirectory::rootId() const
 {
 	return m_rootObject.modelId();
 }
 
 
 
-QVariant NetworkObjectDirectory::queryObjectAttribute(NetworkObject::Uid objectUid, NetworkObject::Attribute attribute)
+QVariant ObjectDirectory::queryObjectAttribute(DirectoryObject::Uid objectUid, DirectoryObject::Attribute attribute)
 {
 	for (auto it = m_objects.constBegin(); it != m_objects.constEnd(); ++it)
 	{
@@ -184,16 +184,16 @@ QVariant NetworkObjectDirectory::queryObjectAttribute(NetworkObject::Uid objectU
 
 
 
-NetworkObjectList NetworkObjectDirectory::queryObjects(NetworkObject::Type type,
-													   NetworkObject::Attribute attribute,
-													   const QVariant& value)
+DirectoryObjectList ObjectDirectory::queryObjects(DirectoryObject::Type type,
+												  DirectoryObject::Attribute attribute,
+												  const QVariant& value)
 {
 	if (hasObjects() == false)
 	{
 		update();
 	}
 
-	NetworkObjectList objects;
+	DirectoryObjectList objects;
 
 	for (auto it = m_objects.constBegin(); it != m_objects.constEnd(); ++it)
 	{
@@ -201,8 +201,8 @@ NetworkObjectList NetworkObjectDirectory::queryObjects(NetworkObject::Type type,
 
 		for (const auto& object : objectList)
 		{
-			if ((type == NetworkObject::Type::None || object.type() == type) &&
-				(attribute == NetworkObject::Attribute::None ||
+			if ((type == DirectoryObject::Type::None || object.type() == type) &&
+				(attribute == DirectoryObject::Attribute::None ||
 				 object.isAttributeValueEqual(attribute, value, Qt::CaseInsensitive)))
 			{
 				objects.append(object);
@@ -215,16 +215,16 @@ NetworkObjectList NetworkObjectDirectory::queryObjects(NetworkObject::Type type,
 
 
 
-NetworkObjectList NetworkObjectDirectory::queryParents(const NetworkObject& child)
+DirectoryObjectList ObjectDirectory::queryParents(const DirectoryObject& child)
 {
 	if (hasObjects() == false)
 	{
 		update();
 	}
 
-	NetworkObjectList parents;
+	DirectoryObjectList parents;
 	auto current = child;
-	for (int depth = 0; current.type() != NetworkObject::Type::Root && depth < 64; ++depth)
+	for (int depth = 0; current.type() != DirectoryObject::Type::Root && depth < 64; ++depth)
 	{
 		bool found = false;
 		for (auto it = m_objects.constBegin(); it != m_objects.constEnd() && found == false; ++it)
@@ -252,25 +252,25 @@ NetworkObjectList NetworkObjectDirectory::queryParents(const NetworkObject& chil
 
 
 
-std::optional<NetworkObjectList> NetworkObjectDirectory::tryQueryObjects(NetworkObject::Type type,
-																		 NetworkObject::Attribute attribute,
-																		 const QVariant& value)
+std::optional<DirectoryObjectList> ObjectDirectory::tryQueryObjects(DirectoryObject::Type type,
+																	DirectoryObject::Attribute attribute,
+																	const QVariant& value)
 {
 	return queryObjects(type, attribute, value);
 }
 
 
 
-std::optional<NetworkObjectList> NetworkObjectDirectory::tryQueryParents(const NetworkObject& child)
+std::optional<DirectoryObjectList> ObjectDirectory::tryQueryParents(const DirectoryObject& child)
 {
 	return queryParents(child);
 }
 
 
 
-void NetworkObjectDirectory::fetchObjects(const NetworkObject& object)
+void ObjectDirectory::fetchObjects(const DirectoryObject& object)
 {
-	if (object.type() == NetworkObject::Type::Root)
+	if (object.type() == DirectoryObject::Type::Root)
 	{
 		update();
 	}
@@ -280,54 +280,54 @@ void NetworkObjectDirectory::fetchObjects(const NetworkObject& object)
 
 
 
-bool NetworkObjectDirectory::hasObjects() const
+bool ObjectDirectory::hasObjects() const
 {
 	return m_objects.size() > 1;
 }
 
 
 
-void NetworkObjectDirectory::addOrUpdateObject(const NetworkObject& networkObject, const NetworkObject& parent)
+void ObjectDirectory::addOrUpdateObject(const DirectoryObject& directoryObject, const DirectoryObject& parent)
 {
 	if (m_objects.contains(parent.modelId()) == false)
 	{
-		vCritical() << "parent" << parent.toJson() << "does not exist for object" << networkObject.toJson();
+		vCritical() << "parent" << parent.toJson() << "does not exist for object" << directoryObject.toJson();
 		return;
 	}
 
-	auto completeNetworkObject = networkObject;
-	if (completeNetworkObject.parentUid().isNull())
+	auto completeDirectoryObject = directoryObject;
+	if (completeDirectoryObject.parentUid().isNull())
 	{
-		completeNetworkObject.setParentUid(parent.uid());
+		completeDirectoryObject.setParentUid(parent.uid());
 	}
 
 	auto& objectList = m_objects[parent.modelId()]; // clazy:exclude=detaching-member
-	const auto index = objectList.indexOf(completeNetworkObject);
+	const auto index = objectList.indexOf(completeDirectoryObject);
 
 	if (index < 0)
 	{
 		Q_EMIT objectsAboutToBeInserted(parent.modelId(), objectList.count(), 1);
 
-		objectList.append(completeNetworkObject);
-		if (completeNetworkObject.isContainer())
+		objectList.append(completeDirectoryObject);
+		if (completeDirectoryObject.isContainer())
 		{
-			m_objects[completeNetworkObject.modelId()] = {};
+			m_objects[completeDirectoryObject.modelId()] = {};
 		}
 
 		Q_EMIT objectsInserted();
 
 		propagateChildObjectChange(parent.modelId());
 	}
-	else if (objectList[index].exactMatch(completeNetworkObject) == false)
+	else if (objectList[index].exactMatch(completeDirectoryObject) == false)
 	{
-		objectList.replace(index, completeNetworkObject);
+		objectList.replace(index, completeDirectoryObject);
 		propagateChildObjectChange(parent.modelId());
 	}
 }
 
 
 
-void NetworkObjectDirectory::removeObjects(const NetworkObject& parent, const NetworkObjectFilter& removeObjectFilter)
+void ObjectDirectory::removeObjects(const DirectoryObject& parent, const DirectoryObjectFilter& removeObjectFilter)
 {
 	if (m_objects.contains(parent.modelId()) == false)
 	{
@@ -336,7 +336,7 @@ void NetworkObjectDirectory::removeObjects(const NetworkObject& parent, const Ne
 
 	auto& objectList = m_objects[parent.modelId()]; // clazy:exclude=detaching-member
 	int index = 0;
-	QList<NetworkObject::ModelId> groupsToRemove;
+	QList<DirectoryObject::ModelId> groupsToRemove;
 
 	for (auto it = objectList.begin(); it != objectList.end();)
 	{
@@ -367,21 +367,21 @@ void NetworkObjectDirectory::removeObjects(const NetworkObject& parent, const Ne
 
 
 
-void NetworkObjectDirectory::replaceObjects(const NetworkObjectList& objects, const NetworkObject& parent)
+void ObjectDirectory::replaceObjects(const DirectoryObjectList& objects, const DirectoryObject& parent)
 {
 	for (const auto& object : objects)
 	{
 		addOrUpdateObject(object, parent);
 	}
 
-	removeObjects(parent, [&objects](const NetworkObject& object) { return objects.contains(object) == false; });
+	removeObjects(parent, [&objects](const DirectoryObject& object) { return objects.contains(object) == false; });
 }
 
 
 
-void NetworkObjectDirectory::setObjectPopulated(const NetworkObject& networkObject)
+void ObjectDirectory::setObjectPopulated(const DirectoryObject& directoryObject)
 {
-	const auto objectModelId = networkObject.modelId();
+	const auto objectModelId = directoryObject.modelId();
 
 	auto it = m_objects.find(parentId(objectModelId)); // clazy:exclude=detaching-member
 	if (it != m_objects.end())
@@ -399,7 +399,7 @@ void NetworkObjectDirectory::setObjectPopulated(const NetworkObject& networkObje
 
 
 
-void NetworkObjectDirectory::propagateChildObjectChange(NetworkObject::ModelId objectId, int depth)
+void ObjectDirectory::propagateChildObjectChange(DirectoryObject::ModelId objectId, int depth)
 {
 	if (objectId != 0)
 	{
@@ -422,7 +422,7 @@ void NetworkObjectDirectory::propagateChildObjectChange(NetworkObject::ModelId o
 
 
 
-void NetworkObjectDirectory::propagateChildObjectChanges()
+void ObjectDirectory::propagateChildObjectChanges()
 {
 	for (auto it = m_changedObjectIds.constBegin(), end = m_changedObjectIds.constEnd();
 		 it != end; ++it)

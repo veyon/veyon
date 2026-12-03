@@ -7,11 +7,11 @@
 
 #include "AccessControlDirectoryQueries.h"
 #include "AccessControlRule.h"
+#include "DirectoryObject.h"
 #include "FeatureProviderInterface.h"
-#include "NetworkObject.h"
 
 class UserGroupsBackendInterface;
-class NetworkObjectDirectory;
+class ObjectDirectory;
 
 class VEYON_CORE_EXPORT AccessControlProvider : public QObject, FeatureProviderInterface, PluginInterface
 {
@@ -48,7 +48,7 @@ public:
 
 	AccessControlProvider();
 	// tests: given backend, directory and rules instead of the configured ones
-	AccessControlProvider(UserGroupsBackendInterface* userGroupsBackend, NetworkObjectDirectory* networkObjectDirectory,
+	AccessControlProvider(UserGroupsBackendInterface* userGroupsBackend, ObjectDirectory* objectDirectory,
 						  const QJsonArray& accessControlRules,
 						  const AccessControlDirectoryQueries::Clock& clock = IpcChannel::steadyNow);
 
@@ -159,12 +159,12 @@ private:
 						 const QString& localUser, const QString& localComputer,
 						 const QStringList& connectedUsers) const;
 
-	static QStringList objectNames(const NetworkObjectList& objects);
+	static QStringList objectNames(const DirectoryObjectList& objects);
 	static bool matchList(const QStringList& list, const QString& pattern);
 
 	QList<AccessControlRule::Pointer> m_accessControlRules{};
 	UserGroupsBackendInterface* m_userGroupsBackend;
-	NetworkObjectDirectory* m_networkObjectDirectory;
+	ObjectDirectory* m_objectDirectory;
 	bool m_useDomainUserGroups;
 
 	Feature m_accessControlFeature;

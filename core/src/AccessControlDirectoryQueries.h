@@ -11,7 +11,7 @@
 #include <functional>
 #include <optional>
 
-class NetworkObjectDirectory;
+class ObjectDirectory;
 class UserGroupsBackendInterface;
 
 // Directory queries of access control decisions (04-directory-broker.md §2, fail closed):
@@ -27,7 +27,7 @@ public:
 
 	static constexpr int FailureBackoff = 3000;
 
-	AccessControlDirectoryQueries(UserGroupsBackendInterface* userGroupsBackend, NetworkObjectDirectory* directory,
+	AccessControlDirectoryQueries(UserGroupsBackendInterface* userGroupsBackend, ObjectDirectory* directory,
 								  bool useDomainUserGroups, const Clock& clock = IpcChannel::steadyNow);
 
 	void beginPass();
@@ -55,7 +55,7 @@ private:
 	bool isBackingOff() const;
 
 	UserGroupsBackendInterface* m_userGroupsBackend;
-	NetworkObjectDirectory* m_directory;
+	ObjectDirectory* m_directory;
 	const bool m_useDomainUserGroups;
 	const Clock m_clock;
 

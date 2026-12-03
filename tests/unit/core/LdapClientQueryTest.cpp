@@ -9,7 +9,7 @@
 #include "Configuration/JsonStore.h"
 #include "LdapClient.h"
 #include "LdapConfiguration.h"
-#include "LdapNetworkObjectDirectory.h"
+#include "LdapObjectDirectory.h"
 #include "VeyonConfiguration.h"
 
 #include <atomic>
@@ -483,10 +483,10 @@ private Q_SLOTS:
 	{
 		FakeLdapServer server;
 		Setup setup(server.port());
-		LdapNetworkObjectDirectory directory(setup.ldapConfiguration, nullptr);
+		LdapObjectDirectory directory(setup.ldapConfiguration, nullptr);
 		directory.setHostNameResolutionEnabled(false);
 
-		const auto hosts = directory.tryQueryObjects(NetworkObject::Type::Host, NetworkObject::Attribute::HostAddress,
+		const auto hosts = directory.tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress,
 													 QStringLiteral("pc1.example.org"));
 		QVERIFY(hosts.has_value());
 		QCOMPARE(hosts->size(), 1);
@@ -495,7 +495,7 @@ private Q_SLOTS:
 		QCOMPARE(server.searches(), 1);
 
 		// IP addresses are never resolved in the service
-		const auto byAddress = directory.tryQueryObjects(NetworkObject::Type::Host, NetworkObject::Attribute::HostAddress,
+		const auto byAddress = directory.tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress,
 														 QStringLiteral("10.1.2.3"));
 		QVERIFY(byAddress.has_value() && byAddress->isEmpty());
 		QCOMPARE(server.searches(), 1);
@@ -504,7 +504,7 @@ private Q_SLOTS:
 									 FakeLdapServer::Behaviour::NoResponse})
 		{
 			server.setBehaviour(behaviour, 51);
-			QVERIFY(directory.tryQueryObjects(NetworkObject::Type::Host, NetworkObject::Attribute::HostAddress,
+			QVERIFY(directory.tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress,
 											  QStringLiteral("pc1.example.org"))
 						.has_value() == false);
 		}

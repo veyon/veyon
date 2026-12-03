@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "AccessControlDirectoryQueries.h"
-#include "NetworkObjectDirectory.h"
+#include "ObjectDirectory.h"
 #include "UserGroupsBackendInterface.h"
 
 #include <algorithm>
 
 
 AccessControlDirectoryQueries::AccessControlDirectoryQueries(UserGroupsBackendInterface* userGroupsBackend,
-															 NetworkObjectDirectory* directory,
+															 ObjectDirectory* directory,
 															 bool useDomainUserGroups, const Clock& clock) :
 	m_userGroupsBackend(userGroupsBackend),
 	m_directory(directory),
@@ -108,7 +108,7 @@ std::optional<QStringList> AccessControlDirectoryQueries::queryLocationsOfComput
 		return {};
 	}
 
-	const auto computers = m_directory->tryQueryObjects(NetworkObject::Type::Host, NetworkObject::Attribute::HostAddress,
+	const auto computers = m_directory->tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress,
 														fullyQualifiedDomainName);
 	if (computers.has_value() == false)
 	{

@@ -3,25 +3,25 @@
 
 #include "LdapConfiguration.h"
 #include "LdapDirectory.h"
-#include "LdapNetworkObjectDirectory.h"
+#include "LdapObjectDirectory.h"
 
 
-LdapNetworkObjectDirectory::LdapNetworkObjectDirectory(const LdapConfiguration& ldapConfiguration,
-													   QObject* parent) :
-	NetworkObjectDirectory(parent),
+LdapObjectDirectory::LdapObjectDirectory(const LdapConfiguration& ldapConfiguration,
+										 QObject* parent) :
+	ObjectDirectory(parent),
 	m_ldapDirectory(ldapConfiguration)
 {
 }
 
 
 
-NetworkObjectList LdapNetworkObjectDirectory::queryObjects(NetworkObject::Type type,
-														   NetworkObject::Attribute attribute, const QVariant& value)
+DirectoryObjectList LdapObjectDirectory::queryObjects(DirectoryObject::Type type,
+													  DirectoryObject::Attribute attribute, const QVariant& value)
 {
 	switch (type)
 	{
-	case NetworkObject::Type::Location: return queryLocations(attribute, value);
-	case NetworkObject::Type::Host: return queryHosts(attribute, value);
+	case DirectoryObject::Type::Location: return queryLocations(attribute, value);
+	case DirectoryObject::Type::Host: return queryHosts(attribute, value);
 	default: break;
 	}
 
@@ -30,18 +30,18 @@ NetworkObjectList LdapNetworkObjectDirectory::queryObjects(NetworkObject::Type t
 
 
 
-NetworkObjectList LdapNetworkObjectDirectory::queryParents(const NetworkObject& object)
+DirectoryObjectList LdapObjectDirectory::queryParents(const DirectoryObject& object)
 {
-	NetworkObjectList parents;
+	DirectoryObjectList parents;
 
-	if (object.type() == NetworkObject::Type::Host || object.type() == NetworkObject::Type::Location)
+	if (object.type() == DirectoryObject::Type::Host || object.type() == DirectoryObject::Type::Location)
 	{
 		if (m_ldapDirectory.computerLocationsByContainer())
 		{
 			const auto parentDn = LdapClient::parentDn(object.directoryAddress());
 			if (parentDn.isEmpty() == false)
 			{
-				const NetworkObject parentObject(NetworkObject::Type::Location, parentDn, QString(), QString(), parentDn);
+				const DirectoryObject parentObject(DirectoryObject::Type::Location, parentDn, QString(), QString(), parentDn);
 				parents.append(parentObject);
 
 				// computer tree root DN not yet reached?
@@ -51,10 +51,10 @@ NetworkObjectList LdapNetworkObjectDirectory::queryParents(const NetworkObject& 
 				}
 			}
 		}
-		else if (object.type() == NetworkObject::Type::Host)
+		else if (object.type() == DirectoryObject::Type::Host)
 		{
 			const auto locations = m_ldapDirectory.locationsOfComputer(object.directoryAddress());
-			const NetworkObject parentObject(NetworkObject::Type::Location, locations.value(0));
+			const DirectoryObject parentObject(DirectoryObject::Type::Location, locations.value(0));
 			parents.append(parentObject);
 		}
 	}
@@ -64,9 +64,9 @@ NetworkObjectList LdapNetworkObjectDirectory::queryParents(const NetworkObject& 
 
 
 
-std::optional<NetworkObjectList> LdapNetworkObjectDirectory::tryQueryObjects(NetworkObject::Type type,
-																			 NetworkObject::Attribute attribute,
-																			 const QVariant& value)
+std::optional<DirectoryObjectList> LdapObjectDirectory::tryQueryObjects(DirectoryObject::Type type,
+																		DirectoryObject::Attribute attribute,
+																		const QVariant& value)
 {
 	m_ldapDirectory.client().resetQueryStatus();
 
@@ -82,7 +82,7 @@ std::optional<NetworkObjectList> LdapNetworkObjectDirectory::tryQueryObjects(Net
 
 
 
-std::optional<NetworkObjectList> LdapNetworkObjectDirectory::tryQueryParents(const NetworkObject& child)
+std::optional<DirectoryObjectList> LdapObjectDirectory::tryQueryParents(const DirectoryObject& child)
 {
 	m_ldapDirectory.client().resetQueryStatus();
 
@@ -98,7 +98,7 @@ std::optional<NetworkObjectList> LdapNetworkObjectDirectory::tryQueryParents(con
 
 
 
-void LdapNetworkObjectDirectory::update()
+void LdapObjectDirectory::update()
 {
 	m_ldapDirectory.client().resetQueryStatus();
 
@@ -110,13 +110,13 @@ void LdapNetworkObjectDirectory::update()
 
 
 
-void LdapNetworkObjectDirectory::fetchObjects(const NetworkObject& parent)
+void LdapObjectDirectory::fetchObjects(const DirectoryObject& parent)
 {
-	if (parent.type() == NetworkObject::Type::Root)
+	if (parent.type() == DirectoryObject::Type::Root)
 	{
 		update();
 	}
-	else if (parent.type() != NetworkObject::Type::Location)
+	else if (parent.type() != DirectoryObject::Type::Location)
 	{
 		setObjectPopulated(parent);
 	}
@@ -133,23 +133,23 @@ void LdapNetworkObjectDirectory::fetchObjects(const NetworkObject& parent)
 
 
 
-void LdapNetworkObjectDirectory::updateObjects(const NetworkObject& parent)
+void LdapObjectDirectory::updateObjects(const DirectoryObject& parent)
 {
 	if (m_ldapDirectory.computerLocationsByContainer() && m_ldapDirectory.mapContainerStructureToLocations())
 	{
 		updateLocations(parent);
 		updateComputers(parent);
 	}
-	else if (parent.type() == NetworkObject::Type::Root)
+	else if (parent.type() == DirectoryObject::Type::Root)
 	{
 		const auto locationNames = m_ldapDirectory.computerLocations();
 
 		for (const auto& locationName : std::as_const(locationNames))
 		{
-			addOrUpdateObject(NetworkObject{NetworkObject::Type::Location, locationName}, parent);
+			addOrUpdateObject(DirectoryObject{DirectoryObject::Type::Location, locationName}, parent);
 		}
 
-		removeObjects(parent, [&locationNames](const NetworkObject& object) { return object.type() == NetworkObject::Type::Location && locationNames.contains(object.name()) == false; });
+		removeObjects(parent, [&locationNames](const DirectoryObject& object) { return object.type() == DirectoryObject::Type::Location && locationNames.contains(object.name()) == false; });
 	}
 	else
 	{
@@ -158,29 +158,29 @@ void LdapNetworkObjectDirectory::updateObjects(const NetworkObject& parent)
 		for (const auto& computerDn : std::as_const(computerDns))
 		{
 			const auto hostObject = computerToObject(&m_ldapDirectory, computerDn);
-			if (hostObject.type() == NetworkObject::Type::Host)
+			if (hostObject.type() == DirectoryObject::Type::Host)
 			{
 				addOrUpdateObject(hostObject, parent);
 			}
 		}
 
-		removeObjects(parent, [&computerDns](const NetworkObject& object) { return object.type() == NetworkObject::Type::Host &&
-																				computerDns.contains(object.directoryAddress()) == false; });
+		removeObjects(parent, [&computerDns](const DirectoryObject& object) { return object.type() == DirectoryObject::Type::Host &&
+																				  computerDns.contains(object.directoryAddress()) == false; });
 	}
 }
 
 
 
-NetworkObjectList LdapNetworkObjectDirectory::queryLocations(NetworkObject::Attribute attribute, const QVariant& value)
+DirectoryObjectList LdapObjectDirectory::queryLocations(DirectoryObject::Attribute attribute, const QVariant& value)
 {
 	QString name;
 
 	switch (attribute)
 	{
-	case NetworkObject::Attribute::None:
+	case DirectoryObject::Attribute::None:
 		break;
 
-	case NetworkObject::Attribute::Name:
+	case DirectoryObject::Attribute::Name:
 		name = value.toString();
 		break;
 
@@ -191,12 +191,12 @@ NetworkObjectList LdapNetworkObjectDirectory::queryLocations(NetworkObject::Attr
 
 	const auto locations = m_ldapDirectory.computerLocations(name);
 
-	NetworkObjectList locationObjects;
+	DirectoryObjectList locationObjects;
 	locationObjects.reserve(locations.size());
 
 	for (const auto& location : locations)
 	{
-		locationObjects.append(NetworkObject(NetworkObject::Type::Location, location));
+		locationObjects.append(DirectoryObject(DirectoryObject::Type::Location, location));
 	}
 
 	return locationObjects;
@@ -204,23 +204,23 @@ NetworkObjectList LdapNetworkObjectDirectory::queryLocations(NetworkObject::Attr
 
 
 
-NetworkObjectList LdapNetworkObjectDirectory::queryHosts(NetworkObject::Attribute attribute, const QVariant& value)
+DirectoryObjectList LdapObjectDirectory::queryHosts(DirectoryObject::Attribute attribute, const QVariant& value)
 {
 	QString filterAttribute;
 	QString filterValue;
 
 	switch (attribute)
 	{
-	case NetworkObject::Attribute::None:
+	case DirectoryObject::Attribute::None:
 		filterAttribute = m_ldapDirectory.computerHostNameAttribute();
 		break;
 
-	case NetworkObject::Attribute::Name:
+	case DirectoryObject::Attribute::Name:
 		filterAttribute = m_ldapDirectory.computerDisplayNameAttribute();
 		filterValue = value.toString();
 		break;
 
-	case NetworkObject::Attribute::HostAddress:
+	case DirectoryObject::Attribute::HostAddress:
 		filterAttribute = m_ldapDirectory.computerHostNameAttribute();
 		filterValue = m_hostNameResolutionEnabled ? m_ldapDirectory.hostToLdapFormat(value.toString()) : m_ldapDirectory.hostNameToLdapFormat(value.toString());
 		if (filterValue.isEmpty())
@@ -241,7 +241,7 @@ NetworkObjectList LdapNetworkObjectDirectory::queryHosts(NetworkObject::Attribut
 																								  m_ldapDirectory.computersFilter()),
 																 m_ldapDirectory.computerSearchScope());
 
-	NetworkObjectList hostObjects;
+	DirectoryObjectList hostObjects;
 	hostObjects.reserve(computers.size());
 
 	for (auto it = computers.constBegin(), end = computers.constEnd(); it != end; ++it)
@@ -258,10 +258,10 @@ NetworkObjectList LdapNetworkObjectDirectory::queryHosts(NetworkObject::Attribut
 
 
 
-void LdapNetworkObjectDirectory::updateLocations(const NetworkObject& parent)
+void LdapObjectDirectory::updateLocations(const DirectoryObject& parent)
 {
 	auto baseDn = parent.directoryAddress();
-	if (parent.type() == NetworkObject::Type::Root)
+	if (parent.type() == DirectoryObject::Type::Root)
 	{
 		baseDn = m_ldapDirectory.computersDn();
 	}
@@ -272,24 +272,24 @@ void LdapNetworkObjectDirectory::updateLocations(const NetworkObject& parent)
 	{
 		for (const auto& locationName : std::as_const(it.value().first()))
 		{
-			addOrUpdateObject(NetworkObject{
-								  NetworkObject::Type::Location, locationName, QString(), QString(), it.key()},
+			addOrUpdateObject(DirectoryObject{
+								  DirectoryObject::Type::Location, locationName, QString(), QString(), it.key()},
 							  parent);
 		}
 	}
 
 	const auto locationDNs = locations.keys();
 
-	removeObjects(parent, [locationDNs](const NetworkObject& object) { return object.type() == NetworkObject::Type::Location &&
-																		   locationDNs.contains(object.directoryAddress()) == false; });
+	removeObjects(parent, [locationDNs](const DirectoryObject& object) { return object.type() == DirectoryObject::Type::Location &&
+																			 locationDNs.contains(object.directoryAddress()) == false; });
 }
 
 
 
-void LdapNetworkObjectDirectory::updateComputers(const NetworkObject& parent)
+void LdapObjectDirectory::updateComputers(const DirectoryObject& parent)
 {
 	auto baseDn = parent.directoryAddress();
-	if (parent.type() == NetworkObject::Type::Root)
+	if (parent.type() == DirectoryObject::Type::Root)
 	{
 		baseDn = m_ldapDirectory.computersDn();
 	}
@@ -322,20 +322,20 @@ void LdapNetworkObjectDirectory::updateComputers(const NetworkObject& parent)
 		const auto hostName = it.value()[hostNameAttribute].value(0);
 		const auto macAddress = (macAddressAttribute.isEmpty() == false) ? it.value()[macAddressAttribute].value(0) : QString();
 
-		addOrUpdateObject(NetworkObject{NetworkObject::Type::Host, displayName, hostName, macAddress, it.key()}, parent);
+		addOrUpdateObject(DirectoryObject{DirectoryObject::Type::Host, displayName, hostName, macAddress, it.key()}, parent);
 
 		computerDns.append(it.key());
 	}
 
-	removeObjects(parent, [computerDns](const NetworkObject& object) {
-		return object.type() == NetworkObject::Type::Host &&
+	removeObjects(parent, [computerDns](const DirectoryObject& object) {
+		return object.type() == DirectoryObject::Type::Host &&
 			computerDns.contains(object.directoryAddress()) == false;
 	});
 }
 
 
 
-NetworkObject LdapNetworkObjectDirectory::computerToObject(LdapDirectory* directory, const QString& computerDn)
+DirectoryObject LdapObjectDirectory::computerToObject(LdapDirectory* directory, const QString& computerDn)
 {
 	const auto computers = directory->client().queryObjects(computerDn, computerAttributes(directory),
 															directory->computersFilter(), LdapClient::Scope::Base);
@@ -344,26 +344,26 @@ NetworkObject LdapNetworkObjectDirectory::computerToObject(LdapDirectory* direct
 		return computerToObject(directory, computers.firstKey(), computers.first());
 	}
 
-	return NetworkObject{NetworkObject::Type::None};
+	return DirectoryObject{DirectoryObject::Type::None};
 }
 
 
 
-NetworkObject LdapNetworkObjectDirectory::computerToObject(LdapDirectory* directory, const QString& computerDn,
-														   const QMap<QString, QStringList>& attributes)
+DirectoryObject LdapObjectDirectory::computerToObject(LdapDirectory* directory, const QString& computerDn,
+													  const QMap<QString, QStringList>& attributes)
 {
 	const auto macAddressAttribute = directory->computerMacAddressAttribute();
 
-	return NetworkObject{NetworkObject::Type::Host,
-						 attributes.value(directory->computerDisplayNameAttribute()).value(0),
-						 attributes.value(computerHostNameAttribute(directory)).value(0),
-						 macAddressAttribute.isEmpty() ? QString() : attributes.value(macAddressAttribute).value(0),
-						 computerDn};
+	return DirectoryObject{DirectoryObject::Type::Host,
+						   attributes.value(directory->computerDisplayNameAttribute()).value(0),
+						   attributes.value(computerHostNameAttribute(directory)).value(0),
+						   macAddressAttribute.isEmpty() ? QString() : attributes.value(macAddressAttribute).value(0),
+						   computerDn};
 }
 
 
 
-QString LdapNetworkObjectDirectory::computerHostNameAttribute(LdapDirectory* directory)
+QString LdapObjectDirectory::computerHostNameAttribute(LdapDirectory* directory)
 {
 	const auto hostNameAttribute = directory->computerHostNameAttribute();
 	return hostNameAttribute.isEmpty() ? LdapClient::cn() : hostNameAttribute;
@@ -371,7 +371,7 @@ QString LdapNetworkObjectDirectory::computerHostNameAttribute(LdapDirectory* dir
 
 
 
-QStringList LdapNetworkObjectDirectory::computerAttributes(LdapDirectory* directory)
+QStringList LdapObjectDirectory::computerAttributes(LdapDirectory* directory)
 {
 	QStringList attributes{directory->computerDisplayNameAttribute(), computerHostNameAttribute(directory)};
 

@@ -12,7 +12,7 @@
 #include "ComputerListModel.h"
 #include "Logger.h"
 #include "MonitoringMode.h"
-#include "NetworkObjectDirectory.h"
+#include "ObjectDirectory.h"
 #include "VncConnectionConfiguration.h"
 #include "platform/SessionFunctions.h"
 #include "platform/UserFunctions.h"
@@ -57,9 +57,9 @@
 	OP(VeyonConfiguration, VeyonCore::config(), QString, sessionMetaDataEnvironmentVariable, setSessionMetaDataEnvironmentVariable, "SessionMetaDataEnvironmentVariable", "Service", QString(), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), QString, sessionMetaDataRegistryKey, setSessionMetaDataRegistryKey, "SessionMetaDataRegistryKey", "Service", QString(), Configuration::Property::Flag::Advanced)
 
-#define FOREACH_VEYON_NETWORK_OBJECT_DIRECTORY_CONFIG_PROPERTY(OP) \
-	OP(VeyonConfiguration, VeyonCore::config(), QUuid, networkObjectDirectoryPlugin, setNetworkObjectDirectoryPlugin, "Plugin", "NetworkObjectDirectory", QUuid(), Configuration::Property::Flag::Standard) \
-	OP(VeyonConfiguration, VeyonCore::config(), int, networkObjectDirectoryUpdateInterval, setNetworkObjectDirectoryUpdateInterval, "UpdateInterval", "NetworkObjectDirectory", NetworkObjectDirectory::DefaultUpdateInterval, Configuration::Property::Flag::Standard)
+#define FOREACH_VEYON_OBJECT_DIRECTORY_CONFIG_PROPERTY(OP) \
+	OP(VeyonConfiguration, VeyonCore::config(), QUuid, objectDirectoryPlugin, setObjectDirectoryPlugin, "Plugin", "NetworkObjectDirectory", QUuid(), Configuration::Property::Flag::Standard) \
+	OP(VeyonConfiguration, VeyonCore::config(), int, objectDirectoryUpdateInterval, setObjectDirectoryUpdateInterval, "UpdateInterval", "NetworkObjectDirectory", ObjectDirectory::DefaultUpdateInterval, Configuration::Property::Flag::Standard)
 
 #define FOREACH_VEYON_USER_GROUPS_BACKEND_CONFIG_PROPERTY(OP) \
 	OP(VeyonConfiguration, VeyonCore::config(), QUuid, userGroupsBackend, setUserGroupsBackend, "Backend", "UserGroups", QUuid(), Configuration::Property::Flag::Standard) \
@@ -128,7 +128,7 @@
 	OP(VeyonConfiguration, VeyonCore::config(), VncConnectionConfiguration::Quality, remoteAccessImageQuality, setRemoteAccessImageQuality, "RemoteAccessImageQuality", "Master", QVariant::fromValue(VncConnectionConfiguration::Quality::Highest), Configuration::Property::Flag::Standard) \
 	OP(VeyonConfiguration, VeyonCore::config(), int, computerMonitoringThumbnailSpacing, setComputerMonitoringThumbnailSpacing, "ComputerMonitoringThumbnailSpacing", "Master", 5, Configuration::Property::Flag::Standard) \
 	OP(VeyonConfiguration, VeyonCore::config(), ComputerListModel::DisplayRoleContent, computerDisplayRoleContent, setComputerDisplayRoleContent, "ComputerDisplayRoleContent", "Master", QVariant::fromValue(ComputerListModel::DisplayRoleContent::UserAndComputerName), Configuration::Property::Flag::Standard) \
-	OP(VeyonConfiguration, VeyonCore::config(), ComputerListModel::UidRoleContent, computerUidRoleContent, setComputerUidRoleContent, "ComputerUidRoleContent", "Master", QVariant::fromValue(ComputerListModel::UidRoleContent::NetworkObjectUid), Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), ComputerListModel::UidRoleContent, computerUidRoleContent, setComputerUidRoleContent, "ComputerUidRoleContent", "Master", QVariant::fromValue(ComputerListModel::UidRoleContent::DirectoryObjectUid), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), ComputerListModel::GridSizingMode, computerMonitoringGridSizingMode, setComputerMonitoringGridSizingMode, "ComputerMonitoringGridSizingMode", "Master", QVariant::fromValue(ComputerListModel::GridSizingMode::FullLengthLabels), Configuration::Property::Flag::Standard) \
 	OP(VeyonConfiguration, VeyonCore::config(), ComputerListModel::VisibilityMode, computerMonitoringVisibilityMode, setComputerMonitoringVisibilityMode, "ComputerMonitoringVisibilityMode", "Master", QVariant::fromValue(ComputerListModel::VisibilityMode::Normal), Configuration::Property::Flag::Standard) \
 	OP(VeyonConfiguration, VeyonCore::config(), ComputerListModel::SortOrder, computerMonitoringSortOrder, setComputerMonitoringSortOrder, "ComputerMonitoringSortOrder", "Master", QVariant::fromValue(ComputerListModel::SortOrder::ComputerAndUserName), Configuration::Property::Flag::Standard) \
@@ -190,7 +190,7 @@
 	FOREACH_VEYON_UI_CONFIG_PROPERTY(OP) \
 	FOREACH_VEYON_SERVICE_CONFIG_PROPERTY(OP) \
 	FOREACH_VEYON_LOGGING_CONFIG_PROPERTY(OP) \
-	FOREACH_VEYON_NETWORK_OBJECT_DIRECTORY_CONFIG_PROPERTY(OP) \
+	FOREACH_VEYON_OBJECT_DIRECTORY_CONFIG_PROPERTY(OP) \
 	FOREACH_VEYON_USER_GROUPS_BACKEND_CONFIG_PROPERTY(OP) \
 	FOREACH_VEYON_FEATURES_CONFIG_PROPERTY(OP) \
 	FOREACH_VEYON_VNC_SERVER_CONFIG_PROPERTY(OP) \

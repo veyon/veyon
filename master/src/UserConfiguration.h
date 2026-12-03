@@ -22,7 +22,7 @@ public:
 	explicit UserConfiguration(Configuration::Store* store);
 
 #define FOREACH_PERSONAL_CONFIG_PROPERTY(OP) \
-	OP(UserConfiguration, VeyonMaster::userConfiguration(), QJsonArray, checkedNetworkObjects, setCheckedNetworkObjects, "CheckedNetworkObjects", "UI", QJsonArray(), Configuration::Property::Flag::Standard) \
+	OP(UserConfiguration, VeyonMaster::userConfiguration(), QJsonArray, checkedDirectoryObjects, setCheckedDirectoryObjects, "CheckedNetworkObjects", "UI", QJsonArray(), Configuration::Property::Flag::Standard) \
 	OP(UserConfiguration, VeyonMaster::userConfiguration(), QJsonArray, computerPositions, setComputerPositions, "ComputerPositions", "UI", QJsonArray(), Configuration::Property::Flag::Standard) \
 	OP(UserConfiguration, VeyonMaster::userConfiguration(), bool, useCustomComputerPositions, setUseCustomComputerPositions, "UseCustomComputerPositions", "UI", false, Configuration::Property::Flag::Standard) \
 	OP(UserConfiguration, VeyonMaster::userConfiguration(), bool, filterPoweredOnComputers, setFilterPoweredOnComputers, "FilterPoweredOnComputers", "UI", false, Configuration::Property::Flag::Standard) \

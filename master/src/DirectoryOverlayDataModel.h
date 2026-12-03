@@ -3,15 +3,15 @@
 
 #pragma once
 
+#include "DirectoryObject.h"
 #include "KExtraColumnsProxyModel.h"
-#include "NetworkObject.h"
 
-class NetworkObjectOverlayDataModel : public KExtraColumnsProxyModel
+class DirectoryOverlayDataModel : public KExtraColumnsProxyModel
 {
 	Q_OBJECT
 public:
-	explicit NetworkObjectOverlayDataModel(const QStringList& overlayDataHeaders,
-										   QObject* parent = nullptr);
+	explicit DirectoryOverlayDataModel(const QStringList& overlayDataHeaders,
+									   QObject* parent = nullptr);
 
 	QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
@@ -23,10 +23,10 @@ public:
 
 
 private:
-	NetworkObject::Uid lookupNetworkObjectId(const QModelIndex& index) const;
-	NetworkObject::Uid lookupNetworkObjectId(const QModelIndex& parent, int row) const;
+	DirectoryObject::Uid lookupDirectoryObjectId(const QModelIndex& index) const;
+	DirectoryObject::Uid lookupDirectoryObjectId(const QModelIndex& parent, int row) const;
 
 	int m_overlayDataRole;
-	QHash<NetworkObject::Uid, QMap<int, QVariant>> m_overlayData;
-	QHash<NetworkObject::Uid, QList<QVariant>> m_extraColumnsData;
+	QHash<DirectoryObject::Uid, QMap<int, QVariant>> m_overlayData;
+	QHash<DirectoryObject::Uid, QList<QVariant>> m_extraColumnsData;
 };

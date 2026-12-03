@@ -9,7 +9,7 @@
 #include "FilesystemBrowser.h"
 #include "GeneralConfigurationPage.h"
 #include "LocalCredentialsVerifier.h"
-#include "NetworkObjectDirectoryManager.h"
+#include "ObjectDirectoryManager.h"
 #include "Paths.h"
 #include "PluginManager.h"
 #include "UserGroupsBackendManager.h"
@@ -71,7 +71,7 @@ GeneralConfigurationPage::GeneralConfigurationPage() :
 		ui->useDomainUserGroups->setEnabled(plugin && plugin->flags().testFlag(Plugin::ProvidesDefaultImplementation));
 	});
 
-	populateNetworkObjectDirectories();
+	populateObjectDirectories();
 }
 
 
@@ -87,7 +87,7 @@ void GeneralConfigurationPage::resetWidgets()
 {
 	FOREACH_VEYON_UI_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 	FOREACH_VEYON_LOGGING_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
-	FOREACH_VEYON_NETWORK_OBJECT_DIRECTORY_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
+	FOREACH_VEYON_OBJECT_DIRECTORY_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 	FOREACH_VEYON_USER_GROUPS_BACKEND_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 	FOREACH_VEYON_AUTHENTICATION_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 
@@ -100,7 +100,7 @@ void GeneralConfigurationPage::connectWidgetsToProperties()
 {
 	FOREACH_VEYON_UI_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
 	FOREACH_VEYON_LOGGING_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
-	FOREACH_VEYON_NETWORK_OBJECT_DIRECTORY_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
+	FOREACH_VEYON_OBJECT_DIRECTORY_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
 	FOREACH_VEYON_USER_GROUPS_BACKEND_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
 	FOREACH_VEYON_AUTHENTICATION_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
 }
@@ -301,12 +301,12 @@ QStringList GeneralConfigurationPage::logFileDirectories()
 
 
 
-void GeneralConfigurationPage::populateNetworkObjectDirectories()
+void GeneralConfigurationPage::populateObjectDirectories()
 {
-	const auto directories = VeyonCore::networkObjectDirectoryManager().availableDirectories();
+	const auto directories = VeyonCore::objectDirectoryManager().availableDirectories();
 
 	for (auto it = directories.constBegin(), end = directories.constEnd(); it != end; ++it)
 	{
-		ui->networkObjectDirectoryPlugin->addItem(it.value(), it.key());
+		ui->objectDirectoryPlugin->addItem(it.value(), it.key());
 	}
 }

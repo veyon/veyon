@@ -6,9 +6,9 @@
 #include <QVariantMap>
 
 #include "DirectoryBrokerProtocol.h"
+#include "DirectoryObject.h"
 #include "Feature.h"
 #include "IpcMessage.h"
-#include "NetworkObject.h"
 
 #include <optional>
 
@@ -89,15 +89,15 @@ public:
 	static Reply fromIpcResponse(quint32 requestId, const QString& command, const IpcMessage::Response& response);
 
 	// typed argument values
-	static QVariant objectToVariant(const NetworkObject& object);
+	static QVariant objectToVariant(const DirectoryObject& object);
 	// fails for anything that is not a well-formed directory object (client side reply validation)
-	[[nodiscard]] static std::optional<NetworkObject> objectFromVariant(const QVariant& value);
+	[[nodiscard]] static std::optional<DirectoryObject> objectFromVariant(const QVariant& value);
 
-	static QString typeName(NetworkObject::Type type);
-	static QString attributeName(NetworkObject::Attribute attribute);
-	[[nodiscard]] static std::optional<NetworkObject::Type> typeFromName(const QVariant& value);
-	[[nodiscard]] static std::optional<NetworkObject::Attribute> attributeFromName(const QVariant& value);
-	[[nodiscard]] static std::optional<NetworkObject::Uid> uidFromVariant(const QVariant& value);
+	static QString typeName(DirectoryObject::Type type);
+	static QString attributeName(DirectoryObject::Attribute attribute);
+	[[nodiscard]] static std::optional<DirectoryObject::Type> typeFromName(const QVariant& value);
+	[[nodiscard]] static std::optional<DirectoryObject::Attribute> attributeFromName(const QVariant& value);
+	[[nodiscard]] static std::optional<DirectoryObject::Uid> uidFromVariant(const QVariant& value);
 	[[nodiscard]] static bool isValidCursor(const QVariant& value);
 
 	static QLatin1String listKey(const QString& command);

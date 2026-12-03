@@ -16,7 +16,7 @@
 #include <memory>
 
 class DirectoryBrokerWorker;
-class NetworkObjectDirectory;
+class ObjectDirectory;
 class UserGroupsBackendInterface;
 
 // Service side of the directory and user-groups broker (docs/specs/04-directory-broker.md §5, §6),
@@ -42,7 +42,7 @@ public:
 	// called in the directory worker thread on first use; nullptr makes all requests of that kind
 	// fail with "unavailable" until the factory is tried again after BackendRetryInterval. The
 	// service takes ownership of the directory, not of the backend.
-	using DirectoryFactory = std::function<NetworkObjectDirectory*()>;
+	using DirectoryFactory = std::function<ObjectDirectory*()>;
 	using UserGroupsBackendFactory = std::function<UserGroupsBackendInterface*()>;
 
 	DirectoryBrokerService(const DirectoryFactory& directoryFactory,

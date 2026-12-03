@@ -24,7 +24,7 @@
 #include "IpcClient.h"
 #include "IpcServer.h"
 #include "Logger.h"
-#include "NetworkObjectDirectoryManager.h"
+#include "ObjectDirectoryManager.h"
 #include "PasswordDialog.h"
 #include "Paths.h"
 #include "PluginManager.h"
@@ -58,7 +58,7 @@ VeyonCore::VeyonCore(QCoreApplication* application, Component component, const Q
 	m_platform(nullptr),
 	m_builtinFeatures(nullptr),
 	m_userGroupsBackendManager(nullptr),
-	m_networkObjectDirectoryManager(nullptr),
+	m_objectDirectoryManager(nullptr),
 	m_component(component),
 	m_initializationFlags(flags),
 	m_debugging(false)
@@ -772,7 +772,7 @@ void VeyonCore::initManagers()
 	}
 
 	m_userGroupsBackendManager = new UserGroupsBackendManager(this);
-	m_networkObjectDirectoryManager = new NetworkObjectDirectoryManager(this);
+	m_objectDirectoryManager = new ObjectDirectoryManager(this);
 }
 
 

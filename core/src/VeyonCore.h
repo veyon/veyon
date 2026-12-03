@@ -31,7 +31,7 @@ class Paths;
 class IpcClient;
 class IpcEndpointCredentials;
 class Logger;
-class NetworkObjectDirectoryManager;
+class ObjectDirectoryManager;
 class PluginManager;
 
 namespace Veyon::Platform {
@@ -194,9 +194,9 @@ public:
 		return *(instance()->m_userGroupsBackendManager);
 	}
 
-	static NetworkObjectDirectoryManager& networkObjectDirectoryManager()
+	static ObjectDirectoryManager& objectDirectoryManager()
 	{
-		return *(instance()->m_networkObjectDirectoryManager);
+		return *(instance()->m_objectDirectoryManager);
 	}
 
 	static Paths& paths()
@@ -313,7 +313,7 @@ private:
 	BuiltinFeatures* m_builtinFeatures;
 	FeatureManager* m_featureManager{nullptr};
 	UserGroupsBackendManager* m_userGroupsBackendManager;
-	NetworkObjectDirectoryManager* m_networkObjectDirectoryManager;
+	ObjectDirectoryManager* m_objectDirectoryManager;
 	IpcClient* m_serviceIpcClient{nullptr};
 
 	Component m_component;

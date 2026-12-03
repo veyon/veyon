@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "NetworkObjectDirectoryManager.h"
-#include "NetworkObjectDirectoryPluginInterface.h"
+#include "ObjectDirectoryManager.h"
+#include "ObjectDirectoryPluginInterface.h"
 #include "PluginManager.h"
-#include "RemoteNetworkObjectDirectory.h"
+#include "RemoteObjectDirectory.h"
 #include "VeyonConfiguration.h"
 
 
-NetworkObjectDirectoryManager::NetworkObjectDirectoryManager(QObject* parent) :
+ObjectDirectoryManager::ObjectDirectoryManager(QObject* parent) :
 	QObject(parent),
 	m_directoryPluginInterfaces(),
 	m_configuredDirectory(nullptr)
@@ -16,7 +16,7 @@ NetworkObjectDirectoryManager::NetworkObjectDirectoryManager(QObject* parent) :
 	for (auto pluginObject : std::as_const(VeyonCore::pluginManager().pluginObjects()))
 	{
 		auto pluginInterface = qobject_cast<PluginInterface*>(pluginObject);
-		auto directoryPluginInterface = qobject_cast<NetworkObjectDirectoryPluginInterface*>(pluginObject);
+		auto directoryPluginInterface = qobject_cast<ObjectDirectoryPluginInterface*>(pluginObject);
 
 		if (pluginInterface && directoryPluginInterface)
 		{
@@ -27,7 +27,7 @@ NetworkObjectDirectoryManager::NetworkObjectDirectoryManager(QObject* parent) :
 
 
 
-QMap<Plugin::Uid, QString> NetworkObjectDirectoryManager::availableDirectories()
+QMap<Plugin::Uid, QString> ObjectDirectoryManager::availableDirectories()
 {
 	QMap<Plugin::Uid, QString> items;
 
@@ -41,11 +41,11 @@ QMap<Plugin::Uid, QString> NetworkObjectDirectoryManager::availableDirectories()
 
 
 
-NetworkObjectDirectory* NetworkObjectDirectoryManager::configuredDirectory()
+ObjectDirectory* ObjectDirectoryManager::configuredDirectory()
 {
 	if (m_configuredDirectory == nullptr)
 	{
-		const auto plugin = directoryPlugin(VeyonCore::config().networkObjectDirectoryPlugin());
+		const auto plugin = directoryPlugin(VeyonCore::config().objectDirectoryPlugin());
 		if (plugin == nullptr)
 		{
 			vCritical() << "no directory plugin available";
@@ -61,23 +61,23 @@ NetworkObjectDirectory* NetworkObjectDirectoryManager::configuredDirectory()
 
 
 
-NetworkObjectDirectory* NetworkObjectDirectoryManager::createDirectory(NetworkObjectDirectoryPluginInterface* plugin,
-																	   DirectoryBrokerClient::Placement placement,
-																	   const BrokerClientProvider& brokerClientProvider,
-																	   QObject* parent)
+ObjectDirectory* ObjectDirectoryManager::createDirectory(ObjectDirectoryPluginInterface* plugin,
+														 DirectoryBrokerClient::Placement placement,
+														 const BrokerClientProvider& brokerClientProvider,
+														 QObject* parent)
 {
 	if (placement == DirectoryBrokerClient::Placement::Broker)
 	{
 		// the plugin's directory (and its credentials) is never instantiated in this process
-		return new RemoteNetworkObjectDirectory(brokerClientProvider(), parent);
+		return new RemoteObjectDirectory(brokerClientProvider(), parent);
 	}
 
-	return plugin ? plugin->createNetworkObjectDirectory(parent) : nullptr;
+	return plugin ? plugin->createObjectDirectory(parent) : nullptr;
 }
 
 
 
-NetworkObjectDirectoryPluginInterface* NetworkObjectDirectoryManager::directoryPlugin(Plugin::Uid uid) const
+ObjectDirectoryPluginInterface* ObjectDirectoryManager::directoryPlugin(Plugin::Uid uid) const
 {
 	for (auto it = m_directoryPluginInterfaces.constBegin(), end = m_directoryPluginInterfaces.constEnd(); it != end; ++it)
 	{
@@ -100,13 +100,13 @@ NetworkObjectDirectoryPluginInterface* NetworkObjectDirectoryManager::directoryP
 
 
 
-NetworkObjectDirectory* NetworkObjectDirectoryManager::createDirectory(Plugin::Uid uid, QObject* parent)
+ObjectDirectory* ObjectDirectoryManager::createDirectory(Plugin::Uid uid, QObject* parent)
 {
 	for (auto it = m_directoryPluginInterfaces.constBegin(), end = m_directoryPluginInterfaces.constEnd(); it != end; ++it)
 	{
 		if (it.key()->uid() == uid)
 		{
-			auto directory = it.value()->createNetworkObjectDirectory(parent);
+			auto directory = it.value()->createObjectDirectory(parent);
 			if (directory)
 			{
 				return directory;
@@ -118,7 +118,7 @@ NetworkObjectDirectory* NetworkObjectDirectoryManager::createDirectory(Plugin::U
 	{
 		if (it.key()->flags().testFlag(Plugin::ProvidesDefaultImplementation))
 		{
-			auto defaultDirectory = it.value()->createNetworkObjectDirectory(parent);
+			auto defaultDirectory = it.value()->createObjectDirectory(parent);
 			if (defaultDirectory)
 			{
 				return defaultDirectory;

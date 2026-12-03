@@ -3,15 +3,15 @@
 
 #pragma once
 
-#include "NetworkObjectModel.h"
+#include "DirectoryObjectModel.h"
 
-class NetworkObjectDirectory;
+class ObjectDirectory;
 
-class NetworkObjectTreeModel : public NetworkObjectModel
+class DirectoryTreeModel : public DirectoryObjectModel
 {
 	Q_OBJECT
 public:
-	explicit NetworkObjectTreeModel(NetworkObjectDirectory* directory, QObject* parent = nullptr);
+	explicit DirectoryTreeModel(ObjectDirectory* directory, QObject* parent = nullptr);
 
 	QModelIndex index(int row, int column,
 					  const QModelIndex& parent = QModelIndex()) const override;
@@ -30,16 +30,16 @@ public:
 
 
 private:
-	void beginInsertObjects(NetworkObject::ModelId parentId, int index, int count);
+	void beginInsertObjects(DirectoryObject::ModelId parentId, int index, int count);
 	void endInsertObjects();
 
-	void beginRemoveObjects(NetworkObject::ModelId parentId, int index, int count);
+	void beginRemoveObjects(DirectoryObject::ModelId parentId, int index, int count);
 	void endRemoveObjects();
 
-	void updateObject(NetworkObject::ModelId parent, int index);
+	void updateObject(DirectoryObject::ModelId parent, int index);
 
-	QModelIndex objectIndex(NetworkObject::ModelId object, int column = 0) const;
-	const NetworkObject& object(const QModelIndex& index) const;
+	QModelIndex objectIndex(DirectoryObject::ModelId object, int column = 0) const;
+	const DirectoryObject& object(const QModelIndex& index) const;
 
-	NetworkObjectDirectory* m_directory;
+	ObjectDirectory* m_directory;
 };

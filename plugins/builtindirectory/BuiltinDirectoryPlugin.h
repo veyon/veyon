@@ -7,14 +7,14 @@
 #include "CommandLineIO.h"
 #include "CommandLinePluginInterface.h"
 #include "ConfigurationPagePluginInterface.h"
-#include "NetworkObject.h"
-#include "NetworkObjectDirectoryPluginInterface.h"
+#include "DirectoryObject.h"
+#include "ObjectDirectoryPluginInterface.h"
 
 class QFile;
 
 class BuiltinDirectoryPlugin : public QObject,
 							   PluginInterface,
-							   NetworkObjectDirectoryPluginInterface,
+							   ObjectDirectoryPluginInterface,
 							   ConfigurationPagePluginInterface,
 							   CommandLinePluginInterface,
 							   CommandLineIO
@@ -22,7 +22,7 @@ class BuiltinDirectoryPlugin : public QObject,
 	Q_OBJECT
 	Q_PLUGIN_METADATA(IID "io.veyon.Veyon.Plugins.BuiltinDirectory")
 	Q_INTERFACES(PluginInterface
-					 NetworkObjectDirectoryPluginInterface
+					 ObjectDirectoryPluginInterface
 						 ConfigurationPagePluginInterface
 							 CommandLinePluginInterface)
 public:
@@ -71,7 +71,7 @@ public:
 		return tr("Builtin (computers and locations in local configuration)");
 	}
 
-	NetworkObjectDirectory* createNetworkObjectDirectory(QObject* parent) override;
+	ObjectDirectory* createObjectDirectory(QObject* parent) override;
 
 	ConfigurationPage* createConfigurationPage() override;
 
@@ -99,21 +99,21 @@ public Q_SLOTS:
 	CommandLinePluginInterface::RunResult handle_export(const QStringList& arguments);
 
 private:
-	void listObjects(const QJsonArray& objects, const NetworkObject& parent);
-	static QStringList dumpNetworkObject(const NetworkObject& object);
-	static QString listNetworkObject(const NetworkObject& object);
-	static QString networkObjectTypeName(const NetworkObject& object);
-	static NetworkObject::Type parseNetworkObjectType(const QString& typeName);
+	void listObjects(const QJsonArray& objects, const DirectoryObject& parent);
+	static QStringList dumpDirectoryObject(const DirectoryObject& object);
+	static QString listDirectoryObject(const DirectoryObject& object);
+	static QString directoryObjectTypeName(const DirectoryObject& object);
+	static DirectoryObject::Type parseDirectoryObjectType(const QString& typeName);
 
 	CommandLinePluginInterface::RunResult saveConfiguration();
 
 	bool importFile(QFile& inputFile, const QString& regExWithVariables, const QString& location);
 	bool exportFile(QFile& outputFile, const QString& formatString, const QString& location);
 
-	NetworkObject findNetworkObject(const QString& uidOrName) const;
+	DirectoryObject findDirectoryObject(const QString& uidOrName) const;
 
-	static NetworkObject toNetworkObject(const QString& line, const QString& regExWithVariables, QString& location);
-	static QString toFormattedString(const NetworkObject& networkObject, const QString& formatString, const QString& location);
+	static DirectoryObject toDirectoryObject(const QString& line, const QString& regExWithVariables, QString& location);
+	static QString toFormattedString(const DirectoryObject& directoryObject, const QString& formatString, const QString& location);
 
 	static QStringList importExportPlaceholders();
 

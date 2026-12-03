@@ -24,7 +24,7 @@ VeyonMaster::VeyonMaster(QObject* parent) :
 	m_computerManager(new ComputerManager(*m_userConfiguration, this)),
 	m_computerControllerListModel(new ComputerControllerListModel(this, this)),
 	m_computerMonitoringModel(new ComputerMonitoringModel(this)),
-	m_localSessionControlInterface(Computer(NetworkObject::Uid::createUuid(),
+	m_localSessionControlInterface(Computer(DirectoryObject::Uid::createUuid(),
 											QStringLiteral("localhost"),
 											QStringLiteral("%1").arg(QHostAddress(QHostAddress::LocalHost).toString())),
 								   VeyonCore::config().veyonServerPort() + VeyonCore::sessionId(),

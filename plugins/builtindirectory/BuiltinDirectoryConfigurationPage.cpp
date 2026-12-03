@@ -6,7 +6,7 @@
 #include "BuiltinDirectoryConfiguration.h"
 #include "BuiltinDirectoryConfigurationPage.h"
 #include "Configuration/UiMapping.h"
-#include "NetworkObjectModel.h"
+#include "DirectoryObjectModel.h"
 #include "ObjectManager.h"
 
 #include "ui_BuiltinDirectoryConfigurationPage.h"
@@ -56,11 +56,11 @@ void BuiltinDirectoryConfigurationPage::applyConfiguration()
 
 void BuiltinDirectoryConfigurationPage::addLocation()
 {
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
-	objectManager.add(NetworkObject(NetworkObject::Type::Location,
-									objectManager.generateUniqueName(tr("New location")),
-									{}, {}, {}, QUuid::createUuid()));
-	m_configuration.setNetworkObjects(objectManager.objects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
+	objectManager.add(DirectoryObject(DirectoryObject::Type::Location,
+									  objectManager.generateUniqueName(tr("New location")),
+									  {}, {}, {}, QUuid::createUuid()));
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateLocations();
 
@@ -77,9 +77,9 @@ void BuiltinDirectoryConfigurationPage::updateLocation()
 		return;
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.update(currentLocationObject());
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateLocations();
 
@@ -92,9 +92,9 @@ void BuiltinDirectoryConfigurationPage::removeLocation()
 {
 	auto currentRow = ui->locationTableWidget->currentRow();
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.remove(currentLocationObject().uid(), true);
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateLocations();
 
@@ -119,9 +119,9 @@ void BuiltinDirectoryConfigurationPage::moveLocationUp()
 		return;
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.moveUp(currentLocationObject().uid());
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateLocations();
 	ui->locationTableWidget->setCurrentCell(row - 1, 0);
@@ -138,9 +138,9 @@ void BuiltinDirectoryConfigurationPage::moveLocationDown()
 		return;
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.moveDown(currentLocationObject().uid());
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateLocations();
 	ui->locationTableWidget->setCurrentCell(row + 1, 0);
@@ -156,13 +156,13 @@ void BuiltinDirectoryConfigurationPage::addComputer()
 		return;
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
-	objectManager.add(NetworkObject(NetworkObject::Type::Host,
-									objectManager.generateUniqueName(tr("New computer")),
-									{}, {}, {},
-									QUuid::createUuid(),
-									currentLocationUid));
-	m_configuration.setNetworkObjects(objectManager.objects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
+	objectManager.add(DirectoryObject(DirectoryObject::Type::Host,
+									  objectManager.generateUniqueName(tr("New computer")),
+									  {}, {}, {},
+									  QUuid::createUuid(),
+									  currentLocationUid));
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateComputers();
 
@@ -179,9 +179,9 @@ void BuiltinDirectoryConfigurationPage::updateComputer()
 		return;
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.update(currentComputerObject());
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateComputers();
 
@@ -192,9 +192,9 @@ void BuiltinDirectoryConfigurationPage::updateComputer()
 
 void BuiltinDirectoryConfigurationPage::removeComputer()
 {
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.remove(currentComputerObject().uid());
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateComputers();
 }
@@ -210,9 +210,9 @@ void BuiltinDirectoryConfigurationPage::moveComputerUp()
 		return;
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.moveUp(currentComputerObject().uid());
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateComputers();
 	ui->computerTableWidget->setCurrentCell(row - 1, 0);
@@ -229,9 +229,9 @@ void BuiltinDirectoryConfigurationPage::moveComputerDown()
 		return;
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.moveDown(currentComputerObject().uid());
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateComputers();
 	ui->computerTableWidget->setCurrentCell(row + 1, 0);
@@ -249,14 +249,14 @@ void BuiltinDirectoryConfigurationPage::populateLocations()
 
 	int rowCount = 0;
 
-	const auto networkObjects = m_configuration.networkObjects();
-	for (const auto& networkObjectValue : networkObjects)
+	const auto directoryObjects = m_configuration.directoryObjects();
+	for (const auto& directoryObjectValue : directoryObjects)
 	{
-		const NetworkObject networkObject(networkObjectValue.toObject());
-		if (networkObject.type() == NetworkObject::Type::Location)
+		const DirectoryObject directoryObject(directoryObjectValue.toObject());
+		if (directoryObject.type() == DirectoryObject::Type::Location)
 		{
-			auto item = new QTableWidgetItem(networkObject.name());
-			item->setData(NetworkObjectModel::UidRole, networkObject.uid());
+			auto item = new QTableWidgetItem(directoryObject.name());
+			item->setData(DirectoryObjectModel::UidRole, directoryObject.uid());
 			ui->locationTableWidget->setRowCount(++rowCount);
 			ui->locationTableWidget->setItem(rowCount - 1, 0, item);
 		}
@@ -279,22 +279,22 @@ void BuiltinDirectoryConfigurationPage::populateComputers()
 
 	int rowCount = 0;
 
-	const auto networkObjects = m_configuration.networkObjects();
-	for (const auto& networkObjectValue : networkObjects)
+	const auto directoryObjects = m_configuration.directoryObjects();
+	for (const auto& directoryObjectValue : directoryObjects)
 	{
-		const NetworkObject networkObject(networkObjectValue.toObject());
+		const DirectoryObject directoryObject(directoryObjectValue.toObject());
 
-		if (networkObject.type() == NetworkObject::Type::Host &&
-			networkObject.parentUid() == parentUid)
+		if (directoryObject.type() == DirectoryObject::Type::Host &&
+			directoryObject.parentUid() == parentUid)
 		{
-			auto nameItem = new QTableWidgetItem(networkObject.name());
-			nameItem->setData(NetworkObjectModel::UidRole, networkObject.uid());
-			nameItem->setData(NetworkObjectModel::ParentUidRole, networkObject.parentUid());
+			auto nameItem = new QTableWidgetItem(directoryObject.name());
+			nameItem->setData(DirectoryObjectModel::UidRole, directoryObject.uid());
+			nameItem->setData(DirectoryObjectModel::ParentUidRole, directoryObject.parentUid());
 
 			ui->computerTableWidget->setRowCount(rowCount + 1);
 			ui->computerTableWidget->setItem(rowCount, 0, nameItem);
-			ui->computerTableWidget->setItem(rowCount, 1, new QTableWidgetItem(networkObject.hostAddress()));
-			ui->computerTableWidget->setItem(rowCount, 2, new QTableWidgetItem(networkObject.macAddress()));
+			ui->computerTableWidget->setItem(rowCount, 1, new QTableWidgetItem(directoryObject.hostAddress()));
+			ui->computerTableWidget->setItem(rowCount, 2, new QTableWidgetItem(directoryObject.macAddress()));
 			++rowCount;
 		}
 	}
@@ -306,26 +306,26 @@ void BuiltinDirectoryConfigurationPage::populateComputers()
 
 
 
-NetworkObject BuiltinDirectoryConfigurationPage::currentLocationObject() const
+DirectoryObject BuiltinDirectoryConfigurationPage::currentLocationObject() const
 {
 	const auto selectedLocation = ui->locationTableWidget->currentItem();
 	if (selectedLocation)
 	{
-		return NetworkObject(NetworkObject::Type::Location,
-							 selectedLocation->text(),
-							 {},
-							 {},
-							 {},
-							 selectedLocation->data(NetworkObjectModel::UidRole).toUuid(),
-							 selectedLocation->data(NetworkObjectModel::ParentUidRole).toUuid());
+		return DirectoryObject(DirectoryObject::Type::Location,
+							   selectedLocation->text(),
+							   {},
+							   {},
+							   {},
+							   selectedLocation->data(DirectoryObjectModel::UidRole).toUuid(),
+							   selectedLocation->data(DirectoryObjectModel::ParentUidRole).toUuid());
 	}
 
-	return NetworkObject();
+	return DirectoryObject();
 }
 
 
 
-NetworkObject BuiltinDirectoryConfigurationPage::currentComputerObject() const
+DirectoryObject BuiltinDirectoryConfigurationPage::currentComputerObject() const
 {
 	const int row = ui->computerTableWidget->currentRow();
 	if (row >= 0)
@@ -334,14 +334,14 @@ NetworkObject BuiltinDirectoryConfigurationPage::currentComputerObject() const
 		auto hostAddressItem = ui->computerTableWidget->item(row, 1);
 		auto macAddressItem = ui->computerTableWidget->item(row, 2);
 
-		return NetworkObject(NetworkObject::Type::Host,
-							 nameItem->text(),
-							 hostAddressItem->text().trimmed(),
-							 macAddressItem->text().trimmed(),
-							 {},
-							 nameItem->data(NetworkObjectModel::UidRole).toUuid(),
-							 nameItem->data(NetworkObjectModel::ParentUidRole).toUuid());
+		return DirectoryObject(DirectoryObject::Type::Host,
+							   nameItem->text(),
+							   hostAddressItem->text().trimmed(),
+							   macAddressItem->text().trimmed(),
+							   {},
+							   nameItem->data(DirectoryObjectModel::UidRole).toUuid(),
+							   nameItem->data(DirectoryObjectModel::ParentUidRole).toUuid());
 	}
 
-	return NetworkObject();
+	return DirectoryObject();
 }

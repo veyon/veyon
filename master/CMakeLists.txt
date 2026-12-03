@@ -35,12 +35,12 @@ set(master_SOURCES
 	src/MainWindow.cpp
 	src/MainWindow.h
 	src/MainWindow.ui
-	src/NetworkObjectFilterProxyModel.cpp
-	src/NetworkObjectFilterProxyModel.h
-	src/NetworkObjectOverlayDataModel.cpp
-	src/NetworkObjectOverlayDataModel.h
-	src/NetworkObjectTreeModel.cpp
-	src/NetworkObjectTreeModel.h
+	src/DirectoryFilterProxyModel.cpp
+	src/DirectoryFilterProxyModel.h
+	src/DirectoryOverlayDataModel.cpp
+	src/DirectoryOverlayDataModel.h
+	src/DirectoryTreeModel.cpp
+	src/DirectoryTreeModel.h
 	src/ScreenshotManagementPanel.cpp
 	src/ScreenshotManagementPanel.h
 	src/ScreenshotManagementPanel.ui

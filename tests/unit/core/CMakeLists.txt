@@ -208,7 +208,7 @@ if(WITH_TESTS)
 			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapClient.cpp
 			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapConfiguration.cpp
 			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapDirectory.cpp
-			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapNetworkObjectDirectory.cpp
+			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapObjectDirectory.cpp
 			)
 		set_default_target_properties(LdapClientQueryTest)
 		target_include_directories(LdapClientQueryTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/ldap ${Ldap_INCLUDE_DIRS})

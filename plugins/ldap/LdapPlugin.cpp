@@ -7,7 +7,7 @@
 #include "ConfigurationManager.h"
 #include "LdapConfigurationPage.h"
 #include "LdapDirectory.h"
-#include "LdapNetworkObjectDirectory.h"
+#include "LdapObjectDirectory.h"
 #include "LdapPlugin.h"
 #include "VeyonConfiguration.h"
 
@@ -96,9 +96,9 @@ QString LdapPlugin::commandHelp(const QString& command) const
 
 
 
-NetworkObjectDirectory* LdapPlugin::createNetworkObjectDirectory(QObject* parent)
+ObjectDirectory* LdapPlugin::createObjectDirectory(QObject* parent)
 {
-	auto directory = new LdapNetworkObjectDirectory(m_configuration, parent);
+	auto directory = new LdapObjectDirectory(m_configuration, parent);
 	directory->setHostNameResolutionEnabled(VeyonCore::component() != VeyonCore::Component::Service);
 	return directory;
 }

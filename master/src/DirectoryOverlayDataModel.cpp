@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "NetworkObjectModel.h"
-#include "NetworkObjectOverlayDataModel.h"
+#include "DirectoryObjectModel.h"
+#include "DirectoryOverlayDataModel.h"
 
 #if defined(QT_TESTLIB_LIB)
 #include <QAbstractItemModelTester>
@@ -10,7 +10,7 @@
 #endif
 
 
-NetworkObjectOverlayDataModel::NetworkObjectOverlayDataModel(const QStringList& overlayDataHeaders, QObject* parent) :
+DirectoryOverlayDataModel::DirectoryOverlayDataModel(const QStringList& overlayDataHeaders, QObject* parent) :
 	KExtraColumnsProxyModel(parent),
 	m_overlayDataRole(Qt::DisplayRole)
 {
@@ -27,17 +27,17 @@ NetworkObjectOverlayDataModel::NetworkObjectOverlayDataModel(const QStringList& 
 
 
 
-QVariant NetworkObjectOverlayDataModel::data(const QModelIndex& index, int role) const
+QVariant DirectoryOverlayDataModel::data(const QModelIndex& index, int role) const
 {
 	if (index.column() > 0)
 	{
 		return KExtraColumnsProxyModel::data(index, role);
 	}
 
-	const auto networkObjectUid = lookupNetworkObjectId(index);
-	if (m_overlayData.contains(networkObjectUid))
+	const auto directoryObjectUid = lookupDirectoryObjectId(index);
+	if (m_overlayData.contains(directoryObjectUid))
 	{
-		const auto& overlayData = std::as_const(m_overlayData)[networkObjectUid];
+		const auto& overlayData = std::as_const(m_overlayData)[directoryObjectUid];
 		if (overlayData.contains(role))
 		{
 			const auto value = std::as_const(overlayData)[role];
@@ -53,20 +53,20 @@ QVariant NetworkObjectOverlayDataModel::data(const QModelIndex& index, int role)
 
 
 
-bool NetworkObjectOverlayDataModel::setData(const QModelIndex& index, const QVariant& value, int role)
+bool DirectoryOverlayDataModel::setData(const QModelIndex& index, const QVariant& value, int role)
 {
 	if (index.column() > 0)
 	{
 		return KExtraColumnsProxyModel::setData(index, value, role);
 	}
 
-	const auto networkObjectUid = lookupNetworkObjectId(index);
-	if (networkObjectUid.isNull())
+	const auto directoryObjectUid = lookupDirectoryObjectId(index);
+	if (directoryObjectUid.isNull())
 	{
 		return false;
 	}
 
-	auto& overlayData = m_overlayData[networkObjectUid]; // clazy:exclude=detaching-member
+	auto& overlayData = m_overlayData[directoryObjectUid]; // clazy:exclude=detaching-member
 	if (overlayData.value(role) != value)
 	{
 		overlayData[role] = value;
@@ -78,18 +78,18 @@ bool NetworkObjectOverlayDataModel::setData(const QModelIndex& index, const QVar
 
 
 
-QVariant NetworkObjectOverlayDataModel::extraColumnData(const QModelIndex& parent, int row, int extraColumn, int role) const
+QVariant DirectoryOverlayDataModel::extraColumnData(const QModelIndex& parent, int row, int extraColumn, int role) const
 {
 	if (role != m_overlayDataRole)
 	{
 		return {};
 	}
 
-	const auto networkObjectUid = lookupNetworkObjectId(parent, row);
+	const auto directoryObjectUid = lookupDirectoryObjectId(parent, row);
 
-	if (networkObjectUid.isNull() == false && m_extraColumnsData.contains(networkObjectUid))
+	if (directoryObjectUid.isNull() == false && m_extraColumnsData.contains(directoryObjectUid))
 	{
-		return m_extraColumnsData[networkObjectUid].value(extraColumn);
+		return m_extraColumnsData[directoryObjectUid].value(extraColumn);
 	}
 
 	return {};
@@ -97,15 +97,15 @@ QVariant NetworkObjectOverlayDataModel::extraColumnData(const QModelIndex& paren
 
 
 
-bool NetworkObjectOverlayDataModel::setExtraColumnData(const QModelIndex& parent, int row, int extraColumn, const QVariant& data, int role)
+bool DirectoryOverlayDataModel::setExtraColumnData(const QModelIndex& parent, int row, int extraColumn, const QVariant& data, int role)
 {
 	if (role != m_overlayDataRole)
 	{
 		return false;
 	}
 
-	const auto networkObjectUid = lookupNetworkObjectId(parent, row);
-	auto& rowData = m_extraColumnsData[networkObjectUid]; // clazy:exclude=detaching-member
+	const auto directoryObjectUid = lookupDirectoryObjectId(parent, row);
+	auto& rowData = m_extraColumnsData[directoryObjectUid]; // clazy:exclude=detaching-member
 
 	if (extraColumn >= rowData.count() ||
 		rowData[extraColumn] != data)
@@ -119,7 +119,7 @@ bool NetworkObjectOverlayDataModel::setExtraColumnData(const QModelIndex& parent
 #endif
 		}
 		rowData[extraColumn] = data;
-		m_extraColumnsData[networkObjectUid] = rowData;
+		m_extraColumnsData[directoryObjectUid] = rowData;
 		extraColumnDataChanged(parent, row, extraColumn, {m_overlayDataRole});
 	}
 
@@ -128,19 +128,19 @@ bool NetworkObjectOverlayDataModel::setExtraColumnData(const QModelIndex& parent
 
 
 
-NetworkObject::Uid NetworkObjectOverlayDataModel::lookupNetworkObjectId(const QModelIndex& index) const
+DirectoryObject::Uid DirectoryOverlayDataModel::lookupDirectoryObjectId(const QModelIndex& index) const
 {
 	if (index.isValid() == false)
 	{
 		return {};
 	}
 
-	return KExtraColumnsProxyModel::data(index, NetworkObjectModel::UidRole).toUuid();
+	return KExtraColumnsProxyModel::data(index, DirectoryObjectModel::UidRole).toUuid();
 }
 
 
 
-NetworkObject::Uid NetworkObjectOverlayDataModel::lookupNetworkObjectId(const QModelIndex& parent, int row) const
+DirectoryObject::Uid DirectoryOverlayDataModel::lookupDirectoryObjectId(const QModelIndex& parent, int row) const
 {
-	return lookupNetworkObjectId(index(row, 0, parent));
+	return lookupDirectoryObjectId(index(row, 0, parent));
 }

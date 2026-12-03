@@ -6,7 +6,7 @@
 #include <QHostAddress>
 #include <QVector>
 
-#include "NetworkObject.h"
+#include "DirectoryObject.h"
 
 // clazy:excludeall=rule-of-three
 
@@ -26,7 +26,7 @@ public:
 	};
 	Q_ENUM(NameSource)
 
-	explicit Computer(NetworkObject::Uid networkObjectUid = NetworkObject::Uid(),
+	explicit Computer(DirectoryObject::Uid directoryObjectUid = DirectoryObject::Uid(),
 					  const QString& displayName = {},
 					  const QString& hostAddress = {},
 					  const QString& macAddress = {},
@@ -34,7 +34,7 @@ public:
 
 	bool operator==(const Computer& other) const
 	{
-		return networkObjectUid() == other.networkObjectUid();
+		return directoryObjectUid() == other.directoryObjectUid();
 	}
 
 	bool operator!=(const Computer& other) const
@@ -42,9 +42,9 @@ public:
 		return !(*this == other);
 	}
 
-	NetworkObject::Uid networkObjectUid() const
+	DirectoryObject::Uid directoryObjectUid() const
 	{
-		return m_networkObjectUid;
+		return m_directoryObjectUid;
 	}
 
 	void setDisplayName(const QString& displayName)
@@ -94,7 +94,7 @@ public:
 	}
 
 private:
-	NetworkObject::Uid m_networkObjectUid;
+	DirectoryObject::Uid m_directoryObjectUid;
 	QString m_displayName;
 	QString m_hostName;
 	QHostAddress m_hostAddress;

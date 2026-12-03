@@ -5,7 +5,7 @@
 
 #include <QDialog>
 
-#include "NetworkObjectFilterProxyModel.h"
+#include "DirectoryFilterProxyModel.h"
 
 namespace Ui {
 class LocationDialog;
@@ -31,6 +31,6 @@ private:
 	Ui::LocationDialog* ui;
 
 	QSortFilterProxyModel m_sortFilterProxyModel{this};
-	NetworkObjectFilterProxyModel m_networkObjectFilterProxyModel{this};
+	DirectoryFilterProxyModel m_directoryFilterProxyModel{this};
 	QString m_selectedLocation;
 };
