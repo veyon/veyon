@@ -27,6 +27,7 @@ public:
 	bool writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value) override;
 	bool removeSecret(const QString& key) override;
 	QStringList secretKeys() override;
+	std::optional<bool> secretExists(const QString& key) override;
 	bool isAvailable() override;
 	bool prepareStorage() override;
 

@@ -367,6 +367,40 @@ QStringList WindowsSecretStorage::secretKeys()
 
 
 
+std::optional<bool> WindowsSecretStorage::secretExists(const QString& key)
+{
+	if (m_directory.isEmpty())
+	{
+		return {};
+	}
+	if (QFileInfo::exists(m_directory) == false)
+	{
+		return false;
+	}
+
+	const auto parentHandle = openParentDirectory();
+	const auto directoryHandle = WindowsTrustedDirectory::open(m_directory, WindowsTrustedDirectory::DaclCheck::TrustedOnly);
+	if (parentHandle.isInvalid() || directoryHandle.isInvalid())
+	{
+		return {};
+	}
+
+	if (GetFileAttributesW(wideString(filePath(key))) != INVALID_FILE_ATTRIBUTES)
+	{
+		return true;
+	}
+
+	const auto error = GetLastError();
+	if (error == ERROR_FILE_NOT_FOUND)
+	{
+		return false;
+	}
+
+	return {};
+}
+
+
+
 bool WindowsSecretStorage::prepareStorage()
 {
 	if (m_directory.isEmpty())

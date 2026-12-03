@@ -39,6 +39,17 @@ public:
 		virtual bool writeSecret(const QString& key, const Secret& value) = 0;
 		virtual bool removeSecret(const QString& key) = 0;
 		virtual QStringList secretKeys() = 0;
+		// whether a secret is stored for the key, also if it can't be read; std::nullopt if that
+		// can't be determined (e.g. untrusted storage location). The default can only confirm a
+		// listed key: an empty list may also mean that listing failed, so absence is never reported.
+		virtual std::optional<bool> secretExists(const QString& key)
+		{
+			if (secretKeys().contains(key))
+			{
+				return true;
+			}
+			return std::nullopt;
+		}
 		// true if the process is privileged (root/SYSTEM/elevated) and the backend is usable
 		virtual bool isAvailable() = 0;
 		// creates the storage location or verifies (Windows: repairs, if safely possible) an existing
@@ -55,6 +66,9 @@ public:
 	[[nodiscard]] static bool write(const QString& key, const Secret& value);
 	[[nodiscard]] static bool remove(const QString& key);
 	[[nodiscard]] static QStringList keys();
+	// tells a secret that is absent from one that exists but can't be read (read() returns
+	// std::nullopt for both); std::nullopt if the store is not available or it can't be determined
+	[[nodiscard]] static std::optional<bool> exists(const QString& key);
 
 	// creates or verifies the storage location (at every start of a process with the SecretStore
 	// flag, so that a directory pre-created by someone else is detected or fixed before the first

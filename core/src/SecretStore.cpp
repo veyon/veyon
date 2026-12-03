@@ -84,6 +84,25 @@ std::optional<SecretStore::Secret> SecretStore::read(const QString& key)
 
 
 
+std::optional<bool> SecretStore::exists(const QString& key)
+{
+	if (isValidKey(key) == false)
+	{
+		vWarning() << "invalid secret key";
+		return {};
+	}
+
+	const auto backend = availableBackend();
+	if (backend == nullptr)
+	{
+		return {};
+	}
+
+	return backend->secretExists(key);
+}
+
+
+
 bool SecretStore::write(const QString& key, const Secret& value)
 {
 	if (isValidKey(key) == false)
