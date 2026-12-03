@@ -7,6 +7,7 @@
 #include <QSslCertificate>
 #include <QSslKey>
 
+#include "Certificate.h"
 #include "IpcMessage.h"
 #include "SecureBuffer.h"
 
@@ -40,11 +41,52 @@ public:
 		Expired,
 	};
 
+	// SelfSigned: the leaf is self-signed (05-tls.md §2a), CaIssued: issued by someone else, Unknown:
+	// no certificate or one that can't be parsed
+	enum class CertificateKind {
+		Unknown,
+		SelfSigned,
+		CaIssued,
+	};
+
+	// the certificate file as found by status()
+	enum class FileState {
+		Missing,
+		Readable,
+		Unreadable, // exists, but can't be opened or read
+		Oversized,	// larger than Certificate::MaximumPemSize
+	};
+
 	// as stored and as transferred via IPC
 	struct Encoded
 	{
 		Veyon::Crypto::SecureBuffer privateKeyDer;
 		QByteArray certificateChainPem;
+	};
+
+	// state of this host's credentials for display (configurator, 09-ui.md §2.1) and for the
+	// provisioning of the self-signed default certificate (TlsDefaultHostCertificate); public data only
+	struct CredentialStatus
+	{
+		QString certificateFilePath;
+		FileState fileState = FileState::Missing;
+		// MissingCertificate (missing, unreadable or empty) or InvalidCertificate (oversized) for the
+		// file, otherwise the result of check(); with checkKey false or without access to the
+		// SecretStore (keyChecked false) only the certificate is checked (MissingCertificate,
+		// InvalidCertificate, NotYetValid, Expired, None)
+		Error error = Error::MissingCertificate;
+		bool keyChecked = false;
+		// classified by the leaf (the first certificate), also if a later part of the chain is
+		// defective, so that a damaged CA-issued chain is never taken for a replaceable file
+		CertificateKind kind = CertificateKind::Unknown;
+		// the leaf is self-signed although kind is CaIssued because more (or something damaged)
+		// follows it in the file; for display only, the file is never replaced
+		bool isLeafSelfSigned = false;
+		// of the leaf certificate (unset for CertificateKind::Unknown); display-safe
+		QString issuer;
+		QDateTime notBefore;
+		QDateTime notAfter;
+		QString spkiFingerprint;
 	};
 
 	TlsHostCredentials() = default;
@@ -76,6 +118,14 @@ public:
 	[[nodiscard]] static std::optional<Encoded> load(const VeyonConfiguration& configuration,
 													 const QDateTime& now = QDateTime::currentDateTimeUtc());
 
+	// reads the certificate file and, if checkKey is set and the SecretStore is available, the key;
+	// never logs
+	[[nodiscard]] static CredentialStatus status(const VeyonConfiguration& configuration,
+												 const QDateTime& now = QDateTime::currentDateTimeUtc(),
+												 bool checkKey = true);
+
+	[[nodiscard]] static CertificateKind certificateKind(const QList<Veyon::Crypto::Certificate>& chain);
+
 	// TLS/HostCertificateFile or, if empty, defaultCertificateFilePath()
 	static QString certificateFilePath(const VeyonConfiguration& configuration);
 	// /var/lib/veyon/tls/host-cert.pem, %ProgramData%\Veyon\tls\host-cert.pem (06-pki.md §3)
@@ -90,6 +140,12 @@ public:
 																			   const QDateTime& now = QDateTime::currentDateTimeUtc());
 
 private:
+	// reads at most Certificate::MaximumPemSize bytes
+	[[nodiscard]] static FileState readCertificateFile(const QString& path, QByteArray& certificateChainPem);
+	// the first CERTIFICATE block of a PEM text, if it can be parsed on its own
+	[[nodiscard]] static std::optional<Veyon::Crypto::Certificate> leafCertificate(const QByteArray& certificateChainPem);
+	[[nodiscard]] static Error checkValidity(const Veyon::Crypto::Certificate& certificate, const QDateTime& now);
+
 	QList<QSslCertificate> m_certificateChain;
 	QSslKey m_privateKey;
 };
