@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <windows.h>
+#include <shlobj.h>
 #include <userenv.h>
 #include <tlhelp32.h>
 
