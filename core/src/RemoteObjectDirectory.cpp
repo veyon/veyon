@@ -5,21 +5,21 @@
 
 #include "DirectoryBrokerClient.h"
 #include "DirectoryBrokerLimits.h"
-#include "RemoteNetworkObjectDirectory.h"
+#include "RemoteObjectDirectory.h"
 
 
 using namespace DirectoryBrokerProtocol;
 
 
-RemoteNetworkObjectDirectory::RemoteNetworkObjectDirectory(const std::shared_ptr<DirectoryBrokerClient>& client, QObject* parent) :
-	NetworkObjectDirectory(parent),
+RemoteObjectDirectory::RemoteObjectDirectory(const std::shared_ptr<DirectoryBrokerClient>& client, QObject* parent) :
+	ObjectDirectory(parent),
 	m_client(client)
 {
 }
 
 
 
-QVariant RemoteNetworkObjectDirectory::queryObjectAttribute(NetworkObject::Uid objectUid, NetworkObject::Attribute attribute)
+QVariant RemoteObjectDirectory::queryObjectAttribute(DirectoryObject::Uid objectUid, DirectoryObject::Attribute attribute)
 {
 	const auto reply = m_client->request(Command::DirectoryQueryObjectAttribute,
 										 {{Key::ObjectUid, objectUid.toString()},
@@ -37,24 +37,24 @@ QVariant RemoteNetworkObjectDirectory::queryObjectAttribute(NetworkObject::Uid o
 
 
 
-NetworkObjectList RemoteNetworkObjectDirectory::queryObjects(NetworkObject::Type type,
-															 NetworkObject::Attribute attribute, const QVariant& value)
+DirectoryObjectList RemoteObjectDirectory::queryObjects(DirectoryObject::Type type,
+														DirectoryObject::Attribute attribute, const QVariant& value)
 {
-	return tryQueryObjects(type, attribute, value).value_or(NetworkObjectList{});
+	return tryQueryObjects(type, attribute, value).value_or(DirectoryObjectList{});
 }
 
 
 
-NetworkObjectList RemoteNetworkObjectDirectory::queryParents(const NetworkObject& child)
+DirectoryObjectList RemoteObjectDirectory::queryParents(const DirectoryObject& child)
 {
-	return tryQueryParents(child).value_or(NetworkObjectList{});
+	return tryQueryParents(child).value_or(DirectoryObjectList{});
 }
 
 
 
-std::optional<NetworkObjectList> RemoteNetworkObjectDirectory::tryQueryObjects(NetworkObject::Type type,
-																			   NetworkObject::Attribute attribute,
-																			   const QVariant& value)
+std::optional<DirectoryObjectList> RemoteObjectDirectory::tryQueryObjects(DirectoryObject::Type type,
+																		  DirectoryObject::Attribute attribute,
+																		  const QVariant& value)
 {
 	const auto valueString = value.toString();
 	if (DirectoryBrokerMessage::isValidString(valueString) == false)
@@ -75,14 +75,14 @@ std::optional<NetworkObjectList> RemoteNetworkObjectDirectory::tryQueryObjects(N
 
 
 
-std::optional<NetworkObjectList> RemoteNetworkObjectDirectory::tryQueryParents(const NetworkObject& child)
+std::optional<DirectoryObjectList> RemoteObjectDirectory::tryQueryParents(const DirectoryObject& child)
 {
 	return toObjects(m_client->requestList(Command::DirectoryQueryParents, {{Key::ObjectUid, child.uid().toString()}}));
 }
 
 
 
-void RemoteNetworkObjectDirectory::update()
+void RemoteObjectDirectory::update()
 {
 	if (m_updatePending)
 	{
@@ -91,7 +91,7 @@ void RemoteNetworkObjectDirectory::update()
 
 	m_updatePending = true;
 
-	const QPointer<RemoteNetworkObjectDirectory> directory(this);
+	const QPointer<RemoteObjectDirectory> directory(this);
 	m_client->requestListAsync(Command::DirectoryUpdate, {},
 							   [directory](const std::optional<QVariantList>& items, const DirectoryBrokerClient::Reply& reply) {
 		if (directory.isNull())
@@ -117,9 +117,9 @@ void RemoteNetworkObjectDirectory::update()
 
 
 
-void RemoteNetworkObjectDirectory::fetchObjects(const NetworkObject& object)
+void RemoteObjectDirectory::fetchObjects(const DirectoryObject& object)
 {
-	if (object.type() == NetworkObject::Type::Root)
+	if (object.type() == DirectoryObject::Type::Root)
 	{
 		update();
 		return;
@@ -138,7 +138,7 @@ void RemoteNetworkObjectDirectory::fetchObjects(const NetworkObject& object)
 
 	m_pendingFetches.insert(object.uid());
 
-	const QPointer<RemoteNetworkObjectDirectory> directory(this);
+	const QPointer<RemoteObjectDirectory> directory(this);
 	m_client->requestListAsync(Command::DirectoryFetchObjects, {{Key::ObjectUid, object.uid().toString()}},
 							   [directory, object](const std::optional<QVariantList>& items, const DirectoryBrokerClient::Reply& reply) {
 		if (directory.isNull())
@@ -165,7 +165,7 @@ void RemoteNetworkObjectDirectory::fetchObjects(const NetworkObject& object)
 
 
 
-void RemoteNetworkObjectDirectory::setError(const QString& errorString)
+void RemoteObjectDirectory::setError(const QString& errorString)
 {
 	const auto message = errorString.isEmpty() ? tr("unknown error") : errorString;
 
@@ -177,27 +177,27 @@ void RemoteNetworkObjectDirectory::setError(const QString& errorString)
 	m_errorString = message;
 
 	// persistent, visible error state instead of the (possibly stale) objects
-	replaceObjects({NetworkObject(NetworkObject::Type::Label, tr("Directory not available: %1").arg(message))}, rootObject());
+	replaceObjects({DirectoryObject(DirectoryObject::Type::Label, tr("Directory not available: %1").arg(message))}, rootObject());
 	setObjectPopulated(rootObject());
 }
 
 
 
-void RemoteNetworkObjectDirectory::clearError()
+void RemoteObjectDirectory::clearError()
 {
 	m_errorString.clear();
 }
 
 
 
-std::optional<NetworkObjectList> RemoteNetworkObjectDirectory::toObjects(const std::optional<QVariantList>& items)
+std::optional<DirectoryObjectList> RemoteObjectDirectory::toObjects(const std::optional<QVariantList>& items)
 {
 	if (items.has_value() == false)
 	{
 		return {};
 	}
 
-	NetworkObjectList objects;
+	DirectoryObjectList objects;
 	objects.reserve(items->size());
 
 	for (const auto& item : *items)

@@ -16,8 +16,8 @@
 #include "DirectoryBrokerService.h"
 #include "DummyDirectoryPlugin.h"
 #include "FeatureMessage.h"
-#include "NetworkObjectDirectoryManager.h"
-#include "RemoteNetworkObjectDirectory.h"
+#include "ObjectDirectoryManager.h"
+#include "RemoteObjectDirectory.h"
 #include "RemoteUserGroupsBackend.h"
 #include "VeyonServerInterface.h"
 #include "VncServerClient.h"
@@ -149,14 +149,14 @@ class DirectoryBrokerTest : public QObject
 private:
 	qint64 m_now = 1000;
 
-	std::unique_ptr<DirectoryBrokerService> createService(DummyDirectoryPlugin& plugin, DummyNetworkObjectDirectory** directory = nullptr)
+	std::unique_ptr<DirectoryBrokerService> createService(DummyDirectoryPlugin& plugin, DummyObjectDirectory** directory = nullptr)
 	{
 		return std::make_unique<DirectoryBrokerService>(
 			[&plugin, directory]() {
-			auto createdDirectory = plugin.createNetworkObjectDirectory(nullptr);
+			auto createdDirectory = plugin.createObjectDirectory(nullptr);
 			if (directory)
 			{
-				*directory = static_cast<DummyNetworkObjectDirectory*>(createdDirectory);
+				*directory = static_cast<DummyObjectDirectory*>(createdDirectory);
 			}
 			return createdDirectory;
 		},
@@ -258,7 +258,7 @@ private Q_SLOTS:
 
 	void ipcEncoding()
 	{
-		const auto object = DummyNetworkObjectDirectory::host(1, 2);
+		const auto object = DummyObjectDirectory::host(1, 2);
 		const Reply reply{7, QString(Command::DirectoryQueryObjects), {{Key::Objects, QVariantList{DirectoryBrokerMessage::objectToVariant(object)}}, {Key::NextCursor, QString()}}};
 
 		const auto response = IpcMessage::decodeResponse(IpcMessage::encodeResponse(DirectoryBrokerMessage::toIpcResponse(7, reply)));
@@ -284,11 +284,11 @@ private Q_SLOTS:
 
 	void replyObjectValidation()
 	{
-		auto map = DirectoryBrokerMessage::objectToVariant(DummyNetworkObjectDirectory::host(0, 0)).toMap();
+		auto map = DirectoryBrokerMessage::objectToVariant(DummyObjectDirectory::host(0, 0)).toMap();
 		QVERIFY(DirectoryBrokerMessage::objectFromVariant(map).has_value());
 
 		auto rootType = map;
-		rootType[QStringLiteral("Type")] = int(NetworkObject::Type::Root);
+		rootType[QStringLiteral("Type")] = int(DirectoryObject::Type::Root);
 		QVERIFY(DirectoryBrokerMessage::objectFromVariant(rootType).has_value() == false);
 
 		auto badType = map;
@@ -318,7 +318,7 @@ private Q_SLOTS:
 		QTest::addColumn<QVariantMap>("arguments");
 		QTest::addColumn<QString>("error");
 
-		const auto uid = DummyNetworkObjectDirectory::location(0).uid().toString();
+		const auto uid = DummyObjectDirectory::location(0).uid().toString();
 
 		QTest::newRow("valid update") << QString(Command::DirectoryUpdate) << QVariantMap{} << QString();
 		QTest::newRow("valid query") << QString(Command::DirectoryQueryObjects)
@@ -435,7 +435,7 @@ private Q_SLOTS:
 	void serviceDirectory()
 	{
 		DummyDirectoryPlugin plugin(3, 4);
-		DummyNetworkObjectDirectory* directory = nullptr;
+		DummyObjectDirectory* directory = nullptr;
 		auto service = createService(plugin, &directory);
 
 		const auto update = call(*service, Command::DirectoryUpdate);
@@ -453,12 +453,12 @@ private Q_SLOTS:
 			QVERIFY(thread != QThread::currentThread());
 		}
 
-		const auto location = DummyNetworkObjectDirectory::location(1);
+		const auto location = DummyObjectDirectory::location(1);
 		const auto fetch = call(*service, Command::DirectoryFetchObjects, {{Key::ObjectUid, location.uid().toString()}});
 		QVERIFY(fetch.isError() == false);
 		QCOMPARE(fetch.arguments.value(Key::Objects).toList().size(), 4);
 
-		const auto host = DummyNetworkObjectDirectory::host(1, 2);
+		const auto host = DummyObjectDirectory::host(1, 2);
 		const auto query = call(*service, Command::DirectoryQueryObjects,
 								{{Key::Type, QStringLiteral("Host")}, {Key::Attribute, QStringLiteral("HostAddress")}, {Key::Value, host.hostAddress()}});
 		QVERIFY(query.isError() == false);
@@ -657,7 +657,7 @@ private Q_SLOTS:
 		DummyDirectoryPlugin plugin(40, 500);
 		auto service = createService(plugin);
 
-		const auto host = DummyNetworkObjectDirectory::host(0, 0);
+		const auto host = DummyObjectDirectory::host(0, 0);
 		const auto query = call(*service, Command::DirectoryQueryObjects,
 								{{Key::Type, QStringLiteral("Host")}, {Key::Attribute, QStringLiteral("HostAddress")}, {Key::Value, host.hostAddress()}});
 		QCOMPARE(query.arguments.value(Key::Objects).toList().size(), 1);
@@ -702,7 +702,7 @@ private Q_SLOTS:
 	void serviceOwnRequestsFirst()
 	{
 		DummyDirectoryPlugin plugin(2, 3);
-		DummyNetworkObjectDirectory* directory = nullptr;
+		DummyObjectDirectory* directory = nullptr;
 		auto service = createService(plugin, &directory);
 		service->setRequestTimeout(3000);
 		QVERIFY(call(*service, Command::DirectoryUpdate).isError() == false);
@@ -746,7 +746,7 @@ private Q_SLOTS:
 	void serviceCooperativeAbort()
 	{
 		DummyDirectoryPlugin plugin(2, 3);
-		DummyNetworkObjectDirectory* directory = nullptr;
+		DummyObjectDirectory* directory = nullptr;
 		auto service = createService(plugin, &directory);
 		QVERIFY(call(*service, Command::DirectoryUpdate).isError() == false);
 		QVERIFY(DirectoryBrokerService::isCurrentRequestCancelled() == false);
@@ -768,7 +768,7 @@ private Q_SLOTS:
 	void serviceCoalescedUpdates()
 	{
 		DummyDirectoryPlugin plugin(2, 3);
-		DummyNetworkObjectDirectory* directory = nullptr;
+		DummyObjectDirectory* directory = nullptr;
 		auto service = createService(plugin, &directory);
 		QVERIFY(call(*service, Command::DirectoryUpdate).isError() == false);
 		QCOMPARE(directory->updateCount.load(), 1);
@@ -799,7 +799,7 @@ private Q_SLOTS:
 	void serviceFailedUpdates()
 	{
 		DummyDirectoryPlugin plugin(4, 3);
-		DummyNetworkObjectDirectory* directory = nullptr;
+		DummyObjectDirectory* directory = nullptr;
 		auto service = createService(plugin, &directory);
 		const auto first = call(*service, Command::DirectoryUpdate);
 		QCOMPARE(first.arguments.value(Key::Objects).toList().size(), 4);
@@ -839,7 +839,7 @@ private Q_SLOTS:
 	void serviceForwardedExecutionBudget()
 	{
 		DummyDirectoryPlugin plugin(2, 3);
-		DummyNetworkObjectDirectory* directory = nullptr;
+		DummyObjectDirectory* directory = nullptr;
 		auto service = createService(plugin, &directory);
 		QVERIFY(call(*service, Command::DirectoryUpdate).isError() == false);
 		service->setForwardedExecutionBudget(200);
@@ -868,9 +868,9 @@ private Q_SLOTS:
 		int factoryCalls = 0;
 		bool available = false;
 		DirectoryBrokerService service(
-			[&]() -> NetworkObjectDirectory* {
+			[&]() -> ObjectDirectory* {
 			++factoryCalls;
-			return available ? plugin.createNetworkObjectDirectory(nullptr) : nullptr;
+			return available ? plugin.createObjectDirectory(nullptr) : nullptr;
 		},
 			[&]() -> UserGroupsBackendInterface* { return available ? &plugin : nullptr; },
 			[this]() { return m_now; });
@@ -1070,10 +1070,10 @@ private Q_SLOTS:
 		DummyDirectoryPlugin plugin;
 		const auto client = std::make_shared<TestBrokerClient>(nullptr);
 
-		std::unique_ptr<NetworkObjectDirectory> directory(
-			NetworkObjectDirectoryManager::createDirectory(&plugin, DirectoryBrokerClient::Placement::Broker,
-														   [client]() { return client; }, nullptr));
-		QVERIFY(qobject_cast<RemoteNetworkObjectDirectory*>(directory.get()) != nullptr);
+		std::unique_ptr<ObjectDirectory> directory(
+			ObjectDirectoryManager::createDirectory(&plugin, DirectoryBrokerClient::Placement::Broker,
+													[client]() { return client; }, nullptr));
+		QVERIFY(qobject_cast<RemoteObjectDirectory*>(directory.get()) != nullptr);
 
 		directory->update();
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory->childCount(directory->rootId()) > 0; }, 2000));
@@ -1081,21 +1081,21 @@ private Q_SLOTS:
 		// visible error state, no backend instantiation
 		const auto& objects = directory->objects(directory->rootObject());
 		QCOMPARE(objects.size(), 1);
-		QCOMPARE(objects.first().type(), NetworkObject::Type::Label);
-		QVERIFY(qobject_cast<RemoteNetworkObjectDirectory*>(directory.get())->errorString().isEmpty() == false);
+		QCOMPARE(objects.first().type(), DirectoryObject::Type::Label);
+		QVERIFY(qobject_cast<RemoteObjectDirectory*>(directory.get())->errorString().isEmpty() == false);
 		QCOMPARE(plugin.directoryInstantiations.load(), 0);
 
 		// fail closed
-		QVERIFY(directory->tryQueryObjects(NetworkObject::Type::Host, NetworkObject::Attribute::HostAddress,
+		QVERIFY(directory->tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress,
 										   QStringLiteral("pc0-0.example.org"))
 					.has_value() == false);
-		QVERIFY(directory->tryQueryParents(DummyNetworkObjectDirectory::host(0, 0)).has_value() == false);
-		QVERIFY(directory->queryObjects(NetworkObject::Type::Host, NetworkObject::Attribute::None, {}).isEmpty());
+		QVERIFY(directory->tryQueryParents(DummyObjectDirectory::host(0, 0)).has_value() == false);
+		QVERIFY(directory->queryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::None, {}).isEmpty());
 
 		// in-process placement instantiates the backend
-		std::unique_ptr<NetworkObjectDirectory> localDirectory(
-			NetworkObjectDirectoryManager::createDirectory(&plugin, DirectoryBrokerClient::Placement::InProcess,
-														   [client]() { return client; }, nullptr));
+		std::unique_ptr<ObjectDirectory> localDirectory(
+			ObjectDirectoryManager::createDirectory(&plugin, DirectoryBrokerClient::Placement::InProcess,
+													[client]() { return client; }, nullptr));
 		QCOMPARE(plugin.directoryInstantiations.load(), 1);
 	}
 
@@ -1105,7 +1105,7 @@ private Q_SLOTS:
 		auto service = createService(plugin);
 		const auto client = std::make_shared<TestBrokerClient>(service.get());
 
-		RemoteNetworkObjectDirectory directory(client, nullptr);
+		RemoteObjectDirectory directory(client, nullptr);
 		directory.update();
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 2; }, 2000));
 		QVERIFY(directory.errorString().isEmpty());
@@ -1115,8 +1115,8 @@ private Q_SLOTS:
 		directory.fetchObjects(location);
 		QVERIFY(QTest::qWaitFor([&directory, &location]() { return directory.childCount(location.modelId()) == 3; }, 2000));
 
-		const auto host = DummyNetworkObjectDirectory::host(1, 2);
-		const auto hosts = directory.tryQueryObjects(NetworkObject::Type::Host, NetworkObject::Attribute::HostAddress, host.hostAddress());
+		const auto host = DummyObjectDirectory::host(1, 2);
+		const auto hosts = directory.tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress, host.hostAddress());
 		QVERIFY(hosts.has_value());
 		QCOMPARE(hosts->size(), 1);
 		QVERIFY(hosts->first().exactMatch(host));
@@ -1126,11 +1126,11 @@ private Q_SLOTS:
 		QCOMPARE(parents->size(), 1);
 		QCOMPARE(parents->first().name(), QStringLiteral("Room 1"));
 
-		QCOMPARE(directory.queryObjectAttribute(host.uid(), NetworkObject::Attribute::MacAddress).toString(), host.macAddress());
+		QCOMPARE(directory.queryObjectAttribute(host.uid(), DirectoryObject::Attribute::MacAddress).toString(), host.macAddress());
 
 		// invalid query values are not sent
 		const auto requests = client->requestCount;
-		QVERIFY(directory.tryQueryObjects(NetworkObject::Type::Host, NetworkObject::Attribute::Name, longString(300)).has_value() == false);
+		QVERIFY(directory.tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::Name, longString(300)).has_value() == false);
 		QCOMPARE(client->requestCount, requests);
 
 		// broker goes down: error label replaces the objects, queries fail
@@ -1139,7 +1139,7 @@ private Q_SLOTS:
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.errorString().isEmpty() == false; }, 2000));
 		QCOMPARE(directory.objects(directory.rootObject()).size(), 1);
 		QVERIFY(directory.tryQueryParents(host).has_value() == false);
-		QVERIFY(directory.queryObjectAttribute(host.uid(), NetworkObject::Attribute::MacAddress).isValid() == false);
+		QVERIFY(directory.queryObjectAttribute(host.uid(), DirectoryObject::Attribute::MacAddress).isValid() == false);
 
 		// and recovers
 		client->available = true;
@@ -1245,7 +1245,7 @@ private Q_SLOTS:
 
 		// replies from the service (JSON numbers) pass the feature message encoding
 		server.replies.clear();
-		const auto host = DummyNetworkObjectDirectory::host(0, 1);
+		const auto host = DummyObjectDirectory::host(0, 1);
 		plugin.setForwardFunction([&host, &forwarded](const QString& command, const QVariantMap& arguments,
 													  const DirectoryBrokerClient::ReplyHandler& replyHandler) {
 			Q_UNUSED(arguments)

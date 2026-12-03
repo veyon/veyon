@@ -9,7 +9,7 @@
 
 
 BuiltinDirectory::BuiltinDirectory(BuiltinDirectoryConfiguration& configuration, QObject* parent) :
-	NetworkObjectDirectory(parent),
+	ObjectDirectory(parent),
 	m_configuration(configuration)
 {
 }
@@ -20,45 +20,45 @@ void BuiltinDirectory::update()
 {
 	m_configuration.reloadFromStore();
 
-	const auto networkObjects = m_configuration.networkObjects();
+	const auto directoryObjects = m_configuration.directoryObjects();
 
-	NetworkObjectUidList groupUids;
+	DirectoryObjectUidList groupUids;
 
-	for (const auto& networkObjectValue : networkObjects)
+	for (const auto& directoryObjectValue : directoryObjects)
 	{
-		const NetworkObject networkObject(networkObjectValue.toObject());
+		const DirectoryObject directoryObject(directoryObjectValue.toObject());
 
-		if (networkObject.type() == NetworkObject::Type::Location)
+		if (directoryObject.type() == DirectoryObject::Type::Location)
 		{
-			groupUids.append(networkObject.uid()); // clazy:exclude=reserve-candidates
+			groupUids.append(directoryObject.uid()); // clazy:exclude=reserve-candidates
 
-			addOrUpdateObject(networkObject, rootObject());
+			addOrUpdateObject(directoryObject, rootObject());
 
-			updateLocation(networkObject, networkObjects);
+			updateLocation(directoryObject, directoryObjects);
 		}
 	}
 
-	removeObjects(rootObject(), [groupUids](const NetworkObject& object) {
-		return object.type() == NetworkObject::Type::Location && groupUids.contains(object.uid()) == false;
+	removeObjects(rootObject(), [groupUids](const DirectoryObject& object) {
+		return object.type() == DirectoryObject::Type::Location && groupUids.contains(object.uid()) == false;
 	});
 }
 
 
 
-void BuiltinDirectory::updateLocation(const NetworkObject& locationObject, const QJsonArray& networkObjects)
+void BuiltinDirectory::updateLocation(const DirectoryObject& locationObject, const QJsonArray& directoryObjects)
 {
-	NetworkObjectUidList computerUids;
+	DirectoryObjectUidList computerUids;
 
-	for (const auto& networkObjectValue : networkObjects)
+	for (const auto& directoryObjectValue : directoryObjects)
 	{
-		NetworkObject networkObject(networkObjectValue.toObject());
+		DirectoryObject directoryObject(directoryObjectValue.toObject());
 
-		if (networkObject.parentUid() == locationObject.uid())
+		if (directoryObject.parentUid() == locationObject.uid())
 		{
-			computerUids.append(networkObject.uid()); // clazy:exclude=reserve-candidates
-			addOrUpdateObject(networkObject, locationObject);
+			computerUids.append(directoryObject.uid()); // clazy:exclude=reserve-candidates
+			addOrUpdateObject(directoryObject, locationObject);
 		}
 	}
 
-	removeObjects(locationObject, [computerUids](const NetworkObject& object) { return object.type() == NetworkObject::Type::Host && computerUids.contains(object.uid()) == false; });
+	removeObjects(locationObject, [computerUids](const DirectoryObject& object) { return object.type() == DirectoryObject::Type::Host && computerUids.contains(object.uid()) == false; });
 }

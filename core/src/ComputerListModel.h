@@ -30,7 +30,7 @@ public:
 	Q_ENUM(DisplayRoleContent)
 
 	enum class UidRoleContent {
-		NetworkObjectUid,
+		DirectoryObjectUid,
 		SessionMetaDataHash,
 	};
 	Q_ENUM(UidRoleContent)

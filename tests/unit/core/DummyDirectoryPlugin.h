@@ -6,8 +6,8 @@
 #include <QThread>
 
 #include "DirectoryBrokerService.h"
-#include "NetworkObjectDirectory.h"
-#include "NetworkObjectDirectoryPluginInterface.h"
+#include "ObjectDirectory.h"
+#include "ObjectDirectoryPluginInterface.h"
 #include "UserGroupsBackendInterface.h"
 
 #include <atomic>
@@ -33,29 +33,29 @@ inline bool dummyBackendDelay(int delay)
 
 
 
-class DummyNetworkObjectDirectory : public NetworkObjectDirectory
+class DummyObjectDirectory : public ObjectDirectory
 {
 public:
-	DummyNetworkObjectDirectory(int locationCount, int hostsPerLocation, QObject* parent) :
-		NetworkObjectDirectory(parent),
+	DummyObjectDirectory(int locationCount, int hostsPerLocation, QObject* parent) :
+		ObjectDirectory(parent),
 		m_locationCount(locationCount),
 		m_hostsPerLocation(hostsPerLocation)
 	{
 	}
 
-	static NetworkObject location(int index)
+	static DirectoryObject location(int index)
 	{
-		return NetworkObject(NetworkObject::Type::Location, QStringLiteral("Room %1").arg(index), {}, {},
-							 QStringLiteral("ou=room%1,dc=example,dc=org").arg(index));
+		return DirectoryObject(DirectoryObject::Type::Location, QStringLiteral("Room %1").arg(index), {}, {},
+							   QStringLiteral("ou=room%1,dc=example,dc=org").arg(index));
 	}
 
-	static NetworkObject host(int locationIndex, int hostIndex)
+	static DirectoryObject host(int locationIndex, int hostIndex)
 	{
 		const auto name = QStringLiteral("pc%1-%2").arg(locationIndex).arg(hostIndex);
-		return NetworkObject(NetworkObject::Type::Host, name, name + QStringLiteral(".example.org"),
-							 QStringLiteral("00:11:22:33:%1:%2").arg(locationIndex % 100, 2, 10, QLatin1Char('0')).arg(hostIndex % 100, 2, 10, QLatin1Char('0')),
-							 QStringLiteral("cn=%1,ou=room%2,dc=example,dc=org").arg(name).arg(locationIndex),
-							 {}, location(locationIndex).uid());
+		return DirectoryObject(DirectoryObject::Type::Host, name, name + QStringLiteral(".example.org"),
+							   QStringLiteral("00:11:22:33:%1:%2").arg(locationIndex % 100, 2, 10, QLatin1Char('0')).arg(hostIndex % 100, 2, 10, QLatin1Char('0')),
+							   QStringLiteral("cn=%1,ou=room%2,dc=example,dc=org").arg(name).arg(locationIndex),
+							   {}, location(locationIndex).uid());
 	}
 
 	void update() override
@@ -65,7 +65,7 @@ public:
 		const auto completed = dummyBackendDelay(updateDelay);
 
 		// a failing directory delivers an incomplete tree
-		NetworkObjectList locations;
+		DirectoryObjectList locations;
 		for (int locationIndex = 0; locationIndex < (updateFails ? m_locationCount / 2 : m_locationCount); ++locationIndex)
 		{
 			locations.append(location(locationIndex));
@@ -74,7 +74,7 @@ public:
 		setUpdateFailed(updateFails || completed == false);
 	}
 
-	void fetchObjects(const NetworkObject& object) override
+	void fetchObjects(const DirectoryObject& object) override
 	{
 		usedThreads.append(QThread::currentThread());
 
@@ -82,7 +82,7 @@ public:
 		{
 			if (object.uid() == location(locationIndex).uid())
 			{
-				NetworkObjectList hosts;
+				DirectoryObjectList hosts;
 				for (int hostIndex = 0; hostIndex < m_hostsPerLocation; ++hostIndex)
 				{
 					hosts.append(host(locationIndex, hostIndex));
@@ -94,7 +94,7 @@ public:
 		setObjectPopulated(object);
 	}
 
-	NetworkObjectList queryObjects(NetworkObject::Type type, NetworkObject::Attribute attribute, const QVariant& value) override
+	DirectoryObjectList queryObjects(DirectoryObject::Type type, DirectoryObject::Attribute attribute, const QVariant& value) override
 	{
 		usedThreads.append(QThread::currentThread());
 		lastQueryValue = value.toString();
@@ -105,19 +105,19 @@ public:
 			return {};
 		}
 
-		NetworkObjectList objects;
+		DirectoryObjectList objects;
 		for (int locationIndex = 0; locationIndex < m_locationCount; ++locationIndex)
 		{
-			if (type == NetworkObject::Type::Location || type == NetworkObject::Type::None)
+			if (type == DirectoryObject::Type::Location || type == DirectoryObject::Type::None)
 			{
 				objects.append(location(locationIndex));
 			}
-			if (type == NetworkObject::Type::Host || type == NetworkObject::Type::None)
+			if (type == DirectoryObject::Type::Host || type == DirectoryObject::Type::None)
 			{
 				for (int hostIndex = 0; hostIndex < m_hostsPerLocation; ++hostIndex)
 				{
 					const auto hostObject = host(locationIndex, hostIndex);
-					if (attribute == NetworkObject::Attribute::None ||
+					if (attribute == DirectoryObject::Attribute::None ||
 						hostObject.isAttributeValueEqual(attribute, value, Qt::CaseInsensitive))
 					{
 						objects.append(hostObject);
@@ -129,8 +129,8 @@ public:
 		return objects;
 	}
 
-	std::optional<NetworkObjectList> tryQueryObjects(NetworkObject::Type type, NetworkObject::Attribute attribute,
-													 const QVariant& value) override
+	std::optional<DirectoryObjectList> tryQueryObjects(DirectoryObject::Type type, DirectoryObject::Attribute attribute,
+													   const QVariant& value) override
 	{
 		if (available == false)
 		{
@@ -145,7 +145,7 @@ public:
 		return objects;
 	}
 
-	NetworkObjectList queryParents(const NetworkObject& child) override
+	DirectoryObjectList queryParents(const DirectoryObject& child) override
 	{
 		usedThreads.append(QThread::currentThread());
 
@@ -160,7 +160,7 @@ public:
 		return {};
 	}
 
-	std::optional<NetworkObjectList> tryQueryParents(const NetworkObject& child) override
+	std::optional<DirectoryObjectList> tryQueryParents(const DirectoryObject& child) override
 	{
 		if (available == false)
 		{
@@ -185,7 +185,7 @@ private:
 
 
 
-class DummyDirectoryPlugin : public NetworkObjectDirectoryPluginInterface, public UserGroupsBackendInterface
+class DummyDirectoryPlugin : public ObjectDirectoryPluginInterface, public UserGroupsBackendInterface
 {
 public:
 	DummyDirectoryPlugin(int locationCount = 2, int hostsPerLocation = 3, int groupCount = 3) :
@@ -200,10 +200,10 @@ public:
 		return QStringLiteral("Dummy directory");
 	}
 
-	NetworkObjectDirectory* createNetworkObjectDirectory(QObject* parent) override
+	ObjectDirectory* createObjectDirectory(QObject* parent) override
 	{
 		++directoryInstantiations;
-		return new DummyNetworkObjectDirectory(m_locationCount, m_hostsPerLocation, parent);
+		return new DummyObjectDirectory(m_locationCount, m_hostsPerLocation, parent);
 	}
 
 	bool requiresSecrets() const override

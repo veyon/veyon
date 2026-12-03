@@ -36,15 +36,15 @@ BuiltinDirectoryPlugin::BuiltinDirectoryPlugin(QObject* parent) :
 void BuiltinDirectoryPlugin::upgrade(const QVersionNumber& oldVersion)
 {
 	if (oldVersion < QVersionNumber(1, 1) &&
-		m_configuration.legacyLocalDataNetworkObjects().isEmpty() == false)
+		m_configuration.legacyLocalDataDirectoryObjects().isEmpty() == false)
 	{
-		m_configuration.setNetworkObjects(m_configuration.legacyLocalDataNetworkObjects());
+		m_configuration.setDirectoryObjects(m_configuration.legacyLocalDataDirectoryObjects());
 	}
 }
 
 
 
-NetworkObjectDirectory* BuiltinDirectoryPlugin::createNetworkObjectDirectory(QObject* parent)
+ObjectDirectory* BuiltinDirectoryPlugin::createObjectDirectory(QObject* parent)
 {
 	return new BuiltinDirectory(m_configuration, parent);
 }
@@ -139,14 +139,14 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_add(const Q
 		return NotEnoughArguments;
 	}
 
-	NetworkObject object;
+	DirectoryObject object;
 
 	const auto type = arguments[0];
 	const auto name = arguments[1];
 
 	if (type == typeLocation())
 	{
-		object = NetworkObject(NetworkObject::Type::Location, name);
+		object = DirectoryObject(DirectoryObject::Type::Location, name);
 	}
 	else if (type == typeComputer())
 	{
@@ -156,9 +156,9 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_add(const Q
 			hostAddress = name;
 		}
 		const auto macAddress = arguments.value(3);
-		const auto parent = findNetworkObject(arguments.value(4));
-		object = NetworkObject(NetworkObject::Type::Host, name, hostAddress, macAddress,
-							   {}, NetworkObject::Uid(), parent.isValid() ? parent.uid() : NetworkObject::Uid());
+		const auto parent = findDirectoryObject(arguments.value(4));
+		object = DirectoryObject(DirectoryObject::Type::Host, name, hostAddress, macAddress,
+								 {}, DirectoryObject::Uid(), parent.isValid() ? parent.uid() : DirectoryObject::Uid());
 	}
 	else
 	{
@@ -166,9 +166,9 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_add(const Q
 		return Failed;
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	objectManager.add(object);
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	return saveConfiguration();
 }
@@ -179,7 +179,7 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_clear(const
 {
 	Q_UNUSED(arguments);
 
-	m_configuration.setNetworkObjects({});
+	m_configuration.setDirectoryObjects({});
 
 	return saveConfiguration();
 }
@@ -191,20 +191,20 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_dump(const 
 	TableHeader tableHeader({tr("Object UUID"), tr("Parent UUID"), tr("Type"), tr("Name"), tr("Host address"), tr("MAC address")});
 	TableRows tableRows;
 
-	const auto objects = m_configuration.networkObjects();
+	const auto objects = m_configuration.directoryObjects();
 
 	tableRows.reserve(objects.size());
 
 	if (arguments.isEmpty())
 	{
-		for (const auto& networkObjectValue : objects)
+		for (const auto& directoryObjectValue : objects)
 		{
-			tableRows.append(dumpNetworkObject(NetworkObject(networkObjectValue.toObject())));
+			tableRows.append(dumpDirectoryObject(DirectoryObject(directoryObjectValue.toObject())));
 		}
 	}
 	else
 	{
-		tableRows.append(dumpNetworkObject(findNetworkObject(arguments.first())));
+		tableRows.append(dumpDirectoryObject(findDirectoryObject(arguments.first())));
 	}
 
 	printTable(Table(tableHeader, tableRows));
@@ -218,15 +218,15 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_list(const 
 {
 	if (arguments.isEmpty())
 	{
-		listObjects(m_configuration.networkObjects(), NetworkObject(NetworkObject::Type::None));
+		listObjects(m_configuration.directoryObjects(), DirectoryObject(DirectoryObject::Type::None));
 	}
 	else
 	{
-		const auto parents = BuiltinDirectory(m_configuration, this).queryObjects(NetworkObject::Type::Location, NetworkObject::Attribute::Name, arguments.first());
+		const auto parents = BuiltinDirectory(m_configuration, this).queryObjects(DirectoryObject::Type::Location, DirectoryObject::Attribute::Name, arguments.first());
 
 		for (const auto& parent : parents)
 		{
-			listObjects(m_configuration.networkObjects(), parent);
+			listObjects(m_configuration.directoryObjects(), parent);
 		}
 	}
 
@@ -242,13 +242,13 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_remove(cons
 		return NotEnoughArguments;
 	}
 
-	const auto object = findNetworkObject(arguments.first());
+	const auto object = findDirectoryObject(arguments.first());
 
 	if (object.isValid())
 	{
-		ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+		ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 		objectManager.remove(object.uid(), true);
-		m_configuration.setNetworkObjects(objectManager.objects());
+		m_configuration.setDirectoryObjects(objectManager.objects());
 
 		return saveConfiguration();
 	}
@@ -405,28 +405,28 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_export(cons
 
 
 
-void BuiltinDirectoryPlugin::listObjects(const QJsonArray& objects, const NetworkObject& parent)
+void BuiltinDirectoryPlugin::listObjects(const QJsonArray& objects, const DirectoryObject& parent)
 {
-	for (const auto& networkObjectValue : objects)
+	for (const auto& directoryObjectValue : objects)
 	{
-		const NetworkObject networkObject(networkObjectValue.toObject());
+		const DirectoryObject directoryObject(directoryObjectValue.toObject());
 
-		if ((parent.type() == NetworkObject::Type::None && networkObject.parentUid().isNull()) ||
-			networkObject.parentUid() == parent.uid())
+		if ((parent.type() == DirectoryObject::Type::None && directoryObject.parentUid().isNull()) ||
+			directoryObject.parentUid() == parent.uid())
 		{
-			printf("%s\n", qUtf8Printable(listNetworkObject(networkObject)));
-			listObjects(objects, networkObject);
+			printf("%s\n", qUtf8Printable(listDirectoryObject(directoryObject)));
+			listObjects(objects, directoryObject);
 		}
 	}
 }
 
 
 
-QStringList BuiltinDirectoryPlugin::dumpNetworkObject(const NetworkObject& object)
+QStringList BuiltinDirectoryPlugin::dumpDirectoryObject(const DirectoryObject& object)
 {
 	return {object.uid().toString(QUuid::WithoutBraces),
 			object.parentUid().toString(QUuid::WithoutBraces),
-			networkObjectTypeName(object),
+			directoryObjectTypeName(object),
 			object.name(),
 			object.hostAddress(),
 			object.macAddress()};
@@ -434,13 +434,13 @@ QStringList BuiltinDirectoryPlugin::dumpNetworkObject(const NetworkObject& objec
 
 
 
-QString BuiltinDirectoryPlugin::listNetworkObject(const NetworkObject& object)
+QString BuiltinDirectoryPlugin::listDirectoryObject(const DirectoryObject& object)
 {
 	switch (object.type())
 	{
-	case NetworkObject::Type::Location:
+	case DirectoryObject::Type::Location:
 		return tr("Location \"%1\"").arg(object.name());
-	case NetworkObject::Type::Host:
+	case DirectoryObject::Type::Host:
 		return QLatin1Char('\t') +
 			tr("Computer \"%1\" (host address: \"%2\" MAC address: \"%3\")").arg(object.name(), object.hostAddress(), object.macAddress());
 	default:
@@ -452,14 +452,14 @@ QString BuiltinDirectoryPlugin::listNetworkObject(const NetworkObject& object)
 
 
 
-QString BuiltinDirectoryPlugin::networkObjectTypeName(const NetworkObject& object)
+QString BuiltinDirectoryPlugin::directoryObjectTypeName(const DirectoryObject& object)
 {
 	switch (object.type())
 	{
-	case NetworkObject::Type::None: return tr("None");
-	case NetworkObject::Type::Location: return typeNameLocation();
-	case NetworkObject::Type::Host: return typeNameComputer();
-	case NetworkObject::Type::Root: return typeNameRoot();
+	case DirectoryObject::Type::None: return tr("None");
+	case DirectoryObject::Type::Location: return typeNameLocation();
+	case DirectoryObject::Type::Host: return typeNameComputer();
+	case DirectoryObject::Type::Root: return typeNameRoot();
 	default:
 		break;
 	}
@@ -469,22 +469,22 @@ QString BuiltinDirectoryPlugin::networkObjectTypeName(const NetworkObject& objec
 
 
 
-NetworkObject::Type BuiltinDirectoryPlugin::parseNetworkObjectType(const QString& typeName)
+DirectoryObject::Type BuiltinDirectoryPlugin::parseDirectoryObjectType(const QString& typeName)
 {
 	if (typeName == typeNameLocation())
 	{
-		return NetworkObject::Type::Location;
+		return DirectoryObject::Type::Location;
 	}
 	else if (typeName == typeNameComputer())
 	{
-		return NetworkObject::Type::Host;
+		return DirectoryObject::Type::Host;
 	}
 	else if (typeName == typeNameRoot())
 	{
-		return NetworkObject::Type::Root;
+		return DirectoryObject::Type::Root;
 	}
 
-	return NetworkObject::Type::None;
+	return DirectoryObject::Type::None;
 }
 
 
@@ -508,7 +508,7 @@ bool BuiltinDirectoryPlugin::importFile(QFile& inputFile,
 										const QString& location)
 {
 	int lineCount = 0;
-	QMap<QString, NetworkObjectList> networkObjects;
+	QMap<QString, DirectoryObjectList> directoryObjects;
 	while (inputFile.atEnd() == false)
 	{
 		++lineCount;
@@ -516,11 +516,11 @@ bool BuiltinDirectoryPlugin::importFile(QFile& inputFile,
 		auto targetLocation = location;
 
 		const auto line = inputFile.readLine();
-		const auto networkObject = toNetworkObject(QString::fromUtf8(line), regExWithPlaceholders, targetLocation);
+		const auto directoryObject = toDirectoryObject(QString::fromUtf8(line), regExWithPlaceholders, targetLocation);
 
-		if (networkObject.isValid())
+		if (directoryObject.isValid())
 		{
-			networkObjects[targetLocation].append(networkObject);
+			directoryObjects[targetLocation].append(directoryObject);
 		}
 		else
 		{
@@ -529,9 +529,9 @@ bool BuiltinDirectoryPlugin::importFile(QFile& inputFile,
 		}
 	}
 
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 
-	for (auto it = networkObjects.constBegin(), end = networkObjects.constEnd(); it != end; ++it)
+	for (auto it = directoryObjects.constBegin(), end = directoryObjects.constEnd(); it != end; ++it)
 	{
 		auto parentLocation = objectManager.findByName(it.key());
 		auto parentLocationUid = parentLocation.uid();
@@ -541,24 +541,24 @@ bool BuiltinDirectoryPlugin::importFile(QFile& inputFile,
 		}
 		else if (parentLocation.isValid() == false)
 		{
-			parentLocation = NetworkObject(NetworkObject::Type::Location, it.key());
+			parentLocation = DirectoryObject(DirectoryObject::Type::Location, it.key());
 			objectManager.update(parentLocation, true);
 			parentLocationUid = parentLocation.uid();
 		}
 
-		for (const NetworkObject& networkObject : std::as_const(it.value()))
+		for (const DirectoryObject& directoryObject : std::as_const(it.value()))
 		{
-			objectManager.update(NetworkObject(networkObject.type(),
-											   networkObject.name(),
-											   networkObject.hostAddress(),
-											   networkObject.macAddress(),
-											   {}, NetworkObject::Uid(),
-											   parentLocationUid),
+			objectManager.update(DirectoryObject(directoryObject.type(),
+												 directoryObject.name(),
+												 directoryObject.hostAddress(),
+												 directoryObject.macAddress(),
+												 {}, DirectoryObject::Uid(),
+												 parentLocationUid),
 								 true);
 		}
 	}
 
-	m_configuration.setNetworkObjects(objectManager.objects());
+	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	return true;
 }
@@ -567,11 +567,11 @@ bool BuiltinDirectoryPlugin::importFile(QFile& inputFile,
 
 bool BuiltinDirectoryPlugin::exportFile(QFile& outputFile, const QString& formatString, const QString& location)
 {
-	ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 
-	const auto& networkObjects = objectManager.objects();
+	const auto& directoryObjects = objectManager.objects();
 
-	NetworkObject locationObject;
+	DirectoryObject locationObject;
 	if (location.isEmpty() == false)
 	{
 		locationObject = objectManager.findByName(location);
@@ -583,12 +583,12 @@ bool BuiltinDirectoryPlugin::exportFile(QFile& outputFile, const QString& format
 	}
 
 	QStringList lines;
-	lines.reserve(networkObjects.count());
+	lines.reserve(directoryObjects.count());
 
-	for (auto it = networkObjects.constBegin(), end = networkObjects.constEnd(); it != end; ++it)
+	for (auto it = directoryObjects.constBegin(), end = directoryObjects.constEnd(); it != end; ++it)
 	{
-		const NetworkObject networkObject{it->toObject()};
-		if (networkObject.type() != NetworkObject::Type::Host)
+		const DirectoryObject directoryObject{it->toObject()};
+		if (directoryObject.type() != DirectoryObject::Type::Host)
 		{
 			continue;
 		}
@@ -597,17 +597,17 @@ bool BuiltinDirectoryPlugin::exportFile(QFile& outputFile, const QString& format
 
 		if (locationObject.isValid())
 		{
-			if (networkObject.parentUid() != locationObject.uid())
+			if (directoryObject.parentUid() != locationObject.uid())
 			{
 				continue;
 			}
 		}
 		else
 		{
-			currentLocation = objectManager.findByUid(networkObject.parentUid()).name();
+			currentLocation = objectManager.findByUid(directoryObject.parentUid()).name();
 		}
 
-		lines.append(toFormattedString(networkObject, formatString, currentLocation));
+		lines.append(toFormattedString(directoryObject, formatString, currentLocation));
 	}
 
 	// append empty string to generate final newline at end of file
@@ -620,9 +620,9 @@ bool BuiltinDirectoryPlugin::exportFile(QFile& outputFile, const QString& format
 
 
 
-NetworkObject BuiltinDirectoryPlugin::findNetworkObject(const QString& uidOrName) const
+DirectoryObject BuiltinDirectoryPlugin::findDirectoryObject(const QString& uidOrName) const
 {
-	const ObjectManager<NetworkObject> objectManager(m_configuration.networkObjects());
+	const ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
 	const QUuid uid{uidOrName};
 
 	if (uid.isNull())
@@ -635,8 +635,8 @@ NetworkObject BuiltinDirectoryPlugin::findNetworkObject(const QString& uidOrName
 
 
 
-NetworkObject BuiltinDirectoryPlugin::toNetworkObject(const QString& line, const QString& regExWithPlaceholders,
-													  QString& location)
+DirectoryObject BuiltinDirectoryPlugin::toDirectoryObject(const QString& line, const QString& regExWithPlaceholders,
+														  QString& location)
 {
 	QStringList placeholders;
 	static const QRegularExpression varDetectionRX{QStringLiteral("\\((%\\w+%):[^)]+\\)")};
@@ -656,11 +656,11 @@ NetworkObject BuiltinDirectoryPlugin::toNetworkObject(const QString& line, const
 	auto match = QRegularExpression(rxString).match(line);
 	if (match.hasMatch())
 	{
-		auto objectType = NetworkObject::Type::Host;
+		auto objectType = DirectoryObject::Type::Host;
 		const auto typeIndex = placeholders.indexOf(QStringLiteral("%type%"));
 		if (typeIndex != -1)
 		{
-			objectType = parseNetworkObjectType(match.captured(1 + typeIndex));
+			objectType = parseDirectoryObjectType(match.captured(1 + typeIndex));
 		}
 
 		const auto locationIndex = placeholders.indexOf(QStringLiteral("%location%"));
@@ -672,9 +672,9 @@ NetworkObject BuiltinDirectoryPlugin::toNetworkObject(const QString& line, const
 		auto host = (hostIndex != -1) ? match.captured(1 + hostIndex).trimmed() : QString();
 		auto mac = (macIndex != -1) ? match.captured(1 + macIndex).trimmed() : QString();
 
-		if (objectType == NetworkObject::Type::Location)
+		if (objectType == DirectoryObject::Type::Location)
 		{
-			return NetworkObject(NetworkObject::Type::Location, name);
+			return DirectoryObject(DirectoryObject::Type::Location, name);
 		}
 
 		if (location.isEmpty() && locationIndex != -1)
@@ -690,19 +690,19 @@ NetworkObject BuiltinDirectoryPlugin::toNetworkObject(const QString& line, const
 		{
 			name = host;
 		}
-		return NetworkObject(NetworkObject::Type::Host, name, host, mac);
+		return DirectoryObject(DirectoryObject::Type::Host, name, host, mac);
 	}
 
-	return NetworkObject(NetworkObject::Type::None);
+	return DirectoryObject(DirectoryObject::Type::None);
 }
 
 
 
-QString BuiltinDirectoryPlugin::toFormattedString(const NetworkObject& networkObject,
+QString BuiltinDirectoryPlugin::toFormattedString(const DirectoryObject& directoryObject,
 												  const QString& formatString,
 												  const QString& location)
 {
-	return QString(formatString).replace(QStringLiteral("%location%"), location).replace(QStringLiteral("%name%"), networkObject.name()).replace(QStringLiteral("%host%"), networkObject.hostAddress()).replace(QStringLiteral("%mac%"), networkObject.macAddress()).replace(QStringLiteral("%type%"), networkObjectTypeName(networkObject));
+	return QString(formatString).replace(QStringLiteral("%location%"), location).replace(QStringLiteral("%name%"), directoryObject.name()).replace(QStringLiteral("%host%"), directoryObject.hostAddress()).replace(QStringLiteral("%mac%"), directoryObject.macAddress()).replace(QStringLiteral("%type%"), directoryObjectTypeName(directoryObject));
 }
 
 

@@ -5,13 +5,13 @@
 
 #include <QAbstractItemModel>
 
-#include "NetworkObject.h"
+#include "DirectoryObject.h"
 
-class VEYON_CORE_EXPORT NetworkObjectModel : public QAbstractItemModel
+class VEYON_CORE_EXPORT DirectoryObjectModel : public QAbstractItemModel
 {
 	Q_OBJECT
 public:
-	explicit NetworkObjectModel(QObject* parent = nullptr) :
+	explicit DirectoryObjectModel(QObject* parent = nullptr) :
 		QAbstractItemModel(parent)
 	{
 	}

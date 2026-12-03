@@ -21,8 +21,8 @@ build_veyon_plugin(ldap
 	LdapConfigurationPage.ui
 	LdapDirectory.cpp
 	LdapDirectory.h
-	LdapNetworkObjectDirectory.cpp
-	LdapNetworkObjectDirectory.h
+	LdapObjectDirectory.cpp
+	LdapObjectDirectory.h
 	ldap.qrc)
 
 target_include_directories(ldap PRIVATE ${Ldap_INCLUDE_DIRS})

@@ -5,15 +5,15 @@
 
 #include "PluginInterface.h"
 
-class NetworkObjectDirectory;
+class ObjectDirectory;
 
 // clazy:excludeall=copyable-polymorphic
 
-class NetworkObjectDirectoryPluginInterface
+class ObjectDirectoryPluginInterface
 {
 public:
 	virtual QString directoryName() const = 0;
-	virtual NetworkObjectDirectory* createNetworkObjectDirectory(QObject* parent) = 0;
+	virtual ObjectDirectory* createObjectDirectory(QObject* parent) = 0;
 
 	// directories that read credentials from the SecretStore (e.g. a bind password) return true;
 	// they are used through the directory broker in unprivileged components
@@ -24,10 +24,10 @@ public:
 	}
 };
 
-using NetworkObjectDirectoryPluginInterfaceList = QList<NetworkObjectDirectoryPluginInterface>;
+using ObjectDirectoryPluginInterfaceList = QList<ObjectDirectoryPluginInterface>;
 
-// version 2 (4.12): requiresSecrets(), new virtual functions in NetworkObjectDirectory; plugins built
+// version 2 (4.12): requiresSecrets(), new virtual functions in ObjectDirectory; plugins built
 // against the old interface are refused by qobject_cast instead of being called with a wrong vtable
-#define NetworkObjectDirectoryPluginInterface_iid "io.veyon.Veyon.Plugins.NetworkObjectPluginInterface/2"
+#define ObjectDirectoryPluginInterface_iid "io.veyon.Veyon.Plugins.NetworkObjectPluginInterface/2"
 
-Q_DECLARE_INTERFACE(NetworkObjectDirectoryPluginInterface, NetworkObjectDirectoryPluginInterface_iid)
+Q_DECLARE_INTERFACE(ObjectDirectoryPluginInterface, ObjectDirectoryPluginInterface_iid)

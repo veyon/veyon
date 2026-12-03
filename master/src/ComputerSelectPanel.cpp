@@ -7,8 +7,8 @@
 
 #include "ComputerManager.h"
 #include "ComputerSelectPanel.h"
+#include "DirectoryObjectModel.h"
 #include "LocationDialog.h"
-#include "NetworkObjectModel.h"
 #include "VeyonConfiguration.h"
 
 #include "ui_ComputerSelectPanel.h"
@@ -79,7 +79,7 @@ bool ComputerSelectPanel::eventFilter(QObject* watched, QEvent* event)
 
 void ComputerSelectPanel::addLocation()
 {
-	LocationDialog dialog(m_computerManager.networkObjectModel(), this);
+	LocationDialog dialog(m_computerManager.directoryObjectModel(), this);
 	if (dialog.exec() && dialog.selectedLocation().isEmpty() == false)
 	{
 		m_computerManager.addLocation(dialog.selectedLocation());
@@ -94,9 +94,9 @@ void ComputerSelectPanel::removeLocation()
 	const auto index = ui->treeView->selectionModel()->currentIndex();
 
 	if (index.isValid() &&
-		model->data(index, NetworkObjectModel::TypeRole).value<NetworkObject::Type>() == NetworkObject::Type::Location)
+		model->data(index, DirectoryObjectModel::TypeRole).value<DirectoryObject::Type>() == DirectoryObject::Type::Location)
 	{
-		m_computerManager.removeLocation(model->data(index, NetworkObjectModel::NameRole).toString());
+		m_computerManager.removeLocation(model->data(index, DirectoryObjectModel::NameRole).toString());
 	}
 }
 

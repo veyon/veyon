@@ -6,7 +6,7 @@
 #include "DirectoryBrokerClient.h"
 #include "DirectoryBrokerService.h"
 #include "IpcConnection.h"
-#include "NetworkObjectDirectoryManager.h"
+#include "ObjectDirectoryManager.h"
 #include "PluginManager.h"
 #include "SecretStore.h"
 #include "ServiceDataManager.h"
@@ -33,14 +33,14 @@ static bool isCentralDirectoryBrokerConfigured()
 
 
 
-static NetworkObjectDirectory* createBrokerDirectory()
+static ObjectDirectory* createBrokerDirectory()
 {
 	if (isCentralDirectoryBrokerConfigured())
 	{
 		return nullptr;
 	}
 
-	return VeyonCore::networkObjectDirectoryManager().createDirectory(VeyonCore::config().networkObjectDirectoryPlugin(), nullptr);
+	return VeyonCore::objectDirectoryManager().createDirectory(VeyonCore::config().objectDirectoryPlugin(), nullptr);
 }
 
 

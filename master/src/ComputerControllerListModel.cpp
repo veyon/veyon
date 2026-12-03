@@ -244,12 +244,12 @@ QVariant ComputerControllerListModel::uidRoleData(const ComputerController::Poin
 
 	switch (uidRoleContent())
 	{
-	case UidRoleContent::NetworkObjectUid:
-		return controlInterface->computer().networkObjectUid();
+	case UidRoleContent::DirectoryObjectUid:
+		return controlInterface->computer().directoryObjectUid();
 	case UidRoleContent::SessionMetaDataHash:
 		if (controlInterface->sessionInfo().metaData.isEmpty())
 		{
-			return controlInterface->computer().networkObjectUid();
+			return controlInterface->computer().directoryObjectUid();
 		}
 		return QUuid::createUuidV5(uidRoleNamespace, controlInterface->sessionInfo().metaData);
 	}

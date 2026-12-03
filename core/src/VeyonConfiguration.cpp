@@ -4,7 +4,7 @@
 #include <QDir>
 
 #include "Logger.h"
-#include "NetworkObjectDirectory.h"
+#include "ObjectDirectory.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
 

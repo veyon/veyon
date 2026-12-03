@@ -12,7 +12,7 @@
 #include "Computer.h"
 #include "ComputerController.h"
 #include "FeatureWorkerManager.h"
-#include "NetworkObjectDirectoryManager.h"
+#include "ObjectDirectoryManager.h"
 #include "PowerControlFeaturePlugin.h"
 #include "PowerDownTimeInputDialog.h"
 #include "VeyonConfiguration.h"
@@ -119,15 +119,15 @@ bool PowerControlFeaturePlugin::controlFeature(Feature::Uid featureUid,
 		}
 
 		(void)QtConcurrent::run([hosts]() {
-			const auto directory = VeyonCore::networkObjectDirectoryManager().configuredDirectory();
+			const auto directory = VeyonCore::objectDirectoryManager().configuredDirectory();
 
 			for (const auto& host : hosts)
 			{
 				auto macAddress = host.macAddress();
 				if (macAddress.isEmpty())
 				{
-					macAddress = directory->queryObjectAttribute(host.networkObjectUid(),
-																 NetworkObject::Attribute::MacAddress)
+					macAddress = directory->queryObjectAttribute(host.directoryObjectUid(),
+																 DirectoryObject::Attribute::MacAddress)
 									 .toString();
 				}
 
@@ -137,7 +137,7 @@ bool PowerControlFeaturePlugin::controlFeature(Feature::Uid featureUid,
 				}
 				else
 				{
-					vWarning() << "no MAC address available for host" << host.hostName() << "with ID" << host.networkObjectUid();
+					vWarning() << "no MAC address available for host" << host.hostName() << "with ID" << host.directoryObjectUid();
 				}
 			}
 		});

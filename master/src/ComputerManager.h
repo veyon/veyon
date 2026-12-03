@@ -5,13 +5,13 @@
 
 #include "CheckableItemProxyModel.h"
 #include "ComputerController.h"
-#include "NetworkObjectDirectory.h"
+#include "ObjectDirectory.h"
 #include "platform/UserFunctions.h"
 
 class QHostAddress;
-class NetworkObjectDirectory;
-class NetworkObjectFilterProxyModel;
-class NetworkObjectOverlayDataModel;
+class ObjectDirectory;
+class DirectoryFilterProxyModel;
+class DirectoryOverlayDataModel;
 class UserConfiguration;
 
 class ComputerManager : public QObject
@@ -21,9 +21,9 @@ public:
 	ComputerManager(UserConfiguration& config, QObject* parent);
 	~ComputerManager() override;
 
-	QAbstractItemModel* networkObjectModel() const
+	QAbstractItemModel* directoryObjectModel() const
 	{
-		return m_networkObjectModel;
+		return m_directoryObjectModel;
 	}
 
 	QAbstractItemModel* computerTreeModel() const
@@ -50,7 +50,7 @@ private:
 	void checkChangedData(const QModelIndex& topLeft, const QModelIndex& bottomRight, const QVector<int>& roles);
 
 	void initLocations();
-	void initNetworkObjectLayer();
+	void initDirectoryObjectLayer();
 	void initComputerTreeModel();
 	void updateLocationFilterList();
 
@@ -60,21 +60,21 @@ private:
 	ComputerList getComputersAtLocation(const QString& locationName, const QModelIndex& parent = {}, bool parentMatches = false) const;
 	bool hasSubLocations(const QModelIndex& index) const;
 
-	QModelIndex findNetworkObject(NetworkObject::Uid networkObjectUid, const QModelIndex& parent = {}) const;
+	QModelIndex findDirectoryObject(DirectoryObject::Uid directoryObjectUid, const QModelIndex& parent = {}) const;
 
-	QModelIndex mapToUserNameModelIndex(const QModelIndex& networkObjectIndex) const;
-	QModelIndex mapToSessionUptimeModelIndex(const QModelIndex& networkObjectIndex) const;
+	QModelIndex mapToUserNameModelIndex(const QModelIndex& directoryObjectIndex) const;
+	QModelIndex mapToSessionUptimeModelIndex(const QModelIndex& directoryObjectIndex) const;
 
 	static constexpr int OverlayDataUsernameColumn = 1;
 	static constexpr int OverlayDataSessionUptimeColumn = 2;
 
 	UserConfiguration& m_config;
 
-	NetworkObjectDirectory* m_networkObjectDirectory;
-	QAbstractItemModel* m_networkObjectModel;
-	NetworkObjectOverlayDataModel* m_networkObjectOverlayDataModel;
+	ObjectDirectory* m_objectDirectory;
+	QAbstractItemModel* m_directoryObjectModel;
+	DirectoryOverlayDataModel* m_directoryOverlayDataModel;
 	CheckableItemProxyModel* m_computerTreeModel;
-	NetworkObjectFilterProxyModel* m_networkObjectFilterProxyModel;
+	DirectoryFilterProxyModel* m_directoryFilterProxyModel;
 
 	QStringList m_currentLocations;
 	QStringList m_locationFilterList;

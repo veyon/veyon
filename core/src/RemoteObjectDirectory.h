@@ -5,7 +5,7 @@
 
 #include <QSet>
 
-#include "NetworkObjectDirectory.h"
+#include "ObjectDirectory.h"
 
 #include <memory>
 
@@ -16,23 +16,23 @@ class DirectoryBrokerClient;
 // fetchObjects() asynchronously, the query functions synchronously). While the broker is not
 // available the root contains a single label object describing the error, the query functions
 // return empty results and the try…() variants std::nullopt (fail closed).
-class VEYON_CORE_EXPORT RemoteNetworkObjectDirectory : public NetworkObjectDirectory
+class VEYON_CORE_EXPORT RemoteObjectDirectory : public ObjectDirectory
 {
 	Q_OBJECT
 public:
-	RemoteNetworkObjectDirectory(const std::shared_ptr<DirectoryBrokerClient>& client, QObject* parent);
+	RemoteObjectDirectory(const std::shared_ptr<DirectoryBrokerClient>& client, QObject* parent);
 
-	QVariant queryObjectAttribute(NetworkObject::Uid objectUid, NetworkObject::Attribute attribute) override;
-	NetworkObjectList queryObjects(NetworkObject::Type type,
-								   NetworkObject::Attribute attribute, const QVariant& value) override;
-	NetworkObjectList queryParents(const NetworkObject& child) override;
+	QVariant queryObjectAttribute(DirectoryObject::Uid objectUid, DirectoryObject::Attribute attribute) override;
+	DirectoryObjectList queryObjects(DirectoryObject::Type type,
+									 DirectoryObject::Attribute attribute, const QVariant& value) override;
+	DirectoryObjectList queryParents(const DirectoryObject& child) override;
 
-	std::optional<NetworkObjectList> tryQueryObjects(NetworkObject::Type type,
-													 NetworkObject::Attribute attribute, const QVariant& value) override;
-	std::optional<NetworkObjectList> tryQueryParents(const NetworkObject& child) override;
+	std::optional<DirectoryObjectList> tryQueryObjects(DirectoryObject::Type type,
+													   DirectoryObject::Attribute attribute, const QVariant& value) override;
+	std::optional<DirectoryObjectList> tryQueryParents(const DirectoryObject& child) override;
 
 	void update() override;
-	void fetchObjects(const NetworkObject& object) override;
+	void fetchObjects(const DirectoryObject& object) override;
 
 	// empty while the broker answers
 	const QString& errorString() const
@@ -49,12 +49,12 @@ private:
 	void setError(const QString& errorString);
 	void clearError();
 
-	static std::optional<NetworkObjectList> toObjects(const std::optional<QVariantList>& items);
+	static std::optional<DirectoryObjectList> toObjects(const std::optional<QVariantList>& items);
 
 	const std::shared_ptr<DirectoryBrokerClient> m_client;
 
 	bool m_updatePending = false;
-	QSet<NetworkObject::Uid> m_pendingFetches;
+	QSet<DirectoryObject::Uid> m_pendingFetches;
 	QString m_errorString;
 	int m_generation = -1;
 };

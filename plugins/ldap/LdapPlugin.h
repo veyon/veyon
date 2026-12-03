@@ -6,19 +6,19 @@
 #include "CommandLinePluginInterface.h"
 #include "ConfigurationPagePluginInterface.h"
 #include "LdapConfiguration.h"
-#include "NetworkObjectDirectoryPluginInterface.h"
+#include "ObjectDirectoryPluginInterface.h"
 #include "UserGroupsBackendInterface.h"
 
 class LdapDirectory;
 class QThread;
 
-class LdapPlugin : public QObject, PluginInterface, CommandLinePluginInterface, NetworkObjectDirectoryPluginInterface, UserGroupsBackendInterface, ConfigurationPagePluginInterface
+class LdapPlugin : public QObject, PluginInterface, CommandLinePluginInterface, ObjectDirectoryPluginInterface, UserGroupsBackendInterface, ConfigurationPagePluginInterface
 {
 	Q_OBJECT
 	Q_PLUGIN_METADATA(IID "io.veyon.Veyon.Plugins.Ldap")
 	Q_INTERFACES(PluginInterface
 					 CommandLinePluginInterface
-						 NetworkObjectDirectoryPluginInterface
+						 ObjectDirectoryPluginInterface
 							 UserGroupsBackendInterface
 								 ConfigurationPagePluginInterface)
 public:
@@ -77,7 +77,7 @@ public:
 		return tr("%1 (load computers and locations from LDAP/AD)").arg(name());
 	}
 
-	NetworkObjectDirectory* createNetworkObjectDirectory(QObject* parent) override;
+	ObjectDirectory* createObjectDirectory(QObject* parent) override;
 
 	// bind password in the SecretStore: directory and user groups are used through the directory
 	// broker in unprivileged components (04-directory-broker.md §2)

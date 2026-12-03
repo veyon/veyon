@@ -12,7 +12,7 @@
 #include <QTimer>
 
 #include "DirectoryBrokerService.h"
-#include "NetworkObjectDirectory.h"
+#include "ObjectDirectory.h"
 #include "UserGroupsBackendInterface.h"
 
 #include <algorithm>
@@ -38,7 +38,7 @@ public:
 	{
 	}
 
-	void insert(const NetworkObject& object)
+	void insert(const DirectoryObject& object)
 	{
 		const auto it = m_objects.find(object.uid());
 		if (it != m_objects.end())
@@ -58,7 +58,7 @@ public:
 		m_useOrder[use] = object.uid();
 	}
 
-	std::optional<NetworkObject> find(NetworkObject::Uid uid)
+	std::optional<DirectoryObject> find(DirectoryObject::Uid uid)
 	{
 		const auto it = m_objects.find(uid);
 		if (it == m_objects.end())
@@ -76,13 +76,13 @@ public:
 private:
 	struct Entry
 	{
-		NetworkObject object;
+		DirectoryObject object;
 		quint64 lastUse;
 	};
 
 	int m_maximumObjects;
-	std::map<NetworkObject::Uid, Entry> m_objects;
-	std::map<quint64, NetworkObject::Uid> m_useOrder;
+	std::map<DirectoryObject::Uid, Entry> m_objects;
+	std::map<quint64, DirectoryObject::Uid> m_useOrder;
 	quint64 m_nextUse = 0;
 };
 
@@ -332,7 +332,7 @@ private:
 
 		if (request.command == Command::DirectoryFetchObjects)
 		{
-			if (object->type() == NetworkObject::Type::Root)
+			if (object->type() == DirectoryObject::Type::Root)
 			{
 				return updateReply(job, knownObjects, false);
 			}
@@ -360,9 +360,9 @@ private:
 		if (request.command == Command::DirectoryQueryObjectAttribute)
 		{
 			const auto attribute = *DirectoryBrokerMessage::attributeFromName(arguments.value(Key::Attribute));
-			if (attribute != NetworkObject::Attribute::Name && attribute != NetworkObject::Attribute::HostAddress &&
-				attribute != NetworkObject::Attribute::MacAddress &&
-				(attribute != NetworkObject::Attribute::DirectoryAddress || forwarded))
+			if (attribute != DirectoryObject::Attribute::Name && attribute != DirectoryObject::Attribute::HostAddress &&
+				attribute != DirectoryObject::Attribute::MacAddress &&
+				(attribute != DirectoryObject::Attribute::DirectoryAddress || forwarded))
 			{
 				return DirectoryBrokerMessage::error(request.requestId, Error::BadRequest, QStringLiteral("unsupported attribute"));
 			}
@@ -411,7 +411,7 @@ private:
 		return reply;
 	}
 
-	static Reply objectsReply(const DirectoryBrokerMessage::Request& request, const NetworkObjectList& objects,
+	static Reply objectsReply(const DirectoryBrokerMessage::Request& request, const DirectoryObjectList& objects,
 							  DirectoryBrokerKnownObjects& knownObjects)
 	{
 		if (objects.size() > DirectoryBrokerLimits::MaximumResultItems)
@@ -477,12 +477,12 @@ private:
 	quint64 m_lastUpdateFinishSerial = 0;
 
 	// accessed in the worker thread only
-	NetworkObjectDirectory* m_directory = nullptr;
+	ObjectDirectory* m_directory = nullptr;
 	QElapsedTimer m_directoryFailure;
 	UserGroupsBackendInterface* m_userGroupsBackend = nullptr;
 	QElapsedTimer m_userGroupsBackendFailure;
 	QHash<QString, DirectoryBrokerKnownObjects> m_knownObjects;
-	NetworkObjectList m_lastUpdateObjects;
+	DirectoryObjectList m_lastUpdateObjects;
 	int m_generation = 0;
 };
 

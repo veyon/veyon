@@ -190,7 +190,7 @@ void DirectoryBrokerConnectionClient::start()
 	// the local session server of this session, as for the master's local session control
 	// connect to the loopback address, not to whatever "localhost" resolves to
 	const auto connectHost = m_host.compare(QLatin1String("localhost"), Qt::CaseInsensitive) == 0 ? QHostAddress(QHostAddress::LocalHost).toString() : m_host;
-	m_computerController = new ComputerController(Computer(NetworkObject::Uid::createUuid(),
+	m_computerController = new ComputerController(Computer(DirectoryObject::Uid::createUuid(),
 														   QStringLiteral("DirectoryBroker"), connectHost),
 												  VeyonCore::config().veyonServerPort() + VeyonCore::sessionId(),
 												  this);

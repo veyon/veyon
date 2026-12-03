@@ -3,11 +3,11 @@
 
 #pragma once
 
-#include "NetworkObjectDirectory.h"
+#include "ObjectDirectory.h"
 
 class BuiltinDirectoryConfiguration;
 
-class BuiltinDirectory : public NetworkObjectDirectory
+class BuiltinDirectory : public ObjectDirectory
 {
 	Q_OBJECT
 public:
@@ -16,7 +16,7 @@ public:
 	void update() override;
 
 private:
-	void updateLocation(const NetworkObject& locationObject, const QJsonArray& networkObjects);
+	void updateLocation(const DirectoryObject& locationObject, const QJsonArray& directoryObjects);
 
 	BuiltinDirectoryConfiguration& m_configuration;
 };

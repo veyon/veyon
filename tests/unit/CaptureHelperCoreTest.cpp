@@ -6,7 +6,7 @@
 
 #include "FeatureManager.h"
 #include "IpcEndpointCredentials.h"
-#include "NetworkObjectDirectoryManager.h"
+#include "ObjectDirectoryManager.h"
 #include "PluginManager.h"
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
@@ -45,7 +45,7 @@ private Q_SLOTS:
 	void nothingElseInitialized()
 	{
 		QVERIFY(VeyonCore::instance()->findChild<UserGroupsBackendManager*>() == nullptr);
-		QVERIFY(VeyonCore::instance()->findChild<NetworkObjectDirectoryManager*>() == nullptr);
+		QVERIFY(VeyonCore::instance()->findChild<ObjectDirectoryManager*>() == nullptr);
 		QVERIFY(VeyonCore::instance()->findChild<FeatureManager*>() == nullptr);
 	}
 

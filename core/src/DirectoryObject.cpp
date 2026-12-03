@@ -3,14 +3,14 @@
 
 #include <QJsonObject>
 
+#include "DirectoryObject.h"
 #include "HostAddress.h"
-#include "NetworkObject.h"
 
 
-const QUuid NetworkObject::networkObjectNamespace(QStringLiteral("8a6c479e-243e-4ccb-8e5a-0ddf5cf3c7d0"));
+const QUuid DirectoryObject::directoryObjectNamespace(QStringLiteral("8a6c479e-243e-4ccb-8e5a-0ddf5cf3c7d0"));
 
 
-NetworkObject::NetworkObject(const NetworkObject& other) :
+DirectoryObject::DirectoryObject(const DirectoryObject& other) :
 	m_type(other.type()),
 	m_name(other.name()),
 	m_hostAddress(other.hostAddress()),
@@ -24,13 +24,13 @@ NetworkObject::NetworkObject(const NetworkObject& other) :
 
 
 
-NetworkObject::NetworkObject(NetworkObject::Type type,
-							 const Name& name,
-							 const QString& hostAddress,
-							 const QString& macAddress,
-							 const QString& directoryAddress,
-							 Uid uid,
-							 Uid parentUid) :
+DirectoryObject::DirectoryObject(DirectoryObject::Type type,
+								 const Name& name,
+								 const QString& hostAddress,
+								 const QString& macAddress,
+								 const QString& directoryAddress,
+								 Uid uid,
+								 Uid parentUid) :
 	m_type(type),
 	m_name(name),
 	m_hostAddress(hostAddress),
@@ -48,7 +48,7 @@ NetworkObject::NetworkObject(NetworkObject::Type type,
 
 
 
-NetworkObject::NetworkObject(const QJsonObject& jsonObject) :
+DirectoryObject::DirectoryObject(const QJsonObject& jsonObject) :
 	m_type(static_cast<Type>(jsonObject.value(QStringLiteral("Type")).toInt())),
 	m_name(jsonObject.value(QStringLiteral("Name")).toString()),
 	m_hostAddress(jsonObject.value(QStringLiteral("HostAddress")).toString()),
@@ -62,7 +62,7 @@ NetworkObject::NetworkObject(const QJsonObject& jsonObject) :
 
 
 
-NetworkObject& NetworkObject::operator=(const NetworkObject& other)
+DirectoryObject& DirectoryObject::operator=(const DirectoryObject& other)
 {
 	if (this == &other)
 	{
@@ -82,14 +82,14 @@ NetworkObject& NetworkObject::operator=(const NetworkObject& other)
 
 
 
-bool NetworkObject::operator==(const NetworkObject& other) const
+bool DirectoryObject::operator==(const DirectoryObject& other) const
 {
 	return uid() == other.uid();
 }
 
 
 
-bool NetworkObject::exactMatch(const NetworkObject& other) const
+bool DirectoryObject::exactMatch(const DirectoryObject& other) const
 {
 	return uid() == other.uid() &&
 		type() == other.type() &&
@@ -102,7 +102,7 @@ bool NetworkObject::exactMatch(const NetworkObject& other) const
 
 
 
-NetworkObject::ModelId NetworkObject::modelId() const
+DirectoryObject::ModelId DirectoryObject::modelId() const
 {
 	if (type() == Type::Root)
 	{
@@ -127,7 +127,7 @@ NetworkObject::ModelId NetworkObject::modelId() const
 
 
 
-QJsonObject NetworkObject::toJson() const
+QJsonObject DirectoryObject::toJson() const
 {
 	QJsonObject json;
 	json[QStringLiteral("Type")] = static_cast<int>(type());
@@ -159,7 +159,7 @@ QJsonObject NetworkObject::toJson() const
 
 
 
-QVariant NetworkObject::attributeValue(NetworkObject::Attribute attribute) const
+QVariant DirectoryObject::attributeValue(DirectoryObject::Attribute attribute) const
 {
 	switch (attribute)
 	{
@@ -178,8 +178,8 @@ QVariant NetworkObject::attributeValue(NetworkObject::Attribute attribute) const
 
 
 
-bool NetworkObject::isAttributeValueEqual(NetworkObject::Attribute attribute,
-										  const QVariant& value, Qt::CaseSensitivity cs) const
+bool DirectoryObject::isAttributeValueEqual(DirectoryObject::Attribute attribute,
+											const QVariant& value, Qt::CaseSensitivity cs) const
 {
 	const auto myValue = attributeValue(attribute);
 	const auto myValueType = myValue.userType();
@@ -188,7 +188,7 @@ bool NetworkObject::isAttributeValueEqual(NetworkObject::Attribute attribute,
 		myValueType == QMetaType::QString)
 	{
 		// make sure to compare host addresses in the same format
-		if (attribute == NetworkObject::Attribute::HostAddress)
+		if (attribute == DirectoryObject::Attribute::HostAddress)
 		{
 			const HostAddress myHostAddress(myValue.toString());
 			const auto otherHost = HostAddress(value.toString()).convert(myHostAddress.type());
@@ -204,18 +204,18 @@ bool NetworkObject::isAttributeValueEqual(NetworkObject::Attribute attribute,
 
 
 
-NetworkObject::Uid NetworkObject::calculateUid() const
+DirectoryObject::Uid DirectoryObject::calculateUid() const
 {
 	// if a directory address is set (e.g. full DN in LDAP) it should be unique and can be
 	// used for hashing
 	if (directoryAddress().isEmpty() == false)
 	{
-		return QUuid::createUuidV5(networkObjectNamespace, directoryAddress());
+		return QUuid::createUuidV5(directoryObjectNamespace, directoryAddress());
 	}
 	else if (type() == Type::Root)
 	{
-		return QUuid::createUuidV5(networkObjectNamespace, QByteArrayLiteral("Root"));
+		return QUuid::createUuidV5(directoryObjectNamespace, QByteArrayLiteral("Root"));
 	}
 
-	return QUuid::createUuidV5(networkObjectNamespace, name() + hostAddress() + macAddress() + parentUid().toString());
+	return QUuid::createUuidV5(directoryObjectNamespace, name() + hostAddress() + macAddress() + parentUid().toString());
 }

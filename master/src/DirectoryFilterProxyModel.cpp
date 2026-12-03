@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "NetworkObjectFilterProxyModel.h"
-#include "NetworkObjectModel.h"
+#include "DirectoryFilterProxyModel.h"
+#include "DirectoryObjectModel.h"
 
 #if defined(QT_TESTLIB_LIB)
 #include <QAbstractItemModelTester>
 #endif
 
 
-NetworkObjectFilterProxyModel::NetworkObjectFilterProxyModel(QObject* parent) :
+DirectoryFilterProxyModel::DirectoryFilterProxyModel(QObject* parent) :
 	QSortFilterProxyModel(parent),
 	m_groupList(),
 	m_computerExcludeList(),
@@ -22,7 +22,7 @@ NetworkObjectFilterProxyModel::NetworkObjectFilterProxyModel(QObject* parent) :
 
 
 
-void NetworkObjectFilterProxyModel::setGroupFilter(const QStringList& groupList)
+void DirectoryFilterProxyModel::setGroupFilter(const QStringList& groupList)
 {
 	beginResetModel();
 	m_groupList = groupList;
@@ -31,7 +31,7 @@ void NetworkObjectFilterProxyModel::setGroupFilter(const QStringList& groupList)
 
 
 
-void NetworkObjectFilterProxyModel::setComputerExcludeFilter(const QStringList& computerExcludeList)
+void DirectoryFilterProxyModel::setComputerExcludeFilter(const QStringList& computerExcludeList)
 {
 	beginResetModel();
 	m_computerExcludeList = computerExcludeList;
@@ -40,7 +40,7 @@ void NetworkObjectFilterProxyModel::setComputerExcludeFilter(const QStringList& 
 
 
 
-void NetworkObjectFilterProxyModel::setEmptyGroupsExcluded(bool enabled)
+void DirectoryFilterProxyModel::setEmptyGroupsExcluded(bool enabled)
 {
 	beginResetModel();
 	m_excludeEmptyGroups = enabled;
@@ -48,7 +48,7 @@ void NetworkObjectFilterProxyModel::setEmptyGroupsExcluded(bool enabled)
 }
 
 
-void NetworkObjectFilterProxyModel::setComputersExcluded(bool enabled)
+void DirectoryFilterProxyModel::setComputersExcluded(bool enabled)
 {
 	beginResetModel();
 	m_excludeComputers = enabled;
@@ -57,7 +57,7 @@ void NetworkObjectFilterProxyModel::setComputersExcluded(bool enabled)
 
 
 
-bool NetworkObjectFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
+bool DirectoryFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
 {
 	const auto index = sourceModel()->index(sourceRow, 0, sourceParent);
 	if (filterAcceptsRowRecursive(index))
@@ -65,8 +65,8 @@ bool NetworkObjectFilterProxyModel::filterAcceptsRow(int sourceRow, const QModel
 		return true;
 	}
 
-	const auto objectType = NetworkObject::Type(sourceModel()->data(index, NetworkObjectModel::TypeRole).toInt());
-	if (NetworkObject::isContainer(objectType))
+	const auto objectType = DirectoryObject::Type(sourceModel()->data(index, DirectoryObjectModel::TypeRole).toInt());
+	if (DirectoryObject::isContainer(objectType))
 	{
 		return parentContainerAccepted(index);
 	}
@@ -76,11 +76,11 @@ bool NetworkObjectFilterProxyModel::filterAcceptsRow(int sourceRow, const QModel
 
 
 
-bool NetworkObjectFilterProxyModel::filterAcceptsRowRecursive(const QModelIndex& index) const
+bool DirectoryFilterProxyModel::filterAcceptsRowRecursive(const QModelIndex& index) const
 {
-	const auto objectType = NetworkObject::Type(sourceModel()->data(index, NetworkObjectModel::TypeRole).toInt());
+	const auto objectType = DirectoryObject::Type(sourceModel()->data(index, DirectoryObjectModel::TypeRole).toInt());
 
-	if (objectType == NetworkObject::Type::Host)
+	if (objectType == DirectoryObject::Type::Host)
 	{
 		if (m_excludeComputers)
 		{
@@ -99,11 +99,11 @@ bool NetworkObjectFilterProxyModel::filterAcceptsRowRecursive(const QModelIndex&
 			return true;
 		}
 
-		const auto hostAddress = sourceModel()->data(index, NetworkObjectModel::HostAddressRole).toString();
+		const auto hostAddress = sourceModel()->data(index, DirectoryObjectModel::HostAddressRole).toString();
 
 		return m_computerExcludeList.contains(hostAddress, Qt::CaseInsensitive) == false;
 	}
-	else if (NetworkObject::isContainer(objectType))
+	else if (DirectoryObject::isContainer(objectType))
 	{
 		if (sourceModel()->canFetchMore(index))
 		{
@@ -125,9 +125,9 @@ bool NetworkObjectFilterProxyModel::filterAcceptsRowRecursive(const QModelIndex&
 		for (int i = 0; i < rows; ++i)
 		{
 			const auto rowIndex = sourceModel()->index(i, 0, index);
-			const auto rowObjectType = NetworkObject::Type(sourceModel()->data(rowIndex, NetworkObjectModel::TypeRole).toInt());
+			const auto rowObjectType = DirectoryObject::Type(sourceModel()->data(rowIndex, DirectoryObjectModel::TypeRole).toInt());
 
-			if (NetworkObject::isContainer(rowObjectType) && filterAcceptsRowRecursive(rowIndex))
+			if (DirectoryObject::isContainer(rowObjectType) && filterAcceptsRowRecursive(rowIndex))
 			{
 				return true;
 			}
@@ -141,7 +141,7 @@ bool NetworkObjectFilterProxyModel::filterAcceptsRowRecursive(const QModelIndex&
 
 
 
-bool NetworkObjectFilterProxyModel::parentContainerAccepted(const QModelIndex& index) const
+bool DirectoryFilterProxyModel::parentContainerAccepted(const QModelIndex& index) const
 {
 	return index.isValid() &&
 		(m_groupList.contains(sourceModel()->data(index).toString()) ||

@@ -5,11 +5,11 @@
 
 #include <QSortFilterProxyModel>
 
-class NetworkObjectFilterProxyModel : public QSortFilterProxyModel
+class DirectoryFilterProxyModel : public QSortFilterProxyModel
 {
 	Q_OBJECT
 public:
-	explicit NetworkObjectFilterProxyModel(QObject* parent);
+	explicit DirectoryFilterProxyModel(QObject* parent);
 
 	void setGroupFilter(const QStringList& groupList);
 	void setComputerExcludeFilter(const QStringList& computerExcludeList);

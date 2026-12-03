@@ -20,8 +20,8 @@
 #include "FeatureManager.h"
 #include "MainWindow.h"
 #include "MonitoringMode.h"
-#include "NetworkObjectDirectory.h"
-#include "NetworkObjectDirectoryManager.h"
+#include "ObjectDirectory.h"
+#include "ObjectDirectoryManager.h"
 #include "ScreenshotManagementPanel.h"
 #include "SlideshowPanel.h"
 #include "SpotlightPanel.h"
@@ -416,7 +416,7 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
 	switch (event->key())
 	{
 	case Qt::Key_F5:
-		VeyonCore::networkObjectDirectoryManager().configuredDirectory()->update();
+		VeyonCore::objectDirectoryManager().configuredDirectory()->update();
 		m_master.computerControllerListModel().reload();
 		event->accept();
 		break;
