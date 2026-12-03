@@ -35,38 +35,19 @@ namespace Veyon::Platform {
 class UserFunctionsPrivate
 {
 public:
-	QString queryCurrentUserProperty(UserFunctions::UserProperty property);
-
-	QStringList userGroups(bool queryDomainGroups);
-	QStringList groupsOfUser(const QString& username, bool queryDomainGroups);
-	QString userGroupSecurityIdentifier(const QString& groupName);
-
-	bool isAnyUserLoggedOn();
-
-	UserFunctions::UserIdentity queryUserIdentity(const QString& username);
-
-	bool prepareLogon(const QString& username, const UserFunctions::Password& password);
-	bool performLogon(const QString& username, const UserFunctions::Password& password);
-
-	void logoff();
-
-	bool authenticate(const QString& username, const UserFunctions::Password& password);
-
-
-private:
-	static QString currentUserLoginName();
-	static QString currentUserFullName();
-
-	static QString domainFromUsername(const QString& username);
-	static QString domainController(const QString& domainName = {});
-	static QStringList domainUserGroups();
-	static QStringList domainGroupsOfUser(const QString& username);
-
-	static QStringList localUserGroups();
-	static QStringList localGroupsOfUser(const QString& username);
-
 	LogonHelper m_logonHelper{};
 };
+
+
+
+UserFunctions::UserFunctions() :
+	d(std::make_unique<UserFunctionsPrivate>())
+{
+}
+
+
+
+UserFunctions::~UserFunctions() = default;
 
 
 
@@ -134,20 +115,317 @@ static bool isCurrentEffectiveUser(const SmartToken& sessionToken)
 
 
 
-QString UserFunctionsPrivate::queryCurrentUserProperty(UserFunctions::UserProperty property)
+static QString currentUserLoginName()
+{
+	const auto sessionId = WtsSessionManager::currentSession();
+
+	auto username = WtsSessionManager::querySessionInformation(sessionId, WtsSessionManager::SessionInfo::UserName);
+	auto domainName = WtsSessionManager::querySessionInformation(sessionId, WtsSessionManager::SessionInfo::DomainName);
+
+	// check whether we just got the name of the local computer
+	if (!domainName.isEmpty())
+	{
+		std::array<wchar_t, MAX_COMPUTERNAME_LENGTH + 1> computerName{}; // Flawfinder: ignore
+		DWORD size = computerName.size();
+		GetComputerName(computerName.data(), &size);
+
+		if (domainName == QString::fromWCharArray(computerName.data()))
+		{
+			// reset domain name as we do not need to store local computer name
+			domainName.clear();
+		}
+	}
+
+	if (domainName.isEmpty())
+	{
+		return username;
+	}
+
+	return domainName + QLatin1Char('\\') + username;
+}
+
+
+
+static QString currentUserFullName()
+{
+	HANDLE sessionTokenRaw = nullptr;
+	const auto sessionId = WtsSessionManager::currentSession();
+
+	if (!WTSQueryUserToken(sessionId, &sessionTokenRaw))
+	{
+		vCritical() << "could not query user token for session" << sessionId;
+		return {};
+	}
+	SmartToken sessionToken(sessionTokenRaw);
+
+	const bool needImpersonation = !isCurrentEffectiveUser(sessionToken);
+
+	bool impersonating = false;
+	if (needImpersonation)
+	{
+		if (!ImpersonateLoggedOnUser(sessionToken.get())) // Flawfinder: ignore
+		{
+			vCritical() << "could not impersonate session user";
+			return {};
+		}
+		impersonating = true;
+	}
+
+	std::array<wchar_t, 256> nameBuffer{};
+	auto nameLength = DWORD(nameBuffer.size());
+
+	QString fullName;
+	if (GetUserNameExW(NameDisplay, nameBuffer.data(), &nameLength))
+	{
+		if (nameLength > 0)
+		{
+			fullName = QString::fromWCharArray(nameBuffer.data(), nameLength);
+		}
+	}
+	else
+	{
+		const auto error = GetLastError();
+		vWarning() << "GetUserNameExW failed:" << error;
+	}
+
+	if (impersonating)
+	{
+		RevertToSelf();
+	}
+
+	return fullName;
+}
+
+
+
+static QString domainFromUsername(const QString& username)
+{
+	const auto nameParts = username.split(QLatin1Char('\\'));
+	if (nameParts.size() > 1)
+	{
+		return nameParts[0];
+	}
+
+	return {};
+}
+
+
+
+static QString domainController(const QString& domainName = {})
+{
+	const auto domainNamePointer = domainName.isEmpty() ? nullptr : WindowsStrings::toConstWCharArray(domainName);
+
+	PDOMAIN_CONTROLLER_INFO dcInfo;
+
+	const auto dsResult = DsGetDcName(nullptr, domainNamePointer, nullptr, nullptr, DS_DIRECTORY_SERVICE_REQUIRED, &dcInfo);
+	if (dsResult == ERROR_SUCCESS)
+	{
+		const auto dcName = QString::fromUtf16(reinterpret_cast<const char16_t*>(dcInfo->DomainControllerName)).replace(QLatin1Char('\\'), QString());
+
+		NetApiBufferFree(dcInfo);
+
+		return dcName;
+	}
+
+	vWarning() << "DsGetDcName() failed with" << dsResult << "falling back to NetGetDCName()";
+
+	LPBYTE outBuffer = nullptr;
+	const auto netResult = NetGetDCName(nullptr, domainNamePointer, &outBuffer);
+	if (netResult == NERR_Success)
+	{
+		const auto dcName = QString::fromUtf16(reinterpret_cast<const char16_t*>(outBuffer));
+
+		NetApiBufferFree(outBuffer);
+
+		return dcName;
+	}
+
+	vWarning() << "querying domain controller for domain" << domainName << "failed with:" << netResult;
+
+	return {};
+}
+
+
+
+static QStringList domainUserGroups()
+{
+	const auto dc = domainController();
+
+	LPBYTE outBuffer = nullptr;
+	DWORD entriesRead = 0;
+	DWORD totalEntries = 0;
+
+	const auto status = NetGroupEnum(WindowsStrings::toConstWCharArray(dc), 0, &outBuffer, MAX_PREFERRED_LENGTH,
+									 &entriesRead, &totalEntries, nullptr);
+	if (status == NERR_Success)
+	{
+		const auto* groupInfos = reinterpret_cast<GROUP_INFO_0*>(outBuffer);
+
+		QStringList groupList;
+		groupList.reserve(static_cast<int>(entriesRead));
+
+		for (DWORD i = 0; i < entriesRead; ++i)
+		{
+			groupList += QString::fromUtf16(reinterpret_cast<const char16_t*>(groupInfos[i].grpi0_name));
+		}
+
+		if (entriesRead < totalEntries)
+		{
+			vWarning() << "not all domain groups fetched from DC" << dc << entriesRead << totalEntries;
+		}
+
+		NetApiBufferFree(outBuffer);
+
+		return groupList;
+	}
+	else
+	{
+		vWarning() << "failed to fetch domain groups from DC" << dc << status;
+	}
+
+	return {};
+}
+
+
+
+static QStringList domainGroupsOfUser(const QString& username)
+{
+	const auto dc = domainController(domainFromUsername(username));
+	const auto usernameWithoutDomain = VeyonCore::stripDomain(username);
+
+	LPBYTE outBuffer = nullptr;
+	DWORD entriesRead = 0;
+	DWORD totalEntries = 0;
+
+	const auto status = NetUserGetGroups(WindowsStrings::toConstWCharArray(dc),
+										 WindowsStrings::toConstWCharArray(usernameWithoutDomain),
+										 0, &outBuffer, MAX_PREFERRED_LENGTH,
+										 &entriesRead, &totalEntries);
+	if (status == NERR_Success)
+	{
+		const auto* groupUsersInfo = reinterpret_cast<GROUP_USERS_INFO_0*>(outBuffer);
+
+		QStringList groupList;
+		groupList.reserve(static_cast<int>(entriesRead));
+
+		for (DWORD i = 0; i < entriesRead; ++i)
+		{
+			groupList += QString::fromUtf16(reinterpret_cast<const char16_t*>(groupUsersInfo[i].grui0_name));
+		}
+
+		if (entriesRead < totalEntries)
+		{
+			vWarning() << "not all domain groups fetched for user" << username << "from DC" << dc
+					   << entriesRead << totalEntries;
+		}
+
+		NetApiBufferFree(outBuffer);
+
+		return groupList;
+	}
+	else
+	{
+		vWarning() << "failed to fetch domain groups for user" << username << "from DC" << dc << status;
+	}
+
+	return {};
+}
+
+
+
+static QStringList localUserGroups()
+{
+	LPBYTE outBuffer = nullptr;
+	DWORD entriesRead = 0;
+	DWORD totalEntries = 0;
+
+	const auto result = NetLocalGroupEnum(nullptr, 0, &outBuffer, MAX_PREFERRED_LENGTH,
+										  &entriesRead, &totalEntries, nullptr);
+	if (result == NERR_Success)
+	{
+		const auto* groupInfos = reinterpret_cast<LOCALGROUP_INFO_0*>(outBuffer);
+
+		QStringList groupList;
+		groupList.reserve(static_cast<int>(entriesRead));
+
+		for (DWORD i = 0; i < entriesRead; ++i)
+		{
+			groupList += QString::fromUtf16(reinterpret_cast<const char16_t*>(groupInfos[i].lgrpi0_name));
+		}
+
+		if (entriesRead < totalEntries)
+		{
+			vWarning() << "not all local groups fetched" << entriesRead << totalEntries;
+		}
+
+		NetApiBufferFree(outBuffer);
+
+		return groupList;
+	}
+	else
+	{
+		vWarning() << "failed to fetch local groups:" << result;
+	}
+
+	return {};
+}
+
+
+
+static QStringList localGroupsOfUser(const QString& username)
+{
+	LPBYTE outBuffer = nullptr;
+	DWORD entriesRead = 0;
+	DWORD totalEntries = 0;
+
+	const auto result = NetUserGetLocalGroups(nullptr, WindowsStrings::toConstWCharArray(username),
+											  0, 0, &outBuffer, MAX_PREFERRED_LENGTH,
+											  &entriesRead, &totalEntries);
+	if (result == NERR_Success)
+	{
+		const auto* localGroupUsersInfo = reinterpret_cast<LOCALGROUP_USERS_INFO_0*>(outBuffer);
+
+		QStringList groupList;
+		groupList.reserve(static_cast<int>(entriesRead));
+
+		for (DWORD i = 0; i < entriesRead; ++i)
+		{
+			groupList += QString::fromUtf16(reinterpret_cast<const char16_t*>(localGroupUsersInfo[i].lgrui0_name));
+		}
+
+		if (entriesRead < totalEntries)
+		{
+			vWarning() << "not all local groups fetched for user" << username << entriesRead << totalEntries;
+		}
+
+		NetApiBufferFree(outBuffer);
+
+		return groupList;
+	}
+	else
+	{
+		vWarning() << "failed to fetch local groups for user" << username << result;
+	}
+
+	return {};
+}
+
+
+
+QString UserFunctions::queryCurrentUserProperty(UserProperty property)
 {
 	switch (property)
 	{
-	case UserFunctions::UserProperty::LoginName: return currentUserLoginName();
-	case UserFunctions::UserProperty::FullName: return currentUserFullName();
-	case UserFunctions::UserProperty::None: break;
+	case UserProperty::LoginName: return currentUserLoginName();
+	case UserProperty::FullName: return currentUserFullName();
+	case UserProperty::None: break;
 	}
 	return {};
 }
 
 
 
-QStringList UserFunctionsPrivate::userGroups(bool queryDomainGroups)
+QStringList UserFunctions::userGroups(bool queryDomainGroups)
 {
 	auto groupList = localUserGroups();
 
@@ -164,7 +442,7 @@ QStringList UserFunctionsPrivate::userGroups(bool queryDomainGroups)
 
 
 
-QStringList UserFunctionsPrivate::groupsOfUser(const QString& username, bool queryDomainGroups)
+QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomainGroups)
 {
 	auto groupList = localGroupsOfUser(username);
 
@@ -181,7 +459,7 @@ QStringList UserFunctionsPrivate::groupsOfUser(const QString& username, bool que
 
 
 
-QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupName)
+QString UserFunctions::userGroupSecurityIdentifier(const QString& groupName)
 {
 	WindowsSecurity::SecurityIdentifierBuffer groupSid{};
 	DWORD sidLen = groupSid.size();
@@ -204,7 +482,7 @@ QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupNa
 
 
 
-bool UserFunctionsPrivate::isAnyUserLoggedOn()
+bool UserFunctions::isAnyUserLoggedOn()
 {
 	const auto sessions = WtsSessionManager::activeSessions();
 	for (const auto session : sessions)
@@ -220,7 +498,7 @@ bool UserFunctionsPrivate::isAnyUserLoggedOn()
 
 
 
-UserFunctions::UserIdentity UserFunctionsPrivate::queryUserIdentity(const QString& username)
+UserFunctions::UserIdentity UserFunctions::queryUserIdentity(const QString& username)
 {
 	const auto accountName = WindowsStrings::toWCharArray(username);
 
@@ -257,7 +535,7 @@ UserFunctions::UserIdentity UserFunctionsPrivate::queryUserIdentity(const QStrin
 
 
 
-bool UserFunctionsPrivate::prepareLogon(const QString& username, const UserFunctions::Password& password)
+bool UserFunctions::prepareLogon(const QString& username, const Password& password)
 {
 #ifndef VEYON_WITH_ULTRAVNC
 	Q_UNUSED(username)
@@ -265,7 +543,7 @@ bool UserFunctionsPrivate::prepareLogon(const QString& username, const UserFunct
 	vCritical() << "user logon is not supported as Veyon has been built without UltraVNC";
 	return false;
 #else
-	if (m_logonHelper.prepare(username, password))
+	if (d->m_logonHelper.prepare(username, password))
 	{
 		logoff();
 		return true;
@@ -277,7 +555,7 @@ bool UserFunctionsPrivate::prepareLogon(const QString& username, const UserFunct
 
 
 
-bool UserFunctionsPrivate::performLogon(const QString& username, const UserFunctions::Password& password)
+bool UserFunctions::performLogon(const QString& username, const Password& password)
 {
 #ifndef VEYON_WITH_ULTRAVNC
 	Q_UNUSED(username)
@@ -332,14 +610,14 @@ bool UserFunctionsPrivate::performLogon(const QString& username, const UserFunct
 
 
 
-void UserFunctionsPrivate::logoff()
+void UserFunctions::logoff()
 {
 	ExitWindowsEx(EWX_LOGOFF | (EWX_FORCE | EWX_FORCEIFHUNG), SHTDN_REASON_MAJOR_OTHER);
 }
 
 
 
-bool UserFunctionsPrivate::authenticate(const QString& username, const UserFunctions::Password& password)
+bool UserFunctions::authenticate(const QString& username, const Password& password)
 {
 	QString domain;
 	QString user;
@@ -388,384 +666,6 @@ bool UserFunctionsPrivate::authenticate(const QString& username, const UserFunct
 	}
 
 	return result;
-}
-
-
-
-QString UserFunctionsPrivate::currentUserLoginName()
-{
-	const auto sessionId = WtsSessionManager::currentSession();
-
-	auto username = WtsSessionManager::querySessionInformation(sessionId, WtsSessionManager::SessionInfo::UserName);
-	auto domainName = WtsSessionManager::querySessionInformation(sessionId, WtsSessionManager::SessionInfo::DomainName);
-
-	// check whether we just got the name of the local computer
-	if (!domainName.isEmpty())
-	{
-		std::array<wchar_t, MAX_COMPUTERNAME_LENGTH + 1> computerName{}; // Flawfinder: ignore
-		DWORD size = computerName.size();
-		GetComputerName(computerName.data(), &size);
-
-		if (domainName == QString::fromWCharArray(computerName.data()))
-		{
-			// reset domain name as we do not need to store local computer name
-			domainName.clear();
-		}
-	}
-
-	if (domainName.isEmpty())
-	{
-		return username;
-	}
-
-	return domainName + QLatin1Char('\\') + username;
-}
-
-
-
-QString UserFunctionsPrivate::currentUserFullName()
-{
-	HANDLE sessionTokenRaw = nullptr;
-	const auto sessionId = WtsSessionManager::currentSession();
-
-	if (!WTSQueryUserToken(sessionId, &sessionTokenRaw))
-	{
-		vCritical() << "could not query user token for session" << sessionId;
-		return {};
-	}
-	SmartToken sessionToken(sessionTokenRaw);
-
-	const bool needImpersonation = !isCurrentEffectiveUser(sessionToken);
-
-	bool impersonating = false;
-	if (needImpersonation)
-	{
-		if (!ImpersonateLoggedOnUser(sessionToken.get())) // Flawfinder: ignore
-		{
-			vCritical() << "could not impersonate session user";
-			return {};
-		}
-		impersonating = true;
-	}
-
-	std::array<wchar_t, 256> nameBuffer{};
-	auto nameLength = DWORD(nameBuffer.size());
-
-	QString fullName;
-	if (GetUserNameExW(NameDisplay, nameBuffer.data(), &nameLength))
-	{
-		if (nameLength > 0)
-		{
-			fullName = QString::fromWCharArray(nameBuffer.data(), nameLength);
-		}
-	}
-	else
-	{
-		const auto error = GetLastError();
-		vWarning() << "GetUserNameExW failed:" << error;
-	}
-
-	if (impersonating)
-	{
-		RevertToSelf();
-	}
-
-	return fullName;
-}
-
-
-
-QString UserFunctionsPrivate::domainFromUsername(const QString& username)
-{
-	const auto nameParts = username.split(QLatin1Char('\\'));
-	if (nameParts.size() > 1)
-	{
-		return nameParts[0];
-	}
-
-	return {};
-}
-
-
-
-QString UserFunctionsPrivate::domainController(const QString& domainName)
-{
-	const auto domainNamePointer = domainName.isEmpty() ? nullptr : WindowsStrings::toConstWCharArray(domainName);
-
-	PDOMAIN_CONTROLLER_INFO dcInfo;
-
-	const auto dsResult = DsGetDcName(nullptr, domainNamePointer, nullptr, nullptr, DS_DIRECTORY_SERVICE_REQUIRED, &dcInfo);
-	if (dsResult == ERROR_SUCCESS)
-	{
-		const auto dcName = QString::fromUtf16(reinterpret_cast<const char16_t*>(dcInfo->DomainControllerName)).replace(QLatin1Char('\\'), QString());
-
-		NetApiBufferFree(dcInfo);
-
-		return dcName;
-	}
-
-	vWarning() << "DsGetDcName() failed with" << dsResult << "falling back to NetGetDCName()";
-
-	LPBYTE outBuffer = nullptr;
-	const auto netResult = NetGetDCName(nullptr, domainNamePointer, &outBuffer);
-	if (netResult == NERR_Success)
-	{
-		const auto dcName = QString::fromUtf16(reinterpret_cast<const char16_t*>(outBuffer));
-
-		NetApiBufferFree(outBuffer);
-
-		return dcName;
-	}
-
-	vWarning() << "querying domain controller for domain" << domainName << "failed with:" << netResult;
-
-	return {};
-}
-
-
-
-QStringList UserFunctionsPrivate::domainUserGroups()
-{
-	const auto dc = domainController();
-
-	LPBYTE outBuffer = nullptr;
-	DWORD entriesRead = 0;
-	DWORD totalEntries = 0;
-
-	const auto status = NetGroupEnum(WindowsStrings::toConstWCharArray(dc), 0, &outBuffer, MAX_PREFERRED_LENGTH,
-									 &entriesRead, &totalEntries, nullptr);
-	if (status == NERR_Success)
-	{
-		const auto* groupInfos = reinterpret_cast<GROUP_INFO_0*>(outBuffer);
-
-		QStringList groupList;
-		groupList.reserve(static_cast<int>(entriesRead));
-
-		for (DWORD i = 0; i < entriesRead; ++i)
-		{
-			groupList += QString::fromUtf16(reinterpret_cast<const char16_t*>(groupInfos[i].grpi0_name));
-		}
-
-		if (entriesRead < totalEntries)
-		{
-			vWarning() << "not all domain groups fetched from DC" << dc << entriesRead << totalEntries;
-		}
-
-		NetApiBufferFree(outBuffer);
-
-		return groupList;
-	}
-	else
-	{
-		vWarning() << "failed to fetch domain groups from DC" << dc << status;
-	}
-
-	return {};
-}
-
-
-
-QStringList UserFunctionsPrivate::domainGroupsOfUser(const QString& username)
-{
-	const auto dc = domainController(domainFromUsername(username));
-	const auto usernameWithoutDomain = VeyonCore::stripDomain(username);
-
-	LPBYTE outBuffer = nullptr;
-	DWORD entriesRead = 0;
-	DWORD totalEntries = 0;
-
-	const auto status = NetUserGetGroups(WindowsStrings::toConstWCharArray(dc),
-										 WindowsStrings::toConstWCharArray(usernameWithoutDomain),
-										 0, &outBuffer, MAX_PREFERRED_LENGTH,
-										 &entriesRead, &totalEntries);
-	if (status == NERR_Success)
-	{
-		const auto* groupUsersInfo = reinterpret_cast<GROUP_USERS_INFO_0*>(outBuffer);
-
-		QStringList groupList;
-		groupList.reserve(static_cast<int>(entriesRead));
-
-		for (DWORD i = 0; i < entriesRead; ++i)
-		{
-			groupList += QString::fromUtf16(reinterpret_cast<const char16_t*>(groupUsersInfo[i].grui0_name));
-		}
-
-		if (entriesRead < totalEntries)
-		{
-			vWarning() << "not all domain groups fetched for user" << username << "from DC" << dc
-					   << entriesRead << totalEntries;
-		}
-
-		NetApiBufferFree(outBuffer);
-
-		return groupList;
-	}
-	else
-	{
-		vWarning() << "failed to fetch domain groups for user" << username << "from DC" << dc << status;
-	}
-
-	return {};
-}
-
-
-
-QStringList UserFunctionsPrivate::localUserGroups()
-{
-	LPBYTE outBuffer = nullptr;
-	DWORD entriesRead = 0;
-	DWORD totalEntries = 0;
-
-	const auto result = NetLocalGroupEnum(nullptr, 0, &outBuffer, MAX_PREFERRED_LENGTH,
-										  &entriesRead, &totalEntries, nullptr);
-	if (result == NERR_Success)
-	{
-		const auto* groupInfos = reinterpret_cast<LOCALGROUP_INFO_0*>(outBuffer);
-
-		QStringList groupList;
-		groupList.reserve(static_cast<int>(entriesRead));
-
-		for (DWORD i = 0; i < entriesRead; ++i)
-		{
-			groupList += QString::fromUtf16(reinterpret_cast<const char16_t*>(groupInfos[i].lgrpi0_name));
-		}
-
-		if (entriesRead < totalEntries)
-		{
-			vWarning() << "not all local groups fetched" << entriesRead << totalEntries;
-		}
-
-		NetApiBufferFree(outBuffer);
-
-		return groupList;
-	}
-	else
-	{
-		vWarning() << "failed to fetch local groups:" << result;
-	}
-
-	return {};
-}
-
-
-
-QStringList UserFunctionsPrivate::localGroupsOfUser(const QString& username)
-{
-	LPBYTE outBuffer = nullptr;
-	DWORD entriesRead = 0;
-	DWORD totalEntries = 0;
-
-	const auto result = NetUserGetLocalGroups(nullptr, WindowsStrings::toConstWCharArray(username),
-											  0, 0, &outBuffer, MAX_PREFERRED_LENGTH,
-											  &entriesRead, &totalEntries);
-	if (result == NERR_Success)
-	{
-		const auto* localGroupUsersInfo = reinterpret_cast<LOCALGROUP_USERS_INFO_0*>(outBuffer);
-
-		QStringList groupList;
-		groupList.reserve(static_cast<int>(entriesRead));
-
-		for (DWORD i = 0; i < entriesRead; ++i)
-		{
-			groupList += QString::fromUtf16(reinterpret_cast<const char16_t*>(localGroupUsersInfo[i].lgrui0_name));
-		}
-
-		if (entriesRead < totalEntries)
-		{
-			vWarning() << "not all local groups fetched for user" << username << entriesRead << totalEntries;
-		}
-
-		NetApiBufferFree(outBuffer);
-
-		return groupList;
-	}
-	else
-	{
-		vWarning() << "failed to fetch local groups for user" << username << result;
-	}
-
-	return {};
-}
-
-
-
-UserFunctions::UserFunctions() :
-	d(std::make_unique<UserFunctionsPrivate>())
-{
-}
-
-
-
-UserFunctions::~UserFunctions() = default;
-
-
-
-QString UserFunctions::queryCurrentUserProperty(UserProperty property)
-{
-	return d->queryCurrentUserProperty(property);
-}
-
-
-
-QStringList UserFunctions::userGroups(bool queryDomainGroups)
-{
-	return d->userGroups(queryDomainGroups);
-}
-
-
-
-QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomainGroups)
-{
-	return d->groupsOfUser(username, queryDomainGroups);
-}
-
-
-
-QString UserFunctions::userGroupSecurityIdentifier(const QString& groupName)
-{
-	return d->userGroupSecurityIdentifier(groupName);
-}
-
-
-
-bool UserFunctions::isAnyUserLoggedOn()
-{
-	return d->isAnyUserLoggedOn();
-}
-
-
-
-UserFunctions::UserIdentity UserFunctions::queryUserIdentity(const QString& username)
-{
-	return d->queryUserIdentity(username);
-}
-
-
-
-bool UserFunctions::prepareLogon(const QString& username, const Password& password)
-{
-	return d->prepareLogon(username, password);
-}
-
-
-
-bool UserFunctions::performLogon(const QString& username, const Password& password)
-{
-	return d->performLogon(username, password);
-}
-
-
-
-void UserFunctions::logoff()
-{
-	d->logoff();
-}
-
-
-
-bool UserFunctions::authenticate(const QString& username, const Password& password)
-{
-	return d->authenticate(username, password);
 }
 
 } // namespace Veyon::Platform
