@@ -131,6 +131,11 @@ public:
 	// verifies the certificate's signature with issuerKey (no other checks)
 	[[nodiscard]] bool isSignedBy(const PublicKey& issuerKey) const;
 
+	// issuer name equals the subject name and the signature verifies with the certificate's own key
+	// (05-tls.md §2a: the self-signed default host certificate, but also any self-signed CA
+	// certificate); says nothing about trust
+	[[nodiscard]] bool isSelfSigned() const;
+
 	// compares the DER encoding (byte equality, not identity, see above); null certificates are
 	// never equal
 	bool operator==(const Certificate& other) const;

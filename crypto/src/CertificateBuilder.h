@@ -13,9 +13,16 @@
 
 namespace Veyon::Crypto::Internal {
 
-// lower-case LDH labels (RFC 1123), 1..63 characters per label, at most 253 characters, no trailing
-// dot, no wildcard, no IP literal
-[[nodiscard]] VEYON_CRYPTO_EXPORT bool isValidDnsName(const QString& name);
+// Ldh: lower-case LDH labels (RFC 1123), 1..63 characters per label, at most 253 characters, no
+// trailing dot, no wildcard, no IP literal (CA-issued certificates). LdhWithUnderscore: also "_"
+// inside labels, which host names (e.g. Windows computer names) contain and the TLS name check of
+// Veyon accepts (TlsPeerVerifier::normalizedHost()); only for self-signed certificates, whose
+// identity is the key
+enum class DnsNameSyntax {
+	Ldh,
+	LdhWithUnderscore,
+};
+[[nodiscard]] VEYON_CRYPTO_EXPORT bool isValidDnsName(const QString& name, DnsNameSyntax syntax = DnsNameSyntax::Ldh);
 
 // IPv4 or IPv6 address without scope id
 [[nodiscard]] VEYON_CRYPTO_EXPORT bool isValidIpAddress(const QHostAddress& address);

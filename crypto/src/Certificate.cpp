@@ -363,6 +363,20 @@ bool Certificate::isSignedBy(const PublicKey& issuerKey) const
 
 
 
+bool Certificate::isSelfSigned() const
+{
+	if (d == nullptr)
+	{
+		return false;
+	}
+
+	// getter results are passed on directly (const with OpenSSL 4.x)
+	return X509_NAME_cmp(X509_get_subject_name(d->certificate.get()), X509_get_issuer_name(d->certificate.get())) == 0 &&
+		d->publicKey.isNull() == false && isSignedBy(d->publicKey);
+}
+
+
+
 bool Certificate::operator==(const Certificate& other) const
 {
 	return d && other.d && d->der == other.d->der;

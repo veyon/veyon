@@ -76,7 +76,7 @@ std::optional<Certificate> CertificateAuthority::issue(const Certificate& caCert
 	// profile
 	const auto sanCount = profile.dnsNames.size() + profile.ipAddresses.size();
 	if (sanCount < 1 || sanCount > MaximumSubjectAlternativeNames ||
-		std::all_of(profile.dnsNames.begin(), profile.dnsNames.end(), isValidDnsName) == false ||
+		std::all_of(profile.dnsNames.begin(), profile.dnsNames.end(), [](const QString& name) { return isValidDnsName(name); }) == false ||
 		std::all_of(profile.ipAddresses.begin(), profile.ipAddresses.end(), isValidIpAddress) == false)
 	{
 		setError(Operation, "invalid subject alternative names");

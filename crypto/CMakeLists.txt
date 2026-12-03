@@ -46,6 +46,8 @@ set(veyoncrypto_SOURCES
 	src/Random.h
 	src/SecureBuffer.cpp
 	src/SecureBuffer.h
+	src/SelfSignedCertificate.cpp
+	src/SelfSignedCertificate.h
 	src/VeyonCryptoExport.h
 	)
 
