@@ -4,7 +4,6 @@
 #include <QCoreApplication>
 #include <QDBusReply>
 #include <QDateTime>
-#include <QHostInfo>
 #include <QProcessEnvironment>
 #include <QSettings>
 
@@ -56,13 +55,6 @@ QString SessionFunctions::currentSessionClientAddress() const
 QString SessionFunctions::currentSessionClientName() const
 {
 	return currentSessionClientAddress();
-}
-
-
-
-QString SessionFunctions::currentSessionHostName() const
-{
-	return QHostInfo::localHostName();
 }
 
 

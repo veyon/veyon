@@ -11,7 +11,7 @@ namespace Veyon::Platform {
 
 class SessionFunctionsPrivate;
 
-// sessions of the platform (SessionFunctionsLinux.cpp, SessionFunctionsWindows.cpp)
+// sessions of the platform (SessionFunctions.cpp, SessionFunctionsLinux.cpp, SessionFunctionsWindows.cpp)
 class VEYON_CORE_EXPORT SessionFunctions
 {
 	Q_GADGET

@@ -3,7 +3,6 @@
 
 #include <wtsapi32.h>
 #include <QCoreApplication>
-#include <QHostInfo>
 #include <QSettings>
 #include "SessionManager.h"
 #include "SessionFunctions.h"
@@ -70,13 +69,6 @@ QString SessionFunctions::currentSessionClientName() const
 {
 	return WtsSessionManager::querySessionInformation(WtsSessionManager::currentSession(),
 													  WtsSessionManager::SessionInfo::ClientName);
-}
-
-
-
-QString SessionFunctions::currentSessionHostName() const
-{
-	return QHostInfo::localHostName();
 }
 
 
