@@ -282,7 +282,7 @@ public:
 	int exec();
 
 private:
-	void initPlatformPlugin();
+	void initPlatform();
 	void initSession();
 	void initConfiguration();
 	void initLogging(const QString& appComponentName);
@@ -310,8 +310,6 @@ private:
 	PluginManager* m_pluginManager;
 	// the platform layer of this build
 	Veyon::Platform::Platform* m_platform;
-	// see Veyon::Platform::createPluginObject()
-	QObject* m_platformObject;
 	BuiltinFeatures* m_builtinFeatures;
 	FeatureManager* m_featureManager{nullptr};
 	UserGroupsBackendManager* m_userGroupsBackendManager;

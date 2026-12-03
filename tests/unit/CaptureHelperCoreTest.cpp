@@ -49,13 +49,10 @@ private Q_SLOTS:
 		QVERIFY(VeyonCore::instance()->findChild<FeatureManager*>() == nullptr);
 	}
 
-	void onlyPlatformPluginLoaded()
+	void noPluginLoaded()
 	{
-		// only the plugin object of the platform layer (LinuxPlatformPlugin), no plugin is loaded
-		const auto& pluginObjects = VeyonCore::pluginManager().pluginObjects();
-		QCOMPARE(pluginObjects.size(), 1);
-		QCOMPARE(QString::fromLatin1(pluginObjects.constFirst()->metaObject()->className()),
-				 QStringLiteral("LinuxPlatformPlugin"));
+		// the platform layer is part of veyon-core, no plugin is loaded
+		QVERIFY(VeyonCore::pluginManager().pluginObjects().isEmpty());
 	}
 
 	void configurationNotModified()

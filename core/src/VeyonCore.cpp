@@ -56,7 +56,6 @@ VeyonCore::VeyonCore(QCoreApplication* application, Component component, const Q
 	m_cryptoCore(nullptr),
 	m_pluginManager(nullptr),
 	m_platform(nullptr),
-	m_platformObject(nullptr),
 	m_builtinFeatures(nullptr),
 	m_userGroupsBackendManager(nullptr),
 	m_networkObjectDirectoryManager(nullptr),
@@ -68,7 +67,7 @@ VeyonCore::VeyonCore(QCoreApplication* application, Component component, const Q
 
 	s_instance = this;
 
-	initPlatformPlugin();
+	initPlatform();
 
 	initConfiguration();
 
@@ -129,8 +128,6 @@ VeyonCore::~VeyonCore()
 
 	// after the plugins, which may use it while being destroyed; its own destructors may use it as
 	// well (e.g. InputDeviceFunctions re-enabling input devices on Windows)
-	delete m_platformObject;
-	m_platformObject = nullptr;
 	delete m_platform;
 	m_platform = nullptr;
 
@@ -552,15 +549,12 @@ int VeyonCore::exec()
 
 
 
-void VeyonCore::initPlatformPlugin()
+void VeyonCore::initPlatform()
 {
 	m_pluginManager = new PluginManager(this);
 
-	// part of veyon-core (WP25); its plugin object still provides the configuration page
+	// part of veyon-core (WP25), available before anything else
 	m_platform = new Veyon::Platform::Platform;
-	m_platformObject = Veyon::Platform::createPluginObject(this);
-
-	m_pluginManager->registerExtraPluginInterface(m_platformObject);
 }
 
 
@@ -763,7 +757,7 @@ void VeyonCore::initPlugins()
 		return;
 	}
 
-	// load all plugins (the platform layer is part of veyon-core and registered already)
+	// load all plugins (the platform layer is part of veyon-core)
 	m_pluginManager->loadPlugins();
 	m_pluginManager->upgradePlugins();
 }

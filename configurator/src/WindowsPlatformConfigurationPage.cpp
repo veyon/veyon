@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2019-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Configuration/UiMapping.h"
+#include "PlatformConfigurationPage.h"
 #include "VeyonConfiguration.h"
 #include "WindowsPlatformConfiguration.h"
 #include "WindowsPlatformConfigurationPage.h"
-#include "Configuration/UiMapping.h"
 
 #include "ui_WindowsPlatformConfigurationPage.h"
 
@@ -43,4 +44,11 @@ void WindowsPlatformConfigurationPage::connectWidgetsToProperties()
 
 void WindowsPlatformConfigurationPage::applyConfiguration()
 {
+}
+
+
+
+ConfigurationPage* createPlatformConfigurationPage()
+{
+	return new WindowsPlatformConfigurationPage();
 }

@@ -11,12 +11,20 @@
 #include "SessionFunctions.h"
 #include "UserFunctions.h"
 
+#include <memory>
+
 namespace Veyon::Platform {
+
+class PlatformPrivate;
 
 // the platform layer of this build, available through VeyonCore::platform() (WP25)
 class VEYON_CORE_EXPORT Platform
 {
 public:
+	// sets up the process for the platform (PlatformLinux.cpp, PlatformWindows.cpp)
+	Platform();
+	~Platform();
+
 	CoreFunctions& coreFunctions()
 	{
 		return m_coreFunctions;
@@ -62,10 +70,9 @@ private:
 	// last, so destroyed first: re-enabling the input devices uses the other functions (Windows: the
 	// service functions)
 	InputDeviceFunctions m_inputDeviceFunctions{};
-};
 
-// creates the plugin object of this platform (LinuxPlatformPlugin, WindowsPlatformPlugin), which
-// provides the platform's configuration page until it moves to the configurator (WP25 step 3)
-QObject* createPluginObject(QObject* parent);
+	// state of the process setup, destroyed before the functions
+	std::unique_ptr<PlatformPrivate> d;
+};
 
 } // namespace Veyon::Platform

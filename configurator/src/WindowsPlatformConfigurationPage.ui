@@ -6,7 +6,7 @@
    <string>Windows</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="windows.qrc">
+   <iconset resource="../resources/windows.qrc">
     <normaloff>:/windows/windows-logo.png</normaloff>:/windows/windows-logo.png</iconset>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -242,7 +242,7 @@
   <tabstop>disableMouseDevicesForScreenLock</tabstop>
  </tabstops>
  <resources>
-  <include location="windows.qrc"/>
+  <include location="../resources/windows.qrc"/>
  </resources>
  <connections/>
  <slots>
