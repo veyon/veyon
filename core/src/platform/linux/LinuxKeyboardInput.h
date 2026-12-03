@@ -5,9 +5,11 @@
 
 #include <QString>
 
+#include "VeyonCore.h"
+
 // clazy:excludeall=copyable-polymorphic
 
-class LinuxKeyboardInput
+class VEYON_CORE_EXPORT LinuxKeyboardInput
 {
 public:
 	using FakeKey = struct FakeKey;

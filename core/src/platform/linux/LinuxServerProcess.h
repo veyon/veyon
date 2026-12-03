@@ -8,12 +8,13 @@
 #include "LinuxLogind.h"
 #include "LinuxUserAccounts.h"
 #include "SecureBuffer.h"
+#include "VeyonCore.h"
 
 class ServiceDataManager;
 
 // clazy:excludeall=copyable-polymorphic
 
-class LinuxServerProcess : public QProcess
+class VEYON_CORE_EXPORT LinuxServerProcess : public QProcess
 {
 	Q_OBJECT
 public:

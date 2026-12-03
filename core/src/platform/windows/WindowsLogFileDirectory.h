@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "VeyonCore.h"
+
 #include <windows.h>
 
 #include "FilesystemFunctions.h"
@@ -11,7 +13,7 @@
 // log file directories on Windows: processes running as SYSTEM or with an elevated token log to
 // %ProgramData%\Veyon\logs (protected DACL: SYSTEM and Administrators only), all others to the
 // configured directory (%TEMP% is per user); a directory that can't be used safely is refused
-class WindowsLogFileDirectory
+class VEYON_CORE_EXPORT WindowsLogFileDirectory
 {
 public:
 	using Result = Veyon::Platform::FilesystemFunctions::LogFileDirectory;

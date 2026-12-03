@@ -5,12 +5,13 @@
 
 #include "CryptoCore.h"
 #include "SecureBuffer.h"
+#include "VeyonCore.h"
 
 #include <optional>
 
 // clazy:exclude=copyable-polymorphic
 
-class PersistentLogonCredentials
+class VEYON_CORE_EXPORT PersistentLogonCredentials
 {
 public:
 	using Password = CryptoCore::SecureArray;

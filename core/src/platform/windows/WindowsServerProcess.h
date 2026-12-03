@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "VeyonCore.h"
+
 #include <QElapsedTimer>
 
 #include "ServiceDataManager.h"
@@ -10,7 +12,7 @@
 #include "WindowsSmartObjects.h"
 
 // clazy:excludeall=rule-of-three
-class VeyonServerProcess
+class VEYON_CORE_EXPORT VeyonServerProcess
 {
 public:
 	VeyonServerProcess(WtsSessionManager::SessionId wtsSessionId, int sessionId, ServiceDataManager& dataManager);

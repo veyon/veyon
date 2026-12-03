@@ -3,11 +3,13 @@
 
 #pragma once
 
+#include "VeyonCore.h"
+
 #include <guiddef.h>
 
 // clazy:excludeall=copyable-polymorphic
 
-class WindowsDeviceFunctions
+class VEYON_CORE_EXPORT WindowsDeviceFunctions
 {
 public:
 	enum class State {

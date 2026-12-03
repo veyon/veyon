@@ -4,11 +4,12 @@
 #pragma once
 
 #include "ServiceIpcCommandHandler.h"
+#include "VeyonCore.h"
 
 // veyon-service's client of the root helper veyon-auth-helper (D-Bus io.veyon.AuthHelper, root
 // only), which checks the credentials of the IPC command Authenticate with PAM
 // (docs/specs/02-ipc.md §6b)
-class LinuxAuthHelperClient
+class VEYON_CORE_EXPORT LinuxAuthHelperClient
 {
 public:
 	// ServiceIpcCommandHandler::Authenticator; an error or timeout of the helper is no verdict

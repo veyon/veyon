@@ -8,6 +8,7 @@
 #include "AuthenticationLimiter.h"
 #include "IpcProtocol.h"
 #include "SecureBuffer.h"
+#include "VeyonCore.h"
 
 #include <optional>
 
@@ -16,7 +17,7 @@ class IpcClient;
 // Arguments of the IPC command Authenticate (docs/specs/02-ipc.md §6, §6b):
 // {"username": "<name>", "password": "<base64>"}, result {"authenticated": true|false}.
 // The session server sends it to veyon-service instead of using the D-Bus interface.
-class IpcAuthenticationRequest
+class VEYON_CORE_EXPORT IpcAuthenticationRequest
 {
 public:
 	struct Arguments

@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "VeyonCore.h"
+
 #include <windows.h>
 
 #include "ServiceFunctions.h"
@@ -11,7 +13,7 @@
 #include "WindowsSmartObjects.h"
 #include "WtsSessionManager.h"
 
-class WindowsServiceCore
+class VEYON_CORE_EXPORT WindowsServiceCore
 {
 public:
 	WindowsServiceCore(const QString& name, const Veyon::Platform::ServiceFunctions::ServiceEntryPoint& serviceEntryPoint);

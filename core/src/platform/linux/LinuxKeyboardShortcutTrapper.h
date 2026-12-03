@@ -4,8 +4,9 @@
 #pragma once
 
 #include "KeyboardShortcutTrapper.h"
+#include "VeyonCore.h"
 
-class LinuxKeyboardShortcutTrapper : public KeyboardShortcutTrapper
+class VEYON_CORE_EXPORT LinuxKeyboardShortcutTrapper : public KeyboardShortcutTrapper
 {
 	Q_OBJECT
 public:

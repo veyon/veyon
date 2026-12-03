@@ -15,7 +15,7 @@
 #include <pwd.h>
 #include <unistd.h>
 
-class LinuxUserFunctionsTest : public QObject
+class LinuxUserAccountsTest : public QObject
 {
 	Q_OBJECT
 private Q_SLOTS:
@@ -85,5 +85,5 @@ private Q_SLOTS:
 	}
 };
 
-QTEST_GUILESS_MAIN(LinuxUserFunctionsTest)
-#include "LinuxUserFunctionsTest.moc"
+QTEST_GUILESS_MAIN(LinuxUserAccountsTest)
+#include "LinuxUserAccountsTest.moc"
