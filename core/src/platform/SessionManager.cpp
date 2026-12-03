@@ -44,7 +44,14 @@ void SessionManager::run()
 	{
 		auto server = new QLocalServer;
 		server->setSocketOptions(QLocalServer::WorldAccessOption);
-		server->listen(serverName());
+#ifdef Q_OS_MACOS
+		// a socket left behind by a crashed service would make listen() fail
+		QLocalServer::removeServer(serverName());
+#endif
+		if (server->listen(serverName()) == false)
+		{
+			vWarning() << "could not listen on" << serverName() << ":" << server->errorString();
+		}
 
 		connect(server, &QLocalServer::newConnection, server, [this, server]() {
 			auto connection = server->nextPendingConnection();
