@@ -46,6 +46,13 @@ public:
 
 	using SessionMap = QMap<PlatformSessionId, SessionId>;
 
+#ifdef Q_OS_MACOS
+	// Test seam: replaces the socket path for this process (never read from environment or configuration so
+	// that a user cannot redirect the lookup). Must be called before the first manager is constructed
+	// or the first session id is resolved; an empty name restores the default.
+	static void setServerNameForTesting(const QString& serverName);
+#endif
+
 protected:
 	void run() override;
 
@@ -56,8 +63,18 @@ private:
 
 	static QString serverName()
 	{
+#ifdef Q_OS_MACOS
+		// QLocalServer places relative names in the per-user temporary directory on macOS, so use a fixed
+		// path in /var/run (writable by root only) which is the same for the daemon and all session users
+		return macServerName();
+#else
 		return QStringLiteral("VeyonSessionManager");
+#endif
 	}
+
+#ifdef Q_OS_MACOS
+	static QString macServerName();
+#endif
 
 	static bool waitForMessage(QLocalSocket* socket);
 

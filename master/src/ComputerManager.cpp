@@ -6,6 +6,9 @@
 #include <QHostAddress>
 #include <QHostInfo>
 #include <QMessageBox>
+#ifdef Q_OS_MACOS
+#include <QNetworkInterface>
+#endif
 #include <QTime>
 
 #include "BuiltinFeatures.h"
@@ -31,7 +34,13 @@ ComputerManager::ComputerManager(UserConfig& config, QObject* parent) :
 	m_computerTreeModel(new CheckableItemProxyModel(NetworkObjectModel::UidRole, this)),
 	m_networkObjectFilterProxyModel(new NetworkObjectFilterProxyModel(this)),
 	m_localHostNames(QHostInfo::localHostName().toLower()),
+#ifdef Q_OS_MACOS
+	// Resolving the own host name is a multicast DNS query on macOS which blocks the start for more than half
+	// a minute as long as access to the local network has not been granted, so ask the network interfaces
+	m_localHostAddresses(QNetworkInterface::allAddresses()),
+#else
 	m_localHostAddresses(QHostInfo::fromName(QHostInfo::localHostName()).addresses()),
+#endif
 	m_guestUserProperty(VeyonCore::config().guestUserProperty()),
 	m_guestUserValue(VeyonCore::config().guestUserValue())
 {

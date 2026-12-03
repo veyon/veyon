@@ -436,3 +436,44 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	add_test(NAME AuthenticationLimiterTest COMMAND AuthenticationLimiterTest)
 
 endif()
+
+if(WITH_TESTS AND VEYON_BUILD_APPLE)
+
+	#
+	# Tests for the macOS platform plugin. Every OsX*Test.cpp in this directory
+	# is built into a test of the same name linking against the plugin itself.
+	#
+	add_custom_target(osx-platform-test-tree
+		COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/tests/osx/PlugIns/veyon"
+		COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:osx-platform>" "${CMAKE_BINARY_DIR}/tests/osx/PlugIns/veyon/osx-platform.dylib")
+
+	file(GLOB OSX_PLATFORM_TESTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/OsX*Test.cpp)
+	foreach(OSX_PLATFORM_TEST_SOURCE ${OSX_PLATFORM_TESTS})
+		get_filename_component(OSX_PLATFORM_TEST ${OSX_PLATFORM_TEST_SOURCE} NAME_WE)
+		add_executable(${OSX_PLATFORM_TEST} ${OSX_PLATFORM_TEST_SOURCE})
+		set_target_properties(${OSX_PLATFORM_TEST} PROPERTIES AUTOMOC ON CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON UNITY_BUILD OFF)
+		target_include_directories(${OSX_PLATFORM_TEST} PRIVATE
+			${CMAKE_SOURCE_DIR}/plugins/platform/osx
+			${CMAKE_SOURCE_DIR}/core/src
+			${CMAKE_SOURCE_DIR}/core/src/Configuration
+			${CMAKE_BINARY_DIR}/core
+		)
+		target_link_libraries(${OSX_PLATFORM_TEST} PRIVATE
+			Qt${QT_MAJOR_VERSION}::Test
+			Qt${QT_MAJOR_VERSION}::Core
+			Qt${QT_MAJOR_VERSION}::Gui
+			Qt${QT_MAJOR_VERSION}::Widgets
+			Qt${QT_MAJOR_VERSION}::Network
+			veyon-core
+			osx-platform
+		)
+		# VeyonCore looks for plugins in ../PlugIns/veyon relative to the executable, so run the
+		# tests from a small tree which only provides the platform plugin
+		set_target_properties(${OSX_PLATFORM_TEST} PROPERTIES
+			RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests/osx/bin"
+			BUILD_RPATH "${CMAKE_BINARY_DIR}/core;${CMAKE_BINARY_DIR}/plugins/platform/osx")
+		add_dependencies(${OSX_PLATFORM_TEST} osx-platform-test-tree)
+		add_test(NAME ${OSX_PLATFORM_TEST} COMMAND ${OSX_PLATFORM_TEST})
+	endforeach()
+
+endif()

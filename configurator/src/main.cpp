@@ -20,6 +20,7 @@ int main(int argc, char** argv)
 
 	VeyonCore core(&app, VeyonCore::Component::Configurator, QStringLiteral("Configurator"));
 
+#ifndef Q_OS_MACOS
 	// make sure to run as admin
 	if (qEnvironmentVariableIntValue("VEYON_CONFIGURATOR_NO_ELEVATION") == 0 &&
 		VeyonCore::platform().coreFunctions().isRunningAsAdmin() == false &&
@@ -36,16 +37,22 @@ int main(int argc, char** argv)
 											"for your desktop environment! The program will "
 											"be run with normal user privileges."));
 	}
+#endif
 
 	if (VeyonConfiguration().isStoreWritable() == false &&
 		VeyonCore::config().logLevel() != Logger::LogLevel::Debug)
 	{
+#ifdef Q_OS_MACOS
+		// nothing to report: the Configurator runs as ordinary user and the configuration is written through
+		// the administrator dialog when it is applied (ConfigurationManager::saveConfiguration())
+#else
 		QMessageBox::critical(nullptr,
 							  MainWindow::tr("Configuration not writable"),
 							  MainWindow::tr("The local configuration backend reported that the "
 											 "configuration is not writable! Please run Veyon "
 											 "Configurator with higher privileges."));
 		return -1;
+#endif
 	}
 
 	// now create the main window

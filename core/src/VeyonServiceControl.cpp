@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QCoreApplication>
-#include <QDir>
-
+#include "Filesystem.h"
 #include "PlatformServiceFunctions.h"
 #include "VeyonServiceControl.h"
 
@@ -31,10 +29,7 @@ QString VeyonServiceControl::name()
 
 QString VeyonServiceControl::filePath()
 {
-	return QDir::toNativeSeparators(
-		QCoreApplication::applicationDirPath() +
-		QDir::separator() +
-		QStringLiteral("veyon-service") + VeyonCore::executableSuffix());
+	return VeyonCore::filesystem().resolveExecutable(QStringLiteral("veyon-service"));
 }
 
 

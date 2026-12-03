@@ -86,6 +86,16 @@ void DemoClient::viewDestroyed(QObject* obj)
 
 void DemoClient::resizeToplevelWidget()
 {
+#ifdef Q_OS_MACOS
+	// the LockWidget of the fullscreen mode covers its screen without being in fullscreen state on macOS (see
+	// LockWidget) and must never be resized to the size of the view
+	if (qobject_cast<LockWidget*>(m_toplevel))
+	{
+		m_vncView->setFixedSize(m_toplevel->size());
+		return;
+	}
+#endif
+
 	if (m_toplevel->windowState() & Qt::WindowFullScreen)
 	{
 		m_vncView->setFixedSize(m_toplevel->size());

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SPDX-FileCopyrightText: 2026 Veyon Community
+  SPDX-License-Identifier: GPL-2.0-or-later
+
+  TEMPLATE of a Privacy Preferences Policy Control (PPPC) configuration profile for Veyon Server.
+  It is neither installed nor used by the build or the installer package and has NOT been tested with an MDM.
+  Adapt it before deploying it with your MDM (see "Privacy permissions" in BUILD-MACOS.md):
+
+  1. Replace every TEAMID with the Team ID of the Developer ID the Veyon applications have been signed with, or
+     better replace the whole CodeRequirement with everything after "designated => " in the output of
+       codesign -display -r - "/Library/Application Support/Veyon/veyon-server.app"
+     Ad-hoc signed builds (the default of this port) cannot be targeted: their designated requirement is the
+     hash of one particular build (cdhash) and there is no certificate a profile could refer to.
+  2. Replace both PayloadUUID values with new ones (uuidgen) and adapt PayloadOrganization.
+  3. Deliver the profile through the device channel of an MDM. macOS does not accept this payload in a
+     manually installed profile.
+
+  What the profile does:
+  - Accessibility: allowed (remote control, locking the input devices)
+  - AppleEvents to com.apple.loginwindow: allowed (log off, restart, shut down)
+  - PostEvent: allowed (sending keyboard and mouse events with CGEventPost)
+  - ListenEvent (Input Monitoring): a profile can NOT allow it. AllowStandardUserToSetSystemService only lets
+    users without administrator rights allow it for Veyon Server in System Settings.
+  - ScreenCapture: a profile can NOT allow screen recording. AllowStandardUserToSetSystemService only lets
+    users without administrator rights allow it for Veyon Server in System Settings.
+  It has not been verified whether Accessibility alone already covers event taps and posting events, i.e.
+  whether the PostEvent and ListenEvent entries are needed at all.
+-->
+<plist version="1.0">
+<dict>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadIdentifier</key>
+	<string>io.veyon.pppc</string>
+	<key>PayloadUUID</key>
+	<string>4BD4B842-B383-46DA-B34E-D57089D1394E</string>
+	<key>PayloadDisplayName</key>
+	<string>Veyon Server privacy permissions (template)</string>
+	<key>PayloadDescription</key>
+	<string>Allows Veyon Server to control this Mac, to log off, restart and shut down, and lets standard users allow screen recording and input monitoring for it.</string>
+	<key>PayloadOrganization</key>
+	<string>YOUR ORGANIZATION</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>io.veyon.pppc.veyonserver</string>
+			<key>PayloadUUID</key>
+			<string>850B9D12-6665-44A5-8070-0BCCFC48C092</string>
+			<key>PayloadDisplayName</key>
+			<string>Veyon Server</string>
+			<key>Services</key>
+			<dict>
+				<key>Accessibility</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>io.veyon.veyonserver</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "io.veyon.veyonserver" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "TEAMID"</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+					</dict>
+				</array>
+				<key>AppleEvents</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>io.veyon.veyonserver</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "io.veyon.veyonserver" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "TEAMID"</string>
+						<key>AEReceiverIdentifier</key>
+						<string>com.apple.loginwindow</string>
+						<key>AEReceiverIdentifierType</key>
+						<string>bundleID</string>
+						<key>AEReceiverCodeRequirement</key>
+						<string>identifier "com.apple.loginwindow" and anchor apple</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+					</dict>
+				</array>
+				<key>PostEvent</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>io.veyon.veyonserver</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "io.veyon.veyonserver" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "TEAMID"</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+					</dict>
+				</array>
+				<key>ListenEvent</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>io.veyon.veyonserver</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "io.veyon.veyonserver" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "TEAMID"</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+					</dict>
+				</array>
+				<key>ScreenCapture</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>io.veyon.veyonserver</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "io.veyon.veyonserver" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "TEAMID"</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

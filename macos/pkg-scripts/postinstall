@@ -1,0 +1,65 @@
+#!/bin/sh
+# postinstall - run as root after the files of the Veyon installer package have been installed
+#
+# SPDX-FileCopyrightText: 2026 Veyon Community
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# arguments passed by the installer: $1 package path, $2 install location, $3 target volume, $4 system root
+
+TARGET="${3:-/}"
+# the path of the command line interface in the installed system once it runs, and where it is right now
+SYSTEM_CLI="/Library/Application Support/Veyon/veyon-server.app/Contents/MacOS/veyon-cli"
+CLI="${TARGET%/}$SYSTEM_CLI"
+LOCAL_DIR="${TARGET%/}/usr/local"
+BIN_DIR="$LOCAL_DIR/bin"
+
+# succeeds if $1 is an existing directory (not a symbolic link) which belongs to root, which neither the
+# group nor others can write to and which has no access control list (an entry of it could allow somebody else
+# to write; "ls -lde" prints one line for the directory and one more for every entry of its list)
+is_root_only_directory()
+{
+	[ -d "$1" ] && [ ! -L "$1" ] && [ "$(/usr/bin/stat -f '%u' "$1")" = "0" ] &&
+		[ -z "$(/usr/bin/find "$1" -maxdepth 0 -perm +022)" ] &&
+		[ "$(/bin/ls -lde "$1" | /usr/bin/wc -l | /usr/bin/tr -d ' ')" = "1" ]
+}
+
+# Make the command line interface available in the default search path. A wrapper instead of a symbolic link as
+# the program locates its bundle relative to the path it has been started with. Administrators run the result
+# with sudo, so it is only created if nobody but root can replace it: neither the directory nor its parent may
+# be writable by anybody else (/usr/local belongs to the user on some systems, who could rename a root-owned
+# bin directory and plant his own). For the same reason a missing directory is never created here.
+# The wrapper always runs the command line interface of the system it belongs to, never a path below the volume
+# the package is installed to: any user can provide /Volumes/<name> with a disk image later.
+if is_root_only_directory "$LOCAL_DIR" && is_root_only_directory "$BIN_DIR"; then
+	WRAPPER="$(/usr/bin/mktemp "$BIN_DIR/.veyon-cli.XXXXXX")" || exit 1
+	/bin/cat > "$WRAPPER" << EOF
+#!/bin/sh
+exec "$SYSTEM_CLI" "\$@"
+EOF
+	# never move an incomplete wrapper into place
+	# shellcheck disable=SC2181
+	if [ $? -ne 0 ] || ! /bin/chmod 755 "$WRAPPER" || ! /bin/mv -f "$WRAPPER" "$BIN_DIR/veyon-cli"; then
+		/bin/rm -f "$WRAPPER"
+		echo "postinstall: failed to write $BIN_DIR/veyon-cli" >&2
+		exit 1
+	fi
+else
+	echo "postinstall: not creating $BIN_DIR/veyon-cli as $LOCAL_DIR and $BIN_DIR are not both existing directories without access control list which only root can write to"
+fi
+
+# the service can only be registered with the running system
+if [ -n "${TARGET%/}" ]; then
+	echo "postinstall: not registering the Veyon Service as $TARGET is not the running system;"
+	echo "postinstall: run \"veyon-cli service register\" as root after booting from it"
+	exit 0
+fi
+
+# register the Veyon Service as a system service and start it; it starts the Veyon Server in the sessions of
+# the logged-in users
+if ! "$CLI" service register; then
+	echo "postinstall: failed to register the Veyon Service" >&2
+	exit 1
+fi
+"$CLI" service start || echo "postinstall: the Veyon Service has been registered but could not be started" >&2
+
+exit 0
