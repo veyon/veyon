@@ -1,15 +1,19 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QFileInfo>
+#include <QLocale>
 #include <QMessageBox>
 #include <QTimer>
 
 #include "Configuration/UiMapping.h"
 #include "PluginManager.h"
 #include "ServiceConfigurationPage.h"
+#include "TlsHostCredentials.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServiceController.h"
 #include "VncServerPluginInterface.h"
+#include "pki/TlsConfiguration.h"
 
 #include "ui_ServiceConfigurationPage.h"
 
@@ -33,6 +37,17 @@ ServiceConfigurationPage::ServiceConfigurationPage() :
 	serviceUpdateTimer->start(2000);
 
 	connect(serviceUpdateTimer, &QTimer::timeout, this, &ServiceConfigurationPage::updateServiceControl);
+
+	// 09-ui.md §2.1: refreshed on page show and every 10 s while shown; the private key is read only
+	// if the certificate file changed since the last check (and on show/reset)
+	auto hostCertificateUpdateTimer = new QTimer(this);
+	hostCertificateUpdateTimer->start(HostCertificateStatusUpdateInterval);
+	connect(hostCertificateUpdateTimer, &QTimer::timeout, this, [this]() {
+		if (isVisible())
+		{
+			updateHostCertificateStatus(false);
+		}
+	});
 }
 
 
@@ -49,6 +64,20 @@ void ServiceConfigurationPage::resetWidgets()
 	FOREACH_VEYON_SERVICE_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 	FOREACH_VEYON_NETWORK_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 	FOREACH_VEYON_VNC_SERVER_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
+
+	if (isVisible())
+	{
+		updateHostCertificateStatus(true);
+	}
+}
+
+
+
+void ServiceConfigurationPage::showEvent(QShowEvent* event)
+{
+	updateHostCertificateStatus(true);
+
+	ConfigurationPage::showEvent(event);
 }
 
 
@@ -103,6 +132,105 @@ void ServiceConfigurationPage::updateServiceControl()
 	ui->startService->setEnabled(!running);
 	ui->stopService->setEnabled(running);
 	ui->serviceState->setText(running ? tr("Running") : tr("Stopped"));
+}
+
+
+
+// this computer's host certificate (09-ui.md §2.1, 05-tls.md §2a); a minimal display until the
+// "Connection security" page (WP11f) exists
+void ServiceConfigurationPage::updateHostCertificateStatus(bool force)
+{
+	using Error = TlsHostCredentials::Error;
+	using Kind = TlsHostCredentials::CertificateKind;
+
+	const QFileInfo certificateFile(TlsHostCredentials::certificateFilePath(VeyonCore::config()));
+	const auto fileStamp = QStringList{certificateFile.absoluteFilePath(), QString::number(certificateFile.size()),
+									   certificateFile.lastModified().toString(Qt::ISODateWithMs)}
+							   .join(QLatin1Char('|'));
+	if (force == false && fileStamp == m_hostCertificateFileStamp)
+	{
+		return;
+	}
+	m_hostCertificateFileStamp = fileStamp;
+
+	const auto status = TlsHostCredentials::status(VeyonCore::config());
+
+	QStringList lines;
+	switch (status.kind)
+	{
+	case Kind::SelfSigned: lines.append(tr("self-signed (created automatically)")); break;
+	case Kind::CaIssued:
+		lines.append(status.isLeafSelfSigned ? tr("self-signed, followed by further or damaged content in the file") : tr("issued by %1").arg(status.issuer));
+		break;
+	case Kind::Unknown: break;
+	}
+
+	const auto daysLeft = QDateTime::currentDateTimeUtc().daysTo(status.notAfter);
+	switch (status.error)
+	{
+	case Error::None:
+		if (daysLeft < TlsHostCredentials::ExpiryWarningDays)
+		{
+			lines.append(tr("expires in %n day(s)", "", int(daysLeft)));
+		}
+		else
+		{
+			lines.append(tr("valid until %1").arg(QLocale().toString(status.notAfter.toLocalTime().date(), QLocale::ShortFormat)));
+		}
+		break;
+	case Error::MissingCertificate:
+		lines.append(tr("not configured"));
+		break;
+	case Error::MissingKey:
+	case Error::InvalidKey:
+	case Error::UnsupportedKeyAlgorithm:
+		lines.append(tr("host key missing or invalid"));
+		break;
+	case Error::InvalidCertificate: lines.append(tr("invalid")); break;
+	case Error::KeyMismatch: lines.append(tr("does not match key")); break;
+	case Error::NotYetValid: lines.append(tr("not yet valid")); break;
+	case Error::Expired: lines.append(tr("expired")); break;
+	}
+
+	if (status.spkiFingerprint.isEmpty() == false)
+	{
+		lines.append(tr("Key fingerprint: %1").arg(status.spkiFingerprint));
+	}
+	if (status.keyChecked == false)
+	{
+		lines.append(tr("The host key can only be checked with administrator privileges."));
+	}
+
+	ui->hostCertificateStatus->setText(lines.join(QLatin1Char('\n')));
+
+	const auto tlsDisabled = TlsConfiguration::serverMode(VeyonCore::config()) == VeyonCore::TlsServerMode::Disabled;
+	const auto hasTrustAnchor = VeyonCore::config().tlsCaCertificate().trimmed().isEmpty() == false;
+	if (status.kind == Kind::SelfSigned)
+	{
+		ui->hostCertificateHint->setText(tr("Connections are encrypted but other computers cannot verify this computer "
+											"until its key is pinned or a certificate authority is set up."));
+	}
+	else if (status.error == Error::MissingCertificate && tlsDisabled == false && hasTrustAnchor == false)
+	{
+		ui->hostCertificateHint->setText(tr("The Veyon Service creates a self-signed certificate when it starts."));
+	}
+	else if (status.kind == Kind::CaIssued && status.isLeafSelfSigned &&
+			 TlsHostCredentials::isUsable(status.error) == false && status.keyChecked)
+	{
+		ui->hostCertificateHint->setText(tr("The Veyon Service does not replace a certificate file with unexpected "
+											"content. Remove the file to let the service create a new certificate."));
+	}
+	else if (status.kind == Kind::CaIssued && TlsHostCredentials::isUsable(status.error) == false && status.keyChecked)
+	{
+		ui->hostCertificateHint->setText(tr("The Veyon Service never replaces a certificate issued by a certificate "
+											"authority. Enroll this computer again or remove the certificate file to "
+											"let the service create a self-signed certificate."));
+	}
+	else
+	{
+		ui->hostCertificateHint->clear();
+	}
+	ui->hostCertificateHint->setVisible(ui->hostCertificateHint->text().isEmpty() == false);
 }
 
 
