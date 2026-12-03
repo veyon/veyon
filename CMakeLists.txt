@@ -111,6 +111,9 @@ if(WIN32)
 endif()
 if(APPLE)
 	set(VEYON_BUILD_APPLE 1)
+	if(NOT IOS)
+		set(VEYON_BUILD_MACOS 1)
+	endif()
 endif()
 if(UNIX AND NOT ANDROID AND NOT APPLE)
 	set(VEYON_BUILD_LINUX 1)
@@ -214,6 +217,11 @@ if(WITH_BUNDLED_LIBVNC)
 	set(WITH_WEBSOCKETS OFF)
 	set(WITH_XCB OFF)
 	set(LIBVNCSERVER_INSTALL OFF)
+	if(APPLE)
+		# Veyon only speaks plain RFB
+		set(WITH_WEBSOCKETS OFF)
+	endif()
+
 	# static libraries linked into veyon-core (client) and the VNC server plugins (server) without
 	# exporting their symbols: never confused with a system LibVNCServer of the same SONAME (which a
 	# package would otherwise also claim to provide), and only the code Veyon uses is linked
@@ -261,6 +269,19 @@ if(WITH_BUNDLED_LIBVNC)
 		${libvncserver_SOURCE_DIR}/src/common
 		${libvncserver_SOURCE_DIR}/include
 		${libvncserver_BINARY_DIR}/include)
+
+	if(APPLE)
+		# third-party code and warning options above which Clang does not know
+		target_compile_options(vncclient PRIVATE "-Wno-error;-Wno-unknown-warning-option")
+		target_compile_options(vncserver PRIVATE "-Wno-error;-Wno-unknown-warning-option")
+		# the headers of a LibVNCServer installed by a package manager must never be used with these libraries
+		foreach(_libvnc_target vncclient vncserver)
+			target_include_directories(${_libvnc_target} BEFORE PUBLIC
+				${libvncserver_SOURCE_DIR}/src/common
+				${libvncserver_SOURCE_DIR}/include
+				${libvncserver_BINARY_DIR}/include)
+		endforeach()
+	endif()
 
 	set_property(TARGET vncclient PROPERTY PUBLIC_HEADER)
 	set_property(TARGET vncserver PROPERTY PUBLIC_HEADER)

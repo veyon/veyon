@@ -60,15 +60,22 @@
 # THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #=============================================================================
 
+if(APPLE)
+   # The LDAP framework of macOS can not be used (its ldap.h does not work outside of the framework), so look
+   # for OpenLDAP which package managers do not install into their default prefix (e.g. Homebrew: keg-only).
+   set(_Ldap_HINTS)
+   foreach(_Ldap_prefix ${CMAKE_PREFIX_PATH} /opt/homebrew /usr/local /opt/local)
+	  list(APPEND _Ldap_HINTS "${_Ldap_prefix}/opt/openldap" "${_Ldap_prefix}")
+   endforeach()
+   find_path(Ldap_INCLUDE_DIRS NAMES ldap.h HINTS ${_Ldap_HINTS} PATH_SUFFIXES include NO_DEFAULT_PATH)
+   find_library(Ldap_LIBRARIES NAMES ldap HINTS ${_Ldap_HINTS} PATH_SUFFIXES lib NO_DEFAULT_PATH)
+   find_library(Lber_LIBRARIES NAMES lber HINTS ${_Ldap_HINTS} PATH_SUFFIXES lib NO_DEFAULT_PATH)
+   unset(_Ldap_HINTS)
+endif()
+
 find_path(Ldap_INCLUDE_DIRS NAMES ldap.h)
 
-if(APPLE)
-   find_path(Ldap_LIBRARIES NAMES LDAP
-	  PATHS
-	  /System/Library/Frameworks
-	  /Library/Frameworks
-   )
-else()
+if(NOT APPLE)
    find_library(Ldap_LIBRARIES NAMES ldap)
    find_library(Lber_LIBRARIES NAMES lber)
 endif()
