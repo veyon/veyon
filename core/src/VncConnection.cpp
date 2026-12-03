@@ -8,6 +8,7 @@
 #include <QRegularExpression>
 #include <QTime>
 
+#include "PlatformPluginInterface.h"
 #include "SocketDevice.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"

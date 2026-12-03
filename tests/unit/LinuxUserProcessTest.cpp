@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Ajrat Makhmutov <rauty@altlinux.org>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// LinuxCoreFunctions::runProgramAsUser(): programs started for the user (and everything they
+// CoreFunctions::runProgramAsUser() on Linux: programs started for the user (and everything they
 // start) must survive the exit of the starting process, e.g. a one-shot feature worker opening a
 // website through a URL handler that writes diagnostics later on.
 
@@ -16,7 +16,7 @@
 #include <QTimer>
 #include <QtTest>
 
-#include "LinuxCoreFunctions.h"
+#include "platform/CoreFunctions.h"
 
 #include <cerrno>
 #include <csignal>
@@ -107,7 +107,7 @@ int runLauncher(QCoreApplication& application, const QDir& directory, int channe
 		return 21;
 	}
 
-	LinuxCoreFunctions coreFunctions;
+	Veyon::Platform::CoreFunctions coreFunctions;
 	if (coreFunctions.runProgramAsUser(QCoreApplication::applicationFilePath(),
 									   {QStringLiteral("--writer"), directory.path(), QString::number(channel)},
 									   QString::fromLocal8Bit(user->pw_name), {}, InputPayload) == false)

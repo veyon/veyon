@@ -8,12 +8,13 @@
 
 #include "ComputerControlInterface.h"
 #include "FeatureWorkerManager.h"
-#include "PlatformCoreFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "TextMessageDialog.h"
 #include "TextMessageFeaturePlugin.h"
 #include "TextMessageSanitizer.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
+#include "platform/CoreFunctions.h"
 
 
 TextMessageFeaturePlugin::TextMessageFeaturePlugin(QObject* parent) :

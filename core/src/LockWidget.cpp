@@ -7,8 +7,8 @@
 #include <QWindow>
 
 #include "LockWidget.h"
-#include "PlatformCoreFunctions.h"
 #include "PlatformPluginInterface.h"
+#include "platform/CoreFunctions.h"
 #include "platform/InputDeviceFunctions.h"
 
 

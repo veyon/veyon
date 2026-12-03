@@ -12,12 +12,12 @@
 #include "FeatureManager.h"
 #include "FeatureWorkerManager.h"
 #include "MonitoringMode.h"
-#include "PlatformCoreFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "UserIdentificationCache.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServerInterface.h"
 #include "VeyonWorkerInterface.h"
+#include "platform/CoreFunctions.h"
 #include "platform/UserFunctions.h"
 
 

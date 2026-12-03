@@ -5,6 +5,7 @@
 
 #include "ConfigurationPagePluginInterface.h"
 #include "PluginInterface.h"
+#include "CoreFunctions.h"
 #include "FilesystemFunctions.h"
 #include "InputDeviceFunctions.h"
 #include "NetworkFunctions.h"
@@ -12,7 +13,6 @@
 #include "ServiceFunctions.h"
 #include "SessionFunctions.h"
 #include "UserFunctions.h"
-#include "WindowsCoreFunctions.h"
 
 class QWindow;
 
@@ -59,9 +59,9 @@ public:
 		return Plugin::ProvidesDefaultImplementation;
 	}
 
-	PlatformCoreFunctions& coreFunctions() override
+	Veyon::Platform::CoreFunctions& coreFunctions() override
 	{
-		return m_windowsCoreFunctions;
+		return m_coreFunctions;
 	}
 
 	Veyon::Platform::FilesystemFunctions& filesystemFunctions() override
@@ -98,7 +98,7 @@ public:
 	ConfigurationPage* createConfigurationPage() override;
 
 private:
-	WindowsCoreFunctions m_windowsCoreFunctions{};
+	Veyon::Platform::CoreFunctions m_coreFunctions{};
 	Veyon::Platform::FilesystemFunctions m_filesystemFunctions{};
 	Veyon::Platform::InputDeviceFunctions m_inputDeviceFunctions{};
 	Veyon::Platform::NetworkFunctions m_networkFunctions{};

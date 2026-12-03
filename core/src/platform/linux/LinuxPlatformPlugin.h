@@ -4,9 +4,9 @@
 #pragma once
 
 #include "ConfigurationPagePluginInterface.h"
+#include "CoreFunctions.h"
 #include "FilesystemFunctions.h"
 #include "InputDeviceFunctions.h"
-#include "LinuxCoreFunctions.h"
 #include "NetworkFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "PluginInterface.h"
@@ -57,9 +57,9 @@ public:
 		return Plugin::ProvidesDefaultImplementation;
 	}
 
-	PlatformCoreFunctions& coreFunctions() override
+	Veyon::Platform::CoreFunctions& coreFunctions() override
 	{
-		return m_linuxCoreFunctions;
+		return m_coreFunctions;
 	}
 
 	Veyon::Platform::FilesystemFunctions& filesystemFunctions() override
@@ -99,7 +99,7 @@ public:
 	static QString formattedBacktraceString();
 
 private:
-	LinuxCoreFunctions m_linuxCoreFunctions{};
+	Veyon::Platform::CoreFunctions m_coreFunctions{};
 	Veyon::Platform::FilesystemFunctions m_filesystemFunctions{};
 	Veyon::Platform::InputDeviceFunctions m_inputDeviceFunctions{};
 	Veyon::Platform::NetworkFunctions m_networkFunctions{};

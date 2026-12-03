@@ -10,9 +10,10 @@
 #include "DesktopAccessDialog.h"
 #include "FeatureWorkerManager.h"
 #include "HostAddress.h"
-#include "PlatformCoreFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "VeyonServerInterface.h"
 #include "VeyonWorkerInterface.h"
+#include "platform/CoreFunctions.h"
 
 
 DesktopAccessDialog::DesktopAccessDialog(QObject* parent) :

@@ -13,13 +13,13 @@
 #include "ComputerControlInterface.h"
 #include "FeatureWorkerManager.h"
 #include "NetworkObjectDirectoryManager.h"
-#include "PlatformCoreFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "PowerControlFeaturePlugin.h"
 #include "PowerDownTimeInputDialog.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
+#include "platform/CoreFunctions.h"
 #include "platform/UserFunctions.h"
 
 

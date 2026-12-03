@@ -10,9 +10,9 @@
 
 #include "Filesystem.h"
 #include "Logger.h"
-#include "PlatformCoreFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
+#include "platform/CoreFunctions.h"
 #include "platform/FilesystemFunctions.h"
 
 QAtomicPointer<Logger> Logger::s_instance = nullptr;

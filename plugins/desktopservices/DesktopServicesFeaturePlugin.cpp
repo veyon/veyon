@@ -14,12 +14,12 @@
 #include "FeatureWorkerManager.h"
 #include "ObjectManager.h"
 #include "OpenWebsiteDialog.h"
-#include "PlatformCoreFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "StartAppDialog.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
+#include "platform/CoreFunctions.h"
 #include "platform/UserFunctions.h"
 
 
