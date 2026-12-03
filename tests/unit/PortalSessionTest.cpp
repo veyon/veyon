@@ -199,6 +199,13 @@ public:
 			return true;
 		}
 
+		if (message.interface() == TestInterface && method == QLatin1String("DropRequestCalls"))
+		{
+			m_dropRequestCalls = true;
+			connection.send(message.createReply());
+			return true;
+		}
+
 		if (message.interface() == TestInterface && method == QLatin1String("DropResponses"))
 		{
 			// like a consent dialog nobody answers
@@ -406,6 +413,12 @@ private:
 
 	void handleRequest(const QDBusMessage& message, const QDBusConnection& connection)
 	{
+		if (m_dropRequestCalls)
+		{
+			// like a portal which hangs before it replies
+			return;
+		}
+
 		const auto options = qdbus_cast<QVariantMap>(message.arguments().constLast());
 		const auto sender = QString(message.service()).remove(QLatin1Char(':')).replace(QLatin1Char('.'), QLatin1Char('_'));
 		const auto requestPath = QStringLiteral("/org/freedesktop/portal/desktop/request/%1/%2")
@@ -468,6 +481,7 @@ private:
 	int m_sessionCount = 0;
 	bool m_denyNextStart = false;
 	bool m_dropResponses = false;
+	bool m_dropRequestCalls = false;
 	QPoint m_streamPosition;
 	QSize m_streamSize{1920, 1080};
 	bool m_rejectAllMotions = false;
@@ -1032,6 +1046,29 @@ private Q_SLOTS:
 		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("went away while starting")));
 		stopPortal();
 		QTRY_COMPARE(failedSpy.size(), 1);
+		QCOMPARE(session.state(), PortalSession::State::Failed);
+
+		QVERIFY(startPortal());
+		QVERIFY(startSession(session));
+		QCOMPARE(failedSpy.size(), 1);
+	}
+
+	// the portal goes away before it even replied to the request call: the start fails once,
+	// although both the call and the instance watcher report it
+	void goneInstanceFailsUnansweredCallOnce()
+	{
+		PortalSession session(false);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+		QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(
+			FakePortalService, FakePortalObjectPath, TestInterface, QStringLiteral("DropRequestCalls")));
+		session.start();
+		QCOMPARE(session.state(), PortalSession::State::CreatingSession);
+
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("went away while starting")));
+		stopPortal();
+		QTRY_COMPARE(failedSpy.size(), 1);
+		QTest::qWait(300);
+		QCOMPARE(failedSpy.size(), 1);
 		QCOMPARE(session.state(), PortalSession::State::Failed);
 
 		QVERIFY(startPortal());
