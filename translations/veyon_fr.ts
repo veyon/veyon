@@ -1021,7 +1021,7 @@ Assurez-vous que les noms des clés associées soient identiques sur tous les or
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Nom : %1</translation>
@@ -3672,7 +3672,7 @@ Appuyez et maintenez enfoncé pour charger une configuration à partir d&apos;un
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Emplacements/Ordinateurs</translation>
@@ -4353,7 +4353,7 @@ Exemple : [^-]*-(ORD[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Contrôle du service</translation>
@@ -4777,7 +4777,7 @@ Exemple : [^-]*-(ORD[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Service Veyon</translation>

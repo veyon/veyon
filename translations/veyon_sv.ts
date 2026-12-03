@@ -1021,7 +1021,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Namn: %1</translation>
@@ -3672,7 +3672,7 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Platser/Datorer</translation>
@@ -4353,7 +4353,7 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Servicekontroll</translation>
@@ -4777,7 +4777,7 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon Service</translation>

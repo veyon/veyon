@@ -1021,7 +1021,7 @@ Ziurtatu gakoen izenak ordenagailu guztietan berdinak direla.</translation>
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Izena: %1</translation>
@@ -3672,7 +3672,7 @@ Luze sakatu fitxategi batetik kargatzeko edo uneko antolamendua fitxategi batera
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Kokalekuak/Ordenagailuak</translation>
@@ -4353,7 +4353,7 @@ Adibidea: [^ -] * - (PC [0-9] *)</translation>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Zerbitzuaren kontrola</translation>
@@ -4777,7 +4777,7 @@ Adibidea: [^ -] * - (PC [0-9] *)</translation>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon zerbitzua</translation>

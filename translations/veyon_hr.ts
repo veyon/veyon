@@ -1021,7 +1021,7 @@ Pobrinite se da su imena ključeva identična na svim računalima.</translation>
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Ime: %1</translation>
@@ -3672,7 +3672,7 @@ Pritisnite i držite za učitavanje rasporeda iz datoteke ili spremanje trenutno
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Lokacije/Računala</translation>
@@ -4353,7 +4353,7 @@ Primjer: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Upravljanje uslugama</translation>
@@ -4777,7 +4777,7 @@ Primjer: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon služba</translation>

@@ -1017,7 +1017,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation type="unfinished"/>
@@ -3647,7 +3647,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>สถานที่/คอมพิวเตอร์</translation>
@@ -4324,7 +4324,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>การควบคุมเซอร์วิส</translation>
@@ -4748,7 +4748,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon Service</translation>

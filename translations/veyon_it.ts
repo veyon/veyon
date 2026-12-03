@@ -1018,7 +1018,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Nome: %1</translation>
@@ -3659,7 +3659,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Posizioni / Computers</translation>
@@ -4339,7 +4339,7 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Controllo del servizio</translation>
@@ -4763,7 +4763,7 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Servizio Veyon</translation>

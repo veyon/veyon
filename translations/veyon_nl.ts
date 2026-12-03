@@ -1021,7 +1021,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Naam: %1</translation>
@@ -3674,7 +3674,7 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Locaties/Computers</translation>
@@ -4355,7 +4355,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Servicecontrole</translation>
@@ -4779,7 +4779,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon Service</translation>

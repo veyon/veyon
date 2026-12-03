@@ -1021,7 +1021,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Név: %1</translation>
@@ -3672,7 +3672,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Helyszínek/számítógépek</translation>
@@ -4350,7 +4350,7 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Szolgáltatásvezérlés</translation>
@@ -4774,7 +4774,7 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon szolgáltatás</translation>
