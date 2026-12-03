@@ -35,3 +35,32 @@ QByteArray ProcessHelper::runAndReadAll()
 
 	return QByteArray();
 }
+
+
+
+ProcessHelper::Result ProcessHelper::runWithTimeouts(int startTimeout, int finishTimeout)
+{
+	Result result;
+
+	if (m_process.waitForStarted(startTimeout) == false)
+	{
+		result.outcome = Outcome::FailedToStart;
+		return result;
+	}
+
+	if (m_process.waitForFinished(finishTimeout) == false)
+	{
+		result.outcome = Outcome::TimedOut;
+		m_process.kill();
+		m_process.waitForFinished();
+		return result;
+	}
+
+	result.outcome = Outcome::Finished;
+	result.exitStatus = m_process.exitStatus();
+	result.exitCode = m_process.exitCode();
+	result.standardOutput = m_process.readAllStandardOutput();
+	result.standardError = m_process.readAllStandardError();
+
+	return result;
+}
