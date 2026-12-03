@@ -9,6 +9,8 @@ struct evp_pkey_st;
 
 namespace Veyon::Crypto {
 
+class LegacyRsaPrivateKeyPrivate;
+
 // Private RSA key of the Veyon 4.x legacy schemes (see LegacyRsaPublicKey for the key policy and
 // LegacyRsa.h for the formats). Move-only so that ownership of key material stays explicit; safe to
 // use from several threads. Serialisation is only possible into a SecureBuffer.
@@ -65,12 +67,11 @@ public:
 	[[nodiscard]] std::optional<SecureBuffer> decryptOaepSha1(ByteView ciphertext) const;
 
 private:
-	class Private;
 
 	// takes ownership of a decoded or generated key and applies the key policy and consistency check
 	[[nodiscard]] static std::optional<LegacyRsaPrivateKey> fromNativeKey(const char* operation, evp_pkey_st* nativeKey);
 
-	std::unique_ptr<Private> d;
+	std::unique_ptr<LegacyRsaPrivateKeyPrivate> d;
 };
 
 } // namespace Veyon::Crypto

@@ -7,6 +7,8 @@
 
 namespace Veyon::Crypto {
 
+class PrivateKeyPrivate;
+
 // Private key (EC P-256, Ed25519 or RSA 3072..8192 bits, see KeyAlgorithm for the bound signature
 // schemes). Move-only so that ownership of key material stays explicit; safe to use from several
 // threads for signing. Serialisation is only possible into a SecureBuffer, as unencrypted PKCS#8
@@ -53,9 +55,8 @@ public:
 
 private:
 	friend struct Internal::Access;
-	class Private;
 
-	std::unique_ptr<Private> d;
+	std::unique_ptr<PrivateKeyPrivate> d;
 };
 
 } // namespace Veyon::Crypto

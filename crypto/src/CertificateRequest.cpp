@@ -17,7 +17,7 @@ CertificateRequest& CertificateRequest::operator=(CertificateRequest&& other) no
 
 
 
-CertificateRequest::CertificateRequest(std::shared_ptr<const Private> d) :
+CertificateRequest::CertificateRequest(std::shared_ptr<const CertificateRequestPrivate> d) :
 	d(std::move(d))
 {
 }
@@ -222,7 +222,7 @@ std::optional<CertificateRequest> Internal::Access::toCertificateRequest(const c
 		return std::nullopt;
 	}
 
-	auto d = std::make_shared<CertificateRequest::Private>();
+	auto d = std::make_shared<CertificateRequestPrivate>();
 	d->request = std::move(request);
 	d->der = QByteArray(reinterpret_cast<const char*>(der), derSize);
 	d->publicKey = std::move(*publicKey);

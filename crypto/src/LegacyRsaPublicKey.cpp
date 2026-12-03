@@ -12,7 +12,7 @@
 
 namespace Veyon::Crypto {
 
-class LegacyRsaPublicKey::Private
+class LegacyRsaPublicKeyPrivate
 {
 public:
 	Internal::EvpPkeyPtr key;
@@ -123,7 +123,7 @@ LegacyRsaPublicKey& LegacyRsaPublicKey::operator=(LegacyRsaPublicKey&& other) no
 
 
 
-LegacyRsaPublicKey::LegacyRsaPublicKey(std::shared_ptr<const Private> d) :
+LegacyRsaPublicKey::LegacyRsaPublicKey(std::shared_ptr<const LegacyRsaPublicKeyPrivate> d) :
 	d(std::move(d))
 {
 }
@@ -188,7 +188,7 @@ std::optional<LegacyRsaPublicKey> LegacyRsaPublicKey::fromDer(ByteView subjectPu
 		return std::nullopt;
 	}
 
-	auto d = std::make_shared<Private>();
+	auto d = std::make_shared<LegacyRsaPublicKeyPrivate>();
 	d->key = std::move(key);
 	d->der = QByteArray(subjectPublicKeyInfo.data(), int(subjectPublicKeyInfo.size()));
 

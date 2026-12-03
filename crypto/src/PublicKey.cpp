@@ -19,7 +19,7 @@ PublicKey& PublicKey::operator=(PublicKey&& other) noexcept = default;
 
 
 
-PublicKey::PublicKey(std::shared_ptr<const Private> d) :
+PublicKey::PublicKey(std::shared_ptr<const PublicKeyPrivate> d) :
 	d(std::move(d))
 {
 }
@@ -264,7 +264,7 @@ std::optional<PublicKey> Internal::Access::toPublicKey(const char* operation, Ev
 		return std::nullopt;
 	}
 
-	auto d = std::make_shared<PublicKey::Private>();
+	auto d = std::make_shared<PublicKeyPrivate>();
 	d->key = std::move(key);
 	d->algorithm = algorithm;
 	d->der = std::move(der);
