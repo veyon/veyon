@@ -49,11 +49,7 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		LinuxKeyboardMappingTest.cpp
 	)
 
-	target_include_directories(LinuxKeyboardMappingTest PRIVATE
-		${CMAKE_SOURCE_DIR}/3rdparty/libfakekey
-		${CMAKE_SOURCE_DIR}/core/src
-		${CMAKE_SOURCE_DIR}/core/src/Configuration
-	)
+	target_include_directories(LinuxKeyboardMappingTest PRIVATE ${CMAKE_SOURCE_DIR}/3rdparty/libfakekey)
 
 	target_link_libraries(LinuxKeyboardMappingTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
@@ -80,7 +76,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		LinuxSessionControlTest.cpp
 	)
 	set_default_target_properties(LinuxSessionControlTest)
-
 
 	target_link_libraries(LinuxSessionControlTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
@@ -196,7 +191,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 	set_default_target_properties(LinuxServerHostKeyPolicyTest)
 
-
 	target_link_libraries(LinuxServerHostKeyPolicyTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
@@ -262,7 +256,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		LinuxSecretStorageTest.cpp
 	)
 	set_default_target_properties(LinuxSecretStorageTest)
-
 
 	target_link_libraries(LinuxSecretStorageTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
