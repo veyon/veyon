@@ -48,9 +48,12 @@ The identifier is registered in three complementary ways:
 
 1. **Host app registry** — with xdg-desktop-portal ≥ 1.19.4, `PortalSession`
    calls `org.freedesktop.host.portal.Registry.Register("io.veyon.veyon-server")`
-   on a session bus connection of its own whenever it starts a session. All
-   other portal calls go to the portal instance which answered, so a restarted
-   portal sees `Register` first. Older portals derive the app_id from the
+   on a session bus connection of its own whenever it starts a session. Before
+   that it starts the portal through the bus if needed (`StartServiceByName`,
+   best effort) and asks the bus for its unique name (`GetNameOwner`), since
+   replies don't carry the name of their sender in Qt >= 6.7. `Register` and
+   all other portal calls go to that unique name with auto-start off, so a
+   restarted portal sees `Register` first. Older portals derive the app_id from the
    systemd scope of the process. The portal doesn't take the app_id from
    well-known bus names.
 

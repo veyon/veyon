@@ -17,6 +17,8 @@
 #include "PortalInputDispatcher.h"
 #include "PortalPointerMapping.h"
 
+class QDeadlineTimer;
+
 /**
  * @brief Manages an XDG Desktop Portal RemoteDesktop session.
  *
@@ -138,9 +140,15 @@ private:
 	static constexpr int RegistryCallTimeout = 5000;
 
 	static QDBusConnection portalConnection();
+	// a reply or error of a portal instance, not an error of the bus or of Qt
+	static bool isPortalAnswer(const QDBusMessage& reply);
+	// unique name of the running portal instance, started through the bus if needed; empty if there
+	// is none, with the reason in error
+	QString portalInstance(const QDeadlineTimer& deadline, QString& error);
 	// portal >= 1.19.4: app ID of this connection (org.freedesktop.host.portal.Registry), before any
-	// other call to a portal instance; false if the portal can't be reached, then nothing else may
-	// be called yet
+	// other call to a portal instance, sent to the unique name of the running instance (asked from
+	// the bus, see portalInstance()); false if the portal can't be reached, then nothing else may be
+	// called yet
 	bool registerHostAppId();
 	QDBusMessage portalCall(const QString& path, const QString& interface, const QString& method,
 							const QVariantList& arguments = {}) const;

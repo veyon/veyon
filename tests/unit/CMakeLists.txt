@@ -180,6 +180,29 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		set_tests_properties(PortalSessionTest PROPERTIES
 			ENVIRONMENT "VEYON_TEST_PRIVATE_SESSION_BUS=1;QT_QPA_PLATFORM=offscreen"
 			TIMEOUT 60)
+
+		# the same with a portal the bus can't start (no .service file), only the test's own instance
+		file(WRITE ${PORTAL_SESSION_TEST_BUS_DIR}/session-without-activation.conf
+"<!DOCTYPE busconfig PUBLIC \"-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN\"
+ \"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd\">
+<busconfig>
+	<type>session</type>
+	<listen>unix:tmpdir=/tmp</listen>
+	<auth>EXTERNAL</auth>
+	<policy context=\"default\">
+		<allow send_destination=\"*\" eavesdrop=\"true\"/>
+		<allow eavesdrop=\"true\"/>
+		<allow own=\"*\"/>
+	</policy>
+</busconfig>
+")
+
+		add_test(NAME PortalSessionTestWithoutActivation
+			COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} --config-file=${PORTAL_SESSION_TEST_BUS_DIR}/session-without-activation.conf
+				-- $<TARGET_FILE:PortalSessionTest>)
+		set_tests_properties(PortalSessionTestWithoutActivation PROPERTIES
+			ENVIRONMENT "VEYON_TEST_PRIVATE_SESSION_BUS=1;VEYON_TEST_WITHOUT_PORTAL_ACTIVATION=1;QT_QPA_PLATFORM=offscreen"
+			TIMEOUT 60)
 	endif()
 
 	add_executable(VncProtocolRobustnessTest
