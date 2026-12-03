@@ -2,12 +2,46 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "InputBlockHelper.h"
-#include "LinuxInputDeviceFunctions.h"
+#include "InputDeviceFunctions.h"
 #include "LinuxKeyboardShortcutTrapper.h"
 #include "PlatformServiceFunctions.h"
 
+#include <X11/XKBlib.h>
 
-LinuxInputDeviceFunctions::LinuxInputDeviceFunctions() :
+namespace Veyon::Platform {
+
+class InputDeviceFunctionsPrivate
+{
+public:
+	InputDeviceFunctionsPrivate();
+	~InputDeviceFunctionsPrivate();
+
+	void enableInputDevices();
+	void disableInputDevices();
+
+	KeyboardShortcutTrapper* createKeyboardShortcutTrapper(QObject* parent);
+
+private:
+	void setEmptyKeyMapTable();
+	void restoreKeyMapTable();
+
+	void disableInputDevicesWayland();
+	void enableInputDevicesWayland();
+
+	bool m_inputDevicesDisabled{false};
+	void* m_origKeyTable{nullptr};
+	int m_keyCodeMin{0};
+	int m_keyCodeMax{0};
+	int m_keyCodeCount{0};
+	int m_keySymsPerKeyCode{0};
+
+	const bool m_isWaylandSession;
+	InputBlockHelper* m_inputBlockHelper{nullptr};
+};
+
+
+
+InputDeviceFunctionsPrivate::InputDeviceFunctionsPrivate() :
 	m_isWaylandSession(qEnvironmentVariableIsSet("WAYLAND_DISPLAY"))
 {
 	if (m_isWaylandSession)
@@ -16,15 +50,14 @@ LinuxInputDeviceFunctions::LinuxInputDeviceFunctions() :
 	}
 }
 
-LinuxInputDeviceFunctions::~LinuxInputDeviceFunctions()
+InputDeviceFunctionsPrivate::~InputDeviceFunctionsPrivate()
 {
 	delete m_inputBlockHelper;
 }
 
-#include <X11/XKBlib.h>
 
 
-void LinuxInputDeviceFunctions::enableInputDevices()
+void InputDeviceFunctionsPrivate::enableInputDevices()
 {
 	if (m_isWaylandSession)
 	{
@@ -43,7 +76,7 @@ void LinuxInputDeviceFunctions::enableInputDevices()
 
 
 
-void LinuxInputDeviceFunctions::disableInputDevices()
+void InputDeviceFunctionsPrivate::disableInputDevices()
 {
 	if (m_inputDevicesDisabled)
 		return;
@@ -58,14 +91,14 @@ void LinuxInputDeviceFunctions::disableInputDevices()
 
 
 
-KeyboardShortcutTrapper* LinuxInputDeviceFunctions::createKeyboardShortcutTrapper(QObject* parent)
+KeyboardShortcutTrapper* InputDeviceFunctionsPrivate::createKeyboardShortcutTrapper(QObject* parent)
 {
 	return new LinuxKeyboardShortcutTrapper(parent);
 }
 
 
 
-void LinuxInputDeviceFunctions::setEmptyKeyMapTable()
+void InputDeviceFunctionsPrivate::setEmptyKeyMapTable()
 {
 	if (m_origKeyTable)
 		XFree(m_origKeyTable);
@@ -95,7 +128,7 @@ void LinuxInputDeviceFunctions::setEmptyKeyMapTable()
 
 
 
-void LinuxInputDeviceFunctions::restoreKeyMapTable()
+void InputDeviceFunctionsPrivate::restoreKeyMapTable()
 {
 	Display* display = XOpenDisplay(nullptr);
 
@@ -115,7 +148,7 @@ void LinuxInputDeviceFunctions::restoreKeyMapTable()
 // Wayland input device blocking via privileged daemon (EVIOCGRAB)
 // ---------------------------------------------------------------------------
 
-void LinuxInputDeviceFunctions::disableInputDevicesWayland()
+void InputDeviceFunctionsPrivate::disableInputDevicesWayland()
 {
 	if (m_inputBlockHelper)
 		m_inputBlockHelper->block();
@@ -123,8 +156,42 @@ void LinuxInputDeviceFunctions::disableInputDevicesWayland()
 
 
 
-void LinuxInputDeviceFunctions::enableInputDevicesWayland()
+void InputDeviceFunctionsPrivate::enableInputDevicesWayland()
 {
 	if (m_inputBlockHelper)
 		m_inputBlockHelper->unblock();
 }
+
+
+
+InputDeviceFunctions::InputDeviceFunctions() :
+	d(std::make_unique<InputDeviceFunctionsPrivate>())
+{
+}
+
+
+
+InputDeviceFunctions::~InputDeviceFunctions() = default;
+
+
+
+void InputDeviceFunctions::enableInputDevices()
+{
+	d->enableInputDevices();
+}
+
+
+
+void InputDeviceFunctions::disableInputDevices()
+{
+	d->disableInputDevices();
+}
+
+
+
+KeyboardShortcutTrapper* InputDeviceFunctions::createKeyboardShortcutTrapper(QObject* parent)
+{
+	return d->createKeyboardShortcutTrapper(parent);
+}
+
+} // namespace Veyon::Platform

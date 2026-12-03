@@ -8,9 +8,9 @@
 #include "WindowsServiceCore.h"
 #include "SasEventListener.h"
 #include "WindowsCoreFunctions.h"
-#include "WindowsInputDeviceFunctions.h"
 #include "WindowsServerProcess.h"
 #include "WtsSessionManager.h"
+#include "WindowsInterception.h"
 
 
 WindowsServiceCore* WindowsServiceCore::s_instance = nullptr;
@@ -55,7 +55,7 @@ bool WindowsServiceCore::runAsService()
 	static const std::array<SERVICE_TABLE_ENTRY, 2> dispatchTable = {{{m_name.get(), serviceMainStatic},
 																	  {nullptr, nullptr}}};
 
-	WindowsInputDeviceFunctions::checkInterceptionInstallation();
+	WindowsInterception::checkInstallation();
 
 	if (!StartServiceCtrlDispatcher(dispatchTable.data()))
 	{

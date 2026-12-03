@@ -128,7 +128,7 @@ VeyonCore::~VeyonCore()
 	m_pluginManager = nullptr;
 
 	// after the plugins, which may use it while being destroyed; its own destructors may use it as
-	// well (e.g. WindowsInputDeviceFunctions re-enabling input devices)
+	// well (e.g. InputDeviceFunctions re-enabling input devices on Windows)
 	delete m_platformObject;
 	m_platformObject = nullptr;
 	m_platformPlugin = nullptr;

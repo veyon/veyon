@@ -112,7 +112,6 @@ set(veyoncore_SOURCES
 	src/PasswordDialog.ui
 	src/PlatformCoreFunctions.h
 	src/PlatformFilesystemFunctions.h
-	src/PlatformInputDeviceFunctions.h
 	src/PlatformPluginInterface.h
 	src/PlatformSecretFunctions.h
 	src/PlatformServiceFunctions.h
@@ -298,8 +297,11 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsDeviceFunctions.h
 		src/platform/windows/WindowsFilesystemFunctions.cpp
 		src/platform/windows/WindowsFilesystemFunctions.h
-		src/platform/windows/WindowsInputDeviceFunctions.cpp
-		src/platform/windows/WindowsInputDeviceFunctions.h
+		src/platform/windows/InputDeviceFunctionsWindows.cpp
+		src/platform/windows/WindowsInterception.cpp
+		src/platform/windows/WindowsInterception.h
+		src/platform/windows/WindowsOnScreenKeyboard.cpp
+		src/platform/windows/WindowsOnScreenKeyboard.h
 		src/platform/windows/WindowsKeyboardShortcutTrapper.cpp
 		src/platform/windows/WindowsKeyboardShortcutTrapper.h
 		src/platform/windows/WindowsLogFileDirectory.cpp
@@ -347,8 +349,7 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxDesktopIntegration.h
 		src/platform/linux/LinuxFilesystemFunctions.cpp
 		src/platform/linux/LinuxFilesystemFunctions.h
-		src/platform/linux/LinuxInputDeviceFunctions.cpp
-		src/platform/linux/LinuxInputDeviceFunctions.h
+		src/platform/linux/InputDeviceFunctionsLinux.cpp
 		src/platform/linux/LinuxKeyboardInput.cpp
 		src/platform/linux/LinuxKeyboardInput.h
 		src/platform/linux/LinuxKeyboardShortcutTrapper.h
@@ -382,7 +383,7 @@ elseif(VEYON_BUILD_LINUX)
 else()
 	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
 endif()
-list(APPEND veyoncore_SOURCES src/platform/NetworkFunctions.h src/platform/Platform.h ${platform_SOURCES})
+list(APPEND veyoncore_SOURCES src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h ${platform_SOURCES})
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/builddata.qrc.in ${CMAKE_CURRENT_BINARY_DIR}/builddata.qrc)
 set(core_RESOURCES
@@ -511,7 +512,7 @@ elseif(VEYON_BUILD_LINUX)
 	# X11 headers define macros such as None
 	set_source_files_properties(
 		src/platform/linux/LinuxCoreFunctions.cpp
-		src/platform/linux/LinuxInputDeviceFunctions.cpp
+		src/platform/linux/InputDeviceFunctionsLinux.cpp
 		src/platform/linux/LinuxKeyboardInput.cpp
 		src/platform/linux/LinuxUserFunctions.cpp
 		PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)

@@ -12,7 +12,6 @@
 
 #include "VeyonConfiguration.h"
 #include "WindowsCoreFunctions.h"
-#include "WindowsInputDeviceFunctions.h"
 #include "WindowsPlatformConfiguration.h"
 #include "WindowsUserFunctions.h"
 #include "WtsSessionManager.h"
@@ -24,6 +23,7 @@
 #define XK_MISCELLANY
 
 #include "keysymdef.h"
+#include "WindowsOnScreenKeyboard.h"
 #endif
 
 #include <vector>
@@ -263,7 +263,7 @@ bool WindowsUserFunctions::performLogon(const QString& username, const Password&
 		}
 	};
 
-	WindowsInputDeviceFunctions::stopOnScreenKeyboard();
+	WindowsOnScreenKeyboard::stop();
 
 	ctrlAltDel();
 
