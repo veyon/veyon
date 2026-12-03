@@ -1021,7 +1021,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Név: %1</translation>
@@ -1728,71 +1728,12 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>%1 kiszolgálóhoz nem sikerült elküldeni a funkcióvezérlő üzenetet.</translation>
     </message>
     <message>
-        <source>Failed to control feature on host %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Feature-related CLI operations</source>
         <translation>Funkciókhoz kapcsolódó CLI műveletek</translation>
     </message>
     <message>
         <source>Commands for controlling features</source>
         <translation>Funkcióvezérlés parancsai</translation>
-    </message>
-</context>
-<context>
-    <name>FileCollectController</name>
-    <message>
-        <source>The collection was cancelled.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was interrupted.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The announced file size is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file name is not supported on this computer.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path contains a hidden directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path is outside of the collection directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file already exists.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file is larger than announced.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be written.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file was skipped on the computer because it is still open in an application.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was not started.</source>
-        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1877,18 +1818,6 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>&quot;%1&quot; kimeneti mappa nem létezik, és nem is hozható létre. Ellenőrizd a konfigurációt és a konfigurált célmappa fájlengedélyeit.</translation>
     </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1904,18 +1833,6 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <source>Number of files</source>
         <translation>Fájlok száma</translation>
     </message>
-    <message>
-        <source>1 file could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 files could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 (%2 not collected)</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1926,10 +1843,6 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>Settings for distributing files</source>
         <translation>Fájlok elosztására vonatkozó beállítások</translation>
-    </message>
-    <message>
-        <source>Allow master to choose the destination directory</source>
-        <translation>A mester választhatja meg a célmappát</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -2155,18 +2068,6 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>Biztos, hogy kihagyod %1 fájl átvitelét?</translation>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because its name is invalid.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2645,7 +2546,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation>Felhasználói csoportok lekérdezése felhasználói attribútumból</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -3248,8 +3149,8 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Beállítások mentése fájlba</translation>
     </message>
     <message>
-        <source>Ctrl+Shift+S</source>
-        <translation type="unfinished"/>
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3328,32 +3229,12 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>%1 Veyon Konfigurátor</translation>
     </message>
     <message>
-        <source>Apply configuration (%1)</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Load settings from file</source>
         <translation>Beállítások betöltése fájlból</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>JSON fájlok (*.json)</translation>
-    </message>
-    <message>
-        <source>Could not open the file %1 for reading: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file %1 does not contain valid settings.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not open the file %1 for writing: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not write the settings to the file %1.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3644,15 +3525,15 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation>Monitorozási nézet</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation>Láthatósági mód</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation>Méretarány</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Normal</source>
@@ -3668,7 +3549,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation>Rácstávolság</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Image quality</source>
@@ -3676,15 +3557,15 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Display label</source>
-        <translation>Megjelenített felirat</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation>Frissítési gyakoriság</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation>Rácsméretezési mód</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3770,12 +3651,8 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
         <translation>A távolról elérhető képernyők tulajdonságainak lekérdezése</translation>
     </message>
     <message>
-        <source>Identify users</source>
-        <translation>Felhasználók azonosítása</translation>
-    </message>
-    <message>
-        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
-        <translation type="unfinished"/>
+        <source>Identify users in guest sessions</source>
+        <translation>Felhasználók azonosítása vendégmunkamenetekben</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3795,7 +3672,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Helyszínek/számítógépek</translation>
@@ -3863,7 +3740,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation>Képernyőmegosztási jóváhagyás megjegyzése újraindítások után is</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -4364,12 +4241,6 @@ Typically this is required to support terminal servers.</source>
         <translation>A funkció bekapcsolása esetén a szerver minden egyes számítógépen létrejövő interaktív munkamenethez külön szerverfolyamatot indít.</translation>
     </message>
     <message>
-        <source>Enter the full path of a registry value to read in the context of the session user.
-
-Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Aktív munkamenet mód (egyetlen kiszolgálópéldány az aktív hely vagy távoli munkamenethez)</translation>
     </message>
@@ -4458,6 +4329,14 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation>Egy beállításkulcs értéke</translation>
     </message>
     <message>
+        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+
+Example: [^-]*-(PC[0-9]*)</source>
+        <translation>Opcionálisan írj egy reguláris kifejezést a számítógépnév egy részének kinyeréséhez, és használd ezt a számítógép megjelenített neveként.
+
+Példa: [^-]*-(PC[0-9]*)</translation>
+    </message>
+    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation>Engedélyezd, ha egyetlen Veyon szerver példányt kell elindítani az jelenleg aktív munkamenethez, függetlenül attól, hogy helyi vagy távoli.</translation>
     </message>
@@ -4471,7 +4350,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Szolgáltatásvezérlés</translation>
@@ -4895,7 +4774,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon szolgáltatás</translation>
@@ -4971,16 +4850,8 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
-        <source>Show help about command</source>
-        <translation>Parancsról segítség megjelenítése</translation>
-    </message>
-    <message>
         <source>Run WebAPI server</source>
         <translation>WebAPI-szerver futtatása</translation>
-    </message>
-    <message>
-        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>

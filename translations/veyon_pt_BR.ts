@@ -604,7 +604,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
-        <translation>Este comando exclui a chave de autenticação &lt;KEY&gt; do diretório de chaves configurado. Observe que uma chave não pode ser recuperada depois de excluída.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>FILE</source>
@@ -1019,7 +1019,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation type="unfinished"/>
@@ -1627,11 +1627,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Displays a list with the names of all available features.</source>
-        <translation>Exibe uma lista com os nomes de todas as funcionalidades disponíveis.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Displays a table with detailed information about all available features. This information include a description, the UID, the name of the plugin providing the respective feature and some other implementation-related details.</source>
-        <translation>Exibe uma tabela com informações detalhadas sobre todas as funcionalidades disponíveis. Essas informações incluem uma descrição, o UID, o nome do plugin que fornece a respectiva funcionalidade e alguns outros detalhes relacionados à implementação.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>HOST ADDRESS</source>
@@ -1647,7 +1647,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation>Inicia a funcionalidade especificada no host especificado, conectando-se ao Veyon Server em execução remotamente. A funcionalidade pode ser especificada por nome ou UID. Use o comando ``show`` para ver todas as funcionalidades disponíveis. Dependendo da funcionalidade, é preciso especificar argumentos adicionais (como a mensagem de texto a ser exibida) codificados como uma única string JSON. Consulte a documentação para desenvolvedores para mais informações</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -1667,7 +1667,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation>Encerra a funcionalidade especificada no host especificado, conectando-se ao Veyon Server em execução remotamente. A funcionalidade pode ser especificada por nome ou UID. Use o comando ``show`` para ver todas as funcionalidades disponíveis.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -1726,70 +1726,11 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Failed to control feature on host %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Feature-related CLI operations</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Commands for controlling features</source>
-        <translation type="unfinished"/>
-    </message>
-</context>
-<context>
-    <name>FileCollectController</name>
-    <message>
-        <source>The collection was cancelled.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was interrupted.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The announced file size is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file name is not supported on this computer.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path contains a hidden directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path is outside of the collection directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file already exists.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file is larger than announced.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be written.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file was skipped on the computer because it is still open in an application.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was not started.</source>
         <translation type="unfinished"/>
     </message>
 </context>
@@ -1805,7 +1746,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation>Tratamento de subpastas</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
@@ -1813,11 +1754,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File pattern</source>
-        <translation>Padrão de arquivos</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation>Diretório de destino local</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
@@ -1825,11 +1766,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation>Diretório de origem nos computadores remotos</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
-        <translation>Padrão</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Files in source directory only</source>
@@ -1875,18 +1816,6 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation type="unfinished"/>
     </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1902,18 +1831,6 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation type="unfinished"/>
     </message>
-    <message>
-        <source>1 file could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 files could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 (%2 not collected)</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1923,15 +1840,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation>Configurações para distribuição de arquivos</translation>
-    </message>
-    <message>
-        <source>Allow master to choose the destination directory</source>
-        <translation>Permitir que o master escolha o diretório de destino</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation>Configurações para coletar arquivos</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No</source>
@@ -2019,7 +1932,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation>Coletar arquivos recursivamente</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Destination directory (remote):</source>
@@ -2152,18 +2065,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because its name is invalid.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -2343,7 +2244,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Include user groups from domain</source>
-        <translation>Incluir grupos de usuários do domínio</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Missing user groups backend</source>
@@ -2407,7 +2308,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query timeout</source>
-        <translation>Tempo limite da consulta</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Bind DN</source>
@@ -2535,7 +2436,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
-        <translation>Nomes de host armazenados como nomes de domínio totalmente qualificados (FQDN, p. ex. myhost.example.org)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. room or computerLab</source>
@@ -2639,15 +2540,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query options</source>
-        <translation>Opções de consulta</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation>Consultar grupos de usuários a partir de atributo do usuário</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
-        <translation>Consultar grupos de usuários aninhados (suportado somente pelo AD)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Group member identification</source>
@@ -2655,11 +2556,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation>Nome distinto (Samba/AD/FreeIPA)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
-        <translation>Atributo configurado para nome de login do usuário ou nome de host do computador (OpenLDAP)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer locations identification</source>
@@ -2679,7 +2580,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Location attribute in computer objects</source>
-        <translation>Atributo de local em objetos de computador</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Integration tests</source>
@@ -3055,7 +2956,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation>Mapear estrutura de contêineres/OUs 1:1 para locais</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3117,15 +3018,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Custom PAM service for user authentication</source>
-        <translation>Serviço PAM personalizado para autenticação de usuário</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User sessions</source>
-        <translation>Sessões de usuário</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Minimum session lifetime before server start</source>
-        <translation>Tempo mínimo de sessão antes do início do servidor</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User login</source>
@@ -3133,7 +3034,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Login key sequence</source>
-        <translation>Sequência de teclas de login</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Input start delay</source>
@@ -3141,11 +3042,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation>Intervalo de pressionamento de teclas para entrada de texto</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation>Intervalo de pressionamento de teclas para controlar campos de entrada</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3232,8 +3133,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Salvar configurações para arquivo</translation>
     </message>
     <message>
-        <source>Ctrl+Shift+S</source>
-        <translation type="unfinished"/>
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3297,11 +3198,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Slideshow</source>
-        <translation>Apresentação de slides</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Spotlight</source>
-        <translation>Destaque</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Only show computers with logged on users</source>
@@ -3312,32 +3213,12 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Apply configuration (%1)</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Load settings from file</source>
         <translation>Carregar configurações de um arquivo</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>arquivos JSON (*.json)</translation>
-    </message>
-    <message>
-        <source>Could not open the file %1 for reading: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file %1 does not contain valid settings.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not open the file %1 for writing: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not write the settings to the file %1.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3426,7 +3307,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Text color</source>
-        <translation>Cor do texto</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source> ms</source>
@@ -3466,7 +3347,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Sort order</source>
-        <translation>Ordem de classificação</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Highest</source>
@@ -3490,7 +3371,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation>Identificar usuários em sessões de convidado</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Never</source>
@@ -3510,7 +3391,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation>Extensão da identidade de usuários convidados</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -3534,31 +3415,31 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Perform access control</source>
-        <translation>Realizar controle de acesso</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Automatically select current location</source>
-        <translation>Selecionar automaticamente o local atual</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Automatically adjust computer icon size</source>
-        <translation>Ajustar automaticamente o tamanho dos ícones dos computadores</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Automatically open computer select panel</source>
-        <translation>Abrir automaticamente o painel de seleção de computadores</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer locations</source>
-        <translation>Locais dos computadores</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Show current location only</source>
-        <translation>Mostrar somente o local atual</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Allow adding hidden locations manually</source>
-        <translation>Permitir adicionar locais ocultos manualmente</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hide local computer</source>
@@ -3566,11 +3447,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Hide local session</source>
-        <translation>Ocultar sessão local</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hide empty locations</source>
-        <translation>Ocultar locais vazios</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hide computer filter field</source>
@@ -3590,7 +3471,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Show confirmation dialog for potentially unsafe actions</source>
-        <translation>Mostrar caixa de diálogo de confirmação para ações potencialmente inseguras</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Feature on computer double click:</source>
@@ -3598,7 +3479,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Open feature windows on the same screen as the main window</source>
-        <translation>Abrir janelas de funcionalidades na mesma tela da janela principal</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Features</source>
@@ -3618,23 +3499,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation>Sempre expandir todos os locais</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configuration templates</source>
-        <translation>Modelos de configuração</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation>Visualização de monitoramento</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation>Modo de visibilidade</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation>Proporção de tela</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Normal</source>
@@ -3650,23 +3531,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation>Espaçamento da grade</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Image quality</source>
-        <translation>Qualidade de imagem</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Display label</source>
-        <translation>Rótulo de exibição</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation>Taxa de atualização</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation>Modo de dimensionamento da grade</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3686,11 +3567,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer name source</source>
-        <translation>Origem do nome do computador</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
-        <translation>Padrão</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Host address</source>
@@ -3710,7 +3591,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Session metadata</source>
-        <translation>Metadados da sessão</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full name of user</source>
@@ -3722,7 +3603,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer UID role</source>
-        <translation>Função do UID do computador</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Session meta data hash</source>
@@ -3752,11 +3633,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Identify users</source>
-        <translation>Identificar usuários</translation>
-    </message>
-    <message>
-        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <source>Identify users in guest sessions</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -3777,7 +3654,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation type="unfinished"/>
@@ -3845,7 +3722,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation>Lembrar a aprovação do compartilhamento de tela entre reinicializações</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -3946,7 +3823,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
-        <translation>Este comando envia um pacote Wake-on-LAN (WOL) por broadcast para a rede a fim de ligar o computador com o endereço MAC informado.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -4294,15 +4171,15 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Show notification when an unauthorized access is blocked</source>
-        <translation>Mostrar notificação quando um acesso não autorizado for bloqueado</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Show notification on remote connection</source>
-        <translation>Mostrar notificação em conexão remota</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation>Número máximo de conexões simultâneas ao servidor</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
@@ -4334,11 +4211,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Session mode</source>
-        <translation>Modo de sessão</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Local session mode (single server instance for primary local session)</source>
-        <translation>Modo de sessão local (instância única do servidor para a sessão local primária)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
@@ -4346,38 +4223,32 @@ Typically this is required to support terminal servers.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Enter the full path of a registry value to read in the context of the session user.
-
-Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <source>Active session mode (single server instance for active local or remote session)</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Active session mode (single server instance for active local or remote session)</source>
-        <translation>Modo de sessão ativa (instância única do servidor para a sessão local ou remota ativa)</translation>
-    </message>
-    <message>
         <source>Multi session mode (distinct server instance for each local and remote desktop session)</source>
-        <translation>Modo multissessão (instância de servidor distinta para cada sessão local e de área de trabalho remota)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximum session count</source>
-        <translation>Número máximo de sessões</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Network port numbers</source>
-        <translation>Números de porta de rede</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Veyon server</source>
-        <translation>Servidor Veyon</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Internal VNC server</source>
-        <translation>Servidor VNC interno</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Feature manager</source>
-        <translation>Gerenciador de funcionalidades</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Demo server</source>
@@ -4385,7 +4256,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Miscellaneous settings</source>
-        <translation>Configurações diversas</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable firewall exception</source>
@@ -4397,7 +4268,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Disable clipboard synchronization</source>
-        <translation>Desabilitar sincronização da área de transferência</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>VNC server</source>
@@ -4421,11 +4292,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation>Metadados da sessão</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Content</source>
-        <translation>Conteúdo</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -4440,23 +4311,31 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+
+Example: [^-]*-(PC[0-9]*)</source>
+        <translation>Opcionalmente, insira uma expressão regular com uma captura para extrair uma parte do nome do computador e usá-la como nome de exibição do computador.
+
+Exemplo: [^-]*-(PC[0-9]*)</translation>
+    </message>
+    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Environment variable name</source>
-        <translation>Nome da variável de ambiente</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation>Nome da chave do registro</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
-        <translation>Controle do serviço</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Starting %1</source>
@@ -4588,7 +4467,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Spotlight</source>
-        <translation>Destaque</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please select at least one computer to add.</source>
@@ -4721,11 +4600,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Enable Desktop Duplication Engine on Windows 8 and newer</source>
-        <translation>Habilitar Desktop Duplication Engine no Windows 8 e mais recentes</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable multi monitor support</source>
-        <translation>Habilitar suporte a múltiplos monitores</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable capturing of layered (semi-transparent) windows</source>
@@ -4877,10 +4756,10 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
-        <translation>Veyon Service</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4895,19 +4774,19 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Network port</source>
-        <translation>Porta de rede</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable WebAPI server</source>
-        <translation>Ativar servidor WebAPI</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection settings</source>
-        <translation>Configurações de conexão</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation>Tempo de vida</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source> h</source>
@@ -4919,27 +4798,27 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Idle timeout</source>
-        <translation>Tempo limite de inatividade</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Authentication timeout</source>
-        <translation>Tempo limite de autenticação</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximum number of open connections</source>
-        <translation>Número máximo de conexões abertas</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection encryption</source>
-        <translation>Criptografia da conexão</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>TLS certificate file</source>
-        <translation>Arquivo de certificado TLS</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>TLS private key file</source>
-        <translation>Arquivo de chave privada TLS</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>...</source>
@@ -4947,21 +4826,13 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use HTTPS with TLS 1.3 instead of HTTP</source>
-        <translation>Usar HTTPS com TLS 1.3 em vez de HTTP</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>WebApiPlugin</name>
     <message>
-        <source>Show help about command</source>
-        <translation>Mostrar ajuda sobre comando</translation>
-    </message>
-    <message>
         <source>Run WebAPI server</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -5024,7 +4895,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Confirm legal notice (message displayed before user logs in)</source>
-        <translation>Confirmar aviso legal (mensagem exibida antes do login do usuário)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Screen lock</source>
@@ -5044,27 +4915,27 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation>Usar esquema de energia personalizado com botões de energia e suspensão desabilitados</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Use input device interception driver</source>
-        <translation>Usar driver de interceptação de dispositivos de entrada</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation>Desabilitar touchpads e telas sensíveis ao toque</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation>Desabilitar dispositivos de teclado</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation>Desabilitar dispositivos de mouse</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Handling of interfering windows</source>
-        <translation>Tratamento de janelas interferentes</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>

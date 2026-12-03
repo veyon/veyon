@@ -1023,7 +1023,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Nom: %1</translation>
@@ -1730,71 +1730,12 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
         <translation>No s&apos;ha pogut enviar el missatge de control de característiques a l&apos;amfitrió %1</translation>
     </message>
     <message>
-        <source>Failed to control feature on host %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Feature-related CLI operations</source>
         <translation>Operacions CLI relacionades amb les característiques</translation>
     </message>
     <message>
         <source>Commands for controlling features</source>
         <translation>Ordres per a les funcions de control</translation>
-    </message>
-</context>
-<context>
-    <name>FileCollectController</name>
-    <message>
-        <source>The collection was cancelled.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was interrupted.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The announced file size is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file name is not supported on this computer.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path contains a hidden directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path is outside of the collection directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file already exists.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file is larger than announced.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be written.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file was skipped on the computer because it is still open in an application.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was not started.</source>
-        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1809,7 +1750,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation>Tractament de les subcarpetes</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
@@ -1817,11 +1758,11 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>File pattern</source>
-        <translation>Patró de fitxers</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation>Directori de destinació local</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
@@ -1829,7 +1770,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation>Directori d&apos;origen als ordinadors remots</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
@@ -1879,18 +1820,6 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation type="unfinished"/>
     </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1906,18 +1835,6 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
         <source>Number of files</source>
         <translation type="unfinished"/>
     </message>
-    <message>
-        <source>1 file could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 files could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 (%2 not collected)</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1927,15 +1844,11 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation>Paràmetres per a la distribució de fitxers</translation>
-    </message>
-    <message>
-        <source>Allow master to choose the destination directory</source>
-        <translation>Permet que el Master triï el directori de destinació</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation>Paràmetres per a recollir fitxers</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No</source>
@@ -2023,7 +1936,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation>Recull els fitxers recursivament</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Destination directory (remote):</source>
@@ -2156,18 +2069,6 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because its name is invalid.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -2347,7 +2248,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Include user groups from domain</source>
-        <translation>Inclou els grups d&apos;usuaris del domini</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Missing user groups backend</source>
@@ -2411,7 +2312,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Query timeout</source>
-        <translation>Temps d&apos;espera de la consulta</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Bind DN</source>
@@ -2647,7 +2548,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation>Consulta els grups d&apos;usuaris a partir d&apos;un atribut de l&apos;usuari</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -2659,7 +2560,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation>Nom distintiu (Samba/AD/FreeIPA)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
@@ -3073,7 +2974,7 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation>Fes correspondre 1:1 l&apos;estructura de contenidors/OU amb les ubicacions</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3159,11 +3060,11 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation>Interval de pulsació de tecles per a l&apos;entrada de text</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation>Interval de pulsació de tecles per controlar els camps d&apos;entrada</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3250,8 +3151,8 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
         <translation>Desa els ajustaments en un fitxer</translation>
     </message>
     <message>
-        <source>Ctrl+Shift+S</source>
-        <translation type="unfinished"/>
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3330,32 +3231,12 @@ Assegureu-vos que els noms de les claus que pertanyen entre si són idèntics en
         <translation>Configurador del Veyon %1</translation>
     </message>
     <message>
-        <source>Apply configuration (%1)</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Load settings from file</source>
         <translation>Carrega ajustaments des d&apos;un fitxer</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>Fitxers JSON (*.json)</translation>
-    </message>
-    <message>
-        <source>Could not open the file %1 for reading: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file %1 does not contain valid settings.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not open the file %1 for writing: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not write the settings to the file %1.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3508,7 +3389,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation>Identifica els usuaris a les sessions de convidat</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Never</source>
@@ -3528,7 +3409,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation>Extensió de la identitat dels usuaris convidats</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -3636,7 +3517,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation>Expandeix sempre totes les ubicacions</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configuration templates</source>
@@ -3644,15 +3525,15 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation>Vista de monitoratge</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation>Mode de visibilitat</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation>Relació d&apos;aspecte</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Normal</source>
@@ -3668,23 +3549,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation>Espaiat de la graella</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Image quality</source>
-        <translation>Qualitat de la imatge</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Display label</source>
-        <translation>Etiqueta que es mostra</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation>Freqüència d&apos;actualització</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation>Mode de dimensionament de la graella</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3704,7 +3585,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer name source</source>
-        <translation>Font del nom de l&apos;ordinador</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
@@ -3740,7 +3621,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer UID role</source>
-        <translation>Rol de l&apos;UID de l&apos;ordinador</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Session meta data hash</source>
@@ -3770,11 +3651,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Identify users</source>
-        <translation>Identifica els usuaris</translation>
-    </message>
-    <message>
-        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <source>Identify users in guest sessions</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -3795,7 +3672,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Ubicacions/ordinadors</translation>
@@ -3863,7 +3740,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation>Recorda l&apos;aprovació de compartició de pantalla entre reinicis</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -4322,7 +4199,7 @@ Deseu el vostre treball i tanqueu tots els programes.</translation>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation>Nombre màxim de connexions simultànies al servidor</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
@@ -4365,12 +4242,6 @@ Deseu el vostre treball i tanqueu tots els programes.</translation>
 Typically this is required to support terminal servers.</source>
         <translation>Si activeu aquesta opció, el servei iniciarà un procés de servidor per a cada sessió interactiva en un ordinador.
 Normalment es requereix per a donar suport als servidors de terminals.</translation>
-    </message>
-    <message>
-        <source>Enter the full path of a registry value to read in the context of the session user.
-
-Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4461,6 +4332,12 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation>Valor d&apos;una clau de registre</translation>
     </message>
     <message>
+        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+
+Example: [^-]*-(PC[0-9]*)</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation type="unfinished"/>
     </message>
@@ -4470,11 +4347,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation>Nom de la clau del registre</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Control del servei</translation>
@@ -4898,7 +4775,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Servei Veyon</translation>
@@ -4974,16 +4851,8 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
-        <source>Show help about command</source>
-        <translation>Mostra l&apos;ajuda sobre l&apos;ordre</translation>
-    </message>
-    <message>
         <source>Run WebAPI server</source>
         <translation>Executa el servidor WebAPI</translation>
-    </message>
-    <message>
-        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -5065,7 +4934,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation>Utilitza un esquema d&apos;energia personalitzat amb els botons d&apos;engegada i de suspensió deshabilitats</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Use input device interception driver</source>
@@ -5073,19 +4942,19 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation>Deshabilita els ratolins tàctils i les pantalles tàctils</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation>Deshabilita els dispositius de teclat</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation>Deshabilita els dispositius de ratolí</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Handling of interfering windows</source>
-        <translation>Gestió de finestres que interfereixen</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>

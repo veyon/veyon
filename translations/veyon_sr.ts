@@ -252,7 +252,7 @@ Ako ste zainteresovani za prevodjenje Veyon na vaš lokalni ili drugi jezik ili 
     </message>
     <message>
         <source>Local computer is already being accessed</source>
-        <translation>Lokalnom računaru se već pristupa</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1019,7 +1019,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation type="unfinished"/>
@@ -1343,7 +1343,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Bandwidth limit</source>
-        <translation>Ograničenje propusnog opsega</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source> MB/s</source>
@@ -1374,7 +1374,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share your own screen in fullscreen mode</source>
-        <translation>Deli sopstveni ekran u režimu celog ekrana</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>In this mode your screen is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
@@ -1382,7 +1382,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share your own screen in a window</source>
-        <translation>Deli sopstveni ekran u prozoru</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>In this mode your screen being displayed in a window on all computers. The users are able to switch to other windows as needed.</source>
@@ -1390,7 +1390,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share selected user&apos;s screen in fullscreen mode</source>
-        <translation>Deli ekran izabranog korisnika u režimu celog ekrana</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>In this mode the screen of the selected user is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
@@ -1398,7 +1398,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share selected user&apos;s screen in a window</source>
-        <translation>Deli ekran izabranog korisnika u prozoru</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>In this mode the screen of the selected user being displayed in a window on all computers. The users are able to switch to other windows as needed.</source>
@@ -1448,11 +1448,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>DesktopServicesConfigurationPage</name>
     <message>
         <source>Applications &amp; websites</source>
-        <translation>Aplikacije i veb-sajtovi</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Predefined applications</source>
-        <translation>Unapred definisane aplikacije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Name</source>
@@ -1499,7 +1499,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>DesktopServicesFeaturePlugin</name>
     <message>
         <source>Start application</source>
-        <translation>Pokretanje aplikacije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Click this button to start an application on all computers.</source>
@@ -1627,11 +1627,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Displays a list with the names of all available features.</source>
-        <translation>Prikazuje listu sa imenima svih dostupnih funkcija.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Displays a table with detailed information about all available features. This information include a description, the UID, the name of the plugin providing the respective feature and some other implementation-related details.</source>
-        <translation>Prikazuje tabelu sa detaljnim informacijama o svim dostupnim funkcijama. Ove informacije obuhvataju opis, UID, ime dodatka koji pruža odgovarajuću funkciju i neke druge detalje vezane za implementaciju.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>HOST ADDRESS</source>
@@ -1647,7 +1647,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation>Pokreće navedenu funkciju na navedenom hostu povezivanjem sa udaljenim Veyon Server-om. Funkcija se može navesti imenom ili UID-om. Koristite komandu ``show`` da biste videli sve dostupne funkcije. U zavisnosti od funkcije, moraju se navesti dodatni argumenti (kao što je tekstualna poruka za prikaz) kodirani kao jedan JSON string. Za više informacija pogledajte dokumentaciju za programere</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -1667,7 +1667,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation>Zaustavlja navedenu funkciju na navedenom hostu povezivanjem sa udaljenim Veyon Server-om. Funkcija se može navesti imenom ili UID-om. Koristite komandu ``show`` da biste videli sve dostupne funkcije.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -1683,7 +1683,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Description</source>
-        <translation>Opis</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Master</source>
@@ -1726,70 +1726,11 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Failed to control feature on host %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Feature-related CLI operations</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Commands for controlling features</source>
-        <translation type="unfinished"/>
-    </message>
-</context>
-<context>
-    <name>FileCollectController</name>
-    <message>
-        <source>The collection was cancelled.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was interrupted.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The announced file size is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file name is not supported on this computer.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path contains a hidden directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path is outside of the collection directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file already exists.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file is larger than announced.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be written.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file was skipped on the computer because it is still open in an application.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was not started.</source>
         <translation type="unfinished"/>
     </message>
 </context>
@@ -1805,7 +1746,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation>Rukovanje podfasciklama</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
@@ -1813,11 +1754,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File pattern</source>
-        <translation>Obrazac datoteka</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation>Lokalni odredišni direktorijum</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
@@ -1825,11 +1766,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation>Izvorni direktorijum na udaljenim računarima</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
-        <translation>Podrazumevano</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Files in source directory only</source>
@@ -1875,18 +1816,6 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation type="unfinished"/>
     </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1902,18 +1831,6 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation type="unfinished"/>
     </message>
-    <message>
-        <source>1 file could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 files could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 (%2 not collected)</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1923,15 +1840,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation>Podešavanja za distribuciju datoteka</translation>
-    </message>
-    <message>
-        <source>Allow master to choose the destination directory</source>
-        <translation>Dozvoli masteru da izabere odredišni direktorijum</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation>Podešavanja za prikupljanje datoteka</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No</source>
@@ -2019,7 +1932,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation>Rekurzivno prikupljanje datoteka</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Destination directory (remote):</source>
@@ -2047,11 +1960,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Remember last source directory</source>
-        <translation>Zapamti poslednji izvorni direktorijum</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Create destination directory if it does not exist</source>
-        <translation>Kreiraj odredišni direktorijum ako ne postoji</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2152,18 +2065,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because its name is invalid.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -2339,11 +2240,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User groups</source>
-        <translation>Korisničke grupe</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Include user groups from domain</source>
-        <translation>Uključi korisničke grupe iz domena</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Missing user groups backend</source>
@@ -2407,7 +2308,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query timeout</source>
-        <translation>Vremensko ograničenje upita</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Bind DN</source>
@@ -2639,15 +2540,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query options</source>
-        <translation>Opcije upita</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation>Upitaj korisničke grupe iz atributa korisnika</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
-        <translation>Upitaj ugnežđene korisničke grupe (podržava samo AD)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Group member identification</source>
@@ -2655,7 +2556,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation>Istaknuto ime (Samba/AD/FreeIPA)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
@@ -2687,7 +2588,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User groups</source>
-        <translation>Korisničke grupe</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>List all user groups</source>
@@ -3069,7 +2970,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation>Mapiraj strukturu kontejnera/OU 1:1 na lokacije</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3135,11 +3036,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User sessions</source>
-        <translation>Korisničke sesije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Minimum session lifetime before server start</source>
-        <translation>Minimalno trajanje sesije pre pokretanja servera</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User login</source>
@@ -3147,7 +3048,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Login key sequence</source>
-        <translation>Sekvenca tastera za prijavu</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Input start delay</source>
@@ -3155,11 +3056,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation>Interval pritiska tastera za unos teksta</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation>Interval pritiska tastera za upravljanje poljima za unos</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3246,8 +3147,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Sačuvaj postavke u datoteku</translation>
     </message>
     <message>
-        <source>Ctrl+Shift+S</source>
-        <translation type="unfinished"/>
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3311,11 +3212,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Slideshow</source>
-        <translation>Prezentacija</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Spotlight</source>
-        <translation>Reflektor</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Only show computers with logged on users</source>
@@ -3326,32 +3227,12 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Apply configuration (%1)</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Load settings from file</source>
         <translation>Učitajte postavke iz datoteka</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>JSON datoteke (*.json)</translation>
-    </message>
-    <message>
-        <source>Could not open the file %1 for reading: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file %1 does not contain valid settings.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not open the file %1 for writing: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not write the settings to the file %1.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3504,7 +3385,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation>Identifikuj korisnike u gostujućim sesijama</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Never</source>
@@ -3524,7 +3405,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation>Proširenje identiteta gostujućeg korisnika</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -3556,7 +3437,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Automatically adjust computer icon size</source>
-        <translation>Automatski prilagodite veličinu ikona računara</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Automatically open computer select panel</source>
@@ -3580,7 +3461,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Hide local session</source>
-        <translation>Sakrij lokalnu sesiju</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hide empty locations</source>
@@ -3612,7 +3493,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Open feature windows on the same screen as the main window</source>
-        <translation>Otvaraj prozore funkcija na istom ekranu kao glavni prozor</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Features</source>
@@ -3632,23 +3513,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation>Uvek proširi sve lokacije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configuration templates</source>
-        <translation>Šabloni konfiguracije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation>Prikaz nadgledanja</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation>Režim vidljivosti</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation>Odnos stranica</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Normal</source>
@@ -3664,23 +3545,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation>Razmak mreže</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Image quality</source>
-        <translation>Kvalitet slike</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Display label</source>
-        <translation>Natpis za prikaz</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation>Brzina osvežavanja</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation>Režim veličine mreže</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3700,11 +3581,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer name source</source>
-        <translation>Izvor imena računara</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
-        <translation>Podrazumevano</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Host address</source>
@@ -3724,7 +3605,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Session metadata</source>
-        <translation>Metapodaci sesije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full name of user</source>
@@ -3736,7 +3617,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer UID role</source>
-        <translation>Uloga UID-a računara</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Session meta data hash</source>
@@ -3766,11 +3647,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Identify users</source>
-        <translation>Identifikacija korisnika</translation>
-    </message>
-    <message>
-        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <source>Identify users in guest sessions</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -3791,7 +3668,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Lokacije/Kompjuteri</translation>
@@ -3859,7 +3736,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation>Zapamti odobrenje deljenja ekrana i nakon ponovnog pokretanja</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -3889,7 +3766,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Description</source>
-        <translation>Opis</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Version</source>
@@ -4318,7 +4195,7 @@ Molimo snimite/spasite Vaš rad i zatvorite sve programe.</translation>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation>Maksimalan broj istovremenih veza sa serverom</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
@@ -4350,11 +4227,11 @@ Molimo snimite/spasite Vaš rad i zatvorite sve programe.</translation>
     </message>
     <message>
         <source>Session mode</source>
-        <translation>Režim sesije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Local session mode (single server instance for primary local session)</source>
-        <translation>Režim lokalne sesije (jedna instanca servera za primarnu lokalnu sesiju)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
@@ -4363,30 +4240,24 @@ Typically this is required to support terminal servers.</source>
 Obično je ovo zahtevano kao podrška trminal serverima.</translation>
     </message>
     <message>
-        <source>Enter the full path of a registry value to read in the context of the session user.
-
-Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <source>Active session mode (single server instance for active local or remote session)</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Active session mode (single server instance for active local or remote session)</source>
-        <translation>Režim aktivne sesije (jedna instanca servera za aktivnu lokalnu ili udaljenu sesiju)</translation>
-    </message>
-    <message>
         <source>Multi session mode (distinct server instance for each local and remote desktop session)</source>
-        <translation>Višesesijski režim (zasebna instanca servera za svaku lokalnu sesiju i sesiju udaljene radne površine)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximum session count</source>
-        <translation>Maksimalan broj sesija</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Network port numbers</source>
-        <translation>Brojevi mrežnih portova</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Veyon server</source>
-        <translation>Veyon server</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Internal VNC server</source>
@@ -4402,7 +4273,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Miscellaneous settings</source>
-        <translation>Ostala podešavanja</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable firewall exception</source>
@@ -4414,7 +4285,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Disable clipboard synchronization</source>
-        <translation>Onemogući sinhronizaciju međuspremnika</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>VNC server</source>
@@ -4438,11 +4309,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation>Metapodaci sesije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Content</source>
-        <translation>Sadržaj</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -4457,20 +4328,26 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+
+Example: [^-]*-(PC[0-9]*)</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Environment variable name</source>
-        <translation>Ime promenljive okruženja</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation>Ime ključa registra</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Kontrola servisa</translation>
@@ -4605,7 +4482,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Spotlight</source>
-        <translation>Reflektor</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please select at least one computer to add.</source>
@@ -4620,7 +4497,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     <name>StartAppDialog</name>
     <message>
         <source>Start application</source>
-        <translation>Pokretanje aplikacije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Name:</source>
@@ -4726,7 +4603,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Maximum CPU usage</source>
-        <translation>Maksimalno korišćenje procesora</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Low accuracy (turbo mode)</source>
@@ -4894,7 +4771,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon servis</translation>
@@ -4916,15 +4793,15 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Enable WebAPI server</source>
-        <translation>Omogući WebAPI server</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection settings</source>
-        <translation>Podešavanja veze</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation>Vek trajanja</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source> h</source>
@@ -4936,27 +4813,27 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Idle timeout</source>
-        <translation>Istek vremena neaktivnosti</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Authentication timeout</source>
-        <translation>Istek vremena autentifikacije</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximum number of open connections</source>
-        <translation>Maksimalan broj otvorenih veza</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection encryption</source>
-        <translation>Šifrovanje veze</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>TLS certificate file</source>
-        <translation>Datoteka TLS sertifikata</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>TLS private key file</source>
-        <translation>Datoteka TLS privatnog ključa</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>...</source>
@@ -4964,21 +4841,13 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use HTTPS with TLS 1.3 instead of HTTP</source>
-        <translation>Koristi HTTPS sa TLS 1.3 umesto HTTP</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>WebApiPlugin</name>
     <message>
-        <source>Show help about command</source>
-        <translation>Pokažite pomoć o naredbi</translation>
-    </message>
-    <message>
         <source>Run WebAPI server</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -5061,27 +4930,27 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation>Koristi prilagođenu šemu napajanja sa onemogućenim dugmadima za napajanje i spavanje</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Use input device interception driver</source>
-        <translation>Koristi drajver za presretanje ulaznih uređaja</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation>Onemogući tačpedove i ekrane osetljive na dodir</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation>Onemogući tastature</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation>Onemogući miševe</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Handling of interfering windows</source>
-        <translation>Postupanje sa ometajućim prozorima</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>

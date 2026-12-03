@@ -43,7 +43,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>About Veyon %1</source>
-        <translation>Veyon %1 について</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -137,7 +137,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     <name>AccessControlProvider</name>
     <message>
         <source>Provider for access control features</source>
-        <translation>アクセス制御機能のプロバイダー</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -252,7 +252,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Local computer is already being accessed</source>
-        <translation>ローカルコンピュータには既にアクセスが行われています</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -303,7 +303,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>There is no matching rule with a valid action. The access is therefore denied.</source>
-        <translation>有効なアクションを伴う一致するルールが存在しません。そのため、アクセスは拒否されます。</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -418,9 +418,7 @@ The public key is used on client computers to authenticate incoming connection r
         <source>Please enter the name of the user group or role for which to import the authentication key.
 
 Make sure that the names of the keys belonging to each other are identical on all computers.</source>
-        <translation>認証キーをインポートする対象のユーザーグループまたはロールの名前を入力してください。
-
-互いに関連するキーの名前が、すべてのコンピュータ上で同一であることを確認してください。</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -708,11 +706,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Move selected computer up</source>
-        <translation>選択したコンピューターを上に移動</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Move selected computer down</source>
-        <translation>選択したコンピューターを下に移動</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Name</source>
@@ -736,11 +734,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Move selected location up</source>
-        <translation>選択した場所を上に移動</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Move selected location down</source>
-        <translation>選択した場所を下に移動</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
@@ -1003,7 +1001,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Location &quot;%1&quot; not found.</source>
-        <translation>場所 &quot;%1&quot; は見つかりませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1021,7 +1019,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>名前: %1</translation>
@@ -1072,23 +1070,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Hostname: %1</source>
-        <translation>ホスト名: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>unknown</source>
-        <translation>不明</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>IP address: %1</source>
-        <translation>IPアドレス: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hostname could not be resolved</source>
-        <translation>ホスト名を解決できません</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No features active</source>
-        <translation>有効な機能はありません</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1119,7 +1117,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Veyon Service %1 at %2:%3</source>
-        <translation>Veyonサービス %1 (%2:%3)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Active connections:</source>
@@ -1134,7 +1132,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Logged in since</source>
-        <translation>ログイン日時</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Missing network object directory plugin</source>
@@ -1142,7 +1140,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>No default network object directory plugin was found. Please check your installation or configure a different network object directory backend via Veyon Configurator.</source>
-        <translation>デフォルトのネットワークオブジェクトディレクトリプラグインが見つかりませんでした。インストール状況を確認するか、Veyon Configuratorを使用して別のネットワークオブジェクトディレクトリバックエンドを設定してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer name;Hostname;User</source>
@@ -1150,11 +1148,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>%1 days</source>
-        <translation>%1日間</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>1 day</source>
-        <translation>1日</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Location detection failed</source>
@@ -1162,7 +1160,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The location of this computer could not be determined. This indicates a problem with the system configuration. No locations and computers will be displayed in the &quot;Locations &amp; computers&quot; panel.</source>
-        <translation>このコンピュータの場所を特定できませんでした。これはシステム構成に問題があることを示しています。「場所とコンピュータ」パネルには、場所やコンピュータは表示されません。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unknown location</source>
@@ -1173,7 +1171,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>ComputerSelectPanel</name>
     <message>
         <source>Search computers</source>
-        <translation>コンピューターを検索</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Add location</source>
@@ -1220,15 +1218,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Read and output configuration value for given key</source>
-        <translation>指定したキーの設定値を読み取り出力</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Write given value to given configuration key</source>
-        <translation>指定したキーに値を書き込む</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unset (remove) given configuration key</source>
-        <translation>指定したキーの設定を解除（削除）する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Upgrade and save configuration of program and plugins</source>
@@ -1244,7 +1242,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please specify a valid filename for the configuration export.</source>
-        <translation>設定エクスポート用の有効なファイル名を指定してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Output file is not writable!</source>
@@ -1279,30 +1277,30 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>ConfigurationManager</name>
     <message>
         <source>Could not modify the autostart property for the Veyon Service.</source>
-        <translation>Veyon Serviceの自動起動プロパティを変更できませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Server.</source>
-        <translation>Veyon Serverのファイアウォール設定を変更できませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Worker.</source>
-        <translation>Veyon Workerのファイアウォール設定を変更できませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not apply platform-specific configuration settings.</source>
-        <translation>プラットフォーム固有の構成設定を適用できませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configuration is not writable. Please check your permissions!</source>
-        <translation>構成を書き込めません。アクセス許可を確認してください！</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>DemoClient</name>
     <message>
         <source>Veyon Demo</source>
-        <translation>Veyonデモ</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1345,11 +1343,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Bandwidth limit</source>
-        <translation>帯域制限</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source> MB/s</source>
-        <translation> MB/s</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1420,14 +1418,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Give a demonstration by screen broadcasting</source>
-        <translation>画面共有でデモンストレーションを行う</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>DesktopAccessDialog</name>
     <message>
         <source>Desktop access dialog</source>
-        <translation>デスクトップアクセスダイアログ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Confirm desktop access</source>
@@ -1435,15 +1433,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The user %1 at computer %2 wants to access your desktop. Do you want to grant access?</source>
-        <translation>コンピュータ %2 のユーザー %1 が、あなたのデスクトップへのアクセスを求めています。アクセスを許可しますか？</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Never for this session</source>
-        <translation>このセッションでは常に「いいえ」</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Always for this session</source>
-        <translation>このセッションでは常に「はい」</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1533,7 +1531,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Start apps and open websites in user sessions</source>
-        <translation>ユーザーセッション内でアプリを起動し、Webサイトを開く</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1549,11 +1547,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>generic-student-user</source>
-        <translation>一般的な学生ユーザー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please complete all tasks within the next 5 minutes.</source>
-        <translation>これより5分以内に、すべてのタスクを完了させてください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Custom website</source>
@@ -1565,7 +1563,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Start learning tool</source>
-        <translation>学習ツールを始める</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Play tutorial video</source>
@@ -1610,19 +1608,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>FeatureCommands</name>
     <message>
         <source>List names of all available features</source>
-        <translation>利用可能なすべての機能の名称を一覧表示する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Show table with details of all available features</source>
-        <translation>利用可能なすべての機能の詳細を表形式で表示する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Start a feature on a remote host</source>
-        <translation>リモートホスト上で機能を開始する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Stop a feature on a remote host</source>
-        <translation>リモートホスト上で機能と停止する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please specify the command to display help for.</source>
@@ -1630,11 +1628,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Displays a list with the names of all available features.</source>
-        <translation>利用可能なすべての機能の名称を一覧表示します。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Displays a table with detailed information about all available features. This information include a description, the UID, the name of the plugin providing the respective feature and some other implementation-related details.</source>
-        <translation>利用可能なすべての機能に関する詳細情報が記載された表を表示します。この情報には、説明、UID、その機能を提供するプラグインの名称、および実装に関連するその他の詳細が含まれます。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>HOST ADDRESS</source>
@@ -1642,19 +1640,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>FEATURE</source>
-        <translation>機能</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>ARGUMENTS</source>
-        <translation>引数</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation>リモートで実行されているVeyon Serverに接続し、指定したホスト上で特定の機能を開始します。機能は、名前またはUIDで指定できます。利用可能なすべての機能を確認するには、 &quot;show&quot; コマンドを使用してください。機能によっては、単一のJSON文字列としてエンコードされた追加の引数（表示するテキストメッセージなど）を指定する必要があります。詳細については、開発者向けドキュメントを参照してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lock the screen</source>
-        <translation>スクリーンをロック</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Display a text message</source>
@@ -1662,19 +1660,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Test message</source>
-        <translation>テキストメッセージ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Start an application</source>
-        <translation>アプリケーションを開始</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation>リモートで実行されているVeyon Serverに接続し、指定したホスト上の特定の機能を停止します。機能は名前またはUIDで指定できます。利用可能なすべての機能を確認するには、 &quot;show&quot; コマンドを使用してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unlock the screen</source>
-        <translation>スクリーンをアンロック</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
@@ -1698,7 +1696,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Worker</source>
-        <translation>ワーカー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>UID</source>
@@ -1706,93 +1704,34 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Plugin</source>
-        <translation>プラグイン</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Invalid feature name or UID specified</source>
-        <translation>指定された機能名、またはUIDが無効です</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Error parsing the JSON-encoded arguments: %1</source>
-        <translation>JSONエンコードされた引数の解析エラー: %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Failed to initialize credentials</source>
-        <translation>認証情報の初期化に失敗しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not establish a connection to host %1</source>
-        <translation>ホスト %1 への接続を確立できませんでした</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
-        <translation>ホスト %1 への機能制御メッセージの送信に失敗しました</translation>
-    </message>
-    <message>
-        <source>Failed to control feature on host %1</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Feature-related CLI operations</source>
-        <translation>機能関連のCLI操作</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Commands for controlling features</source>
-        <translation>機能を制御するためのコマンド</translation>
-    </message>
-</context>
-<context>
-    <name>FileCollectController</name>
-    <message>
-        <source>The collection was cancelled.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was interrupted.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The announced file size is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file name is not supported on this computer.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path contains a hidden directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path is outside of the collection directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file already exists.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file is larger than announced.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be written.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file was skipped on the computer because it is still open in an application.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was not started.</source>
         <translation type="unfinished"/>
     </message>
 </context>
@@ -1804,51 +1743,51 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings</source>
-        <translation>設定</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation>サブフォルダーの扱い</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
-        <translation>*.* または *.docx;*.pdf（すべてのファイルとする場合は空欄のままにしてください）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>File pattern</source>
-        <translation>ファイルパターン</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation> ローカルの保存先ディレクトリ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
-        <translation>相対パス（Documents/など）、絶対パス（/tmp/ や C:\TMP など）、または空（設定済みのディレクトリを使用）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation>リモートコンピューター上のソースディレクトリ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
-        <translation>デフォルト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Files in source directory only</source>
-        <translation>ソースディレクトリ内のファイルのみ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Files in source directory and subdirectories</source>
-        <translation>ソースディレクトリおよびサブディレクトリ内のファイル</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Collected files</source>
-        <translation>回収されたファイル</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Overall progress</source>
-        <translation>全体の進捗</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Start</source>
@@ -1856,38 +1795,26 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Select destination directory</source>
-        <translation>保存先ディレクトリを選択</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Open output directory</source>
-        <translation>出力先ディレクトリを開く</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enter collection name</source>
-        <translation>コレクション名を入力</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please enter a name for this file collection:</source>
-        <translation>このファイルコレクションの名前を入力:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Output directory creation failed</source>
-        <translation>出力先ディレクトリの作成に失敗</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
-        <translation>出力ディレクトリ &quot;%1&quot; が存在せず、作成することもできませんでした。設定内容および、指定した保存先ディレクトリのファイル権限を確認してください。</translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
         <translation type="unfinished"/>
     </message>
 </context>
@@ -1895,7 +1822,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>FileCollectTreeModel</name>
     <message>
         <source>Progress</source>
-        <translation>進捗</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Name</source>
@@ -1903,18 +1830,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Number of files</source>
-        <translation>ファイル数</translation>
-    </message>
-    <message>
-        <source>1 file could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 files could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 (%2 not collected)</source>
         <translation type="unfinished"/>
     </message>
 </context>
@@ -1926,27 +1841,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation>配布ファイルの設定</translation>
-    </message>
-    <message>
-        <source>Allow master to choose the destination directory</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation>回収ファイルの設定</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No</source>
-        <translation>いいえ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Prefix filenames with grouping attribute</source>
-        <translation>ファイル名の先頭をグループ化属性にする</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Store files in subdirectories based on the grouping attribute</source>
-        <translation>グループ化属性に基づいて、ファイルをサブディレクトリに格納する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -1954,99 +1865,99 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>First part of user name</source>
-        <translation>ユーザー名の前半部分</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Last part of user name</source>
-        <translation>ユーザー名の後半部分</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Collect all files from configured source directory</source>
-        <translation>設定されたソースディレクトリからすべてのファイルを取得する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Prompt user for folder to collect</source>
-        <translation>収集するフォルダをユーザーに確認する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Prompt user for files to collect</source>
-        <translation>収集するファイルをユーザーに確認する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grouping attribute 3:</source>
-        <translation>グループ化属性 3:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Destination directory:</source>
-        <translation>保存先ディレクトリ:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Store collected files in:</source>
-        <translation>収集したファイルの保存先:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Group collected files:</source>
-        <translation>収集したファイルをグループ化:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grouping attribute 1:</source>
-        <translation>グループ化属性 1:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grouping attribute 2:</source>
-        <translation>グループ化属性 2:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Directly in the destination directory</source>
-        <translation>宛先ディレクトリに直接</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Subdirectory based on date &amp; time</source>
-        <translation>日時に基づくサブディレクトリ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Subdirectory with name entered by the collecting user</source>
-        <translation>収集を行うユーザーが入力した名前のサブディレクトリ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Files to collect:</source>
-        <translation>収集するファイル:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Files to exclude:</source>
-        <translation>除外するファイル:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. *.lnk or *.desktop</source>
-        <translation>例: *.lnk または *.desktop</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation>ファイルを再帰的に収集</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Destination directory (remote):</source>
-        <translation>保存先ディレクトリ（リモート）:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default source directory:</source>
-        <translation>既定の収集元ディレクトリ:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Source directory (remote):</source>
-        <translation>収集元ディレクトリ（リモート）:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User login name</source>
-        <translation>ユーザーログイン名</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full name of user</source>
-        <translation>ユーザーのフルネーム</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Device name</source>
-        <translation>デバイス名</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Remember last source directory</source>
@@ -2061,7 +1972,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>FileTransferController</name>
     <message>
         <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
-        <translation>ファイル %1 を読み込み用に開くことができませんでした。アクセス権を確認してください。このファイルはスキップされますが、残りのファイルは引き続き転送されます。</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2076,11 +1987,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Destination directory on remote computers:</source>
-        <translation>リモートコンピューター上の宛先ディレクトリ:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
-        <translation>相対パス（Documents/など）、絶対パス（/tmp/ や C:\TMP など）、または空（設定済みのディレクトリを使用）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Overwrite existing files</source>
@@ -2108,26 +2019,26 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File transfer error</source>
-        <translation>ファイル転送エラー</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>FileTransferPlugin</name>
     <message>
         <source>Distribute</source>
-        <translation>配布</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Click this button to distribute files from your computer to all computers.</source>
-        <translation>このボタンをクリックすると、自分のコンピュータからすべてのコンピュータへファイルを配布できます。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Collect</source>
-        <translation>回収</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Click this button to collect files from all computers to your computer.</source>
-        <translation>このボタンをクリックすると、すべてのコンピュータから自分のコンピュータへファイルを集めることができます。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Select one or more files to transfer</source>
@@ -2139,47 +2050,35 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Received file %1.</source>
-        <translation>ファイル %1 を受信しました。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in an application.</source>
-        <translation>収集対象のファイル %1 は、まだアプリケーションで開かれています。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in the application &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation>収集対象のファイル %1 は、まだアプリケーション %2 で開かれています。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please save your changes and close the program so that the transfer can be completed.</source>
-        <translation>変更内容を保存してプログラムを閉じ、転送を完了できるようにしてください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation>ファイル %1 の転送をスキップしてもよろしいですか？</translation>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because its name is invalid.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
-        <translation>ファイル %1 は既に存在するため、受信できませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not receive file %1 as it could not be opened for writing!</source>
-        <translation>ファイル %1 を書き込み用に開くことができなかったため、受信できません！</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Transfer files between computers</source>
-        <translation>コンピューター間でファイルを転送する</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2198,11 +2097,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Style:</source>
-        <translation>スタイル:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Native</source>
-        <translation>ネイティブ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Authentication</source>
@@ -2210,7 +2109,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Method:</source>
-        <translation>方式:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Logon authentication</source>
@@ -2274,11 +2173,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Debug messages and everything else</source>
-        <translation>デバッグメッセージおよびその他すべて</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>x</source>
-        <translation>x</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Rotate log files</source>
@@ -2310,23 +2209,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Authentication keys are not set up properly on this computer.</source>
-        <translation>このコンピューターでは、認証キーが適切に設定されていません。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Veyon service</source>
-        <translation>Veyon サービス</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The Veyon service needs to be stopped temporarily in order to remove the log files. Continue?</source>
-        <translation>ログファイルを削除するには、Veyonサービスを一時的に停止する必要があります。続行しますか？</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Log files cleared</source>
-        <translation>ログファイルを消去</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>All log files were cleared successfully.</source>
-        <translation>すべてのログファイルの消去に成功しました。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Error</source>
@@ -2334,7 +2233,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Could not remove all log files.</source>
-        <translation>すべてのログファイルを削除できませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Authentication test</source>
@@ -2346,7 +2245,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Include user groups from domain</source>
-        <translation>ドメインのユーザーグループを含める</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Missing user groups backend</source>
@@ -2354,40 +2253,40 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>No user groups plugin was found. Please check your installation!</source>
-        <translation>ユーザーグループプラグインが見つかりませんでした。インストール状況を確認してください！</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Color scheme:</source>
-        <translation>カラースキーマ:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Light</source>
-        <translation>ライト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Dark</source>
-        <translation>ダーク</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
-        <translation>ヘッドレスVNCサーバ</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>LdapBrowseDialog</name>
     <message>
         <source>Browse LDAP</source>
-        <translation>LDAPを参照</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>LdapClient</name>
     <message>
         <source>LDAP error description: %1</source>
-        <translation>LDAPエラーの説明: %1</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2402,15 +2301,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Anonymous bind</source>
-        <translation>Anonymous bind</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Use bind credentials</source>
-        <translation>バインド資格情報を使用</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query timeout</source>
-        <translation>クエリタイムアウト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Bind DN</source>
@@ -2426,7 +2325,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Bind password</source>
-        <translation>バインドパスワード</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection security</source>
@@ -2466,19 +2365,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Base DN</source>
-        <translation>ベースDN</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Discover base DN by naming context</source>
-        <translation>ネーミングコンテキストからベースDNを特定する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. namingContexts or defaultNamingContext</source>
-        <translation>例：namingContexts または defaultNamingContext</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Fixed base DN</source>
-        <translation>固定ベースDN</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. dc=example,dc=org</source>
@@ -2490,23 +2389,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Object trees</source>
-        <translation>オブジェクトツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>(only if different from group tree)</source>
-        <translation>（グループツリーと異なる場合のみ）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer tree</source>
-        <translation>コンピューターツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Perform recursive search operations in object trees</source>
-        <translation>オブジェクトツリー内で再帰的な検索操作を実行する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User tree</source>
-        <translation>ユーザーツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. OU=Computers</source>
@@ -2514,11 +2413,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Group tree</source>
-        <translation>グループツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer group tree</source>
-        <translation>コンピューターグループツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. OU=Users</source>
@@ -2530,15 +2429,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Object attributes</source>
-        <translation>オブジェクト属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. name, ou or description</source>
-        <translation>例：名前, OU または 説明</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
-        <translation>完全修飾ドメイン名（FQDN、例: myhost.example.org）として保存されるホスト名</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. room or computerLab</source>
@@ -2546,11 +2445,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User login name attribute</source>
-        <translation>ユーザーログイン名属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer location attribute</source>
-        <translation>コンピューターの場所属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. member or memberUid</source>
@@ -2558,7 +2457,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Group member attribute</source>
-        <translation>グループメンバー属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. hwAddress</source>
@@ -2566,7 +2465,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer MAC address attribute</source>
-        <translation>コンピューターのMACアドレス属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. dNSHostName</source>
@@ -2578,19 +2477,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer display name attribute</source>
-        <translation>コンピューターの表示名属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer hostname attribute</source>
-        <translation>コンピューターのホスト名属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Location name attribute</source>
-        <translation>場所名属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. cn or displayName</source>
-        <translation>例： cn または displayName</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Advanced settings</source>
@@ -2598,71 +2497,71 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Optional object filters</source>
-        <translation>オプションのオブジェクトフィルター</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Filter for computer groups</source>
-        <translation>コンピューターグループ用フィルター</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. (objectClass=computer)</source>
-        <translation>例：(objectClass=computer)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. (objectClass=group)</source>
-        <translation>例：(objectClass=group)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. (objectClass=person)</source>
-        <translation>例：(objectClass=person)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Filter for users</source>
-        <translation>ユーザー用フィルター</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Filter for computers</source>
-        <translation>コンピューター用フィルター</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Filter for user groups</source>
-        <translation>ユーザーグループ用フィルター</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. (objectClass=room) or (objectClass=computerLab)</source>
-        <translation>例：(objectClass=room) または (objectClass=computerLab)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Filter for computer containers</source>
-        <translation>コンピューターコンテナー用フィルター</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>e.g. (objectClass=container) or (objectClass=organizationalUnit)</source>
-        <translation>例：(objectClass=container) または (objectClass=organizationalUnit)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query options</source>
-        <translation>クエリオプション</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation>ユーザー属性からユーザーグループを照会</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
-        <translation>ネストされたユーザーグループを照会（ADのみサポート）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Group member identification</source>
-        <translation>グループメンバーの識別</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation>識別名（Samba/AD/FreeIPA）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
-        <translation>ユーザーログイン名 または コンピューターのホスト名に設定された属性（OpenLDAP）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer locations identification</source>
@@ -2670,19 +2569,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Identify computer locations (e.g. rooms) via:</source>
-        <translation>コンピュータの場所（例：部屋）を、以下に基づいて特定する：</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer groups</source>
-        <translation>コンピューターグループ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer containers or OUs</source>
-        <translation>コンピューターのコンテナーまたはOU</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Location attribute in computer objects</source>
-        <translation>コンピューターオブジェクトの場所属性</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Integration tests</source>
@@ -2694,11 +2593,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>List all user groups</source>
-        <translation>すべてのユーザーグループを一覧表示する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>List all groups of a user</source>
-        <translation>すべてのユーザーのグループを一覧表示する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Locations</source>
@@ -2706,7 +2605,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>List all computers at a specific location</source>
-        <translation>特定の場所にあるすべてのコンピューターを一覧表示する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computers</source>
@@ -2714,11 +2613,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>List all groups of a computer</source>
-        <translation>コンピューターが所属するすべてのグループを一覧表示する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Get computer object by IP address</source>
-        <translation>IPアドレスからコンピューターオブジェクトを取得する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>List all locations</source>
@@ -2734,65 +2633,58 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>LDAP base DN test failed</source>
-        <translation>LDAPベースDNのテストに失敗しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not query the configured base DN. Please check the base DN parameter.
 
 %1</source>
-        <translation>設定されたベースDNを検索できませんでした。ベースDNのパラメーターを確認してください。
-
-%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP base DN test successful</source>
-        <translation>LDAPベースDNのテストに成功しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The LDAP base DN has been queried successfully. The following entries were found:
 
 %1</source>
-        <translation>LDAPベースDNの検索に成功しました。次のエントリが見つかりました：
-
-%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP naming context test failed</source>
-        <translation>LDAPネーミングコンテキストのテストに失敗しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not query the base DN via naming contexts. Please check the naming context attribute parameter.
 
 %1</source>
-        <translation>ネーミングコンテキストを使用してベースDNを検索できませんでした。ネーミングコンテキスト属性のパラメータを確認してください。
-
-%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP naming context test successful</source>
-        <translation>LDAPネーミングコンテキストのテストに成功しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The LDAP naming context has been queried successfully. The following base DN was found:
 %1</source>
-        <translation>LDAPネーミングコンテキストの検索に成功しました。次のベースDNが見つかりました：
-%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>user tree</source>
-        <translation>ユーザーツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>group tree</source>
-        <translation>グループツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>computer tree</source>
-        <translation>コンピューターツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>computer group tree</source>
-        <translation>コンピューターグループツリー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enter username</source>
@@ -2800,11 +2692,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please enter a user login name (wildcards allowed) which to query:</source>
-        <translation>検索対象のユーザーログイン名を入力してください（ワイルドカード使用可）:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>user objects</source>
-        <translation>ユーザーオブジェクト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enter group name</source>
@@ -2812,31 +2704,31 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please enter a group name whose members to query:</source>
-        <translation>検索対象のメンバーが所属するグループ名を入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>group members</source>
-        <translation>グループメンバー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Group not found</source>
-        <translation>グループが見つかりません</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not find a group with the name &quot;%1&quot;. Please check the group name or the group tree parameter.</source>
-        <translation>&quot;%1&quot; という名前のグループが見つかりませんでした。グループ名またはグループツリーのパラメーターを確認してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enter computer display name</source>
-        <translation>コンピューターの表示名を入力</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please enter a computer display name to query:</source>
-        <translation>検索するコンピューターの表示名を入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>computer objects</source>
-        <translation>コンピューターオブジェクト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enter computer name</source>
@@ -2844,7 +2736,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please enter a computer hostname to query:</source>
-        <translation>検索するコンピューターのホスト名を入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Invalid hostname</source>
@@ -2852,11 +2744,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>You configured computer hostnames to be stored as fully qualified domain names (FQDN) but entered a hostname without domain.</source>
-        <translation>コンピューターのホスト名を完全修飾ドメイン名（FQDN）として保存するよう設定されていますが、ドメイン名を含まないホスト名が入力されています。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>You configured computer hostnames to be stored as simple hostnames without a domain name but entered a hostname with a domain name part.</source>
-        <translation>コンピューターのホスト名をドメイン名を含まない単純なホスト名として保存するよう設定されていますが、ドメイン名を含むホスト名が入力されています。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enter computer DN</source>
@@ -2864,7 +2756,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
-        <translation>MACアドレスを照会するコンピュータのDNを入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>computer MAC addresses</source>
@@ -2872,11 +2764,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Enter computer location name</source>
-        <translation>コンピューターの設置場所の名前を入力してください</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please enter the name of a computer location (wildcards allowed):</source>
-        <translation>コンピュータの場所の名前を入力してください（ワイルドカード使用可）:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>computer locations</source>
@@ -2896,51 +2788,51 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>computers</source>
-        <translation>コンピューター</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>computer groups</source>
-        <translation>コンピューターグループ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>computer containers</source>
-        <translation>コンピューターコンテナー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please enter a user login name whose group memberships to query:</source>
-        <translation>所属グループを検索するユーザーのログイン名を入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>groups of user</source>
-        <translation>ユーザーのグループ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User not found</source>
-        <translation>ユーザーが見つかりません</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not find a user with the name &quot;%1&quot;. Please check the username or the user tree parameter.</source>
-        <translation>&quot;%1&quot;という名前のユーザーは見つかりませんでした。ユーザー名またはユーザーツリーのパラメータを確認してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enter hostname</source>
-        <translation>ホスト名を入力してください</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please enter a computer hostname whose group memberships to query:</source>
-        <translation>グループ所属情報を検索するコンピュータのホスト名を入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>groups of computer</source>
-        <translation>コンピューターのグループ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer not found</source>
-        <translation>コンピューターが見つかりません</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not find a computer with the hostname &quot;%1&quot;. Please check the hostname or the computer tree parameter.</source>
-        <translation>ホスト名 &quot;%1&quot; を持つコンピュータが見つかりませんでした。ホスト名またはコンピュータツリーのパラメータを確認してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enter computer IP address</source>
@@ -2948,27 +2840,27 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please enter a computer IP address which to resolve to an computer object:</source>
-        <translation>コンピュータオブジェクトに解決するコンピュータのIPアドレスを入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hostname lookup failed</source>
-        <translation>ホスト名の解決に失敗しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not lookup hostname for IP address %1. Please check your DNS server settings.</source>
-        <translation>IPアドレス %1 に対応するホスト名を検索できませんでした。DNSサーバーの設定を確認してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please enter the name of a location whose entries to query:</source>
-        <translation>検索対象とする場所の名前を入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>location entries</source>
-        <translation>場所の項目</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Certificate files (*.pem)</source>
-        <translation>証明書ファイル（*.pem）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP connection failed</source>
@@ -2978,9 +2870,7 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Could not connect to the LDAP server. Please check the server parameters.
 
 %1</source>
-        <translation>LDAPサーバに接続できません。サーバパラメータを確認してください。
-
-%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP bind failed</source>
@@ -2990,9 +2880,7 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Could not bind to the LDAP server. Please check the server parameters and bind credentials.
 
 %1</source>
-        <translation>LDAPサーバーにバインドできませんでした。サーバーのパラメータおよびバインド用資格情報を確認してください。
-
-%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP bind successful</source>
@@ -3000,45 +2888,43 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Successfully connected to the LDAP server and performed an LDAP bind. The basic LDAP settings are configured correctly.</source>
-        <translation>LDAPサーバーへの接続に成功し、LDAPバインドを実行しました。基本的なLDAP設定は正しく構成されています。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP %1 test failed</source>
-        <translation>LDAP %1 テストに失敗しました。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not query any entries in configured %1. Please check the parameter &quot;%2&quot;.
 
 %3</source>
-        <translation>設定された %1 内のどのエントリも検索できませんでした。パラメータ &quot;%2&quot; を確認してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP %1 test successful</source>
-        <translation>LDAP %1 テストに成功しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The %1 has been queried successfully and %2 entries were found.</source>
-        <translation>%1 への検索が正常に行われ、%2 件のエントリが見つかりました。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP test failed</source>
-        <translation>LDAPテストに失敗しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not query any %1. Please check the parameter(s) %2 and enter the name of an existing object.
 
 %3</source>
-        <translation>%1 を検索できませんでした。パラメータ %2 を確認し、既存のオブジェクト名を入力してください。
-
-%3</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>and</source>
-        <translation>and</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP test successful</source>
-        <translation>LDAPテストに成功しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>%1 %2 have been queried successfully:
@@ -3050,38 +2936,36 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>LDAP filter test failed</source>
-        <translation>LDAPフィルターテストに失敗しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not query any %1 using the configured filter. Please check the LDAP filter for %1.
 
 %2</source>
-        <translation>設定されたフィルターを使用して %1 を検索できませんでした。%1 用の LDAP フィルターを確認してください。
-
-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>LDAP filter test successful</source>
-        <translation>LDAPフィルターテストに成功しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>%1 %2 have been queried successfully using the configured filter.</source>
-        <translation>設定されたフィルターを使用して、%1 %2 のクエリが正常に実行されました。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation>コンテナ/OU構造を各ロケーションと1対1で対応させる</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>LdapPlugin</name>
     <message>
         <source>Auto-configure the base DN via naming context</source>
-        <translation>ネーミングコンテキストを使用してベースDNを自動構成する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query objects from LDAP directory</source>
-        <translation>LDAPディレクトリからオブジェクトを検索する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Show help about command</source>
@@ -3089,23 +2973,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please specify a valid LDAP url following the schema &quot;ldap[s]://[user[:password]@]hostname[:port]&quot;</source>
-        <translation>&quot;ldap[s]://[user[:password]@]hostname[:port]&quot; という形式に従った、有効なLDAP URLを指定してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No naming context attribute name given - falling back to configured value.</source>
-        <translation>ネーミングコンテキスト属性名が指定されていません。設定済みの値を使用します。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not query base DN. Please check your LDAP configuration.</source>
-        <translation>ベースDNを照会できませんでした。LDAP設定を確認してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configuring %1 as base DN and disabling naming context queries.</source>
-        <translation>%1 をベースDNとして構成し、ネーミングコンテキストのクエリを無効にします。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Commands for configuring and testing LDAP/AD integration</source>
-        <translation>LDAP/AD統合の設定およびテスト用コマンド</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>%1 (load computers and locations from LDAP/AD)</source>
@@ -3117,7 +3001,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>LDAP/AD support for Veyon</source>
-        <translation>VeyonのLDAP/ADサポート</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3132,7 +3016,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Custom PAM service for user authentication</source>
-        <translation>ユーザー認証のためのカスタムPAMサービス</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User sessions</source>
@@ -3140,7 +3024,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Minimum session lifetime before server start</source>
-        <translation>サーバー起動前におけるセッションの最小存続期間</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User login</source>
@@ -3148,7 +3032,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Login key sequence</source>
-        <translation>ログイン時のキー入力シーケンス</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Input start delay</source>
@@ -3156,18 +3040,18 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation>テキスト入力時のキー押下間隔</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation>入力フィールドを制御するためのキー押下間隔</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>LinuxPlatformPlugin</name>
     <message>
         <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation>Linuxプラットフォーム向けに抽象関数を実装するプラグイン</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3189,7 +3073,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Disable tooltips</source>
-        <translation>ツールチップを無効</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Show icons only</source>
@@ -3240,19 +3124,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>&amp;Save settings to file</source>
-        <translation>&amp;設定をファイルに保存する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Save settings to file</source>
         <translation>設定をファイルに保存する</translation>
     </message>
     <message>
-        <source>Ctrl+Shift+S</source>
-        <translation type="unfinished"/>
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
-        <translation>&amp;設定をファイルから読み込む</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Ctrl+O</source>
@@ -3320,14 +3204,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Only show computers with logged on users</source>
-        <translation>ログオンしているユーザーがいるコンピューターのみを表示する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Veyon Configurator %1</source>
-        <translation>Veyon Configurator %1</translation>
-    </message>
-    <message>
-        <source>Apply configuration (%1)</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -3337,22 +3217,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>JSON files (*.json)</source>
         <translation>JSON files (*.json)</translation>
-    </message>
-    <message>
-        <source>Could not open the file %1 for reading: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file %1 does not contain valid settings.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not open the file %1 for writing: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not write the settings to the file %1.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3372,23 +3236,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Could not start with administrative privileges. Please make sure a sudo-like program is installed for your desktop environment! The program will be run with normal user privileges.</source>
-        <translation>管理者権限で起動できませんでした。お使いのデスクトップ環境に、sudoに類するプログラムがインストールされていることを確認してください！このプログラムは、通常のユーザー権限で実行されます。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Configuration not writable</source>
-        <translation>設定が書き込み不可です</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The local configuration backend reported that the configuration is not writable! Please run Veyon Configurator with higher privileges.</source>
-        <translation>ローカル設定バックエンドから、設定が書き込み不可であるとの報告がありました！より高い権限でVeyon Configuratorを実行してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Authentication impossible</source>
-        <translation>認証できません</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No authentication key files were found or your current ones are outdated. Please create new key files using Veyon Configurator. Alternatively set up logon authentication using Veyon Configurator. Otherwise you won&apos;t be able to access computers using Veyon.</source>
-        <translation>認証キーファイルが見つからないか、現在使用しているファイルが古くなっています。Veyon Configuratorを使用して、新しいキーファイルを作成してください。あるいは、Veyon Configuratorでログオン認証を設定することも可能です。これらを行わない場合、Veyonを使用してコンピュータにアクセスすることはできません。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Access denied</source>
@@ -3396,31 +3260,29 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>According to the local configuration you&apos;re not allowed to access computers in the network. Please log in with a different account or let your system administrator check the local configuration.</source>
-        <translation>ローカル設定により、ネットワーク上のコンピュータへのアクセスが許可されていません。別のアカウントでログインするか、システム管理者にローカル設定を確認してもらってください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Feature active</source>
-        <translation>機能を有効</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The feature &quot;%1&quot; is still active. Please stop it before closing Veyon.</source>
-        <translation>機能 &quot;%1&quot; がまだ有効になっています。Veyonを終了する前に、この機能を停止してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Use custom computer arrangement.
 
 Press and hold to load arrangement from a file or save current arrangement to a file.</source>
-        <translation>カスタムのコンピュータ配置を使用します。
-
-長押しすると、ファイルから配置を読み込んだり、現在の配置をファイルに保存したりできます。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Load computer positions</source>
-        <translation>コンピューターの配置を読み込む</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Save computer positions</source>
-        <translation>コンピューターの配置を保存する</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3471,7 +3333,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Only last part of user name</source>
-        <translation>ユーザー名の最後の部分のみ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Only computer name</source>
@@ -3487,47 +3349,47 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Highest</source>
-        <translation>最高</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>High</source>
-        <translation>高</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Medium</source>
-        <translation>中</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Low</source>
-        <translation>低</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lowest</source>
-        <translation>最低</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation>ゲストセッション内のユーザーを特定する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Never</source>
-        <translation>いいえ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>If login name matches</source>
-        <translation>ログイン名が一致する場合</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>If full name matches</source>
-        <translation>フルネームが一致する場合</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Guest</source>
-        <translation>ゲスト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation>ゲストユーザーID拡張</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -3535,11 +3397,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Prefix</source>
-        <translation>プレフィックス</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Suffix</source>
-        <translation>サフィックス</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Behaviour</source>
@@ -3603,7 +3465,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Actions such as rebooting or powering down computers</source>
-        <translation>コンピューターの再起動やシャットダウンなどの操作</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Show confirmation dialog for potentially unsafe actions</source>
@@ -3639,59 +3501,59 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Configuration templates</source>
-        <translation>構成テンプレート</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation>モニタリングビュー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation>表示モード</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation>アスペクト比</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Normal</source>
-        <translation>通常</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Blurred</source>
-        <translation>ブラー</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hidden</source>
-        <translation>隠す</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation>グリッド間隔</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Image quality</source>
-        <translation>画質</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Display label</source>
-        <translation>ディスプレイラベル</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation>リフレッシュレート</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation>グリッドサイズモード</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
-        <translation>フルレングスのラベル（すべてのサムネイルを縮小表示）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximized thumbnails (truncated labels)</source>
-        <translation>最大化されたサムネイル（ラベル省略）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Remote access</source>
@@ -3699,15 +3561,15 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Advanced</source>
-        <translation>高度</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer name source</source>
-        <translation>コンピューター名のソース</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Default</source>
-        <translation>デフォルト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Host address</source>
@@ -3715,35 +3577,35 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Session client address</source>
-        <translation>セッションクライアントのアドレス</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Session client name</source>
-        <translation>セッションクライアント名</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Session host name</source>
-        <translation>セッションホスト名</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation>セッションメタデータ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full name of user</source>
-        <translation>ユーザーのフルネーム</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User login name</source>
-        <translation>ユーザーログイン名</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computer UID role</source>
-        <translation>クライアントUIDの役割</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Session meta data hash</source>
-        <translation>セッションメタデータのハッシュ</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3769,24 +3631,20 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>リモートで利用可能な画面のプロパティを照会する</translation>
     </message>
     <message>
-        <source>Identify users</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <source>Identify users in guest sessions</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Identification request</source>
-        <translation>識別情報の要求</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Please enter your name:</source>
-        <translation>名前を入力してください:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>First name + last name</source>
-        <translation>名＋姓</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Builtin monitoring mode</source>
@@ -3794,7 +3652,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>場所/コンピューター</translation>
@@ -3858,22 +3716,22 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <name>PipeWireVncConfigurationWidget</name>
     <message>
         <source>PipeWire VNC server configuration</source>
-        <translation>PipeWire VNCサーバーの設定</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation>再起動後も画面共有の承認状態を保持する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation>承認トークンは、ユーザーの状態ディレクトリに保存されます。同じユーザー権限で実行されているプログラムであれば、ユーザーに確認することなくそのトークンを読み取り、画面を共有することが可能です。</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>PipeWireVncServer</name>
     <message>
         <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
-        <translation>Wayland VNCサーバー (PipeWire/XDG Desktop Portal)</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3963,11 +3821,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
-        <translation>このコマンドは、指定されたMACアドレスを持つコンピュータの電源をオンにするために、Wake-on-LAN (WOL) パケットをネットワーク上にブロードキャストします。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Confirm reboot</source>
-        <translation>再起動の確認</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reboot &lt;b&gt;ALL&lt;/b&gt; computers?</source>
@@ -3991,7 +3849,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Invalid MAC address specified!</source>
-        <translation>無効なMACアドレスが指定されました!</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The computer was remotely requested to power down. Do you want to power down the computer now?</source>
@@ -4002,9 +3860,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <source>The computer will be powered down in %1 minutes, %2 seconds.
 
 Please save your work and close all programs.</source>
-        <translation>コンピュータは %1 分 %2秒後にシャットダウンされます。
-
-作業内容を保存し、すべてのプログラムを終了してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Power on/down or reboot a computer</source>
@@ -4012,7 +3868,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Commands for controlling power status of computers</source>
-        <translation>コンピュータの電源状態を制御するためのコマンド</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4054,7 +3910,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Exchange clipboard contents</source>
-        <translation>クリップボードの内容を交換</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Show help about command</source>
@@ -4066,29 +3922,29 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>No computer has been selected so you can enter a hostname or IP address of a computer for manual access:</source>
-        <translation>コンピュータが選択されていません。手動でアクセスするには、コンピュータのホスト名またはIPアドレスを入力してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Remote view or control a computer</source>
-        <translation>コンピュータをリモートで表示または操作する</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>RemoteAccessWidget</name>
     <message>
         <source>%1 - Veyon Remote Access</source>
-        <translation>%1 - Veyon Remote Access</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>%1 - %2 - Veyon Remote Access</source>
-        <translation>%1 - %2 - Veyon Remote Access</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>RemoteAccessWidgetToolBar</name>
     <message>
         <source>View only</source>
-        <translation>表示のみ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Remote control</source>
@@ -4096,11 +3952,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Select screen</source>
-        <translation>スクリーンを選択</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Send shortcut</source>
-        <translation>ショートカットを送信</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Screenshot</source>
@@ -4112,11 +3968,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Window</source>
-        <translation>窓ウィンドウ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Exit</source>
-        <translation>終了</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Ctrl+Alt+Del</source>
@@ -4124,39 +3980,39 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Ctrl+Esc</source>
-        <translation>Ctrl+Esc</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Alt+Tab</source>
-        <translation>Alt+Tab</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Alt+F4</source>
-        <translation>Alt+F4</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Win+Tab</source>
-        <translation>Win+Tab</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Win</source>
-        <translation>Win</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Menu</source>
-        <translation>Menu</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Alt+Ctrl+F1</source>
-        <translation>Alt+Ctrl+F1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connected.</source>
-        <translation>接続完了</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connecting...</source>
-        <translation>接続中...</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>All screens</source>
@@ -4179,15 +4035,15 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Lock input devices</source>
-        <translation>入力デバイスをロック</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unlock input devices</source>
-        <translation>入力デバイスのロックを解除</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>To reclaim all user&apos;s full attention you can lock their computers using this button. In this mode all input devices are locked while the desktop is still visible.</source>
-        <translation>ユーザーの注意を完全にこちらへ向けさせるため、このボタンを使ってコンピューターをロックすることができます。このモードでは、デスクトップ画面は表示されたまま、すべての入力デバイスがロックされます。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lock screen and input devices of a computer</source>
@@ -4198,11 +4054,11 @@ Please save your work and close all programs.</source>
     <name>Screenshot</name>
     <message>
         <source>unknown</source>
-        <translation>不明</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not take a screenshot as directory %1 doesn&apos;t exist and couldn&apos;t be created.</source>
-        <translation>ディレクトリ &quot;%1&quot; が存在せず、作成することもできなかったため、スクリーンショットを撮影できませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Screenshot</source>
@@ -4210,7 +4066,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Could not open screenshot file %1 for writing.</source>
-        <translation>スクリーンショットファイル %1 を書き込み用に開くことができませんでした。</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4240,7 +4096,7 @@ Please save your work and close all programs.</source>
     <name>ScreenshotManagementPanel</name>
     <message>
         <source>All screenshots taken by you are listed here. You can take screenshots by clicking the &quot;Screenshot&quot; item in the context menu of a computer. The screenshots can be managed using the buttons below.</source>
-        <translation>撮影したスクリーンショットはすべてここに一覧表示されます。コンピューターのコンテキストメニューから「スクリーンショット」の項目をクリックすることで、スクリーンショットを撮影できます。スクリーンショットは、下のボタンを使って管理できます。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User:</source>
@@ -4279,31 +4135,31 @@ Please save your work and close all programs.</source>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
-        <translation>要求された認証方式は利用できません</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Access allowed by rule &quot;%1&quot;</source>
-        <translation>ルール &quot;%1&quot; によりアクセスが許可されました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Access denied by rule &quot;%1&quot;</source>
-        <translation>ルール &quot;%1&quot; によりアクセスが拒否されました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No rule allowed access</source>
-        <translation>アクセスを許可するルールはありません</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Accessing user not member of an authorized user group</source>
-        <translation>許可されたユーザーグループに属していないユーザーによるアクセス</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User has denied access</source>
-        <translation>ユーザーがアクセスを拒否</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>User confirmed access</source>
-        <translation>ユーザーがアクセスを確認</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4322,11 +4178,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation>サーバーへの同時接続最大数</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
-        <translation>リソース枯渇からサーバーを保護するため、同時リモート接続数を制限します。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hide tray icon</source>
@@ -4363,13 +4219,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
 Typically this is required to support terminal servers.</source>
-        <translation>このオプションを有効にすると、コンピューター上の対話型セッションごとに、サービスがサーバープロセスを起動するようになります。
-通常、これはターミナルサーバーをサポートするために必要となります。</translation>
-    </message>
-    <message>
-        <source>Enter the full path of a registry value to read in the context of the session user.
-
-Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -4406,7 +4255,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Miscellaneous settings</source>
-        <translation>その他の設定</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable firewall exception</source>
@@ -4418,7 +4267,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Disable clipboard synchronization</source>
-        <translation>クリップボードの同期を無効にする</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>VNC server</source>
@@ -4434,7 +4283,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>All settings were saved successfully. In order to take effect the Veyon service needs to be restarted. Restart it now?</source>
-        <translation>すべての設定が正常に保存されました。設定を反映させるには、Veyonサービスを再起動する必要があります。今すぐ再起動しますか？</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Running</source>
@@ -4442,11 +4291,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation>セッションメタデータ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Content</source>
-        <translation>コンテンツ</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -4454,50 +4303,56 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Value of an environment variable</source>
-        <translation>環境変数の値</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Value of a registry key</source>
-        <translation>レジストリキーの値</translation>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+
+Example: [^-]*-(PC[0-9]*)</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
-        <translation>現在アクティブなセッション（ローカルかリモートかを問わず）に対して、Veyon Serverインスタンスを1つだけ起動するようにする場合に有効にします。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Environment variable name</source>
-        <translation>環境変数名</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation>レジストリキー名</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>サービス制御</translation>
     </message>
     <message>
         <source>Starting %1</source>
-        <translation>%1 を開始しています</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Stopping %1</source>
-        <translation>%1 と停止しています</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Restarting %1</source>
-        <translation>%1 を再起動しています</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Registering %1</source>
-        <translation>%1 を登録しています</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Unregistering %1</source>
-        <translation>%1 を登録解除しています</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4524,7 +4379,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Query status of Veyon Service</source>
-        <translation>Veyonサービスのステータスを確認する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Service is running</source>
@@ -4540,14 +4395,14 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Commands for configuring and controlling Veyon Service</source>
-        <translation>Veyonサービスを設定・制御するためのコマンド</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>ShellCommands</name>
     <message>
         <source>Run command file</source>
-        <translation>コマンドファイルを実行する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>File &quot;%1&quot; does not exist!</source>
@@ -4555,11 +4410,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Interactive shell and script execution for Veyon CLI</source>
-        <translation>Veyon CLI 用の対話型シェルおよびスクリプト実行</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Commands for shell functionalities</source>
-        <translation>シェル機能のためのコマンド</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4582,11 +4437,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>View in separate window</source>
-        <translation>別のウィンドウで表示</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Veyon Master – Slideshow</source>
-        <translation>Veyon Master - スライドショー</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4632,7 +4487,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>e.g. &quot;C:\Program Files\VideoLAN\VLC\vlc.exe&quot;</source>
-        <translation>例：&quot;C:\Program Files\VideoLAN\VLC\vlc.exe&quot;</translation>
+        <translation>（例）&quot;C:\Program Files\VideoLAN\VLC\vlc.exe&quot;</translation>
     </message>
     <message>
         <source>Remember and add to application menu</source>
@@ -4640,7 +4495,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>e.g. VLC</source>
-        <translation>例： VLC</translation>
+        <translation>（例） VLC</translation>
     </message>
     <message>
         <source>Please enter the applications to start on the selected computers. You can separate multiple applications by line.</source>
@@ -4689,11 +4544,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Title:</source>
-        <translation>タイトル:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Optional custom title for the message window</source>
-        <translation>メッセージウィンドウ用の任意のカスタムタイトル</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Message from teacher</source>
@@ -4701,7 +4556,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Message from %1</source>
-        <translation>%1 からのメッセージ</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4824,15 +4679,15 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Not enough arguments given - use &quot;%1 help&quot; for more information</source>
-        <translation>引数が不足しています。詳細については &quot;%1 help&quot; を使用してください。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>No command given</source>
-        <translation>コマンドが指定されていません</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Invalid command given</source>
-        <translation>無効なコマンドが指定されました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Plugin not licensed</source>
@@ -4844,7 +4699,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Unknown command result</source>
-        <translation>不明なコマンドの結果</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4852,11 +4707,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>No module specified or module not found - available modules are:</source>
-        <translation>モジュールが指定されていないか、モジュールが見つかりません。利用可能なモジュールは以下の通りです:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>INFO</source>
-        <translation>情報</translation>
+        <translation>方</translation>
     </message>
     <message>
         <source>WARNING</source>
@@ -4880,11 +4735,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Screen %1</source>
-        <translation>スクリーン %1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Guest</source>
-        <translation>ゲスト</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4895,11 +4750,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
-        <translation>個人設定を保存できませんでした！Veyon Configuratorを使用して、ユーザー設定ファイルのパスを確認してください。</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Veyon サービス</translation>
@@ -4909,7 +4764,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     <name>WebApiConfigurationPage</name>
     <message>
         <source>Web API</source>
-        <translation>Web API</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>General</source>
@@ -4917,23 +4772,23 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Network port</source>
-        <translation>ネットワークポート</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Enable WebAPI server</source>
-        <translation>WebAPIサーバを有効にする</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection settings</source>
-        <translation>接続設定</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation>ライフタイム</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source> h</source>
-        <translation>h</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source> s</source>
@@ -4941,27 +4796,27 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Idle timeout</source>
-        <translation>アイドルタイムアウト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Authentication timeout</source>
-        <translation>認証タイムアウト</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximum number of open connections</source>
-        <translation>開いている接続の最大数</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Connection encryption</source>
-        <translation>接続の暗号化</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>TLS certificate file</source>
-        <translation>TLS証明書ファイル</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>TLS private key file</source>
-        <translation>TLS秘密鍵ファイル</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>...</source>
@@ -4969,38 +4824,30 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use HTTPS with TLS 1.3 instead of HTTP</source>
-        <translation>HTTPの代わりに、TLS 1.3を使用したHTTPSを利用する</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>WebApiPlugin</name>
     <message>
-        <source>Show help about command</source>
-        <translation>コマンドに関するヘルプを表示する</translation>
-    </message>
-    <message>
         <source>Run WebAPI server</source>
-        <translation>WebAPIサーバを実行</translation>
-    </message>
-    <message>
-        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
-        <translation>ポート %1 での WebAPI サーバーの起動に失敗しました</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>WebAPI server running at port %1</source>
-        <translation>ポート %1 でWebAPIサーバを実行しています</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Provide access to a computer via HTTP</source>
-        <translation>HTTP経由でコンピュータへのアクセスを提供する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Commands for running the WebAPI server</source>
-        <translation>WebAPIサーバーを実行するためのコマンド</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -5066,7 +4913,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation>電源ボタンおよびスリープボタンを無効にしたカスタム電源プランを使用する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Use input device interception driver</source>
@@ -5074,19 +4921,19 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation>タッチパッドとタッチスクリーンを無効にする</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation>キーボードデバイスを無効にする</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation>マウスデバイスを無効にする</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Handling of interfering windows</source>
-        <translation>干渉するウィンドウの扱い</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>None</source>
@@ -5094,15 +4941,15 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Fix window attributes</source>
-        <translation>ウィンドウ属性を修正</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Terminate related process</source>
-        <translation>関連するプロセスを終了する</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Close session</source>
-        <translation>セッションを閉じる</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -5120,35 +4967,35 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     <name>WindowsServiceControl</name>
     <message>
         <source>The service &quot;%1&quot; is already installed.</source>
-        <translation>サービス &quot;%1&quot; はすでにインストールされています。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The service &quot;%1&quot; could not be installed (error %2).</source>
-        <translation>サービス &quot;%1&quot; はインストールできませんでした。 (エラー %2)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not change the failure actions config for service &quot;%1&quot; (error %2).</source>
-        <translation>サービス &quot;%1&quot; の失敗時の動作設定を変更できませんでした。（エラー %2）</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The service &quot;%1&quot; has been installed successfully.</source>
-        <translation>サービス &quot;%1&quot; が正常にインストールされました。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The service &quot;%1&quot; could not be uninstalled (error %2).</source>
-        <translation>サービス &quot;%1&quot; はアンインストールできませんでした。(エラー %2)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The service &quot;%1&quot; has been uninstalled successfully.</source>
-        <translation>サービス &quot;%1&quot; のアンインストールに成功しました。</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The start type of service &quot;%1&quot; could not be changed (error %2).</source>
-        <translation>サービス &quot;%1&quot; の開始タイプを変更できませんでした。 (エラー %2)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Service &quot;%1&quot; could not be found.</source>
-        <translation>サービス &quot;％1&quot; が見つかりませんでした。</translation>
+        <translation>サービス &quot;％1&quot;が見つかりませんでした。</translation>
     </message>
 </context>
 <context>

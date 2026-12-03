@@ -122,7 +122,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>The specified user is allowed to access computers with this configuration.</source>
-        <translation>Указанному пользователю разрешён доступ к компьютерам с данной конфигурацией.</translation>
+        <translation>Указанному пользователю разрешено обращаться к компьютерам с этой конфигурацией.</translation>
     </message>
     <message>
         <source>Access denied</source>
@@ -130,7 +130,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>The specified user is not allowed to access computers with this configuration.</source>
-        <translation>Указанному пользователю не разрешён доступ к компьютерам с данной конфигурацией.</translation>
+        <translation>Указанному пользователю не разрешается обращаться к компьютерам с этой конфигурацией.</translation>
     </message>
 </context>
 <context>
@@ -1021,7 +1021,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>ComputerControlListModel</name>
+    <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
         <translation>Имя: %1</translation>
@@ -1728,71 +1728,12 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Не удалось отправить сообщение управления функциями хосту %1</translation>
     </message>
     <message>
-        <source>Failed to control feature on host %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Feature-related CLI operations</source>
         <translation>Связанные с функцией операции CLI</translation>
     </message>
     <message>
         <source>Commands for controlling features</source>
         <translation>Команды для управления функциями</translation>
-    </message>
-</context>
-<context>
-    <name>FileCollectController</name>
-    <message>
-        <source>The collection was cancelled.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was interrupted.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The announced file size is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file name is not supported on this computer.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path contains a hidden directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output path is outside of the collection directory.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file already exists.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file is larger than announced.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The output file could not be written.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file was skipped on the computer because it is still open in an application.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file transfer was not started.</source>
-        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1877,18 +1818,6 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>Выходной каталог &quot;%1&quot; не существует и не может быть создан. Проверьте конфигурацию и права доступа к файлам для указанного целевого каталога.</translation>
     </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1904,18 +1833,6 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation>Количество файлов</translation>
     </message>
-    <message>
-        <source>1 file could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 files could not be collected.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>%1 (%2 not collected)</source>
-        <translation type="unfinished"/>
-    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1926,10 +1843,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Settings for distributing files</source>
         <translation>Настройки распространения файлов</translation>
-    </message>
-    <message>
-        <source>Allow master to choose the destination directory</source>
-        <translation>Разрешить мастеру выбирать целевой каталог</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -2060,7 +1973,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>FileTransferController</name>
     <message>
         <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
-        <translation>Не удалось открыть файл %1 для чтения. Проверьте права доступа. Этот файл будет пропущен, остальные файлы будут переданы.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2107,7 +2020,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File transfer error</source>
-        <translation>Ошибка передачи файла</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -2155,18 +2068,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>Вы уверены, что хотите пропустить передачу файла %1?</translation>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory is invalid.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because the destination directory could not be created.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not receive the file because its name is invalid.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2533,7 +2434,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>e.g. name, ou or description</source>
-        <translation>например, имя, подразделение или описание</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2645,7 +2546,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation>Получать группы пользователей из атрибута пользователя</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -2693,7 +2594,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>List all user groups</source>
-        <translation>Список всех групп пользователей</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>List all groups of a user</source>
@@ -2705,7 +2606,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>List all computers at a specific location</source>
-        <translation>Список всех компьютеров в указанном местоположении</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Computers</source>
@@ -3248,8 +3149,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Сохранить настройки в файл</translation>
     </message>
     <message>
-        <source>Ctrl+Shift+S</source>
-        <translation type="unfinished"/>
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3328,32 +3229,12 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Конфигуратор Veyon %1</translation>
     </message>
     <message>
-        <source>Apply configuration (%1)</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Load settings from file</source>
         <translation>Загрузить настройки из файла</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>Файлы JSON (*.json)</translation>
-    </message>
-    <message>
-        <source>Could not open the file %1 for reading: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>The file %1 does not contain valid settings.</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not open the file %1 for writing: %2</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Could not write the settings to the file %1.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3644,31 +3525,31 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation>Режим мониторинга</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation>Режим отображения</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation>Соотношение сторон</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Normal</source>
-        <translation>Обычный</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Blurred</source>
-        <translation>Размытый</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hidden</source>
-        <translation>Скрытый</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation> Интервал между элементами сетки</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Image quality</source>
@@ -3676,23 +3557,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Display label</source>
-        <translation>Отображать подпись</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation>Частота обновления</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation>Режим масштабирования элементов сетки</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
-        <translation>Полные подписи (уменьшает все миниатюры)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Maximized thumbnails (truncated labels)</source>
-        <translation>Максимальные миниатюры (сокращённые подписи)</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Remote access</source>
@@ -3770,12 +3651,8 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Запросить свойства удаленно доступных экранов</translation>
     </message>
     <message>
-        <source>Identify users</source>
-        <translation>Определение пользователей</translation>
-    </message>
-    <message>
-        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
-        <translation type="unfinished"/>
+        <source>Identify users in guest sessions</source>
+        <translation>Определять пользователей в гостевых сеансах</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3795,7 +3672,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
-    <name>NetworkObjectTreeModel</name>
+    <name>DirectoryTreeModel</name>
     <message>
         <source>Locations/Computers</source>
         <translation>Места/компьютеры</translation>
@@ -3859,15 +3736,15 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <name>PipeWireVncConfigurationWidget</name>
     <message>
         <source>PipeWire VNC server configuration</source>
-        <translation>Настройка VNC-сервера PipeWire</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation>Сохранять разрешение на демонстрацию экрана после перезапуска</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation>Токен разрешения сохраняется в каталоге состояния пользователя. Любая программа, запущенная от имени того же пользователя, может прочитать этот токен и получить доступ к демонстрации экрана без запроса разрешения.</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -3992,7 +3869,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Invalid MAC address specified!</source>
-        <translation>Указан недопустимый MAC-адрес!</translation>
+        <translation>Указан некорректный MAC-адрес!</translation>
     </message>
     <message>
         <source>The computer was remotely requested to power down. Do you want to power down the computer now?</source>
@@ -4240,7 +4117,7 @@ Please save your work and close all programs.</source>
     <name>ScreenshotManagementPanel</name>
     <message>
         <source>All screenshots taken by you are listed here. You can take screenshots by clicking the &quot;Screenshot&quot; item in the context menu of a computer. The screenshots can be managed using the buttons below.</source>
-        <translation>Все сделанные вами снимки экрана перечислены здесь. Чтобы сделать снимок экрана компьютера, выберите пункт «Снимок экрана» в его контекстном меню. Управлять снимками экрана можно с помощью расположенных ниже кнопок.</translation>
+        <translation>Здесь приведен список всех сделанных вами снимков окон. Вы можете создавать снимки экрана, выбирая пункт &quot;Снимок экрана&quot; в контекстном меню компьютера. Управлять снимками окон можно с помощью расположенных ниже кнопок.</translation>
     </message>
     <message>
         <source>User:</source>
@@ -4322,11 +4199,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation> Максимальное количество одновременных подключений к серверу</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
-        <translation>Ограничивает количество одновременных удалённых подключений, чтобы предотвратить исчерпание ресурсов сервера.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Hide tray icon</source>
@@ -4365,12 +4242,6 @@ Please save your work and close all programs.</source>
 Typically this is required to support terminal servers.</source>
         <translation>Включение этого пункта приведёт к тому, что сервис будет запускать процесс сервера для каждого интерактивного сеанса на компьютере.
 По умолчанию эта настройка требуется для реализации поддержки терминальных серверов.</translation>
-    </message>
-    <message>
-        <source>Enter the full path of a registry value to read in the context of the session user.
-
-Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4461,6 +4332,14 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation>Значение ключа реестра</translation>
     </message>
     <message>
+        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+
+Example: [^-]*-(PC[0-9]*)</source>
+        <translation>При необходимости введите регулярное выражение с захватом, чтобы извлечь часть имени компьютера и использовать её в качестве отображаемого имени компьютера.
+
+Пример: [^-]*-(PC[0-9]*)</translation>
+    </message>
+    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation>Включите этот параметр, если необходимо запустить один экземпляр сервера Veyon для текущего активного сеанса, независимо от того, локальный он или удаленный.</translation>
     </message>
@@ -4474,7 +4353,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
 </context>
 <context>
-    <name>ServiceControl</name>
+    <name>ServiceController</name>
     <message>
         <source>Service control</source>
         <translation>Управление сервисам</translation>
@@ -4688,11 +4567,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Title:</source>
-        <translation>Заголовок:</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Optional custom title for the message window</source>
-        <translation>Необязательный заголовок окна сообщения</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Message from teacher</source>
@@ -4700,7 +4579,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Message from %1</source>
-        <translation>Сообщение от %1</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4819,7 +4698,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Invalid arguments given</source>
-        <translation>Указаны недопустимые аргументы</translation>
+        <translation>Даны неправильные аргументы</translation>
     </message>
     <message>
         <source>Not enough arguments given - use &quot;%1 help&quot; for more information</source>
@@ -4827,11 +4706,11 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>No command given</source>
-        <translation>Команда не задана</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Invalid command given</source>
-        <translation>Указана недопустимая команда</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Plugin not licensed</source>
@@ -4843,7 +4722,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Unknown command result</source>
-        <translation> Неизвестный результат выполнения команды</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4898,7 +4777,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
 </context>
 <context>
-    <name>VeyonServiceControl</name>
+    <name>VeyonServiceController</name>
     <message>
         <source>Veyon Service</source>
         <translation>Сервис Veyon</translation>
@@ -4974,16 +4853,8 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
-        <source>Show help about command</source>
-        <translation>Показать помощь по команде</translation>
-    </message>
-    <message>
         <source>Run WebAPI server</source>
         <translation>Включить Веб-API сервер</translation>
-    </message>
-    <message>
-        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
