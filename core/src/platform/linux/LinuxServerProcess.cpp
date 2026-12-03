@@ -34,7 +34,7 @@
 LinuxServerProcess::LinuxServerProcess(const QProcessEnvironment& processEnvironment,
 									   const QString& sessionPath, int sessionId,
 									   LinuxUserFunctions::UserId sessionUserId,
-									   LinuxSessionFunctions::Type sessionType,
+									   LinuxLogind::Type sessionType,
 									   ServiceDataManager& dataManager,
 									   QObject* parent) :
 	QProcess(parent),
@@ -71,14 +71,14 @@ void LinuxServerProcess::start()
 	const auto catchsegv{QStringLiteral("/usr/bin/catchsegv")};
 	const auto runAsSessionUser = qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS") == false &&
 		(VeyonCore::isDebugging() && QFileInfo::exists(catchsegv)) == false &&
-		m_sessionType == LinuxSessionFunctions::Type::Wayland &&
+		m_sessionType == LinuxLogind::Type::Wayland &&
 		m_sessionUserId != LinuxUserFunctions::InvalidUserId;
 
 	// the launch path is decided before the endpoint since it matters for the TLS host key
 	const auto debugWrapper = qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS") ||
 		(VeyonCore::isDebugging() && QFileInfo::exists(catchsegv));
 	// xdg-desktop-portal < 1.20 needs the server in a systemd scope (02 §2a.1)
-	const auto useSystemdScope = debugWrapper == false && m_sessionType == LinuxSessionFunctions::Type::Wayland &&
+	const auto useSystemdScope = debugWrapper == false && m_sessionType == LinuxLogind::Type::Wayland &&
 		hasDesktopPortalRegistry() == false;
 	const auto systemdRun = useSystemdScope ? QStandardPaths::findExecutable(QStringLiteral("systemd-run"),
 																			 {QStringLiteral("/usr/bin"), QStringLiteral("/bin")}) :
@@ -114,7 +114,7 @@ void LinuxServerProcess::start()
 	{
 		QProcess::start(catchsegv, {VeyonCore::filesystem().serverFilePath()});
 	}
-	else if (m_sessionType == LinuxSessionFunctions::Type::Wayland)
+	else if (m_sessionType == LinuxLogind::Type::Wayland)
 	{
 		if (m_sessionUserId == LinuxUserFunctions::InvalidUserId)
 		{
@@ -241,13 +241,13 @@ bool LinuxServerProcess::createIpcEndpoint(LinuxUserFunctions::UserId serverUser
 
 	// the server's VeyonCore uses the default session ID unless in multi session mode
 	const auto ipcSessionId = VeyonCore::config().multiSessionModeEnabled() ? m_sessionId :
-																			  PlatformSessionFunctions::DefaultSessionId;
+																			  Veyon::Platform::SessionFunctions::DefaultSessionId;
 
 	// session data (logon credentials) is handed over from the login screen server to the one of
 	// the new login screen after the display manager restart, which runs in a new logind session
 	// on the same seat - bind it to the seat (or the session if it has none, e.g. remote sessions)
 	const auto sessionPath = m_sessionPath;
-	auto platformSessionId = LinuxSessionFunctions::getSessionSeat(sessionPath).id;
+	auto platformSessionId = LinuxLogind::getSessionSeat(sessionPath).id;
 	if (platformSessionId.isEmpty())
 	{
 		platformSessionId = sessionPath;
@@ -255,7 +255,7 @@ bool LinuxServerProcess::createIpcEndpoint(LinuxUserFunctions::UserId serverUser
 
 	auto endpoint = m_dataManager.createServerEndpoint(ipcSessionId, platformSessionId, peerPolicy, [sessionPath]() {
 		// only a login screen session has no logged on user
-		return LinuxSessionFunctions::getSessionClass(sessionPath) != LinuxSessionFunctions::Class::Greeter;
+		return LinuxLogind::getSessionClass(sessionPath) != LinuxLogind::Class::Greeter;
 	}, tlsHostKeyRefusal);
 
 	if (endpoint.has_value() == false)

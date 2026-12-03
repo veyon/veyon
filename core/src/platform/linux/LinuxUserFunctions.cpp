@@ -13,9 +13,9 @@
 #include "LinuxCoreFunctions.h"
 #include "LinuxDBusInterfaces.h"
 #include "LinuxKeyboardInput.h"
+#include "LinuxLogind.h"
 #include "LinuxPlatformConfiguration.h"
 #include "LinuxSessionControl.h"
-#include "LinuxSessionFunctions.h"
 #include "LinuxUserFunctions.h"
 #include "VeyonConfiguration.h"
 
@@ -239,12 +239,12 @@ QString LinuxUserFunctions::userGroupSecurityIdentifier(const QString& groupName
 
 bool LinuxUserFunctions::isAnyUserLoggedOn()
 {
-	const auto sessions = LinuxSessionFunctions::listSessions();
+	const auto sessions = LinuxLogind::listSessions();
 	for (const auto& session : sessions)
 	{
-		if (LinuxSessionFunctions::isOpen(session) &&
-			LinuxSessionFunctions::isGraphical(session) &&
-			LinuxSessionFunctions::getSessionClass(session) == LinuxSessionFunctions::Class::User)
+		if (LinuxLogind::isOpen(session) &&
+			LinuxLogind::isGraphical(session) &&
+			LinuxLogind::getSessionClass(session) == LinuxLogind::Class::User)
 		{
 			return true;
 		}
@@ -519,10 +519,10 @@ QString LinuxUserFunctions::currentUserLoginName() const
 
 	if (VeyonCore::component() != VeyonCore::Component::CLI && m_systemBus.isConnected())
 	{
-		const auto sessionPath = LinuxSessionFunctions::currentSessionPath(true);
+		const auto sessionPath = LinuxLogind::currentSessionPath(true);
 		if (sessionPath.isEmpty() == false)
 		{
-			const auto sessionUserPath = LinuxSessionFunctions::getSessionUser(sessionPath);
+			const auto sessionUserPath = LinuxLogind::getSessionUser(sessionPath);
 			if (sessionUserPath.isEmpty() == false)
 			{
 				username = getUserProperty(sessionUserPath, QStringLiteral("Name")).toString();

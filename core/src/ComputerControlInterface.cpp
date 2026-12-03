@@ -259,7 +259,7 @@ void ComputerControlInterface::setUserInformation(const QString& userLoginName, 
 
 
 
-void ComputerControlInterface::setSessionInfo(const PlatformSessionFunctions::SessionInfo& sessionInfo)
+void ComputerControlInterface::setSessionInfo(const Veyon::Platform::SessionFunctions::SessionInfo& sessionInfo)
 {
 	if (sessionInfo != m_sessionInfo)
 	{

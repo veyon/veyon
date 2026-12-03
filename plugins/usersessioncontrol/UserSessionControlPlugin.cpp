@@ -3,12 +3,13 @@
 
 #include <QMessageBox>
 
-#include "PlatformSessionFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "PlatformUserFunctions.h"
 #include "UserLoginDialog.h"
 #include "UserSessionControlPlugin.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
+#include "platform/SessionFunctions.h"
 
 
 UserSessionControlPlugin::UserSessionControlPlugin(QObject* parent) :

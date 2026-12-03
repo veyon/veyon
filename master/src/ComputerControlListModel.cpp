@@ -6,9 +6,9 @@
 #include "ComputerControlListModel.h"
 #include "ComputerManager.h"
 #include "FeatureManager.h"
-#include "PlatformSessionFunctions.h"
 #include "UserConfig.h"
 #include "VeyonMaster.h"
+#include "platform/SessionFunctions.h"
 
 void qt_blurImage(QImage& blurImage, qreal radius, bool quality, int transposed);
 

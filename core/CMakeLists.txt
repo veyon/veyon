@@ -112,7 +112,6 @@ set(veyoncore_SOURCES
 	src/PasswordDialog.ui
 	src/PlatformCoreFunctions.h
 	src/PlatformPluginInterface.h
-	src/PlatformSessionFunctions.h
 	src/PlatformUserFunctions.h
 	src/Plugin.h
 	src/PluginInterface.h
@@ -319,8 +318,9 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsServiceCore.cpp
 		src/platform/windows/WindowsServiceCore.h
 		src/platform/windows/ServiceFunctionsWindows.cpp
-		src/platform/windows/WindowsSessionFunctions.cpp
-		src/platform/windows/WindowsSessionFunctions.h
+		src/platform/windows/SessionFunctionsWindows.cpp
+		src/platform/windows/WindowsInterferingWindows.cpp
+		src/platform/windows/WindowsInterferingWindows.h
 		src/platform/windows/WindowsSmartObjects.h
 		src/platform/windows/WindowsUserFunctions.cpp
 		src/platform/windows/WindowsUserFunctions.h
@@ -369,8 +369,9 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/ServiceFunctionsLinux.cpp
 		src/platform/linux/LinuxSessionControl.cpp
 		src/platform/linux/LinuxSessionControl.h
-		src/platform/linux/LinuxSessionFunctions.cpp
-		src/platform/linux/LinuxSessionFunctions.h
+		src/platform/linux/LinuxLogind.cpp
+		src/platform/linux/LinuxLogind.h
+		src/platform/linux/SessionFunctionsLinux.cpp
 		src/platform/linux/LinuxUserFunctions.cpp
 		src/platform/linux/LinuxUserFunctions.h
 		src/platform/linux/linux.qrc
@@ -378,7 +379,7 @@ elseif(VEYON_BUILD_LINUX)
 else()
 	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
 endif()
-list(APPEND veyoncore_SOURCES src/platform/FilesystemFunctions.h src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h ${platform_SOURCES})
+list(APPEND veyoncore_SOURCES src/platform/FilesystemFunctions.h src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h src/platform/SessionFunctions.h ${platform_SOURCES})
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/builddata.qrc.in ${CMAKE_CURRENT_BINARY_DIR}/builddata.qrc)
 set(core_RESOURCES

@@ -7,12 +7,12 @@
 #include "FilesystemFunctions.h"
 #include "InputDeviceFunctions.h"
 #include "LinuxCoreFunctions.h"
-#include "LinuxSessionFunctions.h"
 #include "LinuxUserFunctions.h"
 #include "NetworkFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "PluginInterface.h"
 #include "ServiceFunctions.h"
+#include "SessionFunctions.h"
 
 class LinuxPlatformPlugin : public QObject, PlatformPluginInterface, PluginInterface, ConfigurationPagePluginInterface
 {
@@ -83,9 +83,9 @@ public:
 		return m_serviceFunctions;
 	}
 
-	PlatformSessionFunctions& sessionFunctions() override
+	Veyon::Platform::SessionFunctions& sessionFunctions() override
 	{
-		return m_linuxSessionFunctions;
+		return m_sessionFunctions;
 	}
 
 	PlatformUserFunctions& userFunctions() override
@@ -104,6 +104,6 @@ private:
 	Veyon::Platform::InputDeviceFunctions m_inputDeviceFunctions{};
 	Veyon::Platform::NetworkFunctions m_networkFunctions{};
 	Veyon::Platform::ServiceFunctions m_serviceFunctions{};
-	LinuxSessionFunctions m_linuxSessionFunctions{};
+	Veyon::Platform::SessionFunctions m_sessionFunctions{};
 	LinuxUserFunctions m_linuxUserFunctions{};
 };

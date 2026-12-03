@@ -17,10 +17,10 @@
 #include "HostAddress.h"
 #include "Logger.h"
 #include "PlatformPluginInterface.h"
-#include "PlatformSessionFunctions.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
+#include "platform/SessionFunctions.h"
 
 
 DemoFeaturePlugin::DemoFeaturePlugin(QObject* parent) :

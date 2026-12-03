@@ -7,105 +7,15 @@
 #include <QHostInfo>
 #include <QProcessEnvironment>
 #include <QSettings>
-
 #ifdef HAVE_LIBPROCPS
 #include <proc/readproc.h>
 #endif
-
 #include "LinuxCoreFunctions.h"
-#include "LinuxSessionFunctions.h"
+#include "LinuxLogind.h"
 #include "PlatformSessionManager.h"
 
 
-LinuxSessionFunctions::SessionId LinuxSessionFunctions::currentSessionId()
-{
-	return PlatformSessionManager::resolveSessionId(currentSessionPath());
-}
-
-
-
-LinuxSessionFunctions::SessionUptime LinuxSessionFunctions::currentSessionUptime() const
-{
-	return getSessionUptimeSeconds(currentSessionPath());
-}
-
-
-
-QString LinuxSessionFunctions::currentSessionClientAddress() const
-{
-	return getSessionProperty(currentSessionPath(), QStringLiteral("RemoteHost")).toString();
-}
-
-
-
-QString LinuxSessionFunctions::currentSessionClientName() const
-{
-	return currentSessionClientAddress();
-}
-
-
-
-QString LinuxSessionFunctions::currentSessionHostName() const
-{
-	return QHostInfo::localHostName();
-}
-
-
-
-QString LinuxSessionFunctions::currentSessionType() const
-{
-	const auto env = QProcessEnvironment::systemEnvironment();
-
-	if (env.contains(QStringLiteral("WAYLAND_DISPLAY")))
-	{
-		return QStringLiteral("wayland");
-	}
-	else if (env.contains(QStringLiteral("DISPLAY")))
-	{
-		return QStringLiteral("x11");
-	}
-
-	return getSessionProperty(currentSessionPath(), QStringLiteral("Type")).toString();
-}
-
-
-
-bool LinuxSessionFunctions::currentSessionHasUser() const
-{
-	return getSessionClass(currentSessionPath()) == Class::User;
-}
-
-
-
-LinuxSessionFunctions::EnvironmentVariables LinuxSessionFunctions::currentSessionEnvironmentVariables() const
-{
-	const auto sessionLeader = getSessionLeaderPid(currentSessionPath());
-	auto sessionEnv = getSessionEnvironment(sessionLeader);
-	if (sessionEnv.isEmpty())
-	{
-		sessionEnv = QProcessEnvironment::systemEnvironment();
-	}
-	const auto sessionEnvVars = sessionEnv.keys();
-
-	EnvironmentVariables envVars;
-	for (const auto& sessionEnvVar : sessionEnvVars)
-	{
-		envVars[sessionEnvVar] = sessionEnv.value(sessionEnvVar);
-	}
-
-	return envVars;
-}
-
-
-
-QVariant LinuxSessionFunctions::querySettingsValueInCurrentSession(const QString& key) const
-{
-	return QSettings(QSettings::UserScope, QCoreApplication::organizationName(), QCoreApplication::applicationName()).value(key);
-}
-
-
-
-QStringList LinuxSessionFunctions::listSessions()
+QStringList LinuxLogind::listSessions()
 {
 	QStringList sessions;
 
@@ -136,7 +46,7 @@ QStringList LinuxSessionFunctions::listSessions()
 
 
 
-QVariant LinuxSessionFunctions::getSessionProperty(const QString& session, const QString& property, bool logErrors)
+QVariant LinuxLogind::getSessionProperty(const QString& session, const QString& property, bool logErrors)
 {
 	QDBusInterface loginManager(QStringLiteral("org.freedesktop.login1"),
 								session,
@@ -169,7 +79,7 @@ QVariant LinuxSessionFunctions::getSessionProperty(const QString& session, const
 
 
 
-int LinuxSessionFunctions::getSessionLeaderPid(const QString& session)
+int LinuxLogind::getSessionLeaderPid(const QString& session)
 {
 	const auto leader = getSessionProperty(session, QStringLiteral("Leader"));
 
@@ -183,7 +93,7 @@ int LinuxSessionFunctions::getSessionLeaderPid(const QString& session)
 
 
 
-LinuxSessionFunctions::SessionUptime LinuxSessionFunctions::getSessionUptimeSeconds(const QString& session)
+LinuxLogind::SessionUptime LinuxLogind::getSessionUptimeSeconds(const QString& session)
 {
 	const auto sessionUptimeUsec = getSessionProperty(session, QStringLiteral("Timestamp"));
 
@@ -199,12 +109,12 @@ LinuxSessionFunctions::SessionUptime LinuxSessionFunctions::getSessionUptimeSeco
 
 
 
-LinuxSessionFunctions::Class LinuxSessionFunctions::getSessionClass(const QString& session)
+LinuxLogind::Class LinuxLogind::getSessionClass(const QString& session)
 {
 	auto sessionClass = getSessionProperty(session, QStringLiteral("Class")).toString();
 	if (sessionClass.isEmpty() && session == currentSessionPath())
 	{
-		sessionClass = QProcessEnvironment::systemEnvironment().value(LinuxSessionFunctions::xdgSessionClassEnvVarName());
+		sessionClass = QProcessEnvironment::systemEnvironment().value(LinuxLogind::xdgSessionClassEnvVarName());
 	}
 
 	if (sessionClass == QLatin1String("user"))
@@ -225,7 +135,7 @@ LinuxSessionFunctions::Class LinuxSessionFunctions::getSessionClass(const QStrin
 
 
 
-LinuxSessionFunctions::Type LinuxSessionFunctions::getSessionType(const QString& session)
+LinuxLogind::Type LinuxLogind::getSessionType(const QString& session)
 {
 	const auto type = getSessionProperty(session, QStringLiteral("Type")).toString();
 	if (type == QLatin1String("tty"))
@@ -259,7 +169,7 @@ LinuxSessionFunctions::Type LinuxSessionFunctions::getSessionType(const QString&
 
 
 
-LinuxSessionFunctions::DesktopEnvironment LinuxSessionFunctions::getSessionDesktopEnvironment(const QString& session)
+LinuxLogind::DesktopEnvironment LinuxLogind::getSessionDesktopEnvironment(const QString& session)
 {
 	const auto currentDesktop = getSessionProperty(session, QStringLiteral("Desktop")).toString();
 
@@ -298,14 +208,14 @@ LinuxSessionFunctions::DesktopEnvironment LinuxSessionFunctions::getSessionDeskt
 
 
 
-QString LinuxSessionFunctions::getSessionId(const QString& session, bool logErrors)
+QString LinuxLogind::getSessionId(const QString& session, bool logErrors)
 {
 	return getSessionProperty(session, QStringLiteral("Id"), logErrors).toString();
 }
 
 
 
-QString LinuxSessionFunctions::getSessionUser(const QString& session)
+QString LinuxLogind::getSessionUser(const QString& session)
 {
 	quint32 uid{0};
 	QString userObjectPath;
@@ -326,7 +236,7 @@ QString LinuxSessionFunctions::getSessionUser(const QString& session)
 
 
 
-LinuxSessionFunctions::State LinuxSessionFunctions::getSessionState(const QString& session)
+LinuxLogind::State LinuxLogind::getSessionState(const QString& session)
 {
 	static const QMap<QString, State> stateMap{
 		{QStringLiteral("offline"), State::Offline},
@@ -348,7 +258,7 @@ LinuxSessionFunctions::State LinuxSessionFunctions::getSessionState(const QStrin
 
 
 
-LinuxSessionFunctions::LoginDBusSessionSeat LinuxSessionFunctions::getSessionSeat(const QString& session)
+LinuxLogind::LoginDBusSessionSeat LinuxLogind::getSessionSeat(const QString& session)
 {
 	const auto seatArgument = getSessionProperty(session, QStringLiteral("Seat")).value<QDBusArgument>();
 
@@ -363,7 +273,7 @@ LinuxSessionFunctions::LoginDBusSessionSeat LinuxSessionFunctions::getSessionSea
 
 
 
-QProcessEnvironment LinuxSessionFunctions::getSessionEnvironment(int sessionLeaderPid)
+QProcessEnvironment LinuxLogind::getSessionEnvironment(int sessionLeaderPid)
 {
 	QProcessEnvironment sessionEnv;
 
@@ -415,7 +325,7 @@ QProcessEnvironment LinuxSessionFunctions::getSessionEnvironment(int sessionLead
 
 
 
-QString LinuxSessionFunctions::currentSessionPath(bool ignoreErrors)
+QString LinuxLogind::currentSessionPath(bool ignoreErrors)
 {
 	const auto xdgSessionPath = QProcessEnvironment::systemEnvironment().value(sessionPathEnvVarName());
 	if (xdgSessionPath.isEmpty() == false)
@@ -482,7 +392,7 @@ QString LinuxSessionFunctions::currentSessionPath(bool ignoreErrors)
 
 
 
-bool LinuxSessionFunctions::isOpen(const QString& session)
+bool LinuxLogind::isOpen(const QString& session)
 {
 	const auto state = getSessionState(session);
 
@@ -492,7 +402,7 @@ bool LinuxSessionFunctions::isOpen(const QString& session)
 }
 
 
-bool LinuxSessionFunctions::isGraphical(const QString& session)
+bool LinuxLogind::isGraphical(const QString& session)
 {
 	const auto type = getSessionType(session);
 

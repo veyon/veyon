@@ -8,10 +8,10 @@
 #include <QTimer>
 
 #include "LinuxAuthHelperClient.h"
+#include "LinuxLogind.h"
 #include "LinuxPlatformConfiguration.h"
 #include "LinuxServerProcess.h"
 #include "LinuxServiceCore.h"
-#include "LinuxSessionFunctions.h"
 #include "LinuxUserFunctions.h"
 #include "VeyonConfiguration.h"
 
@@ -385,7 +385,7 @@ void LinuxServiceCore::startServers()
 {
 	vDebug();
 
-	const auto sessions = LinuxSessionFunctions::listSessions();
+	const auto sessions = LinuxLogind::listSessions();
 
 	for (const auto& s : sessions)
 	{
@@ -406,24 +406,24 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 	// again, so that a session given up on here is not skipped forever by startServers()
 	m_deferredServerSessions.removeAll(sessionPath);
 
-	const auto sessionType = LinuxSessionFunctions::getSessionType(sessionPath);
+	const auto sessionType = LinuxLogind::getSessionType(sessionPath);
 
 	// do not start server for non-graphical sessions
-	if (sessionType == LinuxSessionFunctions::Type::TTY)
+	if (sessionType == LinuxLogind::Type::TTY)
 	{
 		vDebug() << "Not starting Veyon Server in TTY session";
 		return;
 	}
 
 	// do not start server for sessions with unspecified type
-	if (sessionType == LinuxSessionFunctions::Type::Unspecified)
+	if (sessionType == LinuxLogind::Type::Unspecified)
 	{
 		vDebug() << "Not starting Veyon Server in a session with unspecified type";
 		return;
 	}
 
-	const auto sessionState = LinuxSessionFunctions::getSessionState(sessionPath);
-	if (sessionState == LinuxSessionFunctions::State::Opening)
+	const auto sessionState = LinuxLogind::getSessionState(sessionPath);
+	if (sessionState == LinuxLogind::State::Opening)
 	{
 		vDebug() << "Session" << sessionPath << "still is being opening - retrying in" << SessionStateProbingInterval << "msecs";
 		deferServerStart(sessionPath, SessionStateProbingInterval);
@@ -431,21 +431,21 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 	}
 
 	// only start server for online or active sessions
-	if (sessionState != LinuxSessionFunctions::State::Online &&
-		sessionState != LinuxSessionFunctions::State::Active)
+	if (sessionState != LinuxLogind::State::Online &&
+		sessionState != LinuxLogind::State::Active)
 	{
 		vInfo() << "Not starting server for session" << sessionPath << "in state" << sessionState;
 		return;
 	}
 
-	const auto sessionLeader = LinuxSessionFunctions::getSessionLeaderPid(sessionPath);
+	const auto sessionLeader = LinuxLogind::getSessionLeaderPid(sessionPath);
 	if (sessionLeader < 0)
 	{
 		vCritical() << "No leader available for session" << sessionPath;
 		return;
 	}
 
-	const auto sessionEnvironment = LinuxSessionFunctions::getSessionEnvironment(sessionLeader);
+	const auto sessionEnvironment = LinuxLogind::getSessionEnvironment(sessionLeader);
 	if (sessionEnvironment.isEmpty())
 	{
 		vWarning() << "Environment for session" << sessionPath << "not yet available - retrying in"
@@ -460,7 +460,7 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 		stopAllServers();
 	}
 
-	const auto sessionUptime = LinuxSessionFunctions::getSessionUptimeSeconds(sessionPath);
+	const auto sessionUptime = LinuxLogind::getSessionUptimeSeconds(sessionPath);
 	const auto minimumSessionUptime = LinuxPlatformConfiguration(&VeyonCore::config()).minimumUserSessionLifetime();
 
 	if (sessionUptime >= 0 &&
@@ -473,21 +473,21 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 	}
 
 	auto serverEnvironment = sessionToServerEnvironment(sessionEnvironment);
-	serverEnvironment.insert(LinuxSessionFunctions::sessionPathEnvVarName(), sessionPath);
+	serverEnvironment.insert(LinuxLogind::sessionPathEnvVarName(), sessionPath);
 
 	// if pam-systemd is not in use, we have to set the XDG_SESSION_ID environment variable manually
-	if (serverEnvironment.contains(LinuxSessionFunctions::xdgSessionIdEnvVarName()) == false)
+	if (serverEnvironment.contains(LinuxLogind::xdgSessionIdEnvVarName()) == false)
 	{
-		const auto sessionId = LinuxSessionFunctions::getSessionId(sessionPath);
+		const auto sessionId = LinuxLogind::getSessionId(sessionPath);
 		if (sessionId.isEmpty() == false)
 		{
-			serverEnvironment.insert(LinuxSessionFunctions::xdgSessionIdEnvVarName(), sessionId);
+			serverEnvironment.insert(LinuxLogind::xdgSessionIdEnvVarName(), sessionId);
 		}
 	}
 
 	// resolve the session user's uid up front so path-valued environment variables
 	// can be checked against it
-	const auto sessionUserPath = LinuxSessionFunctions::getSessionUser(sessionPath);
+	const auto sessionUserPath = LinuxLogind::getSessionUser(sessionPath);
 	if (sessionUserPath.isEmpty())
 	{
 		vCritical() << "session" << sessionPath << "in state" << sessionState << "has no resolvable user - not starting server";
@@ -505,13 +505,13 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 		vWarning() << "could not set user environment for session" << sessionPath;
 	}
 
-	// workaround for #817 where LinuxSessionFunctions::getSessionEnvironment() does not return all
+	// workaround for #817 where LinuxLogind::getSessionEnvironment() does not return all
 	// environment variables when executed via systemd for an established KDE session and xdg-open fails
-	if (sessionType != LinuxSessionFunctions::Type::Wayland &&
-		serverEnvironment.value(LinuxSessionFunctions::xdgCurrentDesktopEnvVarName()) == QLatin1String("KDE") &&
-		serverEnvironment.contains(LinuxSessionFunctions::kdeSessionVersionEnvVarName()) == false)
+	if (sessionType != LinuxLogind::Type::Wayland &&
+		serverEnvironment.value(LinuxLogind::xdgCurrentDesktopEnvVarName()) == QLatin1String("KDE") &&
+		serverEnvironment.contains(LinuxLogind::kdeSessionVersionEnvVarName()) == false)
 	{
-		serverEnvironment.insert(LinuxSessionFunctions::xdgCurrentDesktopEnvVarName(), QStringLiteral("X-Generic"));
+		serverEnvironment.insert(LinuxLogind::xdgCurrentDesktopEnvVarName(), QStringLiteral("X-Generic"));
 	}
 
 	// Wayland: inject critical environment variables from well-known paths
@@ -519,7 +519,7 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 	// This ensures DBUS_SESSION_BUS_ADDRESS, XDG_RUNTIME_DIR and
 	// WAYLAND_DISPLAY are always available for the portal-based screen
 	// capture even if /proc/<pid>/environ could not provide them.
-	if (sessionType == LinuxSessionFunctions::Type::Wayland)
+	if (sessionType == LinuxLogind::Type::Wayland)
 	{
 		if (sessionUid > 0)
 		{
@@ -599,7 +599,7 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 
 	vInfo() << "Starting server for new session" << sessionPath
 			<< "with ID" << sessionId
-			<< "at seat" << LinuxSessionFunctions::getSessionSeat(sessionPath).path;
+			<< "at seat" << LinuxLogind::getSessionSeat(sessionPath).path;
 
 	const auto serverUserId = sessionUid > 0 ?
 		static_cast<LinuxUserFunctions::UserId>(sessionUid) :
@@ -673,11 +673,11 @@ void LinuxServiceCore::checkSessionState(const QString& sessionPath)
 		return;
 	}
 
-	const auto sessionState = LinuxSessionFunctions::getSessionState(sessionPath);
+	const auto sessionState = LinuxLogind::getSessionState(sessionPath);
 
 	// an unknown state usually means a failed or timed out D-Bus query (e.g. while the system is
 	// still busy after login) rather than a vanished session - re-check once before giving up
-	if (sessionState == LinuxSessionFunctions::State::Unknown &&
+	if (sessionState == LinuxLogind::State::Unknown &&
 		m_sessionsWithUnknownState.contains(sessionPath) == false)
 	{
 		m_sessionsWithUnknownState.insert(sessionPath);
@@ -695,8 +695,8 @@ void LinuxServiceCore::checkSessionState(const QString& sessionPath)
 
 	m_sessionsWithUnknownState.remove(sessionPath);
 
-	if (sessionState == LinuxSessionFunctions::State::Closing ||
-		sessionState == LinuxSessionFunctions::State::Unknown)
+	if (sessionState == LinuxLogind::State::Closing ||
+		sessionState == LinuxLogind::State::Unknown)
 	{
 		vDebug() << "Stopping server for currently closing session" << sessionPath;
 		stopServer(sessionPath);

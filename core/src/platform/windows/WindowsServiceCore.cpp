@@ -23,7 +23,7 @@ WindowsServiceCore::WindowsServiceCore(const QString& name,
 {
 	s_instance = this;
 
-	// allocate session 0 (PlatformSessionFunctions::DefaultSessionId) so we can always assign it to the console session
+	// allocate session 0 (Veyon::Platform::SessionFunctions::DefaultSessionId) so we can always assign it to the console session
 	if (m_sessionManager.mode() != PlatformSessionManager::Mode::Active ||
 		(WtsSessionManager::activeSessions().size() <= 1 &&
 		 WtsSessionManager::activeConsoleSession() != WtsSessionManager::InvalidSession))
@@ -185,7 +185,7 @@ void WindowsServiceCore::manageServerForConsoleSession()
 		if (m_serviceStopRequested == 0 &&
 			wtsSessionId != WtsSessionManager::InvalidSession)
 		{
-			serverProcess = new VeyonServerProcess(wtsSessionId, PlatformSessionFunctions::DefaultSessionId,
+			serverProcess = new VeyonServerProcess(wtsSessionId, Veyon::Platform::SessionFunctions::DefaultSessionId,
 												   m_dataManager);
 		}
 	};
@@ -276,11 +276,11 @@ int WindowsServiceCore::serverSessionId(WtsSessionManager::SessionId wtsSessionI
 	if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi ||
 		wtsSessionId == WtsSessionManager::activeConsoleSession())
 	{
-		return PlatformSessionFunctions::DefaultSessionId;
+		return Veyon::Platform::SessionFunctions::DefaultSessionId;
 	}
 
 	const auto sessionId = m_sessionManager.sessionId(QString::number(wtsSessionId));
-	return sessionId == PlatformSessionFunctions::InvalidSessionId ? PlatformSessionFunctions::DefaultSessionId : sessionId;
+	return sessionId == Veyon::Platform::SessionFunctions::InvalidSessionId ? Veyon::Platform::SessionFunctions::DefaultSessionId : sessionId;
 }
 
 

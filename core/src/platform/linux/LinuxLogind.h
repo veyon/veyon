@@ -6,14 +6,15 @@
 #include <QDBusObjectPath>
 #include <QProcessEnvironment>
 
-#include "PlatformSessionFunctions.h"
+#include "SessionFunctions.h"
 
-// clazy:excludeall=copyable-polymorphic
-
-class LinuxSessionFunctions : public PlatformSessionFunctions
+// sessions of systemd-logind (org.freedesktop.login1) and their environment
+class VEYON_CORE_EXPORT LinuxLogind
 {
 	Q_GADGET
 public:
+	using SessionUptime = Veyon::Platform::SessionFunctions::SessionUptime;
+
 	using LoginDBusSession = struct LoginDBusSession
 	{
 		QString id;
@@ -67,19 +68,6 @@ public:
 		MATE,
 	};
 	Q_ENUM(DesktopEnvironment)
-
-	SessionId currentSessionId() override;
-
-	SessionUptime currentSessionUptime() const override;
-	QString currentSessionClientAddress() const override;
-	QString currentSessionClientName() const override;
-	QString currentSessionHostName() const override;
-
-	QString currentSessionType() const override;
-	bool currentSessionHasUser() const override;
-
-	EnvironmentVariables currentSessionEnvironmentVariables() const override;
-	QVariant querySettingsValueInCurrentSession(const QString& key) const override;
 
 	static QStringList listSessions();
 

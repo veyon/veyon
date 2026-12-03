@@ -6,9 +6,9 @@
 #include "Computer.h"
 #include "Feature.h"
 #include "Lockable.h"
-#include "PlatformSessionFunctions.h"
 #include "VeyonConnection.h"
 #include "VeyonCore.h"
+#include "platform/SessionFunctions.h"
 
 class VEYON_CORE_EXPORT ComputerControlInterface : public QObject, public Lockable
 {
@@ -114,12 +114,12 @@ public:
 
 	void setUserInformation(const QString& userLoginName, const QString& userFullName);
 
-	const PlatformSessionFunctions::SessionInfo& sessionInfo() const
+	const Veyon::Platform::SessionFunctions::SessionInfo& sessionInfo() const
 	{
 		return m_sessionInfo;
 	}
 
-	void setSessionInfo(const PlatformSessionFunctions::SessionInfo& sessionInfo);
+	void setSessionInfo(const Veyon::Platform::SessionFunctions::SessionInfo& sessionInfo);
 
 	const ScreenList& screens() const
 	{
@@ -201,7 +201,7 @@ private:
 	State m_state{State::Disconnected};
 	QString m_userLoginName{};
 	QString m_userFullName{};
-	PlatformSessionFunctions::SessionInfo m_sessionInfo{};
+	Veyon::Platform::SessionFunctions::SessionInfo m_sessionInfo{};
 	ScreenList m_screens;
 	FeatureUidList m_activeFeatures;
 	Feature::Uid m_designatedModeFeature;

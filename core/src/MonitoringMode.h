@@ -6,7 +6,7 @@
 #include <QTimer>
 
 #include "FeatureProviderInterface.h"
-#include "PlatformSessionFunctions.h"
+#include "platform/SessionFunctions.h"
 
 class VEYON_CORE_EXPORT MonitoringMode : public QObject, FeatureProviderInterface, PluginInterface
 {
@@ -179,12 +179,12 @@ private:
 	QVariantList m_screenInfoList;
 	int m_screenInfoListVersion{0};
 
-	PlatformSessionFunctions::SessionMetaDataContent m_sessionMetaDataContent;
+	Veyon::Platform::SessionFunctions::SessionMetaDataContent m_sessionMetaDataContent;
 	QString m_sessionMetaDataEnvironmentVariable;
 	QString m_sessionMetaDataRegistryKey;
 
 	QReadWriteLock m_sessionInfoLock;
-	PlatformSessionFunctions::SessionInfo m_sessionInfo{};
+	Veyon::Platform::SessionFunctions::SessionInfo m_sessionInfo{};
 	QAtomicInt m_sessionInfoVersion = 0;
 	QTimer m_sessionInfoUpdateTimer;
 
