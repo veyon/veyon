@@ -193,22 +193,22 @@ bool DesktopServicesFeaturePlugin::eventFilter(QObject* object, QEvent* event)
 		event->type() == QEvent::KeyPress &&
 		static_cast<QKeyEvent*>(event)->key() == Qt::Key_Delete)
 	{
-		DesktopServicesConfiguration userConfig(master->userConfigurationObject());
+		DesktopServicesConfiguration userConfiguration(master->userConfigurationObject());
 
 		if (menu->objectName() == m_startAppFeature.name())
 		{
-			ObjectManager<DesktopServiceObject> objectManager(userConfig.predefinedApplications());
+			ObjectManager<DesktopServiceObject> objectManager(userConfiguration.predefinedApplications());
 			objectManager.remove(DesktopServiceObject::Uid(menu->activeAction()->objectName()));
-			userConfig.setPredefinedApplications(objectManager.objects());
+			userConfiguration.setPredefinedApplications(objectManager.objects());
 		}
 		else if (menu->objectName() == m_openWebsiteFeature.name())
 		{
-			ObjectManager<DesktopServiceObject> objectManager(userConfig.predefinedWebsites());
+			ObjectManager<DesktopServiceObject> objectManager(userConfiguration.predefinedWebsites());
 			objectManager.remove(DesktopServiceObject::Uid(menu->activeAction()->objectName()));
-			userConfig.setPredefinedWebsites(objectManager.objects());
+			userConfiguration.setPredefinedWebsites(objectManager.objects());
 		}
 
-		userConfig.flushStore();
+		userConfiguration.flushStore();
 
 		QTimer::singleShot(0, this, &DesktopServicesFeaturePlugin::updateFeatures);
 		QTimer::singleShot(0, this, [=, this]() { openMenu(menu->objectName()); });
@@ -290,13 +290,13 @@ void DesktopServicesFeaturePlugin::startApp(const QString& app, const QString& s
 
 	if (saveItemName.isEmpty() == false)
 	{
-		DesktopServicesConfiguration userConfig(master.userConfigurationObject());
+		DesktopServicesConfiguration userConfiguration(master.userConfigurationObject());
 
-		ObjectManager<DesktopServiceObject> objectManager(userConfig.predefinedApplications());
+		ObjectManager<DesktopServiceObject> objectManager(userConfiguration.predefinedApplications());
 		objectManager.add(DesktopServiceObject(DesktopServiceObject::Type::Application,
 											   saveItemName, app));
-		userConfig.setPredefinedApplications(objectManager.objects());
-		userConfig.flushStore();
+		userConfiguration.setPredefinedApplications(objectManager.objects());
+		userConfiguration.flushStore();
 
 		updateFeatures();
 	}
@@ -329,13 +329,13 @@ void DesktopServicesFeaturePlugin::openWebsite(const QString& website, const QSt
 
 	if (saveItemName.isEmpty() == false)
 	{
-		DesktopServicesConfiguration userConfig(master.userConfigurationObject());
+		DesktopServicesConfiguration userConfiguration(master.userConfigurationObject());
 
-		ObjectManager<DesktopServiceObject> objectManager(userConfig.predefinedWebsites());
+		ObjectManager<DesktopServiceObject> objectManager(userConfiguration.predefinedWebsites());
 		objectManager.add(DesktopServiceObject(DesktopServiceObject::Type::Website,
 											   saveItemName, website));
-		userConfig.setPredefinedWebsites(objectManager.objects());
-		userConfig.flushStore();
+		userConfiguration.setPredefinedWebsites(objectManager.objects());
+		userConfiguration.flushStore();
 
 		updateFeatures();
 	}

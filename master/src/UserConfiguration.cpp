@@ -3,11 +3,11 @@
 
 #include "Configuration/JsonStore.h"
 #include "Filesystem.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 
 
-UserConfig::UserConfig(const QString& storeName) :
+UserConfiguration::UserConfiguration(const QString& storeName) :
 	Configuration::Object(Configuration::Store::Backend::JsonFile, Configuration::Store::Scope::User, storeName)
 {
 	const QString templateFileName = VeyonCore::filesystem().expandPath(VeyonCore::config().configurationTemplatesDirectory()) +
@@ -15,13 +15,13 @@ UserConfig::UserConfig(const QString& storeName) :
 	if (QFileInfo(templateFileName).isReadable())
 	{
 		Configuration::JsonStore jsonStore(Configuration::Store::Scope::System, templateFileName);
-		*this += UserConfig(&jsonStore);
+		*this += UserConfiguration(&jsonStore);
 	}
 }
 
 
 
-UserConfig::UserConfig(Configuration::Store* store) :
+UserConfiguration::UserConfiguration(Configuration::Store* store) :
 	Configuration::Object(store)
 {
 }

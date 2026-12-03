@@ -7,7 +7,7 @@
 
 class ComputerMonitoringWidget;
 class SlideshowModel;
-class UserConfig;
+class UserConfiguration;
 
 namespace Ui {
 class SlideshowPanel;
@@ -17,7 +17,7 @@ class SlideshowPanel : public QWidget
 {
 	Q_OBJECT
 public:
-	explicit SlideshowPanel(UserConfig& config, ComputerMonitoringWidget* computerMonitoringWidget,
+	explicit SlideshowPanel(UserConfiguration& config, ComputerMonitoringWidget* computerMonitoringWidget,
 							QWidget* parent = nullptr);
 	~SlideshowPanel() override;
 
@@ -32,7 +32,7 @@ private:
 
 	Ui::SlideshowPanel* ui;
 
-	UserConfig& m_config;
+	UserConfiguration& m_config;
 	SlideshowModel* m_model;
 	QWidget* m_originalParent = nullptr;
 };

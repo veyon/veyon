@@ -9,7 +9,7 @@
 #include "MainToolBar.h"
 #include "MainWindow.h"
 #include "ToolButton.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 #include "VeyonMaster.h"
 
 
@@ -21,8 +21,8 @@ MainToolBar::MainToolBar(QWidget* parent) :
 	setExpanded();
 	setIconSize(QSize(32, 32));
 
-	ToolButton::setToolTipsDisabled(m_mainWindow->masterCore().userConfig().noToolTips());
-	ToolButton::setIconOnlyMode(m_mainWindow, m_mainWindow->masterCore().userConfig().toolButtonIconOnlyMode());
+	ToolButton::setToolTipsDisabled(m_mainWindow->masterCore().userConfiguration().noToolTips());
+	ToolButton::setIconOnlyMode(m_mainWindow, m_mainWindow->masterCore().userConfiguration().toolButtonIconOnlyMode());
 
 	connect(this, &QToolBar::orientationChanged, this, &MainToolBar::setExpanded);
 }
@@ -86,11 +86,11 @@ void MainToolBar::contextMenuEvent(QContextMenuEvent* event)
 
 	auto toolTipAction = menu.addAction(tr("Disable tooltips"), this, &MainToolBar::toggleToolTips);
 	toolTipAction->setCheckable(true);
-	toolTipAction->setChecked(m_mainWindow->masterCore().userConfig().noToolTips());
+	toolTipAction->setChecked(m_mainWindow->masterCore().userConfiguration().noToolTips());
 
 	auto iconModeAction = menu.addAction(tr("Show icons only"), this, &MainToolBar::toggleIconMode);
 	iconModeAction->setCheckable(true);
-	iconModeAction->setChecked(m_mainWindow->masterCore().userConfig().toolButtonIconOnlyMode());
+	iconModeAction->setChecked(m_mainWindow->masterCore().userConfiguration().toolButtonIconOnlyMode());
 
 	menu.exec(event->globalPos());
 }
@@ -99,18 +99,18 @@ void MainToolBar::contextMenuEvent(QContextMenuEvent* event)
 
 void MainToolBar::toggleToolTips()
 {
-	bool newToolTipState = !m_mainWindow->masterCore().userConfig().noToolTips();
+	bool newToolTipState = !m_mainWindow->masterCore().userConfiguration().noToolTips();
 
 	ToolButton::setToolTipsDisabled(newToolTipState);
-	m_mainWindow->masterCore().userConfig().setNoToolTips(newToolTipState);
+	m_mainWindow->masterCore().userConfiguration().setNoToolTips(newToolTipState);
 }
 
 
 
 void MainToolBar::toggleIconMode()
 {
-	bool newToolButtonIconMode = !m_mainWindow->masterCore().userConfig().toolButtonIconOnlyMode();
+	bool newToolButtonIconMode = !m_mainWindow->masterCore().userConfiguration().toolButtonIconOnlyMode();
 
 	ToolButton::setIconOnlyMode(m_mainWindow, newToolButtonIconMode);
-	m_mainWindow->masterCore().userConfig().setToolButtonIconOnlyMode(newToolButtonIconMode);
+	m_mainWindow->masterCore().userConfiguration().setToolButtonIconOnlyMode(newToolButtonIconMode);
 }

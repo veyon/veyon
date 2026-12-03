@@ -7,7 +7,7 @@
 
 class ComputerMonitoringWidget;
 class SpotlightModel;
-class UserConfig;
+class UserConfiguration;
 
 namespace Ui {
 class SpotlightPanel;
@@ -17,7 +17,7 @@ class SpotlightPanel : public QWidget
 {
 	Q_OBJECT
 public:
-	explicit SpotlightPanel(UserConfig& config, ComputerMonitoringWidget* computerMonitoringWidget,
+	explicit SpotlightPanel(UserConfiguration& config, ComputerMonitoringWidget* computerMonitoringWidget,
 							QWidget* parent = nullptr);
 	~SpotlightPanel() override;
 
@@ -35,7 +35,7 @@ private:
 
 	Ui::SpotlightPanel* ui;
 
-	UserConfig& m_config;
+	UserConfiguration& m_config;
 
 	ComputerMonitoringWidget* m_globalComputerMonitoringWidget;
 	SpotlightModel* m_model;

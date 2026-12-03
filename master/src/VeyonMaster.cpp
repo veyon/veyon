@@ -12,16 +12,16 @@
 #include "MainWindow.h"
 #include "MonitoringMode.h"
 #include "PluginManager.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
 
 
 VeyonMaster::VeyonMaster(QObject* parent) :
 	VeyonMasterInterface(parent),
-	m_userConfig(new UserConfig(QStringLiteral("VeyonMaster"))),
+	m_userConfiguration(new UserConfiguration(QStringLiteral("VeyonMaster"))),
 	m_features(featureList()),
-	m_computerManager(new ComputerManager(*m_userConfig, this)),
+	m_computerManager(new ComputerManager(*m_userConfiguration, this)),
 	m_computerControllerListModel(new ComputerControllerListModel(this, this)),
 	m_computerMonitoringModel(new ComputerMonitoringModel(this)),
 	m_localSessionControlInterface(Computer(NetworkObject::Uid::createUuid(),
@@ -32,7 +32,7 @@ VeyonMaster::VeyonMaster(QObject* parent) :
 	m_mainWindow(nullptr),
 	m_currentMode(VeyonCore::builtinFeatures().monitoringMode().feature().uid())
 {
-	if (m_userConfig->isStoreWritable() == false)
+	if (m_userConfiguration->isStoreWritable() == false)
 	{
 		QMessageBox::information(nullptr,
 								 tr("No write access"),
@@ -72,8 +72,8 @@ VeyonMaster::~VeyonMaster()
 
 	delete m_computerManager;
 
-	m_userConfig->flushStore();
-	delete m_userConfig;
+	m_userConfiguration->flushStore();
+	delete m_userConfiguration;
 }
 
 
@@ -134,7 +134,7 @@ QWidget* VeyonMaster::mainWindow()
 
 Configuration::Object* VeyonMaster::userConfigurationObject()
 {
-	return m_userConfig;
+	return m_userConfiguration;
 }
 
 

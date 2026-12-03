@@ -6,7 +6,7 @@
 #include "ComputerControllerListModel.h"
 #include "ComputerManager.h"
 #include "FeatureManager.h"
-#include "UserConfig.h"
+#include "UserConfiguration.h"
 #include "VeyonMaster.h"
 #include "platform/SessionFunctions.h"
 
@@ -120,8 +120,8 @@ void ComputerControllerListModel::updateComputerScreenSize()
 	case AspectRatio::AR4_3: ratio = 4.0 / 3.0; break;
 	}
 
-	const QSize newSize{m_master->userConfig().monitoringScreenSize(),
-						int(m_master->userConfig().monitoringScreenSize() / ratio)};
+	const QSize newSize{m_master->userConfiguration().monitoringScreenSize(),
+						int(m_master->userConfiguration().monitoringScreenSize() / ratio)};
 
 	for (auto& controlInterface : m_computerControllers)
 	{
