@@ -3,28 +3,27 @@
 
 #pragma once
 
-#include "PlatformSecretFunctions.h"
+#include "SecretStore.h"
 
 #include <functional>
 #include <sys/types.h>
 #include <veyonconfig.h>
 
-// clazy:excludeall=copyable-polymorphic
 
 // SecretStore backend (03-secretstore-config.md §2): one file "<scope>__<name>" (mode 0600) per key
 // in /etc/veyon/secrets.d (mode 0700), both owned by root. Secrets are read via a descriptor of the
 // verified directory with O_NOFOLLOW and only from regular, single-linked files owned by root that
 // nobody else can access; anything else is refused. Writes are atomic (temporary file in the same
 // directory, fsync, rename, fsync of the directory).
-class LinuxSecretFunctions : public PlatformSecretFunctions
+class VEYON_CORE_EXPORT LinuxSecretStorage : public SecretStore::Backend
 {
 public:
 	static constexpr auto DefaultSecretDirectory = "/etc/veyon/secrets.d";
 
 	// the default directory or, in builds with tests only, the directory in VEYON_SECRET_DIR
-	LinuxSecretFunctions();
+	LinuxSecretStorage();
 	// for tests: directory and the user owning the directory and files (root in production)
-	LinuxSecretFunctions(const QString& directory, uid_t ownerUserId);
+	LinuxSecretStorage(const QString& directory, uid_t ownerUserId);
 
 	std::optional<Veyon::Crypto::SecureBuffer> readSecret(const QString& key) override;
 	bool writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value) override;

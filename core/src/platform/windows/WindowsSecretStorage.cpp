@@ -13,7 +13,7 @@
 #include <QScopeGuard>
 
 #include "PlatformCoreFunctions.h"
-#include "WindowsSecretFunctions.h"
+#include "WindowsSecretStorage.h"
 #include "WindowsSmartObjects.h"
 #include "Random.h"
 
@@ -400,7 +400,7 @@ static void removeStaleTemporaryFiles(const QString& directory)
 
 
 
-WindowsSecretFunctions::WindowsSecretFunctions() :
+WindowsSecretStorage::WindowsSecretStorage() :
 	m_directory(secretDirectory())
 {
 #if defined(VEYON_WITH_TESTS)
@@ -412,7 +412,7 @@ WindowsSecretFunctions::WindowsSecretFunctions() :
 
 // %ProgramData%\Veyon must belong to SYSTEM or Administrators: its owner could otherwise rename
 // or replace the secrets directory
-SmartFileHandle WindowsSecretFunctions::openParentDirectory() const
+SmartFileHandle WindowsSecretStorage::openParentDirectory() const
 {
 	const auto parentDirectory = QFileInfo(m_directory).absolutePath();
 	if (m_checkParentDirectory == false)
@@ -426,7 +426,7 @@ SmartFileHandle WindowsSecretFunctions::openParentDirectory() const
 
 
 
-std::optional<Veyon::Crypto::SecureBuffer> WindowsSecretFunctions::readSecret(const QString& key)
+std::optional<Veyon::Crypto::SecureBuffer> WindowsSecretStorage::readSecret(const QString& key)
 {
 	if (m_directory.isEmpty() || QFileInfo::exists(m_directory) == false)
 	{
@@ -498,7 +498,7 @@ std::optional<Veyon::Crypto::SecureBuffer> WindowsSecretFunctions::readSecret(co
 
 
 
-bool WindowsSecretFunctions::writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value)
+bool WindowsSecretStorage::writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value)
 {
 	if (prepareStorage() == false)
 	{
@@ -570,7 +570,7 @@ bool WindowsSecretFunctions::writeSecret(const QString& key, const Veyon::Crypto
 
 
 
-bool WindowsSecretFunctions::removeSecret(const QString& key)
+bool WindowsSecretStorage::removeSecret(const QString& key)
 {
 	if (m_directory.isEmpty())
 	{
@@ -601,7 +601,7 @@ bool WindowsSecretFunctions::removeSecret(const QString& key)
 
 
 
-QStringList WindowsSecretFunctions::secretKeys()
+QStringList WindowsSecretStorage::secretKeys()
 {
 	if (m_directory.isEmpty() || QFileInfo::exists(m_directory) == false)
 	{
@@ -632,7 +632,7 @@ QStringList WindowsSecretFunctions::secretKeys()
 
 
 
-bool WindowsSecretFunctions::prepareStorage()
+bool WindowsSecretStorage::prepareStorage()
 {
 	if (m_directory.isEmpty())
 	{
@@ -653,7 +653,7 @@ bool WindowsSecretFunctions::prepareStorage()
 
 
 
-bool WindowsSecretFunctions::isAvailable()
+bool WindowsSecretStorage::isAvailable()
 {
 	// SYSTEM (service) or an elevated administrator (configurator, CLI)
 	return m_directory.isEmpty() == false &&
@@ -662,7 +662,7 @@ bool WindowsSecretFunctions::isAvailable()
 
 
 
-QString WindowsSecretFunctions::secretDirectory() const
+QString WindowsSecretStorage::secretDirectory() const
 {
 #if defined(VEYON_WITH_TESTS)
 	const auto testDirectory = qEnvironmentVariable("VEYON_SECRET_DIR");
@@ -690,7 +690,7 @@ QString WindowsSecretFunctions::secretDirectory() const
 
 
 
-QString WindowsSecretFunctions::filePath(const QString& key) const
+QString WindowsSecretStorage::filePath(const QString& key) const
 {
 	// keys are validated by SecretStore: one "/", ASCII only, scopes never contain "_"
 	return m_directory + QLatin1Char('\\') + QString(key).replace(QLatin1Char('/'), QLatin1String("__"));

@@ -270,22 +270,22 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME ProcessHardeningTest COMMAND ProcessHardeningTest)
 
-	# LinuxSecretFunctionsTest: SecretStore backend of the Linux platform layer (03-secretstore-config.md §2, §6)
-	add_executable(LinuxSecretFunctionsTest
-		LinuxSecretFunctionsTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxSecretFunctions.cpp
+	# LinuxSecretStorageTest: SecretStore backend of the Linux platform layer (03-secretstore-config.md §2, §6)
+	add_executable(LinuxSecretStorageTest
+		LinuxSecretStorageTest.cpp
+		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxSecretStorage.cpp
 	)
-	set_default_target_properties(LinuxSecretFunctionsTest)
+	set_default_target_properties(LinuxSecretStorageTest)
 
-	target_include_directories(LinuxSecretFunctionsTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
+	target_include_directories(LinuxSecretStorageTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 
-	target_link_libraries(LinuxSecretFunctionsTest PRIVATE
+	target_link_libraries(LinuxSecretStorageTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
 		veyon-core
 	)
 
-	add_test(NAME LinuxSecretFunctionsTest COMMAND LinuxSecretFunctionsTest)
+	add_test(NAME LinuxSecretStorageTest COMMAND LinuxSecretStorageTest)
 
 	set(PLATFORM_LINUX_SOURCE_DIR ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 	set(PLATFORM_COMMON_SOURCE_DIR ${CMAKE_SOURCE_DIR}/core/src/platform)

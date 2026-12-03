@@ -13,7 +13,6 @@
 #include "Configuration/Proxy.h"
 #include "Configuration/SecretPropertyRegistry.h"
 #include "CryptoCore.h"
-#include "PlatformSecretFunctions.h"
 #include "SecretExport.h"
 #include "SecretStore.h"
 #include "VeyonConfiguration.h"
@@ -30,7 +29,7 @@ static const Plugin::Uid ExternalVncServerUid{QStringLiteral("67dfc1c1-8f37-4539
 static const Plugin::Uid AddOnUid{QStringLiteral("d3b5e8a1-2c4f-4a96-8e17-5b0c9f6d2a78")};
 
 // in-memory backend standing in for the platform implementations (tested separately)
-class MemorySecretFunctions : public PlatformSecretFunctions
+class MemorySecretFunctions : public SecretStore::Backend
 {
 public:
 	std::optional<SecureBuffer> readSecret(const QString& key) override
@@ -109,7 +108,7 @@ IMPLEMENT_CONFIG_PROXY(UnregisteredSecretConfiguration)
 
 
 // 03-secretstore-config.md §6 (platform-independent part; file permissions, symlinks and
-// atomicity of the Linux backend: tests/unit/LinuxSecretFunctionsTest.cpp)
+// atomicity of the Linux backend: tests/unit/LinuxSecretStorageTest.cpp)
 class SecretStoreTest : public QObject
 {
 	Q_OBJECT

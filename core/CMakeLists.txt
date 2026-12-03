@@ -113,7 +113,6 @@ set(veyoncore_SOURCES
 	src/PlatformCoreFunctions.h
 	src/PlatformFilesystemFunctions.h
 	src/PlatformPluginInterface.h
-	src/PlatformSecretFunctions.h
 	src/PlatformSessionFunctions.h
 	src/PlatformUserFunctions.h
 	src/Plugin.h
@@ -312,8 +311,9 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsPlatformConfigurationPage.ui
 		src/platform/windows/WindowsPlatformPlugin.cpp
 		src/platform/windows/WindowsPlatformPlugin.h
-		src/platform/windows/WindowsSecretFunctions.cpp
-		src/platform/windows/WindowsSecretFunctions.h
+		src/platform/windows/SecretStoreWindows.cpp
+		src/platform/windows/WindowsSecretStorage.cpp
+		src/platform/windows/WindowsSecretStorage.h
 		src/platform/windows/WindowsServerProcess.cpp
 		src/platform/windows/WindowsServerProcess.h
 		src/platform/windows/WindowsServiceControl.cpp
@@ -360,8 +360,9 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxPlatformConfigurationPage.ui
 		src/platform/linux/LinuxPlatformPlugin.cpp
 		src/platform/linux/LinuxPlatformPlugin.h
-		src/platform/linux/LinuxSecretFunctions.cpp
-		src/platform/linux/LinuxSecretFunctions.h
+		src/platform/linux/LinuxSecretStorage.cpp
+		src/platform/linux/LinuxSecretStorage.h
+		src/platform/linux/SecretStoreLinux.cpp
 		src/platform/linux/LinuxServerHostKeyPolicy.cpp
 		src/platform/linux/LinuxServerHostKeyPolicy.h
 		src/platform/linux/LinuxServerProcess.cpp

@@ -6,7 +6,6 @@
 #include <QtTest>
 
 #include "Configuration/JsonStore.h"
-#include "PlatformSecretFunctions.h"
 #include "SecretStore.h"
 #include "TlsTestHostCredentials.h"
 #include "VeyonConfiguration.h"
@@ -46,7 +45,7 @@ Q_DECLARE_METATYPE(HostKey)
 Q_DECLARE_METATYPE(HostCertificate)
 
 // in-memory SecretStore backend
-class HostKeySecretFunctions : public PlatformSecretFunctions
+class HostKeySecretFunctions : public SecretStore::Backend
 {
 public:
 	std::optional<SecureBuffer> readSecret(const QString& key) override

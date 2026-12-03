@@ -1,12 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "PlatformSecretFunctions.h"
 #include "SecretStore.h"
 
 
 #if defined(VEYON_WITH_TESTS)
-static PlatformSecretFunctions* testBackend = nullptr;
+static SecretStore::Backend* testBackend = nullptr;
 static VeyonCore::InitializationFlags testFlags = VeyonCore::InitializationFlag::SecretStore;
 #endif
 
@@ -154,7 +153,7 @@ bool SecretStore::prepareStorage()
 
 
 #if defined(VEYON_WITH_TESTS)
-void SecretStore::setTestBackend(PlatformSecretFunctions* backend, VeyonCore::InitializationFlags flags)
+void SecretStore::setTestBackend(Backend* backend, VeyonCore::InitializationFlags flags)
 {
 	testBackend = backend;
 	testFlags = flags;
@@ -163,9 +162,9 @@ void SecretStore::setTestBackend(PlatformSecretFunctions* backend, VeyonCore::In
 
 
 
-PlatformSecretFunctions* SecretStore::availableBackend()
+SecretStore::Backend* SecretStore::availableBackend()
 {
-	PlatformSecretFunctions* backend = nullptr;
+	Backend* backend = nullptr;
 	VeyonCore::InitializationFlags flags;
 
 #if defined(VEYON_WITH_TESTS)
@@ -178,7 +177,7 @@ PlatformSecretFunctions* SecretStore::availableBackend()
 #endif
 		if (VeyonCore::instance())
 	{
-		backend = &VeyonCore::platform().secretFunctions();
+		backend = &platformBackend();
 		flags = VeyonCore::initializationFlags();
 	}
 

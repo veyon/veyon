@@ -4,7 +4,7 @@
 #include <QFileInfo>
 #include <QScopeGuard>
 
-#include "LinuxSecretFunctions.h"
+#include "LinuxSecretStorage.h"
 #include "Random.h"
 
 #include <cerrno>
@@ -21,7 +21,7 @@ static constexpr auto TemporaryFileSuffix = ".tmp";
 static constexpr time_t StaleTemporaryFileAge = 60;
 
 
-LinuxSecretFunctions::LinuxSecretFunctions() :
+LinuxSecretStorage::LinuxSecretStorage() :
 	m_directory(QString::fromLatin1(DefaultSecretDirectory)),
 	m_ownerUserId(0)
 {
@@ -37,7 +37,7 @@ LinuxSecretFunctions::LinuxSecretFunctions() :
 
 
 
-LinuxSecretFunctions::LinuxSecretFunctions(const QString& directory, uid_t ownerUserId) :
+LinuxSecretStorage::LinuxSecretStorage(const QString& directory, uid_t ownerUserId) :
 	m_directory(directory),
 	m_ownerUserId(ownerUserId)
 {
@@ -45,7 +45,7 @@ LinuxSecretFunctions::LinuxSecretFunctions(const QString& directory, uid_t owner
 
 
 
-std::optional<Veyon::Crypto::SecureBuffer> LinuxSecretFunctions::readSecret(const QString& key)
+std::optional<Veyon::Crypto::SecureBuffer> LinuxSecretStorage::readSecret(const QString& key)
 {
 	const auto directoryFd = openDirectory(false);
 	if (directoryFd < 0)
@@ -104,7 +104,7 @@ std::optional<Veyon::Crypto::SecureBuffer> LinuxSecretFunctions::readSecret(cons
 
 
 
-bool LinuxSecretFunctions::writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value)
+bool LinuxSecretStorage::writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value)
 {
 	const auto directoryFd = openDirectory(true);
 	if (directoryFd < 0)
@@ -184,7 +184,7 @@ bool LinuxSecretFunctions::writeSecret(const QString& key, const Veyon::Crypto::
 
 
 
-bool LinuxSecretFunctions::removeSecret(const QString& key)
+bool LinuxSecretStorage::removeSecret(const QString& key)
 {
 	const auto directoryFd = openDirectory(false);
 	if (directoryFd < 0)
@@ -207,7 +207,7 @@ bool LinuxSecretFunctions::removeSecret(const QString& key)
 
 
 
-QStringList LinuxSecretFunctions::secretKeys()
+QStringList LinuxSecretStorage::secretKeys()
 {
 	const auto directoryFd = openDirectory(false);
 	if (directoryFd < 0)
@@ -243,7 +243,7 @@ QStringList LinuxSecretFunctions::secretKeys()
 
 
 
-bool LinuxSecretFunctions::prepareStorage()
+bool LinuxSecretStorage::prepareStorage()
 {
 	// creates a missing directory; an existing one with wrong type, owner or mode is refused (and
 	// logged) by openDirectory(): root owns /etc/veyon, so nobody else can have created it
@@ -261,14 +261,14 @@ bool LinuxSecretFunctions::prepareStorage()
 
 
 
-bool LinuxSecretFunctions::isAvailable()
+bool LinuxSecretStorage::isAvailable()
 {
 	return geteuid() == m_ownerUserId;
 }
 
 
 
-int LinuxSecretFunctions::openDirectory(bool create) const
+int LinuxSecretStorage::openDirectory(bool create) const
 {
 	const auto path = QFile::encodeName(m_directory);
 
@@ -314,7 +314,7 @@ int LinuxSecretFunctions::openDirectory(bool create) const
 
 // temporary files of writers that were killed before the rename; recent ones may belong to a
 // concurrent writer
-void LinuxSecretFunctions::removeStaleTemporaryFiles(int directoryFd) const
+void LinuxSecretStorage::removeStaleTemporaryFiles(int directoryFd) const
 {
 	const auto fd = dup(directoryFd);
 	const auto directory = fd >= 0 ? fdopendir(fd) : nullptr;
@@ -344,14 +344,14 @@ void LinuxSecretFunctions::removeStaleTemporaryFiles(int directoryFd) const
 
 
 
-bool LinuxSecretFunctions::isPrivateToOwner(const struct stat& status) const
+bool LinuxSecretStorage::isPrivateToOwner(const struct stat& status) const
 {
 	return status.st_uid == m_ownerUserId && (status.st_mode & 077) == 0;
 }
 
 
 
-QByteArray LinuxSecretFunctions::fileName(const QString& key)
+QByteArray LinuxSecretStorage::fileName(const QString& key)
 {
 	// keys are validated by SecretStore: one "/", ASCII only, scopes never contain "_"
 	return QString(key).replace(QLatin1Char('/'), QLatin1String("__")).toLatin1();

@@ -10,7 +10,6 @@
 #include "IpcClient.h"
 #include "IpcConnection.h"
 #include "IpcServer.h"
-#include "PlatformSecretFunctions.h"
 #include "SecretStore.h"
 #include "ServiceIpcCommandHandler.h"
 #include "TlsSniffingServer.h"
@@ -24,7 +23,7 @@
 
 using Veyon::Crypto::SecureBuffer;
 
-class HostKeySecretFunctions : public PlatformSecretFunctions
+class HostKeySecretFunctions : public SecretStore::Backend
 {
 public:
 	std::optional<SecureBuffer> readSecret(const QString& key) override

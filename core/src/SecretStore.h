@@ -9,8 +9,6 @@
 #include <optional>
 #include <veyonconfig.h>
 
-class PlatformSecretFunctions;
-
 // Privileged storage for secrets such as directory credentials and private keys
 // (03-secretstore-config.md §2).
 //
@@ -26,6 +24,27 @@ class VEYON_CORE_EXPORT SecretStore
 {
 public:
 	using Secret = Veyon::Crypto::SecureBuffer;
+
+	// storage of the platform (LinuxSecretStorage, WindowsSecretStorage); tests provide their own.
+	// Keys are validated by SecretStore before they reach the backend; implementations must
+	// nevertheless never build paths from unvalidated keys. Implementations refuse (and log the
+	// path, never the value) whenever the storage location or a secret file is accessible by anyone
+	// but the privileged owner.
+	class Backend
+	{
+	public:
+		virtual ~Backend() = default;
+
+		virtual std::optional<Secret> readSecret(const QString& key) = 0;
+		virtual bool writeSecret(const QString& key, const Secret& value) = 0;
+		virtual bool removeSecret(const QString& key) = 0;
+		virtual QStringList secretKeys() = 0;
+		// true if the process is privileged (root/SYSTEM/elevated) and the backend is usable
+		virtual bool isAvailable() = 0;
+		// creates the storage location or verifies (Windows: repairs, if safely possible) an existing
+		// one, also when nothing is written yet; called at every start of veyon-service
+		virtual bool prepareStorage() = 0;
+	};
 
 	static constexpr int MaximumScopeLength = 32;
 	static constexpr int MaximumNameLength = 64;
@@ -47,9 +66,11 @@ public:
 #if defined(VEYON_WITH_TESTS)
 	// unit tests without a VeyonCore instance (flags replace VeyonCore::initializationFlags());
 	// nullptr restores the default behaviour
-	static void setTestBackend(PlatformSecretFunctions* backend, VeyonCore::InitializationFlags flags);
+	static void setTestBackend(Backend* backend, VeyonCore::InitializationFlags flags);
 #endif
 
 private:
-	static PlatformSecretFunctions* availableBackend();
+	static Backend* availableBackend();
+	// the storage of this platform (SecretStoreLinux.cpp, SecretStoreWindows.cpp)
+	static Backend& platformBackend();
 };

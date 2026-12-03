@@ -11,7 +11,6 @@
 #include "ServiceFunctions.h"
 #include "WindowsCoreFunctions.h"
 #include "WindowsFilesystemFunctions.h"
-#include "WindowsSecretFunctions.h"
 #include "WindowsSessionFunctions.h"
 #include "WindowsUserFunctions.h"
 
@@ -80,10 +79,6 @@ public:
 		return m_networkFunctions;
 	}
 
-	PlatformSecretFunctions& secretFunctions() override
-	{
-		return m_windowsSecretFunctions;
-	}
 
 	Veyon::Platform::ServiceFunctions& serviceFunctions() override
 	{
@@ -107,7 +102,6 @@ private:
 	WindowsFilesystemFunctions m_windowsFilesystemFunctions{};
 	Veyon::Platform::InputDeviceFunctions m_inputDeviceFunctions{};
 	Veyon::Platform::NetworkFunctions m_networkFunctions{};
-	WindowsSecretFunctions m_windowsSecretFunctions{};
 	Veyon::Platform::ServiceFunctions m_serviceFunctions{};
 	WindowsSessionFunctions m_windowsSessionFunctions{};
 	WindowsUserFunctions m_windowsUserFunctions{};
