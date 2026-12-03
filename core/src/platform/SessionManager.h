@@ -62,7 +62,13 @@ private:
 
 	static QString serverName()
 	{
+#ifdef Q_OS_MACOS
+		// QLocalServer places relative names in the per-user temporary directory on macOS, so use a fixed
+		// path in /var/run (writable by root only) which is the same for the service and all session users
+		return QStringLiteral("/var/run/io.veyon.VeyonSessionManager");
+#else
 		return QStringLiteral("VeyonSessionManager");
+#endif
 	}
 
 	static bool waitForMessage(QLocalSocket* socket);
