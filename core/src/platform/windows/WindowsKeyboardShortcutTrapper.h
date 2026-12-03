@@ -3,12 +3,14 @@
 
 #pragma once
 
+#include "VeyonCore.h"
+
 #include "KeyboardShortcutTrapper.h"
 
 #include <QMutex>
 #include <QTimer>
 
-class WindowsKeyboardShortcutTrapper : public KeyboardShortcutTrapper
+class VEYON_CORE_EXPORT WindowsKeyboardShortcutTrapper : public KeyboardShortcutTrapper
 {
 	Q_OBJECT
 public:

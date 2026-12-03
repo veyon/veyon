@@ -38,9 +38,6 @@ if(WITH_TESTS)
 endif()
 
 if(WITH_TESTS AND VEYON_BUILD_LINUX)
-	# Some tests compile single sources of the platform layer although veyon-core contains them
-	# (WP25 step 1): they test them in isolation, and on Windows veyon-core only exports
-	# VEYON_CORE_EXPORT symbols. Step 2 exports the platform classes and drops these copies.
 
 	find_package(X11 REQUIRED)
 
@@ -50,12 +47,9 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	#
 	add_executable(LinuxKeyboardMappingTest
 		LinuxKeyboardMappingTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxKeyboardInput.cpp
-		${CMAKE_SOURCE_DIR}/3rdparty/libfakekey/src/libfakekey.c
 	)
 
 	target_include_directories(LinuxKeyboardMappingTest PRIVATE
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux
 		${CMAKE_SOURCE_DIR}/3rdparty/libfakekey
 		${CMAKE_SOURCE_DIR}/core/src
 		${CMAKE_SOURCE_DIR}/core/src/Configuration
@@ -84,11 +78,9 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_executable(LinuxSessionControlTest
 		LinuxSessionControlTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxSessionControl.cpp
 	)
 	set_default_target_properties(LinuxSessionControlTest)
 
-	target_include_directories(LinuxSessionControlTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 
 	target_link_libraries(LinuxSessionControlTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
@@ -201,15 +193,14 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	# LinuxServerHostKeyPolicyTest: TLS host key decision for session servers (T-PROC-02)
 	add_executable(LinuxServerHostKeyPolicyTest
 		LinuxServerHostKeyPolicyTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxServerHostKeyPolicy.cpp
 	)
 	set_default_target_properties(LinuxServerHostKeyPolicyTest)
 
-	target_include_directories(LinuxServerHostKeyPolicyTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 
 	target_link_libraries(LinuxServerHostKeyPolicyTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
+		veyon-core
 	)
 
 	add_test(NAME LinuxServerHostKeyPolicyTest COMMAND LinuxServerHostKeyPolicyTest)
@@ -220,15 +211,11 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		TlsHostKeyIpcTest.cpp
 		core/TlsTestHostCredentials.h
 		core/PkiTestCertificates.h
-		${CMAKE_SOURCE_DIR}/core/src/platform/AuthenticationLimiter.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/IpcAuthenticationRequest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/ServiceIpcCommandHandler.cpp
 	)
 	set_default_target_properties(TlsHostKeyIpcTest)
 
 	target_include_directories(TlsHostKeyIpcTest PRIVATE
 		${CMAKE_CURRENT_SOURCE_DIR}/core
-		${CMAKE_SOURCE_DIR}/core/src/platform
 	)
 	target_compile_definitions(TlsHostKeyIpcTest PRIVATE OPENSSL_API_COMPAT=10101)
 
@@ -273,11 +260,9 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	# LinuxSecretStorageTest: SecretStore backend of the Linux platform layer (03-secretstore-config.md §2, §6)
 	add_executable(LinuxSecretStorageTest
 		LinuxSecretStorageTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxSecretStorage.cpp
 	)
 	set_default_target_properties(LinuxSecretStorageTest)
 
-	target_include_directories(LinuxSecretStorageTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 
 	target_link_libraries(LinuxSecretStorageTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
@@ -286,9 +271,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 
 	add_test(NAME LinuxSecretStorageTest COMMAND LinuxSecretStorageTest)
-
-	set(PLATFORM_LINUX_SOURCE_DIR ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
-	set(PLATFORM_COMMON_SOURCE_DIR ${CMAKE_SOURCE_DIR}/core/src/platform)
 
 	if(WITH_QT6)
 		find_package(Qt6 COMPONENTS DBus REQUIRED)
@@ -300,17 +282,8 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	# service IPC with the real platform layer and ServiceDataManager (02-ipc.md §6b)
 	add_executable(LinuxServiceAuthenticationTest
 		LinuxServiceAuthenticationTest.cpp
-		${PLATFORM_COMMON_SOURCE_DIR}/AuthenticationLimiter.cpp
-		${PLATFORM_COMMON_SOURCE_DIR}/IpcAuthenticationRequest.cpp
-		${PLATFORM_COMMON_SOURCE_DIR}/ServiceDataManager.cpp
-		${PLATFORM_COMMON_SOURCE_DIR}/ServiceIpcCommandHandler.cpp
-		${PLATFORM_LINUX_SOURCE_DIR}/LinuxAuthHelperClient.cpp
 	)
 	set_default_target_properties(LinuxServiceAuthenticationTest)
-	target_include_directories(LinuxServiceAuthenticationTest PRIVATE
-		${PLATFORM_LINUX_SOURCE_DIR}
-		${PLATFORM_COMMON_SOURCE_DIR}
-	)
 	target_link_libraries(LinuxServiceAuthenticationTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
@@ -339,11 +312,8 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	# LinuxLogFileDirectoryTest: log file directories of root and unprivileged processes (WP23)
 	add_executable(LinuxLogFileDirectoryTest
 		LinuxLogFileDirectoryTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux/FilesystemFunctionsLinux.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux/LinuxLogFileDirectory.cpp
 	)
 	set_default_target_properties(LinuxLogFileDirectoryTest)
-	target_include_directories(LinuxLogFileDirectoryTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/linux)
 	target_link_libraries(LinuxLogFileDirectoryTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
@@ -357,13 +327,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		LinuxUserProcessTest.cpp
 	)
 	set_default_target_properties(LinuxUserProcessTest)
-	target_include_directories(LinuxUserProcessTest PRIVATE
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux
-		$<TARGET_PROPERTY:veyon-core,INCLUDE_DIRECTORIES>
-	)
-	target_compile_definitions(LinuxUserProcessTest PRIVATE
-		$<TARGET_PROPERTY:veyon-core,COMPILE_DEFINITIONS>
-	)
 	target_link_libraries(LinuxUserProcessTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
@@ -378,13 +341,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 		LinuxUserFunctionsTest.cpp
 	)
 	set_default_target_properties(LinuxUserFunctionsTest)
-	target_include_directories(LinuxUserFunctionsTest PRIVATE
-		${CMAKE_SOURCE_DIR}/core/src/platform/linux
-		$<TARGET_PROPERTY:veyon-core,INCLUDE_DIRECTORIES>
-	)
-	target_compile_definitions(LinuxUserFunctionsTest PRIVATE
-		$<TARGET_PROPERTY:veyon-core,COMPILE_DEFINITIONS>
-	)
 	target_link_libraries(LinuxUserFunctionsTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core

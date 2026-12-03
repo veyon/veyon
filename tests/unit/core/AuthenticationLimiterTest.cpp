@@ -244,11 +244,11 @@ private Q_SLOTS:
 		}
 
 		QCOMPARE(rejectionOf(*limiter, QStringLiteral("another")), Rejection::Overloaded);
-		QCOMPARE(limiter->runningCount(), AuthenticationLimiter::MaximumConcurrentAuthentications);
+		QCOMPARE(limiter->runningCount(), int(AuthenticationLimiter::MaximumConcurrentAuthentications));
 
 		// a released (unanswered) permit frees its slot without counting as failure
 		permits.front().reset();
-		QCOMPARE(limiter->runningCount(), AuthenticationLimiter::MaximumConcurrentAuthentications - 1);
+		QCOMPARE(limiter->runningCount(), int(AuthenticationLimiter::MaximumConcurrentAuthentications - 1));
 		QCOMPARE(rejectionOf(*limiter, QStringLiteral("caller0")), Rejection::None);
 	}
 

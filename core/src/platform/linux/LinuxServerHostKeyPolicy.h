@@ -6,6 +6,8 @@
 #include <QString>
 #include <QtGlobal>
 
+#include "VeyonCore.h"
+
 #include <sys/types.h>
 
 // Decides whether veyon-service may hand the TLS host key to a session server (threat model
@@ -16,7 +18,7 @@
 // root and not readable by group/other, and fs.suid_dumpable is not 1. The latter does not hold
 // when the server is started through systemd-run: systemd-run runs as the session user and is
 // dumpable, and a ptrace attachment to it survives the execve() of the server.
-class LinuxServerHostKeyPolicy
+class VEYON_CORE_EXPORT LinuxServerHostKeyPolicy
 {
 public:
 	struct Conditions

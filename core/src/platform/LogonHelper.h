@@ -4,10 +4,11 @@
 #pragma once
 
 #include "CryptoCore.h"
+#include "VeyonCore.h"
 
 // clazy:exclude=copyable-polymorphic
 
-class LogonHelper : public QObject
+class VEYON_CORE_EXPORT LogonHelper : public QObject
 {
 	Q_OBJECT
 public:

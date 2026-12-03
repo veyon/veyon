@@ -111,10 +111,8 @@ if(WITH_TESTS)
 
 	add_executable(AuthenticationLimiterTest
 		AuthenticationLimiterTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/AuthenticationLimiter.cpp
 		)
 	set_default_target_properties(AuthenticationLimiterTest)
-	target_include_directories(AuthenticationLimiterTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform)
 	target_link_libraries(AuthenticationLimiterTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME AuthenticationLimiterTest COMMAND AuthenticationLimiterTest)
 
@@ -126,12 +124,8 @@ if(WITH_TESTS)
 
 	add_executable(ServiceIpcCommandHandlerTest
 		ServiceIpcCommandHandlerTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/AuthenticationLimiter.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/IpcAuthenticationRequest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/ServiceIpcCommandHandler.cpp
 		)
 	set_default_target_properties(ServiceIpcCommandHandlerTest)
-	target_include_directories(ServiceIpcCommandHandlerTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform)
 	target_link_libraries(ServiceIpcCommandHandlerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME ServiceIpcCommandHandlerTest COMMAND ServiceIpcCommandHandlerTest)
 
@@ -256,10 +250,8 @@ if(WITH_TESTS)
 	# logon credentials in the service data blob (05-tls.md §7)
 	add_executable(PersistentLogonCredentialsTest
 		PersistentLogonCredentialsTest.cpp
-		${CMAKE_SOURCE_DIR}/core/src/platform/PersistentLogonCredentials.cpp
 		)
 	set_default_target_properties(PersistentLogonCredentialsTest)
-	target_include_directories(PersistentLogonCredentialsTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform)
 	target_link_libraries(PersistentLogonCredentialsTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME PersistentLogonCredentialsTest COMMAND PersistentLogonCredentialsTest)
 
@@ -273,10 +265,8 @@ if(WITH_TESTS)
 		# log file directories and the protected DACL of the system log file directory (WP23)
 		add_executable(WindowsLogFileDirectoryTest
 			WindowsLogFileDirectoryTest.cpp
-			${CMAKE_SOURCE_DIR}/core/src/platform/windows/WindowsLogFileDirectory.cpp
 			)
 		set_default_target_properties(WindowsLogFileDirectoryTest)
-		target_include_directories(WindowsLogFileDirectoryTest PRIVATE ${CMAKE_SOURCE_DIR}/core/src/platform/windows)
 		target_link_libraries(WindowsLogFileDirectoryTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core advapi32)
 		add_test(NAME WindowsLogFileDirectoryTest COMMAND WindowsLogFileDirectoryTest)
 	endif()

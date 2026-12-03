@@ -7,6 +7,7 @@
 #include "IpcChannel.h"
 #include "IpcMessage.h"
 #include "ServiceIpcHandlerInterface.h"
+#include "VeyonCore.h"
 
 #include <functional>
 #include <map>
@@ -21,7 +22,7 @@ class QObject;
 // Only GetSessionData, GetTlsHostKey and GetExternalVncServerPassword return secrets.
 // Authenticate (§6b) checks credentials through an injected authenticator, limited per session.
 // PluginRequest (§6c) is passed on to plugins through an injected dispatcher, limited per server.
-class ServiceIpcCommandHandler
+class VEYON_CORE_EXPORT ServiceIpcCommandHandler
 {
 public:
 	using Clock = IpcChannel::Clock;

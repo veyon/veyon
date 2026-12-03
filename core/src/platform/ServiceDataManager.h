@@ -11,6 +11,7 @@
 
 #include "IpcServer.h"
 #include "ServiceIpcCommandHandler.h"
+#include "VeyonCore.h"
 
 #include <map>
 
@@ -21,7 +22,7 @@ class DirectoryBrokerService;
 // The directory broker commands (04-directory-broker.md) are passed on to DirectoryBrokerService,
 // which answers them asynchronously from its directory worker thread.
 // All public functions are thread-safe.
-class ServiceDataManager : public QThread
+class VEYON_CORE_EXPORT ServiceDataManager : public QThread
 {
 	Q_OBJECT
 public:

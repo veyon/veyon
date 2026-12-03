@@ -7,12 +7,13 @@
 #include <QThread>
 
 #include "SessionFunctions.h"
+#include "VeyonCore.h"
 
 class QLocalSocket;
 
 // clazy:excludeall=copyable-polymorphic
 
-class PlatformSessionManager : public QThread
+class VEYON_CORE_EXPORT PlatformSessionManager : public QThread
 {
 	Q_OBJECT
 public:

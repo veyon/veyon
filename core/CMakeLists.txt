@@ -508,7 +508,9 @@ elseif(VEYON_BUILD_LINUX)
 	find_package(PkgConfig REQUIRED)
 
 	target_include_directories(veyon-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/linux)
-	target_link_libraries(veyon-core PRIVATE Qt${QT_MAJOR_VERSION}::DBus ${X11_LIBRARIES})
+	# public: the public headers of the Linux platform layer use QtDBus
+	target_link_libraries(veyon-core PUBLIC Qt${QT_MAJOR_VERSION}::DBus)
+	target_link_libraries(veyon-core PRIVATE ${X11_LIBRARIES})
 
 	# X11 headers define macros such as None
 	set_source_files_properties(

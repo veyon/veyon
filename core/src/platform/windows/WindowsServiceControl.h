@@ -7,7 +7,7 @@
 
 #include "VeyonCore.h"
 
-class WindowsServiceControl : public QObject
+class VEYON_CORE_EXPORT WindowsServiceControl : public QObject
 {
 	Q_OBJECT
 public:

@@ -5,10 +5,12 @@
 
 #include <QObject>
 
+#include "VeyonCore.h"
+
 class QLocalSocket;
 class QProcess;
 
-class InputBlockHelper : public QObject
+class VEYON_CORE_EXPORT InputBlockHelper : public QObject
 {
 	Q_OBJECT
 public:

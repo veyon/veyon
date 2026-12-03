@@ -9,6 +9,7 @@
 #include "LinuxLogind.h"
 #include "PlatformSessionManager.h"
 #include "ServiceDataManager.h"
+#include "VeyonCore.h"
 
 #include <sys/types.h>
 
@@ -16,7 +17,7 @@ class LinuxServerProcess;
 
 // clazy:excludeall=copyable-polymorphic
 
-class LinuxServiceCore : public QObject
+class VEYON_CORE_EXPORT LinuxServiceCore : public QObject
 {
 	Q_OBJECT
 public:

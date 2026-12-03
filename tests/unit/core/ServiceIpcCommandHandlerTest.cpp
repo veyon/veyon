@@ -651,16 +651,16 @@ private Q_SLOTS:
 								  responses.handler());
 		}
 
-		QCOMPARE(backend.calls.size(), AuthenticationLimiter::MaximumConcurrentAuthentications);
+		QCOMPARE(backend.calls.size(), int(AuthenticationLimiter::MaximumConcurrentAuthentications));
 		QCOMPARE(responses.received.size(), 1);
 		QCOMPARE(responses.received[0].error, QStringLiteral("rate-limited"));
 
 		// a result handler that is destroyed unanswered (context gone) frees its slot
 		backend.calls.removeFirst();
-		QCOMPARE(limiter->runningCount(), AuthenticationLimiter::MaximumConcurrentAuthentications - 1);
+		QCOMPARE(limiter->runningCount(), int(AuthenticationLimiter::MaximumConcurrentAuthentications - 1));
 		handler.handleRequest(servers.last(), authenticateRequest(QStringLiteral("teacher"), "pw"), &context,
 							  responses.handler());
-		QCOMPARE(backend.calls.size(), AuthenticationLimiter::MaximumConcurrentAuthentications);
+		QCOMPARE(backend.calls.size(), int(AuthenticationLimiter::MaximumConcurrentAuthentications));
 	}
 
 	void externalVncServerPassword()

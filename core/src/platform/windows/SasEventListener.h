@@ -3,13 +3,15 @@
 
 #pragma once
 
+#include "VeyonCore.h"
+
 #include <windows.h>
 
 #include <QThread>
 
 #include "WindowsSmartObjects.h"
 
-class SasEventListener : public QThread
+class VEYON_CORE_EXPORT SasEventListener : public QThread
 {
 	Q_OBJECT
 public:

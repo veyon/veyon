@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "VeyonCore.h"
+
 #include <thread>
 
 #include <QMutex>
@@ -11,7 +13,7 @@
 
 // clazy:excludeall=copyable-polymorphic
 
-class DesktopInputController : public QObject
+class VEYON_CORE_EXPORT DesktopInputController : public QObject
 {
 	Q_OBJECT
 public:

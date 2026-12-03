@@ -4,13 +4,14 @@
 #pragma once
 
 #include "FilesystemFunctions.h"
+#include "VeyonCore.h"
 
 #include <sys/types.h>
 
 // log file directories on Linux: processes running as root log to /var/log/veyon (owned by root,
 // 0750), all others to <base>/veyon-<login name> (owned by the user, 0700); both are created if
 // missing and refused instead of being used if they can't be used safely
-class LinuxLogFileDirectory
+class VEYON_CORE_EXPORT LinuxLogFileDirectory
 {
 public:
 	using Result = Veyon::Platform::FilesystemFunctions::LogFileDirectory;

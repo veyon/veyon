@@ -3,11 +3,13 @@
 
 #pragma once
 
+#include "VeyonCore.h"
+
 #include <windows.h>
 
 #include <QObject>
 
-class WtsSessionManager
+class VEYON_CORE_EXPORT WtsSessionManager
 {
 	Q_GADGET
 public:

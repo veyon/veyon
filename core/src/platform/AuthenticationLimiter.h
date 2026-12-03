@@ -7,6 +7,7 @@
 #include <QString>
 
 #include "IpcChannel.h"
+#include "VeyonCore.h"
 
 #include <map>
 #include <memory>
@@ -19,7 +20,7 @@
 // Thread-safe (the IPC thread of ServiceDataManager runs the checks, permits may be released
 // elsewhere).
 // clazy:excludeall=rule-of-three
-class AuthenticationLimiter : public std::enable_shared_from_this<AuthenticationLimiter>
+class VEYON_CORE_EXPORT AuthenticationLimiter : public std::enable_shared_from_this<AuthenticationLimiter>
 {
 public:
 	using Clock = IpcChannel::Clock;
@@ -50,7 +51,7 @@ public:
 	// Admission of one check of username. The first of finish(), finishWithoutResult() or the
 	// destruction (e.g. when the reply can't be delivered any more) releases it; only finish()
 	// updates the caller's backoff.
-	class Permit
+	class VEYON_CORE_EXPORT Permit
 	{
 	public:
 		~Permit();
