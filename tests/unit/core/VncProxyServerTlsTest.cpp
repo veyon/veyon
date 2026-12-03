@@ -221,7 +221,7 @@ private:
 	}
 
 	// a Veyon master's side of the RFB handshake and token authentication (as in
-	// VeyonConnection.cpp), over plain TCP like a 4.11 master or over TLS like a 4.12 tunnel
+	// ComputerConnection.cpp), over plain TCP like a 4.11 master or over TLS like a 4.12 tunnel
 	static void runClient(quint16 port, bool tls, const QSslCertificate& caCertificate, const ClientBehaviour& behaviour,
 						  ClientResult& result)
 	{

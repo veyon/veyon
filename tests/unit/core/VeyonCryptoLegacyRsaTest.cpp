@@ -9,7 +9,7 @@
 //   PublicKey::toPEMFile() (the key files of AuthKeysManager::createKeyPair()); key4096-public.der:
 //   PublicKey::toDER()
 // - signatures*.txt: "<hex message> <hex signature>" per line, PrivateKey::signMessage() with
-//   EMSA3_SHA512 (VeyonConnection) over random 128-byte challenges and other messages
+//   EMSA3_SHA512 (ComputerConnection) over random 128-byte challenges and other messages
 // - ciphertexts4096.txt: "<hex plaintext> <hex ciphertext>", PublicKey::encrypt() with
 //   EME_PKCS1_OAEP to the key4096 public key read with PublicKey::fromPEM() (logon authentication)
 // - obfuscated-passwords.txt: "<hex plaintext> <encryptPassword() output>" with the public key of

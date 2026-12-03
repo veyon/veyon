@@ -13,7 +13,7 @@
 
 class ComputerController;
 class FeatureMessage;
-class VeyonConnection;
+class ComputerConnection;
 
 // Directory broker client of the master, CLI and configurator (04-directory-broker.md §3): sends
 // broker feature messages over the normal authenticated Veyon connection to the session server on
@@ -66,7 +66,7 @@ private:
 	QWaitCondition m_stateChanged;
 	bool m_started = false;
 	VncConnection::State m_state = VncConnection::State::None;
-	VeyonConnection* m_connection = nullptr;
+	ComputerConnection* m_connection = nullptr;
 
 	DirectoryBrokerPendingRequests m_pendingRequests;
 };

@@ -164,8 +164,8 @@ set(veyoncore_SOURCES
 	src/VeyonConfiguration.cpp
 	src/VeyonConfiguration.h
 	src/VeyonConfigurationProperties.h
-	src/VeyonConnection.cpp
-	src/VeyonConnection.h
+	src/ComputerConnection.cpp
+	src/ComputerConnection.h
 	src/VeyonCore.cpp
 	src/VeyonCore.h
 	src/VeyonMasterInterface.h

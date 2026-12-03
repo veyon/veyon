@@ -11,17 +11,17 @@
 class AuthenticationProxy;
 class FeatureMessage;
 
-class VEYON_CORE_EXPORT VeyonConnection : public QObject
+class VEYON_CORE_EXPORT ComputerConnection : public QObject
 {
 	Q_OBJECT
 public:
 	using Instances = struct
 	{
 		QMutex mutex;
-		QHash<QThread*, VeyonConnection*> connections;
+		QHash<QThread*, ComputerConnection*> connections;
 	};
 
-	VeyonConnection();
+	ComputerConnection();
 
 	void stopAndDeleteLater();
 
@@ -61,9 +61,9 @@ public:
 
 	// client side of the Veyon authentication on the connected socketDevice; called by libvncclient
 	// for the Veyon security type, public for tests
-	[[nodiscard]] static bool authenticate(VeyonConnection* connection, QIODevice& socketDevice);
+	[[nodiscard]] static bool authenticate(ComputerConnection* connection, QIODevice& socketDevice);
 
-	static constexpr auto VeyonConnectionTag = 0xFE14A11;
+	static constexpr auto ComputerConnectionTag = 0xFE14A11;
 	static constexpr auto MaxAuthTypeCount = 32;
 
 
@@ -71,7 +71,7 @@ Q_SIGNALS:
 	void featureMessageReceived(const FeatureMessage&);
 
 private:
-	~VeyonConnection() override;
+	~ComputerConnection() override;
 
 	void registerConnection();
 	void unregisterConnection();

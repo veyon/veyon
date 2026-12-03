@@ -6,12 +6,12 @@
 #include <QThread>
 #include <QTimer>
 
+#include "ComputerConnection.h"
 #include "ComputerController.h"
 #include "DirectoryBrokerConnectionClient.h"
 #include "DirectoryBrokerLimits.h"
 #include "FeatureMessage.h"
 #include "VeyonConfiguration.h"
-#include "VeyonConnection.h"
 
 
 using namespace DirectoryBrokerProtocol;
@@ -206,7 +206,7 @@ void DirectoryBrokerConnectionClient::start()
 		return;
 	}
 
-	connect(connection, &VeyonConnection::featureMessageReceived,
+	connect(connection, &ComputerConnection::featureMessageReceived,
 			this, &DirectoryBrokerConnectionClient::handleFeatureMessage, Qt::DirectConnection);
 	connect(connection->vncConnection(), &VncConnection::stateChanged,
 			this, &DirectoryBrokerConnectionClient::updateState, Qt::DirectConnection);
