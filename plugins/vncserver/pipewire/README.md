@@ -94,10 +94,12 @@ The portal accepts the registration only once per connection and only before
 any other portal call on it, since it derives the app ID with the first call.
 `PortalSession` therefore uses a session bus connection of its own and calls
 `Register("io.veyon.veyon-server", {})` on it at the beginning of every start
-of a session. All other portal calls of that start (version query,
+of a session. Before that it starts the portal through the bus if needed
+(`StartServiceByName`, best effort) and asks the bus for its unique name
+(`GetNameOwner`), since replies don't carry the name of their sender in
+Qt ≥ 6.7. `Register` and all other portal calls of that start (version query,
 `CreateSession`, `Select*`, `Start`, `OpenPipeWireRemote`, input, `Close`) go
-to the unique bus name of the portal instance which answered `Register` and
-never start the portal (D-Bus auto-start off). A restarted portal therefore
+to that unique name and never start the portal (D-Bus auto-start off). A restarted portal therefore
 sees `Register` first: calls of the old session to the old instance fail at the
 bus instead of reaching the new one. The shared connection of the process is
 left to Qt: Qt ≥ 6.10 registers `QGuiApplication::desktopFileName()` (set to
@@ -129,7 +131,7 @@ is the only supported way to avoid a dialog per user and login.
   `version` property of `org.freedesktop.portal.RemoteDesktop` is 2 or newer
   (xdg-desktop-portal ≥ 1.17; with xdg-desktop-portal-gnome ≥ 45, i.e.
   GNOME 45 and newer, e.g. Ubuntu 24.04). The version is read after the
-  registration, from the portal instance which answered it. Otherwise (e.g.
+  registration, from the portal instance registered with. Otherwise (e.g.
   Ubuntu 22.04 / GNOME 42) it is logged once per portal instance at info
   level that approvals can't be remembered, and the dialog appears on every
   start. If the version can't be read, the session starts without remembering
