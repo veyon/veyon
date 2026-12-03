@@ -108,7 +108,7 @@ IMPLEMENT_CONFIG_PROXY(UnregisteredSecretConfiguration)
 
 
 // 03-secretstore-config.md §6 (platform-independent part; file permissions, symlinks and
-// atomicity of the Linux backend: tests/unit/LinuxSecretStorageTest.cpp)
+// atomicity of the Linux backend: tests/unit/UnixSecretStorageTest.cpp)
 class SecretStoreTest : public QObject
 {
 	Q_OBJECT

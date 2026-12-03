@@ -25,7 +25,7 @@ class VEYON_CORE_EXPORT SecretStore
 public:
 	using Secret = Veyon::Crypto::SecureBuffer;
 
-	// storage of the platform (LinuxSecretStorage, WindowsSecretStorage); tests provide their own.
+	// storage of the platform (UnixSecretStorage, WindowsSecretStorage); tests provide their own.
 	// Keys are validated by SecretStore before they reach the backend; implementations must
 	// nevertheless never build paths from unvalidated keys. Implementations refuse (and log the
 	// path, never the value) whenever the storage location or a secret file is accessible by anyone
@@ -85,10 +85,10 @@ public:
 
 private:
 	static Backend* availableBackend();
-	// the storage of this platform (SecretStoreLinux.cpp, SecretStoreWindows.cpp): a function-local
+	// the storage of this platform (SecretStore{Linux,MacOS,Windows}.cpp): a function-local
 	// static, created at first use and destroyed at process exit (after VeyonCore); it therefore
 	// reads its storage location (in test builds VEYON_SECRET_DIR) only once per process, also when
 	// several VeyonCore instances are created one after another (tests needing another directory
-	// construct their own LinuxSecretStorage/WindowsSecretStorage or use setTestBackend())
+	// construct their own UnixSecretStorage/WindowsSecretStorage or use setTestBackend())
 	static Backend& platformBackend();
 };

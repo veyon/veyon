@@ -271,6 +271,14 @@ set(platform_shared_SOURCES
 	src/platform/ServiceIpcCommandHandler.h
 	)
 
+# shared by the Unix platforms (Linux, macOS)
+set(platform_unix_SOURCES
+	src/platform/UnixLogFileDirectory.cpp
+	src/platform/UnixLogFileDirectory.h
+	src/platform/UnixSecretStorage.cpp
+	src/platform/UnixSecretStorage.h
+	)
+
 if(VEYON_BUILD_WINDOWS)
 	# keyboard input for the user logon (keysym mapping) and SSPI-based user authentication are
 	# based on bundled UltraVNC sources
@@ -339,6 +347,7 @@ if(VEYON_BUILD_WINDOWS)
 elseif(VEYON_BUILD_LINUX)
 	set(platform_SOURCES
 		${platform_shared_SOURCES}
+		${platform_unix_SOURCES}
 		src/platform/linux/InputBlockHelper.cpp
 		src/platform/linux/InputBlockHelper.h
 		src/platform/linux/LinuxAuthHelperClient.cpp
@@ -351,14 +360,10 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxKeyboardInput.cpp
 		src/platform/linux/LinuxKeyboardInput.h
 		src/platform/linux/LinuxKeyboardShortcutTrapper.h
-		src/platform/linux/LinuxLogFileDirectory.cpp
-		src/platform/linux/LinuxLogFileDirectory.h
 		src/platform/linux/NetworkFunctionsLinux.cpp
 		src/platform/linux/LinuxPlatformConfiguration.cpp
 		src/platform/linux/LinuxPlatformConfiguration.h
 		src/platform/linux/PlatformLinux.cpp
-		src/platform/linux/LinuxSecretStorage.cpp
-		src/platform/linux/LinuxSecretStorage.h
 		src/platform/linux/SecretStoreLinux.cpp
 		src/platform/linux/LinuxServerHostKeyPolicy.cpp
 		src/platform/linux/LinuxServerHostKeyPolicy.h

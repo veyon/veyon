@@ -251,19 +251,19 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME ProcessHardeningTest COMMAND ProcessHardeningTest)
 
-	# LinuxSecretStorageTest: SecretStore backend of the Linux platform layer (03-secretstore-config.md §2, §6)
-	add_executable(LinuxSecretStorageTest
-		LinuxSecretStorageTest.cpp
+	# UnixSecretStorageTest: SecretStore backend of the Linux platform layer (03-secretstore-config.md §2, §6)
+	add_executable(UnixSecretStorageTest
+		UnixSecretStorageTest.cpp
 	)
-	set_default_target_properties(LinuxSecretStorageTest)
+	set_default_target_properties(UnixSecretStorageTest)
 
-	target_link_libraries(LinuxSecretStorageTest PRIVATE
+	target_link_libraries(UnixSecretStorageTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
 		veyon-core
 	)
 
-	add_test(NAME LinuxSecretStorageTest COMMAND LinuxSecretStorageTest)
+	add_test(NAME UnixSecretStorageTest COMMAND UnixSecretStorageTest)
 
 	if(WITH_QT6)
 		find_package(Qt6 COMPONENTS DBus REQUIRED)
@@ -302,17 +302,17 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 	add_test(NAME SecretPropertyPluginsTest COMMAND SecretPropertyPluginsTest)
 
-	# LinuxLogFileDirectoryTest: log file directories of root and unprivileged processes (WP23)
-	add_executable(LinuxLogFileDirectoryTest
-		LinuxLogFileDirectoryTest.cpp
+	# UnixLogFileDirectoryTest: log file directories of root and unprivileged processes (WP23)
+	add_executable(UnixLogFileDirectoryTest
+		UnixLogFileDirectoryTest.cpp
 	)
-	set_default_target_properties(LinuxLogFileDirectoryTest)
-	target_link_libraries(LinuxLogFileDirectoryTest PRIVATE
+	set_default_target_properties(UnixLogFileDirectoryTest)
+	target_link_libraries(UnixLogFileDirectoryTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
 		veyon-core
 	)
-	add_test(NAME LinuxLogFileDirectoryTest COMMAND LinuxLogFileDirectoryTest)
+	add_test(NAME UnixLogFileDirectoryTest COMMAND UnixLogFileDirectoryTest)
 
 	# LinuxUserProcessTest: programs started by CoreFunctions::runProgramAsUser() on Linux outlive the
 	# starting process without being killed by SIGPIPE

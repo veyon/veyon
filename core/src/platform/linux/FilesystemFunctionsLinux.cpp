@@ -4,7 +4,7 @@
 #include <QDir>
 
 #include "FilesystemFunctions.h"
-#include "LinuxLogFileDirectory.h"
+#include "UnixLogFileDirectory.h"
 
 #include <fcntl.h>
 #include <grp.h>
@@ -172,14 +172,14 @@ bool FilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode openMo
 
 QString FilesystemFunctions::systemLogFileDirectory() const
 {
-	return LinuxLogFileDirectory::systemDirectory();
+	return UnixLogFileDirectory::systemDirectory();
 }
 
 
 
 QString FilesystemFunctions::userLogFileDirectory(const QString& baseDirectory, const QString& loginName) const
 {
-	return LinuxLogFileDirectory::userDirectory(baseDirectory, loginName, geteuid());
+	return UnixLogFileDirectory::userDirectory(baseDirectory, loginName, geteuid());
 }
 
 
@@ -196,12 +196,12 @@ FilesystemFunctions::LogFileDirectory FilesystemFunctions::prepareLogFileDirecto
 {
 	if (usesSystemLogFileDirectory())
 	{
-		return LinuxLogFileDirectory::prepareSystemDirectory(systemLogFileDirectory());
+		return UnixLogFileDirectory::prepareSystemDirectory(systemLogFileDirectory());
 	}
 
 	const auto userId = geteuid();
-	return LinuxLogFileDirectory::prepareUserDirectory(baseDirectory, LinuxLogFileDirectory::loginName(userId),
-													   userId);
+	return UnixLogFileDirectory::prepareUserDirectory(baseDirectory, UnixLogFileDirectory::loginName(userId),
+													  userId);
 }
 
 

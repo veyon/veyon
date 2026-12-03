@@ -4,8 +4,8 @@
 #include <QFileInfo>
 #include <QScopeGuard>
 
-#include "LinuxSecretStorage.h"
 #include "Random.h"
+#include "UnixSecretStorage.h"
 
 #include <cerrno>
 #include <ctime>
@@ -21,7 +21,7 @@ static constexpr auto TemporaryFileSuffix = ".tmp";
 static constexpr time_t StaleTemporaryFileAge = 60;
 
 
-LinuxSecretStorage::LinuxSecretStorage() :
+UnixSecretStorage::UnixSecretStorage() :
 	m_directory(QString::fromLatin1(DefaultSecretDirectory)),
 	m_ownerUserId(0)
 {
@@ -37,7 +37,7 @@ LinuxSecretStorage::LinuxSecretStorage() :
 
 
 
-LinuxSecretStorage::LinuxSecretStorage(const QString& directory, uid_t ownerUserId) :
+UnixSecretStorage::UnixSecretStorage(const QString& directory, uid_t ownerUserId) :
 	m_directory(directory),
 	m_ownerUserId(ownerUserId)
 {
@@ -45,7 +45,7 @@ LinuxSecretStorage::LinuxSecretStorage(const QString& directory, uid_t ownerUser
 
 
 
-std::optional<Veyon::Crypto::SecureBuffer> LinuxSecretStorage::readSecret(const QString& key)
+std::optional<Veyon::Crypto::SecureBuffer> UnixSecretStorage::readSecret(const QString& key)
 {
 	const auto directoryFd = openDirectory(false);
 	if (directoryFd < 0)
@@ -104,7 +104,7 @@ std::optional<Veyon::Crypto::SecureBuffer> LinuxSecretStorage::readSecret(const 
 
 
 
-bool LinuxSecretStorage::writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value)
+bool UnixSecretStorage::writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value)
 {
 	const auto directoryFd = openDirectory(true);
 	if (directoryFd < 0)
@@ -184,7 +184,7 @@ bool LinuxSecretStorage::writeSecret(const QString& key, const Veyon::Crypto::Se
 
 
 
-bool LinuxSecretStorage::removeSecret(const QString& key)
+bool UnixSecretStorage::removeSecret(const QString& key)
 {
 	const auto directoryFd = openDirectory(false);
 	if (directoryFd < 0)
@@ -207,7 +207,7 @@ bool LinuxSecretStorage::removeSecret(const QString& key)
 
 
 
-QStringList LinuxSecretStorage::secretKeys()
+QStringList UnixSecretStorage::secretKeys()
 {
 	const auto directoryFd = openDirectory(false);
 	if (directoryFd < 0)
@@ -243,7 +243,7 @@ QStringList LinuxSecretStorage::secretKeys()
 
 
 
-std::optional<bool> LinuxSecretStorage::secretExists(const QString& key)
+std::optional<bool> UnixSecretStorage::secretExists(const QString& key)
 {
 	struct stat status{};
 	if (lstat(QFile::encodeName(m_directory).constData(), &status) != 0)
@@ -276,10 +276,10 @@ std::optional<bool> LinuxSecretStorage::secretExists(const QString& key)
 
 
 
-bool LinuxSecretStorage::prepareStorage()
+bool UnixSecretStorage::prepareStorage()
 {
 	// creates a missing directory; an existing one with wrong type, owner or mode is refused (and
-	// logged) by openDirectory(): root owns /etc/veyon, so nobody else can have created it
+	// logged) by openDirectory(): root owns its parent directory, so nobody else can have created it
 	const auto directoryFd = openDirectory(true);
 	if (directoryFd < 0)
 	{
@@ -294,14 +294,14 @@ bool LinuxSecretStorage::prepareStorage()
 
 
 
-bool LinuxSecretStorage::isAvailable()
+bool UnixSecretStorage::isAvailable()
 {
 	return geteuid() == m_ownerUserId;
 }
 
 
 
-int LinuxSecretStorage::openDirectory(bool create) const
+int UnixSecretStorage::openDirectory(bool create) const
 {
 	const auto path = QFile::encodeName(m_directory);
 
@@ -347,7 +347,7 @@ int LinuxSecretStorage::openDirectory(bool create) const
 
 // temporary files of writers that were killed before the rename; recent ones may belong to a
 // concurrent writer
-void LinuxSecretStorage::removeStaleTemporaryFiles(int directoryFd) const
+void UnixSecretStorage::removeStaleTemporaryFiles(int directoryFd) const
 {
 	const auto fd = dup(directoryFd);
 	const auto directory = fd >= 0 ? fdopendir(fd) : nullptr;
@@ -377,14 +377,14 @@ void LinuxSecretStorage::removeStaleTemporaryFiles(int directoryFd) const
 
 
 
-bool LinuxSecretStorage::isPrivateToOwner(const struct stat& status) const
+bool UnixSecretStorage::isPrivateToOwner(const struct stat& status) const
 {
 	return status.st_uid == m_ownerUserId && (status.st_mode & 077) == 0;
 }
 
 
 
-QByteArray LinuxSecretStorage::fileName(const QString& key)
+QByteArray UnixSecretStorage::fileName(const QString& key)
 {
 	// keys are validated by SecretStore: one "/", ASCII only, scopes never contain "_"
 	return QString(key).replace(QLatin1Char('/'), QLatin1String("__")).toLatin1();

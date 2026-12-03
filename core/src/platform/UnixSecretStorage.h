@@ -10,20 +10,24 @@
 #include <veyonconfig.h>
 
 
-// SecretStore backend (03-secretstore-config.md §2): one file "<scope>__<name>" (mode 0600) per key
-// in /etc/veyon/secrets.d (mode 0700), both owned by root. Secrets are read via a descriptor of the
+// SecretStore backend of Linux and macOS (03-secretstore-config.md §2): one file "<scope>__<name>"
+// (mode 0600) per key in DefaultSecretDirectory (mode 0700), both owned by root. Secrets are read via a descriptor of the
 // verified directory with O_NOFOLLOW and only from regular, single-linked files owned by root that
 // nobody else can access; anything else is refused. Writes are atomic (temporary file in the same
 // directory, fsync, rename, fsync of the directory).
-class VEYON_CORE_EXPORT LinuxSecretStorage : public SecretStore::Backend
+class VEYON_CORE_EXPORT UnixSecretStorage : public SecretStore::Backend
 {
 public:
+#ifdef Q_OS_MACOS
+	static constexpr auto DefaultSecretDirectory = "/Library/Application Support/Veyon/secrets.d";
+#else
 	static constexpr auto DefaultSecretDirectory = "/etc/veyon/secrets.d";
+#endif
 
 	// the default directory or, in builds with tests only, the directory in VEYON_SECRET_DIR
-	LinuxSecretStorage();
+	UnixSecretStorage();
 	// for tests: directory and the user owning the directory and files (root in production)
-	LinuxSecretStorage(const QString& directory, uid_t ownerUserId);
+	UnixSecretStorage(const QString& directory, uid_t ownerUserId);
 
 	std::optional<Veyon::Crypto::SecureBuffer> readSecret(const QString& key) override;
 	bool writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value) override;

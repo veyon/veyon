@@ -4,7 +4,7 @@
 #include <QDir>
 #include <QFile>
 
-#include "LinuxLogFileDirectory.h"
+#include "UnixLogFileDirectory.h"
 
 #include <cerrno>
 #include <climits>
@@ -91,14 +91,18 @@ QString openDirectory(const QString& path, int* descriptor, struct stat* status,
 
 
 
-QString LinuxLogFileDirectory::systemDirectory()
+QString UnixLogFileDirectory::systemDirectory()
 {
+#ifdef Q_OS_MACOS
+	return QStringLiteral("/Library/Logs/Veyon");
+#else
 	return QStringLiteral("/var/log/veyon");
+#endif
 }
 
 
 
-QString LinuxLogFileDirectory::loginName(uid_t userId)
+QString UnixLogFileDirectory::loginName(uid_t userId)
 {
 	struct passwd entry{};
 	struct passwd* result = nullptr;
@@ -115,7 +119,7 @@ QString LinuxLogFileDirectory::loginName(uid_t userId)
 
 
 
-QString LinuxLogFileDirectory::sanitizedLoginName(const QString& loginName, uid_t userId)
+QString UnixLogFileDirectory::sanitizedLoginName(const QString& loginName, uid_t userId)
 {
 	const auto isSafe = [&loginName]() {
 		if (loginName.isEmpty() || QFile::encodeName(loginName).size() > MaximumLoginNameSize ||
@@ -146,7 +150,7 @@ QString LinuxLogFileDirectory::sanitizedLoginName(const QString& loginName, uid_
 
 
 
-QString LinuxLogFileDirectory::userDirectory(const QString& baseDirectory, const QString& loginName, uid_t userId)
+QString UnixLogFileDirectory::userDirectory(const QString& baseDirectory, const QString& loginName, uid_t userId)
 {
 	// the sanitized login name contains neither separators nor ".."
 	return QDir::cleanPath(baseDirectory + QStringLiteral("/veyon-") + sanitizedLoginName(loginName, userId));
@@ -154,7 +158,7 @@ QString LinuxLogFileDirectory::userDirectory(const QString& baseDirectory, const
 
 
 
-LinuxLogFileDirectory::Result LinuxLogFileDirectory::prepareSystemDirectory(const QString& path)
+UnixLogFileDirectory::Result UnixLogFileDirectory::prepareSystemDirectory(const QString& path)
 {
 	bool created = false;
 	if (const auto error = createDirectory(path, SystemDirectoryMode, &created); error.isEmpty() == false)
@@ -202,8 +206,8 @@ LinuxLogFileDirectory::Result LinuxLogFileDirectory::prepareSystemDirectory(cons
 
 
 
-LinuxLogFileDirectory::Result LinuxLogFileDirectory::prepareUserDirectory(const QString& baseDirectory,
-																		  const QString& loginName, uid_t userId)
+UnixLogFileDirectory::Result UnixLogFileDirectory::prepareUserDirectory(const QString& baseDirectory,
+																		const QString& loginName, uid_t userId)
 {
 	if (baseDirectory.isEmpty() || QDir::isAbsolutePath(baseDirectory) == false)
 	{
@@ -296,7 +300,7 @@ LinuxLogFileDirectory::Result LinuxLogFileDirectory::prepareUserDirectory(const 
 
 
 
-QString LinuxLogFileDirectory::createDirectory(const QString& path, mode_t mode, bool* created)
+QString UnixLogFileDirectory::createDirectory(const QString& path, mode_t mode, bool* created)
 {
 	if (created)
 	{
@@ -327,7 +331,7 @@ QString LinuxLogFileDirectory::createDirectory(const QString& path, mode_t mode,
 
 
 
-QString LinuxLogFileDirectory::checkCanonicalPath(const QString& path)
+QString UnixLogFileDirectory::checkCanonicalPath(const QString& path)
 {
 	char canonicalPath[PATH_MAX]{};
 	if (::realpath(QFile::encodeName(path).constData(), canonicalPath) == nullptr)
