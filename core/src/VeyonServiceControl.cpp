@@ -4,8 +4,9 @@
 #include <QCoreApplication>
 #include <QDir>
 
-#include "PlatformServiceFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "VeyonServiceControl.h"
+#include "platform/ServiceFunctions.h"
 
 
 VeyonServiceControl::VeyonServiceControl(QWidget* parent) :
@@ -17,7 +18,7 @@ VeyonServiceControl::VeyonServiceControl(QWidget* parent) :
 
 bool VeyonServiceControl::setAutostart(bool enabled)
 {
-	return VeyonCore::platform().serviceFunctions().setStartMode(name(), enabled ? PlatformServiceFunctions::StartMode::Auto : PlatformServiceFunctions::StartMode::Manual);
+	return VeyonCore::platform().serviceFunctions().setStartMode(name(), enabled ? Veyon::Platform::ServiceFunctions::StartMode::Auto : Veyon::Platform::ServiceFunctions::StartMode::Manual);
 }
 
 

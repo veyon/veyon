@@ -6,7 +6,7 @@
 #include <QCoreApplication>
 #include <QProcess>
 #include "ConfigurationManager.h"
-#include "PlatformServiceFunctions.h"
+#include "ServiceFunctions.h"
 #include "ProcessHelper.h"
 #include "VeyonConfiguration.h"
 #include "WindowsCoreFunctions.h"

@@ -3,9 +3,10 @@
 
 #include <QCoreApplication>
 
-#include "PlatformServiceFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "ProcessHardening.h"
 #include "VeyonServiceControl.h"
+#include "platform/ServiceFunctions.h"
 
 int main(int argc, char** argv)
 {

@@ -4,9 +4,10 @@
 #include <QCoreApplication>
 #include <QtConcurrent/QtConcurrent>
 
-#include "PlatformServiceFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "ServiceControl.h"
 #include "Toast.h"
+#include "platform/ServiceFunctions.h"
 
 
 ServiceControl::ServiceControl(const QString& name,
@@ -69,7 +70,7 @@ void ServiceControl::registerService()
 	serviceControl(tr("Registering %1").arg(m_displayName),
 				   QtConcurrent::run([this]() { VeyonCore::platform().serviceFunctions().install(m_name,
 																								 m_filePath,
-																								 PlatformServiceFunctions::StartMode::Auto,
+																								 Veyon::Platform::ServiceFunctions::StartMode::Auto,
 																								 m_displayName); }));
 }
 

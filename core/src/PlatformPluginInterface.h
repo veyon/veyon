@@ -8,13 +8,13 @@
 class PlatformCoreFunctions;
 class PlatformFilesystemFunctions;
 class PlatformSecretFunctions;
-class PlatformServiceFunctions;
 class PlatformSessionFunctions;
 class PlatformUserFunctions;
 
 namespace Veyon::Platform {
 class InputDeviceFunctions;
 class NetworkFunctions;
+class ServiceFunctions;
 }
 
 // clazy:excludeall=copyable-polymorphic
@@ -27,7 +27,7 @@ public:
 	virtual Veyon::Platform::InputDeviceFunctions& inputDeviceFunctions() = 0;
 	virtual Veyon::Platform::NetworkFunctions& networkFunctions() = 0;
 	virtual PlatformSecretFunctions& secretFunctions() = 0;
-	virtual PlatformServiceFunctions& serviceFunctions() = 0;
+	virtual Veyon::Platform::ServiceFunctions& serviceFunctions() = 0;
 	virtual PlatformSessionFunctions& sessionFunctions() = 0;
 	virtual PlatformUserFunctions& userFunctions() = 0;
 };

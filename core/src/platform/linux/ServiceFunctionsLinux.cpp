@@ -3,17 +3,18 @@
 
 #include "LinuxCoreFunctions.h"
 #include "LinuxServiceCore.h"
-#include "LinuxServiceFunctions.h"
+#include "ServiceFunctions.h"
 
+namespace Veyon::Platform {
 
-QString LinuxServiceFunctions::veyonServiceName() const
+QString ServiceFunctions::veyonServiceName() const
 {
 	return QStringLiteral("veyon");
 }
 
 
 
-bool LinuxServiceFunctions::isRegistered(const QString& name)
+bool ServiceFunctions::isRegistered(const QString& name)
 {
 	Q_UNUSED(name);
 
@@ -24,29 +25,29 @@ bool LinuxServiceFunctions::isRegistered(const QString& name)
 
 
 
-bool LinuxServiceFunctions::isRunning(const QString& name)
+bool ServiceFunctions::isRunning(const QString& name)
 {
 	return LinuxCoreFunctions::systemctl({QStringLiteral("status"), name}) == 0;
 }
 
 
 
-bool LinuxServiceFunctions::start(const QString& name)
+bool ServiceFunctions::start(const QString& name)
 {
 	return LinuxCoreFunctions::systemctl({QStringLiteral("start"), name}) == 0;
 }
 
 
 
-bool LinuxServiceFunctions::stop(const QString& name)
+bool ServiceFunctions::stop(const QString& name)
 {
 	return LinuxCoreFunctions::systemctl({QStringLiteral("stop"), name}) == 0;
 }
 
 
 
-bool LinuxServiceFunctions::install(const QString& name, const QString& filePath,
-									StartMode startMode, const QString& displayName)
+bool ServiceFunctions::install(const QString& name, const QString& filePath,
+							   StartMode startMode, const QString& displayName)
 {
 	Q_UNUSED(name)
 	Q_UNUSED(filePath)
@@ -60,7 +61,7 @@ bool LinuxServiceFunctions::install(const QString& name, const QString& filePath
 
 
 
-bool LinuxServiceFunctions::uninstall(const QString& name)
+bool ServiceFunctions::uninstall(const QString& name)
 {
 	Q_UNUSED(name)
 
@@ -71,7 +72,7 @@ bool LinuxServiceFunctions::uninstall(const QString& name)
 
 
 
-bool LinuxServiceFunctions::setStartMode(const QString& name, PlatformServiceFunctions::StartMode startMode)
+bool ServiceFunctions::setStartMode(const QString& name, ServiceFunctions::StartMode startMode)
 {
 	if (LinuxCoreFunctions::isSystemdManaged() == false)
 	{
@@ -89,7 +90,7 @@ bool LinuxServiceFunctions::setStartMode(const QString& name, PlatformServiceFun
 
 
 
-bool LinuxServiceFunctions::runAsService(const QString& name, const ServiceEntryPoint& serviceEntryPoint)
+bool ServiceFunctions::runAsService(const QString& name, const ServiceEntryPoint& serviceEntryPoint)
 {
 	Q_UNUSED(name);
 
@@ -100,8 +101,10 @@ bool LinuxServiceFunctions::runAsService(const QString& name, const ServiceEntry
 
 
 
-void LinuxServiceFunctions::manageServerInstances()
+void ServiceFunctions::manageServerInstances()
 {
 	LinuxServiceCore serviceCore;
 	serviceCore.run();
 }
+
+} // namespace Veyon::Platform

@@ -5,7 +5,7 @@
 
 #include <windows.h>
 
-#include "PlatformServiceFunctions.h"
+#include "ServiceFunctions.h"
 #include "PlatformSessionManager.h"
 #include "ServiceDataManager.h"
 #include "WindowsSmartObjects.h"
@@ -14,7 +14,7 @@
 class WindowsServiceCore
 {
 public:
-	WindowsServiceCore(const QString& name, const PlatformServiceFunctions::ServiceEntryPoint& serviceEntryPoint);
+	WindowsServiceCore(const QString& name, const Veyon::Platform::ServiceFunctions::ServiceEntryPoint& serviceEntryPoint);
 	~WindowsServiceCore() = default;
 
 	static WindowsServiceCore* instance();
@@ -39,7 +39,7 @@ private:
 	bool reportStatus(DWORD state, DWORD exitCode, DWORD waitHint);
 
 	SmartWCharPtr m_name;
-	const PlatformServiceFunctions::ServiceEntryPoint& m_serviceEntryPoint;
+	const Veyon::Platform::ServiceFunctions::ServiceEntryPoint& m_serviceEntryPoint;
 
 	static WindowsServiceCore* s_instance;
 	SERVICE_STATUS m_status{};
