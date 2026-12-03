@@ -4,7 +4,7 @@
 #include "BuiltinFeatures.h"
 #include "Configuration/UiMapping.h"
 #include "FeatureManager.h"
-#include "FileSystemBrowser.h"
+#include "FilesystemBrowser.h"
 #include "MasterConfigurationPage.h"
 #include "MonitoringMode.h"
 #include "PluginManager.h"
@@ -114,21 +114,21 @@ void MasterConfigurationPage::disableFeature()
 
 void MasterConfigurationPage::openUserConfigurationDirectory()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->userConfigurationDirectory);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->userConfigurationDirectory);
 }
 
 
 
 void MasterConfigurationPage::openScreenshotDirectory()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->screenshotDirectory);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->screenshotDirectory);
 }
 
 
 
 void MasterConfigurationPage::openConfigurationTemplatesDirectory()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->configurationTemplatesDirectory);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->configurationTemplatesDirectory);
 }
 
 

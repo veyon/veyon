@@ -4,11 +4,11 @@
 #include <QFileDialog>
 #include <QLineEdit>
 
-#include "FileSystemBrowser.h"
 #include "Filesystem.h"
+#include "FilesystemBrowser.h"
 
 
-QString FileSystemBrowser::exec(const QString& path,
+QString FilesystemBrowser::exec(const QString& path,
 								const QString& title,
 								const QString& filter)
 {
@@ -74,7 +74,7 @@ QString FileSystemBrowser::exec(const QString& path,
 
 
 
-void FileSystemBrowser::exec(QLineEdit* lineEdit, const QString& title,
+void FilesystemBrowser::exec(QLineEdit* lineEdit, const QString& title,
 							 const QString& filter)
 {
 	lineEdit->setText(exec(lineEdit->text(), title, filter));

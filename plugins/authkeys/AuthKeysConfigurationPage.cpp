@@ -8,7 +8,7 @@
 #include "AuthKeysConfigurationPage.h"
 #include "AuthKeysManager.h"
 #include "Configuration/UiMapping.h"
-#include "FileSystemBrowser.h"
+#include "FilesystemBrowser.h"
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 
@@ -73,14 +73,14 @@ void AuthKeysConfigurationPage::applyConfiguration()
 
 void AuthKeysConfigurationPage::openPublicKeyBaseDir()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->publicKeyBaseDir);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->publicKeyBaseDir);
 }
 
 
 
 void AuthKeysConfigurationPage::openPrivateKeyBaseDir()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->privateKeyBaseDir);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->privateKeyBaseDir);
 }
 
 

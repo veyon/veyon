@@ -6,8 +6,8 @@
 
 #include "AuthenticationCredentials.h"
 #include "Configuration/UiMapping.h"
-#include "FileSystemBrowser.h"
 #include "Filesystem.h"
+#include "FilesystemBrowser.h"
 #include "GeneralConfigurationPage.h"
 #include "LocalCredentialsVerifier.h"
 #include "NetworkObjectDirectoryManager.h"
@@ -183,7 +183,7 @@ bool GeneralConfigurationPage::testKeyFileAuthentication()
 
 void GeneralConfigurationPage::openLogFileDirectory()
 {
-	FileSystemBrowser(FileSystemBrowser::ExistingDirectory, this).exec(ui->logFileDirectory);
+	FilesystemBrowser(FilesystemBrowser::ExistingDirectory, this).exec(ui->logFileDirectory);
 }
 
 
