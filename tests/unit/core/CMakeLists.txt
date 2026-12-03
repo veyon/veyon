@@ -30,6 +30,14 @@ if(WITH_TESTS)
 	target_link_libraries(VeyonCryptoPkiTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-crypto-authority OpenSSL::Crypto)
 	add_test(NAME VeyonCryptoPkiTest COMMAND VeyonCryptoPkiTest)
 
+	add_executable(ProcessHelperTest ProcessHelperTest.cpp)
+	set_default_target_properties(ProcessHelperTest)
+	target_link_libraries(ProcessHelperTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	# needs a POSIX shell
+	if(NOT VEYON_BUILD_WINDOWS)
+		add_test(NAME ProcessHelperTest COMMAND ProcessHelperTest)
+	endif()
+
 	# known-answer tests against fixtures produced with Veyon 4.x (QCA); OpenSSL is used directly to
 	# create signatures and ciphertexts with paddings VeyonCrypto never produces
 	add_executable(VeyonCryptoLegacyRsaTest VeyonCryptoLegacyRsaTest.cpp VeyonCryptoLegacyRsaTest.qrc)
