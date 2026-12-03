@@ -82,13 +82,13 @@ public:
 	QStringList sensitiveArguments(Feature::Uid featureUid) const override;
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override;
+						const ComputerControllerList& computerControllers) override;
 
 	bool startFeature(VeyonMasterInterface& master, const Feature& feature,
-					  const ComputerControlInterfaceList& computerControlInterfaces) override;
+					  const ComputerControllerList& computerControllers) override;
 
 	bool stopFeature(VeyonMasterInterface& master, const Feature& feature,
-					 const ComputerControlInterfaceList& computerControlInterfaces) override;
+					 const ComputerControllerList& computerControllers) override;
 
 	bool handleFeatureMessage(VeyonServerInterface& server,
 							  const MessageContext& messageContext,
@@ -114,7 +114,7 @@ private:
 	void setDemoServerActive(bool active);
 	void controlDemoServer();
 	bool controlDemoClient(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						   const ComputerControlInterfaceList& computerControlInterfaces);
+						   const ComputerControllerList& computerControllers);
 
 	enum class FeatureCommand {
 		StartDemoServer,
@@ -146,8 +146,8 @@ private:
 	DemoClient* m_demoClient;
 
 	QMutex m_demoServerMutex;
-	ComputerControlInterfaceList m_demoServerControlInterfaces{};
-	ComputerControlInterfaceList m_demoServerClients{};
+	ComputerControllerList m_demoServerControlInterfaces{};
+	ComputerControllerList m_demoServerClients{};
 	QVariantMap m_demoServerArguments{};
 	QTimer m_demoServerControlTimer{this};
 	bool m_demoServerActive{false};

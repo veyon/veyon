@@ -5,7 +5,7 @@
 
 #include <QSortFilterProxyModel>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
 class ComputerMonitoringModel : public QSortFilterProxyModel
 {
@@ -27,12 +27,12 @@ public:
 
 	void setUserLoginNameRole(int role);
 
-	ComputerControlInterface::State stateFilter() const
+	ComputerController::State stateFilter() const
 	{
 		return m_stateFilter;
 	}
 
-	void setStateFilter(ComputerControlInterface::State state);
+	void setStateFilter(ComputerController::State state);
 
 	bool filterNonEmptyUserLoginNames() const
 	{
@@ -47,6 +47,6 @@ protected:
 private:
 	int m_stateRole{-1};
 	int m_userLoginNameRole{-1};
-	ComputerControlInterface::State m_stateFilter{ComputerControlInterface::State::None};
+	ComputerController::State m_stateFilter{ComputerController::State::None};
 	bool m_filterNonEmptyUserLoginNames{false};
 };

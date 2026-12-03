@@ -82,7 +82,7 @@ void FileCollectController::setDestinationDirectory(const QString& destDir)
 
 
 
-void FileCollectController::setInterfaces(const ComputerControlInterfaceList& computerControlInterfaces)
+void FileCollectController::setInterfaces(const ComputerControllerList& computerControllers)
 {
 	if (isRunning() == false)
 	{
@@ -90,17 +90,17 @@ void FileCollectController::setInterfaces(const ComputerControlInterfaceList& co
 
 		m_collections.clear();
 
-		for (const auto& computerControlInterface : computerControlInterfaces)
+		for (const auto& computerController : computerControllers)
 		{
-			if (computerControlInterface->state() == ComputerControlInterface::State::Connected &&
-				computerControlInterface->userLoginName().isEmpty() == false)
+			if (computerController->state() == ComputerController::State::Connected &&
+				computerController->userLoginName().isEmpty() == false)
 			{
 				FileCollection collection{};
 				collection.state = FileCollection::State::Initializing;
-				collection.name = computerControlInterface->userFullName().isEmpty() ?
-					computerControlInterface->userLoginName() :
-					computerControlInterface->userFullName();
-				m_collections[computerControlInterface] = collection;
+				collection.name = computerController->userFullName().isEmpty() ?
+					computerController->userLoginName() :
+					computerController->userFullName();
+				m_collections[computerController] = collection;
 			}
 		}
 
@@ -145,7 +145,7 @@ QString FileCollectController::safeGroupingValue(QString value)
 
 
 
-QString FileCollectController::outputFilePath(ComputerControlInterface::Pointer computerControlInterface,
+QString FileCollectController::outputFilePath(ComputerController::Pointer computerController,
 											  const QString& fileName) const
 {
 	const auto baseDirectory = outputDirectory();
@@ -158,14 +158,14 @@ QString FileCollectController::outputFilePath(ComputerControlInterface::Pointer 
 												m_collectedFilesGroupingAttributes.cend(),
 												QStringList{},
 												[=](QStringList attributes, CollectedFilesGroupingAttribute attribute) {
-		const auto userName = VeyonCore::stripDomain(computerControlInterface->userFullName());
+		const auto userName = VeyonCore::stripDomain(computerController->userFullName());
 		const auto userNameSplitted = userName.split(QLatin1Char(' '), Qt::SkipEmptyParts);
 		switch (attribute)
 		{
 		case CollectedFilesGroupingAttribute::None:
 			break;
 		case CollectedFilesGroupingAttribute::UserLoginName:
-			attributes += VeyonCore::stripDomain(computerControlInterface->userLoginName());
+			attributes += VeyonCore::stripDomain(computerController->userLoginName());
 			break;
 		case CollectedFilesGroupingAttribute::FullNameOfUser:
 			attributes += userName;
@@ -183,7 +183,7 @@ QString FileCollectController::outputFilePath(ComputerControlInterface::Pointer 
 			}
 			break;
 		case CollectedFilesGroupingAttribute::DeviceName:
-			attributes += computerControlInterface->computerName();
+			attributes += computerController->computerName();
 			break;
 		}
 		return attributes;
@@ -279,10 +279,10 @@ int FileCollectController::overallProgress() const
 
 
 
-void FileCollectController::initCollection(ComputerControlInterface::Pointer computerControlInterface,
+void FileCollectController::initCollection(ComputerController::Pointer computerController,
 										   FileCollection::Id collectionId, const QStringList& files)
 {
-	auto collection = activeCollection(computerControlInterface, collectionId);
+	auto collection = activeCollection(computerController, collectionId);
 	if (collection == nullptr)
 	{
 		return;
@@ -294,15 +294,15 @@ void FileCollectController::initCollection(ComputerControlInterface::Pointer com
 
 	Q_EMIT collectionInitialized(collectionId);
 
-	initiateNextFileTransfer(computerControlInterface, *collection);
+	initiateNextFileTransfer(computerController, *collection);
 }
 
 
 
-void FileCollectController::finishFileCollection(ComputerControlInterface::Pointer computerControlInterface, FileCollection::Id collectionId)
+void FileCollectController::finishFileCollection(ComputerController::Pointer computerController, FileCollection::Id collectionId)
 {
 	// a cancelled collection stays cancelled
-	auto collection = activeCollection(computerControlInterface, collectionId);
+	auto collection = activeCollection(computerController, collectionId);
 	if (collection == nullptr)
 	{
 		return;
@@ -322,11 +322,11 @@ void FileCollectController::finishFileCollection(ComputerControlInterface::Point
 
 
 
-void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+void FileCollectController::startFileTransfer(ComputerController::Pointer computerController,
 											  FileCollection::Id collectionId, FileCollection::TransferId transferId,
 											  const QString& fileName, qint64 fileSize)
 {
-	auto collectionPointer = activeCollection(computerControlInterface, collectionId);
+	auto collectionPointer = activeCollection(computerController, collectionId);
 	if (collectionPointer)
 	{
 		auto& collection = *collectionPointer;
@@ -343,15 +343,15 @@ void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer 
 		if (fileSize < 0)
 		{
 			vCritical() << "rejecting file transfer with invalid file size" << fileName;
-			skipFailedFile(computerControlInterface, collection, tr("The announced file size is invalid."));
+			skipFailedFile(computerController, collection, tr("The announced file size is invalid."));
 			return;
 		}
 
-		const auto outputFilePath = this->outputFilePath(computerControlInterface, fileName);
+		const auto outputFilePath = this->outputFilePath(computerController, fileName);
 		if (outputFilePath.isEmpty())
 		{
 			vCritical() << "rejecting file transfer with unsafe output path" << fileName;
-			skipFailedFile(computerControlInterface, collection, tr("The file name is not supported on this computer."));
+			skipFailedFile(computerController, collection, tr("The file name is not supported on this computer."));
 			return;
 		}
 
@@ -361,7 +361,7 @@ void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer 
 		{
 			vCritical() << "failed to create directory" << effectiveOutputPath;
 			collection.closeCurrentOutputFile();
-			skipFailedFile(computerControlInterface, collection, tr("The output directory could not be created."));
+			skipFailedFile(computerController, collection, tr("The output directory could not be created."));
 			return;
 		}
 
@@ -373,7 +373,7 @@ void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer 
 		{
 			vCritical() << "output path resolved outside collection directory";
 			collection.closeCurrentOutputFile();
-			skipFailedFile(computerControlInterface, collection, tr("The output path is outside of the collection directory."));
+			skipFailedFile(computerController, collection, tr("The output path is outside of the collection directory."));
 			return;
 		}
 
@@ -387,7 +387,7 @@ void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer 
 			vCritical() << "failed to open" << outputFilePath << "for writing";
 			// not opened, so nothing to remove (the existing file may be a symlink or belong to another user)
 			collection.closeCurrentOutputFile();
-			skipFailedFile(computerControlInterface, collection,
+			skipFailedFile(computerController, collection,
 						   tr("The output file could not be opened for writing. It may be a link or belong to another user."));
 			return;
 		}
@@ -399,17 +399,17 @@ void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer 
 
 		Q_EMIT collectionChanged(collectionId);
 
-		m_plugin->sendContinueFileTransferMessage(collection, computerControlInterface);
+		m_plugin->sendContinueFileTransferMessage(collection, computerController);
 	}
 }
 
 
 
-void FileCollectController::continueFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+void FileCollectController::continueFileTransfer(ComputerController::Pointer computerController,
 												 FileCollection::Id collectionId, FileCollection::TransferId transferId,
 												 const QByteArray& dataChunk)
 {
-	auto collectionPointer = activeCollection(computerControlInterface, collectionId);
+	auto collectionPointer = activeCollection(computerController, collectionId);
 	if (collectionPointer)
 	{
 		auto& collection = *collectionPointer;
@@ -425,7 +425,7 @@ void FileCollectController::continueFileTransfer(ComputerControlInterface::Point
 			{
 				vCritical() << "file transfer exceeds announced file size" << collection.currentOutputFilePath;
 				collection.discardCurrentOutputFile();
-				skipFailedFile(computerControlInterface, collection, tr("The file is larger than announced."));
+				skipFailedFile(computerController, collection, tr("The file is larger than announced."));
 				return;
 			}
 
@@ -433,7 +433,7 @@ void FileCollectController::continueFileTransfer(ComputerControlInterface::Point
 			{
 				vCritical() << "failed to write file transfer data" << collection.currentOutputFilePath;
 				collection.discardCurrentOutputFile();
-				skipFailedFile(computerControlInterface, collection, tr("The output file could not be written."));
+				skipFailedFile(computerController, collection, tr("The output file could not be written."));
 				return;
 			}
 		}
@@ -445,41 +445,41 @@ void FileCollectController::continueFileTransfer(ComputerControlInterface::Point
 
 		Q_EMIT collectionChanged(collectionId);
 
-		m_plugin->sendContinueFileTransferMessage(collection, computerControlInterface);
+		m_plugin->sendContinueFileTransferMessage(collection, computerController);
 	}
 }
 
 
 
-void FileCollectController::retryFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+void FileCollectController::retryFileTransfer(ComputerController::Pointer computerController,
 											  FileCollection::Id collectionId)
 {
-	auto collection = activeCollection(computerControlInterface, collectionId);
+	auto collection = activeCollection(computerController, collectionId);
 	if (collection)
 	{
-		m_plugin->sendStartFileTransferMessage(*collection, computerControlInterface);
+		m_plugin->sendStartFileTransferMessage(*collection, computerController);
 	}
 }
 
 
 
-void FileCollectController::skipToNextFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+void FileCollectController::skipToNextFileTransfer(ComputerController::Pointer computerController,
 												   FileCollection::Id collectionId)
 {
-	auto collection = activeCollection(computerControlInterface, collectionId);
+	auto collection = activeCollection(computerController, collectionId);
 	if (collection)
 	{
-		skipFailedFile(computerControlInterface, *collection,
+		skipFailedFile(computerController, *collection,
 					   tr("The file was skipped on the computer because it is still open in an application."));
 	}
 }
 
 
 
-void FileCollectController::finishFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+void FileCollectController::finishFileTransfer(ComputerController::Pointer computerController,
 											   FileCollection::Id collectionId, FileCollection::TransferId transferId)
 {
-	auto collectionPointer = activeCollection(computerControlInterface, collectionId);
+	auto collectionPointer = activeCollection(computerController, collectionId);
 	if (collectionPointer)
 	{
 		auto& collection = *collectionPointer;
@@ -493,7 +493,7 @@ void FileCollectController::finishFileTransfer(ComputerControlInterface::Pointer
 		if (collection.currentOutputFile == nullptr)
 		{
 			vCritical() << "transfer not started / output file not available" << transferId;
-			skipFailedFile(computerControlInterface, collection, tr("The file transfer was not started."));
+			skipFailedFile(computerController, collection, tr("The file transfer was not started."));
 			return;
 		}
 
@@ -501,16 +501,16 @@ void FileCollectController::finishFileTransfer(ComputerControlInterface::Pointer
 
 		collection.processedFilesCount += 1;
 
-		initiateNextFileTransfer(computerControlInterface, collection);
+		initiateNextFileTransfer(computerController, collection);
 	}
 }
 
 
 
-FileCollection* FileCollectController::activeCollection(const ComputerControlInterface::Pointer& computerControlInterface,
+FileCollection* FileCollectController::activeCollection(const ComputerController::Pointer& computerController,
 														FileCollection::Id collectionId)
 {
-	const auto it = m_collections.find(computerControlInterface); // clazy:exclude=detaching-member
+	const auto it = m_collections.find(computerController); // clazy:exclude=detaching-member
 	if (it == m_collections.end() || it->id != collectionId)
 	{
 		vWarning() << "collection" << collectionId << "not found";
@@ -529,23 +529,23 @@ FileCollection* FileCollectController::activeCollection(const ComputerControlInt
 
 
 
-void FileCollectController::initiateNextFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+void FileCollectController::initiateNextFileTransfer(ComputerController::Pointer computerController,
 													 FileCollection& collection)
 {
 	collection.state = FileCollection::State::ReadyForNextFileTransfer;
 
 	Q_EMIT collectionChanged(collection.id);
 
-	m_plugin->sendStartFileTransferMessage(collection, computerControlInterface);
+	m_plugin->sendStartFileTransferMessage(collection, computerController);
 }
 
 
 
-void FileCollectController::skipFailedFile(ComputerControlInterface::Pointer computerControlInterface,
+void FileCollectController::skipFailedFile(ComputerController::Pointer computerController,
 										   FileCollection& collection, const QString& reason)
 {
 	collection.markCurrentFileFailed(reason);
 	collection.processedFilesCount += 1;
 
-	initiateNextFileTransfer(computerControlInterface, collection);
+	initiateNextFileTransfer(computerController, collection);
 }

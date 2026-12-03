@@ -5,7 +5,7 @@
 
 #include <QWidget>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
 class VncViewWidget;
 
@@ -14,7 +14,7 @@ class ComputerZoomWidget : public QWidget
 {
 	Q_OBJECT
 public:
-	ComputerZoomWidget(const ComputerControlInterface::Pointer& computerControlInterface);
+	ComputerZoomWidget(const ComputerController::Pointer& computerController);
 	~ComputerZoomWidget() override;
 
 protected:

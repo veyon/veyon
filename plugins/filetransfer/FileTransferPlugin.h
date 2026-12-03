@@ -97,12 +97,12 @@ public:
 	}
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override;
+						const ComputerControllerList& computerControllers) override;
 
 	bool startFeature(VeyonMasterInterface& master, const Feature& feature,
-					  const ComputerControlInterfaceList& computerControlInterfaces) override;
+					  const ComputerControllerList& computerControllers) override;
 
-	bool handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+	bool handleFeatureMessage(ComputerController::Pointer computerController,
 							  const FeatureMessage& message) override;
 
 	bool handleFeatureMessage(VeyonServerInterface& server,
@@ -114,29 +114,29 @@ public:
 	bool handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message) override;
 
 	void sendStartMessage(QUuid transferId, const QString& fileName,
-						  bool overwriteExistingFile, const ComputerControlInterfaceList& interfaces,
+						  bool overwriteExistingFile, const ComputerControllerList& interfaces,
 						  const QString& destinationDirectory = {});
-	void sendDataMessage(QUuid transferId, const QByteArray& data, const ComputerControlInterfaceList& interfaces);
-	void sendCancelMessage(QUuid transferId, const ComputerControlInterfaceList& interfaces);
+	void sendDataMessage(QUuid transferId, const QByteArray& data, const ComputerControllerList& interfaces);
+	void sendCancelMessage(QUuid transferId, const ComputerControllerList& interfaces);
 	void sendFinishMessage(QUuid transferId, const QString& fileName,
-						   bool openFileInApplication, const ComputerControlInterfaceList& interfaces);
-	void sendOpenTransferFolderMessage(const ComputerControlInterfaceList& interfaces);
-	void sendStopWorkerMessage(const ComputerControlInterfaceList& interfaces);
+						   bool openFileInApplication, const ComputerControllerList& interfaces);
+	void sendOpenTransferFolderMessage(const ComputerControllerList& interfaces);
+	void sendStopWorkerMessage(const ComputerControllerList& interfaces);
 
 	void sendInitFileCollectionMessage(const FileCollection& collection,
-									   ComputerControlInterface::Pointer computerControlInterface);
+									   ComputerController::Pointer computerController);
 	void sendInitFileCollectionMessage(const FileCollection& collection,
-									   ComputerControlInterface::Pointer computerControlInterface,
+									   ComputerController::Pointer computerController,
 									   const QString& sourceDirectory,
 									   const QString& filePattern,
 									   FileCollectController::SubfolderHandling subfolderHandling);
 	void sendFinishFileCollectionMessage(const FileCollection& collection,
-										 ComputerControlInterface::Pointer computerControlInterface);
+										 ComputerController::Pointer computerController);
 
 	void sendStartFileTransferMessage(const FileCollection& collection,
-									  ComputerControlInterface::Pointer computerControlInterface);
+									  ComputerController::Pointer computerController);
 	void sendContinueFileTransferMessage(const FileCollection& collection,
-										 ComputerControlInterface::Pointer computerControlInterface);
+										 ComputerController::Pointer computerController);
 
 	ConfigurationPage* createConfigurationPage() override;
 
@@ -150,9 +150,9 @@ private:
 	bool handleCollectFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message);
 
 	bool controlDistributeFilesFeature(Operation operation, const QVariantMap& arguments,
-									   const ComputerControlInterfaceList& computerControlInterfaces);
+									   const ComputerControllerList& computerControllers);
 	bool controlCollectFilesFeature(Operation operation, const QVariantMap& arguments,
-									const ComputerControlInterfaceList& computerControlInterfaces);
+									const ComputerControllerList& computerControllers);
 
 	QString destinationDirectory() const;
 

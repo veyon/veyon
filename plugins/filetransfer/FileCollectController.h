@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "FileCollection.h"
 
 class FileTransferConfiguration;
@@ -62,7 +62,7 @@ public:
 		return m_collectionDirectory;
 	}
 
-	void setInterfaces(const ComputerControlInterfaceList& computerControlInterfaces);
+	void setInterfaces(const ComputerControllerList& computerControllers);
 	void setCollectionName(const QString& collectionName);
 
 	void setCollectSourceDirectory(const QString& sourceDir);
@@ -80,7 +80,7 @@ public:
 
 	QString outputDirectory() const;
 
-	QString outputFilePath(ComputerControlInterface::Pointer computerControlInterface,
+	QString outputFilePath(ComputerController::Pointer computerController,
 						   const QString& fileName) const;
 
 	// maps characters not allowed in file names to "_"
@@ -96,22 +96,22 @@ public:
 
 	int overallProgress() const;
 
-	void initCollection(ComputerControlInterface::Pointer computerControlInterface,
+	void initCollection(ComputerController::Pointer computerController,
 						FileCollection::Id collectionId, const QStringList& files);
-	void finishFileCollection(ComputerControlInterface::Pointer computerControlInterface,
+	void finishFileCollection(ComputerController::Pointer computerController,
 							  FileCollection::Id collectionId);
 
-	void startFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+	void startFileTransfer(ComputerController::Pointer computerController,
 						   FileCollection::Id collectionId, FileCollection::TransferId transferId,
 						   const QString& fileName, qint64 fileSize);
-	void continueFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+	void continueFileTransfer(ComputerController::Pointer computerController,
 							  FileCollection::Id collectionId, FileCollection::TransferId transferId,
 							  const QByteArray& dataChunk);
-	void retryFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+	void retryFileTransfer(ComputerController::Pointer computerController,
 						   FileCollection::Id collectionId);
-	void skipToNextFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+	void skipToNextFileTransfer(ComputerController::Pointer computerController,
 								FileCollection::Id collectionId);
-	void finishFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+	void finishFileTransfer(ComputerController::Pointer computerController,
 							FileCollection::Id collectionId, FileCollection::TransferId transferId);
 
 	const auto& collections() const
@@ -131,17 +131,17 @@ Q_SIGNALS:
 
 private:
 	// returns the collection if it exists and is neither finished nor cancelled, otherwise nullptr
-	FileCollection* activeCollection(const ComputerControlInterface::Pointer& computerControlInterface,
+	FileCollection* activeCollection(const ComputerController::Pointer& computerController,
 									 FileCollection::Id collectionId);
-	void initiateNextFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
+	void initiateNextFileTransfer(ComputerController::Pointer computerController,
 								  FileCollection& collection);
 	// records the current file as not collected and continues with the next one
-	void skipFailedFile(ComputerControlInterface::Pointer computerControlInterface,
+	void skipFailedFile(ComputerController::Pointer computerController,
 						FileCollection& collection, const QString& reason);
 
 	FileTransferPlugin* m_plugin = nullptr;
 
-	QMap<ComputerControlInterface::Pointer, FileCollection> m_collections{};
+	QMap<ComputerController::Pointer, FileCollection> m_collections{};
 
 	QString m_destinationDirectory;
 	QString m_collectionName;

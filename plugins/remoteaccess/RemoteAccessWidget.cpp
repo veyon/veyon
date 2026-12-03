@@ -10,7 +10,7 @@
 #include <QScreen>
 
 #include "Computer.h"
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "RemoteAccessFeaturePlugin.h"
 #include "RemoteAccessWidget.h"
 #include "Screenshot.h"
@@ -99,7 +99,7 @@ RemoteAccessWidgetToolBar::RemoteAccessWidgetToolBar(RemoteAccessWidget* parent,
 
 	connect(&m_showHideTimeLine, &QTimeLine::valueChanged, this, &RemoteAccessWidgetToolBar::updatePosition);
 
-	connect(vncView->computerControlInterface().data(), &ComputerControlInterface::screensChanged,
+	connect(vncView->computerController().data(), &ComputerController::screensChanged,
 			this, &RemoteAccessWidgetToolBar::updateScreens);
 
 	connect(m_parent, &RemoteAccessWidget::screenChangedInRemoteAccessWidget,
@@ -144,7 +144,7 @@ void RemoteAccessWidgetToolBar::updateControls(bool viewOnly)
 
 void RemoteAccessWidgetToolBar::updateScreenSelectActions(int newScreen)
 {
-	const auto screens = m_parent->vncView()->computerControlInterface()->screens();
+	const auto screens = m_parent->vncView()->computerController()->screens();
 	const auto m_screenSelectActions = m_selectScreenButton->menu()->actions();
 	for (const auto& screenSelectAction : m_screenSelectActions)
 	{
@@ -225,7 +225,7 @@ void RemoteAccessWidgetToolBar::updateScreens()
 		m_screenSelectActions->checkedAction()->text() :
 		QString{};
 
-	const auto screens = m_parent->vncView()->computerControlInterface()->screens();
+	const auto screens = m_parent->vncView()->computerController()->screens();
 	m_selectScreenButton->setVisible(screens.size() > 1);
 
 	const auto menu = m_selectScreenButton->menu();
@@ -282,11 +282,11 @@ void RemoteAccessWidgetToolBar::updateScreens()
 
 
 
-RemoteAccessWidget::RemoteAccessWidget(const ComputerControlInterface::Pointer& computerControlInterface,
+RemoteAccessWidget::RemoteAccessWidget(const ComputerController::Pointer& computerController,
 									   bool startViewOnly, bool showViewOnlyToggleButton) :
 	QWidget(nullptr),
-	m_computerControlInterface(computerControlInterface),
-	m_vncView(new VncViewWidget(computerControlInterface, {}, this)),
+	m_computerController(computerController),
+	m_vncView(new VncViewWidget(computerController, {}, this)),
 	m_toolBar(new RemoteAccessWidgetToolBar(this, startViewOnly, showViewOnlyToggleButton))
 {
 	const auto openOnMasterScreen = VeyonCore::config().showFeatureWindowsOnSameScreen();
@@ -302,7 +302,7 @@ RemoteAccessWidget::RemoteAccessWidget(const ComputerControlInterface::Pointer& 
 	}
 
 	updateRemoteAccessTitle();
-	connect(m_computerControlInterface.data(), &ComputerControlInterface::userChanged, this, &RemoteAccessWidget::updateRemoteAccessTitle);
+	connect(m_computerController.data(), &ComputerController::userChanged, this, &RemoteAccessWidget::updateRemoteAccessTitle);
 
 	setWindowIcon(QPixmap(QStringLiteral(":/remoteaccess/kmag.png")));
 	setAttribute(Qt::WA_DeleteOnClose, true);
@@ -355,7 +355,7 @@ bool RemoteAccessWidget::eventFilter(QObject* object, QEvent* event)
 
 	if (event->type() == QEvent::KeyPress && m_vncView->viewOnly())
 	{
-		const auto screens = m_vncView->computerControlInterface()->screens();
+		const auto screens = m_vncView->computerController()->screens();
 		const auto key = static_cast<QKeyEvent*>(event)->key();
 		if (screens.size() > 1 && (key == Qt::Key_Tab || key == Qt::Key_Backtab))
 		{
@@ -514,23 +514,23 @@ void RemoteAccessWidget::setViewOnly(bool viewOnly)
 
 void RemoteAccessWidget::takeScreenshot()
 {
-	Screenshot().take(m_computerControlInterface);
+	Screenshot().take(m_computerController);
 }
 
 
 
 void RemoteAccessWidget::updateRemoteAccessTitle()
 {
-	const auto username = m_computerControlInterface->userFullName().isEmpty() ?
-		VeyonCore::stripDomain(m_computerControlInterface->userLoginName()) :
-		m_computerControlInterface->userFullName();
+	const auto username = m_computerController->userFullName().isEmpty() ?
+		VeyonCore::stripDomain(m_computerController->userLoginName()) :
+		m_computerController->userFullName();
 
 	if (username.isEmpty())
 	{
-		setWindowTitle(tr("%1 - Veyon Remote Access").arg(m_computerControlInterface->computerName()));
+		setWindowTitle(tr("%1 - Veyon Remote Access").arg(m_computerController->computerName()));
 	}
 	else
 	{
-		setWindowTitle(tr("%1 - %2 - Veyon Remote Access").arg(username, m_computerControlInterface->computerName()));
+		setWindowTitle(tr("%1 - %2 - Veyon Remote Access").arg(username, m_computerController->computerName()));
 	}
 }

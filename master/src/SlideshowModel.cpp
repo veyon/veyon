@@ -94,7 +94,7 @@ void SlideshowModel::showPrevious()
 		setCurrentRow(m_currentRow - 1);
 
 		if (m_currentControlInterface &&
-			m_currentControlInterface->state() == ComputerControlInterface::State::Connected &&
+			m_currentControlInterface->state() == ComputerController::State::Connected &&
 			m_currentControlInterface->hasValidFramebuffer())
 		{
 			valid = true;
@@ -126,7 +126,7 @@ void SlideshowModel::showNext()
 		setCurrentRow(m_currentRow + 1);
 
 		if (m_currentControlInterface &&
-			m_currentControlInterface->state() == ComputerControlInterface::State::Connected &&
+			m_currentControlInterface->state() == ComputerController::State::Connected &&
 			m_currentControlInterface->hasValidFramebuffer())
 		{
 			valid = true;
@@ -152,7 +152,7 @@ void SlideshowModel::showNext()
 bool SlideshowModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
 {
 	return sourceRow < sourceModel()->rowCount() &&
-		m_currentControlInterface == sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent), ComputerListModel::ControlInterfaceRole).value<ComputerControlInterface::Pointer>();
+		m_currentControlInterface == sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent), ComputerListModel::ControlInterfaceRole).value<ComputerController::Pointer>();
 }
 
 
@@ -169,7 +169,7 @@ void SlideshowModel::setCurrentRow(int row)
 
 		m_currentControlInterface = sourceModel()->data(sourceModel()->index(m_currentRow, 0),
 														ComputerListModel::ControlInterfaceRole)
-										.value<ComputerControlInterface::Pointer>();
+										.value<ComputerController::Pointer>();
 	}
 	else
 	{

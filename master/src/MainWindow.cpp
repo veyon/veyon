@@ -14,7 +14,7 @@
 #include "AccessControlProvider.h"
 #include "AuthenticationCredentials.h"
 #include "BuiltinFeatures.h"
-#include "ComputerControlListModel.h"
+#include "ComputerControllerListModel.h"
 #include "ComputerManager.h"
 #include "ComputerSelectPanel.h"
 #include "FeatureManager.h"
@@ -335,9 +335,9 @@ void MainWindow::reloadSubFeatures()
 
 
 
-ComputerControlInterfaceList MainWindow::selectedComputerControlInterfaces() const
+ComputerControllerList MainWindow::selectedComputerControllers() const
 {
-	return ui->computerMonitoringWidget->selectedComputerControlInterfaces();
+	return ui->computerMonitoringWidget->selectedComputerControllers();
 }
 
 
@@ -417,7 +417,7 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
 	{
 	case Qt::Key_F5:
 		VeyonCore::networkObjectDirectoryManager().configuredDirectory()->update();
-		m_master.computerControlListModel().reload();
+		m_master.computerControllerListModel().reload();
 		event->accept();
 		break;
 	case Qt::Key_F11:

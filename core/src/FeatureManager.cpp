@@ -154,7 +154,7 @@ QString FeatureManager::redactedArguments(Feature::Uid featureUid, const QVarian
 bool FeatureManager::controlFeature(Feature::Uid featureUid,
 									FeatureProviderInterface::Operation operation,
 									const QVariantMap& arguments,
-									const ComputerControlInterfaceList& computerControlInterfaces) const
+									const ComputerControllerList& computerControllers) const
 {
 	vDebug() << featureUid << operation << qUtf8Printable(redactedArguments(featureUid, arguments));
 
@@ -163,7 +163,7 @@ bool FeatureManager::controlFeature(Feature::Uid featureUid,
 	for (auto featureInterface : std::as_const(m_featurePluginInterfaces))
 	{
 		// plugins not providing the feature return false
-		if (featureInterface->controlFeature(featureUid, operation, arguments, computerControlInterfaces))
+		if (featureInterface->controlFeature(featureUid, operation, arguments, computerControllers))
 		{
 			handled = true;
 		}
@@ -176,18 +176,18 @@ bool FeatureManager::controlFeature(Feature::Uid featureUid,
 
 void FeatureManager::startFeature(VeyonMasterInterface& master,
 								  const Feature& feature,
-								  const ComputerControlInterfaceList& computerControlInterfaces) const
+								  const ComputerControllerList& computerControllers) const
 {
-	vDebug() << computerControlInterfaces << feature.name();
+	vDebug() << computerControllers << feature.name();
 
 	for (auto featureInterface : std::as_const(m_featurePluginInterfaces))
 	{
-		featureInterface->startFeature(master, feature, computerControlInterfaces);
+		featureInterface->startFeature(master, feature, computerControllers);
 	}
 
 	if (feature.testFlag(Feature::Flag::Mode))
 	{
-		for (const auto& controlInterface : computerControlInterfaces)
+		for (const auto& controlInterface : computerControllers)
 		{
 			controlInterface->setDesignatedModeFeature(feature.uid());
 		}
@@ -198,16 +198,16 @@ void FeatureManager::startFeature(VeyonMasterInterface& master,
 
 void FeatureManager::stopFeature(VeyonMasterInterface& master,
 								 const Feature& feature,
-								 const ComputerControlInterfaceList& computerControlInterfaces) const
+								 const ComputerControllerList& computerControllers) const
 {
-	vDebug() << computerControlInterfaces << feature.name();
+	vDebug() << computerControllers << feature.name();
 
 	for (const auto& featureInterface : std::as_const(m_featurePluginInterfaces))
 	{
-		featureInterface->stopFeature(master, feature, computerControlInterfaces);
+		featureInterface->stopFeature(master, feature, computerControllers);
 	}
 
-	for (const auto& controlInterface : computerControlInterfaces)
+	for (const auto& controlInterface : computerControllers)
 	{
 		if (controlInterface->designatedModeFeature() == feature.uid())
 		{
@@ -218,14 +218,14 @@ void FeatureManager::stopFeature(VeyonMasterInterface& master,
 
 
 
-void FeatureManager::handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+void FeatureManager::handleFeatureMessage(ComputerController::Pointer computerController,
 										  const FeatureMessage& message) const
 {
-	vDebug() << computerControlInterface << message;
+	vDebug() << computerController << message;
 
 	for (const auto& featureInterface : std::as_const(m_featurePluginInterfaces))
 	{
-		featureInterface->handleFeatureMessage(computerControlInterface, message);
+		featureInterface->handleFeatureMessage(computerController, message);
 	}
 }
 

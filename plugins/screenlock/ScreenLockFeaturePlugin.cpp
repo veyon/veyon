@@ -3,7 +3,7 @@
 
 #include <QCoreApplication>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "FeatureWorkerManager.h"
 #include "LockWidget.h"
 #include "ScreenLockFeaturePlugin.h"
@@ -58,7 +58,7 @@ ScreenLockFeaturePlugin::~ScreenLockFeaturePlugin()
 
 bool ScreenLockFeaturePlugin::controlFeature(Feature::Uid featureUid, Operation operation,
 											 const QVariantMap& arguments,
-											 const ComputerControlInterfaceList& computerControlInterfaces)
+											 const ComputerControllerList& computerControllers)
 {
 	Q_UNUSED(arguments)
 
@@ -73,7 +73,7 @@ bool ScreenLockFeaturePlugin::controlFeature(Feature::Uid featureUid, Operation 
 		// is listed as a regular room computer, but locking its screen would grab
 		// the teacher's keyboard and mouse and cover Veyon Master, leaving no way
 		// to unlock the running session
-		auto lockControlInterfaces = computerControlInterfaces;
+		auto lockControlInterfaces = computerControllers;
 		lockControlInterfaces.removeLocalHostInterfaces();
 
 		sendFeatureMessage(FeatureMessage{featureUid, FeatureCommand::StartLock}, lockControlInterfaces);
@@ -83,7 +83,7 @@ bool ScreenLockFeaturePlugin::controlFeature(Feature::Uid featureUid, Operation 
 
 	if (operation == Operation::Stop)
 	{
-		sendFeatureMessage(FeatureMessage{featureUid, FeatureCommand::StopLock}, computerControlInterfaces);
+		sendFeatureMessage(FeatureMessage{featureUid, FeatureCommand::StopLock}, computerControllers);
 
 		return true;
 	}

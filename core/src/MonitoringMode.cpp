@@ -110,67 +110,67 @@ MonitoringMode::MonitoringMode(QObject* parent) :
 
 
 
-void MonitoringMode::ping(const ComputerControlInterfaceList& computerControlInterfaces)
+void MonitoringMode::ping(const ComputerControllerList& computerControllers)
 {
-	sendFeatureMessage(FeatureMessage{m_monitoringModeFeature.uid(), FeatureCommand::Ping}, computerControlInterfaces);
+	sendFeatureMessage(FeatureMessage{m_monitoringModeFeature.uid(), FeatureCommand::Ping}, computerControllers);
 }
 
 
 
-void MonitoringMode::setMinimumFramebufferUpdateInterval(const ComputerControlInterfaceList& computerControlInterfaces,
+void MonitoringMode::setMinimumFramebufferUpdateInterval(const ComputerControllerList& computerControllers,
 														 int interval)
 {
 	sendFeatureMessage(FeatureMessage{m_monitoringModeFeature.uid(), FeatureCommand::SetMinimumFramebufferUpdateInterval}
 						   .addArgument(Argument::MinimumFramebufferUpdateInterval, interval),
-					   computerControlInterfaces);
+					   computerControllers);
 }
 
 
 
-void MonitoringMode::queryApplicationVersion(const ComputerControlInterfaceList& computerControlInterfaces)
+void MonitoringMode::queryApplicationVersion(const ComputerControllerList& computerControllers)
 {
-	sendFeatureMessage(FeatureMessage{m_queryApplicationVersionFeature.uid()}, computerControlInterfaces);
+	sendFeatureMessage(FeatureMessage{m_queryApplicationVersionFeature.uid()}, computerControllers);
 }
 
 
 
-void MonitoringMode::queryActiveFeatures(const ComputerControlInterfaceList& computerControlInterfaces)
+void MonitoringMode::queryActiveFeatures(const ComputerControllerList& computerControllers)
 {
-	sendFeatureMessage(FeatureMessage{m_queryActiveFeatures.uid()}, computerControlInterfaces);
+	sendFeatureMessage(FeatureMessage{m_queryActiveFeatures.uid()}, computerControllers);
 }
 
 
 
-void MonitoringMode::queryUserInfo(const ComputerControlInterfaceList& computerControlInterfaces)
+void MonitoringMode::queryUserInfo(const ComputerControllerList& computerControllers)
 {
-	sendFeatureMessage(FeatureMessage{m_queryUserInfoFeature.uid()}, computerControlInterfaces);
+	sendFeatureMessage(FeatureMessage{m_queryUserInfoFeature.uid()}, computerControllers);
 }
 
 
 
-void MonitoringMode::querySessionInfo(const ComputerControlInterfaceList& computerControlInterfaces)
+void MonitoringMode::querySessionInfo(const ComputerControllerList& computerControllers)
 {
-	sendFeatureMessage(FeatureMessage{m_querySessionInfoFeature.uid()}, computerControlInterfaces);
+	sendFeatureMessage(FeatureMessage{m_querySessionInfoFeature.uid()}, computerControllers);
 }
 
 
 
-void MonitoringMode::queryScreens(const ComputerControlInterfaceList& computerControlInterfaces)
+void MonitoringMode::queryScreens(const ComputerControllerList& computerControllers)
 {
-	sendFeatureMessage(FeatureMessage{m_queryScreensFeature.uid()}, computerControlInterfaces);
+	sendFeatureMessage(FeatureMessage{m_queryScreensFeature.uid()}, computerControllers);
 }
 
 
 
-void MonitoringMode::identifyUser(const ComputerControlInterfaceList& computerControlInterfaces)
+void MonitoringMode::identifyUser(const ComputerControllerList& computerControllers)
 {
-	sendFeatureMessage(FeatureMessage{m_identifyUserFeature.uid()}, computerControlInterfaces);
+	sendFeatureMessage(FeatureMessage{m_identifyUserFeature.uid()}, computerControllers);
 }
 
 
 
 bool MonitoringMode::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-									const ComputerControlInterfaceList& computerControlInterfaces)
+									const ComputerControllerList& computerControllers)
 {
 	Q_UNUSED(arguments)
 
@@ -178,7 +178,7 @@ bool MonitoringMode::controlFeature(Feature::Uid featureUid, Operation operation
 	{
 		// explicit re-identification - servers before 4.11.5 ignore the argument and always ask
 		sendFeatureMessage(FeatureMessage{m_identifyUserFeature.uid()}.addArgument(Argument::ForceIdentification, true),
-						   computerControlInterfaces);
+						   computerControllers);
 		return true;
 	}
 
@@ -187,7 +187,7 @@ bool MonitoringMode::controlFeature(Feature::Uid featureUid, Operation operation
 
 
 
-bool MonitoringMode::handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+bool MonitoringMode::handleFeatureMessage(ComputerController::Pointer computerController,
 										  const FeatureMessage& message)
 {
 	if (message.featureUid() == m_monitoringModeFeature.uid())
@@ -201,8 +201,8 @@ bool MonitoringMode::handleFeatureMessage(ComputerControlInterface::Pointer comp
 
 	if (message.featureUid() == m_queryApplicationVersionFeature.uid())
 	{
-		computerControlInterface->setServerVersion(message.argument(Argument::ApplicationVersion)
-													   .value<VeyonCore::ApplicationVersion>());
+		computerController->setServerVersion(message.argument(Argument::ApplicationVersion)
+												 .value<VeyonCore::ApplicationVersion>());
 		return true;
 	}
 
@@ -218,22 +218,22 @@ bool MonitoringMode::handleFeatureMessage(ComputerControlInterface::Pointer comp
 			activeFeatures.append(Feature::Uid{featureUidString});
 		}
 
-		computerControlInterface->setActiveFeatures(activeFeatures);
+		computerController->setActiveFeatures(activeFeatures);
 
 		return true;
 	}
 
 	if (message.featureUid() == m_queryUserInfoFeature.uid())
 	{
-		computerControlInterface->setUserInformation(message.argument(Argument::UserLoginName).toString(),
-													 message.argument(Argument::UserFullName).toString());
+		computerController->setUserInformation(message.argument(Argument::UserLoginName).toString(),
+											   message.argument(Argument::UserFullName).toString());
 
 		return true;
 	}
 
 	if (message.featureUid() == m_querySessionInfoFeature.uid())
 	{
-		computerControlInterface->setSessionInfo(Veyon::Platform::SessionFunctions::SessionInfo{
+		computerController->setSessionInfo(Veyon::Platform::SessionFunctions::SessionInfo{
 			message.argument(Argument::SessionId).toInt(),
 			message.argument(Argument::SessionUptime).toInt(),
 			message.argument(Argument::SessionClientAddress).toString(),
@@ -249,20 +249,20 @@ bool MonitoringMode::handleFeatureMessage(ComputerControlInterface::Pointer comp
 	{
 		const auto screenInfoList = message.argument(Argument::ScreenInfoList).toList();
 
-		ComputerControlInterface::ScreenList screens;
+		ComputerController::ScreenList screens;
 		screens.reserve(screenInfoList.size());
 
 		for (int i = 0; i < screenInfoList.size(); ++i)
 		{
 			const auto screenInfo = screenInfoList.at(i).toMap();
-			ComputerControlInterface::ScreenProperties screenProperties;
+			ComputerController::ScreenProperties screenProperties;
 			screenProperties.index = i + 1;
 			screenProperties.name = screenInfo.value(QStringLiteral("name")).toString();
 			screenProperties.geometry = screenInfo.value(QStringLiteral("geometry")).toRect();
 			screens.append(screenProperties);
 		}
 
-		computerControlInterface->setScreens(screens);
+		computerController->setScreens(screens);
 		return true;
 	}
 
@@ -281,7 +281,7 @@ bool MonitoringMode::handleFeatureMessage(ComputerControlInterface::Pointer comp
 			break;
 		}
 
-		computerControlInterface->setUserInformation(userIdentity, userIdentity);
+		computerController->setUserInformation(userIdentity, userIdentity);
 		return true;
 	}
 

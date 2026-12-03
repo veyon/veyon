@@ -3,11 +3,11 @@
 
 #pragma once
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "Configuration/Object.h"
 
 class BuiltinFeatures;
-class ComputerControlInterface;
+class ComputerController;
 class QWidget;
 
 class VEYON_CORE_EXPORT VeyonMasterInterface : public QObject
@@ -25,12 +25,12 @@ public:
 	virtual Configuration::Object* userConfigurationObject() = 0;
 	virtual void reloadSubFeatures() = 0;
 
-	virtual ComputerControlInterface& localSessionControlInterface() = 0;
+	virtual ComputerController& localSessionControlInterface() = 0;
 
-	virtual const ComputerControlInterfaceList& allComputerControlInterfaces() const = 0;
-	virtual ComputerControlInterfaceList selectedComputerControlInterfaces() const = 0;
-	virtual ComputerControlInterfaceList filteredComputerControlInterfaces() const = 0;
+	virtual const ComputerControllerList& allComputerControllers() const = 0;
+	virtual ComputerControllerList selectedComputerControllers() const = 0;
+	virtual ComputerControllerList filteredComputerControllers() const = 0;
 
 Q_SIGNALS:
-	void computerControlListModelAboutToReset();
+	void computerControllerListModelAboutToReset();
 };

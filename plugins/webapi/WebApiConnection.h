@@ -6,9 +6,9 @@
 #include <QElapsedTimer>
 #include <QtConcurrent>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
-class ComputerControlInterface;
+class ComputerController;
 class QTimer;
 
 class WebApiConnection
@@ -17,7 +17,7 @@ public:
 	WebApiConnection(const QString& hostAddress);
 	~WebApiConnection();
 
-	ComputerControlInterface::Pointer controlInterface() const
+	ComputerController::Pointer controlInterface() const
 	{
 		return m_controlInterface;
 	}
@@ -54,7 +54,7 @@ public:
 private:
 	void runFramebufferEncoder();
 
-	ComputerControlInterface::Pointer m_controlInterface;
+	ComputerController::Pointer m_controlInterface;
 	QTimer* m_idleTimer{nullptr};
 	QTimer* m_lifetimeTimer{nullptr};
 

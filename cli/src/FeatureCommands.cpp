@@ -7,7 +7,7 @@
 #include <QJsonParseError>
 #include <QTimer>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "FeatureCommands.h"
 #include "FeatureManager.h"
 #include "PluginManager.h"
@@ -233,8 +233,8 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 	Computer computer;
 	computer.setHostAddress(host);
 
-	auto computerControlInterface = ComputerControlInterface::Pointer::create(computer);
-	computerControlInterface->start();
+	auto computerController = ComputerController::Pointer::create(computer);
+	computerController->start();
 
 	static constexpr auto ConnectTimeout = 30 * 1000;
 	QTimer timeoutTimer;
@@ -242,9 +242,9 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 
 	QEventLoop eventLoop;
 	connect(&timeoutTimer, &QTimer::timeout, &eventLoop, &QEventLoop::quit);
-	const auto stateChangedConnection = connect(computerControlInterface.data(), &ComputerControlInterface::stateChanged, this,
+	const auto stateChangedConnection = connect(computerController.data(), &ComputerController::stateChanged, this,
 			[&]() {
-		if (computerControlInterface->state() == ComputerControlInterface::State::Connected)
+		if (computerController->state() == ComputerController::State::Connected)
 		{
 			eventLoop.quit();
 		}
@@ -254,7 +254,7 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 
 	disconnect(stateChangedConnection);
 
-	if (computerControlInterface->state() != ComputerControlInterface::State::Connected)
+	if (computerController->state() != ComputerController::State::Connected)
 	{
 		error(tr("Could not establish a connection to host %1").arg(host));
 		return Failed;
@@ -262,7 +262,7 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 
 	const auto featureControlled = featureManager.controlFeature(featureUid, operation,
 																 featureArgsJson.toVariant().toMap(),
-																 {computerControlInterface});
+																 {computerController});
 
 	static constexpr auto MessageQueueWaitTimeout = 10 * 1000;
 	static constexpr auto MessageQueuePollInterval = 10;
@@ -270,7 +270,7 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 	QElapsedTimer messageQueueWaitTimer;
 	messageQueueWaitTimer.start();
 
-	while (computerControlInterface->isMessageQueueEmpty() == false &&
+	while (computerController->isMessageQueueEmpty() == false &&
 		   messageQueueWaitTimer.elapsed() < MessageQueueWaitTimeout)
 	{
 		QThread::msleep(MessageQueuePollInterval);

@@ -6,7 +6,7 @@
 #include <QMessageBox>
 #include <QTextDocumentFragment>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "FeatureWorkerManager.h"
 #include "TextMessageDialog.h"
 #include "TextMessageFeaturePlugin.h"
@@ -43,7 +43,7 @@ const FeatureList& TextMessageFeaturePlugin::featureList() const
 bool TextMessageFeaturePlugin::controlFeature(Feature::Uid featureUid,
 											  Operation operation,
 											  const QVariantMap& arguments,
-											  const ComputerControlInterfaceList& computerControlInterfaces)
+											  const ComputerControllerList& computerControllers)
 {
 	if (operation != Operation::Start)
 	{
@@ -60,7 +60,7 @@ bool TextMessageFeaturePlugin::controlFeature(Feature::Uid featureUid,
 							   .addArgument(Argument::Text, text)
 							   .addArgument(Argument::Icon, icon)
 							   .addArgument(Argument::Title, title),
-						   computerControlInterfaces);
+						   computerControllers);
 
 		return true;
 	}
@@ -71,7 +71,7 @@ bool TextMessageFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 
 bool TextMessageFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
-											const ComputerControlInterfaceList& computerControlInterfaces)
+											const ComputerControllerList& computerControllers)
 {
 	if (feature.uid() != m_textMessageFeature.uid())
 	{
@@ -89,7 +89,7 @@ bool TextMessageFeaturePlugin::startFeature(VeyonMasterInterface& master, const 
 					   {{argToString(Argument::Text), textMessage},
 						{argToString(Argument::Icon), QMessageBox::Information},
 						{argToString(Argument::Title), messageTitle}},
-					   computerControlInterfaces);
+					   computerControllers);
 	}
 
 	return true;

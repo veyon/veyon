@@ -4,7 +4,7 @@
 #pragma once
 
 #include "CheckableItemProxyModel.h"
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "NetworkObjectDirectory.h"
 #include "platform/UserFunctions.h"
 
@@ -38,9 +38,9 @@ public:
 
 	bool saveComputerAndUsersList(const QString& fileName);
 
-	void updateUser(const ComputerControlInterface::Pointer& controlInterface) const;
-	void updateSessionInfo(const ComputerControlInterface::Pointer& controlInterface) const;
-	void clearOverlayModelData(const ComputerControlInterface::Pointer& controlInterface) const;
+	void updateUser(const ComputerController::Pointer& controlInterface) const;
+	void updateSessionInfo(const ComputerController::Pointer& controlInterface) const;
+	void clearOverlayModelData(const ComputerController::Pointer& controlInterface) const;
 
 Q_SIGNALS:
 	void computerSelectionReset();

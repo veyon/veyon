@@ -76,16 +76,16 @@ void SpotlightPanel::resizeEvent(QResizeEvent* event)
 
 void SpotlightPanel::add()
 {
-	const auto selectedComputerControlInterfaces = m_globalComputerMonitoringWidget->selectedComputerControlInterfaces();
+	const auto selectedComputerControllers = m_globalComputerMonitoringWidget->selectedComputerControllers();
 
-	if (selectedComputerControlInterfaces.isEmpty())
+	if (selectedComputerControllers.isEmpty())
 	{
 		QMessageBox::information(this, tr("Spotlight"),
 								 tr("Please select at least one computer to add."));
 		return;
 	}
 
-	for (const auto& controlInterface : selectedComputerControlInterfaces)
+	for (const auto& controlInterface : selectedComputerControllers)
 	{
 		m_model->add(controlInterface);
 	}
@@ -112,13 +112,13 @@ void SpotlightPanel::remove()
 	}
 
 	// resolve all target interfaces first, while indices are still valid
-	ComputerControlInterfaceList interfacesToRemove;
+	ComputerControllerList interfacesToRemove;
 	interfacesToRemove.reserve(selection.size());
 
 	for (const auto& index : selection)
 	{
 		interfacesToRemove.append(m_model->data(index, SpotlightModel::ControlInterfaceRole)
-									  .value<ComputerControlInterface::Pointer>());
+									  .value<ComputerController::Pointer>());
 	}
 
 	// now remove by stable pointer identity, independent of row/index shifts

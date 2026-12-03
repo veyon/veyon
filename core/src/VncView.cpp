@@ -18,17 +18,17 @@
 #include <rfb/rfbproto.h>
 
 
-VncView::VncView(const ComputerControlInterface::Pointer& computerControlInterface) :
-	m_computerControlInterface([computerControlInterface]() {
-		if (computerControlInterface->state() == ComputerControlInterface::State::Disconnected ||
-			computerControlInterface->connection() == nullptr)
+VncView::VncView(const ComputerController::Pointer& computerController) :
+	m_computerController([computerController]() {
+		if (computerController->state() == ComputerController::State::Disconnected ||
+			computerController->connection() == nullptr)
 		{
-			computerControlInterface->start();
+			computerController->start();
 		}
-		return computerControlInterface;
+		return computerController;
 	}()),
-	m_previousUpdateMode(m_computerControlInterface->updateMode()),
-	m_connection(computerControlInterface->connection() ? computerControlInterface->connection()->vncConnection() : nullptr),
+	m_previousUpdateMode(m_computerController->updateMode()),
+	m_connection(computerController->connection() ? computerController->connection()->vncConnection() : nullptr),
 	m_framebufferSize(m_connection ? m_connection->image().size() : QSize{}),
 	m_keyboardShortcutTrapper(VeyonCore::platform().inputDeviceFunctions().createKeyboardShortcutTrapper(nullptr))
 {
@@ -38,7 +38,7 @@ VncView::VncView(const ComputerControlInterface::Pointer& computerControlInterfa
 		handleShortcut(shortcut);
 	});
 
-	m_computerControlInterface->setUpdateMode(ComputerControlInterface::UpdateMode::Live);
+	m_computerController->setUpdateMode(ComputerController::UpdateMode::Live);
 }
 
 
@@ -47,7 +47,7 @@ VncView::~VncView()
 {
 	unpressAllModifiers();
 
-	m_computerControlInterface->setUpdateMode(m_previousUpdateMode);
+	m_computerController->setUpdateMode(m_previousUpdateMode);
 
 	delete m_keyboardShortcutTrapper;
 }

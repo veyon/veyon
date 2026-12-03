@@ -6,7 +6,7 @@
 #include <QImageWriter>
 #include <QTcpSocket>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "FeatureManager.h"
 #include "WebApiAuthenticationProxy.h"
 #include "WebApiConfiguration.h"
@@ -76,7 +76,7 @@ WebApiController::Response WebApiController::getAuthenticationMethods(const Requ
 	const auto proxy = new WebApiAuthenticationProxy(m_configuration);
 	proxy->populateCredentials(proxy->dummyAuthenticationMethod(), {});
 
-	connection.controlInterface()->start({}, ComputerControlInterface::UpdateMode::Basic, proxy);
+	connection.controlInterface()->start({}, ComputerController::UpdateMode::Basic, proxy);
 
 	if (proxy->waitForAuthenticationMethods(
 			m_configuration.connectionAuthenticationTimeout() * MillisecondsPerSecond) == false)
@@ -135,7 +135,7 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 	// create connection (including timer resources) in main thread
 	auto connection = runInWorkerThread<WebApiConnectionPointer>([this, host, proxy]() {
 		auto connection = new WebApiConnection{host.isEmpty() ? QStringLiteral("localhost") : host};
-		connection->controlInterface()->start({}, ComputerControlInterface::UpdateMode::Basic, proxy);
+		connection->controlInterface()->start({}, ComputerController::UpdateMode::Basic, proxy);
 		// API clients receive the framebuffer as one image, which must not be an update half decoded
 		if (const auto vncConnection = connection->controlInterface()->vncConnection())
 		{
@@ -178,14 +178,14 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 
 	connect(&authenticationTimeoutTimer, &QTimer::timeout, &eventLoop,
 			[&eventLoop]() { eventLoop.exit(ResultAuthTimedOut); });
-	connect(connection->controlInterface().data(), &ComputerControlInterface::stateChanged, &eventLoop,
+	connect(connection->controlInterface().data(), &ComputerController::stateChanged, &eventLoop,
 			[&connection, &eventLoop]() { // clazy:exclude=lambda-in-connect
 		switch (connection->controlInterface()->state())
 		{
-		case ComputerControlInterface::State::AuthenticationFailed:
+		case ComputerController::State::AuthenticationFailed:
 			eventLoop.exit(ResultAuthFailed);
 			break;
-		case ComputerControlInterface::State::Connected:
+		case ComputerController::State::Connected:
 			eventLoop.exit(ResultAuthSucceeded);
 		default:
 			break;
@@ -204,7 +204,7 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 		m_connections[uuid] = connection;
 		m_connectionsLock.unlock();
 
-		connect(connection->controlInterface().get(), &ComputerControlInterface::framebufferUpdated,
+		connect(connection->controlInterface().get(), &ComputerController::framebufferUpdated,
 				this, &WebApiController::incrementVncFramebufferUpdatesCounter);
 
 		const auto idleTimer = connection->idleTimer();

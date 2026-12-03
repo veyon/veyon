@@ -4,7 +4,7 @@
 #include <QApplication>
 #include <QPainter>
 
-#include "ComputerControlListModel.h"
+#include "ComputerControllerListModel.h"
 #include "ComputerItemDelegate.h"
 #include "FeatureManager.h"
 
@@ -25,7 +25,7 @@ void ComputerItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
 	if (index.isValid() && index.model())
 	{
 		drawFeatureIcons(painter, option.rect.topLeft(),
-						 index.model()->data(index, ComputerControlListModel::ControlInterfaceRole).value<ComputerControlInterface::Pointer>());
+						 index.model()->data(index, ComputerControllerListModel::ControlInterfaceRole).value<ComputerController::Pointer>());
 	}
 }
 
@@ -69,11 +69,11 @@ void ComputerItemDelegate::initFeaturePixmaps()
 
 
 
-void ComputerItemDelegate::drawFeatureIcons(QPainter* painter, const QPoint& pos, ComputerControlInterface::Pointer controlInterface) const
+void ComputerItemDelegate::drawFeatureIcons(QPainter* painter, const QPoint& pos, ComputerController::Pointer controlInterface) const
 {
 	if (painter &&
 		controlInterface &&
-		controlInterface->state() == ComputerControlInterface::State::Connected)
+		controlInterface->state() == ComputerController::State::Connected)
 	{
 		auto count = 0;
 		for (const auto& feature : controlInterface->activeFeatures())

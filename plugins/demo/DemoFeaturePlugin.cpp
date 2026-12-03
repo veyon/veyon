@@ -7,7 +7,7 @@
 
 #include "AuthenticationCredentials.h"
 #include "Computer.h"
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "CryptoCore.h"
 #include "DemoClient.h"
 #include "DemoConfigurationPage.h"
@@ -132,7 +132,7 @@ QStringList DemoFeaturePlugin::sensitiveArguments(Feature::Uid featureUid) const
 bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 									   Operation operation,
 									   const QVariantMap& arguments,
-									   const ComputerControlInterfaceList& computerControlInterfaces)
+									   const ComputerControllerList& computerControllers)
 {
 	if (featureUid == m_demoServerFeature.uid())
 	{
@@ -143,7 +143,7 @@ bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 			{
 				QMutexLocker locker(&m_demoServerMutex);
 				m_demoServerArguments = arguments;
-				m_demoServerControlInterfaces = computerControlInterfaces;
+				m_demoServerControlInterfaces = computerControllers;
 			}
 			setDemoServerActive(true);
 			// send the start command right away since the control timer only repeats it
@@ -154,7 +154,7 @@ bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 			setDemoServerActive(false);
 			{
 				QMutexLocker locker(&m_demoServerMutex);
-				m_demoServerControlInterfaces = computerControlInterfaces;
+				m_demoServerControlInterfaces = computerControllers;
 			}
 			controlDemoServer();
 			QMutexLocker locker(&m_demoServerMutex);
@@ -170,7 +170,7 @@ bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 	if (featureUid == m_demoClientFullScreenFeature.uid() || featureUid == m_demoClientWindowFeature.uid())
 	{
-		return controlDemoClient(featureUid, operation, arguments, computerControlInterfaces);
+		return controlDemoClient(featureUid, operation, arguments, computerControllers);
 	}
 
 	return false;
@@ -179,13 +179,13 @@ bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 
 bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
-									 const ComputerControlInterfaceList& computerControlInterfaces)
+									 const ComputerControllerList& computerControllers)
 {
 	if (feature == m_shareOwnScreenWindowFeature || feature == m_shareOwnScreenFullScreenFeature)
 	{
 		// start demo clients
 		controlFeature(feature == m_shareOwnScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() : m_demoClientWindowFeature.uid(),
-					   Operation::Start, {}, computerControlInterfaces);
+					   Operation::Start, {}, computerControllers);
 
 		// start demo server
 		controlFeature(m_demoServerFeature.uid(), Operation::Start, {},
@@ -196,15 +196,15 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 
 	if (feature == m_shareUserScreenWindowFeature || feature == m_shareUserScreenFullScreenFeature)
 	{
-		const auto selectedComputerControlInterfaces = master.selectedComputerControlInterfaces();
-		if (selectedComputerControlInterfaces.size() < 1)
+		const auto selectedComputerControllers = master.selectedComputerControllers();
+		if (selectedComputerControllers.size() < 1)
 		{
 			QMessageBox::critical(master.mainWindow(), feature.name(),
 								  tr("Please select a user screen to share."));
 			return true;
 		}
 
-		if (selectedComputerControlInterfaces.size() > 1)
+		if (selectedComputerControllers.size() > 1)
 		{
 			QMessageBox::critical(master.mainWindow(), feature.name(),
 								  tr("Please select only one user screen to share."));
@@ -214,7 +214,7 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 		auto vncServerPortOffset = 0;
 		auto demoServerPort = VeyonCore::config().demoServerPort();
 
-		const auto& demoServerInterface = selectedComputerControlInterfaces.constFirst();
+		const auto& demoServerInterface = selectedComputerControllers.constFirst();
 		const auto demoServerHost = demoServerInterface->computer().hostName();
 		const auto primaryServerPort = HostAddress::parsePortNumber(demoServerHost);
 
@@ -226,7 +226,7 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 		}
 
 		// start demo clients
-		auto userDemoControlInterfaces = computerControlInterfaces;
+		auto userDemoControlInterfaces = computerControllers;
 		userDemoControlInterfaces.removeAll(demoServerInterface);
 
 		// never send a (potentially fullscreen) demo client to the master
@@ -252,7 +252,7 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 						   {argToString(Argument::VncServerPortOffset), vncServerPortOffset},
 						   {argToString(Argument::DemoServerPort), demoServerPort},
 					   },
-					   selectedComputerControlInterfaces);
+					   selectedComputerControllers);
 
 		return true;
 	}
@@ -271,14 +271,14 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 
 
 bool DemoFeaturePlugin::stopFeature(VeyonMasterInterface& master, const Feature& feature,
-									const ComputerControlInterfaceList& computerControlInterfaces)
+									const ComputerControllerList& computerControllers)
 {
 	if (feature == m_demoFeature ||
 		feature == m_shareOwnScreenWindowFeature || feature == m_shareOwnScreenFullScreenFeature ||
 		feature == m_shareUserScreenWindowFeature || feature == m_shareUserScreenFullScreenFeature)
 	{
-		controlFeature(m_demoClientFullScreenFeature.uid(), Operation::Stop, {}, computerControlInterfaces);
-		controlFeature(m_demoClientWindowFeature.uid(), Operation::Stop, {}, computerControlInterfaces);
+		controlFeature(m_demoClientFullScreenFeature.uid(), Operation::Stop, {}, computerControllers);
+		controlFeature(m_demoClientWindowFeature.uid(), Operation::Stop, {}, computerControllers);
 
 		controlFeature(m_demoClientWindowFeature.uid(), Operation::Stop, {},
 					   {master.localSessionControlInterface().weakPointer()});
@@ -618,7 +618,7 @@ void DemoFeaturePlugin::controlDemoServer()
 {
 	bool demoServerActive = false;
 	QVariantMap demoServerArguments;
-	ComputerControlInterfaceList demoServerControlInterfaces;
+	ComputerControllerList demoServerControlInterfaces;
 	{
 		QMutexLocker locker(&m_demoServerMutex);
 		demoServerActive = m_demoServerActive;
@@ -654,7 +654,7 @@ void DemoFeaturePlugin::controlDemoServer()
 
 
 bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-										  const ComputerControlInterfaceList& computerControlInterfaces)
+										  const ComputerControllerList& computerControllers)
 {
 	if (operation == Operation::Start)
 	{
@@ -679,13 +679,13 @@ bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation ope
 
 		const auto disableUpdates = m_configuration.slowDownThumbnailUpdates();
 
-		for (const auto& computerControlInterface : computerControlInterfaces)
+		for (const auto& computerController : computerControllers)
 		{
-			m_demoServerClients += computerControlInterface;
+			m_demoServerClients += computerController;
 
 			if (disableUpdates)
 			{
-				computerControlInterface->setUpdateMode(ComputerControlInterface::UpdateMode::Disabled);
+				computerController->setUpdateMode(ComputerController::UpdateMode::Disabled);
 			}
 		}
 
@@ -694,7 +694,7 @@ bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation ope
 							   .addArgument(Argument::DemoServerHost, demoServerHost)
 							   .addArgument(Argument::DemoServerPort, demoServerPort)
 							   .addArgument(Argument::Viewport, viewport),
-						   computerControlInterfaces);
+						   computerControllers);
 
 		return true;
 	}
@@ -703,18 +703,18 @@ bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation ope
 	{
 		const auto enableUpdates = m_configuration.slowDownThumbnailUpdates();
 
-		for (const auto& computerControlInterface : computerControlInterfaces)
+		for (const auto& computerController : computerControllers)
 		{
-			m_demoServerClients.removeAll(computerControlInterface);
+			m_demoServerClients.removeAll(computerController);
 
 			if (enableUpdates &&
-				computerControlInterface->updateMode() == ComputerControlInterface::UpdateMode::Disabled)
+				computerController->updateMode() == ComputerController::UpdateMode::Disabled)
 			{
-				computerControlInterface->setUpdateMode(ComputerControlInterface::UpdateMode::Monitoring);
+				computerController->setUpdateMode(ComputerController::UpdateMode::Monitoring);
 			}
 		}
 
-		sendFeatureMessage(FeatureMessage{featureUid, FeatureCommand::StopDemoClient}, computerControlInterfaces);
+		sendFeatureMessage(FeatureMessage{featureUid, FeatureCommand::StopDemoClient}, computerControllers);
 
 		return true;
 	}

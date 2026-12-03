@@ -5,7 +5,7 @@
 
 #include <QMainWindow>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 
 class QButtonGroup;
 class QToolButton;
@@ -34,7 +34,7 @@ public:
 
 	void reloadSubFeatures();
 
-	ComputerControlInterfaceList selectedComputerControlInterfaces() const;
+	ComputerControllerList selectedComputerControllers() const;
 
 protected:
 	void closeEvent(QCloseEvent* event) override;

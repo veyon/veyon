@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2018-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "ComputerControlListModel.h"
+#include "ComputerControllerListModel.h"
 #include "ComputerMonitoringModel.h"
 
 #if defined(QT_TESTLIB_LIB)
@@ -17,7 +17,7 @@ ComputerMonitoringModel::ComputerMonitoringModel(QObject* parent) :
 #endif
 
 	setFilterCaseSensitivity(Qt::CaseInsensitive);
-	setUserLoginNameRole(ComputerControlListModel::UserLoginNameRole);
+	setUserLoginNameRole(ComputerControllerListModel::UserLoginNameRole);
 }
 
 
@@ -40,7 +40,7 @@ void ComputerMonitoringModel::setUserLoginNameRole(int role)
 
 
 
-void ComputerMonitoringModel::setStateFilter(ComputerControlInterface::State state)
+void ComputerMonitoringModel::setStateFilter(ComputerController::State state)
 {
 	beginResetModel();
 	m_stateFilter = state;
@@ -63,11 +63,11 @@ void ComputerMonitoringModel::setFilterNonEmptyUserLoginNames(bool enabled)
 
 bool ComputerMonitoringModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
 {
-	if (m_stateFilter != ComputerControlInterface::State::None &&
+	if (m_stateFilter != ComputerController::State::None &&
 		m_stateRole >= 0 &&
 		sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent),
 							m_stateRole)
-				.value<ComputerControlInterface::State>() != m_stateFilter)
+				.value<ComputerController::State>() != m_stateFilter)
 	{
 		return false;
 	}

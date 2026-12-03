@@ -12,10 +12,10 @@
 #include "VncViewWidget.h"
 
 
-VncViewWidget::VncViewWidget(const ComputerControlInterface::Pointer& computerControlInterface,
+VncViewWidget::VncViewWidget(const ComputerController::Pointer& computerController,
 							 QRect viewport, QWidget* parent) :
 	QWidget(parent),
-	VncView(computerControlInterface),
+	VncView(computerController),
 	m_forceOpaqueFramebuffer(QGuiApplication::platformName().startsWith(QLatin1String("wayland")))
 {
 	setViewport(viewport);

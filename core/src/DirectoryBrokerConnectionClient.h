@@ -11,7 +11,7 @@
 #include "DirectoryBrokerPendingRequests.h"
 #include "VncConnection.h"
 
-class ComputerControlInterface;
+class ComputerController;
 class FeatureMessage;
 class VeyonConnection;
 
@@ -59,7 +59,7 @@ private:
 	const bool m_isLocalHost;
 
 	// main thread only
-	ComputerControlInterface* m_computerControlInterface = nullptr;
+	ComputerController* m_computerController = nullptr;
 	QList<QueuedRequest> m_queuedRequests;
 
 	mutable QMutex m_stateMutex;

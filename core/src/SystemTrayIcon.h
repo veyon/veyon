@@ -31,13 +31,13 @@ public:
 					 const QString& messageText,
 					 FeatureWorkerManager& featureWorkerManager);
 
-	void showMessage(const ComputerControlInterfaceList& computerControlInterfaces,
+	void showMessage(const ComputerControllerList& computerControllers,
 					 const QString& messageTitle, const QString& messageText);
 
-	void setOverlay(const ComputerControlInterfaceList& computerControlInterfaces, const QString& iconUrl);
-	void clearOverlay(const ComputerControlInterfaceList& computerControlInterfaces)
+	void setOverlay(const ComputerControllerList& computerControllers, const QString& iconUrl);
+	void clearOverlay(const ComputerControllerList& computerControllers)
 	{
-		setOverlay(computerControlInterfaces, {});
+		setOverlay(computerControllers, {});
 	}
 
 	Plugin::Uid uid() const override
@@ -76,12 +76,12 @@ public:
 	}
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override
+						const ComputerControllerList& computerControllers) override
 	{
 		Q_UNUSED(featureUid)
 		Q_UNUSED(operation)
 		Q_UNUSED(arguments)
-		Q_UNUSED(computerControlInterfaces)
+		Q_UNUSED(computerControllers)
 
 		return false;
 	}

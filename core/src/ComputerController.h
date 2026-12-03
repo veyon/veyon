@@ -10,7 +10,7 @@
 #include "VeyonCore.h"
 #include "platform/SessionFunctions.h"
 
-class VEYON_CORE_EXPORT ComputerControlInterface : public QObject, public Lockable
+class VEYON_CORE_EXPORT ComputerController : public QObject, public Lockable
 {
 	Q_OBJECT
 public:
@@ -22,7 +22,7 @@ public:
 		FeatureControlOnly,
 	};
 
-	using Pointer = QSharedPointer<ComputerControlInterface>;
+	using Pointer = QSharedPointer<ComputerController>;
 
 	using State = VncConnection::State;
 
@@ -40,8 +40,8 @@ public:
 	};
 	using ScreenList = QList<ScreenProperties>;
 
-	explicit ComputerControlInterface(const Computer& computer, int port = -1, QObject* parent = nullptr);
-	~ComputerControlInterface() override;
+	explicit ComputerController(const Computer& computer, int port = -1, QObject* parent = nullptr);
+	~ComputerController() override;
 
 	VeyonConnection* connection() const
 	{
@@ -163,7 +163,7 @@ public:
 	template<typename T>
 	void executeIfConnected(const T& functor)
 	{
-		connect(this, &ComputerControlInterface::stateChanged, this, [this, functor]() {
+		connect(this, &ComputerController::stateChanged, this, [this, functor]() {
 			if (state() == State::Connected)
 			{
 				functor();
@@ -233,7 +233,7 @@ Q_SIGNALS:
 	void propertyChanged(QUuid propertyId);
 };
 
-class VEYON_CORE_EXPORT ComputerControlInterfaceList : public QList<ComputerControlInterface::Pointer>
+class VEYON_CORE_EXPORT ComputerControllerList : public QList<ComputerController::Pointer>
 {
 public:
 	using QList::QList;
@@ -242,7 +242,7 @@ public:
 	void removeLocalHostInterfaces();
 };
 
-VEYON_CORE_EXPORT QDebug operator<<(QDebug stream, ComputerControlInterface::Pointer computerControlInterface);
-VEYON_CORE_EXPORT QDebug operator<<(QDebug stream, const ComputerControlInterfaceList& computerControlInterfaces);
+VEYON_CORE_EXPORT QDebug operator<<(QDebug stream, ComputerController::Pointer computerController);
+VEYON_CORE_EXPORT QDebug operator<<(QDebug stream, const ComputerControllerList& computerControllers);
 
-Q_DECLARE_METATYPE(ComputerControlInterface::Pointer)
+Q_DECLARE_METATYPE(ComputerController::Pointer)

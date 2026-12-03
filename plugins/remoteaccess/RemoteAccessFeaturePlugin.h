@@ -60,12 +60,12 @@ public:
 	QStringList sensitiveArguments(Feature::Uid featureUid) const override;
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override;
+						const ComputerControllerList& computerControllers) override;
 
 	bool startFeature(VeyonMasterInterface& master, const Feature& feature,
-					  const ComputerControlInterfaceList& computerControlInterfaces) override;
+					  const ComputerControllerList& computerControllers) override;
 
-	bool handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+	bool handleFeatureMessage(ComputerController::Pointer computerController,
 							  const FeatureMessage& message) override;
 
 	bool handleFeatureMessage(VeyonServerInterface& server,
@@ -110,11 +110,11 @@ private:
 	bool remoteControlEnabled() const;
 	bool initAuthentication();
 	bool remoteAccess(const QString& hostAddress, bool viewOnly);
-	void createRemoteAccessWindow(const ComputerControlInterface::Pointer& computerControlInterface, bool viewOnly);
+	void createRemoteAccessWindow(const ComputerController::Pointer& computerController, bool viewOnly);
 
 	void storeClipboardData(FeatureMessage* message, const QString& text, const QImage& image);
 	void loadClipboardData(const FeatureMessage& message);
-	void sendClipboardData(ComputerControlInterface::Pointer computerControlInterface);
+	void sendClipboardData(ComputerController::Pointer computerController);
 
 	void updateClipboardData();
 

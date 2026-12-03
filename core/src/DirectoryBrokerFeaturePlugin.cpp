@@ -25,10 +25,10 @@ DirectoryBrokerFeaturePlugin::DirectoryBrokerFeaturePlugin(QObject* parent) :
 
 
 
-bool DirectoryBrokerFeaturePlugin::handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+bool DirectoryBrokerFeaturePlugin::handleFeatureMessage(ComputerController::Pointer computerController,
 														const FeatureMessage& message)
 {
-	Q_UNUSED(computerControlInterface)
+	Q_UNUSED(computerController)
 
 	// replies are received by DirectoryBrokerConnectionClient in the connection's thread
 	return message.featureUid() == m_feature.uid();

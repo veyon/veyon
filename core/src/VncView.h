@@ -6,7 +6,7 @@
 #include <QEvent>
 #include <QPixmap>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "KeyboardShortcutTrapper.h"
 
 class QHoverEvent;
@@ -34,12 +34,12 @@ public:
 		ShortcutCount
 	};
 
-	VncView(const ComputerControlInterface::Pointer& computerControlInterface);
+	VncView(const ComputerController::Pointer& computerController);
 	virtual ~VncView();
 
-	ComputerControlInterface::Pointer computerControlInterface() const
+	ComputerController::Pointer computerController() const
 	{
-		return m_computerControlInterface;
+		return m_computerController;
 	}
 
 	VncConnection* connection() const
@@ -118,8 +118,8 @@ private:
 	void pressKey(KeyCode key);
 	void unpressKey(KeyCode key);
 
-	ComputerControlInterface::Pointer m_computerControlInterface;
-	ComputerControlInterface::UpdateMode m_previousUpdateMode;
+	ComputerController::Pointer m_computerController;
+	ComputerController::UpdateMode m_previousUpdateMode;
 
 	VncConnection* m_connection{nullptr};
 	QImage m_cursorShape{};

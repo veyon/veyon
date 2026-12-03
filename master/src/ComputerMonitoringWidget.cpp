@@ -7,7 +7,7 @@
 #include <QShowEvent>
 #include <QTimer>
 
-#include "ComputerControlListModel.h"
+#include "ComputerControllerListModel.h"
 #include "ComputerItemDelegate.h"
 #include "ComputerMonitoringModel.h"
 #include "ComputerMonitoringWidget.h"
@@ -42,7 +42,7 @@ ComputerMonitoringWidget::ComputerMonitoringWidget(QWidget* parent) :
 	setTextElideMode(fullLengthLabels ? Qt::ElideNone : Qt::ElideRight);
 	setItemDelegate(new ComputerItemDelegate(fullLengthLabels, this));
 
-	setUidRole(ComputerControlListModel::UidRole);
+	setUidRole(ComputerControllerListModel::UidRole);
 
 	connect(this, &QListView::doubleClicked, this, &ComputerMonitoringWidget::runDoubleClickFeature);
 	connect(this, &QListView::customContextMenuRequested,
@@ -62,19 +62,19 @@ ComputerMonitoringWidget::ComputerMonitoringWidget(QWidget* parent) :
 
 
 
-ComputerControlInterfaceList ComputerMonitoringWidget::selectedComputerControlInterfaces() const
+ComputerControllerList ComputerMonitoringWidget::selectedComputerControllers() const
 {
-	ComputerControlInterfaceList computerControlInterfaces;
+	ComputerControllerList computerControllers;
 
 	const auto selectedIndices = selectionModel()->selectedIndexes(); // clazy:exclude=inefficient-qlist
-	computerControlInterfaces.reserve(selectedIndices.size());
+	computerControllers.reserve(selectedIndices.size());
 
 	for (const auto& index : selectedIndices)
 	{
-		computerControlInterfaces.append(model()->data(index, ComputerControlListModel::ControlInterfaceRole).value<ComputerControlInterface::Pointer>());
+		computerControllers.append(model()->data(index, ComputerControllerListModel::ControlInterfaceRole).value<ComputerController::Pointer>());
 	}
 
-	return computerControlInterfaces;
+	return computerControllers;
 }
 
 
@@ -157,7 +157,7 @@ void ComputerMonitoringWidget::alignComputers()
 
 void ComputerMonitoringWidget::showContextMenu(QPoint globalPos)
 {
-	populateFeatureMenu(selectedComputerControlInterfaces());
+	populateFeatureMenu(selectedComputerControllers());
 
 	m_featureMenu->exec(globalPos);
 }
@@ -210,7 +210,7 @@ void ComputerMonitoringWidget::loadComputerPositions(const QJsonArray& positions
 
 
 
-void ComputerMonitoringWidget::populateFeatureMenu(const ComputerControlInterfaceList& computerControlInterfaces)
+void ComputerMonitoringWidget::populateFeatureMenu(const ComputerControllerList& computerControllers)
 {
 	Plugin::Uid previousPluginUid;
 
@@ -235,7 +235,7 @@ void ComputerMonitoringWidget::populateFeatureMenu(const ComputerControlInterfac
 		previousPluginUid = pluginUid;
 
 		if (feature.displayNameActive().isEmpty() == false &&
-			isFeatureOrRelatedFeatureActive(computerControlInterfaces, feature.uid()))
+			isFeatureOrRelatedFeatureActive(computerControllers, feature.uid()))
 		{
 			addFeatureToMenu(feature, feature.displayNameActive());
 		}
@@ -309,11 +309,11 @@ void ComputerMonitoringWidget::resetIgnoreNumberOfMouseEvents()
 void ComputerMonitoringWidget::runMousePressAndHoldFeature()
 {
 	m_mousePressAndHold.stop();
-	const auto selectedInterfaces = selectedComputerControlInterfaces();
+	const auto selectedInterfaces = selectedComputerControllers();
 	if (!m_ignoreMousePressAndHoldEvent &&
 		selectedInterfaces.count() > 0 &&
 		selectedInterfaces.count() < 2 &&
-		selectedInterfaces.first()->state() == ComputerControlInterface::State::Connected &&
+		selectedInterfaces.first()->state() == ComputerController::State::Connected &&
 		selectedInterfaces.first()->hasValidFramebuffer())
 	{
 		m_ignoreMousePressAndHoldEvent = true;

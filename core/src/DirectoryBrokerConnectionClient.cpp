@@ -6,7 +6,7 @@
 #include <QThread>
 #include <QTimer>
 
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "DirectoryBrokerConnectionClient.h"
 #include "DirectoryBrokerLimits.h"
 #include "FeatureMessage.h"
@@ -39,12 +39,12 @@ DirectoryBrokerConnectionClient::~DirectoryBrokerConnectionClient()
 	m_connection = nullptr;
 	m_stateMutex.unlock();
 
-	if (m_computerControlInterface)
+	if (m_computerController)
 	{
 		// the VNC connection thread calls updateState() and handleFeatureMessage() directly, so
 		// disconnect and stop it synchronously before this object goes away - also at process exit,
 		// when the event loop no longer processes the deferred deletion of the connection
-		if (const auto connection = m_computerControlInterface->connection())
+		if (const auto connection = m_computerController->connection())
 		{
 			disconnect(connection, nullptr, this, nullptr);
 			if (const auto vncConnection = connection->vncConnection())
@@ -58,7 +58,7 @@ DirectoryBrokerConnectionClient::~DirectoryBrokerConnectionClient()
 			}
 		}
 
-		delete m_computerControlInterface;
+		delete m_computerController;
 	}
 }
 
@@ -190,13 +190,13 @@ void DirectoryBrokerConnectionClient::start()
 	// the local session server of this session, as for the master's local session control
 	// connect to the loopback address, not to whatever "localhost" resolves to
 	const auto connectHost = m_host.compare(QLatin1String("localhost"), Qt::CaseInsensitive) == 0 ? QHostAddress(QHostAddress::LocalHost).toString() : m_host;
-	m_computerControlInterface = new ComputerControlInterface(Computer(NetworkObject::Uid::createUuid(),
-																	   QStringLiteral("DirectoryBroker"), connectHost),
-															  VeyonCore::config().veyonServerPort() + VeyonCore::sessionId(),
-															  this);
-	m_computerControlInterface->start({}, ComputerControlInterface::UpdateMode::FeatureControlOnly);
+	m_computerController = new ComputerController(Computer(NetworkObject::Uid::createUuid(),
+														   QStringLiteral("DirectoryBroker"), connectHost),
+												  VeyonCore::config().veyonServerPort() + VeyonCore::sessionId(),
+												  this);
+	m_computerController->start({}, ComputerController::UpdateMode::FeatureControlOnly);
 
-	const auto connection = m_computerControlInterface->connection();
+	const auto connection = m_computerController->connection();
 	if (connection == nullptr)
 	{
 		vCritical() << "failed to create connection to directory broker host" << m_host;

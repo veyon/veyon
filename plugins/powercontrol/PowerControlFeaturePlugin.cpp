@@ -10,7 +10,7 @@
 #include <QtConcurrent>
 
 #include "Computer.h"
-#include "ComputerControlInterface.h"
+#include "ComputerController.h"
 #include "FeatureWorkerManager.h"
 #include "NetworkObjectDirectoryManager.h"
 #include "PowerControlFeaturePlugin.h"
@@ -102,7 +102,7 @@ const FeatureList& PowerControlFeaturePlugin::featureList() const
 bool PowerControlFeaturePlugin::controlFeature(Feature::Uid featureUid,
 											   Operation operation,
 											   const QVariantMap& arguments,
-											   const ComputerControlInterfaceList& computerControlInterfaces)
+											   const ComputerControllerList& computerControllers)
 {
 	if (hasFeature(featureUid) == false || operation != Operation::Start)
 	{
@@ -112,8 +112,8 @@ bool PowerControlFeaturePlugin::controlFeature(Feature::Uid featureUid,
 	if (featureUid == m_powerOnFeature.uid())
 	{
 		QList<Computer> hosts;
-		hosts.reserve(computerControlInterfaces.size());
-		for (const auto& controlInterface : computerControlInterfaces)
+		hosts.reserve(computerControllers.size());
+		for (const auto& controlInterface : computerControllers)
 		{
 			hosts.append(controlInterface->computer());
 		}
@@ -148,11 +148,11 @@ bool PowerControlFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
 							   .addArgument(Argument::ShutdownTimeout, shutdownTimeout),
-						   computerControlInterfaces);
+						   computerControllers);
 	}
 	else
 	{
-		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}, computerControlInterfaces);
+		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}, computerControllers);
 	}
 
 	return true;
@@ -161,15 +161,15 @@ bool PowerControlFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 
 bool PowerControlFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
-											 const ComputerControlInterfaceList& computerControlInterfaces)
+											 const ComputerControllerList& computerControllers)
 {
 	if (feature == m_powerOnFeature)
 	{
-		return controlFeature(feature.uid(), Operation::Start, {}, computerControlInterfaces);
+		return controlFeature(feature.uid(), Operation::Start, {}, computerControllers);
 	}
 
 	const auto executeOnAllComputers =
-		computerControlInterfaces.size() >= master.filteredComputerControlInterfaces().size();
+		computerControllers.size() >= master.filteredComputerControllers().size();
 
 	if (confirmFeatureExecution(feature, executeOnAllComputers, master.mainWindow()) == false)
 	{
@@ -184,14 +184,14 @@ bool PowerControlFeaturePlugin::startFeature(VeyonMasterInterface& master, const
 		{
 			return controlFeature(feature.uid(), Operation::Start,
 								  {{argToString(Argument::ShutdownTimeout), dialog.seconds()}},
-								  computerControlInterfaces);
+								  computerControllers);
 		}
 
 		return true;
 	}
 
 
-	return controlFeature(feature.uid(), Operation::Start, {}, computerControlInterfaces);
+	return controlFeature(feature.uid(), Operation::Start, {}, computerControllers);
 }
 
 

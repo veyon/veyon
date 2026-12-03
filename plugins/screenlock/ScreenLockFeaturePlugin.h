@@ -52,7 +52,7 @@ public:
 	}
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces) override;
+						const ComputerControllerList& computerControllers) override;
 
 	bool handleFeatureMessage(VeyonServerInterface& server,
 							  const MessageContext& messageContext,
