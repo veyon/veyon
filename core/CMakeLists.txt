@@ -385,8 +385,50 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxUserAccounts.h
 		src/platform/linux/UserFunctionsLinux.cpp
 		)
+elseif(VEYON_BUILD_MACOS)
+	set(platform_macos_native_SOURCES
+		src/platform/macos/MacOSCoreNative.mm
+		src/platform/macos/MacOSKeyboardShortcutTrapper.mm
+		src/platform/macos/MacOSLaunchdNative.mm
+		src/platform/macos/MacOSNetworkNative.mm
+		src/platform/macos/MacOSUserNative.mm
+		)
+	set(platform_SOURCES
+		${platform_shared_SOURCES}
+		${platform_unix_SOURCES}
+		${platform_macos_native_SOURCES}
+		src/platform/macos/CoreFunctionsMacOS.cpp
+		src/platform/macos/FilesystemFunctionsMacOS.cpp
+		src/platform/macos/InputDeviceFunctionsMacOS.cpp
+		src/platform/macos/MacOSCoreNative.h
+		src/platform/macos/MacOSEventTap.cpp
+		src/platform/macos/MacOSEventTap.h
+		src/platform/macos/MacOSFileTrust.cpp
+		src/platform/macos/MacOSFileTrust.h
+		src/platform/macos/MacOSKeyboardShortcutTrapper.h
+		src/platform/macos/MacOSLaunchd.cpp
+		src/platform/macos/MacOSLaunchd.h
+		src/platform/macos/MacOSNetworkNative.h
+		src/platform/macos/MacOSPaths.cpp
+		src/platform/macos/MacOSPaths.h
+		src/platform/macos/MacOSProcesses.cpp
+		src/platform/macos/MacOSProcesses.h
+		src/platform/macos/MacOSServiceCore.cpp
+		src/platform/macos/MacOSServiceCore.h
+		src/platform/macos/MacOSSessionControl.cpp
+		src/platform/macos/MacOSSessionControl.h
+		src/platform/macos/MacOSSessions.cpp
+		src/platform/macos/MacOSSessions.h
+		src/platform/macos/MacOSUserNative.h
+		src/platform/macos/NetworkFunctionsMacOS.cpp
+		src/platform/macos/PlatformMacOS.cpp
+		src/platform/macos/SecretStoreMacOS.cpp
+		src/platform/macos/ServiceFunctionsMacOS.cpp
+		src/platform/macos/SessionFunctionsMacOS.cpp
+		src/platform/macos/UserFunctionsMacOS.cpp
+		)
 else()
-	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
+	message(FATAL_ERROR "There is no platform layer for this platform (only Linux, macOS and Windows are supported)")
 endif()
 list(APPEND veyoncore_SOURCES src/platform/CoreFunctions.h src/platform/FilesystemFunctions.h src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h src/platform/SessionFunctions.h src/platform/UserFunctions.h ${platform_SOURCES})
 
@@ -561,6 +603,32 @@ elseif(VEYON_BUILD_LINUX)
 		target_include_directories(veyon-core PRIVATE ${libfakekey_DIR})
 		target_link_libraries(veyon-core PRIVATE ${X11_XTest_LIB})
 	endif()
+elseif(VEYON_BUILD_MACOS)
+	target_include_directories(veyon-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos)
+
+	# Objective-C++ (ARC) without the C++ precompiled header; Apple framework headers (Carbon, AppKit) define
+	# names such as Point, Rect or check, so no macOS source takes part in the unity build
+	set_source_files_properties(${platform_macos_native_SOURCES} PROPERTIES
+		LANGUAGE CXX
+		COMPILE_OPTIONS "-x;objective-c++;-fobjc-arc"
+		SKIP_PRECOMPILE_HEADERS TRUE)
+	set(platform_macos_SOURCES ${platform_SOURCES})
+	list(FILTER platform_macos_SOURCES INCLUDE REGEX "/macos/")
+	set_source_files_properties(${platform_macos_SOURCES} PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)
+
+	target_link_libraries(veyon-core PRIVATE
+		"-framework AppKit"
+		"-framework ApplicationServices"
+		"-framework Carbon"
+		"-framework CoreFoundation"
+		"-framework CoreServices"
+		"-framework CoreWLAN"
+		"-framework Foundation"
+		"-framework IOKit"
+		"-framework OpenDirectory"
+		"-framework Security"
+		"-framework ServiceManagement"
+		"-framework SystemConfiguration")
 endif()
 
 if(WITH_PCH)
@@ -568,7 +636,13 @@ if(WITH_PCH)
 	target_precompile_headers(veyon-core PRIVATE ${PCH})
 
 	add_pch_target(veyon-application-pch ${PCH})
-	set_target_properties(veyon-application-pch PROPERTIES COMPILE_OPTIONS "${CMAKE_COMPILE_OPTIONS_PIE}")
+	if(VEYON_BUILD_MACOS)
+		# clang refuses to reuse a PCH built with different stack protector flags,
+		# so keep the default target options instead of replacing them
+		set_property(TARGET veyon-application-pch APPEND PROPERTY COMPILE_OPTIONS "${CMAKE_COMPILE_OPTIONS_PIE}")
+	else()
+		set_target_properties(veyon-application-pch PROPERTIES COMPILE_OPTIONS "${CMAKE_COMPILE_OPTIONS_PIE}")
+	endif()
 	set_target_properties(veyon-application-pch PROPERTIES LINK_OPTIONS "${CMAKE_LINK_OPTIONS_PIE}")
 
 	add_pch_target(veyon-library-pch ${PCH})
