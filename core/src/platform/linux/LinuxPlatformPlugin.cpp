@@ -76,7 +76,7 @@ IMPLEMENT_CONFIG_PROXY(LinuxPlatformConfiguration)
 
 
 
-QObject* Veyon::Platform::create(QObject* parent)
+QObject* Veyon::Platform::createPluginObject(QObject* parent)
 {
 	return new LinuxPlatformPlugin(parent);
 }

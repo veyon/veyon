@@ -12,10 +12,10 @@
 #include "FeatureMessage.h"
 #include "HostAddress.h"
 #include "IpcClient.h"
-#include "PlatformPluginInterface.h"
 #include "SystemTrayIcon.h"
 #include "TlsHostCredentials.h"
 #include "VeyonConfiguration.h"
+#include "platform/Platform.h"
 
 
 ComputerControlServer::ComputerControlServer(QObject* parent) :

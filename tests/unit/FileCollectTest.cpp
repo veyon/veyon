@@ -11,9 +11,9 @@
 
 #include "FileCollectController.h"
 #include "FileCollection.h"
-#include "PlatformPluginInterface.h"
 #include "VeyonCore.h"
 #include "platform/FilesystemFunctions.h"
+#include "platform/Platform.h"
 
 #include <memory>
 

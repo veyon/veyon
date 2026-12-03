@@ -11,7 +11,7 @@
 #include "LinuxDBusInterfaces.h"
 #include "LinuxDesktopIntegration.h"
 #include "LinuxSessionControl.h"
-#include "PlatformPluginInterface.h"
+#include "Platform.h"
 #include "VeyonCore.h"
 
 #include <algorithm>

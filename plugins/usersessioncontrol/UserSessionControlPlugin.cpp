@@ -3,11 +3,11 @@
 
 #include <QMessageBox>
 
-#include "PlatformPluginInterface.h"
 #include "UserLoginDialog.h"
 #include "UserSessionControlPlugin.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
+#include "platform/Platform.h"
 #include "platform/SessionFunctions.h"
 #include "platform/UserFunctions.h"
 

@@ -3,9 +3,9 @@
 
 #include "AccessControlProvider.h"
 #include "CommandLineIO.h"
-#include "PlatformPluginInterface.h"
 #include "TestingCommandLinePlugin.h"
 #include "platform/NetworkFunctions.h"
+#include "platform/Platform.h"
 
 
 TestingCommandLinePlugin::TestingCommandLinePlugin(QObject* parent) :

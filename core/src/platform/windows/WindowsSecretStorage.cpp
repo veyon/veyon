@@ -12,7 +12,7 @@
 #include <QFileInfo>
 #include <QScopeGuard>
 
-#include "PlatformPluginInterface.h"
+#include "Platform.h"
 #include "CoreFunctions.h"
 #include "WindowsSecretStorage.h"
 #include "WindowsSmartObjects.h"

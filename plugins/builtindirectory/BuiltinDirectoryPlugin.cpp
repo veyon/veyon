@@ -10,9 +10,9 @@
 #include "CommandLineIO.h"
 #include "ConfigurationManager.h"
 #include "ObjectManager.h"
-#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
+#include "platform/Platform.h"
 
 
 BuiltinDirectoryPlugin::BuiltinDirectoryPlugin(QObject* parent) :

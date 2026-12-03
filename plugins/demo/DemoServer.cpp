@@ -6,9 +6,9 @@
 #include "DemoConfiguration.h"
 #include "DemoServer.h"
 #include "DemoServerConnection.h"
-#include "PlatformPluginInterface.h"
 #include "VncClientProtocol.h"
 #include "platform/NetworkFunctions.h"
+#include "platform/Platform.h"
 #include "rfb/rfbproto.h"
 
 

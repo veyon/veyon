@@ -9,9 +9,9 @@
 #include "CommandLineIO.h"
 #include "CryptoCore.h"
 #include "Filesystem.h"
-#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
+#include "platform/Platform.h"
 
 
 AuthKeysManager::AuthKeysManager(QObject* parent) :

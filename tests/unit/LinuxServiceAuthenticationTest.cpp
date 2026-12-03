@@ -9,9 +9,9 @@
 #include "IpcEndpointCredentials.h"
 #include "IpcServer.h"
 #include "LinuxAuthHelperClient.h"
-#include "PlatformPluginInterface.h"
 #include "ServiceDataManager.h"
 #include "VeyonCore.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
 #include <unistd.h>

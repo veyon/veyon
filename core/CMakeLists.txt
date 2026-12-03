@@ -110,7 +110,6 @@ set(veyoncore_SOURCES
 	src/PasswordDialog.cpp
 	src/PasswordDialog.h
 	src/PasswordDialog.ui
-	src/PlatformPluginInterface.h
 	src/Plugin.h
 	src/PluginInterface.h
 	src/PluginManager.cpp

@@ -3,14 +3,13 @@
 
 #include <QDir>
 
-#include "PlatformPluginInterface.h"
 #include "TlsHostCredentials.h"
 #include "platform/FilesystemFunctions.h"
 
 
 QString TlsHostCredentials::defaultCertificateFilePath()
 {
-	// %ProgramData%\Veyon
-	return QDir::toNativeSeparators(VeyonCore::platform().filesystemFunctions().globalAppDataPath() +
+	// %ProgramData%\Veyon; FilesystemFunctions has no state, so this also works without a VeyonCore instance
+	return QDir::toNativeSeparators(Veyon::Platform::FilesystemFunctions{}.globalAppDataPath() +
 									QStringLiteral("/tls/host-cert.pem"));
 }

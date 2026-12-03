@@ -5,21 +5,13 @@
 
 #include "ConfigurationPagePluginInterface.h"
 #include "PluginInterface.h"
-#include "CoreFunctions.h"
-#include "FilesystemFunctions.h"
-#include "InputDeviceFunctions.h"
-#include "NetworkFunctions.h"
-#include "PlatformPluginInterface.h"
-#include "ServiceFunctions.h"
-#include "SessionFunctions.h"
-#include "UserFunctions.h"
 
 class QWindow;
 
-class WindowsPlatformPlugin : public QObject, PlatformPluginInterface, PluginInterface, ConfigurationPagePluginInterface
+class WindowsPlatformPlugin : public QObject, PluginInterface, ConfigurationPagePluginInterface
 {
 	Q_OBJECT
-	Q_INTERFACES(PluginInterface PlatformPluginInterface ConfigurationPagePluginInterface)
+	Q_INTERFACES(PluginInterface ConfigurationPagePluginInterface)
 public:
 	WindowsPlatformPlugin(QObject* parent = nullptr);
 	~WindowsPlatformPlugin() override;
@@ -59,51 +51,8 @@ public:
 		return Plugin::ProvidesDefaultImplementation;
 	}
 
-	Veyon::Platform::CoreFunctions& coreFunctions() override
-	{
-		return m_coreFunctions;
-	}
-
-	Veyon::Platform::FilesystemFunctions& filesystemFunctions() override
-	{
-		return m_filesystemFunctions;
-	}
-
-	Veyon::Platform::InputDeviceFunctions& inputDeviceFunctions() override
-	{
-		return m_inputDeviceFunctions;
-	}
-
-	Veyon::Platform::NetworkFunctions& networkFunctions() override
-	{
-		return m_networkFunctions;
-	}
-
-
-	Veyon::Platform::ServiceFunctions& serviceFunctions() override
-	{
-		return m_serviceFunctions;
-	}
-
-	Veyon::Platform::SessionFunctions& sessionFunctions() override
-	{
-		return m_sessionFunctions;
-	}
-
-	Veyon::Platform::UserFunctions& userFunctions() override
-	{
-		return m_userFunctions;
-	}
-
 	ConfigurationPage* createConfigurationPage() override;
 
 private:
-	Veyon::Platform::CoreFunctions m_coreFunctions{};
-	Veyon::Platform::FilesystemFunctions m_filesystemFunctions{};
-	Veyon::Platform::InputDeviceFunctions m_inputDeviceFunctions{};
-	Veyon::Platform::NetworkFunctions m_networkFunctions{};
-	Veyon::Platform::ServiceFunctions m_serviceFunctions{};
-	Veyon::Platform::SessionFunctions m_sessionFunctions{};
-	Veyon::Platform::UserFunctions m_userFunctions{};
 	QWindow* m_dummyWindow{nullptr};
 };

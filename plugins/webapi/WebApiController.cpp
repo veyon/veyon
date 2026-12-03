@@ -8,11 +8,11 @@
 
 #include "ComputerControlInterface.h"
 #include "FeatureManager.h"
-#include "PlatformPluginInterface.h"
 #include "WebApiAuthenticationProxy.h"
 #include "WebApiConfiguration.h"
 #include "WebApiController.h"
 #include "platform/NetworkFunctions.h"
+#include "platform/Platform.h"
 
 
 WebApiController::WebApiController(const WebApiConfiguration& configuration, QObject* parent) :

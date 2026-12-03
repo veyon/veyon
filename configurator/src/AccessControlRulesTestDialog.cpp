@@ -6,7 +6,7 @@
 #include "AccessControlProvider.h"
 #include "AccessControlRulesTestDialog.h"
 #include "HostAddress.h"
-#include "PlatformPluginInterface.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
 #include "ui_AccessControlRulesTestDialog.h"

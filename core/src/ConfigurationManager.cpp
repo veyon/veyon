@@ -5,11 +5,11 @@
 #include "ConfigurationManager.h"
 #include "DirectoryBrokerClient.h"
 #include "Filesystem.h"
-#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServiceControl.h"
 #include "platform/CoreFunctions.h"
 #include "platform/NetworkFunctions.h"
+#include "platform/Platform.h"
 
 
 

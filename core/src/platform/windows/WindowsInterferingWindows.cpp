@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2020-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "PlatformPluginInterface.h"
+#include "Platform.h"
 #include "UserFunctions.h"
 #include "VeyonConfiguration.h"
 #include "WindowsInterferingWindows.h"

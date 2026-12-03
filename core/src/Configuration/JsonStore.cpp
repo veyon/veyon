@@ -9,10 +9,10 @@
 #include "Configuration/JsonStore.h"
 #include "Configuration/Object.h"
 #include "Filesystem.h"
-#include "PlatformPluginInterface.h"
 #include "SecretExport.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
+#include "platform/Platform.h"
 
 
 namespace Configuration {
