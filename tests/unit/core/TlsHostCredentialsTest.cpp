@@ -437,6 +437,116 @@ private Q_SLOTS:
 		verifyNoKeyMaterialLogged(m_key);
 	}
 
+	// configurator status (09-ui.md §2.1) and self-signed/CA-issued detection for the default
+	// certificate (05-tls.md §2a)
+	void status()
+	{
+		Configuration::JsonStore store(Configuration::Store::Scope::System, m_directory.filePath(QStringLiteral("status.json")));
+		VeyonConfiguration configuration(&store);
+		m_logMessages.clear();
+		using Error = TlsHostCredentials::Error;
+		using Kind = TlsHostCredentials::CertificateKind;
+
+		// nothing
+		configuration.setTlsHostCertificateFile(m_directory.filePath(QStringLiteral("status-missing.pem")));
+		auto status = TlsHostCredentials::status(configuration, m_now);
+		QCOMPARE(status.certificateFilePath, m_directory.filePath(QStringLiteral("status-missing.pem")));
+		QVERIFY(status.keyChecked);
+		QCOMPARE(status.error, Error::MissingCertificate);
+		QCOMPARE(status.kind, Kind::Unknown);
+		QVERIFY(status.spkiFingerprint.isEmpty() && status.notAfter.isValid() == false);
+
+		// key without certificate, key with oversized certificate file
+		QVERIFY(SecretStore::write(TlsHostCredentials::PrivateKeySecret, der(m_key)));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).error, Error::MissingCertificate);
+		configuration.setTlsHostCertificateFile(writeFile(QStringLiteral("status-huge.pem"),
+														  m_certificate.toPem() + QByteArray(Veyon::Crypto::Certificate::MaximumPemSize, ' ')));
+		status = TlsHostCredentials::status(configuration, m_now);
+		QCOMPARE(status.error, Error::InvalidCertificate);
+		QCOMPARE(status.fileState, TlsHostCredentials::FileState::Oversized);
+		QCOMPARE(status.kind, Kind::Unknown);
+		QVERIFY(m_secrets.removeSecret(TlsHostCredentials::PrivateKeySecret));
+
+		// self-signed certificate without key, with key, with the key of another host
+		configuration.setTlsHostCertificateFile(writeFile(QStringLiteral("status-self-signed.pem"), m_certificate.toPem()));
+		status = TlsHostCredentials::status(configuration, m_now);
+		QVERIFY(status.keyChecked);
+		QCOMPARE(status.error, Error::MissingKey);
+		QCOMPARE(status.kind, Kind::SelfSigned);
+		QCOMPARE(status.spkiFingerprint, m_certificate.spkiFingerprint());
+		QCOMPARE(status.notAfter, m_certificate.notAfter());
+		QCOMPARE(status.issuer, m_certificate.subject());
+
+		QVERIFY(SecretStore::write(TlsHostCredentials::PrivateKeySecret, der(m_key)));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).error, Error::None);
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now.addDays(731)).error, Error::Expired);
+		QVERIFY(SecretStore::write(TlsHostCredentials::PrivateKeySecret, der(m_otherKey)));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).error, Error::KeyMismatch);
+
+		// CA-issued, also as a single leaf and with a CA that uses the subject's name
+		const auto caSignedLeaf = TlsTestHostCredentials::createCertificate(m_key, m_now, -60, 86400, &m_caKey,
+																			m_caCertificate.subjectCommonName());
+		configuration.setTlsHostCertificateFile(writeFile(QStringLiteral("status-chain.pem"),
+														  caSignedLeaf.toPem() + m_caCertificate.toPem()));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).kind, Kind::CaIssued);
+		configuration.setTlsHostCertificateFile(writeFile(QStringLiteral("status-leaf.pem"), caSignedLeaf.toPem()));
+		status = TlsHostCredentials::status(configuration, m_now);
+		QCOMPARE(status.kind, Kind::CaIssued);
+		QCOMPARE(status.issuer, m_caCertificate.subject());
+		QCOMPARE(status.error, Error::KeyMismatch);
+		const auto sameNameLeaf = TlsTestHostCredentials::createCertificate(m_key, m_now, -60, 86400, &m_caKey,
+																			m_certificate.subjectCommonName());
+		QCOMPARE(sameNameLeaf.issuer(), sameNameLeaf.subject());
+		QCOMPARE(TlsHostCredentials::certificateKind({sameNameLeaf}), Kind::CaIssued);
+		QCOMPARE(TlsHostCredentials::certificateKind({}), Kind::Unknown);
+		QCOMPARE(TlsHostCredentials::certificateKind({m_certificate}), Kind::SelfSigned);
+		QCOMPARE(TlsHostCredentials::certificateKind({m_certificate, m_caCertificate}), Kind::CaIssued);
+
+		// a CA-issued leaf followed by a damaged block: classified by the leaf
+		configuration.setTlsHostCertificateFile(writeFile(QStringLiteral("status-damaged-chain.pem"),
+														  caSignedLeaf.toPem() + QByteArrayLiteral("-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n")));
+		status = TlsHostCredentials::status(configuration, m_now);
+		QCOMPARE(status.kind, Kind::CaIssued);
+		QCOMPARE(status.error, Error::InvalidCertificate);
+		QCOMPARE(status.fileState, TlsHostCredentials::FileState::Readable);
+		QCOMPARE(status.spkiFingerprint, caSignedLeaf.spkiFingerprint());
+
+		// empty file: missing, also with a key
+		configuration.setTlsHostCertificateFile(writeFile(QStringLiteral("status-empty.pem"), {}));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).error, Error::MissingCertificate);
+
+		// without the key check (configurator refresh)
+		configuration.setTlsHostCertificateFile(m_directory.filePath(QStringLiteral("status-self-signed.pem")));
+		status = TlsHostCredentials::status(configuration, m_now, false);
+		QVERIFY(status.keyChecked == false);
+		QCOMPARE(status.error, Error::None);
+
+		// garbage
+		configuration.setTlsHostCertificateFile(writeFile(QStringLiteral("status-garbage.pem"), QByteArrayLiteral("garbage")));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).error, Error::InvalidCertificate);
+		QVERIFY(m_secrets.removeSecret(TlsHostCredentials::PrivateKeySecret));
+		status = TlsHostCredentials::status(configuration, m_now);
+		QCOMPARE(status.kind, Kind::Unknown);
+		QCOMPARE(status.error, Error::MissingKey);
+
+		// without SecretStore (unprivileged configurator): the certificate only
+		SecretStore::setTestBackend(&m_secrets, VeyonCore::InitializationFlags());
+		configuration.setTlsHostCertificateFile(m_directory.filePath(QStringLiteral("status-self-signed.pem")));
+		status = TlsHostCredentials::status(configuration, m_now);
+		QVERIFY(status.keyChecked == false);
+		QCOMPARE(status.error, Error::None);
+		QCOMPARE(status.kind, Kind::SelfSigned);
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now.addDays(731)).error, Error::Expired);
+		configuration.setTlsHostCertificateFile(m_directory.filePath(QStringLiteral("status-garbage.pem")));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).error, Error::InvalidCertificate);
+		configuration.setTlsHostCertificateFile(m_directory.filePath(QStringLiteral("status-huge.pem")));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).error, Error::InvalidCertificate);
+		configuration.setTlsHostCertificateFile(m_directory.filePath(QStringLiteral("status-missing.pem")));
+		QCOMPARE(TlsHostCredentials::status(configuration, m_now).error, Error::MissingCertificate);
+
+		QVERIFY2(m_logMessages.isEmpty(), qPrintable(m_logMessages.join(QLatin1Char('\n'))));
+	}
+
 	void defaultCertificateFilePath()
 	{
 		Configuration::JsonStore store(Configuration::Store::Scope::System, m_directory.filePath(QStringLiteral("default.json")));

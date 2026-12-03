@@ -48,6 +48,14 @@ TlsHostCredentials::Error TlsHostCredentials::check(const Veyon::Crypto::SecureB
 		return Error::KeyMismatch;
 	}
 
+	return checkValidity(certificate, now);
+}
+
+
+
+TlsHostCredentials::Error TlsHostCredentials::checkValidity(const Veyon::Crypto::Certificate& certificate,
+															const QDateTime& now)
+{
 	if (now < certificate.notBefore().addSecs(-NotYetValidToleranceSeconds))
 	{
 		return Error::NotYetValid;
@@ -101,17 +109,12 @@ std::optional<TlsHostCredentials::Encoded> TlsHostCredentials::load(const VeyonC
 	}
 
 	const auto certificateFilePath = TlsHostCredentials::certificateFilePath(configuration);
-	QFile certificateFile(certificateFilePath);
-	if (certificateFile.open(QFile::ReadOnly) == false)
+	QByteArray certificateChainPem;
+	const auto fileState = readCertificateFile(certificateFilePath, certificateChainPem);
+	if (fileState != FileState::Readable)
 	{
-		vWarning() << "tls:" << qUtf8Printable(errorString(Error::MissingCertificate)) << certificateFilePath;
-		return std::nullopt;
-	}
-
-	const auto certificateChainPem = certificateFile.read(Veyon::Crypto::Certificate::MaximumPemSize + 1);
-	if (certificateChainPem.size() > Veyon::Crypto::Certificate::MaximumPemSize)
-	{
-		vWarning() << "tls:" << qUtf8Printable(errorString(Error::InvalidCertificate)) << certificateFilePath;
+		const auto fileError = fileState == FileState::Oversized ? Error::InvalidCertificate : Error::MissingCertificate;
+		vWarning() << "tls:" << qUtf8Printable(errorString(fileError)) << certificateFilePath;
 		return std::nullopt;
 	}
 
@@ -140,6 +143,132 @@ std::optional<TlsHostCredentials::Encoded> TlsHostCredentials::load(const VeyonC
 	}
 
 	return Encoded{std::move(*privateKeyDer), certificateChainPem};
+}
+
+
+
+TlsHostCredentials::CredentialStatus TlsHostCredentials::status(const VeyonConfiguration& configuration,
+																const QDateTime& now, bool checkKey)
+{
+	CredentialStatus status;
+	status.certificateFilePath = certificateFilePath(configuration);
+	status.keyChecked = checkKey && SecretStore::isAvailable();
+
+	QByteArray certificateChainPem;
+	status.fileState = readCertificateFile(status.certificateFilePath, certificateChainPem);
+
+	const auto chain = Veyon::Crypto::Certificate::chainFromPem(certificateChainPem);
+	const auto leaf = chain.has_value() && chain->isEmpty() == false ? std::optional(chain->first()) : leafCertificate(certificateChainPem);
+	if (leaf.has_value())
+	{
+		// a leaf that is followed by something unparseable is never classified as self-signed
+		status.kind = chain.has_value() ? certificateKind(*chain) : CertificateKind::CaIssued;
+		status.isLeafSelfSigned = leaf->isSelfSigned();
+		status.issuer = leaf->issuer();
+		status.notBefore = leaf->notBefore();
+		status.notAfter = leaf->notAfter();
+		status.spkiFingerprint = leaf->spkiFingerprint();
+	}
+
+	// a missing, unreadable, empty or oversized certificate file first: that's the state to show
+	if (status.fileState == FileState::Oversized)
+	{
+		status.error = Error::InvalidCertificate;
+	}
+	else if (status.fileState != FileState::Readable || certificateChainPem.trimmed().isEmpty())
+	{
+		status.error = Error::MissingCertificate;
+	}
+	else if (status.keyChecked)
+	{
+		const auto privateKeyDer = SecretStore::read(PrivateKeySecret);
+		const Veyon::Crypto::SecureBuffer noKey;
+		status.error = check(privateKeyDer.has_value() ? *privateKeyDer : noKey, certificateChainPem, now);
+	}
+	else if (chain.has_value() == false || chain->isEmpty())
+	{
+		status.error = Error::InvalidCertificate;
+	}
+	else
+	{
+		status.error = checkValidity(chain->first(), now);
+	}
+
+	return status;
+}
+
+
+
+TlsHostCredentials::CertificateKind TlsHostCredentials::certificateKind(const QList<Veyon::Crypto::Certificate>& chain)
+{
+	if (chain.isEmpty() || chain.first().isNull())
+	{
+		return CertificateKind::Unknown;
+	}
+
+	// a chain with intermediate/CA certificates always comes from a CA, even if the leaf were
+	// self-signed
+	if (chain.size() == 1 && chain.first().isSelfSigned())
+	{
+		return CertificateKind::SelfSigned;
+	}
+
+	return CertificateKind::CaIssued;
+}
+
+
+
+TlsHostCredentials::FileState TlsHostCredentials::readCertificateFile(const QString& path, QByteArray& certificateChainPem)
+{
+	QFile certificateFile(path);
+	if (certificateFile.exists() == false)
+	{
+		return FileState::Missing;
+	}
+
+	if (certificateFile.open(QFile::ReadOnly) == false)
+	{
+		return FileState::Unreadable;
+	}
+
+	certificateChainPem = certificateFile.read(Veyon::Crypto::Certificate::MaximumPemSize + 1);
+	if (certificateFile.error() != QFile::NoError)
+	{
+		certificateChainPem.clear();
+		return FileState::Unreadable;
+	}
+	if (certificateChainPem.size() > Veyon::Crypto::Certificate::MaximumPemSize)
+	{
+		certificateChainPem.clear();
+		return FileState::Oversized;
+	}
+
+	return FileState::Readable;
+}
+
+
+
+std::optional<Veyon::Crypto::Certificate> TlsHostCredentials::leafCertificate(const QByteArray& certificateChainPem)
+{
+	// the end of the first block with the label "CERTIFICATE" or its legacy form
+	static const QByteArray endMarkers[] = {QByteArrayLiteral("-----END CERTIFICATE-----"),
+											QByteArrayLiteral("-----END X509 CERTIFICATE-----")};
+
+	qsizetype end = -1;
+	for (const auto& endMarker : endMarkers)
+	{
+		const auto index = certificateChainPem.indexOf(endMarker);
+		if (index >= 0 && (end < 0 || index + endMarker.size() < end))
+		{
+			end = index + endMarker.size();
+		}
+	}
+	if (end < 0)
+	{
+		return std::nullopt;
+	}
+
+	return Veyon::Crypto::Certificate::fromPem(QByteArray(certificateChainPem.left(end) + '\n'));
 }
 
 
