@@ -35,21 +35,22 @@ FileReadThread::~FileReadThread()
 
 bool FileReadThread::start()
 {
-	if (QFile(m_fileName).open(QFile::ReadOnly) == false)
+	// open the file here so that a failure is reported to the caller, then hand it over to the thread
+	auto file = new QFile(m_fileName);
+	if (file->open(QFile::ReadOnly) == false)
 	{
+		delete file;
 		return false;
 	}
 
-	m_timer->singleShot(0, this, [this]() {
-		m_file = new QFile(m_fileName);
-		m_file->open(QFile::ReadOnly);
-		connect(m_thread, &QThread::finished, m_file, &QObject::deleteLater);
+	file->moveToThread(m_thread);
+	connect(m_thread, &QThread::finished, file, &QObject::deleteLater);
 
-		m_mutex.lock();
-		m_filePos = 0;
-		m_fileSize = m_file->size();
-		m_mutex.unlock();
-	});
+	m_mutex.lock();
+	m_file = file;
+	m_filePos = 0;
+	m_fileSize = file->size();
+	m_mutex.unlock();
 
 	return true;
 }
