@@ -27,6 +27,8 @@ enum class KeyAlgorithm {
 	Rsa,
 };
 
+class PublicKeyPrivate;
+
 // Public key (SubjectPublicKeyInfo). Immutable, implicitly shared and safe to use from several
 // threads. Keys of other types/curves/sizes are rejected on import.
 class VEYON_CRYPTO_EXPORT PublicKey
@@ -82,10 +84,9 @@ public:
 
 private:
 	friend struct Internal::Access;
-	class Private;
-	explicit PublicKey(std::shared_ptr<const Private> d);
+	explicit PublicKey(std::shared_ptr<const PublicKeyPrivate> d);
 
-	std::shared_ptr<const Private> d;
+	std::shared_ptr<const PublicKeyPrivate> d;
 };
 
 } // namespace Veyon::Crypto

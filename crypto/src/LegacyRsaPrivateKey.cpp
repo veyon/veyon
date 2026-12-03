@@ -11,7 +11,7 @@
 
 namespace Veyon::Crypto {
 
-class LegacyRsaPrivateKey::Private
+class LegacyRsaPrivateKeyPrivate
 {
 public:
 	Internal::EvpPkeyPtr key;
@@ -442,7 +442,7 @@ std::optional<LegacyRsaPrivateKey> LegacyRsaPrivateKey::fromNativeKey(const char
 	}
 
 	LegacyRsaPrivateKey privateKey;
-	privateKey.d = std::make_unique<Private>();
+	privateKey.d = std::make_unique<LegacyRsaPrivateKeyPrivate>();
 	privateKey.d->key = std::move(key);
 	privateKey.d->publicKey = std::move(*publicKey);
 

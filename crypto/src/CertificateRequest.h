@@ -7,6 +7,8 @@
 
 namespace Veyon::Crypto {
 
+class CertificateRequestPrivate;
+
 // PKCS#10 certificate signing request.
 //
 // Parsing is meant for untrusted input: size-limited, whole input consumed and equal to OpenSSL's
@@ -53,10 +55,9 @@ public:
 
 private:
 	friend struct Internal::Access;
-	class Private;
-	explicit CertificateRequest(std::shared_ptr<const Private> d);
+	explicit CertificateRequest(std::shared_ptr<const CertificateRequestPrivate> d);
 
-	std::shared_ptr<const Private> d;
+	std::shared_ptr<const CertificateRequestPrivate> d;
 };
 
 } // namespace Veyon::Crypto

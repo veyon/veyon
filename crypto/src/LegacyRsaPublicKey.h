@@ -10,6 +10,8 @@
 
 namespace Veyon::Crypto {
 
+class LegacyRsaPublicKeyPrivate;
+
 // Public RSA key of the Veyon 4.x legacy schemes (byte-compatible with the QCA-based
 // implementation of Veyon <= 4.11, see LegacyRsa.h). Deliberately a separate type from PublicKey:
 // its operations are the legacy RSASSA-PKCS1-v1_5 and RSAES-OAEP-SHA1 schemes, which new code must
@@ -76,10 +78,9 @@ public:
 	}
 
 private:
-	class Private;
-	explicit LegacyRsaPublicKey(std::shared_ptr<const Private> d);
+	explicit LegacyRsaPublicKey(std::shared_ptr<const LegacyRsaPublicKeyPrivate> d);
 
-	std::shared_ptr<const Private> d;
+	std::shared_ptr<const LegacyRsaPublicKeyPrivate> d;
 };
 
 } // namespace Veyon::Crypto

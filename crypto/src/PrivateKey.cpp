@@ -275,7 +275,7 @@ std::optional<PrivateKey> Internal::Access::toPrivateKey(const char* operation, 
 	}
 
 	PrivateKey privateKey;
-	privateKey.d = std::make_unique<PrivateKey::Private>();
+	privateKey.d = std::make_unique<PrivateKeyPrivate>();
 	privateKey.d->key = std::move(key);
 	privateKey.d->algorithm = algorithm;
 

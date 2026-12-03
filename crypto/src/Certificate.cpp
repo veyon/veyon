@@ -22,7 +22,7 @@ Certificate& Certificate::operator=(Certificate&& other) noexcept = default;
 
 
 
-Certificate::Certificate(std::shared_ptr<const Private> d) :
+Certificate::Certificate(std::shared_ptr<const CertificatePrivate> d) :
 	d(std::move(d))
 {
 }
@@ -660,7 +660,7 @@ std::optional<Certificate> Internal::Access::toCertificate(const char* operation
 		return std::nullopt;
 	}
 
-	auto d = std::make_shared<Certificate::Private>();
+	auto d = std::make_shared<CertificatePrivate>();
 
 	unsigned char* der = nullptr;
 	const auto derSize = i2d_X509(x509, &der);

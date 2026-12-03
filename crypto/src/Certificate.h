@@ -11,6 +11,8 @@
 
 namespace Veyon::Crypto {
 
+class CertificatePrivate;
+
 // X.509 certificate (read-only model).
 //
 // Parsing is meant for untrusted input: size-limited (per certificate, also inside PEM) and fail
@@ -139,10 +141,9 @@ public:
 
 private:
 	friend struct Internal::Access;
-	class Private;
-	explicit Certificate(std::shared_ptr<const Private> d);
+	explicit Certificate(std::shared_ptr<const CertificatePrivate> d);
 
-	std::shared_ptr<const Private> d;
+	std::shared_ptr<const CertificatePrivate> d;
 };
 
 } // namespace Veyon::Crypto

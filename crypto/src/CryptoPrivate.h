@@ -14,7 +14,7 @@
 
 namespace Veyon::Crypto {
 
-class PublicKey::Private
+class PublicKeyPrivate
 {
 public:
 	Internal::EvpPkeyPtr key;
@@ -24,7 +24,7 @@ public:
 
 
 
-class PrivateKey::Private
+class PrivateKeyPrivate
 {
 public:
 	Internal::EvpPkeyPtr key;
@@ -33,7 +33,7 @@ public:
 
 
 
-class CertificateRequest::Private
+class CertificateRequestPrivate
 {
 public:
 	Internal::X509RequestPtr request;
@@ -43,7 +43,7 @@ public:
 
 
 
-class Certificate::Private
+class CertificatePrivate
 {
 public:
 	Internal::X509Ptr certificate;
@@ -58,9 +58,9 @@ public:
 	QStringList dnsNames;
 	QList<QHostAddress> ipAddresses;
 	bool hasExtendedKeyUsageExtension = false;
-	QList<ExtendedKeyUsage> extendedKeyUsages;
+	QList<Certificate::ExtendedKeyUsage> extendedKeyUsages;
 	bool hasKeyUsageExtension = false;
-	QList<KeyUsage> keyUsages;
+	QList<Certificate::KeyUsage> keyUsages;
 	QStringList criticalExtensions;
 	bool hasUnsupportedCriticalExtension = false;
 	bool isCa = false;
