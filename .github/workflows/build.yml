@@ -25,3 +25,68 @@ jobs:
           submodules: recursive
       - run: git config --global --add safe.directory $GITHUB_WORKSPACE
       - run: .ci/linux.${{matrix.dist}}/script.sh $GITHUB_WORKSPACE /tmp
+
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Install dependencies
+        run: brew install ninja qtbase qttools qt5compat qthttpserver qtwebsockets qtsvg qca openssl openldap lzo jpeg-turbo libpng
+      - name: Configure
+        run: |
+          set -o pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="$(brew --prefix)" \
+            -DWITH_TESTS=ON -DWITH_TRANSLATIONS=OFF -DWITH_LTO=OFF 2>&1 | tee build.log
+      - name: Build
+        run: |
+          set -o pipefail
+          # -k 0: report all compile errors at once
+          cmake --build build -- -k 0 2>&1 | tee -a build.log
+      - name: Run tests
+        run: |
+          set -o pipefail
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --timeout 300 2>&1 | tee -a build.log
+      # job logs are only readable with authentication, annotations are public: report compiler, linker and test
+      # errors as annotations
+      - name: Report errors
+        if: failure()
+        run: |
+          python3 - build.log <<'PYEOF'
+          import re, sys
+          lines = open(sys.argv[1], errors='replace').read().splitlines()
+          def escape(text):
+              return text.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+          seen = set()
+          count = 0
+          compiler = re.compile(r'^(/[^:]+|[A-Za-z0-9_./-]+):(\d+):(?:\d+:)? (?:fatal )?error: (.*)$')
+          test = re.compile(r'^\s*Loc: \[(.*)\((\d+)\)\]$')
+          for index, line in enumerate(lines):
+              if count >= 50:
+                  break
+              match = compiler.match(line)
+              if match:
+                  path, number, message = match.groups()
+                  path = path.split('/veyon/veyon/', 1)[-1]
+                  key = (path, number, message)
+                  if key not in seen:
+                      seen.add(key)
+                      count += 1
+                      print(f'::error file={path},line={number}::{escape(message)}')
+                  continue
+              if 'Undefined symbols' in line or line.startswith('ld: ') or 'linker command failed' in line or \
+                 'CMake Error' in line or line.startswith('FAIL!') or 'Failed' in line and 'tests failed' not in line:
+                  context = line
+                  if line.startswith('FAIL!') and index + 1 < len(lines):
+                      location = test.match(lines[index + 1])
+                      if location:
+                          context += ' @ ' + location.group(1).split('/veyon/veyon/', 1)[-1] + ':' + location.group(2)
+                  elif 'Undefined symbols' in line or 'CMake Error' in line:
+                      context = '\n'.join(lines[index:index + 8])
+                  if context not in seen:
+                      seen.add(context)
+                      count += 1
+                      print(f'::error::{escape(context)}')
+          print('::error title=Last lines of the log::' + escape('\n'.join(lines[-30:])))
+          PYEOF
