@@ -150,7 +150,7 @@ void FileCollectWorker::initFiles()
 
 	for (auto it = m_files.begin(); it != m_files.end();) // clazy:exclude=detaching-member
 	{
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
 		const auto caseSensitivity = Qt::CaseInsensitive;
 #else
 		const auto caseSensitivity = Qt::CaseSensitive;
