@@ -6,6 +6,8 @@
 #include "CryptoCore.h"
 #include "VeyonCore.h"
 
+namespace Veyon::Platform {
+
 // clazy:exclude=copyable-polymorphic
 
 class VEYON_CORE_EXPORT LogonHelper : public QObject
@@ -21,3 +23,5 @@ public:
 private:
 	void checkPendingLogonTasks();
 };
+
+} // namespace Veyon::Platform

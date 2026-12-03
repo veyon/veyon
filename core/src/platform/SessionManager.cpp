@@ -6,12 +6,14 @@
 #include <QLocalSocket>
 #include <QMutexLocker>
 
-#include "PlatformSessionManager.h"
+#include "SessionManager.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
 
 
-PlatformSessionManager::PlatformSessionManager(QObject* parent) :
+namespace Veyon::Platform {
+
+SessionManager::SessionManager(QObject* parent) :
 	QThread(parent),
 	m_mode(VeyonCore::config().multiSessionModeEnabled() ? Mode::Multi :
 			   VeyonCore::config().activeSessionModeEnabled() ?
@@ -26,7 +28,7 @@ PlatformSessionManager::PlatformSessionManager(QObject* parent) :
 
 
 
-PlatformSessionManager::~PlatformSessionManager()
+SessionManager::~SessionManager()
 {
 	vDebug();
 
@@ -36,7 +38,7 @@ PlatformSessionManager::~PlatformSessionManager()
 
 
 
-void PlatformSessionManager::run()
+void SessionManager::run()
 {
 	if (mode() == Mode::Multi)
 	{
@@ -60,7 +62,7 @@ void PlatformSessionManager::run()
 	QThread::run();
 }
 
-PlatformSessionManager::SessionId PlatformSessionManager::openSession(const PlatformSessionId& platformSessionId)
+SessionManager::SessionId SessionManager::openSession(const PlatformSessionId& platformSessionId)
 {
 	QMutexLocker l(&m_mutex);
 
@@ -84,7 +86,7 @@ PlatformSessionManager::SessionId PlatformSessionManager::openSession(const Plat
 
 
 
-void PlatformSessionManager::closeSession(const PlatformSessionId& platformSessionId)
+void SessionManager::closeSession(const PlatformSessionId& platformSessionId)
 {
 	QMutexLocker l(&m_mutex);
 
@@ -95,7 +97,7 @@ void PlatformSessionManager::closeSession(const PlatformSessionId& platformSessi
 
 
 
-PlatformSessionManager::SessionId PlatformSessionManager::sessionId(const PlatformSessionId& platformSessionId)
+SessionManager::SessionId SessionManager::sessionId(const PlatformSessionId& platformSessionId)
 {
 	QMutexLocker l(&m_mutex);
 
@@ -104,7 +106,7 @@ PlatformSessionManager::SessionId PlatformSessionManager::sessionId(const Platfo
 
 
 
-PlatformSessionManager::SessionId PlatformSessionManager::resolveSessionId(const PlatformSessionId& platformSessionId)
+SessionManager::SessionId SessionManager::resolveSessionId(const PlatformSessionId& platformSessionId)
 {
 	if (VeyonCore::component() == VeyonCore::Component::Service)
 	{
@@ -138,7 +140,7 @@ PlatformSessionManager::SessionId PlatformSessionManager::resolveSessionId(const
 
 
 
-bool PlatformSessionManager::waitForMessage(QLocalSocket* socket)
+bool SessionManager::waitForMessage(QLocalSocket* socket)
 {
 	// wait for acknowledge
 	QElapsedTimer messageTimeoutTimer;
@@ -153,3 +155,5 @@ bool PlatformSessionManager::waitForMessage(QLocalSocket* socket)
 
 	return inMessage.isReadyForReceive();
 }
+
+} // namespace Veyon::Platform

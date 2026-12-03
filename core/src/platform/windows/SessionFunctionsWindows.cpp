@@ -5,7 +5,7 @@
 #include <QCoreApplication>
 #include <QHostInfo>
 #include <QSettings>
-#include "PlatformSessionManager.h"
+#include "SessionManager.h"
 #include "SessionFunctions.h"
 #include "UserFunctions.h"
 #include "VeyonConfiguration.h"
@@ -44,7 +44,7 @@ SessionFunctions::SessionId SessionFunctions::currentSessionId()
 		return DefaultSessionId;
 	}
 
-	return PlatformSessionManager::resolveSessionId(QString::number(currentSession));
+	return SessionManager::resolveSessionId(QString::number(currentSession));
 }
 
 

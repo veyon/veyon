@@ -7,8 +7,8 @@
 
 #include "AuthenticationLimiter.h"
 #include "LinuxLogind.h"
-#include "PlatformSessionManager.h"
 #include "ServiceDataManager.h"
+#include "SessionManager.h"
 #include "VeyonCore.h"
 
 #include <sys/types.h>
@@ -56,5 +56,5 @@ private:
 	const std::shared_ptr<AuthenticationLimiter> m_authenticationLimiter{AuthenticationLimiter::create()};
 
 	ServiceDataManager m_dataManager{};
-	PlatformSessionManager m_sessionManager{};
+	Veyon::Platform::SessionManager m_sessionManager{};
 };

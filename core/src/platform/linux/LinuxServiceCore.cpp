@@ -305,7 +305,7 @@ void LinuxServiceCore::run()
 	// on a slow system right after login) without any later event retriggering it
 	QTimer serverWatchdog;
 	connect(&serverWatchdog, &QTimer::timeout, this, [this]() {
-		if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi &&
+		if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi &&
 			m_serverProcesses.isEmpty() && m_deferredServerSessions.isEmpty())
 		{
 			startServers();
@@ -345,7 +345,7 @@ void LinuxServiceCore::stopServer(const QString& login1SessionId, const QDBusObj
 		stopServer(sessionPath);
 
 		// make sure to (re-)start server instances for preempted/suspended sessions such as the login manager session
-		if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi)
+		if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi)
 		{
 			startServers();
 		}
@@ -391,7 +391,7 @@ void LinuxServiceCore::startServers()
 	{
 		if (m_serverProcesses.contains(s) == false &&
 			m_deferredServerSessions.contains(s) == false &&
-			(m_sessionManager.mode() == PlatformSessionManager::Mode::Multi || m_serverProcesses.isEmpty()))
+			(m_sessionManager.mode() == Veyon::Platform::SessionManager::Mode::Multi || m_serverProcesses.isEmpty()))
 		{
 			startServer(s);
 		}
@@ -454,7 +454,7 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 		return;
 	}
 
-	if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi)
+	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi)
 	{
 		// make sure no other server is still running
 		stopAllServers();
@@ -703,7 +703,7 @@ void LinuxServiceCore::checkSessionState(const QString& sessionPath)
 
 		// as when a session is removed: (re-)start servers for other sessions, e.g. the one
 		// preempted by the closing session
-		if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi)
+		if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi)
 		{
 			startServers();
 		}

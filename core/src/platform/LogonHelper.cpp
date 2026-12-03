@@ -8,6 +8,8 @@
 #include "UserFunctions.h"
 
 
+namespace Veyon::Platform {
+
 LogonHelper::LogonHelper(QObject* parent) :
 	QObject(parent)
 {
@@ -47,3 +49,5 @@ void LogonHelper::checkPendingLogonTasks()
 		}
 	}
 }
+
+} // namespace Veyon::Platform

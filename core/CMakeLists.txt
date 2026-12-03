@@ -258,8 +258,8 @@ set(platform_shared_SOURCES
 	src/platform/LogonHelper.h
 	src/platform/PersistentLogonCredentials.cpp
 	src/platform/PersistentLogonCredentials.h
-	src/platform/PlatformSessionManager.cpp
-	src/platform/PlatformSessionManager.h
+	src/platform/SessionManager.cpp
+	src/platform/SessionManager.h
 	src/platform/ServiceDataManager.cpp
 	src/platform/ServiceDataManager.h
 	src/platform/ServiceIpcCommandHandler.cpp
