@@ -6,6 +6,7 @@
 #include <QDBusConnectionInterface>
 #include <QDBusReply>
 #include <QDBusObjectPath>
+#include <QDBusServiceWatcher>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusUnixFileDescriptor>
@@ -212,6 +213,32 @@ bool PortalSession::registerHostAppId()
 
 
 
+void PortalSession::onPortalInstanceUnregistered(const QString& service)
+{
+	// may be delivered after a later start registered with another instance
+	if (service != m_portalInstance)
+	{
+		return;
+	}
+
+	switch (m_state)
+	{
+	case State::CreatingSession:
+	case State::SelectingDevices:
+	case State::SelectingSources:
+	case State::Starting:
+		vWarning() << "xdg-desktop-portal went away while starting the session";
+		close();
+		setState(State::Failed);
+		Q_EMIT failed();
+		break;
+	default:
+		break;
+	}
+}
+
+
+
 QDBusMessage PortalSession::portalCall(const QString& path, const QString& interface, const QString& method,
 									   const QVariantList& arguments) const
 {
@@ -237,6 +264,11 @@ PortalSession::PortalSession(bool persistRestoreToken, QObject* parent) :
 		setState(State::Failed);
 		Q_EMIT failed();
 	});
+
+	// a pending call to a gone portal instance fails, but nothing ends the wait for its Response
+	m_portalInstanceWatcher = new QDBusServiceWatcher({}, m_sessionBus, QDBusServiceWatcher::WatchForUnregistration, this);
+	connect(m_portalInstanceWatcher, &QDBusServiceWatcher::serviceUnregistered, this,
+			&PortalSession::onPortalInstanceUnregistered);
 
 	// xdg-desktop-portal derives the app ID from the process behind the unique name of the
 	// calling connection: from its systemd unit/scope (sd_pid_get_user_unit(), "app-<id>-*.scope")
@@ -305,6 +337,7 @@ void PortalSession::start()
 		Q_EMIT failed();
 		return;
 	}
+	m_portalInstanceWatcher->setWatchedServices(m_portalInstance.isEmpty() ? QStringList{} : QStringList{m_portalInstance});
 
 	// a failed session may still be open at the portal
 	close();

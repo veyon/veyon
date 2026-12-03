@@ -17,6 +17,7 @@
 #include "PortalInputDispatcher.h"
 #include "PortalPointerMapping.h"
 
+class QDBusServiceWatcher;
 class QDeadlineTimer;
 
 /**
@@ -135,6 +136,8 @@ Q_SIGNALS:
 
 private Q_SLOTS:
 	void onPortalResponse(uint response, const QVariantMap& results);
+	// the portal instance of a start that is waiting for a Response left the bus
+	void onPortalInstanceUnregistered(const QString& service);
 
 private:
 	static constexpr int RegistryCallTimeout = 5000;
@@ -200,6 +203,7 @@ private:
 	QDBusConnection m_sessionBus;
 	// unique name of the portal instance which answered Register()
 	QString m_portalInstance;
+	QDBusServiceWatcher* m_portalInstanceWatcher = nullptr;
 	OrgFreedesktopPortalRequestInterface* m_requestInterface{nullptr};
 	PortalInputDispatcher m_inputDispatcher{this};
 

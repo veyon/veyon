@@ -199,6 +199,14 @@ public:
 			return true;
 		}
 
+		if (message.interface() == TestInterface && method == QLatin1String("DropResponses"))
+		{
+			// like a consent dialog nobody answers
+			m_dropResponses = true;
+			connection.send(message.createReply());
+			return true;
+		}
+
 		if (message.interface() == TestInterface && method == QLatin1String("DenyNextStart"))
 		{
 			m_denyNextStart = true;
@@ -437,6 +445,11 @@ private:
 
 		connection.send(message.createReply({QVariant::fromValue(QDBusObjectPath(requestPath))}));
 
+		if (m_dropResponses)
+		{
+			return;
+		}
+
 		QTimer::singleShot(10, this, [connection, requestPath, response, results]() {
 			auto responseSignal = QDBusMessage::createSignal(requestPath, QStringLiteral("org.freedesktop.portal.Request"),
 															 QStringLiteral("Response"));
@@ -454,6 +467,7 @@ private:
 	QStringList m_restoreTokens;
 	int m_sessionCount = 0;
 	bool m_denyNextStart = false;
+	bool m_dropResponses = false;
 	QPoint m_streamPosition;
 	QSize m_streamSize{1920, 1080};
 	bool m_rejectAllMotions = false;
@@ -1001,6 +1015,28 @@ private Q_SLOTS:
 
 		session.close();
 		restartPortal();
+	}
+
+	// the portal goes away while the consent dialog is open: the start fails, so that it is retried
+	void goneInstanceFailsPendingStart()
+	{
+		PortalSession session(false);
+		QSignalSpy failedSpy(&session, &PortalSession::failed);
+		QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(
+			FakePortalService, FakePortalObjectPath, TestInterface, QStringLiteral("DropResponses")));
+		session.start();
+		QCOMPARE(session.state(), PortalSession::State::CreatingSession);
+		QTest::qWait(100);
+		QCOMPARE(session.state(), PortalSession::State::CreatingSession);
+
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("went away while starting")));
+		stopPortal();
+		QTRY_COMPARE(failedSpy.size(), 1);
+		QCOMPARE(session.state(), PortalSession::State::Failed);
+
+		QVERIFY(startPortal());
+		QVERIFY(startSession(session));
+		QCOMPARE(failedSpy.size(), 1);
 	}
 
 	// e.g. at login: the start fails while the portal doesn't reply, the restart succeeds
