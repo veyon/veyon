@@ -379,10 +379,12 @@ private Q_SLOTS:
 		QTRY_COMPARE_WITH_TIMEOUT(m_service.completed.size(), expected.size(), 3000);
 		QCOMPARE(m_service.received, expected);
 		// the release without reply is reported as such, so that its sender can retry it
-		QTRY_COMPARE(results, (QStringList{QStringLiteral("hang-release:%1").arg(int(Result::NoReply)),
-										   QStringLiteral("release-1:%1").arg(int(Result::Accepted)),
-										   QStringLiteral("motion-2:%1").arg(int(Result::Accepted)),
-										   QStringLiteral("release-2:%1").arg(int(Result::Accepted))}));
+		QTRY_COMPARE(results, (QStringList{
+								  QStringLiteral("hang-release:%1").arg(int(Result::NoReply)),
+								  QStringLiteral("release-1:%1").arg(int(Result::Accepted)),
+								  QStringLiteral("motion-2:%1").arg(int(Result::Accepted)),
+								  QStringLiteral("release-2:%1").arg(int(Result::Accepted)),
+							  }));
 		QCOMPARE(failures, 0);
 		QCOMPARE(dispatcher.hasFailed(), false);
 	}

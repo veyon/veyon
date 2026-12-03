@@ -10,8 +10,8 @@
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
-#include <QDBusMetaType>
 #include <QDBusMessage>
+#include <QDBusMetaType>
 #include <QDBusUnixFileDescriptor>
 #include <QDBusVirtualObject>
 #include <QFile>
@@ -1066,8 +1066,12 @@ private Q_SLOTS:
 		session.close();
 		QTRY_VERIFY(closedSessions().contains(SessionPathPrefix + QString::number(sessionNumber)));
 		const auto input = forwardedInput(sessionNumber);
-		QCOMPARE(input, (QStringList{keyEvent(sessionNumber, 'r', 1), pointerEvent(sessionNumber, 10, 10),
-									 buttonEvent(sessionNumber, BTN_LEFT, 1), buttonEvent(sessionNumber, BTN_LEFT, 0)}));
+		QCOMPARE(input, (QStringList{
+							keyEvent(sessionNumber, 'r', 1),
+							pointerEvent(sessionNumber, 10, 10),
+							buttonEvent(sessionNumber, BTN_LEFT, 1),
+							buttonEvent(sessionNumber, BTN_LEFT, 0),
+						}));
 		QCOMPARE(rejectedInput(sessionNumber).size(), 1);
 	}
 

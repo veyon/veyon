@@ -4,10 +4,10 @@
 
 #include <QDBusPendingCallWatcher>
 
-#include <algorithm>
-
 #include "PortalInputDispatcher.h"
 #include "VeyonCore.h"
+
+#include <algorithm>
 
 
 PortalInputDispatcher::PortalInputDispatcher(QObject* parent) :
@@ -136,7 +136,7 @@ bool PortalInputDispatcher::isRejectedPosition(RequestType type, const QDBusErro
 	// xdg-desktop-portal replies with org.freedesktop.DBus.Error.Failed "Invalid position" to
 	// positions outside of the stream, while a closed session is AccessDenied ("Invalid session")
 	return type == RequestType::PointerMotion &&
-		   (error.type() == QDBusError::Failed || error.type() == QDBusError::InvalidArgs);
+		(error.type() == QDBusError::Failed || error.type() == QDBusError::InvalidArgs);
 }
 
 
@@ -235,7 +235,8 @@ void PortalInputDispatcher::handleTimeout(const QDBusError& error, const Complet
 		return pendingRequest.type == RequestType::PointerMotion;
 	});
 	const auto lastMotionIndex = lastMotion == m_pendingRequests.crend() ?
-									 -1 : int(std::distance(lastMotion, m_pendingRequests.crend())) - 1;
+		-1 :
+		int(std::distance(lastMotion, m_pendingRequests.crend())) - 1;
 
 	QQueue<PendingRequest> keptRequests;
 	for (int i = 0; i < pendingCount; ++i)
