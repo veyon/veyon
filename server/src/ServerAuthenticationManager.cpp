@@ -4,10 +4,11 @@
 #include "AuthenticationCredentials.h"
 #include "CryptoCore.h"
 #include "Filesystem.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "ServerAuthenticationManager.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
+#include "platform/UserFunctions.h"
 
 
 ServerAuthenticationManager::ServerAuthenticationManager(QObject* parent) :

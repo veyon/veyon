@@ -7,7 +7,7 @@
 #include <QSettings>
 #include "WindowsCoreFunctions.h"
 #include "PlatformSessionManager.h"
-#include "PlatformUserFunctions.h"
+#include "UserFunctions.h"
 #include "VeyonConfiguration.h"
 #include "WindowsPlatformConfiguration.h"
 #include "SessionFunctions.h"

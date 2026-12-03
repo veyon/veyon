@@ -11,8 +11,8 @@
 #include "PlatformPluginInterface.h"
 #include "ServiceFunctions.h"
 #include "SessionFunctions.h"
+#include "UserFunctions.h"
 #include "WindowsCoreFunctions.h"
-#include "WindowsUserFunctions.h"
 
 class QWindow;
 
@@ -90,9 +90,9 @@ public:
 		return m_sessionFunctions;
 	}
 
-	PlatformUserFunctions& userFunctions() override
+	Veyon::Platform::UserFunctions& userFunctions() override
 	{
-		return m_windowsUserFunctions;
+		return m_userFunctions;
 	}
 
 	ConfigurationPage* createConfigurationPage() override;
@@ -104,6 +104,6 @@ private:
 	Veyon::Platform::NetworkFunctions m_networkFunctions{};
 	Veyon::Platform::ServiceFunctions m_serviceFunctions{};
 	Veyon::Platform::SessionFunctions m_sessionFunctions{};
-	WindowsUserFunctions m_windowsUserFunctions{};
+	Veyon::Platform::UserFunctions m_userFunctions{};
 	QWindow* m_dummyWindow{nullptr};
 };

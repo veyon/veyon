@@ -7,7 +7,8 @@
 
 #include "LocalCredentialsVerifier.h"
 #include "PasswordDialog.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
+#include "platform/UserFunctions.h"
 
 #include "ui_PasswordDialog.h"
 
@@ -18,7 +19,7 @@ PasswordDialog::PasswordDialog(QWidget* parent) :
 {
 	ui->setupUi(this);
 
-	ui->username->setText(VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName));
+	ui->username->setText(VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName));
 
 	if (ui->username->text().isEmpty() == false)
 	{

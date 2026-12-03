@@ -22,7 +22,7 @@
 #include "MonitoringMode.h"
 #include "NetworkObjectDirectory.h"
 #include "NetworkObjectDirectoryManager.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "ScreenshotManagementPanel.h"
 #include "SlideshowPanel.h"
 #include "SpotlightPanel.h"
@@ -30,6 +30,7 @@
 #include "UserConfig.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
+#include "platform/UserFunctions.h"
 
 #include "ui_MainWindow.h"
 
@@ -299,7 +300,7 @@ bool MainWindow::initAccessControl()
 	{
 		const auto accessingUser = VeyonCore::authenticationCredentials().hasCredentials(AuthenticationCredentials::Type::UserLogon) ?
 			VeyonCore::authenticationCredentials().logonUsername() :
-			VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName);
+			VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName);
 		const auto accessControlResult = VeyonCore::builtinFeatures().accessControlProvider().checkAccess(accessingUser,
 																										  QHostAddress(QHostAddress::LocalHost).toString(),
 																										  {});

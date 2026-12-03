@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "PlatformPluginInterface.h"
-#include "PlatformUserFunctions.h"
+#include "UserFunctions.h"
 #include "VeyonConfiguration.h"
 #include "WindowsInterferingWindows.h"
 #include "WindowsPlatformConfiguration.h"

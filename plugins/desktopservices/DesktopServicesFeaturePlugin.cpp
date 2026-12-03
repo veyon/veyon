@@ -15,11 +15,12 @@
 #include "ObjectManager.h"
 #include "OpenWebsiteDialog.h"
 #include "PlatformCoreFunctions.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "StartAppDialog.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
+#include "platform/UserFunctions.h"
 
 
 DesktopServicesFeaturePlugin::DesktopServicesFeaturePlugin(QObject* parent) :
@@ -370,7 +371,7 @@ void DesktopServicesFeaturePlugin::runApplicationAsUser(const QString& commandLi
 	}
 
 	VeyonCore::platform().coreFunctions().runProgramAsUser(program, parameters,
-														   VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName),
+														   VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName),
 														   VeyonCore::platform().coreFunctions().activeDesktopName());
 }
 

@@ -149,9 +149,9 @@ void ComputerManager::updateUser(const ComputerControlInterface::Pointer& contro
 			}
 		}
 
-		if ((m_guestUserProperty == PlatformUserFunctions::UserProperty::LoginName &&
+		if ((m_guestUserProperty == Veyon::Platform::UserFunctions::UserProperty::LoginName &&
 			 controlInterface->userLoginName() == m_guestUserValue) ||
-			(m_guestUserProperty == PlatformUserFunctions::UserProperty::FullName &&
+			(m_guestUserProperty == Veyon::Platform::UserFunctions::UserProperty::FullName &&
 			 controlInterface->userFullName() == m_guestUserValue))
 		{
 			VeyonCore::builtinFeatures().monitoringMode().identifyUser({controlInterface});

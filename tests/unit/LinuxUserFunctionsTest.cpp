@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// LinuxUserFunctions::setUserEnvironment(): HOME, USER, LOGNAME and SHELL of the server environment
+// LinuxUserAccounts::setUserEnvironment(): HOME, USER, LOGNAME and SHELL of the server environment
 // are taken from the password database instead of the merged session environment
 
 #include <QDir>
@@ -10,7 +10,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-#include "LinuxUserFunctions.h"
+#include "LinuxUserAccounts.h"
 
 #include <pwd.h>
 #include <unistd.h>
@@ -36,7 +36,7 @@ private Q_SLOTS:
 		environment.insert(QStringLiteral("XDG_DATA_HOME"), home + QStringLiteral("/.local/share"));
 		environment.insert(QStringLiteral("XDG_RUNTIME_DIR"), QStringLiteral("/run/user/1000"));
 
-		QVERIFY(LinuxUserFunctions::setUserEnvironment(environment, getuid()));
+		QVERIFY(LinuxUserAccounts::setUserEnvironment(environment, getuid()));
 
 		QCOMPARE(environment.value(QStringLiteral("HOME")), home);
 		QCOMPARE(environment.value(QStringLiteral("USER")), userName);
@@ -65,7 +65,7 @@ private Q_SLOTS:
 		environment.insert(QStringLiteral("XDG_STATE_HOME"), homeLink);
 		environment.insert(QStringLiteral("XDG_CONFIG_HOME"), QStringLiteral(".config"));
 
-		QVERIFY(LinuxUserFunctions::setUserEnvironment(environment, getuid()));
+		QVERIFY(LinuxUserAccounts::setUserEnvironment(environment, getuid()));
 
 		QCOMPARE(environment.value(QStringLiteral("XDG_CACHE_HOME")), userDirectory.path());
 		QCOMPARE(environment.value(QStringLiteral("XDG_STATE_HOME")), homeLink);
@@ -80,7 +80,7 @@ private Q_SLOTS:
 		QProcessEnvironment environment;
 		environment.insert(QStringLiteral("HOME"), QStringLiteral("/"));
 
-		QVERIFY(LinuxUserFunctions::setUserEnvironment(environment, LinuxUserFunctions::InvalidUserId - 1) == false);
+		QVERIFY(LinuxUserAccounts::setUserEnvironment(environment, LinuxUserAccounts::InvalidUserId - 1) == false);
 		QCOMPARE(environment.value(QStringLiteral("HOME")), QStringLiteral("/"));
 	}
 };

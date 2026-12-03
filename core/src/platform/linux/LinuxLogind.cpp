@@ -410,3 +410,36 @@ bool LinuxLogind::isGraphical(const QString& session)
 		type == Type::Wayland ||
 		type == Type::Mir;
 }
+
+
+
+QVariant LinuxLogind::getUserProperty(const QString& userPath, const QString& property, bool logErrors)
+{
+	QDBusInterface loginManager(QStringLiteral("org.freedesktop.login1"),
+								userPath,
+								QStringLiteral("org.freedesktop.DBus.Properties"),
+								QDBusConnection::systemBus());
+
+	if (loginManager.connection().isConnected() == false)
+	{
+		vDebug() << "system bus not connected";
+		return {};
+	}
+
+	const QDBusReply<QDBusVariant> reply = loginManager.call(QStringLiteral("Get"),
+															 QStringLiteral("org.freedesktop.login1.User"),
+															 property);
+
+	if (reply.isValid() == false)
+	{
+		if (logErrors)
+		{
+			vCritical() << "Could not query property" << property
+						<< "of user" << userPath
+						<< "error:" << reply.error().message();
+		}
+		return {};
+	}
+
+	return reply.value().variant();
+}

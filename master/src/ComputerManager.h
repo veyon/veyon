@@ -6,7 +6,7 @@
 #include "CheckableItemProxyModel.h"
 #include "ComputerControlInterface.h"
 #include "NetworkObjectDirectory.h"
-#include "PlatformUserFunctions.h"
+#include "platform/UserFunctions.h"
 
 class QHostAddress;
 class NetworkObjectDirectory;
@@ -82,6 +82,6 @@ private:
 	QStringList m_localHostNames;
 	QList<QHostAddress> m_localHostAddresses;
 
-	const PlatformUserFunctions::UserProperty m_guestUserProperty;
+	const Veyon::Platform::UserFunctions::UserProperty m_guestUserProperty;
 	const QString m_guestUserValue;
 };

@@ -10,10 +10,10 @@
 #include "NetworkObjectDirectory.h"
 #include "NetworkObjectDirectoryManager.h"
 #include "PlatformPluginInterface.h"
-#include "PlatformUserFunctions.h"
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
+#include "platform/UserFunctions.h"
 
 
 AccessControlProvider::AccessControlProvider() :
@@ -146,7 +146,7 @@ AccessControlProvider::CheckResult AccessControlProvider::checkAccess(const QStr
 	{
 		const auto rule = processAccessControlRules(accessingUser,
 													accessingComputer,
-													VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName),
+													VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName),
 													HostAddress::localFQDN(),
 													connectedUsers);
 		// a condition evaluated without directory data would select the wrong rule
@@ -257,7 +257,7 @@ bool AccessControlProvider::isAccessToLocalComputerDenied() const
 		return false;
 	}
 
-	return isAccessDeniedForLocalState(VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName),
+	return isAccessDeniedForLocalState(VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName),
 									   HostAddress::localFQDN());
 }
 

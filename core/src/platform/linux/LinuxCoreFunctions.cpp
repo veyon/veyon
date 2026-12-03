@@ -23,9 +23,10 @@
 #include "LinuxCoreFunctions.h"
 #include "LinuxDBusInterfaces.h"
 #include "LinuxSessionControl.h"
-#include "LinuxUserFunctions.h"
-#include "PlatformUserFunctions.h"
+#include "LinuxUserAccounts.h"
+#include "PlatformPluginInterface.h"
 #include "ProcessHelper.h"
+#include "UserFunctions.h"
 
 #include <X11/XKBlib.h>
 #include <X11/extensions/dpms.h>
@@ -59,8 +60,8 @@ LinuxCoreFunctions::LinuxCoreFunctions() :
 
 bool LinuxCoreFunctions::prepareSessionBusAccess()
 {
-	const auto currentUser = VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName);
-	const auto uid = LinuxUserFunctions::userIdFromName(currentUser);
+	const auto currentUser = VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName);
+	const auto uid = LinuxUserAccounts::userIdFromName(currentUser);
 	if (uid > 0)
 	{
 		if (seteuid(uid) == 0)
@@ -347,15 +348,15 @@ bool LinuxCoreFunctions::runProgramAsUser(const QString& program, const QStringL
 {
 	Q_UNUSED(desktop);
 
-	const auto uid = LinuxUserFunctions::userIdFromName(username);
-	if (uid == LinuxUserFunctions::InvalidUserId)
+	const auto uid = LinuxUserAccounts::userIdFromName(username);
+	if (uid == LinuxUserAccounts::InvalidUserId)
 	{
 		vCritical() << "failed to resolve uid from username" << username;
 		return false;
 	}
 
-	const auto gid = LinuxUserFunctions::userGroupIdFromName(username);
-	if (gid == LinuxUserFunctions::InvalidGroupId)
+	const auto gid = LinuxUserAccounts::userGroupIdFromName(username);
+	if (gid == LinuxUserAccounts::InvalidGroupId)
 	{
 		vCritical() << "failed to resolve gid from username" << username;
 		return false;

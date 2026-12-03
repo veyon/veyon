@@ -11,9 +11,10 @@
 #include "Filesystem.h"
 #include "IpcConnection.h"
 #include "PlatformCoreFunctions.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
+#include "platform/UserFunctions.h"
 
 #include <memory>
 
@@ -138,7 +139,7 @@ bool FeatureWorkerManager::startUnmanagedSessionWorker(Feature::Uid featureUid)
 
 	vDebug() << "Starting worker (unmanaged session process) for feature" << featureUid;
 
-	const auto currentUser = VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName);
+	const auto currentUser = VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName);
 	if (currentUser.isEmpty())
 	{
 		vDebug() << "could not determine current user - probably a console session with logon screen";

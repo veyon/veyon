@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "PlatformPluginInterface.h"
-#include "PlatformUserFunctions.h"
 #include "SystemUserGroupsPlugin.h"
+#include "platform/UserFunctions.h"
 
 
 SystemUserGroupsPlugin::SystemUserGroupsPlugin(QObject* parent) :

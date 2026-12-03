@@ -8,6 +8,7 @@
 
 #include "ComputerControlInterface.h"
 #include "FeatureManager.h"
+#include "PlatformPluginInterface.h"
 #include "WebApiAuthenticationProxy.h"
 #include "WebApiConfiguration.h"
 #include "WebApiController.h"

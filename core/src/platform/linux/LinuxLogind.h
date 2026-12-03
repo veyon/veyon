@@ -87,6 +87,9 @@ public:
 
 	static QString currentSessionPath(bool ignoreErrors = false);
 
+	// property of a user object of logind
+	static QVariant getUserProperty(const QString& userPath, const QString& property, bool logErrors = true);
+
 	static QString kdeSessionVersionEnvVarName()
 	{
 		return QStringLiteral("KDE_SESSION_VERSION");

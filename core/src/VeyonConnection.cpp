@@ -4,12 +4,13 @@
 #include "AuthenticationCredentials.h"
 #include "AuthenticationProxy.h"
 #include "CryptoCore.h"
-#include "PlatformUserFunctions.h"
+#include "PlatformPluginInterface.h"
 #include "SocketDevice.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
 #include "VeyonConnection.h"
 #include "VncFeatureMessageEvent.h"
+#include "platform/UserFunctions.h"
 #include "rfb/rfbclient.h"
 
 
@@ -257,7 +258,7 @@ bool VeyonConnection::authenticate(VeyonConnection* connection, QIODevice& socke
 	}
 	else
 	{
-		authReplyMessage.write(VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName));
+		authReplyMessage.write(VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName));
 	}
 
 	if (authReplyMessage.send() == false)
