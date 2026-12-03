@@ -206,7 +206,7 @@ FilesystemFunctions::LogFileDirectory FilesystemFunctions::prepareLogFileDirecto
 
 
 
-Veyon::Platform::CoreFunctions::ProcessId FilesystemFunctions::findFileLockingProcess(const QString& filePath) const
+CoreFunctions::ProcessId FilesystemFunctions::findFileLockingProcess(const QString& filePath) const
 {
 	QStringList pidsWithOpenFile;
 	QDir procDir(QStringLiteral("/proc"));
@@ -236,7 +236,7 @@ Veyon::Platform::CoreFunctions::ProcessId FilesystemFunctions::findFileLockingPr
 		}
 	}
 
-	return Veyon::Platform::CoreFunctions::InvalidProcessId;
+	return CoreFunctions::InvalidProcessId;
 }
 
 } // namespace Veyon::Platform

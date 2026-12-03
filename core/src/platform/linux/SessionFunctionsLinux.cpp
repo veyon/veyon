@@ -2,29 +2,23 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QCoreApplication>
-#include <QDBusReply>
-#include <QDateTime>
-#include <QHostInfo>
 #include <QProcessEnvironment>
 #include <QSettings>
 
-#include "CoreFunctions.h"
 #include "LinuxLogind.h"
 #include "SessionFunctions.h"
 #include "SessionManager.h"
 
 namespace Veyon::Platform {
 
+// no state on Linux, so d stays null; defined only for the destructor of std::unique_ptr
 class SessionFunctionsPrivate
 {
 };
 
 
 
-SessionFunctions::SessionFunctions() :
-	d(std::make_unique<SessionFunctionsPrivate>())
-{
-}
+SessionFunctions::SessionFunctions() = default;
 
 
 
@@ -56,13 +50,6 @@ QString SessionFunctions::currentSessionClientAddress() const
 QString SessionFunctions::currentSessionClientName() const
 {
 	return currentSessionClientAddress();
-}
-
-
-
-QString SessionFunctions::currentSessionHostName() const
-{
-	return QHostInfo::localHostName();
 }
 
 

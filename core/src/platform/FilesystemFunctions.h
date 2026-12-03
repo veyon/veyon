@@ -50,7 +50,7 @@ public:
 	// creates or validates the log file directory of this process; fails closed with the reason
 	[[nodiscard]] LogFileDirectory prepareLogFileDirectory(const QString& baseDirectory);
 
-	Veyon::Platform::CoreFunctions::ProcessId findFileLockingProcess(const QString& filePath) const;
+	CoreFunctions::ProcessId findFileLockingProcess(const QString& filePath) const;
 };
 
 } // namespace Veyon::Platform

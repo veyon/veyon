@@ -71,7 +71,7 @@ private:
 	// service functions)
 	InputDeviceFunctions m_inputDeviceFunctions{};
 
-	// state of the process setup, destroyed before the functions
+	// state of the process setup, destroyed before the functions; null on OSes without state
 	std::unique_ptr<PlatformPrivate> d;
 };
 

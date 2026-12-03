@@ -44,14 +44,14 @@ static void abortOnSignal(int signal)
 
 namespace Veyon::Platform {
 
+// no state on Linux, so d stays null; defined only for the destructor of std::unique_ptr
 class PlatformPrivate
 {
 };
 
 
 
-Platform::Platform() :
-	d(std::make_unique<PlatformPrivate>())
+Platform::Platform()
 {
 	// make sure to load global config from default config dirs independent of environment variables
 	qunsetenv("XDG_CONFIG_DIRS");

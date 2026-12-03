@@ -23,71 +23,41 @@
 
 namespace Veyon::Platform {
 
+static constexpr int ConsoleOutputBufferSize = 256;
+static constexpr size_t ScreenSaverSettingsCount = 3;
+
+static constexpr auto ShutdownFlags = SHUTDOWN_FORCE_OTHERS | SHUTDOWN_FORCE_SELF;
+static constexpr auto ShutdownReason = SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED;
+
+static constexpr std::array<UINT, ScreenSaverSettingsCount> ScreenSaverSettingsGetList = {
+	SPI_GETLOWPOWERTIMEOUT,
+	SPI_GETPOWEROFFTIMEOUT,
+	SPI_GETSCREENSAVETIMEOUT};
+
+static constexpr std::array<UINT, ScreenSaverSettingsCount> ScreenSaverSettingsSetList = {
+	SPI_SETLOWPOWERTIMEOUT,
+	SPI_SETPOWEROFFTIMEOUT,
+	SPI_SETSCREENSAVETIMEOUT};
+
+
+
 class CoreFunctionsPrivate
 {
 public:
-	CoreFunctionsPrivate() = default;
-	~CoreFunctionsPrivate();
-
-	bool applyConfiguration();
-
-	bool prepareSessionBusAccess() { return false; }
-
-	void initNativeLoggingSystem(const QString& appName);
-	void writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel);
-
-
-	void reboot();
-	void powerDown(bool installUpdates);
-
-	void raiseWindow(QWidget* widget, bool stayOnTop);
-
-	void disableScreenSaver();
-	void restoreScreenSaverSettings();
-
-	void setSystemUiState(bool enabled);
-
-	QString activeDesktopName();
-
-	bool isRunningAsAdmin() const;
-	bool runProgramAsAdmin(const QString& program, const QStringList& parameters);
-
-	bool runProgramAsUser(const QString& program,
-						  const QStringList& parameters,
-						  const QString& username,
-						  const QString& desktop,
-						  const QByteArray& stdInData);
-
-	QString genericUrlHandler() const;
-
-	QString queryDisplayDeviceName(const QScreen& screen) const;
-
-	QString getApplicationName(CoreFunctions::ProcessId processId) const;
-
-private:
-	static constexpr int ConsoleOutputBufferSize = 256;
-	static constexpr size_t ScreenSaverSettingsCount = 3;
-
-	static constexpr auto ShutdownFlags = SHUTDOWN_FORCE_OTHERS | SHUTDOWN_FORCE_SELF;
-	static constexpr auto ShutdownReason = SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED;
-
-	const std::array<UINT, ScreenSaverSettingsCount> ScreenSaverSettingsGetList = {
-		SPI_GETLOWPOWERTIMEOUT,
-		SPI_GETPOWEROFFTIMEOUT,
-		SPI_GETSCREENSAVETIMEOUT};
-
-	const std::array<UINT, ScreenSaverSettingsCount> ScreenSaverSettingsSetList = {
-		SPI_SETLOWPOWERTIMEOUT,
-		SPI_SETPOWEROFFTIMEOUT,
-		SPI_SETSCREENSAVETIMEOUT};
-
-	static void setTaskbarState(bool enabled);
-	static void setStartMenuState(bool enabled);
-	static void setDesktopState(bool enabled);
-
-	CXEventLog* m_eventLog{nullptr};
+	std::unique_ptr<CXEventLog> m_eventLog;
 	std::array<UINT, ScreenSaverSettingsCount> m_screenSaverSettings{};
 };
+
+
+
+CoreFunctions::CoreFunctions() :
+	d(std::make_unique<CoreFunctionsPrivate>())
+{
+}
+
+
+
+CoreFunctions::~CoreFunctions() = default;
 
 
 
@@ -122,14 +92,7 @@ static bool configureSoftwareSAS(bool enabled)
 }
 
 
-CoreFunctionsPrivate::~CoreFunctionsPrivate()
-{
-	delete m_eventLog;
-}
-
-
-
-bool CoreFunctionsPrivate::applyConfiguration()
+bool CoreFunctions::applyConfiguration()
 {
 	WindowsPlatformConfiguration config(&VeyonCore::config());
 
@@ -147,18 +110,25 @@ bool CoreFunctionsPrivate::applyConfiguration()
 
 
 
-void CoreFunctionsPrivate::initNativeLoggingSystem(const QString& appName)
+bool CoreFunctions::prepareSessionBusAccess()
+{
+	return false;
+}
+
+
+
+void CoreFunctions::initNativeLoggingSystem(const QString& appName)
 {
 	SetConsoleOutputCP(CP_UTF8);
 	setvbuf(stdout, nullptr, _IOFBF, ConsoleOutputBufferSize);
 	setvbuf(stderr, nullptr, _IOFBF, ConsoleOutputBufferSize);
 
-	m_eventLog = new CXEventLog(WindowsStrings::toConstWCharArray(appName));
+	d->m_eventLog = std::make_unique<CXEventLog>(WindowsStrings::toConstWCharArray(appName));
 }
 
 
 
-void CoreFunctionsPrivate::writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel)
+void CoreFunctions::writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel)
 {
 	int messageType = -1;
 
@@ -171,15 +141,15 @@ void CoreFunctionsPrivate::writeToNativeLoggingSystem(const QString& message, Lo
 		break;
 	}
 
-	if (messageType > 0 && m_eventLog)
+	if (messageType > 0 && d->m_eventLog)
 	{
-		m_eventLog->Write(static_cast<WORD>(messageType), WindowsStrings::toConstWCharArray(message));
+		d->m_eventLog->Write(static_cast<WORD>(messageType), WindowsStrings::toConstWCharArray(message));
 	}
 }
 
 
 
-void CoreFunctionsPrivate::reboot()
+void CoreFunctions::reboot()
 {
 	WindowsSecurity::enablePrivilege(SE_SHUTDOWN_NAME, true);
 	InitiateShutdown(nullptr, nullptr, 0, ShutdownFlags | SHUTDOWN_RESTART, ShutdownReason);
@@ -187,7 +157,7 @@ void CoreFunctionsPrivate::reboot()
 
 
 
-void CoreFunctionsPrivate::powerDown(bool installUpdates)
+void CoreFunctions::powerDown(bool installUpdates)
 {
 	WindowsSecurity::enablePrivilege(SE_SHUTDOWN_NAME, true);
 	InitiateShutdown(nullptr, nullptr, 0,
@@ -216,7 +186,7 @@ static QWindow* windowForWidget(const QWidget* widget)
 
 
 
-void CoreFunctionsPrivate::raiseWindow(QWidget* widget, bool stayOnTop)
+void CoreFunctions::raiseWindow(QWidget* widget, bool stayOnTop)
 {
 	widget->activateWindow();
 	widget->raise();
@@ -232,11 +202,11 @@ void CoreFunctionsPrivate::raiseWindow(QWidget* widget, bool stayOnTop)
 
 
 
-void CoreFunctionsPrivate::disableScreenSaver()
+void CoreFunctions::disableScreenSaver()
 {
 	for (size_t i = 0; i < ScreenSaverSettingsCount; ++i)
 	{
-		SystemParametersInfo(ScreenSaverSettingsGetList.at(i), 0, &m_screenSaverSettings.at(i), 0);
+		SystemParametersInfo(ScreenSaverSettingsGetList.at(i), 0, &d->m_screenSaverSettings.at(i), 0);
 		SystemParametersInfo(ScreenSaverSettingsSetList.at(i), 0, nullptr, 0);
 	}
 
@@ -245,11 +215,11 @@ void CoreFunctionsPrivate::disableScreenSaver()
 
 
 
-void CoreFunctionsPrivate::restoreScreenSaverSettings()
+void CoreFunctions::restoreScreenSaverSettings()
 {
 	for (size_t i = 0; i < ScreenSaverSettingsCount; ++i)
 	{
-		SystemParametersInfo(ScreenSaverSettingsSetList.at(i), m_screenSaverSettings.at(i), nullptr, 0);
+		SystemParametersInfo(ScreenSaverSettingsSetList.at(i), d->m_screenSaverSettings.at(i), nullptr, 0);
 	}
 
 	SetThreadExecutionState(ES_CONTINUOUS);
@@ -257,7 +227,53 @@ void CoreFunctionsPrivate::restoreScreenSaverSettings()
 
 
 
-void CoreFunctionsPrivate::setSystemUiState(bool enabled)
+static void setTaskbarState(bool enabled)
+{
+	auto taskbar = FindWindow(L"Shell_TrayWnd", nullptr);
+	auto startButton = FindWindow(L"Start", L"Start");
+	if (startButton == nullptr)
+	{
+		// Win 7
+		startButton = FindWindow(L"Button", L"Start");
+	}
+
+	ShowWindow(taskbar, enabled ? SW_SHOW : SW_HIDE);
+	ShowWindow(startButton, enabled ? SW_SHOW : SW_HIDE);
+
+	EnableWindow(taskbar, enabled);
+	EnableWindow(startButton, enabled);
+}
+
+
+
+static void setStartMenuState(bool enabled)
+{
+	auto startMenu = FindWindow(L"Windows.UI.Core.CoreWindow", L"Start");
+	if (startMenu)
+	{
+		ShowWindow(startMenu, enabled ? SW_SHOWDEFAULT : SW_HIDE);
+	}
+	else
+	{
+		startMenu = FindWindow(L"DV2ControlHost", nullptr);
+		if (enabled == false)
+		{
+			ShowWindow(startMenu, SW_HIDE);
+		}
+		EnableWindow(startMenu, enabled);
+	}
+}
+
+
+
+static void setDesktopState(bool enabled)
+{
+	ShowWindow(FindWindow(L"Progman", nullptr), enabled ? SW_SHOW : SW_HIDE);
+}
+
+
+
+void CoreFunctions::setSystemUiState(bool enabled)
 {
 	WindowsPlatformConfiguration config(&VeyonCore::config());
 
@@ -279,7 +295,7 @@ void CoreFunctionsPrivate::setSystemUiState(bool enabled)
 
 
 
-QString CoreFunctionsPrivate::activeDesktopName()
+QString CoreFunctions::activeDesktopName()
 {
 	QString desktopName;
 
@@ -296,7 +312,7 @@ QString CoreFunctionsPrivate::activeDesktopName()
 
 
 
-bool CoreFunctionsPrivate::isRunningAsAdmin() const
+bool CoreFunctions::isRunningAsAdmin() const
 {
 	BOOL runningAsAdmin = false;
 	SmartSID adminGroupSid;
@@ -321,7 +337,7 @@ bool CoreFunctionsPrivate::isRunningAsAdmin() const
 
 
 
-bool CoreFunctionsPrivate::runProgramAsAdmin(const QString& program, const QStringList& parameters)
+bool CoreFunctions::runProgramAsAdmin(const QString& program, const QStringList& parameters)
 {
 	const auto parametersJoined = parameters.join(QLatin1Char(' '));
 
@@ -343,11 +359,11 @@ bool CoreFunctionsPrivate::runProgramAsAdmin(const QString& program, const QStri
 
 
 
-bool CoreFunctionsPrivate::runProgramAsUser(const QString& program,
-											const QStringList& parameters,
-											const QString& username,
-											const QString& desktop,
-											const QByteArray& stdInData)
+bool CoreFunctions::runProgramAsUser(const QString& program,
+									 const QStringList& parameters,
+									 const QString& username,
+									 const QString& desktop,
+									 const QByteArray& stdInData)
 {
 	vDebug() << program << parameters << username << desktop;
 
@@ -363,14 +379,14 @@ bool CoreFunctionsPrivate::runProgramAsUser(const QString& program,
 
 
 
-QString CoreFunctionsPrivate::genericUrlHandler() const
+QString CoreFunctions::genericUrlHandler() const
 {
 	return QStringLiteral("explorer");
 }
 
 
 
-QString CoreFunctionsPrivate::queryDisplayDeviceName(const QScreen& screen) const
+QString CoreFunctions::queryDisplayDeviceName(const QScreen& screen) const
 {
 	if (screen.name().isEmpty())
 	{
@@ -479,9 +495,9 @@ QString CoreFunctionsPrivate::queryDisplayDeviceName(const QScreen& screen) cons
 
 
 
-QString CoreFunctionsPrivate::getApplicationName(CoreFunctions::ProcessId processId) const
+QString CoreFunctions::getApplicationName(ProcessId processId) const
 {
-	if (processId == CoreFunctions::InvalidProcessId)
+	if (processId == InvalidProcessId)
 	{
 		return {};
 	}
@@ -538,182 +554,6 @@ QString CoreFunctionsPrivate::getApplicationName(CoreFunctions::ProcessId proces
 	}
 
 	return data.title;
-}
-
-
-
-void CoreFunctionsPrivate::setTaskbarState(bool enabled)
-{
-	auto taskbar = FindWindow(L"Shell_TrayWnd", nullptr);
-	auto startButton = FindWindow(L"Start", L"Start");
-	if (startButton == nullptr)
-	{
-		// Win 7
-		startButton = FindWindow(L"Button", L"Start");
-	}
-
-	ShowWindow(taskbar, enabled ? SW_SHOW : SW_HIDE);
-	ShowWindow(startButton, enabled ? SW_SHOW : SW_HIDE);
-
-	EnableWindow(taskbar, enabled);
-	EnableWindow(startButton, enabled);
-}
-
-
-
-void CoreFunctionsPrivate::setStartMenuState(bool enabled)
-{
-	auto startMenu = FindWindow(L"Windows.UI.Core.CoreWindow", L"Start");
-	if (startMenu)
-	{
-		ShowWindow(startMenu, enabled ? SW_SHOWDEFAULT : SW_HIDE);
-	}
-	else
-	{
-		startMenu = FindWindow(L"DV2ControlHost", nullptr);
-		if (enabled == false)
-		{
-			ShowWindow(startMenu, SW_HIDE);
-		}
-		EnableWindow(startMenu, enabled);
-	}
-}
-
-
-
-void CoreFunctionsPrivate::setDesktopState(bool enabled)
-{
-	ShowWindow(FindWindow(L"Progman", nullptr), enabled ? SW_SHOW : SW_HIDE);
-}
-
-
-
-CoreFunctions::CoreFunctions() :
-	d(std::make_unique<CoreFunctionsPrivate>())
-{
-}
-
-
-
-CoreFunctions::~CoreFunctions() = default;
-
-
-
-bool CoreFunctions::applyConfiguration()
-{
-	return d->applyConfiguration();
-}
-
-
-
-bool CoreFunctions::prepareSessionBusAccess()
-{
-	return d->prepareSessionBusAccess();
-}
-
-
-
-void CoreFunctions::initNativeLoggingSystem(const QString& appName)
-{
-	d->initNativeLoggingSystem(appName);
-}
-
-
-
-void CoreFunctions::writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel)
-{
-	d->writeToNativeLoggingSystem(message, loglevel);
-}
-
-
-
-void CoreFunctions::reboot()
-{
-	d->reboot();
-}
-
-
-
-void CoreFunctions::powerDown(bool installUpdates)
-{
-	d->powerDown(installUpdates);
-}
-
-
-
-void CoreFunctions::raiseWindow(QWidget* widget, bool stayOnTop)
-{
-	d->raiseWindow(widget, stayOnTop);
-}
-
-
-
-void CoreFunctions::disableScreenSaver()
-{
-	d->disableScreenSaver();
-}
-
-
-
-void CoreFunctions::restoreScreenSaverSettings()
-{
-	d->restoreScreenSaverSettings();
-}
-
-
-
-void CoreFunctions::setSystemUiState(bool enabled)
-{
-	d->setSystemUiState(enabled);
-}
-
-
-
-QString CoreFunctions::activeDesktopName()
-{
-	return d->activeDesktopName();
-}
-
-
-
-bool CoreFunctions::isRunningAsAdmin() const
-{
-	return d->isRunningAsAdmin();
-}
-
-
-
-bool CoreFunctions::runProgramAsAdmin(const QString& program, const QStringList& parameters)
-{
-	return d->runProgramAsAdmin(program, parameters);
-}
-
-
-
-bool CoreFunctions::runProgramAsUser(const QString& program, const QStringList& parameters, const QString& username, const QString& desktop, const QByteArray& stdInData)
-{
-	return d->runProgramAsUser(program, parameters, username, desktop, stdInData);
-}
-
-
-
-QString CoreFunctions::genericUrlHandler() const
-{
-	return d->genericUrlHandler();
-}
-
-
-
-QString CoreFunctions::queryDisplayDeviceName(const QScreen& screen) const
-{
-	return d->queryDisplayDeviceName(screen);
-}
-
-
-
-QString CoreFunctions::getApplicationName(ProcessId processId) const
-{
-	return d->getApplicationName(processId);
 }
 
 } // namespace Veyon::Platform

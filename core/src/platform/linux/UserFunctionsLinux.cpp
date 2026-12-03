@@ -2,17 +2,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QDBusConnection>
-#include <QDBusInterface>
-#include <QDBusReply>
-#include <QDir>
-#include <QFileInfo>
 #include <QProcess>
-#include <QProcessEnvironment>
 #include <QRegularExpression>
+#include <QThread>
 
 #include "IpcAuthenticationRequest.h"
 #include "IpcClient.h"
-#include "LinuxDBusInterfaces.h"
 #include "LinuxKeyboardInput.h"
 #include "LinuxLogind.h"
 #include "LinuxPlatformConfiguration.h"
@@ -28,8 +23,6 @@
 #include <X11/Xlib.h>
 #include <X11/keysymdef.h>
 #include <algorithm>
-#include <cerrno>
-#include <cstring>
 #include <grp.h>
 #include <pwd.h>
 #include <unistd.h>
@@ -44,23 +37,6 @@ namespace Veyon::Platform {
 class UserFunctionsPrivate
 {
 public:
-	QString queryCurrentUserProperty(UserFunctions::UserProperty property);
-
-	QStringList userGroups(bool queryDomainGroups);
-	QStringList groupsOfUser(const QString& username, bool queryDomainGroups);
-	QString userGroupSecurityIdentifier(const QString& groupName);
-
-	bool isAnyUserLoggedOn();
-
-	UserFunctions::UserIdentity queryUserIdentity(const QString& username);
-
-	bool prepareLogon(const QString& username, const UserFunctions::Password& password);
-	bool performLogon(const QString& username, const UserFunctions::Password& password);
-	void logoff();
-
-	bool authenticate(const QString& username, const UserFunctions::Password& password);
-
-private:
 	QString currentUserLoginName() const;
 	QString currentUserFullName() const;
 
@@ -71,20 +47,31 @@ private:
 
 
 
-QString UserFunctionsPrivate::queryCurrentUserProperty(UserFunctions::UserProperty property)
+UserFunctions::UserFunctions() :
+	d(std::make_unique<UserFunctionsPrivate>())
+{
+}
+
+
+
+UserFunctions::~UserFunctions() = default;
+
+
+
+QString UserFunctions::queryCurrentUserProperty(UserProperty property)
 {
 	switch (property)
 	{
-	case UserFunctions::UserProperty::LoginName: return currentUserLoginName();
-	case UserFunctions::UserProperty::FullName: return currentUserFullName();
-	case UserFunctions::UserProperty::None: break;
+	case UserProperty::LoginName: return d->currentUserLoginName();
+	case UserProperty::FullName: return d->currentUserFullName();
+	case UserProperty::None: break;
 	}
 	return {};
 }
 
 
 
-QStringList UserFunctionsPrivate::userGroups(bool queryDomainGroups)
+QStringList UserFunctions::userGroups(bool queryDomainGroups)
 {
 	Q_UNUSED(queryDomainGroups)
 
@@ -190,7 +177,7 @@ QStringList UserFunctionsPrivate::userGroups(bool queryDomainGroups)
 
 
 
-QStringList UserFunctionsPrivate::groupsOfUser(const QString& username, bool queryDomainGroups)
+QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomainGroups)
 {
 	Q_UNUSED(queryDomainGroups)
 
@@ -259,7 +246,7 @@ QStringList UserFunctionsPrivate::groupsOfUser(const QString& username, bool que
 
 
 
-QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupName)
+QString UserFunctions::userGroupSecurityIdentifier(const QString& groupName)
 {
 	const auto group = getgrnam(groupName.toUtf8().constData());
 	if (group)
@@ -272,7 +259,7 @@ QString UserFunctionsPrivate::userGroupSecurityIdentifier(const QString& groupNa
 
 
 
-bool UserFunctionsPrivate::isAnyUserLoggedOn()
+bool UserFunctions::isAnyUserLoggedOn()
 {
 	const auto sessions = LinuxLogind::listSessions();
 	for (const auto& session : sessions)
@@ -290,9 +277,9 @@ bool UserFunctionsPrivate::isAnyUserLoggedOn()
 
 
 
-bool UserFunctionsPrivate::prepareLogon(const QString& username, const UserFunctions::Password& password)
+bool UserFunctions::prepareLogon(const QString& username, const Password& password)
 {
-	if (m_logonHelper.prepare(username, password))
+	if (d->m_logonHelper.prepare(username, password))
 	{
 		LinuxSystemd::restartDisplayManagers();
 		return true;
@@ -303,7 +290,7 @@ bool UserFunctionsPrivate::prepareLogon(const QString& username, const UserFunct
 
 
 
-bool UserFunctionsPrivate::performLogon(const QString& username, const UserFunctions::Password& password)
+bool UserFunctions::performLogon(const QString& username, const Password& password)
 {
 	LinuxKeyboardInput input;
 
@@ -365,14 +352,14 @@ bool UserFunctionsPrivate::performLogon(const QString& username, const UserFunct
 
 
 
-void UserFunctionsPrivate::logoff()
+void UserFunctions::logoff()
 {
 	LinuxSessionControl::create().requestLogout();
 }
 
 
 
-bool UserFunctionsPrivate::authenticate(const QString& username, const UserFunctions::Password& password)
+bool UserFunctions::authenticate(const QString& username, const Password& password)
 {
 	// a session server started by veyon-service has the credentials of remote masters checked by
 	// the service through the authenticated service IPC (02-ipc.md §6b)
@@ -392,7 +379,7 @@ bool UserFunctionsPrivate::authenticate(const QString& username, const UserFunct
 
 
 
-UserFunctions::UserIdentity UserFunctionsPrivate::queryUserIdentity(const QString& username)
+UserFunctions::UserIdentity UserFunctions::queryUserIdentity(const QString& username)
 {
 	const auto userId = LinuxUserAccounts::userIdFromName(username);
 	if (userId == LinuxUserAccounts::InvalidUserId)
@@ -483,87 +470,6 @@ QString UserFunctionsPrivate::currentUserFullName() const
 	}
 
 	return {};
-}
-
-
-
-UserFunctions::UserFunctions() :
-	d(std::make_unique<UserFunctionsPrivate>())
-{
-}
-
-
-
-UserFunctions::~UserFunctions() = default;
-
-
-
-QString UserFunctions::queryCurrentUserProperty(UserProperty property)
-{
-	return d->queryCurrentUserProperty(property);
-}
-
-
-
-QStringList UserFunctions::userGroups(bool queryDomainGroups)
-{
-	return d->userGroups(queryDomainGroups);
-}
-
-
-
-QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomainGroups)
-{
-	return d->groupsOfUser(username, queryDomainGroups);
-}
-
-
-
-QString UserFunctions::userGroupSecurityIdentifier(const QString& groupName)
-{
-	return d->userGroupSecurityIdentifier(groupName);
-}
-
-
-
-bool UserFunctions::isAnyUserLoggedOn()
-{
-	return d->isAnyUserLoggedOn();
-}
-
-
-
-UserFunctions::UserIdentity UserFunctions::queryUserIdentity(const QString& username)
-{
-	return d->queryUserIdentity(username);
-}
-
-
-
-bool UserFunctions::prepareLogon(const QString& username, const Password& password)
-{
-	return d->prepareLogon(username, password);
-}
-
-
-
-bool UserFunctions::performLogon(const QString& username, const Password& password)
-{
-	return d->performLogon(username, password);
-}
-
-
-
-void UserFunctions::logoff()
-{
-	d->logoff();
-}
-
-
-
-bool UserFunctions::authenticate(const QString& username, const Password& password)
-{
-	return d->authenticate(username, password);
 }
 
 } // namespace Veyon::Platform

@@ -347,7 +347,7 @@ FilesystemFunctions::LogFileDirectory FilesystemFunctions::prepareLogFileDirecto
 
 
 
-Veyon::Platform::CoreFunctions::ProcessId FilesystemFunctions::findFileLockingProcess(const QString& filePath) const
+CoreFunctions::ProcessId FilesystemFunctions::findFileLockingProcess(const QString& filePath) const
 {
 	auto filePathLower = QDir::toNativeSeparators(filePath).toLower();
 	if (filePathLower.startsWith(QLatin1String("\\\\?\\")))
@@ -364,7 +364,7 @@ Veyon::Platform::CoreFunctions::ProcessId FilesystemFunctions::findFileLockingPr
 											   handleInfoBuffer.size(), &returnLength);
 	if (status != 0)
 	{
-		return Veyon::Platform::CoreFunctions::InvalidProcessId;
+		return CoreFunctions::InvalidProcessId;
 	}
 
 	const auto handleInfo = PSYSTEM_HANDLE_INFORMATION(handleInfoBuffer.data());
@@ -411,7 +411,7 @@ Veyon::Platform::CoreFunctions::ProcessId FilesystemFunctions::findFileLockingPr
 		}
 	}
 
-	return Veyon::Platform::CoreFunctions::InvalidProcessId;
+	return CoreFunctions::InvalidProcessId;
 }
 
 } // namespace Veyon::Platform
