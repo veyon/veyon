@@ -5,6 +5,7 @@
 
 #include <QMutex>
 #include <QObject>
+#include <QSize>
 
 #include "SecureBuffer.h"
 
