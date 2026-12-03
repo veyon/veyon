@@ -4,12 +4,15 @@
 #pragma once
 
 #include <QFile>
+#include <QPointer>
+#include <QSet>
 #include <functional>
 
 #include "ConfigurationPagePluginInterface.h"
 #include "FeatureProviderInterface.h"
 #include "FileCollection.h"
 #include "FileTransferConfiguration.h"
+#include "RemoteFileBrowser.h"
 
 class FileCollectWorker;
 class FileTransferController;
@@ -36,6 +39,9 @@ public:
 		SkipFileTransfer,
 		BrowseDirectory,
 		CloseFileBrowser,
+		QueryBrowseRoots,
+		BrowseFileContent,
+		DeleteRemotePath,
 	};
 	Q_ENUM(FeatureCommand)
 
@@ -59,6 +65,15 @@ public:
 		IncludeHidden,
 		Success,
 		ErrorMessage,
+		BrowserRequestId,
+		BrowseOffset,
+		BrowseTotalCount,
+		BrowseIsLastPage,
+		BrowseRoots,
+		BrowseFileData,
+		BrowseFileSize,
+		BrowseIsTruncated,
+		BrowseMaxBytes,
 	};
 	Q_ENUM(Argument)
 
@@ -142,12 +157,24 @@ public:
 									   const QString& filePattern,
 									   FileCollectController::SubfolderHandling subfolderHandling,
 									   const QStringList& explicitFiles = {});
+	void sendQueryBrowseRootsMessage(const QUuid& sessionId,
+									   ComputerControlInterface::Pointer computerControlInterface);
 	void sendBrowseDirectoryMessage(const QUuid& sessionId,
 									ComputerControlInterface::Pointer computerControlInterface,
 									const QString& directoryPath,
-									bool includeHidden);
+									bool includeHidden,
+									int offset = 0,
+									const QUuid& requestId = {});
+	void sendReadBrowseFileMessage(const QUuid& sessionId,
+								   ComputerControlInterface::Pointer computerControlInterface,
+								   const QString& filePath,
+								   qint64 maxBytes = 0);
+	void sendDeleteRemotePathMessage(const QUuid& sessionId,
+									 ComputerControlInterface::Pointer computerControlInterface,
+									 const QString& remotePath);
 	void sendCloseFileBrowserMessage(const QUuid& sessionId,
 									 ComputerControlInterface::Pointer computerControlInterface);
+	static bool processBrowseRequest(const FeatureMessage& request, FeatureMessage& reply, const QString& homePath = {});
 	void startUploadToDirectory(QWidget* parent,
 								ComputerControlInterface::Pointer computerControlInterface,
 								const QStringList& files,
@@ -172,6 +199,7 @@ private:
 	bool handleDistributeFilesMessage(const FeatureMessage& message);
 	bool handleCollectFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message);
 	bool handleBrowseFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message);
+	void pruneDeadBrowserContexts();
 
 	bool controlDistributeFilesFeature(Operation operation, const QVariantMap& arguments,
 									   const ComputerControlInterfaceList& computerControlInterfaces);
@@ -207,4 +235,15 @@ private:
 	QMap<FileCollection::Id, FileCollectWorker*> m_fileCollectWorkers;
 	QMap<FileCollection::Id, MessageContext> m_fileCollectionContexts;
 	QMap<QUuid, MessageContext> m_fileBrowserContexts;
+	QSet<QIODevice*> m_watchedBrowserContextDevices;
+
+	struct CachedBrowseListing
+	{
+		QUuid sessionId;
+		QUuid requestId;
+		QString resolvedPath;
+		QString parentPath;
+		QList<RemoteFileEntry> entries;
+	};
+	CachedBrowseListing m_cachedBrowseListing;
 };

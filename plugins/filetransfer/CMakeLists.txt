@@ -37,5 +37,7 @@ build_veyon_plugin(filetransfer
 	RemoteFileBrowserController.h
 	RemoteFileBrowserDialog.cpp
 	RemoteFileBrowserDialog.h
+	RemoteFileViewerDialog.cpp
+	RemoteFileViewerDialog.h
 	filetransfer.qrc
 	)

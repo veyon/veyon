@@ -299,11 +299,13 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 			Qt${QT_MAJOR_VERSION}::Test
 			Qt${QT_MAJOR_VERSION}::Core
 			Qt${QT_MAJOR_VERSION}::Widgets
+			Qt${QT_MAJOR_VERSION}::Network
 			veyon-core
 			filetransfer
 		)
 
 		add_test(NAME RemoteFileBrowserTest COMMAND RemoteFileBrowserTest)
+		set_tests_properties(RemoteFileBrowserTest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 	endif()
 
 	#

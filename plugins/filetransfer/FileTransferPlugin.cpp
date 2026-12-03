@@ -97,7 +97,7 @@ QStringList FileTransferPlugin::sensitiveArguments(Feature::Uid featureUid) cons
 	// file contents may be confidential (e.g. exams)
 	if (hasFeature(featureUid))
 	{
-		return sensitiveArgumentKeys({Argument::DataChunk});
+		return sensitiveArgumentKeys({Argument::DataChunk, Argument::BrowseFileData});
 	}
 
 	return {};
@@ -257,16 +257,57 @@ bool FileTransferPlugin::handleFeatureMessage(ComputerControlInterface::Pointer 
 
 	if (message.featureUid() == m_browseFilesFeature.uid())
 	{
-		if (m_fileBrowserController && message.command<FeatureCommand>() == FeatureCommand::BrowseDirectory)
+		if (m_fileBrowserController == nullptr)
 		{
+			return true;
+		}
+
+		const auto sessionId = message.argument(Argument::BrowserSessionId).toUuid();
+		switch (message.command<FeatureCommand>())
+		{
+		case FeatureCommand::QueryBrowseRoots:
+			m_fileBrowserController->handleRootsReply(
+				computerControlInterface,
+				sessionId,
+				message.argument(Argument::BrowseRoots).toByteArray());
+			break;
+		case FeatureCommand::BrowseDirectory:
 			m_fileBrowserController->handleBrowseDirectoryReply(
 				computerControlInterface,
-				message.argument(Argument::BrowserSessionId).toUuid(),
+				sessionId,
+				message.argument(Argument::BrowserRequestId).toUuid(),
 				message.argument(Argument::Success).toBool(),
 				message.argument(Argument::DirectoryPath).toString(),
 				message.argument(Argument::ParentDirectory).toString(),
 				message.argument(Argument::DirectoryEntries).toByteArray(),
+				message.argument(Argument::BrowseOffset).toInt(),
+				message.argument(Argument::BrowseTotalCount).toInt(),
+				message.hasArgument(Argument::BrowseIsLastPage)
+					? message.argument(Argument::BrowseIsLastPage).toBool()
+					: true,
 				message.argument(Argument::ErrorMessage).toString());
+			break;
+		case FeatureCommand::BrowseFileContent:
+			m_fileBrowserController->handleFilePreviewReply(
+				computerControlInterface,
+				sessionId,
+				message.argument(Argument::Success).toBool(),
+				message.argument(Argument::DirectoryPath).toString(),
+				message.argument(Argument::BrowseFileData).toByteArray(),
+				message.argument(Argument::BrowseFileSize).toLongLong(),
+				message.argument(Argument::BrowseIsTruncated).toBool(),
+				message.argument(Argument::ErrorMessage).toString());
+			break;
+		case FeatureCommand::DeleteRemotePath:
+			m_fileBrowserController->handleDeletePathReply(
+				computerControlInterface,
+				sessionId,
+				message.argument(Argument::Success).toBool(),
+				message.argument(Argument::DirectoryPath).toString(),
+				message.argument(Argument::ErrorMessage).toString());
+			break;
+		default:
+			break;
 		}
 		return true;
 	}
@@ -333,7 +374,13 @@ bool FileTransferPlugin::handleFeatureMessage(VeyonServerInterface& server,
 
 	if (message.featureUid() == m_browseFilesFeature.uid())
 	{
+		pruneDeadBrowserContexts();
+
 		const auto sessionId = message.argument(Argument::BrowserSessionId).toUuid();
+		if (sessionId.isNull())
+		{
+			return false;
+		}
 
 		if (message.command<FeatureCommand>() == FeatureCommand::CloseFileBrowser)
 		{
@@ -351,9 +398,37 @@ bool FileTransferPlugin::handleFeatureMessage(VeyonServerInterface& server,
 				return true;
 			}
 		}
-		else if (m_fileBrowserContexts.contains(sessionId) == false)
+		else
 		{
 			m_fileBrowserContexts[sessionId] = messageContext;
+
+			if (auto* ioDevice = messageContext.ioDevice())
+			{
+				if (m_watchedBrowserContextDevices.contains(ioDevice) == false)
+				{
+					m_watchedBrowserContextDevices.insert(ioDevice);
+					QPointer<VeyonServerInterface> serverPtr(&server);
+					connect(ioDevice, &QObject::destroyed, this, [this, serverPtr, ioDevice]() {
+						m_watchedBrowserContextDevices.remove(ioDevice);
+						for (auto it = m_fileBrowserContexts.begin(); it != m_fileBrowserContexts.end();)
+						{
+							if (it.value().ioDevice() == nullptr || it.value().ioDevice() == ioDevice)
+							{
+								it = m_fileBrowserContexts.erase(it);
+							}
+							else
+							{
+								++it;
+							}
+						}
+						if (m_fileBrowserContexts.isEmpty() && serverPtr)
+						{
+							serverPtr->featureWorkerManager().discardPendingSessionWorkerMessages(m_browseFilesFeature.uid());
+							serverPtr->featureWorkerManager().stopWorker(m_browseFilesFeature.uid());
+						}
+					});
+				}
+			}
 		}
 
 		// forward message to worker
@@ -382,7 +457,17 @@ bool FileTransferPlugin::handleFeatureMessageFromWorker(VeyonServerInterface& se
 		message.hasArgument(Argument::BrowserSessionId))
 	{
 		const auto sessionId = message.argument(Argument::BrowserSessionId).toUuid();
-		return server.sendFeatureMessageReply(m_fileBrowserContexts.value(sessionId), message);
+		if (sessionId.isNull() || m_fileBrowserContexts.contains(sessionId) == false)
+		{
+			return false;
+		}
+		const auto context = m_fileBrowserContexts.value(sessionId);
+		if (context.ioDevice() == nullptr)
+		{
+			m_fileBrowserContexts.remove(sessionId);
+			return false;
+		}
+		return server.sendFeatureMessageReply(context, message);
 	}
 
 	return false;
@@ -512,15 +597,77 @@ void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& col
 
 
 
+void FileTransferPlugin::sendQueryBrowseRootsMessage(const QUuid& sessionId,
+													   ComputerControlInterface::Pointer computerControlInterface)
+{
+	if (computerControlInterface.isNull())
+	{
+		return;
+	}
+	FeatureMessage msg(m_browseFilesFeature.uid(), FeatureCommand::QueryBrowseRoots);
+	msg.addArgument(Argument::BrowserSessionId, sessionId);
+	computerControlInterface->sendFeatureMessage(msg);
+}
+
+
+
 void FileTransferPlugin::sendBrowseDirectoryMessage(const QUuid& sessionId,
 													  ComputerControlInterface::Pointer computerControlInterface,
 													  const QString& directoryPath,
-													  bool includeHidden)
+													  bool includeHidden,
+													  int offset,
+													  const QUuid& requestId)
 {
+	if (computerControlInterface.isNull())
+	{
+		return;
+	}
 	FeatureMessage msg(m_browseFilesFeature.uid(), FeatureCommand::BrowseDirectory);
 	msg.addArgument(Argument::BrowserSessionId, sessionId);
 	msg.addArgument(Argument::DirectoryPath, directoryPath);
 	msg.addArgument(Argument::IncludeHidden, includeHidden);
+	msg.addArgument(Argument::BrowseOffset, offset);
+	if (requestId.isNull() == false)
+	{
+		msg.addArgument(Argument::BrowserRequestId, requestId);
+	}
+	computerControlInterface->sendFeatureMessage(msg);
+}
+
+
+
+void FileTransferPlugin::sendReadBrowseFileMessage(const QUuid& sessionId,
+												   ComputerControlInterface::Pointer computerControlInterface,
+												   const QString& filePath,
+												   qint64 maxBytes)
+{
+	if (computerControlInterface.isNull())
+	{
+		return;
+	}
+	FeatureMessage msg(m_browseFilesFeature.uid(), FeatureCommand::BrowseFileContent);
+	msg.addArgument(Argument::BrowserSessionId, sessionId);
+	msg.addArgument(Argument::DirectoryPath, filePath);
+	if (maxBytes > 0)
+	{
+		msg.addArgument(Argument::BrowseMaxBytes, maxBytes);
+	}
+	computerControlInterface->sendFeatureMessage(msg);
+}
+
+
+
+void FileTransferPlugin::sendDeleteRemotePathMessage(const QUuid& sessionId,
+													 ComputerControlInterface::Pointer computerControlInterface,
+													 const QString& remotePath)
+{
+	if (computerControlInterface.isNull())
+	{
+		return;
+	}
+	FeatureMessage msg(m_browseFilesFeature.uid(), FeatureCommand::DeleteRemotePath);
+	msg.addArgument(Argument::BrowserSessionId, sessionId);
+	msg.addArgument(Argument::DirectoryPath, remotePath);
 	computerControlInterface->sendFeatureMessage(msg);
 }
 
@@ -529,6 +676,10 @@ void FileTransferPlugin::sendBrowseDirectoryMessage(const QUuid& sessionId,
 void FileTransferPlugin::sendCloseFileBrowserMessage(const QUuid& sessionId,
 													   ComputerControlInterface::Pointer computerControlInterface)
 {
+	if (computerControlInterface.isNull())
+	{
+		return;
+	}
 	FeatureMessage msg(m_browseFilesFeature.uid(), FeatureCommand::CloseFileBrowser);
 	msg.addArgument(Argument::BrowserSessionId, sessionId);
 	computerControlInterface->sendFeatureMessage(msg);
@@ -905,15 +1056,207 @@ bool FileTransferPlugin::handleCollectFilesMessage(VeyonWorkerInterface& worker,
 
 
 
+void FileTransferPlugin::pruneDeadBrowserContexts()
+{
+	for (auto it = m_fileBrowserContexts.begin(); it != m_fileBrowserContexts.end();)
+	{
+		if (it.value().ioDevice() == nullptr)
+		{
+			it = m_fileBrowserContexts.erase(it);
+		}
+		else
+		{
+			++it;
+		}
+	}
+}
+
+
+
+namespace {
+
+void populateBrowseDirectoryReply(FeatureMessage& reply,
+								  const Feature::Uid& featureUid,
+								  const QUuid& sessionId,
+								  const QUuid& requestId,
+								  const QString& resolvedPath,
+								  const QString& parentPath,
+								  const QList<RemoteFileEntry>& entries,
+								  int offset,
+								  bool& isLastPage)
+{
+	int nextOffset = 0;
+	const auto serialized = RemoteFileBrowser::serializeEntriesPage(
+		entries, offset, RemoteFileBrowser::DefaultEntriesPerPage, nextOffset, isLastPage);
+
+	reply = FeatureMessage(featureUid, FileTransferPlugin::FeatureCommand::BrowseDirectory);
+	reply.addArgument(FileTransferPlugin::Argument::BrowserSessionId, sessionId);
+	if (requestId.isNull() == false)
+	{
+		reply.addArgument(FileTransferPlugin::Argument::BrowserRequestId, requestId);
+	}
+	reply.addArgument(FileTransferPlugin::Argument::Success, true);
+	reply.addArgument(FileTransferPlugin::Argument::DirectoryPath, resolvedPath);
+	reply.addArgument(FileTransferPlugin::Argument::ParentDirectory, parentPath);
+	reply.addArgument(FileTransferPlugin::Argument::DirectoryEntries, serialized);
+	reply.addArgument(FileTransferPlugin::Argument::BrowseOffset, offset);
+	reply.addArgument(FileTransferPlugin::Argument::BrowseTotalCount, entries.size());
+	reply.addArgument(FileTransferPlugin::Argument::BrowseIsLastPage, isLastPage);
+}
+
+} // namespace
+
+
+
+bool FileTransferPlugin::processBrowseRequest(const FeatureMessage& request,
+												FeatureMessage& reply,
+												const QString& homePath)
+{
+	const auto command = request.command<FeatureCommand>();
+	const auto sessionId = request.argument(Argument::BrowserSessionId).toUuid();
+	const auto browseFeatureUid = Feature::Uid("6573024f-ed00-4b37-be89-9e760726be43");
+
+	switch (command)
+	{
+	case FeatureCommand::QueryBrowseRoots:
+	{
+		const auto roots = RemoteFileBrowser::queryRoots(homePath);
+		reply = FeatureMessage(browseFeatureUid, FeatureCommand::QueryBrowseRoots);
+		reply.addArgument(Argument::BrowserSessionId, sessionId);
+		reply.addArgument(Argument::BrowseRoots, RemoteFileBrowser::serializeRoots(roots));
+		return true;
+	}
+
+	case FeatureCommand::BrowseDirectory:
+	{
+		const auto requestedPath = request.argument(Argument::DirectoryPath).toString();
+		const auto includeHidden = request.argument(Argument::IncludeHidden).toBool();
+		const int offset = qMax(0, request.argument(Argument::BrowseOffset).toInt());
+		const auto requestId = request.argument(Argument::BrowserRequestId).toUuid();
+
+		QString resolvedPath;
+		QString parentPath;
+		QList<RemoteFileEntry> entries;
+		QString errorMessage;
+
+		const auto ok = RemoteFileBrowser::listDirectory(requestedPath, includeHidden,
+														 resolvedPath, parentPath, entries, errorMessage, homePath);
+
+		if (ok)
+		{
+			bool isLastPage = true;
+			populateBrowseDirectoryReply(reply, browseFeatureUid, sessionId, requestId,
+										 resolvedPath, parentPath, entries, offset, isLastPage);
+		}
+		else
+		{
+			reply = FeatureMessage(browseFeatureUid, FeatureCommand::BrowseDirectory);
+			reply.addArgument(Argument::BrowserSessionId, sessionId);
+			if (requestId.isNull() == false)
+			{
+				reply.addArgument(Argument::BrowserRequestId, requestId);
+			}
+			reply.addArgument(Argument::Success, false);
+			reply.addArgument(Argument::ErrorMessage, errorMessage);
+		}
+		return true;
+	}
+
+	case FeatureCommand::BrowseFileContent:
+	{
+		const auto requestedPath = request.argument(Argument::DirectoryPath).toString();
+		const auto maxBytes = request.argument(Argument::BrowseMaxBytes).toLongLong();
+
+		QString resolvedPath;
+		QByteArray data;
+		qint64 totalSize = 0;
+		bool isTruncated = false;
+		QString errorMessage;
+
+		const auto ok = RemoteFileBrowser::readFilePreview(requestedPath, maxBytes,
+														   resolvedPath, data, totalSize, isTruncated,
+														   errorMessage, homePath);
+
+		reply = FeatureMessage(browseFeatureUid, FeatureCommand::BrowseFileContent);
+		reply.addArgument(Argument::BrowserSessionId, sessionId);
+		reply.addArgument(Argument::Success, ok);
+		reply.addArgument(Argument::DirectoryPath, resolvedPath.isEmpty() ? requestedPath : resolvedPath);
+		if (ok)
+		{
+			reply.addArgument(Argument::BrowseFileData, data);
+			reply.addArgument(Argument::BrowseFileSize, totalSize);
+			reply.addArgument(Argument::BrowseIsTruncated, isTruncated);
+		}
+		else
+		{
+			reply.addArgument(Argument::ErrorMessage, errorMessage);
+		}
+		return true;
+	}
+
+	case FeatureCommand::DeleteRemotePath:
+	{
+		const auto requestedPath = request.argument(Argument::DirectoryPath).toString();
+		QString errorMessage;
+		const auto ok = RemoteFileBrowser::deletePath(requestedPath, errorMessage, homePath);
+
+		reply = FeatureMessage(browseFeatureUid, FeatureCommand::DeleteRemotePath);
+		reply.addArgument(Argument::BrowserSessionId, sessionId);
+		reply.addArgument(Argument::DirectoryPath, requestedPath);
+		reply.addArgument(Argument::Success, ok);
+		if (ok == false)
+		{
+			reply.addArgument(Argument::ErrorMessage, errorMessage);
+		}
+		return true;
+	}
+
+	default:
+		break;
+	}
+
+	return false;
+}
+
+
+
 bool FileTransferPlugin::handleBrowseFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message)
 {
 	const auto command = message.command<FeatureCommand>();
 	const auto sessionId = message.argument(Argument::BrowserSessionId).toUuid();
 
-	switch (command)
+	if (command == FeatureCommand::CloseFileBrowser)
 	{
-	case FeatureCommand::BrowseDirectory:
+		if (m_cachedBrowseListing.sessionId == sessionId)
+		{
+			m_cachedBrowseListing = {};
+		}
+		return true;
+	}
+
+	if (command == FeatureCommand::BrowseDirectory)
 	{
+		const auto requestId = message.argument(Argument::BrowserRequestId).toUuid();
+		const int offset = qMax(0, message.argument(Argument::BrowseOffset).toInt());
+
+		if (offset > 0 && requestId.isNull() == false &&
+			m_cachedBrowseListing.sessionId == sessionId &&
+			m_cachedBrowseListing.requestId == requestId)
+		{
+			bool isLastPage = true;
+			FeatureMessage reply;
+			populateBrowseDirectoryReply(
+				reply, m_browseFilesFeature.uid(), sessionId, requestId,
+				m_cachedBrowseListing.resolvedPath, m_cachedBrowseListing.parentPath,
+				m_cachedBrowseListing.entries, offset, isLastPage);
+			if (isLastPage)
+			{
+				m_cachedBrowseListing = {};
+			}
+			worker.sendFeatureMessageReply(reply);
+			return true;
+		}
+
 		const auto requestedPath = message.argument(Argument::DirectoryPath).toString();
 		const auto includeHidden = message.argument(Argument::IncludeHidden).toBool();
 
@@ -922,31 +1265,45 @@ bool FileTransferPlugin::handleBrowseFilesMessage(VeyonWorkerInterface& worker, 
 		QList<RemoteFileEntry> entries;
 		QString errorMessage;
 
-		const auto ok = RemoteFileBrowser::listDirectory(requestedPath, includeHidden,
-														 resolvedPath, parentPath, entries, errorMessage);
-
-		FeatureMessage reply(m_browseFilesFeature.uid(), FeatureCommand::BrowseDirectory);
-		reply.addArgument(Argument::BrowserSessionId, sessionId);
-		reply.addArgument(Argument::Success, ok);
-		if (ok)
+		if (RemoteFileBrowser::listDirectory(requestedPath, includeHidden,
+											 resolvedPath, parentPath, entries, errorMessage))
 		{
-			reply.addArgument(Argument::DirectoryPath, resolvedPath);
-			reply.addArgument(Argument::ParentDirectory, parentPath);
-			reply.addArgument(Argument::DirectoryEntries, RemoteFileBrowser::serializeEntries(entries));
+			bool isLastPage = true;
+			FeatureMessage reply;
+			populateBrowseDirectoryReply(
+				reply, m_browseFilesFeature.uid(), sessionId, requestId,
+				resolvedPath, parentPath, entries, offset, isLastPage);
+			if (isLastPage == false && requestId.isNull() == false)
+			{
+				m_cachedBrowseListing = {sessionId, requestId, resolvedPath, parentPath, entries};
+			}
+			else
+			{
+				m_cachedBrowseListing = {};
+			}
+			worker.sendFeatureMessageReply(reply);
 		}
 		else
 		{
+			m_cachedBrowseListing = {};
+			FeatureMessage reply(m_browseFilesFeature.uid(), FeatureCommand::BrowseDirectory);
+			reply.addArgument(Argument::BrowserSessionId, sessionId);
+			if (requestId.isNull() == false)
+			{
+				reply.addArgument(Argument::BrowserRequestId, requestId);
+			}
+			reply.addArgument(Argument::Success, false);
 			reply.addArgument(Argument::ErrorMessage, errorMessage);
+			worker.sendFeatureMessageReply(reply);
 		}
-		worker.sendFeatureMessageReply(reply);
 		return true;
 	}
 
-	case FeatureCommand::CloseFileBrowser:
+	FeatureMessage reply;
+	if (processBrowseRequest(message, reply))
+	{
+		worker.sendFeatureMessageReply(reply);
 		return true;
-
-	default:
-		break;
 	}
 
 	return false;
