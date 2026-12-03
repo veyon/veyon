@@ -39,7 +39,7 @@ if(VEYON_BUILD_WINDOWS)
 		src/WindowsPlatformConfigurationPage.h
 		src/WindowsPlatformConfigurationPage.ui
 		resources/windows.qrc)
-else()
+elseif(VEYON_BUILD_LINUX)
 	target_sources(veyon-configurator PRIVATE
 		src/LinuxPlatformConfigurationPage.cpp
 		src/LinuxPlatformConfigurationPage.h
