@@ -2,17 +2,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QDBusConnection>
-#include <QDBusInterface>
-#include <QDBusReply>
-#include <QDir>
-#include <QFileInfo>
 #include <QProcess>
-#include <QProcessEnvironment>
 #include <QRegularExpression>
+#include <QThread>
 
 #include "IpcAuthenticationRequest.h"
 #include "IpcClient.h"
-#include "LinuxDBusInterfaces.h"
 #include "LinuxKeyboardInput.h"
 #include "LinuxLogind.h"
 #include "LinuxPlatformConfiguration.h"
@@ -28,8 +23,6 @@
 #include <X11/Xlib.h>
 #include <X11/keysymdef.h>
 #include <algorithm>
-#include <cerrno>
-#include <cstring>
 #include <grp.h>
 #include <pwd.h>
 #include <unistd.h>

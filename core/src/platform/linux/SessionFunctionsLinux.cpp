@@ -2,12 +2,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QCoreApplication>
-#include <QDBusReply>
-#include <QDateTime>
 #include <QProcessEnvironment>
 #include <QSettings>
 
-#include "CoreFunctions.h"
 #include "LinuxLogind.h"
 #include "SessionFunctions.h"
 #include "SessionManager.h"

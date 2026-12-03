@@ -4,7 +4,6 @@
 #include "InputBlockHelper.h"
 #include "InputDeviceFunctions.h"
 #include "LinuxKeyboardShortcutTrapper.h"
-#include "ServiceFunctions.h"
 
 #include <X11/XKBlib.h>
 

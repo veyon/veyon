@@ -5,23 +5,14 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusObjectPath>
-#include <QDBusPendingCall>
-#include <QElapsedTimer>
-#include <QFileInfo>
 #include <QProcess>
-#include <QProcessEnvironment>
 #include <QScreen>
-#include <QStandardPaths>
 #include <QWidget>
 
 #include "CoreFunctions.h"
-#include "LinuxDBusInterfaces.h"
-#include "LinuxProcesses.h"
 #include "LinuxSessionControl.h"
-#include "LinuxSystemd.h"
 #include "LinuxUserAccounts.h"
 #include "Platform.h"
-#include "ProcessHelper.h"
 #include "UserFunctions.h"
 
 #include <X11/XKBlib.h>

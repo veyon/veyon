@@ -20,8 +20,8 @@
 #include "WtsSessionManager.h"
 
 #ifdef VEYON_WITH_ULTRAVNC
-#include "authSSP.h"
 #include "DesktopInputController.h"
+#include "authSSP.h"
 
 #define XK_MISCELLANY
 

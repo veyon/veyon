@@ -1,21 +1,19 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <interception.h>
 #include <windows.h>
-#include <QCoreApplication>
-#include <QProcess>
+
+#include <interception.h>
+
+#include <QUuid>
+
+#include "InputDeviceFunctions.h"
 #include "Platform.h"
-#include "ConfigurationManager.h"
-#include "ServiceFunctions.h"
 #include "ProcessHelper.h"
 #include "VeyonConfiguration.h"
-#include "CoreFunctions.h"
 #include "WindowsDeviceFunctions.h"
-#include "InputDeviceFunctions.h"
 #include "WindowsKeyboardShortcutTrapper.h"
 #include "WindowsPlatformConfiguration.h"
-#include "WtsSessionManager.h"
 
 namespace Veyon::Platform {
 
