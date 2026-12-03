@@ -4,33 +4,33 @@
 #include <QCoreApplication>
 #include <QDir>
 
-#include "VeyonServiceControl.h"
+#include "VeyonServiceController.h"
 #include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
 
 
-VeyonServiceControl::VeyonServiceControl(QWidget* parent) :
-	ServiceControl(name(), filePath(), displayName(), parent)
+VeyonServiceController::VeyonServiceController(QWidget* parent) :
+	ServiceController(name(), filePath(), displayName(), parent)
 {
 }
 
 
 
-bool VeyonServiceControl::setAutostart(bool enabled)
+bool VeyonServiceController::setAutostart(bool enabled)
 {
 	return VeyonCore::platform().serviceFunctions().setStartMode(name(), enabled ? Veyon::Platform::ServiceFunctions::StartMode::Auto : Veyon::Platform::ServiceFunctions::StartMode::Manual);
 }
 
 
 
-QString VeyonServiceControl::name()
+QString VeyonServiceController::name()
 {
 	return VeyonCore::platform().serviceFunctions().veyonServiceName();
 }
 
 
 
-QString VeyonServiceControl::filePath()
+QString VeyonServiceController::filePath()
 {
 	return QDir::toNativeSeparators(
 		QCoreApplication::applicationDirPath() +
@@ -40,7 +40,7 @@ QString VeyonServiceControl::filePath()
 
 
 
-QString VeyonServiceControl::displayName()
+QString VeyonServiceController::displayName()
 {
 	return tr("Veyon Service");
 }

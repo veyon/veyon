@@ -3,7 +3,7 @@
 
 #include "CommandLineIO.h"
 #include "ServiceControlCommands.h"
-#include "VeyonServiceControl.h"
+#include "VeyonServiceController.h"
 
 ServiceControlCommands::ServiceControlCommands(QObject* parent) :
 	QObject(parent),
@@ -24,7 +24,7 @@ CommandLinePluginInterface::RunResult ServiceControlCommands::handle_register(co
 {
 	Q_UNUSED(arguments)
 
-	VeyonServiceControl serviceControl;
+	VeyonServiceController serviceControl;
 	serviceControl.registerService();
 
 	return serviceControl.isServiceRegistered() ? Successful : Failed;
@@ -35,7 +35,7 @@ CommandLinePluginInterface::RunResult ServiceControlCommands::handle_register(co
 CommandLinePluginInterface::RunResult ServiceControlCommands::handle_unregister(const QStringList& arguments)
 {
 	Q_UNUSED(arguments)
-	VeyonServiceControl serviceControl;
+	VeyonServiceController serviceControl;
 	serviceControl.unregisterService();
 
 	return serviceControl.isServiceRegistered() ? Failed : Successful;
@@ -47,7 +47,7 @@ CommandLinePluginInterface::RunResult ServiceControlCommands::handle_start(const
 {
 	Q_UNUSED(arguments)
 
-	VeyonServiceControl serviceControl;
+	VeyonServiceController serviceControl;
 	serviceControl.startService();
 
 	return serviceControl.isServiceRunning() ? Successful : Failed;
@@ -59,7 +59,7 @@ CommandLinePluginInterface::RunResult ServiceControlCommands::handle_stop(const 
 {
 	Q_UNUSED(arguments)
 
-	VeyonServiceControl serviceControl;
+	VeyonServiceController serviceControl;
 	serviceControl.stopService();
 
 	return serviceControl.isServiceRunning() ? Failed : Successful;
@@ -79,7 +79,7 @@ CommandLinePluginInterface::RunResult ServiceControlCommands::handle_status(cons
 {
 	Q_UNUSED(arguments)
 
-	if (VeyonServiceControl().isServiceRunning())
+	if (VeyonServiceController().isServiceRunning())
 	{
 		CommandLineIO::print(tr("Service is running"));
 	}

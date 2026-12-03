@@ -8,7 +8,7 @@
 #include "PluginManager.h"
 #include "ServiceConfigurationPage.h"
 #include "VeyonConfiguration.h"
-#include "VeyonServiceControl.h"
+#include "VeyonServiceController.h"
 #include "VncServerPluginInterface.h"
 
 #include "ui_ServiceConfigurationPage.h"
@@ -63,7 +63,7 @@ void ServiceConfigurationPage::connectWidgetsToProperties()
 
 void ServiceConfigurationPage::applyConfiguration()
 {
-	VeyonServiceControl serviceControl(this);
+	VeyonServiceController serviceControl(this);
 
 	if (serviceControl.isServiceRunning() &&
 		QMessageBox::question(this, tr("Restart Veyon Service"),
@@ -80,7 +80,7 @@ void ServiceConfigurationPage::applyConfiguration()
 
 void ServiceConfigurationPage::startService()
 {
-	VeyonServiceControl(this).startService();
+	VeyonServiceController(this).startService();
 
 	updateServiceControl();
 }
@@ -89,7 +89,7 @@ void ServiceConfigurationPage::startService()
 
 void ServiceConfigurationPage::stopService()
 {
-	VeyonServiceControl(this).stopService();
+	VeyonServiceController(this).stopService();
 
 	updateServiceControl();
 }
@@ -98,7 +98,7 @@ void ServiceConfigurationPage::stopService()
 
 void ServiceConfigurationPage::updateServiceControl()
 {
-	bool running = VeyonServiceControl(this).isServiceRunning();
+	bool running = VeyonServiceController(this).isServiceRunning();
 
 	ui->startService->setEnabled(!running);
 	ui->stopService->setEnabled(running);

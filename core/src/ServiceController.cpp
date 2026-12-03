@@ -4,16 +4,16 @@
 #include <QCoreApplication>
 #include <QtConcurrent/QtConcurrent>
 
-#include "ServiceControl.h"
+#include "ServiceController.h"
 #include "Toast.h"
 #include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
 
 
-ServiceControl::ServiceControl(const QString& name,
-							   const QString& filePath,
-							   const QString& displayName,
-							   QWidget* parent) :
+ServiceController::ServiceController(const QString& name,
+									 const QString& filePath,
+									 const QString& displayName,
+									 QWidget* parent) :
 	QObject(parent),
 	m_name(name),
 	m_filePath(filePath),
@@ -24,21 +24,21 @@ ServiceControl::ServiceControl(const QString& name,
 
 
 
-bool ServiceControl::isServiceRegistered()
+bool ServiceController::isServiceRegistered()
 {
 	return VeyonCore::platform().serviceFunctions().isRegistered(m_name);
 }
 
 
 
-bool ServiceControl::isServiceRunning()
+bool ServiceController::isServiceRunning()
 {
 	return VeyonCore::platform().serviceFunctions().isRunning(m_name);
 }
 
 
 
-void ServiceControl::startService()
+void ServiceController::startService()
 {
 	serviceControl(tr("Starting %1").arg(m_displayName),
 				   QtConcurrent::run([this]() { VeyonCore::platform().serviceFunctions().start(m_name); }));
@@ -46,7 +46,7 @@ void ServiceControl::startService()
 
 
 
-void ServiceControl::stopService()
+void ServiceController::stopService()
 {
 	serviceControl(tr("Stopping %1").arg(m_displayName),
 				   QtConcurrent::run([this]() { VeyonCore::platform().serviceFunctions().stop(m_name); }));
@@ -54,7 +54,7 @@ void ServiceControl::stopService()
 
 
 
-void ServiceControl::restartService()
+void ServiceController::restartService()
 {
 	serviceControl(tr("Restarting %1").arg(m_displayName),
 				   QtConcurrent::run([this]() {
@@ -65,7 +65,7 @@ void ServiceControl::restartService()
 
 
 
-void ServiceControl::registerService()
+void ServiceController::registerService()
 {
 	serviceControl(tr("Registering %1").arg(m_displayName),
 				   QtConcurrent::run([this]() { VeyonCore::platform().serviceFunctions().install(m_name,
@@ -76,7 +76,7 @@ void ServiceControl::registerService()
 
 
 
-void ServiceControl::unregisterService()
+void ServiceController::unregisterService()
 {
 	serviceControl(tr("Unregistering %1").arg(m_displayName),
 				   QtConcurrent::run([this]() { VeyonCore::platform().serviceFunctions().uninstall(m_name); }));
@@ -84,7 +84,7 @@ void ServiceControl::unregisterService()
 
 
 
-void ServiceControl::serviceControl(const QString& title, const Operation& operation)
+void ServiceController::serviceControl(const QString& title, const Operation& operation)
 {
 	if (m_parent)
 	{
@@ -98,7 +98,7 @@ void ServiceControl::serviceControl(const QString& title, const Operation& opera
 
 
 
-void ServiceControl::graphicalFeedback(const QString& title, const Operation& operation)
+void ServiceController::graphicalFeedback(const QString& title, const Operation& operation)
 {
 	auto toast = new Toast(m_parent);
 	toast->setTitle(tr("Service control"));
@@ -118,7 +118,7 @@ void ServiceControl::graphicalFeedback(const QString& title, const Operation& op
 
 
 
-void ServiceControl::textFeedback(const QString& title, const Operation& operation)
+void ServiceController::textFeedback(const QString& title, const Operation& operation)
 {
 	printf("%s", qUtf8Printable(title));
 

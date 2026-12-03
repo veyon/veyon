@@ -15,7 +15,7 @@
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
-#include "VeyonServiceControl.h"
+#include "VeyonServiceController.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
 
@@ -206,7 +206,7 @@ void GeneralConfigurationPage::clearLogFiles()
 {
 	bool serviceStopped = false;
 
-	VeyonServiceControl serviceControl(this);
+	VeyonServiceController serviceControl(this);
 
 	if (serviceControl.isServiceRunning())
 	{
