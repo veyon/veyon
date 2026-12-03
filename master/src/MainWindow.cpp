@@ -22,7 +22,6 @@
 #include "MonitoringMode.h"
 #include "NetworkObjectDirectory.h"
 #include "NetworkObjectDirectoryManager.h"
-#include "PlatformPluginInterface.h"
 #include "ScreenshotManagementPanel.h"
 #include "SlideshowPanel.h"
 #include "SpotlightPanel.h"
@@ -30,6 +29,7 @@
 #include "UserConfig.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
 #include "ui_MainWindow.h"

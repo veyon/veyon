@@ -55,8 +55,8 @@ VeyonCore::VeyonCore(QCoreApplication* application, Component component, const Q
 	m_authenticationCredentials(nullptr),
 	m_cryptoCore(nullptr),
 	m_pluginManager(nullptr),
+	m_platform(nullptr),
 	m_platformObject(nullptr),
-	m_platformPlugin(nullptr),
 	m_builtinFeatures(nullptr),
 	m_userGroupsBackendManager(nullptr),
 	m_networkObjectDirectoryManager(nullptr),
@@ -131,7 +131,8 @@ VeyonCore::~VeyonCore()
 	// well (e.g. InputDeviceFunctions re-enabling input devices on Windows)
 	delete m_platformObject;
 	m_platformObject = nullptr;
-	m_platformPlugin = nullptr;
+	delete m_platform;
+	m_platform = nullptr;
 
 	delete m_config;
 	m_config = nullptr;
@@ -555,13 +556,9 @@ void VeyonCore::initPlatformPlugin()
 {
 	m_pluginManager = new PluginManager(this);
 
-	// part of veyon-core (WP25); still registered like a plugin, e.g. for its configuration page
-	m_platformObject = Veyon::Platform::create(this);
-	m_platformPlugin = qobject_cast<PlatformPluginInterface*>(m_platformObject);
-	if (m_platformPlugin == nullptr)
-	{
-		qFatal("VeyonCore: no platform implementation available!");
-	}
+	// part of veyon-core (WP25); its plugin object still provides the configuration page
+	m_platform = new Veyon::Platform::Platform;
+	m_platformObject = Veyon::Platform::createPluginObject(this);
 
 	m_pluginManager->registerExtraPluginInterface(m_platformObject);
 }

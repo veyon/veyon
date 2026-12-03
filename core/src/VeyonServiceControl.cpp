@@ -4,8 +4,8 @@
 #include <QCoreApplication>
 #include <QDir>
 
-#include "PlatformPluginInterface.h"
 #include "VeyonServiceControl.h"
+#include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
 
 

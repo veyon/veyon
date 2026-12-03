@@ -6,11 +6,11 @@
 #include "ComputerControlInterface.h"
 #include "FeatureWorkerManager.h"
 #include "LockWidget.h"
-#include "PlatformPluginInterface.h"
 #include "ScreenLockFeaturePlugin.h"
 #include "VeyonServerInterface.h"
 #include "platform/CoreFunctions.h"
 #include "platform/InputDeviceFunctions.h"
+#include "platform/Platform.h"
 #include "platform/SessionFunctions.h"
 
 

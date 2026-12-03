@@ -7,8 +7,8 @@
 #include "FileCollectController.h"
 #include "FileTransferPlugin.h"
 #include "Filesystem.h"
-#include "PlatformPluginInterface.h"
 #include "platform/FilesystemFunctions.h"
+#include "platform/Platform.h"
 
 namespace {
 

@@ -4,10 +4,10 @@
 #include "AuthenticationCredentials.h"
 #include "CryptoCore.h"
 #include "Filesystem.h"
-#include "PlatformPluginInterface.h"
 #include "ServerAuthenticationManager.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
 

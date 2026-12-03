@@ -20,7 +20,7 @@
 #include "LinuxSessionControl.h"
 #include "LinuxSystemd.h"
 #include "LinuxUserAccounts.h"
-#include "PlatformPluginInterface.h"
+#include "Platform.h"
 #include "ProcessHelper.h"
 #include "UserFunctions.h"
 

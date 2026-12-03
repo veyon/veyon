@@ -4,7 +4,7 @@
 #include "IpcClient.h"
 #include "LogonHelper.h"
 #include "PersistentLogonCredentials.h"
-#include "PlatformPluginInterface.h"
+#include "Platform.h"
 #include "UserFunctions.h"
 
 

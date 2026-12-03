@@ -5,7 +5,7 @@
 #include <windows.h>
 #include <QCoreApplication>
 #include <QProcess>
-#include "PlatformPluginInterface.h"
+#include "Platform.h"
 #include "ConfigurationManager.h"
 #include "ServiceFunctions.h"
 #include "ProcessHelper.h"

@@ -3,9 +3,9 @@
 
 #include <QMessageBox>
 
-#include "PlatformPluginInterface.h"
 #include "TextMessageDialog.h"
 #include "VeyonCore.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
 #include "ui_TextMessageDialog.h"

@@ -7,7 +7,7 @@
 
 #include "LocalCredentialsVerifier.h"
 #include "PasswordDialog.h"
-#include "PlatformPluginInterface.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
 #include "ui_PasswordDialog.h"

@@ -9,10 +9,10 @@
 #include "HostAddress.h"
 #include "NetworkObjectDirectory.h"
 #include "NetworkObjectDirectoryManager.h"
-#include "PlatformPluginInterface.h"
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
 

@@ -8,12 +8,12 @@
 #include <QRegularExpression>
 #include <QTime>
 
-#include "PlatformPluginInterface.h"
 #include "SocketDevice.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
 #include "VncEvents.h"
 #include "platform/NetworkFunctions.h"
+#include "platform/Platform.h"
 
 #include <cstdio>
 #include <rfb/rfbclient.h>

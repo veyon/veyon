@@ -16,10 +16,10 @@
 #include "FeatureWorkerManager.h"
 #include "HostAddress.h"
 #include "Logger.h"
-#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
+#include "platform/Platform.h"
 #include "platform/SessionFunctions.h"
 
 

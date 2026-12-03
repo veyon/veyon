@@ -17,13 +17,13 @@
 #include "FileTransferPlugin.h"
 #include "FileTransferUserConfiguration.h"
 #include "Filesystem.h"
-#include "PlatformPluginInterface.h"
 #include "SystemTrayIcon.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
 #include "VeyonWorkerInterface.h"
 #include "platform/CoreFunctions.h"
 #include "platform/FilesystemFunctions.h"
+#include "platform/Platform.h"
 
 
 // Resolve a path relative to the active user's home directory.

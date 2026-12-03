@@ -6,10 +6,10 @@
 
 #include "Logger.h"
 #include "MainWindow.h"
-#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
 #include "platform/CoreFunctions.h"
+#include "platform/Platform.h"
 
 
 

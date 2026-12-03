@@ -4,11 +4,11 @@
 #include "AuthenticationCredentials.h"
 #include "CryptoCore.h"
 #include "IpcClient.h"
-#include "PlatformPluginInterface.h"
 #include "PluginManager.h"
 #include "VeyonConfiguration.h"
 #include "VncServer.h"
 #include "VncServerPluginInterface.h"
+#include "platform/Platform.h"
 #include "platform/SessionFunctions.h"
 #include "rfb/rfbproto.h"
 

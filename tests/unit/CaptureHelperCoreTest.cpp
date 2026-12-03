@@ -7,11 +7,11 @@
 #include "FeatureManager.h"
 #include "IpcEndpointCredentials.h"
 #include "NetworkObjectDirectoryManager.h"
-#include "PlatformPluginInterface.h"
 #include "PluginManager.h"
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
+#include "platform/Platform.h"
 
 // minimal core of veyon-capture-helper (02-ipc.md §1a.5): with minimalInitialization() the dumpable
 // helper loads no plugins (only the platform layer of veyon-core is registered), never changes the configuration and never connects to the
@@ -51,13 +51,11 @@ private Q_SLOTS:
 
 	void onlyPlatformPluginLoaded()
 	{
+		// only the plugin object of the platform layer (LinuxPlatformPlugin), no plugin is loaded
 		const auto& pluginObjects = VeyonCore::pluginManager().pluginObjects();
-		QVERIFY(pluginObjects.isEmpty() == false);
-		for (auto* pluginObject : pluginObjects)
-		{
-			QVERIFY2(qobject_cast<PlatformPluginInterface*>(pluginObject) != nullptr,
-					 pluginObject->metaObject()->className());
-		}
+		QCOMPARE(pluginObjects.size(), 1);
+		QCOMPARE(QString::fromLatin1(pluginObjects.constFirst()->metaObject()->className()),
+				 QStringLiteral("LinuxPlatformPlugin"));
 	}
 
 	void configurationNotModified()

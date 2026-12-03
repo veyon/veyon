@@ -32,8 +32,11 @@ class IpcClient;
 class IpcEndpointCredentials;
 class Logger;
 class NetworkObjectDirectoryManager;
-class PlatformPluginInterface;
 class PluginManager;
+
+namespace Veyon::Platform {
+class Platform;
+}
 class UserGroupsBackendManager;
 class VeyonConfiguration;
 
@@ -171,9 +174,9 @@ public:
 		return *(instance()->m_pluginManager);
 	}
 
-	static PlatformPluginInterface& platform()
+	static Veyon::Platform::Platform& platform()
 	{
-		return *(instance()->m_platformPlugin);
+		return *(instance()->m_platform);
 	}
 
 	static BuiltinFeatures& builtinFeatures()
@@ -305,9 +308,10 @@ private:
 	AuthenticationCredentials* m_authenticationCredentials;
 	CryptoCore* m_cryptoCore;
 	PluginManager* m_pluginManager;
-	// the platform implementation of this build, see Veyon::Platform::create()
+	// the platform layer of this build
+	Veyon::Platform::Platform* m_platform;
+	// see Veyon::Platform::createPluginObject()
 	QObject* m_platformObject;
-	PlatformPluginInterface* m_platformPlugin;
 	BuiltinFeatures* m_builtinFeatures;
 	FeatureManager* m_featureManager{nullptr};
 	UserGroupsBackendManager* m_userGroupsBackendManager;

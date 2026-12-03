@@ -4,12 +4,12 @@
 #include "AuthenticationCredentials.h"
 #include "AuthenticationProxy.h"
 #include "CryptoCore.h"
-#include "PlatformPluginInterface.h"
 #include "SocketDevice.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
 #include "VeyonConnection.h"
 #include "VncFeatureMessageEvent.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 #include "rfb/rfbclient.h"
 

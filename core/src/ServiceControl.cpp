@@ -4,9 +4,9 @@
 #include <QCoreApplication>
 #include <QtConcurrent/QtConcurrent>
 
-#include "PlatformPluginInterface.h"
 #include "ServiceControl.h"
 #include "Toast.h"
+#include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
 
 

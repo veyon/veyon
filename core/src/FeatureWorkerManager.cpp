@@ -10,10 +10,10 @@
 #include "FeatureWorkerManager.h"
 #include "Filesystem.h"
 #include "IpcConnection.h"
-#include "PlatformPluginInterface.h"
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
 #include "platform/CoreFunctions.h"
+#include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
 #include <memory>

@@ -6,9 +6,9 @@
 
 #include "DemoClient.h"
 #include "LockWidget.h"
-#include "PlatformPluginInterface.h"
 #include "VncViewWidget.h"
 #include "platform/CoreFunctions.h"
+#include "platform/Platform.h"
 
 
 DemoClient::DemoClient(const QString& host, int port, bool fullscreen, QRect viewport, QObject* parent) :
