@@ -7,8 +7,32 @@
 #include <initguid.h>
 #include <cfgmgr32.h>
 
+#include <QMutex>
+#include <QMutexLocker>
+#include <QSet>
+
 #include "VeyonCore.h"
 #include "WindowsDeviceFunctions.h"
+
+
+static void logFailure(WindowsDeviceFunctions::FailureLogging failureLogging, const QString& message)
+{
+	static QMutex mutex;
+	static QSet<QString> loggedMessages;
+
+	if (failureLogging == WindowsDeviceFunctions::FailureLogging::OnceThenDebug)
+	{
+		QMutexLocker locker(&mutex);
+		if (loggedMessages.contains(message))
+		{
+			vDebug() << qUtf8Printable(message);
+			return;
+		}
+		loggedMessages.insert(message);
+	}
+
+	vWarning() << qUtf8Printable(message);
+}
 
 
 static QString getDeviceInstanceId(SP_DEVINFO_DATA& deviceInfoData)
@@ -226,7 +250,56 @@ static bool looksLikeTouchscreen(const QString& name,
 
 
 
-bool WindowsDeviceFunctions::setDeviceState(const Device& device, State state)
+static bool changeDeviceState(HDEVINFO deviceInfoSet,
+							  SP_DEVINFO_DATA& deviceInfoData,
+							  const QString& instanceId,
+							  WindowsDeviceFunctions::State state,
+							  WindowsDeviceFunctions::FailureLogging failureLogging)
+{
+	SP_PROPCHANGE_PARAMS params = {};
+	params.ClassInstallHeader.cbSize = sizeof(SP_CLASSINSTALL_HEADER);
+	params.ClassInstallHeader.InstallFunction = DIF_PROPERTYCHANGE;
+	params.StateChange = state == WindowsDeviceFunctions::State::Disabled ? DICS_DISABLE : DICS_ENABLE;
+	params.Scope = DICS_FLAG_GLOBAL;
+	params.HwProfile = 0;
+
+	if (!SetupDiSetClassInstallParamsW(deviceInfoSet,
+									   &deviceInfoData,
+									   &params.ClassInstallHeader,
+									   sizeof(params)))
+	{
+		logFailure(failureLogging,
+				   QStringLiteral("SetupDiSetClassInstallParamsW failed for %1, error: %2")
+					   .arg(instanceId)
+					   .arg(GetLastError()));
+		return false;
+	}
+
+	if (!SetupDiCallClassInstaller(DIF_PROPERTYCHANGE, deviceInfoSet, &deviceInfoData))
+	{
+		logFailure(failureLogging,
+				   QStringLiteral("SetupDiCallClassInstaller failed for %1, error: %2")
+					   .arg(instanceId)
+					   .arg(GetLastError()));
+		return false;
+	}
+
+	// e.g. a disk in use can't be disabled until the next reboot
+	SP_DEVINSTALL_PARAMS installParams = {};
+	installParams.cbSize = sizeof(installParams);
+	if (SetupDiGetDeviceInstallParamsW(deviceInfoSet, &deviceInfoData, &installParams) &&
+		(installParams.Flags & (DI_NEEDREBOOT | DI_NEEDRESTART)))
+	{
+		logFailure(failureLogging, QStringLiteral("Changing state of %1 requires a reboot").arg(instanceId));
+		return false;
+	}
+
+	return true;
+}
+
+
+
+bool WindowsDeviceFunctions::setDeviceState(const Device& device, State state, FailureLogging failureLogging)
 {
 	if (device.instanceId.isEmpty())
 	{
@@ -239,7 +312,7 @@ bool WindowsDeviceFunctions::setDeviceState(const Device& device, State state)
 
 	if (deviceInfoSet == INVALID_HANDLE_VALUE)
 	{
-		vWarning() << "SetupDiGetClassDevsW failed";
+		logFailure(failureLogging, QStringLiteral("SetupDiGetClassDevsW failed, error: %1").arg(GetLastError()));
 		return false;
 	}
 
@@ -258,32 +331,7 @@ bool WindowsDeviceFunctions::setDeviceState(const Device& device, State state)
 		}
 
 		found = true;
-
-		SP_PROPCHANGE_PARAMS params = {};
-		params.ClassInstallHeader.cbSize = sizeof(SP_CLASSINSTALL_HEADER);
-		params.ClassInstallHeader.InstallFunction = DIF_PROPERTYCHANGE;
-		params.StateChange = state == State::Disabled ? DICS_DISABLE : DICS_ENABLE;
-		params.Scope = DICS_FLAG_GLOBAL;
-		params.HwProfile = 0;
-
-		if (!SetupDiSetClassInstallParamsW(deviceInfoSet,
-										   &deviceInfoData,
-										   &params.ClassInstallHeader,
-										   sizeof(params)))
-		{
-			vWarning() << "SetupDiSetClassInstallParamsW failed for"
-					   << device.instanceId << "error" << GetLastError();
-			break;
-		}
-
-		if (!SetupDiCallClassInstaller(DIF_PROPERTYCHANGE, deviceInfoSet, &deviceInfoData))
-		{
-			vWarning() << "SetupDiCallClassInstaller failed for"
-					   << device.instanceId << "error" << GetLastError();
-			break;
-		}
-
-		success = true;
+		success = changeDeviceState(deviceInfoSet, deviceInfoData, device.instanceId, state, failureLogging);
 		break;
 	}
 
@@ -299,13 +347,57 @@ bool WindowsDeviceFunctions::setDeviceState(const Device& device, State state)
 
 
 
-bool WindowsDeviceFunctions::setDevicesState(const DeviceList& devices, State state)
+bool WindowsDeviceFunctions::setDevicesState(const DeviceList& devices, State state, FailureLogging failureLogging)
 {
+	if (devices.isEmpty())
+	{
+		return true;
+	}
+
+	// enumerate all devices only once instead of once per device
+	const HDEVINFO deviceInfoSet =
+		SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
+
+	if (deviceInfoSet == INVALID_HANDLE_VALUE)
+	{
+		logFailure(failureLogging, QStringLiteral("SetupDiGetClassDevsW failed, error: %1").arg(GetLastError()));
+		return false;
+	}
+
 	bool success = true;
 
+	QSet<QString> pendingInstanceIds;
 	for (const auto& device : devices)
 	{
-		success &= setDeviceState(device, state);
+		if (device.instanceId.isEmpty())
+		{
+			vWarning() << "empty instance ID";
+			success = false;
+			continue;
+		}
+		pendingInstanceIds.insert(device.instanceId.toLower());
+	}
+
+	SP_DEVINFO_DATA deviceInfoData;
+	deviceInfoData.cbSize = sizeof(SP_DEVINFO_DATA);
+
+	for (DWORD index = 0; !pendingInstanceIds.isEmpty() && SetupDiEnumDeviceInfo(deviceInfoSet, index, &deviceInfoData); ++index)
+	{
+		const auto instanceId = getDeviceInstanceId(deviceInfoData);
+		if (pendingInstanceIds.remove(instanceId.toLower()) == false)
+		{
+			continue;
+		}
+
+		success &= changeDeviceState(deviceInfoSet, deviceInfoData, instanceId, state, failureLogging);
+	}
+
+	SetupDiDestroyDeviceInfoList(deviceInfoSet);
+
+	for (const auto& instanceId : std::as_const(pendingInstanceIds))
+	{
+		vWarning() << "device not found:" << instanceId;
+		success = false;
 	}
 
 	return success;
@@ -313,8 +405,36 @@ bool WindowsDeviceFunctions::setDevicesState(const DeviceList& devices, State st
 
 
 
-WindowsDeviceFunctions::DeviceList WindowsDeviceFunctions::findDevicesByClass(const GUID& classGuid)
+bool WindowsDeviceFunctions::isDeviceDisabled(const Device& device)
 {
+	auto instanceId = device.instanceId.toStdWString();
+
+	DEVINST deviceInstance = 0;
+	if (CM_Locate_DevNodeW(&deviceInstance, instanceId.data(), CM_LOCATE_DEVNODE_NORMAL) != CR_SUCCESS)
+	{
+		return false;
+	}
+
+	ULONG status = 0;
+	ULONG problemNumber = 0;
+	if (CM_Get_DevNode_Status(&status, &problemNumber, deviceInstance, 0) != CR_SUCCESS)
+	{
+		return false;
+	}
+
+	return (status & DN_HAS_PROBLEM) && problemNumber == CM_PROB_DISABLED;
+}
+
+
+
+WindowsDeviceFunctions::DeviceList WindowsDeviceFunctions::findDevicesByClass(const GUID& classGuid, bool* ok,
+																			  FailureLogging failureLogging)
+{
+	if (ok)
+	{
+		*ok = true;
+	}
+
 	DeviceList devices;
 	QSet<QString> seenInstanceIds;
 
@@ -322,7 +442,11 @@ WindowsDeviceFunctions::DeviceList WindowsDeviceFunctions::findDevicesByClass(co
 
 	if (deviceInfoSet == INVALID_HANDLE_VALUE)
 	{
-		vWarning() << "SetupDiGetClassDevsW failed";
+		logFailure(failureLogging, QStringLiteral("SetupDiGetClassDevsW failed, error: %1").arg(GetLastError()));
+		if (ok)
+		{
+			*ok = false;
+		}
 		return devices;
 	}
 
