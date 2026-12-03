@@ -22,48 +22,7 @@
 #include <vector>
 
 
-#ifdef HAVE_LIBPROCPS
-void LinuxProcesses::forEachChildProcess(int parentPid, bool visitParent, bool readEnvironment,
-										 const std::function<bool(const ProcessInfo&)>& visitor)
-{
-	const auto proc = openproc(PROC_FILLSTAT /* required for proc_t::ppid */ | (readEnvironment ? PROC_FILLENV : 0));
-	proc_t* procInfo = nullptr;
-
-	QList<int> ppids;
-
-	const auto visit = [&](const proc_t* info) {
-		ProcessInfo process;
-		process.pid = info->tgid;
-		if (readEnvironment && info->environ != nullptr)
-		{
-			for (int i = 0; info->environ[i]; ++i)
-			{
-				process.environment.append(QString::fromUtf8(info->environ[i]));
-			}
-		}
-		return visitor(process);
-	};
-
-	while ((procInfo = readproc(proc, nullptr)))
-	{
-		if (procInfo->tgid == parentPid)
-		{
-			if (visitParent == false || visit(procInfo))
-			{
-				ppids.append(procInfo->tgid);
-			}
-		}
-		else if (ppids.contains(procInfo->ppid) && visit(procInfo))
-		{
-			ppids.append(procInfo->tgid);
-		}
-
-		freeproc(procInfo);
-	}
-
-	closeproc(proc);
-}
-#else
+#ifdef HAVE_LIBPROC2
 void LinuxProcesses::forEachChildProcess(int parentPid, bool visitParent, bool readEnvironment,
 										 const std::function<bool(const ProcessInfo&)>& visitor)
 {
@@ -118,6 +77,47 @@ void LinuxProcesses::forEachChildProcess(int parentPid, bool visitParent, bool r
 	}
 
 	procps_pids_unref(&info);
+}
+#else
+void LinuxProcesses::forEachChildProcess(int parentPid, bool visitParent, bool readEnvironment,
+										 const std::function<bool(const ProcessInfo&)>& visitor)
+{
+	const auto proc = openproc(PROC_FILLSTAT /* required for proc_t::ppid */ | (readEnvironment ? PROC_FILLENV : 0));
+	proc_t* procInfo = nullptr;
+
+	QList<int> ppids;
+
+	const auto visit = [&](const proc_t* info) {
+		ProcessInfo process;
+		process.pid = info->tgid;
+		if (readEnvironment && info->environ != nullptr)
+		{
+			for (int i = 0; info->environ[i]; ++i)
+			{
+				process.environment.append(QString::fromUtf8(info->environ[i]));
+			}
+		}
+		return visitor(process);
+	};
+
+	while ((procInfo = readproc(proc, nullptr)))
+	{
+		if (procInfo->tgid == parentPid)
+		{
+			if (visitParent == false || visit(procInfo))
+			{
+				ppids.append(procInfo->tgid);
+			}
+		}
+		else if (ppids.contains(procInfo->ppid) && visit(procInfo))
+		{
+			ppids.append(procInfo->tgid);
+		}
+
+		freeproc(procInfo);
+	}
+
+	closeproc(proc);
 }
 #endif
 
