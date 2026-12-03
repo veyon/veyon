@@ -13,9 +13,9 @@
 #include "Logger.h"
 #include "MonitoringMode.h"
 #include "NetworkObjectDirectory.h"
-#include "PlatformSessionFunctions.h"
 #include "PlatformUserFunctions.h"
 #include "VncConnectionConfiguration.h"
+#include "platform/SessionFunctions.h"
 
 #define FOREACH_VEYON_CORE_CONFIG_PROPERTIES(OP) \
 	OP(VeyonConfiguration, VeyonCore::config(), VeyonCore::ApplicationVersion, applicationVersion, setApplicationVersion, "ApplicationVersion", "Core", QVariant::fromValue(VeyonCore::ApplicationVersion::Version_4_0), Configuration::Property::Flag::Hidden) \
@@ -53,7 +53,7 @@
 	OP(VeyonConfiguration, VeyonCore::config(), int, serverConnectionLimit, setServerConnectionLimit, "ServerConnectionLimit", "Service", 128, Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), bool, autostartService, setServiceAutostart, "Autostart", "Service", true, Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), bool, clipboardSynchronizationDisabled, setClipboardSynchronizationDisabled, "ClipboardSynchronizationDisabled", "Service", false, Configuration::Property::Flag::Advanced) \
-	OP(VeyonConfiguration, VeyonCore::config(), PlatformSessionFunctions::SessionMetaDataContent, sessionMetaDataContent, setSessionMetaDataContent, "SessionMetaDataContent", "Service", QVariant::fromValue(PlatformSessionFunctions::SessionMetaDataContent::None), Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), Veyon::Platform::SessionFunctions::SessionMetaDataContent, sessionMetaDataContent, setSessionMetaDataContent, "SessionMetaDataContent", "Service", QVariant::fromValue(Veyon::Platform::SessionFunctions::SessionMetaDataContent::None), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), QString, sessionMetaDataEnvironmentVariable, setSessionMetaDataEnvironmentVariable, "SessionMetaDataEnvironmentVariable", "Service", QString(), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), QString, sessionMetaDataRegistryKey, setSessionMetaDataRegistryKey, "SessionMetaDataRegistryKey", "Service", QString(), Configuration::Property::Flag::Advanced)
 

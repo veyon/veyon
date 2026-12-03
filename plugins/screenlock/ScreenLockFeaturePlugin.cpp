@@ -8,10 +8,10 @@
 #include "LockWidget.h"
 #include "PlatformCoreFunctions.h"
 #include "PlatformPluginInterface.h"
-#include "PlatformSessionFunctions.h"
 #include "ScreenLockFeaturePlugin.h"
 #include "VeyonServerInterface.h"
 #include "platform/InputDeviceFunctions.h"
+#include "platform/SessionFunctions.h"
 
 
 ScreenLockFeaturePlugin::ScreenLockFeaturePlugin(QObject* parent) :

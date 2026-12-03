@@ -5,9 +5,14 @@
 
 #include "VeyonCore.h"
 
-// clazy:excludeall=copyable-polymorphic
+#include <memory>
 
-class VEYON_CORE_EXPORT PlatformSessionFunctions
+namespace Veyon::Platform {
+
+class SessionFunctionsPrivate;
+
+// sessions of the platform (SessionFunctionsLinux.cpp, SessionFunctionsWindows.cpp)
+class VEYON_CORE_EXPORT SessionFunctions
 {
 	Q_GADGET
 public:
@@ -49,18 +54,24 @@ public:
 	};
 	Q_ENUM(SessionMetaDataContent)
 
-	virtual ~PlatformSessionFunctions() = default;
+	SessionFunctions();
+	~SessionFunctions();
 
-	virtual SessionId currentSessionId() = 0;
+	SessionId currentSessionId();
 
-	virtual PlatformSessionFunctions::SessionUptime currentSessionUptime() const = 0;
-	virtual QString currentSessionClientAddress() const = 0;
-	virtual QString currentSessionClientName() const = 0;
-	virtual QString currentSessionHostName() const = 0;
+	SessionUptime currentSessionUptime() const;
+	QString currentSessionClientAddress() const;
+	QString currentSessionClientName() const;
+	QString currentSessionHostName() const;
 
-	virtual QString currentSessionType() const = 0;
-	virtual bool currentSessionHasUser() const = 0;
+	QString currentSessionType() const;
+	bool currentSessionHasUser() const;
 
-	virtual EnvironmentVariables currentSessionEnvironmentVariables() const = 0;
-	virtual QVariant querySettingsValueInCurrentSession(const QString& key) const = 0;
+	EnvironmentVariables currentSessionEnvironmentVariables() const;
+	QVariant querySettingsValueInCurrentSession(const QString& key) const;
+
+private:
+	std::unique_ptr<SessionFunctionsPrivate> d;
 };
+
+} // namespace Veyon::Platform

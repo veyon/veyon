@@ -232,7 +232,7 @@ bool MonitoringMode::handleFeatureMessage(ComputerControlInterface::Pointer comp
 
 	if (message.featureUid() == m_querySessionInfoFeature.uid())
 	{
-		computerControlInterface->setSessionInfo(PlatformSessionFunctions::SessionInfo{
+		computerControlInterface->setSessionInfo(Veyon::Platform::SessionFunctions::SessionInfo{
 			message.argument(Argument::SessionId).toInt(),
 			message.argument(Argument::SessionUptime).toInt(),
 			message.argument(Argument::SessionClientAddress).toString(),
@@ -606,17 +606,17 @@ void MonitoringMode::updateSessionInfo()
 		QString sessionMetaData;
 		switch (guard->m_sessionMetaDataContent)
 		{
-		case PlatformSessionFunctions::SessionMetaDataContent::EnvironmentVariable:
+		case Veyon::Platform::SessionFunctions::SessionMetaDataContent::EnvironmentVariable:
 			sessionMetaData = VeyonCore::platform().sessionFunctions().currentSessionEnvironmentVariables().value(guard->m_sessionMetaDataEnvironmentVariable);
 			break;
-		case PlatformSessionFunctions::SessionMetaDataContent::RegistryKey:
+		case Veyon::Platform::SessionFunctions::SessionMetaDataContent::RegistryKey:
 			sessionMetaData = VeyonCore::platform().sessionFunctions().querySettingsValueInCurrentSession(guard->m_sessionMetaDataRegistryKey).toString();
 			break;
-		case PlatformSessionFunctions::SessionMetaDataContent::None:
+		case Veyon::Platform::SessionFunctions::SessionMetaDataContent::None:
 			break;
 		}
 
-		const PlatformSessionFunctions::SessionInfo currentSessionInfo{
+		const Veyon::Platform::SessionFunctions::SessionInfo currentSessionInfo{
 			VeyonCore::sessionId(),
 			VeyonCore::platform().sessionFunctions().currentSessionUptime(),
 			VeyonCore::platform().sessionFunctions().currentSessionClientAddress(),

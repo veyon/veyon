@@ -10,8 +10,8 @@
 #include "NetworkFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "ServiceFunctions.h"
+#include "SessionFunctions.h"
 #include "WindowsCoreFunctions.h"
-#include "WindowsSessionFunctions.h"
 #include "WindowsUserFunctions.h"
 
 class QWindow;
@@ -85,9 +85,9 @@ public:
 		return m_serviceFunctions;
 	}
 
-	PlatformSessionFunctions& sessionFunctions() override
+	Veyon::Platform::SessionFunctions& sessionFunctions() override
 	{
-		return m_windowsSessionFunctions;
+		return m_sessionFunctions;
 	}
 
 	PlatformUserFunctions& userFunctions() override
@@ -103,7 +103,7 @@ private:
 	Veyon::Platform::InputDeviceFunctions m_inputDeviceFunctions{};
 	Veyon::Platform::NetworkFunctions m_networkFunctions{};
 	Veyon::Platform::ServiceFunctions m_serviceFunctions{};
-	WindowsSessionFunctions m_windowsSessionFunctions{};
+	Veyon::Platform::SessionFunctions m_sessionFunctions{};
 	WindowsUserFunctions m_windowsUserFunctions{};
 	QWindow* m_dummyWindow{nullptr};
 };

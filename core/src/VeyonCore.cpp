@@ -28,7 +28,6 @@
 #include "NetworkObjectDirectoryManager.h"
 #include "PasswordDialog.h"
 #include "PlatformCoreFunctions.h"
-#include "PlatformSessionFunctions.h"
 #include "PluginManager.h"
 #include "SecretStore.h"
 #include "TranslationLoader.h"
@@ -36,6 +35,7 @@
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
 #include "platform/Platform.h"
+#include "platform/SessionFunctions.h"
 
 #include <veyonconfig.h>
 
@@ -580,7 +580,7 @@ void VeyonCore::initSession()
 		else
 		{
 			const auto sessionId = platform().sessionFunctions().currentSessionId();
-			if (sessionId != PlatformSessionFunctions::InvalidSessionId)
+			if (sessionId != Veyon::Platform::SessionFunctions::InvalidSessionId)
 			{
 				m_sessionId = sessionId;
 			}
@@ -588,7 +588,7 @@ void VeyonCore::initSession()
 	}
 	else
 	{
-		m_sessionId = PlatformSessionFunctions::DefaultSessionId;
+		m_sessionId = Veyon::Platform::SessionFunctions::DefaultSessionId;
 	}
 }
 
@@ -616,7 +616,7 @@ void VeyonCore::initLogging(const QString& appComponentName)
 {
 	const auto currentSessionId = sessionId();
 
-	if (currentSessionId != PlatformSessionFunctions::DefaultSessionId)
+	if (currentSessionId != Veyon::Platform::SessionFunctions::DefaultSessionId)
 	{
 		m_logger = new Logger(QStringLiteral("%1-%2").arg(appComponentName).arg(currentSessionId));
 	}

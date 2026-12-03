@@ -4,11 +4,11 @@
 #pragma once
 
 #include "Configuration/Proxy.h"
-#include "WindowsSessionFunctions.h"
+#include "WindowsInterferingWindows.h"
 
 #define FOREACH_WINDOWS_PLATFORM_CONFIG_PROPERTY(OP) \
 	OP(WindowsPlatformConfiguration, m_configuration, bool, isSoftwareSASEnabled, setSoftwareSASEnabled, "SoftwareSASEnabled", "Windows", true, Configuration::Property::Flag::Advanced) \
-	OP(WindowsPlatformConfiguration, m_configuration, WindowsSessionFunctions::InterferingWindowHandling, interferingWindowsHandling, setInterferingWindowsHandling, "InterferingWindowsHandling", "Windows", QVariant::fromValue(WindowsSessionFunctions::InterferingWindowHandling::None), Configuration::Property::Flag::Advanced) \
+	OP(WindowsPlatformConfiguration, m_configuration, WindowsInterferingWindows::Handling, interferingWindowsHandling, setInterferingWindowsHandling, "InterferingWindowsHandling", "Windows", QVariant::fromValue(WindowsInterferingWindows::Handling::None), Configuration::Property::Flag::Advanced) \
 	OP(WindowsPlatformConfiguration, m_configuration, bool, disableSSPIBasedUserAuthentication, setDisableSSPIBasedUserAuthentication, "DisableSSPIBasedUserAuthentication", "Windows", false, Configuration::Property::Flag::Advanced) \
 	OP(WindowsPlatformConfiguration, m_configuration, bool, hideDesktopForScreenLock, setHideDesktopForScreenLock, "HideDesktopForScreenLock", "Windows", true, Configuration::Property::Flag::Advanced) \
 	OP(WindowsPlatformConfiguration, m_configuration, bool, hideTaskbarForScreenLock, setHideTaskbarForScreenLock, "HideTaskbarForScreenLock", "Windows", true, Configuration::Property::Flag::Advanced) \

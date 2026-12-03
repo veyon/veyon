@@ -5,7 +5,7 @@
 
 #include <QProcess>
 
-#include "LinuxSessionFunctions.h"
+#include "LinuxLogind.h"
 #include "LinuxUserFunctions.h"
 #include "SecureBuffer.h"
 
@@ -20,7 +20,7 @@ public:
 	explicit LinuxServerProcess(const QProcessEnvironment& processEnvironment,
 								const QString& sessionPath, int sessionId,
 								LinuxUserFunctions::UserId sessionUserId,
-								LinuxSessionFunctions::Type sessionType,
+								LinuxLogind::Type sessionType,
 								ServiceDataManager& dataManager,
 								QObject* parent = nullptr);
 	~LinuxServerProcess() override;
@@ -53,7 +53,7 @@ private:
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	void setupChildProcess() override
 	{
-		if (m_sessionType == LinuxSessionFunctions::Type::Wayland)
+		if (m_sessionType == LinuxLogind::Type::Wayland)
 		{
 			setProcessUserId();
 		}
@@ -67,7 +67,7 @@ private:
 
 	const QString m_sessionPath;
 	int m_sessionId;
-	const LinuxSessionFunctions::Type m_sessionType;
+	const LinuxLogind::Type m_sessionType;
 	LinuxUserFunctions::UserId m_sessionUserId{LinuxUserFunctions::InvalidUserId};
 	ServiceDataManager& m_dataManager;
 

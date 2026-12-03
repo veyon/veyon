@@ -6,7 +6,7 @@
 #include <QMutex>
 #include <QThread>
 
-#include "PlatformSessionFunctions.h"
+#include "SessionFunctions.h"
 
 class QLocalSocket;
 
@@ -23,7 +23,7 @@ public:
 	};
 	Q_ENUM(Mode)
 
-	using SessionId = PlatformSessionFunctions::SessionId;
+	using SessionId = Veyon::Platform::SessionFunctions::SessionId;
 	using PlatformSessionId = QString;
 
 	PlatformSessionManager(QObject* parent = nullptr);
