@@ -16,12 +16,6 @@ public:
 	InputDeviceFunctionsPrivate();
 	~InputDeviceFunctionsPrivate();
 
-	void enableInputDevices();
-	void disableInputDevices();
-
-	KeyboardShortcutTrapper* createKeyboardShortcutTrapper(QObject* parent);
-
-private:
 	void setEmptyKeyMapTable();
 	void restoreKeyMapTable();
 
@@ -57,41 +51,52 @@ InputDeviceFunctionsPrivate::~InputDeviceFunctionsPrivate()
 
 
 
-void InputDeviceFunctionsPrivate::enableInputDevices()
+InputDeviceFunctions::InputDeviceFunctions() :
+	d(std::make_unique<InputDeviceFunctionsPrivate>())
 {
-	if (m_isWaylandSession)
+}
+
+
+
+InputDeviceFunctions::~InputDeviceFunctions() = default;
+
+
+
+void InputDeviceFunctions::enableInputDevices()
+{
+	if (d->m_isWaylandSession)
 	{
 		// Always send unblock — the daemon tracks state, unblock is idempotent
-		enableInputDevicesWayland();
-		m_inputDevicesDisabled = false;
+		d->enableInputDevicesWayland();
+		d->m_inputDevicesDisabled = false;
 		return;
 	}
 
-	if (m_inputDevicesDisabled == false)
+	if (d->m_inputDevicesDisabled == false)
 		return;
 
-	restoreKeyMapTable();
-	m_inputDevicesDisabled = false;
+	d->restoreKeyMapTable();
+	d->m_inputDevicesDisabled = false;
 }
 
 
 
-void InputDeviceFunctionsPrivate::disableInputDevices()
+void InputDeviceFunctions::disableInputDevices()
 {
-	if (m_inputDevicesDisabled)
+	if (d->m_inputDevicesDisabled)
 		return;
 
-	if (m_isWaylandSession)
-		disableInputDevicesWayland();
+	if (d->m_isWaylandSession)
+		d->disableInputDevicesWayland();
 	else
-		setEmptyKeyMapTable();
+		d->setEmptyKeyMapTable();
 
-	m_inputDevicesDisabled = true;
+	d->m_inputDevicesDisabled = true;
 }
 
 
 
-KeyboardShortcutTrapper* InputDeviceFunctionsPrivate::createKeyboardShortcutTrapper(QObject* parent)
+KeyboardShortcutTrapper* InputDeviceFunctions::createKeyboardShortcutTrapper(QObject* parent)
 {
 	return new LinuxKeyboardShortcutTrapper(parent);
 }
@@ -160,38 +165,6 @@ void InputDeviceFunctionsPrivate::enableInputDevicesWayland()
 {
 	if (m_inputBlockHelper)
 		m_inputBlockHelper->unblock();
-}
-
-
-
-InputDeviceFunctions::InputDeviceFunctions() :
-	d(std::make_unique<InputDeviceFunctionsPrivate>())
-{
-}
-
-
-
-InputDeviceFunctions::~InputDeviceFunctions() = default;
-
-
-
-void InputDeviceFunctions::enableInputDevices()
-{
-	d->enableInputDevices();
-}
-
-
-
-void InputDeviceFunctions::disableInputDevices()
-{
-	d->disableInputDevices();
-}
-
-
-
-KeyboardShortcutTrapper* InputDeviceFunctions::createKeyboardShortcutTrapper(QObject* parent)
-{
-	return d->createKeyboardShortcutTrapper(parent);
 }
 
 } // namespace Veyon::Platform

@@ -22,19 +22,8 @@ namespace Veyon::Platform {
 class InputDeviceFunctionsPrivate
 {
 public:
-	InputDeviceFunctionsPrivate() = default;
-	~InputDeviceFunctionsPrivate();
-
-	void enableInputDevices();
-	void disableInputDevices();
-
-	KeyboardShortcutTrapper* createKeyboardShortcutTrapper(QObject* parent);
-
-private:
 	const QUuid CustomPowerSchemeId{QStringLiteral("2699bf3e-30c6-4c74-914a-47d4504203f6")};
 	const QString CustomPowerSchemeIdString = CustomPowerSchemeId.toString(QUuid::WithoutBraces);
-
-	static constexpr auto OnScreenKeyboardTerminateTimeout = 5000;
 
 	void enableInterception();
 	void disableInterception();
@@ -99,9 +88,16 @@ static WindowsDeviceFunctions::DeviceList inputDevicesToDisable()
 
 
 
-InputDeviceFunctionsPrivate::~InputDeviceFunctionsPrivate()
+InputDeviceFunctions::InputDeviceFunctions() :
+	d(std::make_unique<InputDeviceFunctionsPrivate>())
 {
-	if (m_inputDevicesDisabled)
+}
+
+
+
+InputDeviceFunctions::~InputDeviceFunctions()
+{
+	if (d->m_inputDevicesDisabled)
 	{
 		enableInputDevices();
 	}
@@ -109,36 +105,36 @@ InputDeviceFunctionsPrivate::~InputDeviceFunctionsPrivate()
 
 
 
-void InputDeviceFunctionsPrivate::enableInputDevices()
+void InputDeviceFunctions::enableInputDevices()
 {
-	disableInterception();
-	restoreHIDService();
-	restorePowerScheme();
+	d->disableInterception();
+	d->restoreHIDService();
+	d->restorePowerScheme();
 
 	WindowsDeviceFunctions::setDevicesState(inputDevicesToDisable(), WindowsDeviceFunctions::State::Enabled);
 
-	m_inputDevicesDisabled = false;
+	d->m_inputDevicesDisabled = false;
 }
 
 
 
-void InputDeviceFunctionsPrivate::disableInputDevices()
+void InputDeviceFunctions::disableInputDevices()
 {
-	if (m_inputDevicesDisabled == false)
+	if (d->m_inputDevicesDisabled == false)
 	{
-		enableInterception();
-		stopHIDService();
-		setCustomPowerScheme();
+		d->enableInterception();
+		d->stopHIDService();
+		d->setCustomPowerScheme();
 
 		WindowsDeviceFunctions::setDevicesState(inputDevicesToDisable(), WindowsDeviceFunctions::State::Disabled);
 
-		m_inputDevicesDisabled = true;
+		d->m_inputDevicesDisabled = true;
 	}
 }
 
 
 
-KeyboardShortcutTrapper* InputDeviceFunctionsPrivate::createKeyboardShortcutTrapper(QObject* parent)
+KeyboardShortcutTrapper* InputDeviceFunctions::createKeyboardShortcutTrapper(QObject* parent)
 {
 	return new WindowsKeyboardShortcutTrapper(parent);
 }
@@ -287,38 +283,6 @@ void InputDeviceFunctionsPrivate::stopHIDService()
 	{
 		VeyonCore::platform().serviceFunctions().stop(m_hidServiceName);
 	}
-}
-
-
-
-InputDeviceFunctions::InputDeviceFunctions() :
-	d(std::make_unique<InputDeviceFunctionsPrivate>())
-{
-}
-
-
-
-InputDeviceFunctions::~InputDeviceFunctions() = default;
-
-
-
-void InputDeviceFunctions::enableInputDevices()
-{
-	d->enableInputDevices();
-}
-
-
-
-void InputDeviceFunctions::disableInputDevices()
-{
-	d->disableInputDevices();
-}
-
-
-
-KeyboardShortcutTrapper* InputDeviceFunctions::createKeyboardShortcutTrapper(QObject* parent)
-{
-	return d->createKeyboardShortcutTrapper(parent);
 }
 
 } // namespace Veyon::Platform
