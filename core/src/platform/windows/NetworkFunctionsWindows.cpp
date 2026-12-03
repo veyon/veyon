@@ -16,8 +16,8 @@
 #include <QProcess>
 
 #include "HostAddress.h"
-#include "WindowsCoreFunctions.h"
 #include "NetworkFunctions.h"
+#include "WindowsStrings.h"
 
 namespace Veyon::Platform {
 
@@ -273,8 +273,8 @@ bool NetworkFunctions::configureFirewallException(const QString& applicationPath
 	}
 
 	bool result = Veyon::Platform::configureFirewallException(fwPolicy2,
-															  WindowsCoreFunctions::toConstWCharArray(applicationPath),
-															  WindowsCoreFunctions::toConstWCharArray(description),
+															  WindowsStrings::toConstWCharArray(applicationPath),
+															  WindowsStrings::toConstWCharArray(description),
 															  enabled);
 
 	WindowsFirewallCleanup2(fwPolicy2);

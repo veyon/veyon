@@ -12,10 +12,11 @@
 #include <tlhelp32.h>
 #include <winternl.h>
 #include <wtsapi32.h>
-#include "UserGroupsBackendManager.h"
-#include "WindowsCoreFunctions.h"
 #include "FilesystemFunctions.h"
+#include "UserGroupsBackendManager.h"
 #include "WindowsLogFileDirectory.h"
+#include "WindowsSecurity.h"
+#include "WindowsStrings.h"
 
 namespace Veyon::Platform {
 
@@ -60,7 +61,7 @@ QString FilesystemFunctions::fileOwnerGroup(const QString& filePath)
 	PSID ownerSID = nullptr;
 	SmartSecurityDescriptor securityDescriptor;
 
-	const auto secInfoResult = GetNamedSecurityInfo(WindowsCoreFunctions::toConstWCharArray(filePath),
+	const auto secInfoResult = GetNamedSecurityInfo(WindowsStrings::toConstWCharArray(filePath),
 													SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION,
 													&ownerSID, nullptr, nullptr, nullptr, securityDescriptor.put());
 	if (secInfoResult != ERROR_SUCCESS)
@@ -99,7 +100,7 @@ QString FilesystemFunctions::fileOwnerGroup(const QString& filePath)
 
 bool FilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QString& ownerGroup)
 {
-	WindowsCoreFunctions::SecurityIdentifierBuffer ownerGroupSIDBuffer{};
+	WindowsSecurity::SecurityIdentifierBuffer ownerGroupSIDBuffer{};
 	const auto ownerGroupSID = reinterpret_cast<PSID>(ownerGroupSIDBuffer.data());
 	DWORD ownerGroupSIDLen = ownerGroupSIDBuffer.size();
 	std::array<wchar_t, DOMAIN_LENGTH> domain{};
@@ -107,23 +108,23 @@ bool FilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QStri
 	DWORD domainLen = domain.size();
 	SID_NAME_USE sidNameUse;
 
-	if (LookupAccountName(nullptr, WindowsCoreFunctions::toConstWCharArray(ownerGroup),
+	if (LookupAccountName(nullptr, WindowsStrings::toConstWCharArray(ownerGroup),
 						  ownerGroupSID, &ownerGroupSIDLen,
 						  domain.data(), &domainLen, &sidNameUse) == false)
 	{
 		const auto sidString = VeyonCore::userGroupsBackendManager().configuredBackend()->userGroupSecurityIdentifier(ownerGroup);
 		if (sidString.isEmpty() ||
-			WindowsCoreFunctions::stringToSecurityIdentifier(sidString, ownerGroupSIDBuffer) == false)
+			WindowsSecurity::stringToSecurityIdentifier(sidString, ownerGroupSIDBuffer) == false)
 		{
 			vCritical() << "Could not look up SID structure:" << GetLastError();
 			return false;
 		}
 	}
 
-	WindowsCoreFunctions::enablePrivilege(SE_TAKE_OWNERSHIP_NAME, true);
-	WindowsCoreFunctions::enablePrivilege(SE_RESTORE_NAME, true);
+	WindowsSecurity::enablePrivilege(SE_TAKE_OWNERSHIP_NAME, true);
+	WindowsSecurity::enablePrivilege(SE_RESTORE_NAME, true);
 
-	const auto filePathWide = WindowsCoreFunctions::toWCharArray(filePath);
+	const auto filePathWide = WindowsStrings::toWCharArray(filePath);
 
 	const auto result = SetNamedSecurityInfo(filePathWide.get(), SE_FILE_OBJECT,
 											 OWNER_SECURITY_INFORMATION, ownerGroupSID, nullptr, nullptr, nullptr);
@@ -133,8 +134,8 @@ bool FilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QStri
 		vCritical() << "SetNamedSecurityInfo() failed:" << result;
 	}
 
-	WindowsCoreFunctions::enablePrivilege(SE_TAKE_OWNERSHIP_NAME, false);
-	WindowsCoreFunctions::enablePrivilege(SE_RESTORE_NAME, false);
+	WindowsSecurity::enablePrivilege(SE_TAKE_OWNERSHIP_NAME, false);
+	WindowsSecurity::enablePrivilege(SE_RESTORE_NAME, false);
 
 	return result == ERROR_SUCCESS;
 }
@@ -146,7 +147,7 @@ bool FilesystemFunctions::setFileOwnerGroupPermissions(const QString& filePath, 
 	PSID ownerSID = nullptr;
 	SmartSecurityDescriptor securityDescriptor;
 
-	const auto filePathWide = WindowsCoreFunctions::toWCharArray(filePath);
+	const auto filePathWide = WindowsStrings::toWCharArray(filePath);
 
 	const auto secInfoResult = GetNamedSecurityInfo(filePathWide.get(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION,
 													&ownerSID, nullptr, nullptr, nullptr, securityDescriptor.put());
@@ -249,7 +250,7 @@ bool FilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode openMo
 
 	// QFile::open(fd) creates a file engine without file name, so the name is kept for later use
 	const auto fileName = file->fileName();
-	const auto path = WindowsCoreFunctions::toWCharArray(fileName);
+	const auto path = WindowsStrings::toWCharArray(fileName);
 	const auto handle = CreateFileW(path.get(), desiredAccess, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
 									creationDisposition, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
 	if (handle == INVALID_HANDLE_VALUE)

@@ -5,12 +5,13 @@
 
 #include <QElapsedTimer>
 
-#include "WindowsServiceCore.h"
 #include "SasEventListener.h"
-#include "WindowsCoreFunctions.h"
-#include "WindowsServerProcess.h"
-#include "WtsSessionManager.h"
 #include "WindowsInterception.h"
+#include "WindowsSecurity.h"
+#include "WindowsServerProcess.h"
+#include "WindowsServiceCore.h"
+#include "WindowsStrings.h"
+#include "WtsSessionManager.h"
 
 
 WindowsServiceCore* WindowsServiceCore::s_instance = nullptr;
@@ -18,7 +19,7 @@ WindowsServiceCore* WindowsServiceCore::s_instance = nullptr;
 
 WindowsServiceCore::WindowsServiceCore(const QString& name,
 									   const Veyon::Platform::ServiceFunctions::ServiceEntryPoint& serviceEntryPoint) :
-	m_name(WindowsCoreFunctions::toWCharArray(name)),
+	m_name(WindowsStrings::toWCharArray(name)),
 	m_serviceEntryPoint(serviceEntryPoint)
 {
 	s_instance = this;
@@ -32,8 +33,8 @@ WindowsServiceCore::WindowsServiceCore(const QString& name,
 	}
 
 	// enable privileges required to create process with access token from other process
-	WindowsCoreFunctions::enablePrivilege(SE_ASSIGNPRIMARYTOKEN_NAME, true);
-	WindowsCoreFunctions::enablePrivilege(SE_INCREASE_QUOTA_NAME, true);
+	WindowsSecurity::enablePrivilege(SE_ASSIGNPRIMARYTOKEN_NAME, true);
+	WindowsSecurity::enablePrivilege(SE_INCREASE_QUOTA_NAME, true);
 }
 
 

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "LinuxCoreFunctions.h"
 #include "LinuxServiceCore.h"
+#include "LinuxSystemd.h"
 #include "ServiceFunctions.h"
 
 namespace Veyon::Platform {
@@ -27,21 +27,21 @@ bool ServiceFunctions::isRegistered(const QString& name)
 
 bool ServiceFunctions::isRunning(const QString& name)
 {
-	return LinuxCoreFunctions::systemctl({QStringLiteral("status"), name}) == 0;
+	return LinuxSystemd::systemctl({QStringLiteral("status"), name}) == 0;
 }
 
 
 
 bool ServiceFunctions::start(const QString& name)
 {
-	return LinuxCoreFunctions::systemctl({QStringLiteral("start"), name}) == 0;
+	return LinuxSystemd::systemctl({QStringLiteral("start"), name}) == 0;
 }
 
 
 
 bool ServiceFunctions::stop(const QString& name)
 {
-	return LinuxCoreFunctions::systemctl({QStringLiteral("stop"), name}) == 0;
+	return LinuxSystemd::systemctl({QStringLiteral("stop"), name}) == 0;
 }
 
 
@@ -74,7 +74,7 @@ bool ServiceFunctions::uninstall(const QString& name)
 
 bool ServiceFunctions::setStartMode(const QString& name, ServiceFunctions::StartMode startMode)
 {
-	if (LinuxCoreFunctions::isSystemdManaged() == false)
+	if (LinuxSystemd::isSystemdManaged() == false)
 	{
 		vWarning() << "System is not managed by systemd – unable to configure start mode for service" << name;
 		return true;
@@ -82,10 +82,10 @@ bool ServiceFunctions::setStartMode(const QString& name, ServiceFunctions::Start
 
 	if (startMode == StartMode::Auto)
 	{
-		return LinuxCoreFunctions::systemctl({QStringLiteral("enable"), name}) == 0;
+		return LinuxSystemd::systemctl({QStringLiteral("enable"), name}) == 0;
 	}
 
-	return LinuxCoreFunctions::systemctl({QStringLiteral("disable"), name}) == 0;
+	return LinuxSystemd::systemctl({QStringLiteral("disable"), name}) == 0;
 }
 
 

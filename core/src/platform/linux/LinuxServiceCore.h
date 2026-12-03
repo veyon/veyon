@@ -6,7 +6,7 @@
 #include <QSet>
 
 #include "AuthenticationLimiter.h"
-#include "LinuxCoreFunctions.h"
+#include "LinuxLogind.h"
 #include "PlatformSessionManager.h"
 #include "ServiceDataManager.h"
 
@@ -45,7 +45,7 @@ private:
 
 	void checkSessionState(const QString& sessionPath);
 
-	LinuxCoreFunctions::DBusInterfacePointer m_loginManager{LinuxCoreFunctions::systemdLoginManager()};
+	LinuxLogind::DBusInterfacePointer m_loginManager{LinuxLogind::systemdLoginManager()};
 	QMap<QString, LinuxServerProcess*> m_serverProcesses;
 	QStringList m_deferredServerSessions;
 	QSet<QString> m_sessionsWithUnknownState;

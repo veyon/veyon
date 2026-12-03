@@ -3,8 +3,10 @@
 
 #pragma once
 
+#include <QDBusInterface>
 #include <QDBusObjectPath>
 #include <QProcessEnvironment>
+#include <QSharedPointer>
 
 #include "SessionFunctions.h"
 
@@ -14,6 +16,11 @@ class VEYON_CORE_EXPORT LinuxLogind
 	Q_GADGET
 public:
 	using SessionUptime = Veyon::Platform::SessionFunctions::SessionUptime;
+	using DBusInterfacePointer = QSharedPointer<QDBusInterface>;
+
+	// D-Bus interfaces of the login managers (logind, ConsoleKit)
+	static DBusInterfacePointer systemdLoginManager();
+	static DBusInterfacePointer consoleKitManager();
 
 	using LoginDBusSession = struct LoginDBusSession
 	{

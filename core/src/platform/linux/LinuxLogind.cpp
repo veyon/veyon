@@ -7,11 +7,10 @@
 #include <QHostInfo>
 #include <QProcessEnvironment>
 #include <QSettings>
-#ifdef HAVE_LIBPROCPS
-#include <proc/readproc.h>
-#endif
-#include "LinuxCoreFunctions.h"
+
+#include "LinuxDBusInterfaces.h"
 #include "LinuxLogind.h"
+#include "LinuxProcesses.h"
 #include "PlatformSessionManager.h"
 
 
@@ -19,7 +18,7 @@ QStringList LinuxLogind::listSessions()
 {
 	QStringList sessions;
 
-	const QDBusReply<QDBusArgument> reply = LinuxCoreFunctions::systemdLoginManager()->call(QStringLiteral("ListSessions"));
+	const QDBusReply<QDBusArgument> reply = systemdLoginManager()->call(QStringLiteral("ListSessions"));
 
 	if (reply.isValid())
 	{
@@ -277,48 +276,17 @@ QProcessEnvironment LinuxLogind::getSessionEnvironment(int sessionLeaderPid)
 {
 	QProcessEnvironment sessionEnv;
 
-#ifdef HAVE_LIBPROCPS
-	LinuxCoreFunctions::forEachChildProcess(
-		[&sessionEnv](proc_t* procInfo) {
-		if (procInfo->environ != nullptr)
+	LinuxProcesses::forEachChildProcess(sessionLeaderPid, true, true, [&sessionEnv](const LinuxProcesses::ProcessInfo& process) {
+		for (const auto& env : process.environment)
 		{
-			for (int i = 0; procInfo->environ[i]; ++i)
+			const auto separatorPos = env.indexOf(QLatin1Char('='));
+			if (separatorPos > 0)
 			{
-				const auto env = QString::fromUtf8(procInfo->environ[i]);
-				const auto separatorPos = env.indexOf(QLatin1Char('='));
-				if (separatorPos > 0)
-				{
-					sessionEnv.insert(env.left(separatorPos), env.mid(separatorPos + 1));
-				}
+				sessionEnv.insert(env.left(separatorPos), env.mid(separatorPos + 1));
 			}
 		}
-
 		return true;
-	},
-		sessionLeaderPid, PROC_FILLENV, true);
-#elif defined(HAVE_LIBPROC2)
-	LinuxCoreFunctions::forEachChildProcess([&sessionEnv](const pids_stack* stack) {
-		static constexpr auto EnvironItemIndex = 2;
-		const auto environ = PIDS_VAL(EnvironItemIndex, strv, stack);
-
-		if (environ != nullptr)
-		{
-			for (int i = 0; environ[i]; ++i)
-			{
-				const auto env = QString::fromUtf8(environ[i]);
-				const auto separatorPos = env.indexOf(QLatin1Char('='));
-				if (separatorPos > 0)
-				{
-					sessionEnv.insert(env.left(separatorPos), env.mid(separatorPos + 1));
-				}
-			}
-		}
-
-		return true;
-	}, sessionLeaderPid, {PIDS_ENVIRON_V}, true);
-#else
-#error Neither libproc2 nor libprocps available
-#endif
+	});
 
 	return sessionEnv;
 }
@@ -370,7 +338,7 @@ QString LinuxLogind::currentSessionPath(bool ignoreErrors)
 	const auto xdgSessionId = QProcessEnvironment::systemEnvironment().value(xdgSessionIdEnvVarName());
 	if (xdgSessionId.isEmpty() == false)
 	{
-		const QDBusReply<QDBusObjectPath> reply = LinuxCoreFunctions::systemdLoginManager()->call(
+		const QDBusReply<QDBusObjectPath> reply = systemdLoginManager()->call(
 			QDBus::Block, QStringLiteral("GetSession"), xdgSessionId);
 
 		if (reply.isValid())
@@ -442,4 +410,26 @@ QVariant LinuxLogind::getUserProperty(const QString& userPath, const QString& pr
 	}
 
 	return reply.value().variant();
+}
+
+
+
+/*! Returns DBus interface for systemd login manager */
+LinuxLogind::DBusInterfacePointer LinuxLogind::systemdLoginManager()
+{
+	return DBusInterfacePointer::create(LogindManagerInterface::ServiceName,
+										LogindManagerInterface::ObjectPath,
+										LogindManagerInterface::InterfaceName,
+										QDBusConnection::systemBus());
+}
+
+
+
+/*! Returns DBus interface for ConsoleKit manager */
+LinuxLogind::DBusInterfacePointer LinuxLogind::consoleKitManager()
+{
+	return DBusInterfacePointer::create(ConsoleKitManagerInterface::ServiceName,
+										ConsoleKitManagerInterface::ObjectPath,
+										ConsoleKitManagerInterface::InterfaceName,
+										QDBusConnection::systemBus());
 }

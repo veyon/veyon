@@ -8,15 +8,9 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
-#include <csignal>
-#include <grp.h>
-#include <pwd.h>
-#ifdef HAVE_LIBPROCPS
-#include <proc/readproc.h>
-#endif
 #include "Filesystem.h"
-#include "LinuxCoreFunctions.h"
 #include "LinuxLogind.h"
+#include "LinuxProcesses.h"
 #include "LinuxServerHostKeyPolicy.h"
 #include "LinuxServerProcess.h"
 #include "LinuxUserAccounts.h"
@@ -24,6 +18,9 @@
 #include "ServiceDataManager.h"
 #include "VeyonConfiguration.h"
 
+#include <csignal>
+#include <grp.h>
+#include <pwd.h>
 #include <sys/errno.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -149,26 +146,13 @@ void LinuxServerProcess::stop()
 	const auto sendSignalRecursively = [](pid_t pid, int sig) {
 		if (pid > 0)
 		{
-#ifdef HAVE_LIBPROCPS
-			LinuxCoreFunctions::forEachChildProcess(
-				[=](proc_t* procInfo) {
-				if (procInfo->tid > 0 && ::kill(procInfo->tid, sig) < 0 && errno != ESRCH)
+			LinuxProcesses::forEachChildProcess(pid, true, false, [=](const LinuxProcesses::ProcessInfo& process) {
+				if (process.pid > 0 && ::kill(process.pid, sig) < 0 && errno != ESRCH)
 				{
 					vCritical() << "kill() failed with" << errno;
 				}
 				return true;
-			},
-				pid, 0, true);
-#elif defined(HAVE_LIBPROC2)
-			LinuxCoreFunctions::forEachChildProcess([=](const pids_stack* stack) {
-				const pid_t tid = PIDS_VAL(0, s_int, stack);
-				if (tid > 0 && ::kill(tid, sig) < 0 && errno != ESRCH)
-				{
-					vCritical() << "kill() failed with" << errno;
-				}
-				return true;
-			}, pid, {}, true);
-#endif
+			});
 
 			if (::kill(pid, sig) < 0 && errno != ESRCH)
 			{
@@ -188,15 +172,15 @@ void LinuxServerProcess::stop()
 	// tell x11vnc and child processes (in case spawned via catchsegv) to shutdown
 	sendSignalRecursively(pid, SIGINT);
 
-	if (LinuxCoreFunctions::waitForProcess(pid, ServerShutdownTimeout, ServerWaitSleepInterval) == false)
+	if (LinuxProcesses::waitForProcess(pid, ServerShutdownTimeout, ServerWaitSleepInterval) == false)
 	{
 		sendSignalRecursively(pid, SIGTERM);
 
-		if (LinuxCoreFunctions::waitForProcess(pid, ServerTerminateTimeout, ServerWaitSleepInterval) == false)
+		if (LinuxProcesses::waitForProcess(pid, ServerTerminateTimeout, ServerWaitSleepInterval) == false)
 		{
 			vWarning() << "server for session" << m_sessionPath << "still running - killing now";
 			sendSignalRecursively(pid, SIGKILL);
-			LinuxCoreFunctions::waitForProcess(pid, ServerKillTimeout, ServerWaitSleepInterval);
+			LinuxProcesses::waitForProcess(pid, ServerKillTimeout, ServerWaitSleepInterval);
 		}
 	}
 

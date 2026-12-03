@@ -3,25 +3,7 @@
 
 #pragma once
 
-#include <QDBusConnection>
-#include <QDBusInterface>
-#include <QDBusMessage>
-#include <QDBusPendingCall>
-#include <QSharedPointer>
-
 #include "PlatformCoreFunctions.h"
-
-#ifdef HAVE_LIBPROC2
-#include <libproc2/pids.h>
-#ifdef LIBPROC2_PIDS_VAL_OLD_API
-#undef PIDS_VAL
-#define PIDS_VAL(relative_enum, type, stack) stack->head[relative_enum].result.type
-#endif
-#else
-struct proc_t;
-#endif
-
-class LinuxSessionControl;
 
 // clazy:excludeall=copyable-polymorphic
 
@@ -63,28 +45,6 @@ public:
 	QString queryDisplayDeviceName(const QScreen& screen) const override;
 
 	QString getApplicationName(ProcessId processId) const override;
-
-	using DBusInterfacePointer = QSharedPointer<QDBusInterface>;
-
-	static DBusInterfacePointer systemdLoginManager();
-	static DBusInterfacePointer consoleKitManager();
-
-	static LinuxSessionControl sessionControl();
-
-	static bool isSystemdManaged();
-	static int systemctl(const QStringList& arguments);
-
-	static void restartDisplayManagers();
-
-#ifdef HAVE_LIBPROC2
-	static void forEachChildProcess(const std::function<bool(const pids_stack*)>& visitor,
-									int parentPid, const std::vector<pids_item>& items, bool visitParent);
-#else
-	static void forEachChildProcess(const std::function<bool(proc_t*)>& visitor,
-									int parentPid, int flags, bool visitParent);
-#endif
-
-	static bool waitForProcess(qint64 pid, int timeout, int sleepInterval);
 
 private:
 	int m_screenSaverTimeout{0};

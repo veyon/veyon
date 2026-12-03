@@ -296,6 +296,10 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsInterception.h
 		src/platform/windows/WindowsOnScreenKeyboard.cpp
 		src/platform/windows/WindowsOnScreenKeyboard.h
+		src/platform/windows/WindowsProcesses.cpp
+		src/platform/windows/WindowsProcesses.h
+		src/platform/windows/WindowsSecurity.cpp
+		src/platform/windows/WindowsSecurity.h
 		src/platform/windows/WindowsKeyboardShortcutTrapper.cpp
 		src/platform/windows/WindowsKeyboardShortcutTrapper.h
 		src/platform/windows/WindowsLogFileDirectory.cpp
@@ -321,6 +325,8 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsInterferingWindows.cpp
 		src/platform/windows/WindowsInterferingWindows.h
 		src/platform/windows/WindowsSmartObjects.h
+		src/platform/windows/WindowsStrings.cpp
+		src/platform/windows/WindowsStrings.h
 		src/platform/windows/UserFunctionsWindows.cpp
 		src/platform/windows/WtsSessionManager.cpp
 		src/platform/windows/WtsSessionManager.h
@@ -367,8 +373,12 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/ServiceFunctionsLinux.cpp
 		src/platform/linux/LinuxSessionControl.cpp
 		src/platform/linux/LinuxSessionControl.h
+		src/platform/linux/LinuxSystemd.cpp
+		src/platform/linux/LinuxSystemd.h
 		src/platform/linux/LinuxLogind.cpp
 		src/platform/linux/LinuxLogind.h
+		src/platform/linux/LinuxProcesses.cpp
+		src/platform/linux/LinuxProcesses.h
 		src/platform/linux/SessionFunctionsLinux.cpp
 		src/platform/linux/LinuxUserAccounts.cpp
 		src/platform/linux/LinuxUserAccounts.h

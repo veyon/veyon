@@ -5,14 +5,14 @@
 #include <QCoreApplication>
 #include <QHostInfo>
 #include <QSettings>
-#include "WindowsCoreFunctions.h"
 #include "PlatformSessionManager.h"
+#include "SessionFunctions.h"
 #include "UserFunctions.h"
 #include "VeyonConfiguration.h"
-#include "WindowsPlatformConfiguration.h"
-#include "SessionFunctions.h"
-#include "WtsSessionManager.h"
 #include "WindowsInterferingWindows.h"
+#include "WindowsPlatformConfiguration.h"
+#include "WindowsProcesses.h"
+#include "WtsSessionManager.h"
 
 namespace Veyon::Platform {
 
@@ -105,7 +105,7 @@ bool SessionFunctions::currentSessionHasUser() const
 SessionFunctions::EnvironmentVariables SessionFunctions::currentSessionEnvironmentVariables() const
 {
 	const auto processId = WtsSessionManager::findProcessId(QStringLiteral("explorer.exe"), WtsSessionManager::currentSession());
-	const auto envStrings = WindowsCoreFunctions::queryProcessEnvironmentVariables(processId);
+	const auto envStrings = WindowsProcesses::queryProcessEnvironmentVariables(processId);
 
 	EnvironmentVariables environmentVariables;
 	for (const auto& envString : envStrings)

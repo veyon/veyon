@@ -5,7 +5,8 @@
 #include <windows.h>
 #include <wtsapi32.h>
 
-#include "WindowsCoreFunctions.h"
+#include "WindowsSecurity.h"
+#include "WindowsStrings.h"
 #include "WtsSessionManager.h"
 
 
@@ -198,7 +199,7 @@ QString WtsSessionManager::queryUserSid(SessionId sessionId)
 
 WtsSessionManager::ProcessId WtsSessionManager::findUserProcessId(const QString& userName)
 {
-	WindowsCoreFunctions::SecurityIdentifierBuffer userSIDBuffer{};
+	WindowsSecurity::SecurityIdentifierBuffer userSIDBuffer{};
 	const auto userSID = reinterpret_cast<PSID>(userSIDBuffer.data());
 	DWORD sidLen = userSIDBuffer.size();
 	std::array<wchar_t, DOMAIN_LENGTH> domainName{};
@@ -206,7 +207,7 @@ WtsSessionManager::ProcessId WtsSessionManager::findUserProcessId(const QString&
 	SID_NAME_USE sidNameUse;
 
 	if (LookupAccountName(nullptr, // system name
-						  WindowsCoreFunctions::toConstWCharArray(userName),
+						  WindowsStrings::toConstWCharArray(userName),
 						  userSID,
 						  &sidLen,
 						  domainName.data(),
