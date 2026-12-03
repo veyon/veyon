@@ -309,6 +309,8 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/SecretStoreWindows.cpp
 		src/platform/windows/WindowsSecretStorage.cpp
 		src/platform/windows/WindowsSecretStorage.h
+		src/platform/windows/WindowsTrustedDirectory.cpp
+		src/platform/windows/WindowsTrustedDirectory.h
 		src/platform/windows/WindowsServerProcess.cpp
 		src/platform/windows/WindowsServerProcess.h
 		src/platform/windows/WindowsServiceControl.cpp
