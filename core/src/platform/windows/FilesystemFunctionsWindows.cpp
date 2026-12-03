@@ -3,7 +3,6 @@
 
 #include <QDir>
 #include <QFile>
-
 #include <fcntl.h>
 #include <io.h>
 #include <shlobj.h>
@@ -13,12 +12,12 @@
 #include <tlhelp32.h>
 #include <winternl.h>
 #include <wtsapi32.h>
-
 #include "UserGroupsBackendManager.h"
 #include "WindowsCoreFunctions.h"
-#include "WindowsFilesystemFunctions.h"
+#include "FilesystemFunctions.h"
 #include "WindowsLogFileDirectory.h"
 
+namespace Veyon::Platform {
 
 static QString windowsConfigPath(const KNOWNFOLDERID folderId)
 {
@@ -35,28 +34,28 @@ static QString windowsConfigPath(const KNOWNFOLDERID folderId)
 
 
 
-QString WindowsFilesystemFunctions::personalAppDataPath() const
+QString FilesystemFunctions::personalAppDataPath() const
 {
 	return windowsConfigPath(FOLDERID_RoamingAppData) + QDir::separator() + QStringLiteral("Veyon");
 }
 
 
 
-QString WindowsFilesystemFunctions::globalAppDataPath() const
+QString FilesystemFunctions::globalAppDataPath() const
 {
 	return windowsConfigPath(FOLDERID_ProgramData) + QDir::separator() + QStringLiteral("Veyon");
 }
 
 
 
-QString WindowsFilesystemFunctions::globalTempPath() const
+QString FilesystemFunctions::globalTempPath() const
 {
 	return windowsConfigPath(FOLDERID_Windows) + QDir::separator() + QStringLiteral("Temp");
 }
 
 
 
-QString WindowsFilesystemFunctions::fileOwnerGroup(const QString& filePath)
+QString FilesystemFunctions::fileOwnerGroup(const QString& filePath)
 {
 	PSID ownerSID = nullptr;
 	SmartSecurityDescriptor securityDescriptor;
@@ -98,7 +97,7 @@ QString WindowsFilesystemFunctions::fileOwnerGroup(const QString& filePath)
 
 
 
-bool WindowsFilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QString& ownerGroup)
+bool FilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QString& ownerGroup)
 {
 	WindowsCoreFunctions::SecurityIdentifierBuffer ownerGroupSIDBuffer{};
 	const auto ownerGroupSID = reinterpret_cast<PSID>(ownerGroupSIDBuffer.data());
@@ -142,7 +141,7 @@ bool WindowsFilesystemFunctions::setFileOwnerGroup(const QString& filePath, cons
 
 
 
-bool WindowsFilesystemFunctions::setFileOwnerGroupPermissions(const QString& filePath, QFile::Permissions permissions)
+bool FilesystemFunctions::setFileOwnerGroupPermissions(const QString& filePath, QFile::Permissions permissions)
 {
 	PSID ownerSID = nullptr;
 	SmartSecurityDescriptor securityDescriptor;
@@ -218,7 +217,7 @@ bool WindowsFilesystemFunctions::setFileOwnerGroupPermissions(const QString& fil
 
 
 
-bool WindowsFilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode openMode, QFileDevice::Permissions permissions)
+bool FilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode openMode, QFileDevice::Permissions permissions)
 {
 	if (file == nullptr)
 	{
@@ -310,14 +309,14 @@ bool WindowsFilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode
 }
 
 
-QString WindowsFilesystemFunctions::systemLogFileDirectory() const
+QString FilesystemFunctions::systemLogFileDirectory() const
 {
 	return globalAppDataPath() + QDir::separator() + QStringLiteral("logs");
 }
 
 
 
-QString WindowsFilesystemFunctions::userLogFileDirectory(const QString& baseDirectory, const QString& loginName) const
+QString FilesystemFunctions::userLogFileDirectory(const QString& baseDirectory, const QString& loginName) const
 {
 	Q_UNUSED(loginName)
 
@@ -327,14 +326,14 @@ QString WindowsFilesystemFunctions::userLogFileDirectory(const QString& baseDire
 
 
 
-bool WindowsFilesystemFunctions::usesSystemLogFileDirectory() const
+bool FilesystemFunctions::usesSystemLogFileDirectory() const
 {
 	return WindowsLogFileDirectory::isPrivilegedProcess();
 }
 
 
 
-PlatformFilesystemFunctions::LogFileDirectory WindowsFilesystemFunctions::prepareLogFileDirectory(
+FilesystemFunctions::LogFileDirectory FilesystemFunctions::prepareLogFileDirectory(
 	const QString& baseDirectory)
 {
 	if (usesSystemLogFileDirectory())
@@ -347,7 +346,7 @@ PlatformFilesystemFunctions::LogFileDirectory WindowsFilesystemFunctions::prepar
 
 
 
-PlatformCoreFunctions::ProcessId WindowsFilesystemFunctions::findFileLockingProcess(const QString& filePath) const
+PlatformCoreFunctions::ProcessId FilesystemFunctions::findFileLockingProcess(const QString& filePath) const
 {
 	auto filePathLower = QDir::toNativeSeparators(filePath).toLower();
 	if (filePathLower.startsWith(QLatin1String("\\\\?\\")))
@@ -413,3 +412,5 @@ PlatformCoreFunctions::ProcessId WindowsFilesystemFunctions::findFileLockingProc
 
 	return PlatformCoreFunctions::InvalidProcessId;
 }
+
+} // namespace Veyon::Platform

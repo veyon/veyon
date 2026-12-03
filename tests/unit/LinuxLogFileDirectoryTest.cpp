@@ -5,8 +5,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-#include "LinuxFilesystemFunctions.h"
 #include "LinuxLogFileDirectory.h"
+#include "platform/FilesystemFunctions.h"
 
 #include <fcntl.h>
 #include <memory>
@@ -125,7 +125,7 @@ private Q_SLOTS:
 		QCOMPARE(LinuxLogFileDirectory::userDirectory(QStringLiteral("/tmp"), QStringLiteral("../etc"), SomeUserId),
 				 QStringLiteral("/tmp/veyon-uid-1234"));
 
-		LinuxFilesystemFunctions functions;
+		Veyon::Platform::FilesystemFunctions functions;
 		QCOMPARE(functions.systemLogFileDirectory(), QStringLiteral("/var/log/veyon"));
 		QCOMPARE(functions.userLogFileDirectory(QStringLiteral("/tmp"), QStringLiteral("*")),
 				 QStringLiteral("/tmp/veyon-*"));
@@ -135,7 +135,7 @@ private Q_SLOTS:
 
 	void privilegeFollowsEffectiveUid()
 	{
-		QCOMPARE(LinuxFilesystemFunctions().usesSystemLogFileDirectory(), isRoot());
+		QCOMPARE(Veyon::Platform::FilesystemFunctions().usesSystemLogFileDirectory(), isRoot());
 	}
 
 	void prepareLogFileDirectoryOfUnprivilegedProcess()
@@ -147,7 +147,7 @@ private Q_SLOTS:
 		}
 
 		const auto base = directory().filePath(QStringLiteral("base"));
-		const auto result = LinuxFilesystemFunctions().prepareLogFileDirectory(base);
+		const auto result = Veyon::Platform::FilesystemFunctions().prepareLogFileDirectory(base);
 		QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
 		QCOMPARE(result.path, base + QStringLiteral("/veyon-") + ownLoginName());
 	}
@@ -519,7 +519,7 @@ private Q_SLOTS:
 			LinuxLogFileDirectory::prepareUserDirectory(directory().path(), QStringLiteral("alice"), ::geteuid()).path;
 		QVERIFY(userDirectory.isEmpty() == false);
 
-		LinuxFilesystemFunctions functions;
+		Veyon::Platform::FilesystemFunctions functions;
 		const auto openMode = QFile::WriteOnly | QFile::Append;
 		const auto permissions = QFile::ReadOwner | QFile::WriteOwner;
 

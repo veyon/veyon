@@ -5,12 +5,12 @@
 
 #include "ConfigurationPagePluginInterface.h"
 #include "PluginInterface.h"
+#include "FilesystemFunctions.h"
 #include "InputDeviceFunctions.h"
 #include "NetworkFunctions.h"
 #include "PlatformPluginInterface.h"
 #include "ServiceFunctions.h"
 #include "WindowsCoreFunctions.h"
-#include "WindowsFilesystemFunctions.h"
 #include "WindowsSessionFunctions.h"
 #include "WindowsUserFunctions.h"
 
@@ -64,9 +64,9 @@ public:
 		return m_windowsCoreFunctions;
 	}
 
-	PlatformFilesystemFunctions& filesystemFunctions() override
+	Veyon::Platform::FilesystemFunctions& filesystemFunctions() override
 	{
-		return m_windowsFilesystemFunctions;
+		return m_filesystemFunctions;
 	}
 
 	Veyon::Platform::InputDeviceFunctions& inputDeviceFunctions() override
@@ -99,7 +99,7 @@ public:
 
 private:
 	WindowsCoreFunctions m_windowsCoreFunctions{};
-	WindowsFilesystemFunctions m_windowsFilesystemFunctions{};
+	Veyon::Platform::FilesystemFunctions m_filesystemFunctions{};
 	Veyon::Platform::InputDeviceFunctions m_inputDeviceFunctions{};
 	Veyon::Platform::NetworkFunctions m_networkFunctions{};
 	Veyon::Platform::ServiceFunctions m_serviceFunctions{};

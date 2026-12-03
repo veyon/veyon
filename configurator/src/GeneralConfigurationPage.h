@@ -32,7 +32,7 @@ private:
 
 	void populateNetworkObjectDirectories();
 
-	// login name for PlatformFilesystemFunctions::userLogFileDirectory() matching all users
+	// login name for Veyon::Platform::FilesystemFunctions::userLogFileDirectory() matching all users
 	static constexpr auto AllUsersPattern = QLatin1String("*");
 
 	static QString authenticationTestTitle()

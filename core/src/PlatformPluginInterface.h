@@ -6,11 +6,11 @@
 #include "PluginInterface.h"
 
 class PlatformCoreFunctions;
-class PlatformFilesystemFunctions;
 class PlatformSessionFunctions;
 class PlatformUserFunctions;
 
 namespace Veyon::Platform {
+class FilesystemFunctions;
 class InputDeviceFunctions;
 class NetworkFunctions;
 class ServiceFunctions;
@@ -22,7 +22,7 @@ class PlatformPluginInterface
 {
 public:
 	virtual PlatformCoreFunctions& coreFunctions() = 0;
-	virtual PlatformFilesystemFunctions& filesystemFunctions() = 0;
+	virtual Veyon::Platform::FilesystemFunctions& filesystemFunctions() = 0;
 	virtual Veyon::Platform::InputDeviceFunctions& inputDeviceFunctions() = 0;
 	virtual Veyon::Platform::NetworkFunctions& networkFunctions() = 0;
 	virtual Veyon::Platform::ServiceFunctions& serviceFunctions() = 0;

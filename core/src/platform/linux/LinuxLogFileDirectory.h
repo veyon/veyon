@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "PlatformFilesystemFunctions.h"
+#include "FilesystemFunctions.h"
 
 #include <sys/types.h>
 
@@ -13,7 +13,7 @@
 class LinuxLogFileDirectory
 {
 public:
-	using Result = PlatformFilesystemFunctions::LogFileDirectory;
+	using Result = Veyon::Platform::FilesystemFunctions::LogFileDirectory;
 
 	static constexpr mode_t SystemDirectoryMode = 0750;
 	static constexpr mode_t UserDirectoryMode = 0700;

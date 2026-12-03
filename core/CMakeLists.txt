@@ -111,7 +111,6 @@ set(veyoncore_SOURCES
 	src/PasswordDialog.h
 	src/PasswordDialog.ui
 	src/PlatformCoreFunctions.h
-	src/PlatformFilesystemFunctions.h
 	src/PlatformPluginInterface.h
 	src/PlatformSessionFunctions.h
 	src/PlatformUserFunctions.h
@@ -293,8 +292,7 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsCoreFunctions.h
 		src/platform/windows/WindowsDeviceFunctions.cpp
 		src/platform/windows/WindowsDeviceFunctions.h
-		src/platform/windows/WindowsFilesystemFunctions.cpp
-		src/platform/windows/WindowsFilesystemFunctions.h
+		src/platform/windows/FilesystemFunctionsWindows.cpp
 		src/platform/windows/InputDeviceFunctionsWindows.cpp
 		src/platform/windows/WindowsInterception.cpp
 		src/platform/windows/WindowsInterception.h
@@ -345,8 +343,7 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxCoreFunctions.h
 		src/platform/linux/LinuxDBusInterfaces.h
 		src/platform/linux/LinuxDesktopIntegration.h
-		src/platform/linux/LinuxFilesystemFunctions.cpp
-		src/platform/linux/LinuxFilesystemFunctions.h
+		src/platform/linux/FilesystemFunctionsLinux.cpp
 		src/platform/linux/InputDeviceFunctionsLinux.cpp
 		src/platform/linux/LinuxKeyboardInput.cpp
 		src/platform/linux/LinuxKeyboardInput.h
@@ -381,7 +378,7 @@ elseif(VEYON_BUILD_LINUX)
 else()
 	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")
 endif()
-list(APPEND veyoncore_SOURCES src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h ${platform_SOURCES})
+list(APPEND veyoncore_SOURCES src/platform/FilesystemFunctions.h src/platform/InputDeviceFunctions.h src/platform/NetworkFunctions.h src/platform/Platform.h src/platform/ServiceFunctions.h ${platform_SOURCES})
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/builddata.qrc.in ${CMAKE_CURRENT_BINARY_DIR}/builddata.qrc)
 set(core_RESOURCES
@@ -457,14 +454,14 @@ if(VEYON_BUILD_WINDOWS)
 	target_compile_definitions(veyon-core PUBLIC _WIN32_WINNT=0x0602)
 endif()
 
-# dependencies of the platform layer
-target_include_directories(veyon-core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/platform)
+# dependencies of the platform layer; its headers are public, also for add-ons (WP25)
+target_include_directories(veyon-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/platform)
 
 if(VEYON_BUILD_WINDOWS)
 	set(QT_NO_PRIVATE_MODULE_WARNING ON)
 	find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
 
-	target_include_directories(veyon-core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/windows)
+	target_include_directories(veyon-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/windows)
 	target_link_libraries(veyon-core PRIVATE
 		Qt6::GuiPrivate
 		-lwtsapi32 -lnetapi32 -luserenv -limm32 -lntdll -linterception -liphlpapi -lsetupapi -lsecur32 -lcrypt32)
@@ -504,7 +501,7 @@ elseif(VEYON_BUILD_LINUX)
 	find_package(X11 REQUIRED)
 	find_package(PkgConfig REQUIRED)
 
-	target_include_directories(veyon-core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/linux)
+	target_include_directories(veyon-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/linux)
 	target_link_libraries(veyon-core PRIVATE Qt${QT_MAJOR_VERSION}::DBus ${X11_LIBRARIES})
 
 	# X11 headers define macros such as None

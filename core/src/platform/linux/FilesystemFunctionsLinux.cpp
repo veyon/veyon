@@ -3,7 +3,7 @@
 
 #include <QDir>
 
-#include "LinuxFilesystemFunctions.h"
+#include "FilesystemFunctions.h"
 #include "LinuxLogFileDirectory.h"
 
 #include <fcntl.h>
@@ -12,36 +12,37 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+namespace Veyon::Platform {
 
-QString LinuxFilesystemFunctions::personalAppDataPath() const
+QString FilesystemFunctions::personalAppDataPath() const
 {
 	return QDir::homePath() + QDir::separator() + QStringLiteral(".veyon");
 }
 
 
 
-QString LinuxFilesystemFunctions::globalAppDataPath() const
+QString FilesystemFunctions::globalAppDataPath() const
 {
 	return QStringLiteral("/etc/veyon");
 }
 
 
 
-QString LinuxFilesystemFunctions::globalTempPath() const
+QString FilesystemFunctions::globalTempPath() const
 {
 	return QStringLiteral("/tmp");
 }
 
 
 
-QString LinuxFilesystemFunctions::fileOwnerGroup(const QString& filePath)
+QString FilesystemFunctions::fileOwnerGroup(const QString& filePath)
 {
 	return QFileInfo(filePath).group();
 }
 
 
 
-bool LinuxFilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QString& ownerGroup)
+bool FilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QString& ownerGroup)
 {
 	struct stat statBuffer{};
 	if (stat(filePath.toUtf8().constData(), &statBuffer) != 0)
@@ -70,7 +71,7 @@ bool LinuxFilesystemFunctions::setFileOwnerGroup(const QString& filePath, const 
 
 
 
-bool LinuxFilesystemFunctions::setFileOwnerGroupPermissions(const QString& filePath, QFile::Permissions permissions)
+bool FilesystemFunctions::setFileOwnerGroupPermissions(const QString& filePath, QFile::Permissions permissions)
 {
 	QFile file(filePath);
 
@@ -93,7 +94,7 @@ bool LinuxFilesystemFunctions::setFileOwnerGroupPermissions(const QString& fileP
 
 
 
-bool LinuxFilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode openMode, QFile::Permissions permissions)
+bool FilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode openMode, QFile::Permissions permissions)
 {
 	if (file == nullptr)
 	{
@@ -169,28 +170,28 @@ bool LinuxFilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode o
 
 
 
-QString LinuxFilesystemFunctions::systemLogFileDirectory() const
+QString FilesystemFunctions::systemLogFileDirectory() const
 {
 	return LinuxLogFileDirectory::systemDirectory();
 }
 
 
 
-QString LinuxFilesystemFunctions::userLogFileDirectory(const QString& baseDirectory, const QString& loginName) const
+QString FilesystemFunctions::userLogFileDirectory(const QString& baseDirectory, const QString& loginName) const
 {
 	return LinuxLogFileDirectory::userDirectory(baseDirectory, loginName, geteuid());
 }
 
 
 
-bool LinuxFilesystemFunctions::usesSystemLogFileDirectory() const
+bool FilesystemFunctions::usesSystemLogFileDirectory() const
 {
 	return geteuid() == 0;
 }
 
 
 
-PlatformFilesystemFunctions::LogFileDirectory LinuxFilesystemFunctions::prepareLogFileDirectory(
+FilesystemFunctions::LogFileDirectory FilesystemFunctions::prepareLogFileDirectory(
 	const QString& baseDirectory)
 {
 	if (usesSystemLogFileDirectory())
@@ -205,7 +206,7 @@ PlatformFilesystemFunctions::LogFileDirectory LinuxFilesystemFunctions::prepareL
 
 
 
-PlatformCoreFunctions::ProcessId LinuxFilesystemFunctions::findFileLockingProcess(const QString& filePath) const
+PlatformCoreFunctions::ProcessId FilesystemFunctions::findFileLockingProcess(const QString& filePath) const
 {
 	QStringList pidsWithOpenFile;
 	QDir procDir(QStringLiteral("/proc"));
@@ -237,3 +238,5 @@ PlatformCoreFunctions::ProcessId LinuxFilesystemFunctions::findFileLockingProces
 
 	return PlatformCoreFunctions::InvalidProcessId;
 }
+
+} // namespace Veyon::Platform
