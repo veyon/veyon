@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QString>
+#include <QtGlobal>
 
 #include <sys/types.h>
 
@@ -31,7 +32,15 @@ public:
 	static QString refusal(const Conditions& conditions);
 
 	// why the server binary would not be non-dumpable from execve() on, empty if it would be;
-	// statSucceeded false or suidDumpable empty (unreadable) fail closed
+	// statSucceeded false, fileSystemType 0 (statfs() failed) or suidDumpable empty (unreadable)
+	// fail closed
 	static QString nonDumpableFromExecFailure(const QString& serverFilePath, bool statSucceeded, uid_t owner,
-											  mode_t mode, const QByteArray& suidDumpable);
+											  mode_t mode, quint32 fileSystemType, const QByteArray& suidDumpable);
+
+	// local file systems on which the kernel decides about read access by the mode bits checked
+	// here (f_type of statfs(), as unsigned 32 bit value, since f_type is signed on 32 bit
+	// systems); on others permissions are decided elsewhere (NFS server, FUSE daemon), so mode 0711
+	// can coexist with read access. overlayfs checks the mode of the overlay inode first and can
+	// only be stricter.
+	static bool isModeEnforcingFileSystem(quint32 fileSystemType);
 };

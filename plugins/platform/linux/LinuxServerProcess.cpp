@@ -26,6 +26,7 @@
 #include <sys/errno.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/vfs.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -395,10 +396,14 @@ QString LinuxServerProcess::nonDumpableFromExecFailure()
 	const auto serverFilePath = VeyonCore::filesystem().serverFilePath();
 	struct stat status{};
 	const auto statSucceeded = stat(QFile::encodeName(serverFilePath).constData(), &status) == 0;
+	struct statfs fileSystemStatus{};
+	const auto statfsSucceeded = statfs(QFile::encodeName(serverFilePath).constData(), &fileSystemStatus) == 0;
+	// f_type is signed on 32 bit systems
+	const auto fileSystemType = statfsSucceeded ? quint32(fileSystemStatus.f_type) : 0U;
 
 	QFile suidDumpableFile(QStringLiteral("/proc/sys/fs/suid_dumpable"));
 	const auto suidDumpable = suidDumpableFile.open(QFile::ReadOnly) ? suidDumpableFile.readAll() : QByteArray{};
 
 	return LinuxServerHostKeyPolicy::nonDumpableFromExecFailure(serverFilePath, statSucceeded, status.st_uid,
-																status.st_mode, suidDumpable);
+																status.st_mode, fileSystemType, suidDumpable);
 }

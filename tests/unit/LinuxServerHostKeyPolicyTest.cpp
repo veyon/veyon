@@ -5,6 +5,8 @@
 
 #include "LinuxServerHostKeyPolicy.h"
 
+#include <linux/magic.h>
+
 // Whether a session server may get the TLS host key (threat model T-PROC-02, WP6 review M2/R1)
 class LinuxServerHostKeyPolicyTest : public QObject
 {
@@ -12,10 +14,11 @@ class LinuxServerHostKeyPolicyTest : public QObject
 private:
 	static constexpr auto ServerFilePath = "/usr/bin/veyon-server";
 
-	static QString failure(bool statSucceeded, uid_t owner, mode_t mode, const QByteArray& suidDumpable)
+	static QString failure(bool statSucceeded, uid_t owner, mode_t mode, const QByteArray& suidDumpable,
+						   quint32 fileSystemType = EXT4_SUPER_MAGIC)
 	{
 		return LinuxServerHostKeyPolicy::nonDumpableFromExecFailure(QLatin1String(ServerFilePath), statSucceeded,
-																	owner, mode, suidDumpable);
+																	owner, mode, fileSystemType, suidDumpable);
 	}
 
 private Q_SLOTS:
@@ -49,6 +52,44 @@ private Q_SLOTS:
 		QFETCH(bool, holds);
 
 		QCOMPARE(failure(statSucceeded, uid_t(owner), mode_t(mode), suidDumpable).isEmpty(), holds);
+	}
+
+	// mode 0711 only counts where the kernel decides about read access by the mode bits (WP6 review R2)
+	void nonDumpableFromExecFileSystem_data()
+	{
+		QTest::addColumn<quint32>("fileSystemType");
+		QTest::addColumn<bool>("holds");
+
+		// FUSE_SUPER_MAGIC is not in linux/magic.h
+		static constexpr quint32 FuseSuperMagic = 0x65735546;
+
+		QTest::newRow("ext2/3/4") << quint32(EXT4_SUPER_MAGIC) << true;
+		QTest::newRow("xfs") << quint32(XFS_SUPER_MAGIC) << true;
+		QTest::newRow("btrfs") << quint32(BTRFS_SUPER_MAGIC) << true;
+		// signed f_type of a 32 bit system, converted like in LinuxServerProcess
+		QTest::newRow("btrfs, 32 bit f_type") << quint32(long(qint32(BTRFS_SUPER_MAGIC))) << true;
+		QTest::newRow("f2fs") << quint32(F2FS_SUPER_MAGIC) << true;
+		QTest::newRow("tmpfs") << quint32(TMPFS_MAGIC) << true;
+		QTest::newRow("overlayfs") << quint32(OVERLAYFS_SUPER_MAGIC) << true;
+		QTest::newRow("zfs") << quint32(0x2fc12fc1) << true;
+		QTest::newRow("nfs") << quint32(NFS_SUPER_MAGIC) << false;
+		QTest::newRow("fuse") << FuseSuperMagic << false;
+		QTest::newRow("msdos/vfat") << quint32(MSDOS_SUPER_MAGIC) << false;
+		QTest::newRow("squashfs (not listed)") << quint32(SQUASHFS_MAGIC) << false;
+		QTest::newRow("statfs failed") << quint32(0) << false;
+	}
+
+	void nonDumpableFromExecFileSystem()
+	{
+		QFETCH(quint32, fileSystemType);
+		QFETCH(bool, holds);
+
+		const auto result = failure(true, 0, 0100711, "0\n", fileSystemType);
+		QCOMPARE(result.isEmpty(), holds);
+		if (holds == false)
+		{
+			QVERIFY(result.contains(QLatin1String("file system")));
+		}
 	}
 
 	void refusal_data()
