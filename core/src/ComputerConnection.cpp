@@ -3,11 +3,11 @@
 
 #include "AuthenticationCredentials.h"
 #include "AuthenticationProxy.h"
+#include "ComputerConnection.h"
 #include "CryptoCore.h"
 #include "SocketDevice.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
-#include "VeyonConnection.h"
 #include "VncFeatureMessageEvent.h"
 #include "platform/Platform.h"
 #include "platform/UserFunctions.h"
@@ -20,7 +20,7 @@ static const uint32_t __veyonSecurityTypes[2] = {rfbSecTypeVeyon, 0};
 
 rfbBool handleVeyonMessage(rfbClient* client, rfbServerToClientMsg* msg)
 {
-	auto connection = reinterpret_cast<VeyonConnection*>(VncConnection::clientData(client, VeyonConnection::VeyonConnectionTag));
+	auto connection = reinterpret_cast<ComputerConnection*>(VncConnection::clientData(client, ComputerConnection::ComputerConnectionTag));
 	if (connection)
 	{
 		return connection->handleServerMessage(client, msg->type) ? TRUE : FALSE;
@@ -31,7 +31,7 @@ rfbBool handleVeyonMessage(rfbClient* client, rfbServerToClientMsg* msg)
 
 
 
-VeyonConnection::VeyonConnection() :
+ComputerConnection::ComputerConnection() :
 	m_veyonAuthType(RfbVeyonAuth::Logon)
 {
 	if (__veyonProtocolExt == nullptr)
@@ -58,7 +58,7 @@ VeyonConnection::VeyonConnection() :
 		m_veyonAuthType = RfbVeyonAuth::KeyFile;
 	}
 
-	connect(m_vncConnection, &VncConnection::connectionPrepared, this, &VeyonConnection::registerConnection, Qt::DirectConnection);
+	connect(m_vncConnection, &VncConnection::connectionPrepared, this, &ComputerConnection::registerConnection, Qt::DirectConnection);
 	connect(m_vncConnection, &VncConnection::destroyed, VeyonCore::instance(), [this]() {
 		delete this;
 	});
@@ -66,14 +66,14 @@ VeyonConnection::VeyonConnection() :
 
 
 
-VeyonConnection::~VeyonConnection()
+ComputerConnection::~ComputerConnection()
 {
 	delete m_authenticationProxy;
 }
 
 
 
-void VeyonConnection::stopAndDeleteLater()
+void ComputerConnection::stopAndDeleteLater()
 {
 	unregisterConnection();
 
@@ -86,7 +86,7 @@ void VeyonConnection::stopAndDeleteLater()
 
 
 
-void VeyonConnection::sendFeatureMessage(const FeatureMessage& featureMessage)
+void ComputerConnection::sendFeatureMessage(const FeatureMessage& featureMessage)
 {
 	if (m_vncConnection)
 	{
@@ -96,7 +96,7 @@ void VeyonConnection::sendFeatureMessage(const FeatureMessage& featureMessage)
 
 
 
-bool VeyonConnection::handleServerMessage(rfbClient* client, uint8_t msg)
+bool ComputerConnection::handleServerMessage(rfbClient* client, uint8_t msg)
 {
 	if (msg == FeatureMessage::RfbMessageType)
 	{
@@ -127,27 +127,27 @@ bool VeyonConnection::handleServerMessage(rfbClient* client, uint8_t msg)
 
 
 
-void VeyonConnection::registerConnection()
+void ComputerConnection::registerConnection()
 {
 	if (m_vncConnection)
 	{
-		m_vncConnection->setClientData(VeyonConnectionTag, this);
+		m_vncConnection->setClientData(ComputerConnectionTag, this);
 	}
 }
 
 
 
-void VeyonConnection::unregisterConnection()
+void ComputerConnection::unregisterConnection()
 {
 	if (m_vncConnection)
 	{
-		m_vncConnection->setClientData(VeyonConnectionTag, nullptr);
+		m_vncConnection->setClientData(ComputerConnectionTag, nullptr);
 	}
 }
 
 
 
-rfbBool VeyonConnection::handleSecTypeVeyon(rfbClient* client, uint32_t authScheme)
+rfbBool ComputerConnection::handleSecTypeVeyon(rfbClient* client, uint32_t authScheme)
 {
 	if (authScheme != rfbSecTypeVeyon)
 	{
@@ -156,7 +156,7 @@ rfbBool VeyonConnection::handleSecTypeVeyon(rfbClient* client, uint32_t authSche
 
 	hookPrepareAuthentication(client);
 
-	auto connection = static_cast<VeyonConnection*>(VncConnection::clientData(client, VeyonConnectionTag));
+	auto connection = static_cast<ComputerConnection*>(VncConnection::clientData(client, ComputerConnectionTag));
 	if (connection == nullptr)
 	{
 		return FALSE;
@@ -169,7 +169,7 @@ rfbBool VeyonConnection::handleSecTypeVeyon(rfbClient* client, uint32_t authSche
 
 
 
-bool VeyonConnection::authenticate(VeyonConnection* connection, QIODevice& socketDevice)
+bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice& socketDevice)
 {
 	const auto proxy = connection->m_authenticationProxy;
 
@@ -385,7 +385,7 @@ bool VeyonConnection::authenticate(VeyonConnection* connection, QIODevice& socke
 
 
 
-void VeyonConnection::hookPrepareAuthentication(rfbClient* client)
+void ComputerConnection::hookPrepareAuthentication(rfbClient* client)
 {
 	auto connection = static_cast<VncConnection*>(VncConnection::clientData(client, VncConnection::VncConnectionTag));
 	if (connection)
@@ -398,7 +398,7 @@ void VeyonConnection::hookPrepareAuthentication(rfbClient* client)
 
 
 
-AuthenticationCredentials VeyonConnection::authenticationCredentials() const
+AuthenticationCredentials ComputerConnection::authenticationCredentials() const
 {
 	if (m_authenticationProxy)
 	{

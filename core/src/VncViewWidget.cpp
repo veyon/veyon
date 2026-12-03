@@ -7,7 +7,7 @@
 #include <QScreen>
 #include <QWindow>
 
-#include "VeyonConnection.h"
+#include "ComputerConnection.h"
 #include "VncConnection.h"
 #include "VncViewWidget.h"
 

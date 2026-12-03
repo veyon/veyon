@@ -11,12 +11,12 @@
 
 #include "AuthenticationCredentials.h"
 #include "AuthenticationProxy.h"
+#include "ComputerConnection.h"
 #include "CryptoCore.h"
 #include "Logger.h"
 #include "ServerAuthenticationManager.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
-#include "VeyonConnection.h"
 #include "VncServerClient.h"
 #include "VncServerProtocol.h"
 #include "rfb/rfbproto.h"
@@ -226,7 +226,7 @@ private:
 	struct Connection
 	{
 		explicit Connection(AuthType authType = AuthType::Invalid, AuthenticationProxy* proxy = nullptr) :
-			connection(new VeyonConnection)
+			connection(new ComputerConnection)
 		{
 			if (authType != AuthType::Invalid)
 			{
@@ -243,10 +243,10 @@ private:
 
 		bool authenticate(ScriptedServerDevice& device)
 		{
-			return VeyonConnection::authenticate(connection, device);
+			return ComputerConnection::authenticate(connection, device);
 		}
 
-		VeyonConnection* connection;
+		ComputerConnection* connection;
 	};
 
 	QByteArray challengeFlow(const QByteArray& challenge) const
@@ -489,7 +489,7 @@ private Q_SLOTS:
 		QTest::newRow("last") << QList<int>{AuthType::KeyFile, AuthType::Token, AuthType::Logon};
 		// unknown types (e.g. KeyFileBound = 6 of a newer server) are ignored
 		QTest::newRow("unknown types") << QList<int>{6, 99, AuthType::Logon};
-		QTest::newRow("maximum count") << QList<int>(VeyonConnection::MaxAuthTypeCount, AuthType::Logon);
+		QTest::newRow("maximum count") << QList<int>(ComputerConnection::MaxAuthTypeCount, AuthType::Logon);
 	}
 
 	void masterChoosesConfiguredType()
@@ -535,7 +535,7 @@ private Q_SLOTS:
 		QTest::newRow("truncated message") << authTypesMessage({AuthType::Logon}).chopped(1);
 		QTest::newRow("no auth types") << authTypesMessage({});
 		QTest::newRow("negative count") << serverMessage({-1, int(AuthType::Logon)});
-		QTest::newRow("too many auth types") << authTypesMessage(QList<int>(VeyonConnection::MaxAuthTypeCount + 1, AuthType::Logon));
+		QTest::newRow("too many auth types") << authTypesMessage(QList<int>(ComputerConnection::MaxAuthTypeCount + 1, AuthType::Logon));
 		QTest::newRow("count not a number") << serverMessage({QStringLiteral("one"), int(AuthType::Logon)});
 		QTest::newRow("count without types") << serverMessage({2, int(AuthType::Logon)});
 		QTest::newRow("invalid type") << authTypesMessage({AuthType::Invalid, AuthType::Logon});

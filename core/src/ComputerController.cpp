@@ -4,12 +4,12 @@
 #include "AccessControlProvider.h"
 #include "BuiltinFeatures.h"
 #include "Computer.h"
+#include "ComputerConnection.h"
 #include "ComputerController.h"
 #include "FeatureManager.h"
 #include "HostAddress.h"
 #include "MonitoringMode.h"
 #include "VeyonConfiguration.h"
-#include "VeyonConnection.h"
 #include "VncConnection.h"
 
 
@@ -58,7 +58,7 @@ void ComputerController::start(QSize scaledFramebufferSize, UpdateMode updateMod
 
 	if (m_computer.hostName().isEmpty() == false)
 	{
-		m_connection = new VeyonConnection;
+		m_connection = new ComputerConnection;
 		m_connection->setAuthenticationProxy(authenticationProxy);
 
 		auto vncConnection = m_connection->vncConnection();
@@ -82,8 +82,8 @@ void ComputerController::start(QSize scaledFramebufferSize, UpdateMode updateMod
 		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateScreens);
 		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::stateChanged);
 
-		connect(m_connection, &VeyonConnection::featureMessageReceived, this, &ComputerController::handleFeatureMessage);
-		connect(m_connection, &VeyonConnection::featureMessageReceived, this, &ComputerController::resetWatchdog);
+		connect(m_connection, &ComputerConnection::featureMessageReceived, this, &ComputerController::handleFeatureMessage);
+		connect(m_connection, &ComputerConnection::featureMessageReceived, this, &ComputerController::resetWatchdog);
 
 		setUpdateMode(updateMode);
 

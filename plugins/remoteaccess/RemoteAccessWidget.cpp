@@ -10,13 +10,13 @@
 #include <QScreen>
 
 #include "Computer.h"
+#include "ComputerConnection.h"
 #include "ComputerController.h"
 #include "RemoteAccessFeaturePlugin.h"
 #include "RemoteAccessWidget.h"
 #include "Screenshot.h"
 #include "ToolButton.h"
 #include "VeyonConfiguration.h"
-#include "VeyonConnection.h"
 #include "VeyonMasterInterface.h"
 #include "VncViewWidget.h"
 #include "platform/CoreFunctions.h"

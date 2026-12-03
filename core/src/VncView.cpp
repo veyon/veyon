@@ -6,8 +6,8 @@
 #include <QMouseEvent>
 #include <QtMath>
 
+#include "ComputerConnection.h"
 #include "KeyboardShortcutTrapper.h"
-#include "VeyonConnection.h"
 #include "VncConnection.h"
 #include "VncView.h"
 #include "platform/InputDeviceFunctions.h"

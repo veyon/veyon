@@ -6,8 +6,8 @@
 #include <QTemporaryDir>
 
 #include "AuthenticationCredentials.h"
+#include "ComputerConnection.h"
 #include "CryptoCore.h"
-#include "VeyonConnection.h"
 
 #include <cstring>
 
@@ -53,7 +53,7 @@ private:
 
 
 
-static VeyonConnection* connection = nullptr;
+static ComputerConnection* connection = nullptr;
 
 
 
@@ -87,7 +87,7 @@ extern "C" int LLVMFuzzerInitialize(int* argc, char*** argv)
 
 	// authenticate() only reads from the connection, so one instance serves all inputs
 	// (a VncConnection per input grows the RSS by several KB per run)
-	connection = new VeyonConnection;
+	connection = new ComputerConnection;
 
 	return 0;
 }
@@ -108,7 +108,7 @@ extern "C" int LLVMFuzzerTestOneInput(const char* data, size_t size)
 	connection->setVeyonAuthType(AuthTypes[static_cast<unsigned char>(data[0]) % 3]);
 
 	FuzzedServerDevice device(data + 1, qint64(size - 1));
-	(void)VeyonConnection::authenticate(connection, device);
+	(void)ComputerConnection::authenticate(connection, device);
 
 	return 0;
 }

@@ -4,9 +4,9 @@
 #pragma once
 
 #include "Computer.h"
+#include "ComputerConnection.h"
 #include "Feature.h"
 #include "Lockable.h"
-#include "VeyonConnection.h"
 #include "VeyonCore.h"
 #include "platform/SessionFunctions.h"
 
@@ -43,7 +43,7 @@ public:
 	explicit ComputerController(const Computer& computer, int port = -1, QObject* parent = nullptr);
 	~ComputerController() override;
 
-	VeyonConnection* connection() const
+	ComputerConnection* connection() const
 	{
 		return m_connection;
 	}
@@ -209,7 +209,7 @@ private:
 	QSize m_scaledFramebufferSize{};
 	int m_timestamp{0};
 
-	VeyonConnection* m_connection{nullptr};
+	ComputerConnection* m_connection{nullptr};
 	QTimer m_pingTimer{this};
 	QTimer m_connectionWatchdogTimer{this};
 

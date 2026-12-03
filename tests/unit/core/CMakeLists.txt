@@ -236,7 +236,7 @@ if(WITH_TESTS)
 		add_test(NAME WebApiLogRedactionTest COMMAND WebApiLogRedactionTest)
 	endif()
 
-	# pre-auth hardening of the master (VeyonConnection) and the server (VncServerProtocol,
+	# pre-auth hardening of the master (ComputerConnection) and the server (VncServerProtocol,
 	# ServerAuthenticationManager) and 4.11 interoperability (05-tls.md §6)
 	add_executable(VeyonAuthenticationTest
 		VeyonAuthenticationTest.cpp
