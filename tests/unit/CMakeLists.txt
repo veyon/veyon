@@ -581,5 +581,31 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 endif()
 
+if(WITH_TESTS AND VEYON_BUILD_MACOS)
+
+	# MacOSCoreFunctionsTest, MacOSFilesystemFunctionsTest: the macOS platform layer against the live system
+	# (unified logging, power assertions, window server, launchd, file system); a few cases need root and
+	# VEYON_TEST_ROOT=1 and are skipped otherwise
+	foreach(MACOS_PLATFORM_TEST MacOSCoreFunctionsTest MacOSFilesystemFunctionsTest)
+		add_executable(${MACOS_PLATFORM_TEST} ${MACOS_PLATFORM_TEST}.cpp)
+		set_default_target_properties(${MACOS_PLATFORM_TEST})
+		target_link_libraries(${MACOS_PLATFORM_TEST} PRIVATE
+			Qt${QT_MAJOR_VERSION}::Test
+			Qt${QT_MAJOR_VERSION}::Core
+			Qt${QT_MAJOR_VERSION}::Gui
+			Qt${QT_MAJOR_VERSION}::Widgets
+			veyon-core
+			"-framework ApplicationServices"
+			"-framework CoreFoundation"
+			"-framework IOKit"
+		)
+		add_test(NAME ${MACOS_PLATFORM_TEST} COMMAND ${MACOS_PLATFORM_TEST})
+	endforeach()
+
+	# windows, presentation options and the menu bar need the window server
+	set_tests_properties(MacOSCoreFunctionsTest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=cocoa TIMEOUT 300)
+
+endif()
+
 # platform-independent tests
 add_subdirectory(core)
