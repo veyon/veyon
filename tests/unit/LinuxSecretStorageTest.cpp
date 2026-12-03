@@ -4,7 +4,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-#include "LinuxSecretFunctions.h"
+#include "LinuxSecretStorage.h"
 #include "SecretStore.h"
 
 #include <fcntl.h>
@@ -17,7 +17,7 @@ using Veyon::Crypto::SecureBuffer;
 
 // Linux SecretStore backend (03-secretstore-config.md §2, §6): permissions, symlink/hard link
 // swaps, ownership, atomic replacement
-class LinuxSecretFunctionsTest : public QObject
+class LinuxSecretStorageTest : public QObject
 {
 	Q_OBJECT
 private:
@@ -59,15 +59,15 @@ private:
 		return status.st_mode & 07777;
 	}
 
-	static QByteArray value(LinuxSecretFunctions& backend)
+	static QByteArray value(LinuxSecretStorage& backend)
 	{
 		const auto secret = backend.readSecret(key());
 		return secret.has_value() ? secret->toUnprotectedByteArray() : QByteArray();
 	}
 
-	LinuxSecretFunctions backend() const
+	LinuxSecretStorage backend() const
 	{
-		return LinuxSecretFunctions(m_secretDirectory, geteuid());
+		return LinuxSecretStorage(m_secretDirectory, geteuid());
 	}
 
 	bool writeOldValue()
@@ -133,7 +133,7 @@ private Q_SLOTS:
 	void prepareStorage()
 	{
 		qputenv("VEYON_SECRET_DIR", QFile::encodeName(m_secretDirectory));
-		LinuxSecretFunctions secrets;
+		LinuxSecretStorage secrets;
 		qunsetenv("VEYON_SECRET_DIR");
 
 		QVERIFY(QFileInfo::exists(m_secretDirectory) == false);
@@ -169,12 +169,12 @@ private Q_SLOTS:
 	void testDirectoryOverride()
 	{
 		{
-			LinuxSecretFunctions defaultBackend;
+			LinuxSecretStorage defaultBackend;
 			QCOMPARE(defaultBackend.isAvailable(), geteuid() == 0);
 		}
 
 		qputenv("VEYON_SECRET_DIR", QFile::encodeName(m_secretDirectory));
-		LinuxSecretFunctions secrets;
+		LinuxSecretStorage secrets;
 		qunsetenv("VEYON_SECRET_DIR");
 
 		QVERIFY(secrets.isAvailable());
@@ -299,7 +299,7 @@ private Q_SLOTS:
 		{
 			// real ownership checks (expected owner root)
 			static constexpr uid_t Nobody = 65534;
-			LinuxSecretFunctions secrets(m_secretDirectory, 0);
+			LinuxSecretStorage secrets(m_secretDirectory, 0);
 			QCOMPARE(value(secrets), QByteArray(OldValue));
 
 			QCOMPARE(chown(QFile::encodeName(secretFile()).constData(), Nobody, Nobody), 0);
@@ -315,7 +315,7 @@ private Q_SLOTS:
 
 		// mock owner: files and directory belong to someone else than the expected owner, which
 		// also isn't the effective user (not privileged)
-		LinuxSecretFunctions secrets(m_secretDirectory, geteuid() + 1);
+		LinuxSecretStorage secrets(m_secretDirectory, geteuid() + 1);
 		QVERIFY(secrets.isAvailable() == false);
 		QVERIFY(secrets.readSecret(key()).has_value() == false);
 		QVERIFY(secrets.writeSecret(key(), SecureBuffer::fromByteArray(NewValue)) == false);
@@ -364,8 +364,8 @@ private Q_SLOTS:
 };
 
 
-QStringList* LinuxSecretFunctionsTest::s_logMessages = nullptr;
+QStringList* LinuxSecretStorageTest::s_logMessages = nullptr;
 
 
-QTEST_GUILESS_MAIN(LinuxSecretFunctionsTest)
-#include "LinuxSecretFunctionsTest.moc"
+QTEST_GUILESS_MAIN(LinuxSecretStorageTest)
+#include "LinuxSecretStorageTest.moc"

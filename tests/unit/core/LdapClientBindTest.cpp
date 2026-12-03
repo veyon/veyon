@@ -11,7 +11,6 @@
 #include "ExternalVncServerConfiguration.h"
 #include "LdapClient.h"
 #include "LdapConfiguration.h"
-#include "PlatformSecretFunctions.h"
 #include "SecretStore.h"
 #include "VeyonConfiguration.h"
 
@@ -25,7 +24,7 @@ using Veyon::Crypto::SecureBuffer;
 IMPLEMENT_CONFIG_PROXY(ExternalVncServerConfiguration)
 
 
-class LdapTestSecretFunctions : public PlatformSecretFunctions
+class LdapTestSecretFunctions : public SecretStore::Backend
 {
 public:
 	std::optional<SecureBuffer> readSecret(const QString& key) override

@@ -5,12 +5,11 @@
 
 #include <windows.h>
 
-#include "PlatformSecretFunctions.h"
+#include "SecretStore.h"
 #include "WindowsSmartObjects.h"
 
 #include <veyonconfig.h>
 
-// clazy:excludeall=copyable-polymorphic
 
 // SecretStore backend (03-secretstore-config.md §2): one file "<scope>__<name>" per key in
 // %ProgramData%\Veyon\secrets. The directory and the files have a protected DACL granting access to
@@ -18,11 +17,11 @@
 // wrapped with DPAPI in the machine scope (defence in depth). Directories and files whose owner or
 // DACL grants anything to others, and reparse points, are refused. Writes are atomic (temporary
 // file in the same directory, flush, MoveFileEx with MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH).
-class WindowsSecretFunctions : public PlatformSecretFunctions
+class VEYON_CORE_EXPORT WindowsSecretStorage : public SecretStore::Backend
 {
 public:
 	// %ProgramData%\Veyon\secrets or, in builds with tests only, the directory in VEYON_SECRET_DIR
-	WindowsSecretFunctions();
+	WindowsSecretStorage();
 
 	std::optional<Veyon::Crypto::SecureBuffer> readSecret(const QString& key) override;
 	bool writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value) override;
