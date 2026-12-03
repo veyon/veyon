@@ -105,11 +105,13 @@ private Q_SLOTS:
 		auto secrets = backend();
 		QVERIFY(secrets.isAvailable());
 		QVERIFY(secrets.readSecret(key()).has_value() == false);
+		QCOMPARE(secrets.secretExists(key()), std::optional<bool>(false));
 		QVERIFY(secrets.secretKeys().isEmpty());
 		QVERIFY(secrets.removeSecret(key()));
 
 		QVERIFY(secrets.writeSecret(key(), SecureBuffer::fromByteArray(OldValue)));
 		QCOMPARE(value(secrets), QByteArray(OldValue));
+		QCOMPARE(secrets.secretExists(key()), std::optional<bool>(true));
 		QCOMPARE(mode(m_secretDirectory), mode_t(0700));
 		QCOMPARE(mode(secretFile()), mode_t(0600));
 
@@ -125,6 +127,7 @@ private Q_SLOTS:
 
 		QVERIFY(secrets.removeSecret(key()));
 		QVERIFY(secrets.readSecret(key()).has_value() == false);
+		QCOMPARE(secrets.secretExists(key()), std::optional<bool>(false));
 		QVERIFY(secrets.removeSecret(key()));
 		QCOMPARE(secrets.secretKeys(), QStringList{QStringLiteral("tls/hostKey.next")});
 	}
@@ -208,6 +211,8 @@ private Q_SLOTS:
 		auto secrets = backend();
 		QVERIFY(secrets.readSecret(key()).has_value() == false);
 		QVERIFY(m_logMessages.filter(QLatin1String(FileName)).isEmpty() == false);
+		// unreadable, but not absent (TLS host key, WP24 review R2)
+		QCOMPARE(secrets.secretExists(key()), std::optional<bool>(true));
 	}
 
 	void refuseGroupOrWorldAccessibleDirectory_data()
@@ -229,6 +234,7 @@ private Q_SLOTS:
 		QVERIFY(secrets.writeSecret(key(), SecureBuffer::fromByteArray(NewValue)) == false);
 		QVERIFY(secrets.secretKeys().isEmpty());
 		QVERIFY(secrets.removeSecret(key()) == false);
+		QVERIFY(secrets.secretExists(key()).has_value() == false);
 		QVERIFY(m_logMessages.filter(m_secretDirectory).isEmpty() == false);
 
 		// nothing was replaced

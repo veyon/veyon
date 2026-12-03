@@ -243,6 +243,39 @@ QStringList LinuxSecretStorage::secretKeys()
 
 
 
+std::optional<bool> LinuxSecretStorage::secretExists(const QString& key)
+{
+	struct stat status{};
+	if (lstat(QFile::encodeName(m_directory).constData(), &status) != 0)
+	{
+		if (errno == ENOENT)
+		{
+			return false;
+		}
+		return {};
+	}
+
+	const auto directoryFd = openDirectory(false);
+	if (directoryFd < 0)
+	{
+		return {};
+	}
+	const auto closeDirectory = qScopeGuard([directoryFd]() { close(directoryFd); });
+
+	if (fstatat(directoryFd, fileName(key).constData(), &status, AT_SYMLINK_NOFOLLOW) == 0)
+	{
+		return true;
+	}
+	if (errno == ENOENT)
+	{
+		return false;
+	}
+
+	return {};
+}
+
+
+
 bool LinuxSecretStorage::prepareStorage()
 {
 	// creates a missing directory; an existing one with wrong type, owner or mode is refused (and
