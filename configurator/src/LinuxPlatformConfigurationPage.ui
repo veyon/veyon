@@ -6,7 +6,7 @@
    <string>Linux</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="linux.qrc">
+   <iconset resource="../resources/linux.qrc">
     <normaloff>:/linux/tux.png</normaloff>:/linux/tux.png</iconset>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
@@ -166,7 +166,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="linux.qrc"/>
+  <include location="../resources/linux.qrc"/>
  </resources>
  <connections/>
  <slots>

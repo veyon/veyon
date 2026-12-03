@@ -4,6 +4,7 @@
 #include "Configuration/UiMapping.h"
 #include "LinuxPlatformConfiguration.h"
 #include "LinuxPlatformConfigurationPage.h"
+#include "PlatformConfigurationPage.h"
 #include "VeyonConfiguration.h"
 
 #include "ui_LinuxPlatformConfigurationPage.h"
@@ -43,4 +44,11 @@ void LinuxPlatformConfigurationPage::connectWidgetsToProperties()
 
 void LinuxPlatformConfigurationPage::applyConfiguration()
 {
+}
+
+
+
+ConfigurationPage* createPlatformConfigurationPage()
+{
+	return new LinuxPlatformConfigurationPage();
 }

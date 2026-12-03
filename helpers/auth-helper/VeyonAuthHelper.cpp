@@ -170,7 +170,4 @@ int main(int argc, char** argv)
 	return app.exec();
 }
 
-
-IMPLEMENT_CONFIG_PROXY(LinuxPlatformConfiguration)
-
 #include "VeyonAuthHelper.moc"

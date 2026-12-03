@@ -26,10 +26,26 @@ build_veyon_application(veyon-configurator
 	src/MasterConfigurationPage.cpp
 	src/MasterConfigurationPage.h
 	src/MasterConfigurationPage.ui
+	src/PlatformConfigurationPage.h
 	src/ServiceConfigurationPage.cpp
 	src/ServiceConfigurationPage.h
 	src/ServiceConfigurationPage.ui
 	resources/configurator.qrc)
+
+# configuration page of the platform layer
+if(VEYON_BUILD_WINDOWS)
+	target_sources(veyon-configurator PRIVATE
+		src/WindowsPlatformConfigurationPage.cpp
+		src/WindowsPlatformConfigurationPage.h
+		src/WindowsPlatformConfigurationPage.ui
+		resources/windows.qrc)
+else()
+	target_sources(veyon-configurator PRIVATE
+		src/LinuxPlatformConfigurationPage.cpp
+		src/LinuxPlatformConfigurationPage.h
+		src/LinuxPlatformConfigurationPage.ui
+		resources/linux.qrc)
+endif()
 
 if(VEYON_BUILD_LINUX)
 	xdg_install(${CMAKE_CURRENT_BINARY_DIR}/data/veyon-configurator.desktop ${CMAKE_CURRENT_SOURCE_DIR}/data/veyon-configurator.xpm ${CMAKE_CURRENT_SOURCE_DIR}/data/veyon-configurator.png ${CMAKE_CURRENT_SOURCE_DIR}/data/veyon-configurator.svg)

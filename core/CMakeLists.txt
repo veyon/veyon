@@ -302,12 +302,9 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WindowsLogFileDirectory.cpp
 		src/platform/windows/WindowsLogFileDirectory.h
 		src/platform/windows/NetworkFunctionsWindows.cpp
+		src/platform/windows/WindowsPlatformConfiguration.cpp
 		src/platform/windows/WindowsPlatformConfiguration.h
-		src/platform/windows/WindowsPlatformConfigurationPage.cpp
-		src/platform/windows/WindowsPlatformConfigurationPage.h
-		src/platform/windows/WindowsPlatformConfigurationPage.ui
-		src/platform/windows/WindowsPlatformPlugin.cpp
-		src/platform/windows/WindowsPlatformPlugin.h
+		src/platform/windows/PlatformWindows.cpp
 		src/platform/windows/SecretStoreWindows.cpp
 		src/platform/windows/WindowsSecretStorage.cpp
 		src/platform/windows/WindowsSecretStorage.h
@@ -329,7 +326,6 @@ if(VEYON_BUILD_WINDOWS)
 		src/platform/windows/WtsSessionManager.h
 		src/platform/windows/XEventLog.cpp
 		src/platform/windows/XEventLog.h
-		src/platform/windows/windows.qrc
 		${platform_windows_input_SOURCES}
 		${platform_windows_ultravnc_SOURCES}
 		)
@@ -351,12 +347,9 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxLogFileDirectory.cpp
 		src/platform/linux/LinuxLogFileDirectory.h
 		src/platform/linux/NetworkFunctionsLinux.cpp
+		src/platform/linux/LinuxPlatformConfiguration.cpp
 		src/platform/linux/LinuxPlatformConfiguration.h
-		src/platform/linux/LinuxPlatformConfigurationPage.cpp
-		src/platform/linux/LinuxPlatformConfigurationPage.h
-		src/platform/linux/LinuxPlatformConfigurationPage.ui
-		src/platform/linux/LinuxPlatformPlugin.cpp
-		src/platform/linux/LinuxPlatformPlugin.h
+		src/platform/linux/PlatformLinux.cpp
 		src/platform/linux/LinuxSecretStorage.cpp
 		src/platform/linux/LinuxSecretStorage.h
 		src/platform/linux/SecretStoreLinux.cpp
@@ -379,7 +372,6 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/LinuxUserAccounts.cpp
 		src/platform/linux/LinuxUserAccounts.h
 		src/platform/linux/UserFunctionsLinux.cpp
-		src/platform/linux/linux.qrc
 		)
 else()
 	message(FATAL_ERROR "There is no platform layer for this platform (only Linux and Windows are supported)")

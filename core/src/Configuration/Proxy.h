@@ -58,6 +58,15 @@ private:
 		ops(DECLARE_CONFIG_PROPERTY) \
 	};
 
+// a proxy defined in veyon-core and used by other targets (e.g. the platform configuration)
+#define DECLARE_CORE_CONFIG_PROXY(name, ops) \
+	class VEYON_CORE_EXPORT name : public Configuration::Proxy \
+	{ \
+	public: \
+		explicit name(Configuration::Object* object); \
+		ops(DECLARE_CONFIG_PROPERTY) \
+	};
+
 #define IMPLEMENT_CONFIG_PROXY(name) \
 	name::name(Configuration::Object* object) : Configuration::Proxy(object) \
 	{ \

@@ -23,6 +23,7 @@
 #include "ConfigurationManager.h"
 #include "ConfigurationPagePluginInterface.h"
 #include "MainWindow.h"
+#include "PlatformConfigurationPage.h"
 #include "PluginManager.h"
 #include "SecretStore.h"
 #include "VeyonConfiguration.h"
@@ -39,7 +40,7 @@ MainWindow::MainWindow(QWidget* parent) :
 
 	setWindowTitle(tr("Veyon Configurator %1").arg(VeyonCore::versionString()));
 
-	loadConfigurationPagePlugins();
+	loadConfigurationPages();
 
 	// reset all widget's values to current configuration
 	reset(true);
@@ -428,8 +429,11 @@ void MainWindow::switchToAdvancedView()
 
 
 
-void MainWindow::loadConfigurationPagePlugins()
+void MainWindow::loadConfigurationPages()
 {
+	// the platform layer is part of veyon-core, its page comes first like the former platform plugin
+	addConfigurationPage(createPlatformConfigurationPage());
+
 	for (auto pluginObject : std::as_const(VeyonCore::pluginManager().pluginObjects()))
 	{
 		auto pluginInterface = qobject_cast<PluginInterface*>(pluginObject);
@@ -437,22 +441,28 @@ void MainWindow::loadConfigurationPagePlugins()
 
 		if (pluginInterface && configurationPagePluginInterface)
 		{
-			auto page = configurationPagePluginInterface->createConfigurationPage();
-			if (page)
-			{
-				ui->configPages->addWidget(page);
-
-				auto item = new QListWidgetItem(page->windowIcon(), page->windowTitle());
-				item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
-				item->setData(Qt::UserRole, QVariant::fromValue(page));
-				ui->pageSelector->addItem(item);
-			}
+			addConfigurationPage(configurationPagePluginInterface->createConfigurationPage());
 		}
 	}
 
 	// adjust minimum size
 	ui->pageSelector->setMinimumSize(ui->pageSelector->sizeHintForColumn(0) + 3 * ui->pageSelector->spacing(),
 									 ui->pageSelector->minimumHeight());
+}
+
+
+
+void MainWindow::addConfigurationPage(ConfigurationPage* page)
+{
+	if (page)
+	{
+		ui->configPages->addWidget(page);
+
+		auto item = new QListWidgetItem(page->windowIcon(), page->windowTitle());
+		item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+		item->setData(Qt::UserRole, QVariant::fromValue(page));
+		ui->pageSelector->addItem(item);
+	}
 }
 
 

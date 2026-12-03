@@ -17,7 +17,6 @@
 #include "WindowsSecurity.h"
 #include "WindowsStrings.h"
 #include "WindowsPlatformConfiguration.h"
-#include "WindowsPlatformPlugin.h"
 #include "WindowsSmartObjects.h"
 #include "WtsSessionManager.h"
 #include "XEventLog.h"
@@ -136,8 +135,10 @@ bool CoreFunctionsPrivate::applyConfiguration()
 
 	if (configureSoftwareSAS(config.isSoftwareSASEnabled()) == false)
 	{
-		vCritical() << WindowsPlatformConfiguration::tr("Could not change the setting for SAS generation by software. "
-														"Sending Ctrl+Alt+Del via remote control will not work!");
+		// context of the translations; WindowsPlatformConfiguration has no tr() of its own
+		vCritical() << QCoreApplication::translate("WindowsPlatformConfiguration",
+												   "Could not change the setting for SAS generation by software. "
+												   "Sending Ctrl+Alt+Del via remote control will not work!");
 		return false;
 	}
 
@@ -448,7 +449,7 @@ QString CoreFunctionsPrivate::queryDisplayDeviceName(const QScreen& screen) cons
 				case DISPLAYCONFIG_OUTPUT_TECHNOLOGY_SVIDEO:
 					return QStringLiteral("S-Video-%1").arg(name.connectorInstance);
 				case DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INTERNAL:
-					return WindowsPlatformPlugin::tr("Internal display") +
+					return QCoreApplication::translate("WindowsPlatformPlugin", "Internal display") +
 						(name.connectorInstance > 1 ?
 							 QStringLiteral(" %2").arg(name.connectorInstance) :
 							 QString{});

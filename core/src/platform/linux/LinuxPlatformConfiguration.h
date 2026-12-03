@@ -14,4 +14,4 @@
 	OP(LinuxPlatformConfiguration, m_configuration, int, userLoginControlKeyPressInterval, setUserLoginControlKeyPressInterval, "UserLoginControlKeyPressInterval", "Linux", 100, Configuration::Property::Flag::Advanced)
 
 
-DECLARE_CONFIG_PROXY(LinuxPlatformConfiguration, FOREACH_LINUX_PLATFORM_CONFIG_PROPERTY)
+DECLARE_CORE_CONFIG_PROXY(LinuxPlatformConfiguration, FOREACH_LINUX_PLATFORM_CONFIG_PROPERTY)

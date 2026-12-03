@@ -72,6 +72,10 @@ void PluginManager::upgradePlugins()
 {
 	auto versions = VeyonCore::config().pluginVersions();
 
+	// the platform plugins of Veyon < 4.12 (Linux, Windows) are part of veyon-core now
+	versions.remove(QStringLiteral("{63928a8a-4c51-4bfd-888e-9e13c6f3907a}"));
+	versions.remove(QStringLiteral("{1baa01e0-02d6-4494-a766-788f5b225991}"));
+
 	for (auto pluginInterface : std::as_const(m_pluginInterfaces))
 	{
 		const auto pluginUid = pluginInterface->uid().toString();
@@ -105,9 +109,8 @@ void PluginManager::registerExtraPluginInterface(QObject* pluginObject)
 		m_pluginInterfaces += pluginInterface;
 		m_pluginObjects += pluginObject;
 
-		// the built-in features and CLI commands are registered after the legacy secret migration
-		// (VeyonCore::initFeatures()), i.e. legacy values of their rows are migrated at the next
-		// privileged start only; the platform layer is registered before it
+		// registered after the legacy secret migration (VeyonCore::initFeatures()), i.e. legacy
+		// values of these rows are migrated at the next privileged start only
 		Configuration::SecretPropertyRegistry::addPluginProperties(*pluginInterface);
 	}
 }

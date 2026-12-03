@@ -6,6 +6,7 @@
 #include <QMainWindow>
 
 class QAbstractButton;
+class ConfigurationPage;
 
 namespace Ui {
 class MainWindow;
@@ -39,7 +40,8 @@ private:
 	void switchToStandardView();
 	void switchToAdvancedView();
 
-	void loadConfigurationPagePlugins();
+	void loadConfigurationPages();
+	void addConfigurationPage(ConfigurationPage* page);
 
 	void closeEvent(QCloseEvent* closeEvent) override;
 
