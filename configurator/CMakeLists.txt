@@ -45,6 +45,9 @@ elseif(VEYON_BUILD_LINUX)
 		src/LinuxPlatformConfigurationPage.h
 		src/LinuxPlatformConfigurationPage.ui
 		resources/linux.qrc)
+elseif(VEYON_BUILD_MACOS)
+	target_sources(veyon-configurator PRIVATE
+		src/MacOSPlatformConfigurationPage.cpp)
 endif()
 
 if(VEYON_BUILD_LINUX)

@@ -6,5 +6,5 @@
 class ConfigurationPage;
 
 // the configuration page of the platform layer of this build (LinuxPlatformConfigurationPage,
-// WindowsPlatformConfigurationPage)
+// WindowsPlatformConfigurationPage), nullptr if it has none (macOS)
 ConfigurationPage* createPlatformConfigurationPage();
