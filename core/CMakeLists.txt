@@ -142,6 +142,8 @@ set(veyoncore_SOURCES
 	src/StandardInputReaderPlatform.h
 	src/SystemTrayIcon.cpp
 	src/SystemTrayIcon.h
+	src/TlsDefaultHostCertificate.cpp
+	src/TlsDefaultHostCertificate.h
 	src/TlsHostCredentials.cpp
 	src/TlsHostCredentials.h
 	src/TlsServerPolicy.cpp
@@ -235,6 +237,7 @@ if(VEYON_BUILD_WINDOWS)
 		src/LoggerWindows.cpp
 		src/ProcessHardeningWindows.cpp
 		src/StandardInputReaderWindows.cpp
+		src/TlsDefaultHostCertificateWindows.cpp
 		src/TlsHostCredentialsWindows.cpp
 		)
 else()
@@ -244,6 +247,7 @@ else()
 		src/LoggerUnix.cpp
 		src/ProcessHardeningUnix.cpp
 		src/StandardInputReaderUnix.cpp
+		src/TlsDefaultHostCertificateUnix.cpp
 		src/TlsHostCredentialsUnix.cpp
 		)
 endif()
