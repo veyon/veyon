@@ -686,7 +686,8 @@ private Q_SLOTS:
 		flatpak.write("#!/bin/sh\nexit 0\n");
 		flatpak.close();
 		QVERIFY(flatpak.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
-		qputenv("PATH", m_home.path().toUtf8() + ':' + qgetenv("PATH"));
+		// Qt 6.12 takes a QByteArrayView, which a QStringBuilder expression does not convert to
+		qputenv("PATH", QByteArray(m_home.path().toUtf8() + ':' + qgetenv("PATH")));
 		qputenv("HOME", m_home.path().toUtf8());
 		qputenv("XDG_STATE_HOME", m_home.filePath(QStringLiteral("state")).toUtf8());
 
