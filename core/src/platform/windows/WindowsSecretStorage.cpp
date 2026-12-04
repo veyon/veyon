@@ -40,7 +40,8 @@ static LPCWSTR wideString(const QString& string)
 
 
 // %ProgramData%\Veyon: created if missing; it is never moved (it contains keys\ and more), a
-// reparse point in its place is moved aside, a directory with a foreign owner is taken over
+// reparse point in its place is moved aside, a directory with a foreign owner or a DACL that grants
+// others more than read access is taken over
 static bool ensureParentDirectory(const QString& path)
 {
 	if (WindowsTrustedDirectory::isReparsePoint(path) && WindowsTrustedDirectory::moveAside(path) == false)
@@ -53,15 +54,18 @@ static bool ensureParentDirectory(const QString& path)
 		return false;
 	}
 
+	// also a DACL that lets users create files or directories (e.g. inherited from %ProgramData% by
+	// a directory created by an older version) is replaced, so that nobody can pre-create
+	// directories the service creates later (tls)
 	bool isUntrusted = false;
-	if (WindowsTrustedDirectory::open(path, WindowsTrustedDirectory::DaclCheck::None, &isUntrusted).isValid())
+	if (WindowsTrustedDirectory::open(path, WindowsTrustedDirectory::DaclCheck::ReadOnlyForOthers, &isUntrusted).isValid())
 	{
 		return true;
 	}
 
 	return isUntrusted && WindowsTrustedDirectory::isReparsePoint(path) == false &&
 		WindowsTrustedDirectory::takeOver(path, ParentDirectorySecurityDescriptor) &&
-		WindowsTrustedDirectory::open(path, WindowsTrustedDirectory::DaclCheck::None).isValid();
+		WindowsTrustedDirectory::open(path, WindowsTrustedDirectory::DaclCheck::ReadOnlyForOthers).isValid();
 }
 
 
