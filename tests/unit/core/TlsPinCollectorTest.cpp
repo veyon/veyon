@@ -42,6 +42,8 @@ private:
 	static TlsPinCollector::Entry entry(const QString& pinHost, const QByteArray& key)
 	{
 		TlsPinCollector::Entry entry{pinHost};
+		// a distinct address per computer unless a test sets one
+		entry.peerAddress = pinHost;
 		entry.pinHost = pinHost;
 		entry.spkiSha256 = key;
 		entry.state = State::New;
@@ -185,12 +187,52 @@ private Q_SLOTS:
 		QCOMPARE(entries.at(0).state, State::Matches);
 		QCOMPARE(entries.at(1).state, State::New);
 
-		// a cloned key that is already pinned for another computer
+		// a cloned key already pinned for another address
 		auto clone = entry(QStringLiteral("pc05"), keyA);
 		clone.peerAddress = QStringLiteral("192.0.2.15");
 		entries = {clone};
-		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("pc01"), keyA}});
+		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("192.0.2.12"), keyA}});
 		QCOMPARE(entries.at(0).state, State::Conflict);
+
+		// ... or for a computer probed in this run at another address
+		auto pc02 = entry(QStringLiteral("pc02"), keyB);
+		pc02.peerAddress = QStringLiteral("192.0.2.12");
+		entries = {clone, pc02};
+		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("pc02"), keyA}});
+		QCOMPARE(entries.at(0).state, State::Conflict);
+		QCOMPARE(entries.at(1).state, State::Differs);
+
+		// a name pin of a computer that wasn't probed says nothing about this one
+		entries = {clone};
+		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("pc02"), keyA}});
+		QCOMPARE(entries.at(0).state, State::New);
+
+		// pc1=X configured, pc1 collected again together with its address and another name of it, in
+		// any order: Matches, and no conflicts
+		auto pc1 = entry(QStringLiteral("pc1"), keyA);
+		pc1.peerAddress = QStringLiteral("10.0.0.5");
+		auto pc1Address = entry(QStringLiteral("10.0.0.5"), keyA);
+		pc1Address.peerAddress = QStringLiteral("10.0.0.5");
+		auto pc1Fqdn = entry(QStringLiteral("pc1.example.com"), keyA);
+		pc1Fqdn.peerAddress = QStringLiteral("10.0.0.5");
+		for (const auto& order : {QList<TlsPinCollector::Entry>{pc1, pc1Address, pc1Fqdn},
+								  QList<TlsPinCollector::Entry>{pc1Fqdn, pc1Address, pc1}})
+		{
+			entries = order;
+			const QList<TlsPin> pins{TlsPin{QStringLiteral("pc1"), keyA}};
+			TlsPinCollector::classify(entries, pins);
+			for (const auto& classified : std::as_const(entries))
+			{
+				QCOMPARE(classified.state, classified.pinHost == QLatin1String("pc1") ? State::Matches : State::New);
+			}
+			// and with the address pinned as well, also in reversed pin order
+			entries = order;
+			TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("10.0.0.5"), keyA}, TlsPin{QStringLiteral("pc1"), keyA}});
+			for (const auto& classified : std::as_const(entries))
+			{
+				QCOMPARE(classified.state, classified.pinHost == QLatin1String("pc1.example.com") ? State::New : State::Matches);
+			}
+		}
 
 		// unusable certificates stay so
 		auto unusable = entry(QStringLiteral("pc06"), keyC);

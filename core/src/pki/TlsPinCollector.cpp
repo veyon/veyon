@@ -159,12 +159,22 @@ void TlsPinCollector::classify(QList<Entry>& entries, const QList<TlsPin>& confi
 	QHash<QString, QSet<QByteArray>> keysByPinHost;
 	// one computer may be given by address and by name: the same key at the same address is no conflict
 	QHash<QByteArray, QSet<QString>> addressesByKey;
+	// the addresses each name or address of this run was reached at
+	QHash<QString, QSet<QString>> probedAddresses;
 	for (const auto& entry : std::as_const(entries))
 	{
 		if (entry.spkiSha256.isEmpty() == false && entry.pinHost.isEmpty() == false)
 		{
 			keysByPinHost[entry.pinHost].insert(entry.spkiSha256);
 			addressesByKey[entry.spkiSha256].insert(entry.peerAddress.isEmpty() ? entry.pinHost : entry.peerAddress);
+		}
+		if (entry.peerAddress.isEmpty() == false)
+		{
+			probedAddresses[TlsPeerVerifier::normalizedHost(entry.host)].insert(entry.peerAddress);
+			if (entry.pinHost.isEmpty() == false)
+			{
+				probedAddresses[entry.pinHost].insert(entry.peerAddress);
+			}
 		}
 	}
 
@@ -189,21 +199,33 @@ void TlsPinCollector::classify(QList<Entry>& entries, const QList<TlsPin>& confi
 			continue;
 		}
 
-		entry.state = State::New;
+		// 1. the pins of this computer's own pin host
+		auto hasOwnPin = false;
+		auto ownPinMatches = false;
 		for (const auto& pin : configuredPins)
 		{
 			if (pin.host == entry.pinHost)
 			{
-				if (pin.spkiSha256 == entry.spkiSha256)
-				{
-					entry.state = State::Matches;
-					break;
-				}
-				entry.state = State::Differs;
+				hasOwnPin = true;
+				ownPinMatches = ownPinMatches || pin.spkiSha256 == entry.spkiSha256;
 			}
-			else if (pin.spkiSha256 == entry.spkiSha256 && pin.host.isEmpty() == false && pin.host != entry.peerAddress)
+		}
+		entry.state = ownPinMatches ? State::Matches : (hasOwnPin ? State::Differs : State::New);
+
+		// 2. the same key pinned for a demonstrably different computer (e.g. a cloned image): an address
+		// other than this one, or a host probed in this run at another address; pins of names that
+		// weren't probed may well be this computer and say nothing
+		for (const auto& pin : configuredPins)
+		{
+			if (pin.spkiSha256 != entry.spkiSha256 || pin.host.isEmpty() || pin.host == entry.pinHost)
 			{
-				// e.g. a cloned key already pinned for another computer
+				continue;
+			}
+			const auto pinHostIsAddress = QHostAddress(pin.host).isNull() == false;
+			const auto otherAddresses = probedAddresses.value(pin.host);
+			if ((pinHostIsAddress && pin.host != entry.peerAddress) ||
+				(otherAddresses.isEmpty() == false && otherAddresses.contains(entry.peerAddress) == false))
+			{
 				entry.state = State::Conflict;
 				entry.message = QStringLiteral("the key is already pinned for %1").arg(pin.host);
 				break;
