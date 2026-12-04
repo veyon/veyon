@@ -94,7 +94,9 @@ LocalCredentialsVerifier::Channel LocalCredentialsVerifier::channel(const std::o
 																	bool localServerTlsEnabled,
 																	VeyonCore::TlsServerMode serverMode)
 {
-	if (ownCertificateSpkiSha256.has_value() && localServerTlsEnabled)
+	// a server with Required speaks TLS or accepts nothing, so TLS loses nothing there even if the
+	// host key may be withheld (an unsure guess on some platforms)
+	if (ownCertificateSpkiSha256.has_value() && (localServerTlsEnabled || serverMode == VeyonCore::TlsServerMode::Required))
 	{
 		return {true, ownCertificateSpkiSha256};
 	}

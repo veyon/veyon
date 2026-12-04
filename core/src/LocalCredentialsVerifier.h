@@ -31,8 +31,9 @@ public:
 	static constexpr int Timeout = 15000;
 
 	// how the server of the own session is reached (05-tls.md §4, WP7 details): over TLS, verified by
-	// the pin of this computer's host certificate, when it speaks TLS; plain only without an own
-	// certificate (or with a server without TLS) and with TLS/ServerMode other than Required
+	// the pin of this computer's host certificate, when it speaks TLS or TLS/ServerMode is Required;
+	// plain only without an own certificate (or with a server without TLS) and with TLS/ServerMode
+	// other than Required
 	struct Channel
 	{
 		bool available = true;

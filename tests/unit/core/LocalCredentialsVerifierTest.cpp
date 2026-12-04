@@ -330,8 +330,10 @@ private Q_SLOTS:
 		channel = LocalCredentialsVerifier::channel(pin, false, Mode::Disabled);
 		QVERIFY(channel.available);
 		QVERIFY(channel.serverSpkiSha256.has_value() == false);
+		// Required: TLS with the pin even if the key may be withheld, never plain
 		channel = LocalCredentialsVerifier::channel(pin, false, Mode::Required);
-		QVERIFY(channel.available == false);
+		QVERIFY(channel.available);
+		QCOMPARE(channel.serverSpkiSha256, std::optional<QByteArray>(pin));
 	}
 
 	// the real server protocol behind a TLS listener with ServerMode=Required
