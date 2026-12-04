@@ -60,6 +60,10 @@ public:
 		bool verifyLoopbackByOwnCertificate = true;
 		// SPKI SHA-256 of this computer's host certificate; unset if there is none
 		std::optional<QByteArray> ownCertificateSpkiSha256 = {};
+		// this computer's Veyon Server speaks TLS with that certificate
+		// (TlsHostCredentials::isLocalServerTlsEnabled()), so a loopback target answering in plain RFB
+		// is not that server (downgrade guard); otherwise plain loopback is legitimate
+		bool localServerTlsEnabled = false;
 		// IP targets: the host name the directory associates with the address (05-tls.md §5.1/§5.2)
 		QString directoryHostName = {};
 		// false for addresses of a directory that found the host by scanning (05-tls.md §5.7): the
@@ -97,7 +101,8 @@ public:
 
 	// downgrade guard (05-tls.md §6b): the connection is plain although an administrator pinned the
 	// target (TLS/PinnedFingerprints entry for its address or directory DNS name; for a
-	// non-authoritative address: any host pin or a CA), which therefore is expected to speak TLS; no
+	// non-authoritative address: any host pin or a CA), which therefore is expected to speak TLS, or
+	// although the target is this computer's server with TLS (Parameters::localServerTlsEnabled); no
 	// credentials (KeyFile, Logon) must be sent then
 	bool isDowngradeSuspected() const
 	{
@@ -126,11 +131,10 @@ public:
 		return isEncrypted(state) && allowsLogonCredentials(state, policy);
 	}
 
-	// the credential rule for the current connection with the configured policy (connection thread only)
-	bool allowsLogonCredentials() const
-	{
-		return allowsLogonCredentials(m_state, m_parameters.policy);
-	}
+	// the credential rule for the current connection with the configured policy; a plain connection
+	// to this computer's server is exempt where plain is legitimate there (no own certificate, or the
+	// server without TLS), as on the server side (connection thread only)
+	bool allowsLogonCredentials() const;
 
 	// credential arguments on the current connection with the configured policy (connection thread only)
 	bool allowsCredentialArguments() const
@@ -206,6 +210,8 @@ private:
 	std::atomic<State> m_state{State::Unknown};
 	std::atomic<TlsError> m_error{TlsError::None};
 	std::atomic_bool m_targetIsPinned{false};
+	// loopback target verified by the own certificate (configured policy)
+	std::atomic_bool m_isOwnComputerTarget{false};
 	mutable QMutex m_verifiedNameMutex;
 	QString m_verifiedName;
 	std::function<void()> m_stateChangedHandler;

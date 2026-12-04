@@ -1225,6 +1225,59 @@ private Q_SLOTS:
 		QVERIFY(suspected(scanned));
 		scanned.policy = caPolicy(VeyonCore::TlsClientMode::Prefer);
 		QVERIFY(suspected(scanned));
+
+		// this computer's server speaks TLS with the own certificate: a plain answer on the own port is
+		// not that server (05-tls.md §4, WP7 details)
+		VncClientTransport::Parameters ownComputer;
+		ownComputer.policy = this->policy(VeyonCore::TlsClientMode::Prefer);
+		ownComputer.ownCertificateSpkiSha256 = pin;
+		ownComputer.localServerTlsEnabled = true;
+		QVERIFY(suspected(ownComputer));
+		// plain is legitimate: the own server without TLS (ServerMode=Disabled, host key withheld) …
+		ownComputer.localServerTlsEnabled = false;
+		QVERIFY(suspected(ownComputer) == false);
+		// … or without certificate
+		ownComputer.localServerTlsEnabled = true;
+		ownComputer.ownCertificateSpkiSha256.reset();
+		QVERIFY(suspected(ownComputer) == false);
+		// a master without TLS could never reach its own server otherwise
+		ownComputer.ownCertificateSpkiSha256 = pin;
+		ownComputer.policy.mode = VeyonCore::TlsClientMode::Disabled;
+		QVERIFY(suspected(ownComputer) == false);
+	}
+
+	// the Logon rule exempts the own computer where plain is legitimate, mirroring the server side
+	void ownComputerLogonExemption()
+	{
+		requireTls();
+		TestServer server;
+		QVERIFY(server.listenPlain(QHostAddress::LocalHost, sendBanner));
+		const auto port = server.port();
+
+		const auto allowsLogon = [port](const VncClientTransport::Parameters& parameters, const QString& host) {
+			bool result = false;
+			runInThread([&]() {
+				Client client(parameters);
+				if (client.connect(host, port))
+				{
+					result = client.transport.allowsLogonCredentials();
+				}
+			});
+			return result;
+		};
+
+		// a trust anchor: the rule refuses Logon on plain connections
+		auto parameters = this->parameters(caPolicy(VeyonCore::TlsClientMode::Prefer));
+		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")) == false);
+
+		parameters.verifyLoopbackByOwnCertificate = true;
+		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")));
+		QVERIFY(allowsLogon(parameters, QStringLiteral("localhost")));
+
+		// not for a squatter on the port of an own server with TLS
+		parameters.ownCertificateSpkiSha256 = m_hostCertificate.spkiSha256();
+		parameters.localServerTlsEnabled = true;
+		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")) == false);
 	}
 
 	void downgradeGuard_data()
