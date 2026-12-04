@@ -3,13 +3,13 @@
 
 #include <QHostAddress>
 #include <QUrl>
-#include <QVector>
 
 #include "TlsPeerVerifier.h"
 
 #include <algorithm>
 #include <memory>
 #include <optional>
+#include <vector>
 
 
 TlsPeerVerifier::TlsPeerVerifier(const TlsClientPolicy& policy) :
@@ -429,7 +429,8 @@ QList<Veyon::Crypto::Certificate> TlsPeerVerifier::buildPath(const QList<Veyon::
 	};
 
 	QList<Veyon::Crypto::Certificate> path{chain.first()};
-	QVector<bool> used(chain.size(), false);
+	// not QVector<bool>(n, value): ambiguous comparison operators with Qt 5 and C++20
+	std::vector<bool> used(static_cast<size_t>(chain.size()), false);
 	used[0] = true;
 
 	while (path.size() <= Veyon::Crypto::Certificate::MaximumChainLength)
@@ -462,9 +463,9 @@ QList<Veyon::Crypto::Certificate> TlsPeerVerifier::buildPath(const QList<Veyon::
 
 			for (qsizetype index = 1; index < chain.size(); ++index)
 			{
-				if (used.at(index) == false && isUsable(chain.at(index)))
+				if (used.at(static_cast<size_t>(index)) == false && isUsable(chain.at(index)))
 				{
-					used[index] = true;
+					used[static_cast<size_t>(index)] = true;
 					path.append(chain.at(index));
 					foundIntermediate = true;
 					break;
