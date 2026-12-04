@@ -275,7 +275,7 @@ bool VncClientTransport::isTargetPinned(const QString& host) const
 
 	const auto target = TlsPeerVerifier::normalizedHost(host);
 	const auto isIpTarget = target.isEmpty() == false && QHostAddress(target).isNull() == false;
-	const auto directoryHostName = isIpTarget ? TlsPeerVerifier::normalizedHost(m_parameters.directoryHostName) : QString{};
+	const auto directoryHostName = isIpTarget ? TlsPeerVerifier::normalizedDirectoryHostName(m_parameters.directoryHostName) : QString{};
 
 	// bare pins (demo, loopback) are per connection and say nothing about the host
 	return std::any_of(m_parameters.policy.pins.cbegin(), m_parameters.policy.pins.cend(), [&](const TlsPin& pin) {

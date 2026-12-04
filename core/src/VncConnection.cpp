@@ -396,7 +396,12 @@ void VncConnection::setUseRemoteCursor(bool enabled)
 void VncConnection::setDirectoryHostName(const QString& directoryHostName)
 {
 	QMutexLocker globalLock(&m_globalMutex);
-	m_directoryHostName = directoryHostName;
+	// never an IP literal or a wildcard (05-tls.md §5.1/§5.2)
+	m_directoryHostName = TlsPeerVerifier::normalizedDirectoryHostName(directoryHostName);
+	if (m_directoryHostName.isEmpty() && directoryHostName.isEmpty() == false)
+	{
+		vWarning() << "tls: ignoring invalid directory DNS name" << directoryHostName << "for" << m_host;
+	}
 }
 
 

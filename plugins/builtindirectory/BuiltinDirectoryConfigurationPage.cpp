@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QJsonObject>
+#include <QMessageBox>
 
 #include "BuiltinDirectoryConfiguration.h"
 #include "BuiltinDirectoryConfigurationPage.h"
 #include "Configuration/UiMapping.h"
 #include "DirectoryObjectModel.h"
 #include "ObjectManager.h"
+#include "pki/TlsPeerVerifier.h"
 
 #include "ui_BuiltinDirectoryConfigurationPage.h"
 
@@ -179,8 +181,17 @@ void BuiltinDirectoryConfigurationPage::updateComputer()
 		return;
 	}
 
+	auto computer = currentComputerObject();
+	if (computer.dnsHostName().isEmpty() == false &&
+		TlsPeerVerifier::normalizedDirectoryHostName(computer.dnsHostName()).isEmpty())
+	{
+		QMessageBox::warning(this, tr("Invalid DNS name"),
+							 tr("\"%1\" is not a DNS name (IP addresses and wildcards are not allowed).").arg(computer.dnsHostName()));
+		computer.setDnsHostName({});
+	}
+
 	ObjectManager<DirectoryObject> objectManager(m_configuration.directoryObjects());
-	objectManager.update(currentComputerObject());
+	objectManager.update(computer);
 	m_configuration.setDirectoryObjects(objectManager.objects());
 
 	populateComputers();

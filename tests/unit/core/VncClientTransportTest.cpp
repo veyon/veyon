@@ -1118,6 +1118,12 @@ private Q_SLOTS:
 		pinnedByName.directoryHostName = QStringLiteral("pc01.school.example");
 		QVERIFY(suspected(pinnedByName));
 
+		// an address as directory name never pins another address
+		policy.pins = {TlsPin{QStringLiteral("192.0.2.5"), pin}};
+		auto addressAsName = parameters(policy);
+		addressAsName.directoryHostName = QStringLiteral("192.0.2.5");
+		QVERIFY(suspected(addressAsName) == false);
+
 		// also with TLS disabled on the master: the host is expected to speak TLS
 		policy.mode = VeyonCore::TlsClientMode::Disabled;
 		policy.pins = {TlsPin{QStringLiteral("127.0.0.1"), pin}};

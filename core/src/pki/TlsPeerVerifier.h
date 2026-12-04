@@ -130,6 +130,11 @@ public:
 	// between Qt versions - use ASCII (A-label) names in pins and the directory for such hosts.
 	[[nodiscard]] static QString normalizedHost(const QString& host);
 
+	// a directory's DNS name of a computer (Target::directoryHostName) in normalised form; empty if it
+	// can't name a computer: IP literals (e.g. from a CSV import with shifted columns, which would let
+	// the pin of one address verify another) and wildcards
+	[[nodiscard]] static QString normalizedDirectoryHostName(const QString& directoryHostName);
+
 	// subjectAltName DNS entry against a normalised DNS name (no IP literal): case-insensitive,
 	// one trailing dot ignored, a wildcard only as the complete left-most label of a name with at
 	// least three labels, matching exactly one non-empty label
