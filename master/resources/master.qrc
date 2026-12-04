@@ -22,5 +22,15 @@
         <file>update-realtime-enabled-dark.png</file>
         <file>update-realtime-disabled.png</file>
         <file>update-realtime-disabled-dark.png</file>
+        <file>transport-verified.png</file>
+        <file>transport-verified-dark.png</file>
+        <file>transport-unverified.png</file>
+        <file>transport-unverified-dark.png</file>
+        <file>transport-plain.png</file>
+        <file>transport-plain-dark.png</file>
+        <file>transport-failed.png</file>
+        <file>transport-failed-dark.png</file>
+        <file>transport-problem.png</file>
+        <file>transport-problem-dark.png</file>
     </qresource>
 </RCC>
