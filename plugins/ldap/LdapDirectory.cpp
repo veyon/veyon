@@ -36,6 +36,7 @@ LdapDirectory::LdapDirectory(const LdapConfiguration& configuration, QObject* pa
 	m_computerHostNameAttribute = m_configuration.computerHostNameAttribute();
 	m_computerHostNameAsFQDN = m_configuration.computerHostNameAsFQDN();
 	m_computerMacAddressAttribute = m_configuration.computerMacAddressAttribute();
+	m_computerDnsNameAttribute = m_configuration.computerDnsNameAttribute();
 	m_locationNameAttribute = m_configuration.locationNameAttribute();
 
 	if (m_computerDisplayNameAttribute.isEmpty())
@@ -141,6 +142,7 @@ void LdapDirectory::disableAttributes()
 	m_computerDisplayNameAttribute.clear();
 	m_computerHostNameAttribute.clear();
 	m_computerMacAddressAttribute.clear();
+	m_computerDnsNameAttribute.clear();
 }
 
 
@@ -355,6 +357,18 @@ QString LdapDirectory::computerHostName(const QString& computerDn)
 	}
 
 	return m_client.queryAttributeValues(computerDn, m_computerHostNameAttribute).value(0);
+}
+
+
+
+QString LdapDirectory::computerDnsName(const QString& computerDn)
+{
+	if (computerDn.isEmpty() || m_computerDnsNameAttribute.isEmpty())
+	{
+		return {};
+	}
+
+	return m_client.queryAttributeValues(computerDn, m_computerDnsNameAttribute).value(0);
 }
 
 

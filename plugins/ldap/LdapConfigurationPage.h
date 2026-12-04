@@ -43,6 +43,7 @@ private:
 	void testComputerDisplayNameAttribute();
 	void testComputerHostNameAttribute();
 	void testComputerMacAddressAttribute();
+	void testComputerDnsNameAttribute();
 	void testComputerLocationAttribute();
 	void testLocationNameAttribute();
 	void testUsersFilter();
