@@ -301,12 +301,10 @@ class DemoTlsTest : public QObject
 private:
 	using Credentials = DemoTls::ServerCredentials;
 
-	void requireTls()
+	// QSKIP() must be called from the test function itself
+	bool isTlsUnavailable() const
 	{
-		if (VeyonCore::isTlsAvailable() == false || m_credentials.has_value() == false)
-		{
-			QSKIP("TLS (OpenSSL backend) not available");
-		}
+		return VeyonCore::isTlsAvailable() == false || m_credentials.has_value() == false;
 	}
 
 	static TlsServerPolicy configuredPolicy(VeyonCore::TlsServerMode mode)
@@ -392,7 +390,10 @@ private Q_SLOTS:
 
 	void generatedCredentials()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		const auto now = QDateTime::currentDateTimeUtc();
 		const auto credentials = DemoTls::generateServerCredentials(now);
@@ -442,7 +443,10 @@ private Q_SLOTS:
 		QFETCH(bool, starts);
 		QFETCH(VeyonCore::TlsServerMode, mode);
 
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		auto configured = configuredPolicy(configuredMode);
 		configured.sniffTimeoutMs = 123;
@@ -487,7 +491,10 @@ private Q_SLOTS:
 
 	void clientPolicy()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		const auto spkiSha256 = TlsClientPolicy::parseFingerprint(m_credentials->pin);
 		QVERIFY(spkiSha256.has_value());
@@ -516,7 +523,10 @@ private Q_SLOTS:
 
 	void pinRequestWithPin()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
 		ClientStartRecorder readySpy(request);
@@ -550,7 +560,10 @@ private Q_SLOTS:
 	// further computers while waiting for the pin and after it (mode enforcement, review F2)
 	void pinRequestCollectsDemoClientStarts()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		const auto computerA = ComputerController::Pointer::create(Computer({}, QStringLiteral("a"), QStringLiteral("192.0.2.1")));
 		const auto computerB = ComputerController::Pointer::create(Computer({}, QStringLiteral("b"), QStringLiteral("192.0.2.2")));
@@ -595,7 +608,10 @@ private Q_SLOTS:
 	// a disconnected or reconnecting connection reports the transport of its last attempt (review F4)
 	void pinRequestIgnoresStaleTransport()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
 		ClientStartRecorder recorder(request);
@@ -694,7 +710,10 @@ private Q_SLOTS:
 
 	void tlsDemoWithPin()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), &*m_credentials));
 		QVERIFY(demoServer);
@@ -709,7 +728,10 @@ private Q_SLOTS:
 
 	void wrongPinRefused()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), &*m_credentials));
 		QVERIFY(demoServer);
@@ -729,7 +751,10 @@ private Q_SLOTS:
 
 	void plainClientInOptional()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), &*m_credentials));
 		QVERIFY(demoServer);
@@ -745,7 +770,10 @@ private Q_SLOTS:
 
 	void plainClientRefusedInRequired()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Required), &*m_credentials));
 		QVERIFY(demoServer);
@@ -805,7 +833,10 @@ private Q_SLOTS:
 
 	void manyViewers()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), &*m_credentials));
 		QVERIFY(demoServer);

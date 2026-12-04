@@ -296,12 +296,10 @@ private:
 		return certificate.has_value() ? certificate->spkiFingerprint() : QString{};
 	}
 
-	void requireTls()
+	// QSKIP() must be called from the test function itself
+	bool isTlsUnavailable() const
 	{
-		if (VeyonCore::isTlsAvailable() == false || m_hostCredentials.has_value() == false)
-		{
-			QSKIP("TLS (OpenSSL backend) not available");
-		}
+		return VeyonCore::isTlsAvailable() == false || m_hostCredentials.has_value() == false;
 	}
 
 	TlsServerPolicy serverPolicy() const
@@ -346,13 +344,14 @@ private:
 
 	// the demo plugin's worker state (demo server, refused demo client) lasts for the process: tests that
 	// need it unused are run in processes of their own (see CMakeLists.txt) and skipped otherwise
-	void requireFreshWorker(WorkerState state)
+	bool claimFreshWorker(WorkerState state)
 	{
 		if (m_usedWorkerStates.contains(state))
 		{
-			QSKIP("needs a demo plugin with unused worker state - run this test function on its own");
+			return false;
 		}
 		m_usedWorkerStates.insert(state);
+		return true;
 	}
 
 	static QMessageBox* visibleMessageBox()
@@ -437,7 +436,10 @@ private Q_SLOTS:
 	// a garbled TLS/ClientMode fails closed as Required (05-tls.md §8a.4, review F1): no plain demo
 	void demoClientWithInvalidClientMode()
 	{
-		requireFreshWorker(WorkerState::DemoClient);
+		if (claimFreshWorker(WorkerState::DemoClient) == false)
+		{
+			QSKIP("needs a demo plugin with unused worker state - run this test function on its own");
+		}
 
 		VeyonCore::config().setValue(QStringLiteral("ClientMode"), QStringLiteral("Requierd"), QStringLiteral("TLS"));
 		startDemoClient({});
@@ -452,7 +454,10 @@ private Q_SLOTS:
 
 	void workerReportsOnlyThePin()
 	{
-		requireFreshWorker(WorkerState::DemoServer);
+		if (claimFreshWorker(WorkerState::DemoServer) == false)
+		{
+			QSKIP("needs a demo plugin with unused worker state - run this test function on its own");
+		}
 
 		if (VeyonCore::isTlsAvailable() == false)
 		{
@@ -551,7 +556,10 @@ private Q_SLOTS:
 	// waiting (mode enforcement, review F2) and afterwards
 	void masterStartsDemoClientsWithPin()
 	{
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		TestVeyonServer demoServerHost(serverPolicy());
 		TestVeyonServer computers(serverPolicy());
@@ -637,7 +645,10 @@ private Q_SLOTS:
 	{
 		QFETCH(int, error);
 		QFETCH(bool, stopsDemoServer);
-		requireTls();
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
 
 		TestVeyonServer demoServerHost(serverPolicy());
 		TestVeyonServer computers(serverPolicy());
