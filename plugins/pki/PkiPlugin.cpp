@@ -53,7 +53,9 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_help(const QStringList& 
 						"pin) and/or --accept-changed (computers whose key differs from their pin). Collect pins at a "
 						"trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers "
 						"sharing a name or a key are reported as conflict and never pinned. \"pins list\" shows the "
-						"configured pins."));
+						"configured pins. Note: as soon as a CA or pins are configured, computers found by network "
+						"discovery that do not speak TLS (e.g. Veyon 4.11) no longer receive credentials (downgrade "
+						"guard)."));
 	printExamples(commandLineModuleName(), QStringLiteral("pins"),
 				  {{tr("Show the keys of all computers of a location"), {QStringLiteral("collect"), QStringLiteral("\"Room 1\"")}},
 				   {tr("Pin all new computers"), {QStringLiteral("collect"), QStringLiteral("--accept-new"), QStringLiteral("\"Room 1\"")}}});
