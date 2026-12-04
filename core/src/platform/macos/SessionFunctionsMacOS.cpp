@@ -4,6 +4,7 @@
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QSettings>
@@ -362,7 +363,24 @@ bool SessionFunctions::isServerTlsHostKeyPossiblyWithheld() const
 {
 	// veyon-service withholds the host key from servers without a hardened code signature (also checks
 	// itself as launch helper, which is signed like the server in release builds)
-	return MacOSServerLauncher::tlsHostKeyRefusal({VeyonCore::paths().serverFilePath()}).isEmpty() == false;
+	// the signature check is expensive and runs for every loopback connect: cached per process for the
+	// binary as it is (path and modification time)
+	static std::mutex cacheMutex;
+	static QString cachedKey;
+	static bool cachedResult = true;
+
+	const auto serverFilePath = VeyonCore::paths().serverFilePath();
+	const QFileInfo serverFileInfo(serverFilePath);
+	const auto key = serverFilePath + QLatin1Char('@') + QString::number(serverFileInfo.lastModified().toMSecsSinceEpoch());
+
+	std::lock_guard<std::mutex> lock(cacheMutex);
+	if (key != cachedKey)
+	{
+		cachedResult = MacOSServerLauncher::tlsHostKeyRefusal({serverFilePath}).isEmpty() == false;
+		cachedKey = key;
+	}
+
+	return cachedResult;
 }
 
 
