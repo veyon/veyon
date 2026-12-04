@@ -27,7 +27,8 @@ void ComputerItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
 		const auto controlInterface =
 			index.model()->data(index, ComputerControllerListModel::ControlInterfaceRole).value<ComputerController::Pointer>();
 		drawFeatureIcons(painter, option.rect.topLeft(), controlInterface);
-		drawTransportStateIcon(painter, option.rect, controlInterface);
+		drawTransportStateIcon(painter, option.rect,
+							   TransportStateInfo::Icon(index.data(ComputerControllerListModel::TransportIconRole).toInt()));
 	}
 }
 
@@ -71,17 +72,9 @@ void ComputerItemDelegate::initFeaturePixmaps()
 
 
 
-void ComputerItemDelegate::drawTransportStateIcon(QPainter* painter, const QRect& rect,
-												  ComputerController::Pointer controlInterface) const
+void ComputerItemDelegate::drawTransportStateIcon(QPainter* painter, const QRect& rect, TransportStateInfo::Icon icon) const
 {
-	if (painter == nullptr || controlInterface.isNull())
-	{
-		return;
-	}
-
-	const auto icon = TransportStateInfo::icon(controlInterface->transportState(), controlInterface->transportError(),
-											   controlInterface->isPlainLoopbackTransport());
-	if (icon == TransportStateInfo::Icon::None)
+	if (painter == nullptr || icon == TransportStateInfo::Icon::None)
 	{
 		return;
 	}

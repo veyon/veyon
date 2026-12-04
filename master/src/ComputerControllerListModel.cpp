@@ -93,6 +93,10 @@ QVariant ComputerControllerListModel::data(const QModelIndex& index, int role) c
 	case TransportStateRole:
 		return QVariant::fromValue(computerControl->transportState());
 
+	case TransportIconRole:
+		return int(TransportStateInfo::icon(computerControl->transportState(), computerControl->transportError(),
+											computerControl->isPlainLoopbackTransport()));
+
 	case UserLoginNameRole:
 		return computerControl->userLoginName();
 
@@ -273,7 +277,7 @@ void ComputerControllerListModel::updateState(const QModelIndex& index)
 
 void ComputerControllerListModel::updateTransportState(const QModelIndex& index)
 {
-	Q_EMIT dataChanged(index, index, {TransportStateRole, Qt::DisplayRole, Qt::ToolTipRole});
+	Q_EMIT dataChanged(index, index, {TransportStateRole, TransportIconRole, Qt::DisplayRole, Qt::ToolTipRole});
 }
 
 

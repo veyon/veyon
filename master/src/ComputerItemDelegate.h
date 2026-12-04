@@ -23,7 +23,7 @@ private:
 	void initFeaturePixmaps();
 	void drawFeatureIcons(QPainter* painter, const QPoint& pos, ComputerController::Pointer controlInterface) const;
 	// connection security indicator in the top-right corner of the tile (05-tls.md §4.7, 09-ui.md §7)
-	void drawTransportStateIcon(QPainter* painter, const QRect& rect, ComputerController::Pointer controlInterface) const;
+	void drawTransportStateIcon(QPainter* painter, const QRect& rect, TransportStateInfo::Icon icon) const;
 	static QPixmap transportStatePixmap(TransportStateInfo::Icon icon);
 
 	static constexpr int OverlayIconSize = 32;
