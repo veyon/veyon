@@ -271,6 +271,9 @@ private:
 	Veyon::Crypto::Certificate m_caCertificate;
 	Veyon::Crypto::Certificate m_hostCertificate;
 	std::optional<TlsHostCredentials> m_credentials;
+	// CA-issued, DNS SAN pc02.school.example only (no IP SAN)
+	Veyon::Crypto::Certificate m_dnsOnlyCertificate;
+	std::optional<TlsHostCredentials> m_dnsOnlyCredentials;
 
 	// runs the blocking client in a worker thread while the servers run in this one
 	static void runInThread(const std::function<void()>& function)
@@ -328,9 +331,10 @@ private:
 		return result;
 	}
 
-	TlsServerPolicy serverPolicy() const
+	TlsServerPolicy serverPolicy(const TlsHostCredentials* credentials = nullptr) const
 	{
-		auto policy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Optional, &*m_credentials);
+		auto policy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Optional,
+													 credentials ? credentials : &*m_credentials);
 		policy.sniffTimeoutMs = 100;
 		return policy;
 	}
@@ -363,6 +367,15 @@ private Q_SLOTS:
 		m_hostCertificate = TlsTestHostCredentials::createCertificate(m_hostKey, m_now, -60, 86400, &m_caKey,
 																	  m_caCertificate.subjectCommonName());
 		m_credentials = TlsHostCredentials::fromEncoded(TlsTestHostCredentials::encode(m_hostKey, {m_hostCertificate}), m_now);
+
+		PkiTestCertificates::Specification dnsOnlySpecification;
+		dnsOnlySpecification.commonName = QStringLiteral("pc02.school.example");
+		dnsOnlySpecification.subjectAltNames = QStringLiteral("DNS:pc02.school.example");
+		dnsOnlySpecification.serialNumber = 2;
+		m_dnsOnlyCertificate = PkiTestCertificates::create(m_hostKey, dnsOnlySpecification, m_caKey,
+														   m_caCertificate.subjectCommonName(), m_now);
+		m_dnsOnlyCredentials = TlsHostCredentials::fromEncoded(TlsTestHostCredentials::encode(m_hostKey, {m_dnsOnlyCertificate}),
+															   m_now);
 	}
 
 	void loopbackTargets()
@@ -371,8 +384,12 @@ private Q_SLOTS:
 		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("::1")));
 		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("[::1]")));
 		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("LocalHost.")));
-		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("127.0.0.2")) == false);
+		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("127.0.0.2")));
+		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("::ffff:127.0.0.1")));
 		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("localhost.example")) == false);
+		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("127.0.0.1.evil")) == false);
+		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("evil.localhost")) == false);
+		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("::2")) == false);
 		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("192.0.2.1")) == false);
 	}
 
@@ -460,12 +477,13 @@ private Q_SLOTS:
 	void caNameMismatch()
 	{
 		requireTls();
+		QVERIFY(m_dnsOnlyCredentials.has_value());
 		TestServer server;
-		QVERIFY(listenTls(server));
+		QVERIFY(server.listenTls(QHostAddress::LocalHost, serverPolicy(&*m_dnsOnlyCredentials), sendBanner));
 
-		// "localhost" is not among the certificate's SANs
+		// no IP SAN for the IP target and no directory host name
 		const auto result = connectClient(parameters(caPolicy(VeyonCore::TlsClientMode::Prefer)),
-										  QStringLiteral("localhost"), server.port());
+										  QStringLiteral("127.0.0.1"), server.port());
 		QVERIFY(result.connected == false);
 		QCOMPARE(result.error, TlsError::NameMismatch);
 		QCOMPARE(server.connectionCount(), 0);

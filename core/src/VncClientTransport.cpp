@@ -185,20 +185,33 @@ void VncClientTransport::close()
 
 
 
+bool VncClientTransport::isLocalHostName(const QString& host)
+{
+	const auto name = host.trimmed();
+	return name.compare(QLatin1String("localhost"), Qt::CaseInsensitive) == 0 ||
+		name.compare(QLatin1String("localhost."), Qt::CaseInsensitive) == 0;
+}
+
+
+
 bool VncClientTransport::isLoopbackTarget(const QString& host)
 {
-	auto name = host.trimmed().toLower();
-	if (name.startsWith(QLatin1Char('[')) && name.endsWith(QLatin1Char(']')))
-	{
-		name = name.mid(1, name.size() - 2);
-	}
-	if (name == QLatin1String("localhost") || name == QLatin1String("localhost."))
+	if (isLocalHostName(host))
 	{
 		return true;
 	}
 
+	auto name = host.trimmed();
+	if (name.startsWith(QLatin1Char('[')) && name.endsWith(QLatin1Char(']')))
+	{
+		name = name.mid(1, name.size() - 2);
+	}
+
+	// 127.0.0.0/8, ::1 and ::ffff:127.x.x.x
 	const QHostAddress address(name);
-	return address == QHostAddress(QHostAddress::LocalHost) || address == QHostAddress(QHostAddress::LocalHostIPv6);
+	bool isIpv4 = false;
+	const auto ipv4Address = address.toIPv4Address(&isIpv4);
+	return address.isLoopback() || (isIpv4 && QHostAddress(ipv4Address).isLoopback());
 }
 
 
@@ -252,7 +265,10 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 {
 	close();
 
-	const auto host = QString::fromUtf8(hostname);
+	// "localhost" is never resolved: whatever it resolves to is not necessarily this computer
+	const auto host = isLocalHostName(QString::fromUtf8(hostname)) ? QHostAddress(QHostAddress::LocalHost).toString() : QString::fromUtf8(hostname);
+	const auto hostData = host.toUtf8();
+	hostname = hostData.constData();
 	const auto effective = effectivePolicy(host);
 	const auto required = effective.policy.mode == VeyonCore::TlsClientMode::Required;
 

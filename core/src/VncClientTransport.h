@@ -95,8 +95,10 @@ public:
 		m_stateChangedHandler = handler;
 	}
 
-	// 127.0.0.1, ::1 (also in brackets) and localhost (case-insensitive, optional trailing dot)
+	// 127.0.0.0/8, ::1, ::ffff:127.x.x.x (IPv6 also in brackets) and isLocalHostName()
 	[[nodiscard]] static bool isLoopbackTarget(const QString& host);
+	// localhost, case-insensitive, optional trailing dot; connected as 127.0.0.1 without name resolution
+	[[nodiscard]] static bool isLocalHostName(const QString& host);
 
 	// the peer answered the ClientHello with something that is not TLS: OpenSSL rejected the first
 	// record before any TLS record was received ("wrong version number", 05-tls.md §4.6 b)
