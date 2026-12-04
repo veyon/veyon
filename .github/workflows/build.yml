@@ -105,6 +105,9 @@ jobs:
                       location = test.match(lines[index + 1])
                       if location:
                           context += ' @ ' + location.group(1).split('/veyon/veyon/', 1)[-1] + ':' + location.group(2)
+                  if 'Received a fatal error' in line:
+                      # what the crashed test printed before (uncaught exception, signal, stack trace)
+                      context = '\n'.join(lines[max(0, index - 30):index + 1])
                   elif 'Undefined symbols' in line or 'CMake Error' in line:
                       context = '\n'.join(lines[index:index + 8])
                   if context not in seen:
