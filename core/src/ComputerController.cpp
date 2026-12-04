@@ -127,10 +127,13 @@ void ComputerController::stop()
 
 QString ComputerController::computerName() const
 {
-	const auto propertyOrFallback = [this](const QString& value) {
-		return value.isEmpty() ?
-			(computer().displayName().isEmpty() ? computer().hostName() : computer().displayName()) :
-			value;
+	// a host found by scanning is named by its verified certificate, not by what the scan found
+	// (05-tls.md §5.7, 09-ui.md §7)
+	const auto& directoryName = computer().isAddressAuthoritative() == false && m_verifiedHostName.isEmpty() == false ?
+		m_verifiedHostName :
+		computer().displayName();
+	const auto propertyOrFallback = [this, &directoryName](const QString& value) {
+		return value.isEmpty() ? (directoryName.isEmpty() ? computer().hostName() : directoryName) : value;
 	};
 
 	switch (computerNameSource())
