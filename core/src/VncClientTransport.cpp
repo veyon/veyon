@@ -362,6 +362,19 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 		*result = verificationResult;
 	});
 
+	// (b) below needs to know whether TLS records were exchanged: OpenSSL reports "wrong version number"
+	// also for a non-TLS record after a TLS one, but sends a protocol_version alert then (none for the
+	// first record)
+	auto alertExchanged = std::make_shared<bool>(false);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+	QObject::connect(m_socket.get(), &QSslSocket::alertSent, m_socket.get(), [alertExchanged]() { *alertExchanged = true; });
+	QObject::connect(m_socket.get(), &QSslSocket::alertReceived, m_socket.get(), [alertExchanged]() { *alertExchanged = true; });
+	const auto canDetectTlsRecords = true;
+#else
+	// no alert signals: only fall back if the peer's first bytes were seen before the handshake
+	const auto canDetectTlsRecords = firstBytes.isEmpty() == false;
+#endif
+
 	m_socket->startClientEncryption();
 	const auto encrypted = m_socket->waitForEncrypted(m_parameters.handshakeTimeout);
 
@@ -391,7 +404,7 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	// (b) the handshake failed on the peer's first record, which was not TLS: a plain-only server whose
 	// banner arrived after the check above (never after a TLS record, alert or certificate)
 	if (encrypted == false && verificationError == TlsError::HandshakeFailed && firstBytesArePlainRfb &&
-		isNonTlsPeerError(handshakeError))
+		canDetectTlsRecords && *alertExchanged == false && isNonTlsPeerError(handshakeError))
 	{
 		return PeerKind::Plain;
 	}

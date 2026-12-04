@@ -186,15 +186,15 @@ void runMinimalRfbServer(QTcpSocket* socket)
 
 
 // forwards the client's bytes to a TLS server and only the first record of its answer (ServerHello)
-// back, then resets the connection
+// back, then resets the connection, or sends trailer and closes it
 class ServerHelloResetProxy : public QObject
 {
 	Q_OBJECT
 public:
-	explicit ServerHelloResetProxy(quint16 upstreamPort) :
+	explicit ServerHelloResetProxy(quint16 upstreamPort, const QByteArray& trailer = {}) :
 		m_upstreamPort(upstreamPort)
 	{
-		connect(&m_server, &QTcpServer::newConnection, this, [this]() {
+		connect(&m_server, &QTcpServer::newConnection, this, [this, trailer]() {
 			auto client = m_server.nextPendingConnection();
 			client->setParent(this);
 			++m_connectionCount;
@@ -204,17 +204,25 @@ public:
 			connect(client, &QTcpSocket::readyRead, upstream, [client, upstream]() {
 				upstream->write(client->readAll());
 			});
-			connect(upstream, &QTcpSocket::readyRead, client, [client, upstream, answer]() {
+			connect(upstream, &QTcpSocket::readyRead, client, [client, upstream, answer, trailer]() {
 				*answer += upstream->readAll();
 				if (answer->size() >= 5)
 				{
 					const auto recordSize = 5 + ((quint8(answer->at(3)) << 8) | quint8(answer->at(4)));
 					if (answer->size() >= recordSize)
 					{
-						client->write(answer->left(recordSize));
-						client->flush();
-						client->abort();
 						upstream->abort();
+						client->write(answer->left(recordSize));
+						if (trailer.isEmpty())
+						{
+							client->flush();
+							client->abort();
+						}
+						else
+						{
+							client->write(trailer);
+							client->disconnectFromHost();
+						}
 					}
 				}
 			});
@@ -526,12 +534,21 @@ private Q_SLOTS:
 		QTRY_COMPARE(server.received(0), QByteArray{});
 	}
 
+	void failureAfterServerHelloIsNeverPlain_data()
+	{
+		QTest::addColumn<QByteArray>("trailer");
+		QTest::newRow("reset") << QByteArray{};
+		// a non-TLS record after a TLS one also makes OpenSSL report "wrong version number"
+		QTest::newRow("RFB banner") << RfbBanner;
+	}
+
 	void failureAfterServerHelloIsNeverPlain()
 	{
+		QFETCH(QByteArray, trailer);
 		requireTls();
 		TestServer server;
 		QVERIFY(listenTls(server));
-		ServerHelloResetProxy proxy(server.port());
+		ServerHelloResetProxy proxy(server.port(), trailer);
 
 		const auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)),
 										  QStringLiteral("127.0.0.1"), proxy.port());
