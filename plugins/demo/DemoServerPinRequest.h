@@ -35,6 +35,12 @@ public:
 	// connection still reports the transport of its last attempt (review F4)
 	void setConnectionState(VncConnection::State connectionState, TransportState transportState);
 
+	// the computer that shares its screen, named in the messages
+	void setHostName(const QString& hostName)
+	{
+		m_hostName = hostName;
+	}
+
 	// random, sent with StartDemoServer and echoed with the status of the demo server; a new one when
 	// the status is asked for again after a reconnect (statusRequested())
 	const QString& requestId() const
@@ -75,6 +81,11 @@ public:
 
 	static QString serverErrorMessage(DemoTls::ServerError error);
 
+	// the demo must not start without TLS (TLS/ClientMode=Required, 05-tls.md §8a.5)
+	static QString refusedWithoutTlsMessage(const QString& hostName);
+	// the demo runs without TLS since the connection to the demo server host is not encrypted
+	static QString plainDemoWarning(const QString& hostName);
+
 Q_SIGNALS:
 	// start these demo clients with this pin; an empty pin means a plain demo
 	void startDemoClients(const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin);
@@ -83,6 +94,9 @@ Q_SIGNALS:
 	// with this request id; until the reply, demo clients are held back, and without a reply in time
 	// the known pin stays in use
 	void statusRequested(const QString& requestId);
+	// the demo starts without TLS although TLS is not disabled (4.11 demo server host, plain connection),
+	// a warning for the user (emitted once per request)
+	void startedWithoutTls(const QString& message);
 	// the demo must not start (emitted once); message is user-visible; stopDemoServer is false if the
 	// demo server belongs to someone else (another master's demo running without TLS)
 	void failed(const QString& message, bool stopDemoServer);
@@ -107,6 +121,7 @@ private:
 	const int m_timeout;
 	VncConnection::State m_connectionState{VncConnection::State::Disconnected};
 	bool m_pinRequested{false};
+	QString m_hostName;
 	QString m_pin;
 	DemoClientStarts m_pendingDemoClientStarts;
 };
