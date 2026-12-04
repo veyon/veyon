@@ -30,8 +30,10 @@ public:
 	explicit DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, int timeout = DefaultTimeout,
 								  QObject* parent = nullptr);
 
-	// the transport of the connection to the demo server host, at the start and whenever it changes
-	void setTransportState(TransportState transportState);
+	// the connection to the demo server host, at the start and whenever its state or transport changes;
+	// the transport is only taken into account while connected, since a disconnected or reconnecting
+	// connection still reports the transport of its last attempt (review F4)
+	void setConnectionState(VncConnection::State connectionState, TransportState transportState);
 
 	// random, sent with StartDemoServer and echoed with the status of the demo server
 	const QString& requestId() const

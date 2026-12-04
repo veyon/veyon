@@ -22,14 +22,16 @@ DemoServerPinRequest::DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, 
 
 
 
-void DemoServerPinRequest::setTransportState(TransportState transportState)
+void DemoServerPinRequest::setConnectionState(VncConnection::State connectionState, TransportState transportState)
 {
 	if (m_state != State::Waiting)
 	{
 		return;
 	}
 
-	switch (DemoTls::startAction(transportState, m_clientMode))
+	const auto action = connectionState == VncConnection::State::Connected ? DemoTls::startAction(transportState, m_clientMode) :
+																			 DemoTls::StartAction::WaitForTransport;
+	switch (action)
 	{
 	case DemoTls::StartAction::WaitForTransport:
 		break;

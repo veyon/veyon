@@ -380,8 +380,8 @@ private Q_SLOTS:
 		ClientStartRecorder readySpy(request);
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
-		request.setTransportState(TransportState::Unknown);
-		request.setTransportState(TransportState::TlsUnverified);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::Unknown);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
 		QCOMPARE(readySpy.count(), 0);
 
 		// a late reply for an earlier demo start (review F3), or one without request id
@@ -418,7 +418,7 @@ private Q_SLOTS:
 
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
 		ClientStartRecorder recorder(request);
-		request.setTransportState(TransportState::TlsUnverified);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
 
 		request.addDemoClientStarts({{featureUid, {}, {computerA, computerB}}});
 		request.addDemoClientStarts({{featureUid, {}, {computerC}}});
@@ -444,10 +444,40 @@ private Q_SLOTS:
 
 		// all stopped before the pin arrived: nothing left to wait for
 		DemoServerPinRequest stoppedRequest(VeyonCore::TlsClientMode::Prefer);
-		stoppedRequest.setTransportState(TransportState::TlsUnverified);
+		stoppedRequest.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
 		stoppedRequest.addDemoClientStarts({{featureUid, {}, {computerA}}});
 		stoppedRequest.removeComputerControllers({computerA});
 		QVERIFY(stoppedRequest.hasPendingDemoClientStarts() == false);
+	}
+
+	// a disconnected or reconnecting connection reports the transport of its last attempt (review F4)
+	void pinRequestIgnoresStaleTransport()
+	{
+		requireTls();
+
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
+		ClientStartRecorder recorder(request);
+		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
+
+		// was plain, has just dropped
+		request.setConnectionState(VncConnection::State::Disconnected, TransportState::PlainFallback);
+		request.setConnectionState(VncConnection::State::Connecting, TransportState::Plain);
+		request.setConnectionState(VncConnection::State::HostOffline, TransportState::Plain);
+		QCOMPARE(recorder.count(), 0);
+		QCOMPARE(failedSpy.count(), 0);
+
+		// TLS/ClientMode=Required: no refusal on a stale plain state either
+		DemoServerPinRequest requiredRequest(VeyonCore::TlsClientMode::Required);
+		QSignalSpy requiredFailedSpy(&requiredRequest, &DemoServerPinRequest::failed);
+		requiredRequest.setConnectionState(VncConnection::State::Disconnected, TransportState::Plain);
+		QCOMPARE(requiredFailedSpy.count(), 0);
+
+		// reconnected with TLS: wait for the pin
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
+		QCOMPARE(recorder.count(), 0);
+		request.handleServerStatus(request.requestId(), m_credentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(recorder.count(), 1);
+		QCOMPARE(recorder.calls.first().second, m_credentials->pin);
 	}
 
 	void pinRequestPlain()
@@ -455,7 +485,7 @@ private Q_SLOTS:
 		// 4.11 demo server host (plain connection): plain demo
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
 		ClientStartRecorder readySpy(request);
-		request.setTransportState(TransportState::PlainFallback);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
 		QCOMPARE(readySpy.count(), 1);
 		QVERIFY(readySpy.calls.first().second.isEmpty());
 
@@ -463,7 +493,7 @@ private Q_SLOTS:
 		DemoServerPinRequest requiredRequest(VeyonCore::TlsClientMode::Required);
 		ClientStartRecorder requiredReadySpy(requiredRequest);
 		QSignalSpy requiredFailedSpy(&requiredRequest, &DemoServerPinRequest::failed);
-		requiredRequest.setTransportState(TransportState::Plain);
+		requiredRequest.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
 		QCOMPARE(requiredReadySpy.count(), 0);
 		QCOMPARE(requiredFailedSpy.count(), 1);
 	}
@@ -492,7 +522,7 @@ private Q_SLOTS:
 		ClientStartRecorder readySpy(request);
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
-		request.setTransportState(TransportState::TlsVerified);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsVerified);
 		request.handleServerStatus(request.requestId(), pin, error);
 		QCOMPARE(readySpy.count(), 0);
 		QCOMPARE(failedSpy.count(), 1);
@@ -505,9 +535,9 @@ private Q_SLOTS:
 		ClientStartRecorder readySpy(request);
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
-		request.setTransportState(TransportState::TlsUnverified);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
 		// a fallback after the pin was requested does not start a plain demo
-		request.setTransportState(TransportState::PlainFallback);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
 
 		QVERIFY(failedSpy.wait(5000));
 		QCOMPARE(failedSpy.count(), 1);
@@ -516,7 +546,7 @@ private Q_SLOTS:
 		// no transport decision at all
 		DemoServerPinRequest unreachableRequest(VeyonCore::TlsClientMode::Prefer, 300);
 		QSignalSpy unreachableFailedSpy(&unreachableRequest, &DemoServerPinRequest::failed);
-		unreachableRequest.setTransportState(TransportState::Unknown);
+		unreachableRequest.setConnectionState(VncConnection::State::Connected, TransportState::Unknown);
 		QVERIFY(unreachableFailedSpy.wait(5000));
 	}
 

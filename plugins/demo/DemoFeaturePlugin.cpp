@@ -867,13 +867,15 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 	if (demoServerController)
 	{
 		const QPointer<ComputerController> controller = demoServerController.data();
-		connect(controller, &ComputerController::transportStateChanged, request, [request, controller]() {
+		const auto updateConnectionState = [request, controller]() {
 			if (controller)
 			{
-				request->setTransportState(controller->transportState());
+				request->setConnectionState(controller->state(), controller->transportState());
 			}
-		});
-		request->setTransportState(controller->transportState());
+		};
+		connect(controller, &ComputerController::stateChanged, request, updateConnectionState);
+		connect(controller, &ComputerController::transportStateChanged, request, updateConnectionState);
+		updateConnectionState();
 	}
 
 	return request;
