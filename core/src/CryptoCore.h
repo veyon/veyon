@@ -37,6 +37,12 @@ public:
 
 	static QByteArray generateChallenge();
 
+	// what the master signs in the key file authentication bound to the server identity
+	// (RfbVeyonAuth::KeyFileBound, 05-tls.md §6b): "veyon-keyauth-v2" 0x00 challenge
+	// SHA-256(SPKI DER of the server certificate); the domain separator keeps signatures of the
+	// bound and the unbound (raw challenge) variant apart
+	static QByteArray boundKeyAuthenticationMessage(const QByteArray& challenge, const QByteArray& serverSpkiSha256);
+
 	// legacy obfuscation with the public default-pkey.pem: only for the UserLogin feature message
 	// (replaced in 4.12, 05-tls.md §7) and LegacySecretMigration, never for new stored data
 	QString encryptPassword(const PlaintextPassword& password) const;

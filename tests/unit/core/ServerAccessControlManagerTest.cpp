@@ -119,12 +119,12 @@ private:
 	qint64 m_now = 100000;
 	NullServer m_server;
 
-	std::unique_ptr<VncServerClient> client(const QString& username)
+	std::unique_ptr<VncServerClient> client(const QString& username, RfbVeyonAuth::Type authType = RfbVeyonAuth::KeyFile)
 	{
 		auto vncServerClient = std::make_unique<VncServerClient>();
 		vncServerClient->setUsername(username);
 		vncServerClient->setHostAddress(QStringLiteral("10.0.0.1"));
-		vncServerClient->setAuthType(RfbVeyonAuth::KeyFile);
+		vncServerClient->setAuthType(authType);
 		vncServerClient->setProtocolState(VncServerProtocol::State::AccessControl);
 		return vncServerClient;
 	}
@@ -138,6 +138,37 @@ private Q_SLOTS:
 	void init()
 	{
 		m_now = 100000;
+	}
+
+	// every authentication type of a user (not Token) goes through access control
+	void accessControlPerAuthType_data()
+	{
+		QTest::addColumn<RfbVeyonAuth::Type>("authType");
+		QTest::addColumn<bool>("checked");
+
+		QTest::newRow("key file") << RfbVeyonAuth::KeyFile << true;
+		QTest::newRow("key file bound") << RfbVeyonAuth::KeyFileBound << true;
+		QTest::newRow("logon") << RfbVeyonAuth::Logon << true;
+		QTest::newRow("invalid") << RfbVeyonAuth::Invalid << false;
+	}
+
+	void accessControlPerAuthType()
+	{
+		QFETCH(RfbVeyonAuth::Type, authType);
+		QFETCH(bool, checked);
+
+		FeatureWorkerManager featureWorkerManager(m_server);
+		DesktopAccessDialog desktopAccessDialog;
+		ScriptedAccessControlProvider provider;
+		ServerAccessControlManager manager(featureWorkerManager, desktopAccessDialog, provider, nullptr,
+										   [this]() { return m_now; });
+
+		provider.decisions = {{QStringLiteral("teacher"), Decision::Allow}};
+		auto teacher = client(QStringLiteral("teacher"), authType);
+		manager.addClient(teacher.get());
+		QCOMPARE(provider.checks.value(QStringLiteral("teacher")), checked ? 1 : 0);
+		QCOMPARE(teacher->accessControlState(), checked ? VncServerClient::AccessControlState::Successful : VncServerClient::AccessControlState::Failed);
+		manager.removeClient(teacher.get());
 	}
 
 	// only the departure of an authorised client triggers re-checks

@@ -23,6 +23,10 @@ public:
 
 		// client has to prove its authenticity by knowing common token
 		Token,
+
+		// like KeyFile, but the signed data includes the server's certificate (TLS connections only,
+		// 05-tls.md §6b)
+		KeyFileBound = 6,
 	};
 
 	Q_ENUM(Type)

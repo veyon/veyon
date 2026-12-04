@@ -24,7 +24,15 @@ QVector<QUuid> WebApiAuthenticationProxy::authenticationMethods()
 		switch (authType)
 		{
 		case RfbVeyonAuth::Logon: uuids.append(m_authLogonUuid); break;
-		case RfbVeyonAuth::KeyFile: uuids.append(m_authKeysUuid); break;
+		// TLS connections offer the variant bound to the server certificate instead (05-tls.md §6b),
+		// which ComputerConnection uses for the key file method there
+		case RfbVeyonAuth::KeyFile:
+		case RfbVeyonAuth::KeyFileBound:
+			if (uuids.contains(m_authKeysUuid) == false)
+			{
+				uuids.append(m_authKeysUuid);
+			}
+			break;
 		default: break;
 		}
 	}

@@ -38,6 +38,7 @@ void ServerAccessControlManager::addClient(VncServerClient* client, CheckMode mo
 	switch (client->authType())
 	{
 	case RfbVeyonAuth::KeyFile:
+	case RfbVeyonAuth::KeyFileBound:
 	case RfbVeyonAuth::Logon:
 		performAccessControl(client, mode);
 		break;
