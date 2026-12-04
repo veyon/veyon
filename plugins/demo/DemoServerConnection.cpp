@@ -167,6 +167,11 @@ void DemoServerConnection::reportAuthenticationResult()
 	{
 		m_demoServer->reportAuthenticationResult(m_socket, authState == VncServerClient::AuthState::Successful);
 		m_authenticationResultReported = true;
+
+		if (authState == VncServerClient::AuthState::Successful)
+		{
+			m_socket->setReadBufferSize(DemoServer::ReadBufferSize);
+		}
 	}
 }
 

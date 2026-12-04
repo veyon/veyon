@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QElapsedTimer>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QSslSocket>
@@ -14,6 +15,7 @@
 #include "DemoServer.h"
 #include "DemoServerPinRequest.h"
 #include "DemoTls.h"
+#include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
 
@@ -119,15 +121,155 @@ private:
 					*state = State::Running;
 					break;
 				case State::Running:
-					socket->readAll();
-					return;
+					if (handleClientMessage(socket) == false)
+					{
+						return;
+					}
+					break;
 				}
 			}
 		});
 		socket->write(QByteArrayLiteral("RFB 003.008\n"));
 	}
 
+	// answers every FramebufferUpdateRequest with a full 16x16 update (raw), ignores everything else
+	static bool handleClientMessage(QTcpSocket* socket)
+	{
+		if (socket->bytesAvailable() < 1)
+		{
+			return false;
+		}
+
+		const auto messageType = quint8(socket->peek(1).at(0));
+		qint64 size = 0;
+		switch (messageType)
+		{
+		case 0: size = 20; break; // SetPixelFormat
+		case 3: size = 10; break; // FramebufferUpdateRequest
+		case 4: size = 8; break;  // KeyEvent
+		case 5: size = 6; break;  // PointerEvent
+		case 2:					  // SetEncodings
+			if (socket->bytesAvailable() < 4)
+			{
+				return false;
+			}
+			size = 4 + 4 * qFromBigEndian<quint16>(socket->peek(4).constData() + 2);
+			break;
+		default:
+			socket->readAll();
+			return false;
+		}
+
+		if (socket->bytesAvailable() < size)
+		{
+			return false;
+		}
+		socket->read(size);
+
+		if (messageType == 3)
+		{
+			socket->write(QByteArray::fromHex("00000001"		 // FramebufferUpdate, one rectangle
+											  "0000000000100010" // 0,0 16x16
+											  "00000000") +		 // raw
+						  QByteArray(16 * 16 * 4, '\x40'));
+		}
+
+		return true;
+	}
+
 	QTcpServer m_server;
+};
+
+
+
+// a plain demo client speaking RFB itself, for what VncConnection never sends
+class RawDemoClient
+{
+public:
+	explicit RawDemoClient(quint16 port)
+	{
+		m_socket.connectToHost(QHostAddress::LocalHost, port);
+	}
+
+	QTcpSocket& socket()
+	{
+		return m_socket;
+	}
+
+	// processes events while waiting, since the demo server's listener runs in this thread
+	bool waitForBytes(qint64 size, int timeout = Timeout)
+	{
+		QElapsedTimer timer;
+		timer.start();
+		while (m_socket.bytesAvailable() < size)
+		{
+			if (timer.elapsed() > timeout || m_socket.state() == QAbstractSocket::UnconnectedState)
+			{
+				return m_socket.bytesAvailable() >= size;
+			}
+			QTest::qWait(10);
+		}
+		return true;
+	}
+
+	bool receiveMessage(VariantArrayMessage& message)
+	{
+		QElapsedTimer timer;
+		timer.start();
+		while (message.isReadyForReceive() == false)
+		{
+			if (timer.elapsed() > Timeout || m_socket.state() == QAbstractSocket::UnconnectedState)
+			{
+				return false;
+			}
+			QTest::qWait(10);
+		}
+		return message.receive();
+	}
+
+	// RFB 3.8 with Veyon token authentication up to the ServerInit message
+	bool authenticate(const QByteArray& token)
+	{
+		if (waitForBytes(12) == false || m_socket.read(12) != QByteArrayLiteral("RFB 003.008\n"))
+		{
+			return false;
+		}
+		m_socket.write(QByteArrayLiteral("RFB 003.008\n"));
+
+		// one security type: Veyon
+		if (waitForBytes(2) == false)
+		{
+			return false;
+		}
+		m_socket.write(m_socket.read(2).right(1));
+
+		VariantArrayMessage authTypes(&m_socket);
+		if (receiveMessage(authTypes) == false)
+		{
+			return false;
+		}
+		VariantArrayMessage(&m_socket).write(int(RfbVeyonAuth::Token)).write(QString{}).send();
+
+		VariantArrayMessage acknowledge(&m_socket);
+		if (receiveMessage(acknowledge) == false)
+		{
+			return false;
+		}
+		VariantArrayMessage(&m_socket).write(token).send();
+
+		// SecurityResult OK
+		if (waitForBytes(4) == false || m_socket.read(4) != QByteArray(4, 0))
+		{
+			return false;
+		}
+
+		// ClientInit (shared), ServerInit with a 4-byte name
+		m_socket.write(QByteArray(1, 1));
+		return waitForBytes(24 + 4) && m_socket.read(24 + 4).size() == 28;
+	}
+
+private:
+	QTcpSocket m_socket;
 };
 
 
@@ -632,6 +774,32 @@ private Q_SLOTS:
 		QCOMPARE(client->vncConnection()->transportState(), TransportState::Plain);
 
 		stopDemoClient(client);
+		stopDemoServer(std::move(demoServer));
+	}
+
+	// the read buffer of a demo client is limited (review F5), but large enough for the largest client
+	// message after authentication: SetEncodings with 65535 encodings
+	void largeClientMessage()
+	{
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), nullptr));
+		QVERIFY(demoServer);
+
+		RawDemoClient client(demoServer->serverPort());
+		QVERIFY(client.authenticate(m_demoAccessToken));
+
+		constexpr int EncodingCount = 65535;
+		QByteArray setEncodings = QByteArray::fromHex("0200ffff");
+		setEncodings.append(QByteArray(EncodingCount * 4, 0));
+		QVERIFY(setEncodings.size() > DemoServer::PreAuthReadBufferSize);
+		QVERIFY(setEncodings.size() < DemoServer::ReadBufferSize);
+		client.socket().write(setEncodings);
+		// FramebufferUpdateRequest (full, 16x16): answered only if SetEncodings was consumed completely
+		client.socket().write(QByteArray::fromHex("03000000000000100010"));
+
+		// a framebuffer update queued by the demo server from the VNC server
+		QVERIFY(client.waitForBytes(4));
+		QCOMPARE(quint8(client.socket().peek(1).at(0)), quint8(0));
+
 		stopDemoServer(std::move(demoServer));
 	}
 

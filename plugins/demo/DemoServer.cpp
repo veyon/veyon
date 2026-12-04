@@ -172,6 +172,8 @@ void DemoServer::acceptConnections()
 
 		vDebug() << socket->peerAddress().toString() << "secure transport:" << VeyonCore::isSecureTransport(socket);
 
+		socket->setReadBufferSize(PreAuthReadBufferSize);
+
 		// a client may go away before the connection to the VNC server is up
 		connect(socket, &QAbstractSocket::disconnected, socket, &QObject::deleteLater);
 		m_pendingConnections.append(socket);

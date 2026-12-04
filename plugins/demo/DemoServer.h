@@ -37,6 +37,11 @@ public:
 	static constexpr int ConnectionLimitPerIpRefillSeconds = 1;
 	static constexpr int ConnectionLimitBackoffMaxSeconds = 0;
 	static constexpr int MaximumPreAuthTimeoutSeconds = 300;
+	// what Qt buffers per demo client (review F5): before authentication the RFB handshake and the
+	// token message (at most VariantArrayMessage::MaxAuthenticationMessageSize), afterwards the
+	// largest client message, SetEncodings with 65535 encodings (256 KiB)
+	static constexpr qint64 PreAuthReadBufferSize = 128 * 1024;
+	static constexpr qint64 ReadBufferSize = 1024 * 1024;
 
 	DemoServer(const VncServerEndpoint& vncServerEndpoint, const Password& vncServerPassword, const Password& demoAccessToken,
 			   const DemoConfiguration& configuration, const TlsServerPolicy& tlsServerPolicy, int demoServerPort,
