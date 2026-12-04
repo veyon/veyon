@@ -879,6 +879,12 @@ void TlsPeerVerifierTest::nonAuthoritativeAddressCaPath()
 	result = verify(caPolicy(), {leaf(QStringLiteral("DNS:*.school.example"))}, nonAuthoritativeTarget);
 	QCOMPARE(result.error, TlsError::NameMismatch);
 
+	// several names, a wildcard first: the first real name
+	result = verify(caPolicy(), {leaf(QStringLiteral("DNS:*.school.example,DNS:PC03.school.example,DNS:pc04.school.example"))},
+					nonAuthoritativeTarget);
+	QCOMPARE(result.status, TlsPeerVerifier::Status::Verified);
+	QCOMPARE(result.verifiedName, QStringLiteral("pc03.school.example"));
+
 	// chain, EKU and revocation stay mandatory
 	TlsClientPolicy otherCaPolicy;
 	otherCaPolicy.caCertificates = {m_otherCaCertificate};
@@ -936,6 +942,14 @@ void TlsPeerVerifierTest::nonAuthoritativeAddressPins()
 	const auto unpinnedName = PkiTestCertificates::create(m_otherLeafKey, specificationC, m_otherLeafKey, {}, m_now);
 	result = verify(policy, {unpinnedName}, scannedTarget);
 	QCOMPARE(result.error, TlsError::PinMismatch);
+
+	// a certificate naming A and B, held by B's pinned key, is B
+	Specification specificationAB;
+	specificationAB.subjectAltNames = QStringLiteral("DNS:pc01.school.example,DNS:pc02.school.example");
+	const auto certificateAB = PkiTestCertificates::create(m_otherLeafKey, specificationAB, m_otherLeafKey, {}, m_now);
+	result = verify(policy, {certificateAB}, scannedTarget);
+	QCOMPARE(result.status, TlsPeerVerifier::Status::Verified);
+	QCOMPARE(result.verifiedName, QStringLiteral("pc02.school.example"));
 
 	// the directory host name plays no role for non-authoritative addresses
 	scannedTarget.directoryHostName = QStringLiteral("pc02.school.example");
