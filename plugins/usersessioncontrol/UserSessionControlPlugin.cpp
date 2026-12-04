@@ -78,9 +78,12 @@ bool UserSessionControlPlugin::controlFeature(Feature::Uid featureUid, Operation
 		{
 			// the password is a plain argument: confidentiality comes from TLS, and the argument is
 			// redacted in logs (sensitiveArguments())
+			// marked as carrying credentials: the connection thread checks the rule again before
+			// sending, against the transport the message actually goes out on
 			sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
 								   .addArgument(Argument::Username, username)
-								   .addArgument(Argument::Password, password),
+								   .addArgument(Argument::Password, password)
+								   .setCarriesCredentials(),
 							   allowedComputerControllers);
 		}
 
