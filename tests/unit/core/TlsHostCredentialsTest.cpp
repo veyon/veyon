@@ -554,7 +554,10 @@ private Q_SLOTS:
 
 		QVERIFY(configuration.tlsHostCertificateFile().isEmpty());
 		QCOMPARE(configuration.tlsHostCertificateFileProperty().absoluteKey(), QStringLiteral("TLS/HostCertificateFile"));
-#if !defined(Q_OS_WIN)
+#if defined(Q_OS_MACOS)
+		QCOMPARE(TlsHostCredentials::certificateFilePath(configuration),
+				 QStringLiteral("/Library/Application Support/Veyon/tls/host-cert.pem"));
+#elif !defined(Q_OS_WIN)
 		QCOMPARE(TlsHostCredentials::certificateFilePath(configuration), QStringLiteral("/var/lib/veyon/tls/host-cert.pem"));
 #endif
 	}
