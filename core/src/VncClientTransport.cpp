@@ -7,6 +7,7 @@
 
 #include <QHostAddress>
 #include <QHostInfo>
+#include <QNetworkProxy>
 #include <QSslSocket>
 
 #include "VncClientTransport.h"
@@ -366,6 +367,9 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 															const TlsClientPolicy& policy)
 {
 	m_socket = std::make_unique<QSslSocket>();
+	// directly like libvncclient's own sockets: a system or application proxy (e.g. a school's web
+	// proxy, WPAD) would decide where the connection goes or refuse the port
+	m_socket->setProxy(QNetworkProxy::NoProxy);
 
 	auto configuration = m_socket->sslConfiguration();
 	configuration.setProtocol(QSsl::TlsV1_3OrLater);

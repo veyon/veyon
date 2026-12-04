@@ -5,9 +5,11 @@
 #include <QThread>
 #include <QtTest>
 
+#include "TestNetworkProxy.h"
 #include "TlsSniffingServer.h"
 #include "TlsTestHostCredentials.h"
 #include "VeyonCore.h"
+#include "pki/TlsPeerVerifier.h"
 #include "pki/TlsPinCollector.h"
 
 #include <functional>
@@ -118,6 +120,33 @@ private Q_SLOTS:
 		plainServer.close();
 		entry = probe(QStringLiteral("127.0.0.1"), closedPort);
 		QCOMPARE(entry.state, State::Unreachable);
+	}
+
+	// the computer itself is probed, never a proxy (05-tls.md §4): the peer address is compared with
+	// the other computers' ones
+	void probeWithoutProxy()
+	{
+		if (VeyonCore::isTlsAvailable() == false || m_credentials.has_value() == false)
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+		const auto address = TestNetworkProxy::nonLoopbackAddress();
+		if (address.isNull())
+		{
+			QSKIP("no non-loopback address on this computer");
+		}
+
+		auto policy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Optional, &*m_credentials);
+		policy.sniffTimeoutMs = 100;
+		TlsSniffingServer tlsServer(policy, ConnectionLimiter::Config{64, 64, 1, 0}, 30000);
+		QVERIFY(tlsServer.listen(address));
+
+		const TestNetworkProxy::DeadApplicationProxy deadProxy;
+
+		const auto entry = probe(address.toString(), tlsServer.serverPort());
+		QCOMPARE(entry.state, State::New);
+		QCOMPARE(entry.spkiSha256, m_certificate.spkiSha256());
+		QCOMPARE(entry.peerAddress, TlsPeerVerifier::normalizedHost(address.toString()));
 	}
 
 	// certificates TlsPeerVerifier never accepts by pin are not offered for pinning

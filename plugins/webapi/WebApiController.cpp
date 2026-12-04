@@ -4,6 +4,7 @@
 #include <QBuffer>
 #include <QEventLoop>
 #include <QImageWriter>
+#include <QNetworkProxy>
 #include <QTcpSocket>
 
 #include "ComputerController.h"
@@ -49,6 +50,8 @@ WebApiController::Response WebApiController::getHostState(const Request& request
 	m_apiTotalRequestsCounter++;
 
 	QTcpSocket socket;
+	// the computer itself, like the Veyon connections, never through a system proxy
+	socket.setProxy(QNetworkProxy::NoProxy);
 	socket.connectToHost(host, VeyonCore::config().veyonServerPort());
 	if (socket.waitForConnected(3000))
 	{

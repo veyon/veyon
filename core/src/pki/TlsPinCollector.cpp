@@ -3,6 +3,7 @@
 
 #include <QHash>
 #include <QHostAddress>
+#include <QNetworkProxy>
 #include <QSet>
 #include <QSslSocket>
 
@@ -54,6 +55,8 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 	Entry entry{host};
 
 	QSslSocket socket;
+	// the computer itself, never a proxy (its address is compared with the other computers' ones)
+	socket.setProxy(QNetworkProxy::NoProxy);
 	auto configuration = socket.sslConfiguration();
 	configuration.setProtocol(QSsl::TlsV1_3OrLater);
 	// the key is recorded, not trusted: the administrator decides
