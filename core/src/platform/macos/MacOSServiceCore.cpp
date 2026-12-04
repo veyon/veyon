@@ -2,40 +2,49 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QFileInfo>
-#include <QThread>
+#include <QFutureWatcher>
+#include <QThreadPool>
+#include <QtConcurrent>
 
 #include "MacOSFileTrust.h"
+#include "MacOSLaunchd.h"
+#include "MacOSServerLauncher.h"
+#include "MacOSServerProcess.h"
 #include "MacOSServiceCore.h"
+#include "MacOSUserNative.h"
 #include "Paths.h"
-#include "SessionManager.h"
 
 #include <SystemConfiguration/SystemConfiguration.h>
 #include <mach-o/dyld.h>
-#include <signal.h>
 #include <unistd.h>
 
 
-MacOSServiceCore::MacOSServiceCore(const SessionSource& sessionSource, const QString& agentPlistDirectory,
-								   const QString& agentLabel, const QStringList& serverProgramArguments, QObject* parent) :
+MacOSServiceCore::MacOSServiceCore(const SessionSource& sessionSource, QObject* parent) :
 	QObject(parent),
-	m_sessionSource(sessionSource),
-	m_agentPlistDirectory(agentPlistDirectory),
-	m_agentLabel(agentLabel),
-	m_serverProgramArguments(serverProgramArguments.isEmpty() ? QStringList{VeyonCore::paths().serverFilePath()} : serverProgramArguments),
-	m_requireRootOwnership(geteuid() == 0),
-	m_sessionManager(std::make_unique<Veyon::Platform::SessionManager>())
+	m_sessionSource(sessionSource)
 {
-	m_watchdogTimer.setInterval(m_timing.watchdogInterval);
+	m_watchdogTimer.setInterval(WatchdogInterval);
 	connect(&m_watchdogTimer, &QTimer::timeout, this, &MacOSServiceCore::reconcile);
-
-	m_bootoutTimer.setInterval(BootoutPollInterval);
-	connect(&m_bootoutTimer, &QTimer::timeout, this, &MacOSServiceCore::pollBootouts);
 
 	connect(&m_prepareTimer, &QTimer::timeout, this, [this]() {
 		if (prepare())
 		{
 			m_prepareTimer.stop();
+		}
+	});
+
+	connect(&m_dataManager, &ServiceDataManager::serverEndpointFailed, this, [this](const QString& endpointName) {
+		for (auto& [userId, server] : m_servers)
+		{
+			if (server.endpointName == endpointName && server.process)
+			{
+				// restarted with a new endpoint through the regular supervision
+				vCritical() << "IPC endpoint of server for uid" << userId << "failed - stopping server";
+				server.process->stop();
+				break;
+			}
 		}
 	});
 }
@@ -54,26 +63,6 @@ MacOSServiceCore::~MacOSServiceCore()
 	}
 
 	stopAllServers();
-
-	if (m_prepared)
-	{
-		agentJob(0).removePlist();
-	}
-}
-
-
-
-void MacOSServiceCore::setTiming(const Timing& timing)
-{
-	m_timing = timing;
-	m_watchdogTimer.setInterval(m_timing.watchdogInterval);
-}
-
-
-
-void MacOSServiceCore::setConsoleUserKeyForTesting(const QString& key)
-{
-	m_consoleUserKey = key;
 }
 
 
@@ -84,8 +73,8 @@ void MacOSServiceCore::run()
 	{
 		// a configuration error does not go away by restarting: stay up idle and check again from time to time
 		// instead of exiting into a KeepAlive restart loop
-		vWarning() << "not starting any server instances, retrying every" << m_timing.prepareRetryInterval / 1000 << "s";
-		m_prepareTimer.start(m_timing.prepareRetryInterval);
+		vWarning() << "not starting any server instances, retrying every" << PrepareRetryInterval / 1000 << "s";
+		m_prepareTimer.start(PrepareRetryInterval);
 	}
 
 	QCoreApplication::exec();
@@ -100,54 +89,45 @@ bool MacOSServiceCore::prepare()
 		return true;
 	}
 
-	if (MacOSLaunchdJob::isValidLabel(m_agentLabel) == false)
+	const auto configuredServer = VeyonCore::paths().serverFilePath();
+	const auto serverPath = QFileInfo(configuredServer).canonicalFilePath();
+	if (serverPath.isEmpty() || QFileInfo(serverPath).isExecutable() == false)
 	{
-		return prepareFailed(QStringLiteral("invalid server agent label %1").arg(m_agentLabel));
-	}
-
-	const auto configuredProgram = m_serverProgramArguments.value(0);
-	const auto program = QFileInfo(configuredProgram).canonicalFilePath();
-	if (program.isEmpty() || QFileInfo(program).isExecutable() == false)
-	{
-		return prepareFailed(QStringLiteral("server executable \"%1\" not found").arg(configuredProgram));
+		return prepareFailed(QStringLiteral("server executable \"%1\" not found").arg(configuredServer));
 	}
 
 	// the server runs in every session with the user's TCC grants: the binary and everything dyld maps for it
 	// must be trusted
 	QString reason;
-	if (MacOSFileTrust::isTrustedExecutable(program, &reason) == false)
+	if (MacOSFileTrust::isTrustedExecutable(serverPath, &reason) == false)
 	{
-		return prepareFailed(QStringLiteral("refusing to run untrusted server executable \"%1\": %2").arg(program, reason));
+		return prepareFailed(QStringLiteral("refusing to run untrusted server executable \"%1\": %2").arg(serverPath, reason));
 	}
-	m_serverProgramArguments[0] = program;
 
+	// this executable runs as the helper of MacOSServerLauncher (as root in the user's GUI session)
+	const auto helperPath = QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath();
 	if (geteuid() == 0)
 	{
 		// this process already runs as root (the initialisers of its libraries ran already, so this is a
 		// diagnostic for an installation that bypassed install()): stop if it was started from an untrusted location
 		const auto untrustedImage = untrustedLoadedImage();
-		if (untrustedImage.isEmpty() == false ||
-			MacOSFileTrust::isTrustedExecutable(QCoreApplication::applicationFilePath(), &reason) == false)
+		if (untrustedImage.isEmpty() == false || MacOSFileTrust::isTrustedExecutable(helperPath, &reason) == false)
 		{
 			return prepareFailed(QStringLiteral("refusing to run from an untrusted location: %1 %2").arg(untrustedImage, reason));
 		}
 	}
-
-	if (agentJob(0).writePlist(agentJobDescription(m_agentLabel, m_serverProgramArguments)) == false)
+	else
 	{
-		return prepareFailed(QStringLiteral("failed to write the server agent plist %1").arg(agentJob(0).plistPath()));
+		return prepareFailed(QStringLiteral("session servers can only be started by veyon-service running as root"));
 	}
+
+	m_serverPath = serverPath;
+	m_helperPath = helperPath;
 	m_prepared = true;
 	m_lastPrepareError.clear();
 
-	// launchd keeps server instances of a crashed service loaded, so remove them before starting new ones
-	for (const auto& session : m_sessionSource())
-	{
-		if (session.uid > 0)
-		{
-			requestBootout(session.uid);
-		}
-	}
+	// session servers send their authentication requests through the IPC (02-ipc.md §6b)
+	m_dataManager.setAuthenticator(&MacOSServiceCore::authenticate, m_authenticationLimiter);
 
 	if (watchConsoleUser() == false)
 	{
@@ -187,133 +167,62 @@ void MacOSServiceCore::reconcile()
 		return;
 	}
 
-	const auto multiSession = m_sessionManager->mode() == Veyon::Platform::SessionManager::Mode::Multi;
+	const auto desired = desiredSessions(m_sessionSource(),
+										 m_sessionManager.mode() == Veyon::Platform::SessionManager::Mode::Multi);
 
-	QSet<uid_t> desiredSessions;
-	for (const auto& session : m_sessionSource())
+	QList<uid_t> obsolete;
+	for (const auto& [userId, server] : m_servers)
 	{
-		if (session.uid == 0 || session.loginDone == false || (multiSession == false && session.onConsole == false))
+		if (desired.contains(userId) == false)
+		{
+			obsolete.append(userId);
+		}
+	}
+	// first, so that outside multi-session mode the ports are free for the server of the new console user
+	for (const auto userId : std::as_const(obsolete))
+	{
+		stopServer(userId);
+	}
+
+	for (const auto userId : desired)
+	{
+		const auto it = m_servers.find(userId);
+		if (it == m_servers.end())
+		{
+			startServer(userId);
+		}
+		else if (it->second.process->isRunning() == false && it->second.exitTimer.isValid() &&
+				 it->second.exitTimer.elapsed() >= ServerRestartInterval)
+		{
+			vInfo() << "restarting server for uid" << userId;
+			launchServer(userId);
+		}
+	}
+}
+
+
+
+QList<uid_t> MacOSServiceCore::desiredSessions(const QList<GuiSession>& sessions, bool multiSession)
+{
+	QList<uid_t> userIds;
+
+	for (const auto& session : sessions)
+	{
+		if (session.uid == 0 || session.loginDone == false || (multiSession == false && session.onConsole == false) ||
+			userIds.contains(session.uid))
 		{
 			continue;
 		}
-		desiredSessions.insert(session.uid);
+
+		userIds.append(session.uid);
+
 		if (multiSession == false)
 		{
-			// all servers use the same ports outside multi-session mode
 			break;
 		}
 	}
 
-	const auto startedSessions = m_startedSessions;
-	for (const auto uid : startedSessions)
-	{
-		if (desiredSessions.contains(uid))
-		{
-			verifyServer(uid);
-		}
-		else
-		{
-			stopServer(uid);
-		}
-	}
-
-	for (const auto uid : std::as_const(desiredSessions))
-	{
-		// bootouts are asynchronous: a session gets its server once the previous job is gone
-		if (m_startedSessions.contains(uid) == false && m_pendingBootouts.contains(uid) == false &&
-			isRetryDue(uid))
-		{
-			startServer(uid);
-		}
-	}
-
-	const auto knownSessions = m_sessionStates.keys();
-	for (const auto uid : knownSessions)
-	{
-		if (desiredSessions.contains(uid) == false && m_pendingBootouts.contains(uid) == false)
-		{
-			m_sessionStates.remove(uid);
-		}
-	}
-
-	Q_EMIT reconciled();
-}
-
-
-
-int MacOSServiceCore::retryDelay(uid_t uid) const
-{
-	return m_sessionStates.value(uid).retryDelay;
-}
-
-
-
-MacOSLaunchdJob MacOSServiceCore::agentJob(uid_t uid) const
-{
-	return MacOSLaunchdJob(MacOSLaunchdDomain::gui(uid, m_agentPlistDirectory, m_requireRootOwnership), m_agentLabel);
-}
-
-
-
-QVariantMap MacOSServiceCore::agentJobDescription(const QString& label, const QStringList& programArguments)
-{
-	return {
-		{QStringLiteral("Label"), label},
-		{QStringLiteral("ProgramArguments"), programArguments},
-		{QStringLiteral("LimitLoadToSessionType"), QStringLiteral("Aqua")},
-		{QStringLiteral("RunAtLoad"), true},
-		{QStringLiteral("KeepAlive"), true}, // launchd restarts crashed servers, stopping = bootout
-		{QStringLiteral("ProcessType"), QStringLiteral("Interactive")},
-		{QStringLiteral("ExitTimeOut"), 10},
-		{QStringLiteral("ThrottleInterval"), 10},
-		{QStringLiteral("AssociatedBundleIdentifiers"), QStringList{QStringLiteral("io.veyon.veyonserver")}},
-	};
-}
-
-
-
-bool MacOSServiceCore::bootoutAll(const QList<MacOSLaunchdJob>& jobs, int killDelay, int timeout)
-{
-	for (const auto& job : jobs)
-	{
-		job.requestBootout();
-	}
-
-	QElapsedTimer timer;
-	timer.start();
-	QSet<int> killed;
-
-	while (true)
-	{
-		bool allGone = true;
-		for (int i = 0; i < jobs.size(); ++i)
-		{
-			if (jobs[i].isLoaded() == false)
-			{
-				continue;
-			}
-			allGone = false;
-			if (timer.elapsed() >= killDelay && killed.contains(i) == false)
-			{
-				vWarning() << jobs[i].serviceTarget() << "did not exit after SIGTERM, sending SIGKILL";
-				jobs[i].kill(SIGKILL);
-				killed.insert(i);
-			}
-		}
-
-		if (allGone)
-		{
-			return true;
-		}
-
-		if (timer.elapsed() >= timeout)
-		{
-			vWarning() << "timed out booting out server instances";
-			return false;
-		}
-
-		QThread::msleep(BootoutPollInterval);
-	}
+	return userIds;
 }
 
 
@@ -345,251 +254,196 @@ QString MacOSServiceCore::untrustedLoadedImage()
 
 
 
-void MacOSServiceCore::startServer(uid_t uid)
+void MacOSServiceCore::authenticate(const QString& username, Veyon::Crypto::SecureBuffer&& password,
+									QObject* context,
+									const ServiceIpcCommandHandler::AuthenticationResultHandler& resultHandler)
 {
-	const auto platformSessionId = QString::number(uid);
-	const auto multiSession = m_sessionManager->mode() == Veyon::Platform::SessionManager::Mode::Multi;
+	using AuthenticationResult = ServiceIpcCommandHandler::AuthenticationResult;
 
-	if (multiSession &&
-		m_sessionManager->openSession(platformSessionId) == Veyon::Platform::SessionFunctions::InvalidSessionId)
-	{
-		vWarning() << "no free session for uid" << uid;
-		return;
-	}
+	// the AuthenticationLimiter admits at most MaximumConcurrentAuthentications checks at once
+	static QThreadPool threadPool;
+	threadPool.setMaxThreadCount(AuthenticationLimiter::MaximumConcurrentAuthentications);
 
-	const auto job = agentJob(uid);
+	auto* watcher = new QFutureWatcher<AuthenticationResult>(context);
+	QObject::connect(watcher, &QFutureWatcherBase::finished, context, [watcher, resultHandler]() {
+		const auto result = watcher->result();
+		watcher->deleteLater();
+		resultHandler(result);
+	});
 
-	// the session user can disable the label in their own domain persistently ("launchctl disable") - re-enable it
-	if (job.setEnabled(true) == false)
-	{
-		vDebug() << "could not enable" << job.serviceTarget();
-	}
-
-	const auto bootstrapped = job.bootstrap();
-	const auto info = job.print();
-	if (bootstrapped && job.isOwnJob(info, m_serverProgramArguments.value(0)))
-	{
-		vInfo() << "started server instance for uid" << uid;
-		m_startedSessions.insert(uid);
-		return;
-	}
-
-	if (info.loaded)
-	{
-		// e.g. ~/Library/LaunchAgents/<label>.plist loaded at login: never adopt a job we did not load
-		replaceForeignJob(uid, info);
-		return;
-	}
-
-	// the GUI domain may not be ready yet right after login - retry on the next reconcile
-	vDebug() << "could not start server instance for uid" << uid << "yet";
-	if (multiSession)
-	{
-		m_sessionManager->closeSession(platformSessionId);
-	}
+	const auto sharedPassword = std::make_shared<Veyon::Crypto::SecureBuffer>(std::move(password));
+	watcher->setFuture(QtConcurrent::run(&threadPool, [username, sharedPassword]() {
+		const auto verification = MacOSUserNative::verifyPassword(username, *sharedPassword);
+		sharedPassword->clear();
+		switch (verification)
+		{
+		case MacOSUserNative::PasswordVerification::Verified: return AuthenticationResult::Authenticated;
+		case MacOSUserNative::PasswordVerification::Failed: return AuthenticationResult::Failed;
+		case MacOSUserNative::PasswordVerification::Error: break;
+		}
+		// no verdict on the password
+		return AuthenticationResult::NoVerdict;
+	}));
 }
 
 
 
-void MacOSServiceCore::stopServer(uid_t uid)
+void MacOSServiceCore::startServer(uid_t userId)
 {
-	vInfo() << "stopping server instance for uid" << uid;
-
-	requestBootout(uid);
-
-	if (m_sessionManager->mode() == Veyon::Platform::SessionManager::Mode::Multi)
+	const auto sessionId = m_sessionManager.openSession(QString::number(userId));
+	if (sessionId == Veyon::Platform::SessionFunctions::InvalidSessionId)
 	{
-		m_sessionManager->closeSession(QString::number(uid));
-	}
-
-	m_startedSessions.remove(uid);
-}
-
-
-
-void MacOSServiceCore::verifyServer(uid_t uid)
-{
-	const auto info = agentJob(uid).print();
-
-	if (info.loaded == false)
-	{
-		vWarning() << "server instance for uid" << uid << "is no longer loaded, starting it again";
-		if (m_sessionManager->mode() == Veyon::Platform::SessionManager::Mode::Multi)
-		{
-			m_sessionManager->closeSession(QString::number(uid));
-		}
-		m_startedSessions.remove(uid);
+		vWarning() << "no free session for uid" << userId;
 		return;
 	}
 
-	if (agentJob(uid).isOwnJob(info, m_serverProgramArguments.value(0)) == false)
+	auto& server = m_servers[userId];
+	server.sessionId = sessionId;
+	server.process = new MacOSServerProcess(userId, m_serverPath, m_helperPath, {}, this);
+	connect(server.process, &MacOSServerProcess::finished, this, [this, userId]() { handleServerExit(userId); });
+
+	vInfo() << "starting server for uid" << userId << "with session ID" << sessionId;
+
+	launchServer(userId);
+}
+
+
+
+void MacOSServiceCore::launchServer(uid_t userId)
+{
+	auto& server = m_servers.at(userId);
+	server.exitTimer.invalidate();
+
+	removeIpcEndpoint(server);
+
+	IpcServer::PeerPolicy peerPolicy;
+	peerPolicy.userId = qint64(userId);
+	peerPolicy.socketOwnerUserId = qint64(userId);
+	peerPolicy.checkProcessId = true;
+
+	// the server's VeyonCore uses the default session ID unless in multi session mode
+	const auto ipcSessionId = m_sessionManager.mode() == Veyon::Platform::SessionManager::Mode::Multi ?
+		server.sessionId :
+		Veyon::Platform::SessionFunctions::DefaultSessionId;
+
+	// a new endpoint and token for every start, created before the server starts (02 §1); servers only run in
+	// sessions with a logged-on user (there is no server at the login window)
+	auto endpoint = m_dataManager.createServerEndpoint(ipcSessionId, QString::number(userId), peerPolicy,
+													   []() { return true; },
+													   MacOSServerLauncher::tlsHostKeyRefusal({m_serverPath, m_helperPath}));
+	if (endpoint.has_value() == false)
 	{
-		replaceForeignJob(uid, info);
+		vCritical() << "not starting server for uid" << userId << "without IPC endpoint";
+		server.exitTimer.start();
+		QTimer::singleShot(ServerRestartInterval, this, &MacOSServiceCore::reconcile);
 		return;
 	}
 
-	auto& state = m_sessionStates[uid];
-	if (state.failures > 0 && ++state.stableTicks >= m_timing.stableTicks)
-	{
-		state = {};
-	}
+	server.endpointName = endpoint->name;
+	server.credentialsLine = std::move(endpoint->credentialsLine);
+
+	server.process->start([this, userId](pid_t serverProcessId) -> std::optional<Veyon::Crypto::SecureBuffer> {
+		const auto it = m_servers.find(userId);
+		if (it == m_servers.end() || it->second.endpointName.isEmpty() || it->second.credentialsLine.isEmpty())
+		{
+			return std::nullopt;
+		}
+
+		// the endpoint only accepts this process, so register it before it can read the token
+		m_dataManager.setServerProcessId(it->second.endpointName, serverProcessId);
+		return std::move(it->second.credentialsLine);
+	});
 }
 
 
 
-void MacOSServiceCore::replaceForeignJob(uid_t uid, const MacOSLaunchdJob::PrintInfo& info)
+void MacOSServiceCore::handleServerExit(uid_t userId)
 {
-	auto& state = m_sessionStates[uid];
-	++state.failures;
-	state.stableTicks = 0;
-	// replace at once the first time; a user who keeps putting their own job in place must not make root spin
-	state.retryDelay = state.failures <= 1 ? 0 :
-											 int(qMin<qint64>(qint64(m_timing.retryBaseDelay) << qMin(state.failures - 2, 20),
-															  m_timing.retryMaximumDelay));
-	state.retryTimer.start();
-
-	if (state.foreignJobReported == false)
+	const auto it = m_servers.find(userId);
+	if (it == m_servers.end())
 	{
-		vWarning() << "uid" << uid << ": launchd job" << agentJob(uid).serviceTarget()
-				   << "is not the Veyon Server (loaded from" << info.path << "program" << info.program << "pid" << info.pid
-				   << ") - replacing it";
-		state.foreignJobReported = true;
-	}
-	else
-	{
-		vDebug() << "uid" << uid << ": replacing foreign job" << info.path << "again in" << state.retryDelay << "ms";
+		return;
 	}
 
-	if (m_sessionManager->mode() == Veyon::Platform::SessionManager::Mode::Multi)
-	{
-		m_sessionManager->closeSession(QString::number(uid));
-	}
-	m_startedSessions.remove(uid);
+	vWarning() << "server for uid" << userId << "exited - restarting it in" << ServerRestartInterval << "ms";
 
-	requestBootout(uid);
+	removeIpcEndpoint(it->second);
+	it->second.exitTimer.start();
 
-	if (state.retryDelay > 0)
-	{
-		// a little later than due, so that isRetryDue() holds when the timer fires
-		QTimer::singleShot(state.retryDelay + BootoutPollInterval, this, &MacOSServiceCore::reconcile);
-	}
+	// a little later than due, so that the restart is due when the timer fires
+	QTimer::singleShot(ServerRestartInterval + 100, this, &MacOSServiceCore::reconcile);
 }
 
 
 
-void MacOSServiceCore::requestBootout(uid_t uid)
+void MacOSServiceCore::stopServer(uid_t userId)
 {
-	agentJob(uid).requestBootout();
-
-	if (m_pendingBootouts.contains(uid) == false)
+	const auto it = m_servers.find(userId);
+	if (it == m_servers.end())
 	{
-		PendingBootout pending;
-		pending.timer.start();
-		m_pendingBootouts.insert(uid, pending);
+		return;
 	}
 
-	if (m_bootoutTimer.isActive() == false)
-	{
-		m_bootoutTimer.start();
-	}
-}
+	vInfo() << "stopping server for uid" << userId;
 
+	auto& server = it->second;
+	server.process->disconnect(this);
+	server.process->stop();
+	delete server.process;
 
+	removeIpcEndpoint(server);
+	m_sessionManager.closeSession(QString::number(userId));
 
-void MacOSServiceCore::pollBootouts()
-{
-	bool finished = false;
-
-	const auto uids = m_pendingBootouts.keys();
-	for (const auto uid : uids)
-	{
-		const auto job = agentJob(uid);
-		auto& pending = m_pendingBootouts[uid];
-
-		if (job.isLoaded() == false)
-		{
-			m_pendingBootouts.remove(uid);
-			finished = true;
-			continue;
-		}
-
-		if (pending.timer.elapsed() < m_timing.bootoutKillDelay)
-		{
-			continue;
-		}
-
-		if (pending.killed == false)
-		{
-			// e.g. a foreign job with a huge ExitTimeOut whose process ignores SIGTERM
-			vWarning() << job.serviceTarget() << "did not exit after SIGTERM, sending SIGKILL";
-			job.kill(SIGKILL);
-			pending.killed = true;
-		}
-		else if (pending.timer.elapsed() >= 2 * m_timing.bootoutKillDelay)
-		{
-			// loaded again in the meantime (or launchd lost the request): ask again
-			if (pending.timeoutReported == false)
-			{
-				vWarning() << job.serviceTarget() << "is still loaded, booting it out again";
-				pending.timeoutReported = true;
-			}
-			job.requestBootout();
-			pending.timer.start();
-			pending.killed = false;
-		}
-	}
-
-	if (m_pendingBootouts.isEmpty())
-	{
-		m_bootoutTimer.stop();
-	}
-
-	if (finished)
-	{
-		reconcile();
-	}
+	m_servers.erase(it);
 }
 
 
 
 void MacOSServiceCore::stopAllServers()
 {
-	QList<MacOSLaunchdJob> jobs;
-	QSet<uid_t> uids = m_startedSessions;
-	for (auto it = m_pendingBootouts.constBegin(); it != m_pendingBootouts.constEnd(); ++it)
+	// in parallel and bounded below the service's ExitTimeOut (30 s), so that launchd does not SIGKILL the service
+	// while servers are still running
+	for (auto& [userId, server] : m_servers)
 	{
-		uids.insert(it.key());
-	}
-	for (const auto uid : std::as_const(uids))
-	{
-		vInfo() << "stopping server instance for uid" << uid;
-		jobs.append(agentJob(uid));
+		vInfo() << "stopping server for uid" << userId;
+		server.process->disconnect(this);
+		server.process->requestStop();
 	}
 
-	// in parallel and bounded below the service's ExitTimeOut, so that launchd does not SIGKILL the service
-	// while server instances are still loaded
-	bootoutAll(jobs, m_timing.bootoutKillDelay, m_timing.shutdownTimeout);
-
-	if (m_sessionManager->mode() == Veyon::Platform::SessionManager::Mode::Multi)
+	QElapsedTimer timer;
+	timer.start();
+	for (auto& [userId, server] : m_servers)
 	{
-		for (const auto uid : std::as_const(m_startedSessions))
+		const auto remaining = qMax(0, MacOSServerProcess::DefaultTerminateTimeout - int(timer.elapsed()));
+		if (server.process->waitForStopped(remaining) == false)
 		{
-			m_sessionManager->closeSession(QString::number(uid));
+			vWarning() << "server for uid" << userId << "still running - killing it";
+			server.process->kill();
 		}
 	}
 
-	m_startedSessions.clear();
-	m_pendingBootouts.clear();
-	m_bootoutTimer.stop();
+	for (auto& [userId, server] : m_servers)
+	{
+		server.process->waitForStopped(MacOSServerProcess::KillTimeout);
+		delete server.process;
+		removeIpcEndpoint(server);
+		m_sessionManager.closeSession(QString::number(userId));
+	}
+
+	m_servers.clear();
 }
 
 
 
-bool MacOSServiceCore::isRetryDue(uid_t uid) const
+void MacOSServiceCore::removeIpcEndpoint(Server& server)
 {
-	const auto it = m_sessionStates.constFind(uid);
-	return it == m_sessionStates.constEnd() || it->retryTimer.isValid() == false ||
-		it->retryTimer.elapsed() >= it->retryDelay;
+	server.credentialsLine.clear();
+
+	if (server.endpointName.isEmpty() == false)
+	{
+		m_dataManager.removeServerEndpoint(server.endpointName);
+		server.endpointName.clear();
+	}
 }
 
 
@@ -609,7 +463,7 @@ bool MacOSServiceCore::watchConsoleUser()
 
 	m_storeQueue = dispatch_queue_create("io.veyon.VeyonServiceCore", DISPATCH_QUEUE_SERIAL);
 
-	const auto key = m_consoleUserKey.isEmpty() ? SCDynamicStoreKeyCreateConsoleUser(nullptr) : m_consoleUserKey.toCFString();
+	const auto key = SCDynamicStoreKeyCreateConsoleUser(nullptr);
 	const void* keyValues[] = {key};
 	const auto keys = CFArrayCreate(nullptr, keyValues, 1, &kCFTypeArrayCallBacks);
 	const auto success = SCDynamicStoreSetNotificationKeys(m_store, keys, nullptr) &&

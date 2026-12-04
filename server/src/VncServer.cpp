@@ -78,7 +78,7 @@ VncServer::~VncServer()
 #ifdef Q_OS_MACOS
 	// the application can be quit regularly on macOS (e.g. by the system after privacy settings changed)
 	// not every VNC server plugin returns from runServer() when asked to
-	// below the ExitTimeOut of the LaunchAgent (10 s), after which launchd sends SIGKILL
+	// below the time veyon-service waits after SIGTERM before it sends SIGKILL (MacOSServerProcess)
 	static constexpr auto ThreadExitTimeout = 8000;
 
 	requestInterruption();

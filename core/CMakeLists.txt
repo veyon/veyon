@@ -413,6 +413,10 @@ elseif(VEYON_BUILD_MACOS)
 		src/platform/macos/MacOSPaths.h
 		src/platform/macos/MacOSProcesses.cpp
 		src/platform/macos/MacOSProcesses.h
+		src/platform/macos/MacOSServerLauncher.cpp
+		src/platform/macos/MacOSServerLauncher.h
+		src/platform/macos/MacOSServerProcess.cpp
+		src/platform/macos/MacOSServerProcess.h
 		src/platform/macos/MacOSServiceCore.cpp
 		src/platform/macos/MacOSServiceCore.h
 		src/platform/macos/MacOSSessionControl.cpp

@@ -9,9 +9,20 @@
 #include "VeyonServiceController.h"
 #include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
+#ifdef Q_OS_MACOS
+#include "MacOSServerLauncher.h"
+#endif
 
 int main(int argc, char** argv)
 {
+#ifdef Q_OS_MACOS
+	// veyon-service is also the helper which starts a session server in the GUI login session of a user
+	if (MacOSServerLauncher::isHelperInvocation(argc, argv))
+	{
+		return MacOSServerLauncher::runHelper(argc, argv);
+	}
+#endif
+
 	// no core dumps of the service holding secrets, also without systemd's LimitCORE=0 (02-ipc.md §1a.6);
 	// the servers and workers inherit the limit and set it themselves as well
 	if (ProcessHardening::disableCoreDumps() == false)
