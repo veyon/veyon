@@ -139,6 +139,11 @@ bool TextMessageFeaturePlugin::handleFeatureMessage(VeyonWorkerInterface& worker
 										  TextMessageSanitizer::sanitizeHtml(text));
 		messageBox->setTextFormat(Qt::RichText);
 		messageBox->setTextInteractionFlags(Qt::TextBrowserInteraction | Qt::TextSelectableByKeyboard);
+#if defined(Q_OS_MACOS) && QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+		// the native message box of macOS (NSAlert) blocks show() in an application modal loop until it is
+		// closed and shows neither rich text nor our link handling
+		messageBox->setOption(QMessageBox::Option::DontUseNativeDialog);
+#endif
 
 		// QMessageBox opens links on its own and has no linkActivated signal, so take over
 		// link handling in its label and only open links which pass the scheme check again
