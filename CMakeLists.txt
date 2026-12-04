@@ -36,6 +36,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
 include(AddFileDependencies)
 include(CheckCSourceCompiles)
 include(CheckIncludeFiles)
+include(CMakePushCheckState)
 include(CheckFunctionExists)
 include(CheckPIESupported)
 include(CheckSymbolExists)
@@ -182,13 +183,45 @@ else()
 	endif()
 endif()
 
-if(WITH_BUNDLED_LIBVNC)
+# Master TLS runs through the socket transport hooks of libvncclient (rfbClientSetSocketOps(),
+# 05-tls.md §4). A system LibVNCClient without them is replaced by the bundled one, while the
+# server part may still come from the system.
+set(VEYON_BUNDLED_LIBVNCSERVER ${WITH_BUNDLED_LIBVNC})
+set(VEYON_BUNDLED_LIBVNCCLIENT ${WITH_BUNDLED_LIBVNC})
+if(NOT WITH_BUNDLED_LIBVNC)
+	find_package(LibVNCServer 0.9.14)
+	find_package(LibVNCClient 0.9.14)
+	if(NOT LibVNCServer_FOUND)
+		message(FATAL_ERROR "LibVNCServer not found – provide development packages or configure with -DWITH_BUNDLED_LIBVNC=ON")
+	endif()
+	if(LibVNCClient_FOUND)
+		cmake_push_check_state(RESET)
+		set(CMAKE_REQUIRED_INCLUDES ${LibVNCClient_INCLUDE_DIRS})
+		set(CMAKE_REQUIRED_LIBRARIES ${LibVNCClient_LIBRARIES})
+		check_symbol_exists(rfbClientSetSocketOps "rfb/rfbclient.h" LIBVNCCLIENT_HAVE_SOCKET_OPS)
+		cmake_pop_check_state()
+	endif()
+	if(NOT LIBVNCCLIENT_HAVE_SOCKET_OPS)
+		message(STATUS "System LibVNCClient missing or without rfbClientSetSocketOps() (needed for TLS) – building the bundled LibVNCClient; "
+			"packagers can apply 3rdparty/patches/libvncserver-0.9.15-socket-ops.patch to the system LibVNCServer instead (see 3rdparty/patches/README.md)")
+		set(VEYON_BUNDLED_LIBVNCCLIENT ON)
+	endif()
+endif()
+
+if(VEYON_BUNDLED_LIBVNCCLIENT)
 	set(libvncserver_SOURCE_DIR ${CMAKE_SOURCE_DIR}/3rdparty/libvncserver)
 	set(libvncserver_BINARY_DIR ${CMAKE_BINARY_DIR}/3rdparty/libvncserver)
 
+	file(STRINGS ${libvncserver_SOURCE_DIR}/include/rfb/rfbclient.h LIBVNCCLIENT_SOCKET_OPS_DECLARATION REGEX "rfbClientSetSocketOps")
+	if(NOT LIBVNCCLIENT_SOCKET_OPS_DECLARATION)
+		message(FATAL_ERROR "Bundled LibVNCClient lacks rfbClientSetSocketOps() – update the 3rdparty/libvncserver submodule")
+	endif()
+
 	message("Checking for LibVNCServer/LibVNCClient dependencies")
 	find_package(ZLIB REQUIRED)
-	find_package(PNG REQUIRED)
+	if(VEYON_BUNDLED_LIBVNCSERVER)
+		find_package(PNG REQUIRED)
+	endif()
 	find_package(JPEG REQUIRED)
 	find_package(LZO REQUIRED)
 	set(CMAKE_THREAD_PREFER_PTHREAD TRUE)
@@ -197,6 +230,7 @@ if(WITH_BUNDLED_LIBVNC)
 	message("Configuring bundled LibVNCServer/LibVNCClient at ${libvncserver_SOURCE_DIR}")
 	# the options below are meant for the libvncserver subproject only; keep Veyon's own WITH_TESTS
 	set(VEYON_SAVED_WITH_TESTS ${WITH_TESTS})
+	set(WITH_LIBVNCSERVER ${VEYON_BUNDLED_LIBVNCSERVER})
 	set(WITH_EXAMPLES OFF)
 	set(WITH_FFMPEG OFF)
 	set(WITH_GCRYPT OFF)
@@ -219,44 +253,43 @@ if(WITH_BUNDLED_LIBVNC)
 	add_subdirectory(${libvncserver_SOURCE_DIR})
 	set(WITH_TESTS ${VEYON_SAVED_WITH_TESTS})
 
-	set_default_target_properties(vncclient)
-	set_default_target_properties(vncserver)
+	set(LIBVNC_BUNDLED_TARGETS vncclient)
+	if(VEYON_BUNDLED_LIBVNCSERVER)
+		list(APPEND LIBVNC_BUNDLED_TARGETS vncserver)
+	endif()
+
+	set(LIBVNC_BUNDLED_INCLUDE_DIRS
+		${libvncserver_SOURCE_DIR}/src/common
+		${libvncserver_SOURCE_DIR}/include
+		${libvncserver_BINARY_DIR}/include)
+
+	foreach(_libvnc_target ${LIBVNC_BUNDLED_TARGETS})
+		set_default_target_properties(${_libvnc_target})
+		set_property(TARGET ${_libvnc_target} PROPERTY PUBLIC_HEADER)
+	endforeach()
 
 	target_compile_options(vncclient PRIVATE "-Wno-unused-function;-Wno-unused-variable;-Wno-deprecated-declarations")
-	target_compile_options(vncserver PRIVATE "-Wno-deprecated-declarations;-Wno-unused-function;-Wno-unused-variable;-Wno-unused-but-set-variable;-Wno-discarded-qualifiers;-Wno-unused-result;-Wno-restrict;-Wno-switch;-Wno-maybe-uninitialized")
-
-	target_include_directories(vncclient PUBLIC
-		${libvncserver_SOURCE_DIR}/src/common
-		${libvncserver_SOURCE_DIR}/include
-		${libvncserver_BINARY_DIR}/include)
-	target_include_directories(vncserver PUBLIC
-		${libvncserver_SOURCE_DIR}/src/common
-		${libvncserver_SOURCE_DIR}/include
-		${libvncserver_BINARY_DIR}/include)
+	if(VEYON_BUNDLED_LIBVNCSERVER)
+		target_compile_options(vncserver PRIVATE "-Wno-deprecated-declarations;-Wno-unused-function;-Wno-unused-variable;-Wno-unused-but-set-variable;-Wno-discarded-qualifiers;-Wno-unused-result;-Wno-restrict;-Wno-switch;-Wno-maybe-uninitialized")
+		target_include_directories(vncclient PUBLIC ${LIBVNC_BUNDLED_INCLUDE_DIRS})
+		target_include_directories(vncserver PUBLIC ${LIBVNC_BUNDLED_INCLUDE_DIRS})
+	else()
+		# the system LibVNCServer must be compiled against its own headers: the bundled ones are
+		# only used where the bundled LibVNCClient is (veyon-core and tests, VEYON_LIBVNCCLIENT_INCLUDE_DIRS)
+		target_include_directories(vncclient PRIVATE ${LIBVNC_BUNDLED_INCLUDE_DIRS})
+		set(VEYON_LIBVNCCLIENT_INCLUDE_DIRS ${LIBVNC_BUNDLED_INCLUDE_DIRS})
+	endif()
 
 	if(APPLE)
-		# third-party code and warning options above which Clang does not know
-		target_compile_options(vncclient PRIVATE "-Wno-error;-Wno-unknown-warning-option")
-		target_compile_options(vncserver PRIVATE "-Wno-error;-Wno-unknown-warning-option")
-		# the headers of a LibVNCServer installed by a package manager must never be used with these libraries
-		foreach(_libvnc_target vncclient vncserver)
-			target_include_directories(${_libvnc_target} BEFORE PUBLIC
-				${libvncserver_SOURCE_DIR}/src/common
-				${libvncserver_SOURCE_DIR}/include
-				${libvncserver_BINARY_DIR}/include)
+		foreach(_libvnc_target ${LIBVNC_BUNDLED_TARGETS})
+			# third-party code and warning options above which Clang does not know
+			target_compile_options(${_libvnc_target} PRIVATE "-Wno-error;-Wno-unknown-warning-option")
+			# the headers of a LibVNCServer installed by a package manager must never be used with these libraries
+			target_include_directories(${_libvnc_target} BEFORE PUBLIC ${LIBVNC_BUNDLED_INCLUDE_DIRS})
 		endforeach()
 	endif()
 
-	set_property(TARGET vncclient PROPERTY PUBLIC_HEADER)
-	set_property(TARGET vncserver PROPERTY PUBLIC_HEADER)
-
-	install(TARGETS vncclient vncserver LIBRARY DESTINATION "${VEYON_LIB_DIR}")
-else()
-	find_package(LibVNCServer 0.9.14)
-	find_package(LibVNCClient 0.9.14)
-	if (NOT LibVNCServer_FOUND OR NOT LibVNCClient_FOUND)
-		message(FATAL_ERROR "LibVNCServer or LibVNCClient not found – provide development packages or configure with -DWITH_BUNDLED_LIBVNC=ON")
-	endif()
+	install(TARGETS ${LIBVNC_BUNDLED_TARGETS} LIBRARY DESTINATION "${VEYON_LIB_DIR}")
 endif()
 
 # find required libraries
