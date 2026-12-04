@@ -257,6 +257,7 @@ private:
 	void applyQualityChange();
 
 	void sendEvents();
+	void discardEvents();
 
 	void deleteLaterInMainThread();
 
