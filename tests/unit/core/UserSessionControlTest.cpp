@@ -349,8 +349,11 @@ private Q_SLOTS:
 		m_logMessages.clear();
 		QVERIFY(userSessionControlPlugin()->handleFeatureMessage(server, MessageContext{socket}, message));
 		QVERIFY2(log().contains(QLatin1String("rejecting user login")) == false, qPrintable(log()));
+		// reached the platform's logon (which can't log on anyone in tests): Linux/Windows report an
+		// active user or the missing service, macOS doesn't support user logon at all
 		QVERIFY2(log().contains(QLatin1String("Skipping user logon as a user is already logged on")) ||
-					 log().contains(QLatin1String("no connection to service")),
+					 log().contains(QLatin1String("no connection to service")) ||
+					 log().contains(QLatin1String("user logon is not supported")),
 				 qPrintable(log()));
 		QVERIFY2(log().contains(QLatin1String(PasswordMarker)) == false, qPrintable(log()));
 		delete socket;
