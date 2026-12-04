@@ -548,6 +548,126 @@ private Q_SLOTS:
 		QCOMPARE(result.error, TlsError::NameMismatch);
 	}
 
+	// only the directory's declared DNS name binds an IP target to a certificate name or a pin host
+	void directoryHostName()
+	{
+		requireTls();
+		QVERIFY(m_dnsOnlyCredentials.has_value());
+		TestServer server;
+		// DNS SAN pc02.school.example only
+		QVERIFY(server.listenTls(QHostAddress::LocalHost, serverPolicy(&*m_dnsOnlyCredentials), sendBanner));
+
+		auto parameters = this->parameters(caPolicy(VeyonCore::TlsClientMode::Required));
+		parameters.directoryHostName = QStringLiteral("pc02.school.example");
+		auto result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
+		QCOMPARE(result.state, TransportState::TlsVerified);
+
+		parameters.directoryHostName = QStringLiteral("pc03.school.example");
+		result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
+		QCOMPARE(result.error, TlsError::NameMismatch);
+
+		// a host-bound pin applies to the IP target through the directory name only
+		auto pinPolicy = policy(VeyonCore::TlsClientMode::Required);
+		pinPolicy.pins = {TlsPin{QStringLiteral("pc02.school.example"), m_dnsOnlyCertificate.spkiSha256()}};
+		parameters = this->parameters(pinPolicy);
+		result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
+		QCOMPARE(result.error, TlsError::PinMismatch);
+
+		parameters.directoryHostName = QStringLiteral("pc02.school.example");
+		result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
+		QCOMPARE(result.state, TransportState::TlsVerified);
+	}
+
+	// 05-tls.md §5.7: the certificate identifies a host found by scanning, not its address
+	void nonAuthoritativeAddress()
+	{
+		requireTls();
+		QVERIFY(m_dnsOnlyCredentials.has_value());
+		TestServer server;
+		QVERIFY(server.listenTls(QHostAddress::LocalHost, serverPolicy(&*m_dnsOnlyCredentials), sendBanner));
+
+		auto parameters = this->parameters(caPolicy(VeyonCore::TlsClientMode::Required));
+		parameters.addressIsAuthoritative = false;
+		QString verifiedName;
+		TransportState state = TransportState::Unknown;
+		const auto port = server.port();
+		runInThread([&]() {
+			Client client(parameters);
+			if (client.connect(QStringLiteral("127.0.0.1"), port))
+			{
+				verifiedName = client.transport.verifiedName();
+			}
+			state = client.transport.state();
+		});
+		QCOMPARE(state, TransportState::TlsVerified);
+		QCOMPARE(verifiedName, QStringLiteral("pc02.school.example"));
+
+		// pins bound to the certificate's name: a pin of another name doesn't apply
+		auto pinPolicy = policy(VeyonCore::TlsClientMode::Required);
+		pinPolicy.pins = {TlsPin{QStringLiteral("pc01.school.example"), m_dnsOnlyCertificate.spkiSha256()}};
+		parameters = this->parameters(pinPolicy);
+		parameters.addressIsAuthoritative = false;
+		auto result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
+		QCOMPARE(result.error, TlsError::PinMismatch);
+
+		pinPolicy.pins = {TlsPin{QStringLiteral("pc02.school.example"), m_dnsOnlyCertificate.spkiSha256()}};
+		parameters.policy = pinPolicy;
+		result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
+		QCOMPARE(result.state, TransportState::TlsVerified);
+	}
+
+	// a reconnect from one verified peer to another (e.g. an address reassigned to another computer)
+	// reports the new name
+	void verifiedNameChangesOnReconnect()
+	{
+		requireTls();
+		QVERIFY(m_dnsOnlyCredentials.has_value());
+
+		PkiTestCertificates::Specification specification;
+		specification.commonName = QStringLiteral("pc07.school.example");
+		specification.subjectAltNames = QStringLiteral("DNS:pc07.school.example");
+		specification.serialNumber = 7;
+		const auto otherCertificate = PkiTestCertificates::create(m_hostKey, specification, m_caKey,
+																  m_caCertificate.subjectCommonName(), m_now);
+		const auto otherCredentials =
+			TlsHostCredentials::fromEncoded(TlsTestHostCredentials::encode(m_hostKey, {otherCertificate}), m_now);
+		QVERIFY(otherCredentials.has_value());
+
+		TestServer firstServer;
+		QVERIFY(firstServer.listenTls(QHostAddress::LocalHost, serverPolicy(&*m_dnsOnlyCredentials), sendBanner));
+		TestServer secondServer;
+		QVERIFY(secondServer.listenTls(QHostAddress::LocalHost, serverPolicy(&*otherCredentials), sendBanner));
+
+		auto parameters = this->parameters(caPolicy(VeyonCore::TlsClientMode::Required));
+		parameters.addressIsAuthoritative = false;
+		const QList<quint16> ports{firstServer.port(), secondServer.port()};
+		QStringList names;
+		QList<int> notifications;
+		runInThread([&]() {
+			VncClientTransport transport;
+			transport.setParameters(parameters);
+			int notificationCount = 0;
+			transport.setStateChangedHandler([&notificationCount]() { ++notificationCount; });
+			for (const auto port : ports)
+			{
+				const auto countBefore = notificationCount;
+				auto client = rfbGetClient(8, 3, 4);
+				transport.install(client);
+				if (ConnectToRFBServer(client, "127.0.0.1", port))
+				{
+					names.append(transport.verifiedName());
+				}
+				notifications.append(notificationCount - countBefore);
+				rfbClientCleanup(client);
+				transport.close();
+			}
+		});
+
+		QCOMPARE(names, (QStringList{QStringLiteral("pc02.school.example"), QStringLiteral("pc07.school.example")}));
+		// TlsVerified both times: the name change alone is reported
+		QVERIFY(notifications.value(1) > 0);
+	}
+
 	void plainPeer_data()
 	{
 		QTest::addColumn<int>("bannerDelay");

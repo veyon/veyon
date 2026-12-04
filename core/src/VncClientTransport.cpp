@@ -400,7 +400,7 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	{
 		const auto verified = (*result)->isVerified();
 		vDebug() << "tls: connected to" << host << (verified ? "(verified:" : "(unverified:") << (*result)->reason << ")";
-		setState(verified ? State::TlsVerified : State::TlsUnverified, TlsError::None);
+		setState(verified ? State::TlsVerified : State::TlsUnverified, TlsError::None, (*result)->verifiedName);
 		return PeerKind::Tls;
 	}
 
@@ -439,9 +439,10 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 TlsPeerVerifier::Target VncClientTransport::verificationTarget(const QString& host, const TlsClientPolicy& policy) const
 {
 	TlsPeerVerifier::Target target{host};
+	target.addressIsAuthoritative = m_parameters.addressIsAuthoritative;
 
 	const QHostAddress address(host);
-	if (address.isNull())
+	if (address.isNull() || m_parameters.addressIsAuthoritative == false)
 	{
 		return target;
 	}
@@ -465,6 +466,14 @@ TlsPeerVerifier::Target VncClientTransport::verificationTarget(const QString& ho
 
 
 
+QString VncClientTransport::verifiedName() const
+{
+	QMutexLocker locker(&m_verifiedNameMutex);
+	return m_verifiedName;
+}
+
+
+
 qintptr VncClientTransport::fail(TlsError error, const QString& reason)
 {
 	vWarning() << "tls: connection failed:" << tlsErrorCode(error) << reason;
@@ -474,11 +483,18 @@ qintptr VncClientTransport::fail(TlsError error, const QString& reason)
 
 
 
-void VncClientTransport::setState(State state, TlsError error)
+void VncClientTransport::setState(State state, TlsError error, const QString& verifiedName)
 {
+	bool verifiedNameChanged = false;
+	{
+		QMutexLocker locker(&m_verifiedNameMutex);
+		verifiedNameChanged = m_verifiedName != verifiedName;
+		m_verifiedName = verifiedName;
+	}
 	const auto previousState = m_state.exchange(state);
 	const auto previousError = m_error.exchange(error);
-	if ((previousState != state || previousError != error) && m_stateChangedHandler)
+	// also for a reconnect from one verified peer to another (e.g. a reassigned address)
+	if ((previousState != state || previousError != error || verifiedNameChanged) && m_stateChangedHandler)
 	{
 		m_stateChangedHandler();
 	}
