@@ -374,6 +374,23 @@ if(WITH_TESTS)
 	target_link_libraries(MasterTransportStateTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME MasterTransportStateTest COMMAND MasterTransportStateTest)
 
+	# screenshots of the master's connection security UI for the visual check (09-ui.md §0); set
+	# VEYON_SCREENSHOT_DIR to keep the images
+	add_executable(MasterScreenshotsTest
+		MasterScreenshotsTest.cpp
+		${CMAKE_SOURCE_DIR}/master/src/ComputerItemDelegate.cpp
+		${CMAKE_SOURCE_DIR}/master/src/DirectoryTreeModel.cpp
+		${CMAKE_SOURCE_DIR}/master/src/TransportStateInfo.cpp
+		${CMAKE_SOURCE_DIR}/master/src/TransportSummaryButton.cpp
+		${CMAKE_SOURCE_DIR}/master/resources/master.qrc
+		)
+	set_default_target_properties(MasterScreenshotsTest)
+	target_include_directories(MasterScreenshotsTest PRIVATE ${CMAKE_SOURCE_DIR}/master/src)
+	target_compile_definitions(MasterScreenshotsTest PRIVATE VEYON_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+	target_link_libraries(MasterScreenshotsTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
+	add_dependencies(MasterScreenshotsTest usersessioncontrol)
+	add_test(NAME MasterScreenshotsTest COMMAND MasterScreenshotsTest)
+
 	# debug output of the WebAPI plugin (05-tls.md §7a)
 	if(WITH_WEBAPI)
 		add_executable(WebApiLogRedactionTest WebApiLogRedactionTest.cpp)
