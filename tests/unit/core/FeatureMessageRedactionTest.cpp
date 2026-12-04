@@ -297,8 +297,11 @@ private Q_SLOTS:
 
 int main(int argc, char** argv)
 {
-	// plugins may create widgets
-	qputenv("QT_QPA_PLATFORM", "offscreen");
+	// plugins may create widgets; keep a platform chosen by the caller (MinGW Qt has no offscreen plugin)
+	if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+	{
+		qputenv("QT_QPA_PLATFORM", "offscreen");
+	}
 	QApplication app(argc, argv);
 	FeatureMessageRedactionTest test;
 	return QTest::qExec(&test, argc, argv);
