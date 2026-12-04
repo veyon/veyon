@@ -18,6 +18,7 @@
 #include "AboutDialog.h"
 #include "Configuration/JsonStore.h"
 #include "Configuration/LegacySecretMigration.h"
+#include "Configuration/SecretField.h"
 #include "Configuration/SecretPropertyRegistry.h"
 #include "Configuration/UiMapping.h"
 #include "ConfigurationManager.h"
@@ -113,6 +114,13 @@ void MainWindow::reset(bool onlyUI)
 		page->resetWidgets();
 	}
 
+	// also widgets of plugins which are not re-initialized by their page
+	const auto secretFields = findChildren<Configuration::SecretField*>();
+	for (auto secretField : secretFields)
+	{
+		secretField->reset();
+	}
+
 	ui->buttonBox->setEnabled(false);
 	m_configChanged = false;
 }
@@ -126,6 +134,20 @@ void MainWindow::apply()
 
 		QMessageBox::critical(this, tr("Veyon Configurator"), configurationManager.errorString());
 	};
+
+	// changed or removed secrets are written now (09-ui.md §6.1); a failure keeps the configuration
+	// unsaved so that the user can retry
+	const auto secretFields = findChildren<Configuration::SecretField*>();
+	for (auto secretField : secretFields)
+	{
+		if (secretField->applyPendingChange() == false)
+		{
+			QMessageBox::critical(this, tr("Veyon Configurator"),
+								  tr("Could not save a secret in the secure secret storage. Please check "
+									 "the log file for details."));
+			return;
+		}
+	}
 
 	ConfigurationManager configurationManager;
 	if (configurationManager.saveConfiguration())
