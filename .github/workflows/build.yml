@@ -54,10 +54,12 @@ jobs:
         run: |
           set -o pipefail
           # starting session servers in the GUI login session of the runner's user needs root
+          status=0
           sudo VEYON_TEST_ROOT=1 QT_QPA_PLATFORM=offscreen ctest --test-dir build -R MacOSServerLauncherTest -V \
-            --timeout 300 2>&1 | tee root-tests.log | tee -a build.log
+            --timeout 300 2>&1 | tee root-tests.log | tee -a build.log || status=$?
           # job logs are not public: tell whether the root cases ran
-          grep -E "PASS|SKIP|FAIL!|report of the server" root-tests.log | sed 's/^/::notice::/' || true
+          echo "::notice title=MacOSServerLauncherTest as root::$(grep -E 'PASS|SKIP|FAIL!|report of the server' root-tests.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          exit $status
       # job logs are only readable with authentication, annotations are public: report compiler, linker and test
       # errors as annotations
       - name: Report errors
@@ -72,6 +74,17 @@ jobs:
           count = 0
           compiler = re.compile(r'^(/[^:]+|[A-Za-z0-9_./-]+):(\d+):(?:\d+:)? (?:fatal )?error: (.*)$')
           test = re.compile(r'^\s*Loc: \[(.*)\((\d+)\)\]$')
+          # the last lines of a test that timed out tell where it hung (ctest prints its output right after)
+          timeout = re.compile(r'^\s*\d+/\d+ Test\s+#\d+: (\S+) .*\*\*\*Timeout')
+          for index, line in enumerate(lines):
+              match = timeout.match(line)
+              if match:
+                  end = index + 1
+                  while end < len(lines) and not re.match(r'^\s*(Start \d+:|\d+/\d+ Test)', lines[end]):
+                      end += 1
+                  output = [l for l in lines[index + 1:end] if 'QDEBUG' not in l][-25:]
+                  print(f'::error title={match.group(1)} timed out::' + escape('\n'.join(output)))
+                  count += 1
           for index, line in enumerate(lines):
               if count >= 50:
                   break
