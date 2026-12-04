@@ -157,19 +157,22 @@ rfbBool ComputerConnection::handleSecTypeVeyon(rfbClient* client, uint32_t authS
 	hookPrepareAuthentication(client);
 
 	auto connection = static_cast<ComputerConnection*>(VncConnection::clientData(client, ComputerConnectionTag));
-	if (connection == nullptr)
+	// from the client data of this thread: ComputerConnection::m_vncConnection is reset by
+	// stopAndDeleteLater() in the main thread, while the VncConnection lives until this thread ended
+	auto vncConnection = static_cast<VncConnection*>(VncConnection::clientData(client, VncConnection::VncConnectionTag));
+	if (connection == nullptr || vncConnection == nullptr)
 	{
 		return FALSE;
 	}
 
 	SocketDevice socketDevice(VncConnection::libvncClientDispatcher, client);
 
-	return authenticate(connection, socketDevice) ? TRUE : FALSE;
+	return authenticate(connection, vncConnection, socketDevice) ? TRUE : FALSE;
 }
 
 
 
-bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice& socketDevice)
+bool ComputerConnection::authenticate(ComputerConnection* connection, VncConnection* vncConnection, QIODevice& socketDevice)
 {
 	const auto proxy = connection->m_authenticationProxy;
 
@@ -238,7 +241,6 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice&
 		return false;
 	}
 
-	const auto vncConnection = connection->vncConnection();
 	const auto transportState = vncConnection->transportState();
 
 	auto chosenAuthType = configuredAuthType;
