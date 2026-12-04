@@ -41,6 +41,14 @@ public:
 
 	void setFilterNonEmptyUserLoginNames(bool enabled);
 
+	bool filterUnverifiedComputers() const
+	{
+		return m_filterUnverifiedComputers;
+	}
+
+	// only computers whose connection does not prove their identity (status bar, 09-ui.md §7)
+	void setFilterUnverifiedComputers(bool enabled);
+
 protected:
 	bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
 
@@ -49,4 +57,5 @@ private:
 	int m_userLoginNameRole{-1};
 	ComputerController::State m_stateFilter{ComputerController::State::None};
 	bool m_filterNonEmptyUserLoginNames{false};
+	bool m_filterUnverifiedComputers{false};
 };

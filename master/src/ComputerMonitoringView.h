@@ -40,6 +40,7 @@ public:
 
 	void setFilterPoweredOnComputers(bool enabled);
 	void setFilterComputersWithLoggedOnUsers(bool enabled);
+	void setFilterUnverifiedComputers(bool enabled);
 
 	void setComputerScreenSize(int size);
 	int computerScreenSize() const;

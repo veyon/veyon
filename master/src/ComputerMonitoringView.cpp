@@ -91,6 +91,13 @@ void ComputerMonitoringView::setFilterComputersWithLoggedOnUsers(bool enabled)
 
 
 
+void ComputerMonitoringView::setFilterUnverifiedComputers(bool enabled)
+{
+	dataModel()->setFilterUnverifiedComputers(enabled);
+}
+
+
+
 void ComputerMonitoringView::setComputerScreenSize(int size)
 {
 	if (m_computerScreenSize != size)

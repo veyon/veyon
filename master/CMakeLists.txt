@@ -56,6 +56,8 @@ set(master_SOURCES
 	src/SpotlightPanel.ui
 	src/TransportStateInfo.cpp
 	src/TransportStateInfo.h
+	src/TransportSummaryButton.cpp
+	src/TransportSummaryButton.h
 	src/UserConfiguration.cpp
 	src/UserConfiguration.h
 	src/VeyonMaster.cpp

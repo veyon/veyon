@@ -104,22 +104,30 @@ QString TransportStateInfo::failureText(TlsError error)
 
 
 
-TransportStateInfo::Summary TransportStateInfo::summarize(const QList<Entry>& entries, const TlsClientPolicy& policy)
+bool TransportStateInfo::lacksVerifiedIdentity(TransportState state, bool plainLoopback)
+{
+	return state != TransportState::Unknown && state != TransportState::TlsVerified && plainLoopback == false;
+}
+
+
+
+TransportStateInfo::Summary TransportStateInfo::summarize(const QList<Entry>& entries, const TlsClientPolicy& policy,
+														  bool logonAuthentication)
 {
 	Summary summary;
 
 	for (const auto& entry : entries)
 	{
-		if (entry.state == TransportState::Unknown ||
-			entry.state == TransportState::TlsVerified ||
-			entry.plainLoopback)
+		if (lacksVerifiedIdentity(entry.state, entry.plainLoopback) == false)
 		{
 			continue;
 		}
 
 		++summary.withoutVerifiedIdentity;
 
-		if (entry.state == TransportState::Failed || VncClientTransport::allowsLogonCredentials(entry.state, policy) == false)
+		// a failed computer is not connected, so nothing is sent to it anyway
+		if (logonAuthentication && entry.state != TransportState::Failed &&
+			VncClientTransport::allowsLogonCredentials(entry.state, policy) == false)
 		{
 			++summary.refusingPasswords;
 		}
@@ -137,11 +145,15 @@ QString TransportStateInfo::summaryText(const Summary& summary)
 		return {};
 	}
 
-	auto text = tr("%n computer(s) without verified identity", nullptr, summary.withoutVerifiedIdentity);
-	if (summary.refusingPasswords > 0)
+	const auto withoutVerifiedIdentity =
+		tr("%n computer(s) without verified identity", nullptr, summary.withoutVerifiedIdentity);
+	if (summary.refusingPasswords <= 0)
 	{
-		text += tr(", %n refuse logon passwords", nullptr, summary.refusingPasswords);
+		return withoutVerifiedIdentity;
 	}
 
-	return text;
+	// two counts can't be pluralised in one string: two phrases, joined by a pattern translators may reorder
+	return tr("%1, %2", "status bar: computers without verified identity, of them refusing logon passwords")
+		.arg(withoutVerifiedIdentity,
+			 tr("%n refuse logon passwords", nullptr, summary.refusingPasswords));
 }
