@@ -423,7 +423,33 @@ if(WITH_TESTS)
 		add_test(NAME WindowsLogFileDirectoryTest COMMAND WindowsLogFileDirectoryTest)
 	endif()
 
-	# configurator widget for secrets (09-ui.md §6.1)
+	# configurator and CLI part of the connection security UI (09-ui.md §2, §5, §6, §8, WP8a)
+	set(CONNECTION_SECURITY_UI_SOURCES
+		${CMAKE_SOURCE_DIR}/configurator/src/ConnectionSecurityInfoBar.cpp
+		${CMAKE_SOURCE_DIR}/configurator/src/ConnectionSecurityInfoBar.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/ConnectionSecurityPage.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki/ConnectionSecurityPage.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/ConnectionSecurityStatus.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki/ConnectionSecurityStatus.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectDialog.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectDialog.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectModel.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectModel.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectTargets.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectTargets.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/PinEntryDialog.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki/PinEntryDialog.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/PkiPlugin.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki/PkiPlugin.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/pki.qrc
+		)
+
+	add_executable(ConnectionSecurityUiTest ConnectionSecurityUiTest.cpp ${CONNECTION_SECURITY_UI_SOURCES})
+	set_default_target_properties(ConnectionSecurityUiTest)
+	target_include_directories(ConnectionSecurityUiTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/pki ${CMAKE_SOURCE_DIR}/configurator/src)
+	target_link_libraries(ConnectionSecurityUiTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
+	add_test(NAME ConnectionSecurityUiTest COMMAND ConnectionSecurityUiTest)
+
 	add_executable(SecretFieldTest SecretFieldTest.cpp)
 	set_default_target_properties(SecretFieldTest)
 	target_link_libraries(SecretFieldTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
