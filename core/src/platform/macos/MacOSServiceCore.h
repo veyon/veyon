@@ -71,7 +71,7 @@ private:
 	void startServer(uid_t userId);
 	void launchServer(uid_t userId);
 	void handleServerExit(uid_t userId);
-	void stopServer(uid_t userId);
+	void stopServers(const QList<uid_t>& userIds);
 	void stopAllServers();
 	void removeIpcEndpoint(Server& server);
 

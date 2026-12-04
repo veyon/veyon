@@ -42,7 +42,8 @@ MacOSServiceCore::MacOSServiceCore(const SessionSource& sessionSource, QObject* 
 			{
 				// restarted with a new endpoint through the regular supervision
 				vCritical() << "IPC endpoint of server for uid" << userId << "failed - stopping server";
-				server.process->stop();
+				// without blocking the other sessions, restarted when it has exited
+				server.process->terminate();
 				break;
 			}
 		}
@@ -179,10 +180,7 @@ void MacOSServiceCore::reconcile()
 		}
 	}
 	// first, so that outside multi-session mode the ports are free for the server of the new console user
-	for (const auto userId : std::as_const(obsolete))
-	{
-		stopServer(userId);
-	}
+	stopServers(obsolete);
 
 	for (const auto userId : desired)
 	{
@@ -386,61 +384,58 @@ void MacOSServiceCore::handleServerExit(uid_t userId)
 
 
 
-void MacOSServiceCore::stopServer(uid_t userId)
+void MacOSServiceCore::stopServers(const QList<uid_t>& userIds)
 {
-	const auto it = m_servers.find(userId);
-	if (it == m_servers.end())
+	// in parallel, so that the time is bounded by the slowest server (below the service's ExitTimeOut of 30 s
+	// when stopping all, so that launchd does not SIGKILL the service while servers are still running)
+	QList<uid_t> stopping;
+	for (const auto userId : userIds)
 	{
-		return;
+		const auto it = m_servers.find(userId);
+		if (it != m_servers.end())
+		{
+			vInfo() << "stopping server for uid" << userId;
+			it->second.process->disconnect(this);
+			it->second.process->requestStop();
+			stopping.append(userId);
+		}
 	}
 
-	vInfo() << "stopping server for uid" << userId;
+	QElapsedTimer timer;
+	timer.start();
+	for (const auto userId : std::as_const(stopping))
+	{
+		auto* process = m_servers.at(userId).process;
+		const auto remaining = qMax(0, MacOSServerProcess::DefaultTerminateTimeout - int(timer.elapsed()));
+		if (process->waitForStopped(remaining) == false)
+		{
+			vWarning() << "server for uid" << userId << "still running - killing it";
+			process->kill();
+		}
+	}
 
-	auto& server = it->second;
-	server.process->disconnect(this);
-	server.process->stop();
-	delete server.process;
-
-	removeIpcEndpoint(server);
-	m_sessionManager.closeSession(QString::number(userId));
-
-	m_servers.erase(it);
+	for (const auto userId : std::as_const(stopping))
+	{
+		auto& server = m_servers.at(userId);
+		server.process->waitForStopped(MacOSServerProcess::KillTimeout);
+		delete server.process;
+		removeIpcEndpoint(server);
+		m_sessionManager.closeSession(QString::number(userId));
+		m_servers.erase(userId);
+	}
 }
 
 
 
 void MacOSServiceCore::stopAllServers()
 {
-	// in parallel and bounded below the service's ExitTimeOut (30 s), so that launchd does not SIGKILL the service
-	// while servers are still running
-	for (auto& [userId, server] : m_servers)
+	QList<uid_t> userIds;
+	for (const auto& [userId, server] : m_servers)
 	{
-		vInfo() << "stopping server for uid" << userId;
-		server.process->disconnect(this);
-		server.process->requestStop();
+		userIds.append(userId);
 	}
 
-	QElapsedTimer timer;
-	timer.start();
-	for (auto& [userId, server] : m_servers)
-	{
-		const auto remaining = qMax(0, MacOSServerProcess::DefaultTerminateTimeout - int(timer.elapsed()));
-		if (server.process->waitForStopped(remaining) == false)
-		{
-			vWarning() << "server for uid" << userId << "still running - killing it";
-			server.process->kill();
-		}
-	}
-
-	for (auto& [userId, server] : m_servers)
-	{
-		server.process->waitForStopped(MacOSServerProcess::KillTimeout);
-		delete server.process;
-		removeIpcEndpoint(server);
-		m_sessionManager.closeSession(QString::number(userId));
-	}
-
-	m_servers.clear();
+	stopServers(userIds);
 }
 
 

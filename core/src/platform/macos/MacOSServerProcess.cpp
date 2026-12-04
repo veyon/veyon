@@ -108,6 +108,23 @@ void MacOSServerProcess::stop(int terminateTimeout)
 
 
 
+void MacOSServerProcess::terminate(int terminateTimeout)
+{
+	requestStop();
+
+	const auto launcherProcessId = m_launcher.processId();
+	QTimer::singleShot(terminateTimeout, this, [this, launcherProcessId]() {
+		// unless it has been restarted in the meantime
+		if (isRunning() && m_launcher.processId() == launcherProcessId)
+		{
+			vWarning() << "server for uid" << m_userId << "still running - killing it";
+			kill();
+		}
+	});
+}
+
+
+
 void MacOSServerProcess::requestStop()
 {
 	if (m_serverProcessId > 0)

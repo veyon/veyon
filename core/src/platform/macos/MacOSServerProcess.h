@@ -31,6 +31,9 @@ public:
 	// SIGTERM, SIGKILL after terminateTimeout; blocks until the server is gone (or killTimeout passed after SIGKILL)
 	void stop(int terminateTimeout = DefaultTerminateTimeout);
 
+	// asynchronous stop(): SIGTERM now, SIGKILL after terminateTimeout if still running; finished() follows
+	void terminate(int terminateTimeout = DefaultTerminateTimeout);
+
 	// the steps of stop() for stopping several servers at once
 	void requestStop();
 	bool waitForStopped(int timeout);
