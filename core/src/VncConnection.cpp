@@ -820,6 +820,7 @@ VncClientTransport::Parameters VncConnection::transportParameters()
 		if (VncClientTransport::isLoopbackTarget(m_host))
 		{
 			parameters.ownCertificateSpkiSha256 = TlsHostCredentials::leafSpkiSha256(m_ownCertificateFilePath);
+			parameters.localServerTlsEnabled = TlsHostCredentials::isLocalServerTlsEnabled(VeyonCore::config());
 		}
 	}
 	parameters.directoryHostName = m_directoryHostName;
