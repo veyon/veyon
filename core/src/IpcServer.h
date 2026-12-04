@@ -99,7 +99,8 @@ public:
 	static QString serviceEndpointDirectory();
 
 	// Linux: directory for endpoints of workers started by this process: /run/veyon (Shared) when
-	// running as root, otherwise $XDG_RUNTIME_DIR/veyon (Private); empty if unavailable (02 §6a)
+	// running as root, otherwise $XDG_RUNTIME_DIR/veyon (Private); empty if unavailable (02 §6a);
+	// macOS: /private/var/run/veyon and the per-user temporary directory instead
 	static QString workerEndpointDirectory();
 	static DirectoryType workerEndpointDirectoryType();
 

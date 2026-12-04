@@ -14,6 +14,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #ifdef Q_OS_MACOS
+#include <climits>
 #include <sys/ucred.h>
 #include <sys/un.h>
 #endif
@@ -117,7 +118,12 @@ QString IpcServer::endpointAddress(const QString& directory, const QString& endp
 
 QString IpcServer::serviceEndpointDirectory()
 {
+#ifdef Q_OS_MACOS
+	// there is no /run; /var is a symbolic link to /private/var, /private/var/run is cleared at boot
+	return QStringLiteral("/private/var/run/veyon");
+#else
 	return QStringLiteral("/run/veyon");
+#endif
 }
 
 
@@ -130,7 +136,21 @@ QString IpcServer::workerEndpointDirectory()
 	}
 
 	// shared by all sessions of the user: endpoint names carry the session ID
+#ifdef Q_OS_MACOS
+	// no XDG_RUNTIME_DIR: the per-user temporary directory (/var/folders/.../T/, mode 0700, owned by the user)
+	char temporaryDirectory[PATH_MAX] = {0};
+	if (confstr(_CS_DARWIN_USER_TEMP_DIR, temporaryDirectory, sizeof(temporaryDirectory)) == 0)
+	{
+		return {};
+	}
+	auto runtimeDirectory = QFile::decodeName(temporaryDirectory);
+	while (runtimeDirectory.endsWith(QLatin1Char('/')))
+	{
+		runtimeDirectory.chop(1);
+	}
+#else
 	const auto runtimeDirectory = qEnvironmentVariable("XDG_RUNTIME_DIR");
+#endif
 	if (runtimeDirectory.startsWith(QLatin1Char('/')) == false)
 	{
 		return {};
