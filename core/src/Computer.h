@@ -93,6 +93,28 @@ public:
 		return m_location;
 	}
 
+	// DirectoryObject::dnsHostName(): the directory's authoritative DNS name of the computer
+	void setDnsHostName(const QString& dnsHostName)
+	{
+		m_dnsHostName = dnsHostName;
+	}
+
+	const QString& dnsHostName() const
+	{
+		return m_dnsHostName;
+	}
+
+	// DirectoryObject::isAddressAuthoritative()
+	void setAddressAuthoritative(bool authoritative)
+	{
+		m_addressIsAuthoritative = authoritative;
+	}
+
+	bool isAddressAuthoritative() const
+	{
+		return m_addressIsAuthoritative;
+	}
+
 private:
 	DirectoryObject::Uid m_directoryObjectUid;
 	QString m_displayName;
@@ -100,6 +122,8 @@ private:
 	QHostAddress m_hostAddress;
 	QString m_macAddress;
 	QString m_location;
+	QString m_dnsHostName;
+	bool m_addressIsAuthoritative = true;
 };
 
 using ComputerList = QVector<Computer>;

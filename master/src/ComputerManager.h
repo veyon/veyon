@@ -58,6 +58,7 @@ private:
 								   const QModelIndex& parent) const;
 
 	ComputerList getComputersAtLocation(const QString& locationName, const QModelIndex& parent = {}, bool parentMatches = false) const;
+	Computer computerFromModel(const QModelIndex& index, const QString& name, const QString& location) const;
 	bool hasSubLocations(const QModelIndex& index) const;
 
 	QModelIndex findDirectoryObject(DirectoryObject::Uid directoryObjectUid, const QModelIndex& parent = {}) const;

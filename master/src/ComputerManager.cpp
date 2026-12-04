@@ -450,15 +450,30 @@ ComputerList ComputerManager::getComputersAtLocation(const QString& locationName
 		{
 			if (parentMatches)
 			{
-				computers += Computer(model->data(entryIndex, DirectoryObjectModel::UidRole).toUuid(),
-									  objectName,
-									  model->data(entryIndex, DirectoryObjectModel::HostAddressRole).toString(),
-									  model->data(entryIndex, DirectoryObjectModel::MacAddressRole).toString());
+				computers += computerFromModel(entryIndex, objectName, {});
 			}
 		}
 	}
 
 	return computers;
+}
+
+
+
+Computer ComputerManager::computerFromModel(const QModelIndex& index, const QString& name, const QString& location) const
+{
+	const auto model = index.model();
+	Computer computer(model->data(index, DirectoryObjectModel::UidRole).toUuid(), name,
+					  model->data(index, DirectoryObjectModel::HostAddressRole).toString(),
+					  model->data(index, DirectoryObjectModel::MacAddressRole).toString(), location);
+	// models without these roles: authoritative address, no DNS name (strict TLS name check)
+	const auto addressIsAuthoritative = model->data(index, DirectoryObjectModel::AddressIsAuthoritativeRole);
+	computer.setAddressAuthoritative(addressIsAuthoritative.isValid() == false || addressIsAuthoritative.toBool());
+	if (computer.isAddressAuthoritative())
+	{
+		computer.setDnsHostName(model->data(index, DirectoryObjectModel::DnsHostNameRole).toString());
+	}
+	return computer;
 }
 
 
@@ -510,11 +525,8 @@ ComputerList ComputerManager::selectedComputers(const QModelIndex& parent) const
 		}
 		else if (objectType == DirectoryObject::Type::Host)
 		{
-			computers += Computer(model->data(entryIndex, DirectoryObjectModel::UidRole).toUuid(),
-								  model->data(entryIndex, DirectoryObjectModel::NameRole).toString(),
-								  model->data(entryIndex, DirectoryObjectModel::HostAddressRole).toString(),
-								  model->data(entryIndex, DirectoryObjectModel::MacAddressRole).toString(),
-								  model->data(parent, DirectoryObjectModel::NameRole).toString());
+			computers += computerFromModel(entryIndex, model->data(entryIndex, DirectoryObjectModel::NameRole).toString(),
+										   model->data(parent, DirectoryObjectModel::NameRole).toString());
 		}
 	}
 
