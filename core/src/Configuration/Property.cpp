@@ -53,6 +53,18 @@ QObject* Property::lambdaContext() const
 
 
 
+Object* Property::configurationObject() const
+{
+	if (m_object)
+	{
+		return m_object;
+	}
+
+	return m_proxy ? qobject_cast<Object*>(m_proxy->object()) : nullptr;
+}
+
+
+
 QVariant Property::variantValue() const
 {
 	if (m_object)

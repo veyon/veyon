@@ -54,6 +54,9 @@ public:
 
 	QObject* lambdaContext() const;
 
+	// the configuration object holding the value (also for properties of a Proxy)
+	Object* configurationObject() const;
+
 	QVariant variantValue() const;
 
 	void setVariantValue(const QVariant& value) const;
