@@ -692,8 +692,48 @@ private Q_SLOTS:
 			QCOMPARE(message.argument(Argument::DemoServerCertificatePin).toString(), pin);
 		}
 
-		VeyonCore::featureManager().stopFeature(master, feature, all);
+		// the demo server host reconnects (e.g. its server and demo server worker were restarted): the
+		// status is asked for again, and the new pin is used for computers added later (N1)
+		const auto connectionCount = demoServerHost.connectionCount();
+		localSession->vncConnection()->restart();
+		QTRY_VERIFY_WITH_TIMEOUT(demoServerHost.connectionCount() > connectionCount &&
+									 localSession->state() == ComputerController::State::Connected,
+								 Timeout);
+		QString newRequestId;
+		QTRY_VERIFY_WITH_TIMEOUT(
+			[&]() {
+			const auto messages = parseFeatureMessages(demoServerHost.received(demoServerHost.connectionCount() - 1));
+			for (const auto& message : messages)
+			{
+				if (message.featureUid() == m_demoServerFeatureUid && message.command<Command>() == Command::StartDemoServer &&
+					message.hasArgument(Argument::DemoServerRequestId))
+				{
+					newRequestId = message.argument(Argument::DemoServerRequestId).toString();
+					return true;
+				}
+			}
+			return false;
+		}(),
+			Timeout);
+		QVERIFY(newRequestId != requestId);
+
+		const auto newPin = QStringLiteral("sha256:%1").arg(QString(64, QLatin1Char('e')));
+		FeatureMessage newStatus{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
+		newStatus.addArgument(Argument::DemoServerCertificatePin, newPin).addArgument(Argument::DemoServerRequestId, newRequestId);
+		QVERIFY(newStatus.sendAsRfbMessage(demoServerHost.socket(demoServerHost.connectionCount() - 1)));
+
+		const auto computerD = startComputerController(QStringLiteral("d"), computers.port());
+		QTRY_VERIFY_WITH_TIMEOUT(computerD->state() == ComputerController::State::Connected, Timeout);
+		VeyonCore::featureManager().startFeature(master, feature, {computerD});
+		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 4, Timeout);
+		QCOMPARE(receivedFeatureMessages(computers, Command::StartDemoClient).constLast().argument(Argument::DemoServerCertificatePin).toString(),
+				 newPin);
+
+		auto stopped = all;
+		stopped.append(computerD);
+		VeyonCore::featureManager().stopFeature(master, feature, stopped);
 		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StopDemoServer).isEmpty() == false, Timeout);
+		computerD->stop();
 
 		for (const auto& computerController : ComputerControllerList{localSession, computerA, computerB, computerC})
 		{

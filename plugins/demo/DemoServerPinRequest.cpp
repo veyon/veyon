@@ -9,10 +9,17 @@
 DemoServerPinRequest::DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, int timeout, QObject* parent) :
 	QObject(parent),
 	m_clientMode(clientMode),
-	m_requestId(QUuid::createUuid().toString(QUuid::WithoutBraces))
+	m_requestId(QUuid::createUuid().toString(QUuid::WithoutBraces)),
+	m_timeout(timeout)
 {
 	m_timeoutTimer.setSingleShot(true);
 	connect(&m_timeoutTimer, &QTimer::timeout, this, [this]() {
+		if (m_state == State::Refreshing)
+		{
+			vWarning() << "demo server did not report its certificate pin again - keeping the known one";
+			finish(m_pin);
+			return;
+		}
 		vWarning() << "demo server did not report its certificate pin in time";
 		fail(m_pinRequested ? tr("The demo server did not respond in time.") :
 							  tr("The computer that shares its screen could not be reached in time."));
@@ -24,6 +31,17 @@ DemoServerPinRequest::DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, 
 
 void DemoServerPinRequest::setConnectionState(VncConnection::State connectionState, TransportState transportState)
 {
+	const auto reconnected = m_connectionState != VncConnection::State::Connected &&
+		connectionState == VncConnection::State::Connected;
+	m_connectionState = connectionState;
+
+	// a restarted demo server worker has a new key (follow-up N1)
+	if (m_state == State::Ready && reconnected && m_pin.isEmpty() == false)
+	{
+		refresh();
+		return;
+	}
+
 	if (m_state != State::Waiting)
 	{
 		return;
@@ -62,7 +80,7 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 
 void DemoServerPinRequest::handleServerStatus(const QString& requestId, const QString& pin, DemoTls::ServerError error)
 {
-	if (m_state != State::Waiting)
+	if (m_state != State::Waiting && m_state != State::Refreshing)
 	{
 		return;
 	}
@@ -116,6 +134,7 @@ void DemoServerPinRequest::addDemoClientStarts(const DemoClientStarts& demoClien
 	switch (m_state)
 	{
 	case State::Waiting:
+	case State::Refreshing:
 		m_pendingDemoClientStarts.append(demoClientStarts);
 		break;
 	case State::Ready:
@@ -141,6 +160,17 @@ void DemoServerPinRequest::removeComputerControllers(const ComputerControllerLis
 	m_pendingDemoClientStarts.removeIf([](const DemoClientStart& demoClientStart) {
 		return demoClientStart.computerControllers.isEmpty();
 	});
+}
+
+
+
+void DemoServerPinRequest::refresh()
+{
+	m_state = State::Refreshing;
+	m_requestId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+	m_timeoutTimer.start(m_timeout);
+
+	Q_EMIT statusRequested(m_requestId);
 }
 
 

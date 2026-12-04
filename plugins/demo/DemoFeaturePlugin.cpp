@@ -884,6 +884,21 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 		});
 	});
 
+	// asked for again after a reconnect: the repeated StartDemoServer carries the new request id
+	connect(request, &DemoServerPinRequest::statusRequested, this, [this, request](const QString& requestId) {
+		QTimer::singleShot(0, this, [this, request = QPointer<DemoServerPinRequest>(request), requestId]() {
+			if (request.isNull() || m_demoServerPinRequest != request)
+			{
+				return;
+			}
+			{
+				QMutexLocker locker(&m_demoServerMutex);
+				m_demoServerArguments[argToString(Argument::DemoServerRequestId)] = requestId;
+			}
+			controlDemoServer();
+		});
+	});
+
 	if (demoServerController)
 	{
 		const QPointer<ComputerController> controller = demoServerController.data();

@@ -639,6 +639,64 @@ private Q_SLOTS:
 		QCOMPARE(recorder.calls.first().second, m_credentials->pin);
 	}
 
+	// reconnected while the demo runs: the demo server may have been restarted with a new key (N1)
+	void pinRequestRefreshesAfterReconnect()
+	{
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+
+		const auto computer = ComputerController::Pointer::create(Computer({}, QStringLiteral("a"), QStringLiteral("192.0.2.1")));
+		const auto featureUid = Feature::Uid::createUuid();
+		const auto newCredentials = DemoTls::generateServerCredentials();
+		QVERIFY(newCredentials.has_value());
+
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer, 300);
+		ClientStartRecorder recorder(request);
+		QSignalSpy statusRequestedSpy(&request, &DemoServerPinRequest::statusRequested);
+		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
+
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
+		const auto firstRequestId = request.requestId();
+		request.handleServerStatus(firstRequestId, m_credentials->pin, DemoTls::ServerError::None);
+		QVERIFY(request.isReady());
+
+		// staying connected asks for nothing
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
+		QCOMPARE(statusRequestedSpy.count(), 0);
+
+		// reconnect: asked for again with a new request id, late joiners wait for the answer
+		request.setConnectionState(VncConnection::State::Connecting, TransportState::TlsUnverified);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
+		QCOMPARE(statusRequestedSpy.count(), 1);
+		const auto secondRequestId = statusRequestedSpy.first().first().toString();
+		QCOMPARE(secondRequestId, request.requestId());
+		QVERIFY(secondRequestId != firstRequestId);
+		QVERIFY(request.isReady() == false);
+
+		request.addDemoClientStarts({{featureUid, {}, {computer}}});
+		QCOMPARE(recorder.count(), 1);
+
+		// a late reply for the first request changes nothing
+		request.handleServerStatus(firstRequestId, m_credentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(recorder.count(), 1);
+
+		request.handleServerStatus(secondRequestId, newCredentials->pin, DemoTls::ServerError::None);
+		QVERIFY(request.isReady());
+		QCOMPARE(recorder.count(), 2);
+		QCOMPARE(recorder.calls.at(1).second, newCredentials->pin);
+		QCOMPARE(request.pin(), newCredentials->pin);
+
+		// no answer after another reconnect: the known pin stays in use
+		request.setConnectionState(VncConnection::State::Disconnected, TransportState::TlsUnverified);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
+		QCOMPARE(statusRequestedSpy.count(), 2);
+		QTRY_VERIFY_WITH_TIMEOUT(request.isReady(), 5000);
+		QCOMPARE(request.pin(), newCredentials->pin);
+		QCOMPARE(failedSpy.count(), 0);
+	}
+
 	void pinRequestPlain()
 	{
 		// 4.11 demo server host (plain connection): plain demo

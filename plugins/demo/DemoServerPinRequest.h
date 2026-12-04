@@ -35,7 +35,8 @@ public:
 	// connection still reports the transport of its last attempt (review F4)
 	void setConnectionState(VncConnection::State connectionState, TransportState transportState);
 
-	// random, sent with StartDemoServer and echoed with the status of the demo server
+	// random, sent with StartDemoServer and echoed with the status of the demo server; a new one when
+	// the status is asked for again after a reconnect (statusRequested())
 	const QString& requestId() const
 	{
 		return m_requestId;
@@ -77,6 +78,11 @@ public:
 Q_SIGNALS:
 	// start these demo clients with this pin; an empty pin means a plain demo
 	void startDemoClients(const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin);
+	// the connection to the demo server host was re-established while the demo runs with a pin: the
+	// demo server (worker) may have been restarted with a new key, so its status is asked for again
+	// with this request id; until the reply, demo clients are held back, and without a reply in time
+	// the known pin stays in use
+	void statusRequested(const QString& requestId);
 	// the demo must not start (emitted once); message is user-visible; stopDemoServer is false if the
 	// demo server belongs to someone else (another master's demo running without TLS)
 	void failed(const QString& message, bool stopDemoServer);
@@ -85,16 +91,21 @@ private:
 	enum class State {
 		Waiting,
 		Ready,
+		Refreshing, // reconnected to the demo server host: the demo server may have a new key
 		Failed,
 	};
+
+	void refresh();
 
 	void finish(const QString& pin);
 	void fail(const QString& message, bool stopDemoServer = true);
 
 	const VeyonCore::TlsClientMode m_clientMode;
-	const QString m_requestId;
+	QString m_requestId;
 	QTimer m_timeoutTimer{this};
 	State m_state{State::Waiting};
+	const int m_timeout;
+	VncConnection::State m_connectionState{VncConnection::State::Disconnected};
 	bool m_pinRequested{false};
 	QString m_pin;
 	DemoClientStarts m_pendingDemoClientStarts;
