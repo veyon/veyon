@@ -53,6 +53,14 @@ public:
 															   DirectoryObject::Attribute attribute, const QVariant& value);
 	virtual std::optional<DirectoryObjectList> tryQueryParents(const DirectoryObject& child);
 
+	// false for directories that find hosts (e.g. by scanning networks) instead of knowing them: their
+	// addresses do not identify a computer, TLS peers are identified by their certificates
+	// (05-tls.md §5.7); such directories never provide DnsHostName either
+	virtual bool addressesAreAuthoritative() const
+	{
+		return true;
+	}
+
 	virtual void update() = 0;
 	virtual void fetchObjects(const DirectoryObject& object);
 

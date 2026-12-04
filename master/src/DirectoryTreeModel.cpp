@@ -118,6 +118,8 @@ QVariant DirectoryTreeModel::data(const QModelIndex& index, int role) const
 	case HostAddressRole: return directoryObject.hostAddress();
 	case MacAddressRole: return directoryObject.macAddress();
 	case DirectoryAddressRole: return directoryObject.directoryAddress();
+	case DnsHostNameRole: return directoryObject.dnsHostName();
+	case AddressIsAuthoritativeRole: return directoryObject.isAddressAuthoritative();
 	default: break;
 	}
 

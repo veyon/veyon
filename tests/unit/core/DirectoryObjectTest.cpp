@@ -4,6 +4,33 @@
 #include <QtTest>
 
 #include "DirectoryObject.h"
+#include "ObjectDirectory.h"
+
+namespace {
+
+// a directory that finds its hosts, e.g. by scanning networks (05-tls.md §5.7)
+class ScanningObjectDirectory : public ObjectDirectory
+{
+	Q_OBJECT
+public:
+	using ObjectDirectory::ObjectDirectory;
+
+	bool addressesAreAuthoritative() const override
+	{
+		return false;
+	}
+
+	void update() override
+	{
+	}
+
+	void add(const DirectoryObject& object)
+	{
+		addOrUpdateObject(object, rootObject());
+	}
+};
+
+}
 
 // UIDs of directory objects are persisted (e.g. in the configuration of locations and in the
 // master's state), so they must stay UUIDs version 5 of the same names
@@ -40,6 +67,42 @@ private Q_SLOTS:
 									   parentUid);
 			QCOMPARE(host.uid(), QUuid::createUuidV5(directoryObjectNamespace(), name + host.hostAddress() + host.macAddress() + parentUid.toString()));
 		}
+	}
+
+	// TLS name binding attributes (05-tls.md §5.1/§5.7): JSON (directory broker), defaults for objects
+	// of older peers, no influence on the persisted UID
+	void dnsHostNameAndAddressAuthority()
+	{
+		DirectoryObject host(DirectoryObject::Type::Host, QStringLiteral("PC 1"), QStringLiteral("192.0.2.10"));
+		const auto uid = host.uid();
+		QVERIFY(host.isAddressAuthoritative());
+		QVERIFY(host.dnsHostName().isEmpty());
+		QVERIFY(host.toJson().contains(QStringLiteral("DnsHostName")) == false);
+		QVERIFY(host.toJson().contains(QStringLiteral("AddressIsAuthoritative")) == false);
+
+		host.setDnsHostName(QStringLiteral("pc1.school.example"));
+		host.setAddressAuthoritative(false);
+		QCOMPARE(host.uid(), uid);
+
+		const DirectoryObject copy(host.toJson());
+		QCOMPARE(copy.dnsHostName(), QStringLiteral("pc1.school.example"));
+		QVERIFY(copy.isAddressAuthoritative() == false);
+		QVERIFY(copy.exactMatch(host));
+		QCOMPARE(copy.attributeValue(DirectoryObject::Attribute::DnsHostName).toString(), QStringLiteral("pc1.school.example"));
+	}
+
+	void scanningDirectoryObjectsAreNotAuthoritative()
+	{
+		ScanningObjectDirectory directory(nullptr);
+		DirectoryObject host(DirectoryObject::Type::Host, QStringLiteral("pc1"), QStringLiteral("192.0.2.10"));
+		host.setDnsHostName(QStringLiteral("pc1.school.example"));
+		directory.add(host);
+
+		const auto objects = directory.objects(directory.rootObject());
+		QCOMPARE(objects.size(), 1);
+		QVERIFY(objects.first().isAddressAuthoritative() == false);
+		// such a directory never provides an authoritative DNS name
+		QVERIFY(objects.first().dnsHostName().isEmpty());
 	}
 
 	// one hash object per thread: the UIDs do not depend on the thread

@@ -24,6 +24,8 @@ public:
 		HostAddressRole,
 		MacAddressRole,
 		DirectoryAddressRole,
-		ParentUidRole
+		ParentUidRole,
+		DnsHostNameRole,
+		AddressIsAuthoritativeRole,
 	};
 };
