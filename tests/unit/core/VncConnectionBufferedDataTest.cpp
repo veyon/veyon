@@ -415,6 +415,11 @@ private:
 		recorder.connect(connection);
 		connection->setHost(QStringLiteral("127.0.0.1"));
 		connection->setPort(server->port());
+		// the scripted server speaks plain RFB on its first connection only; TLS (with the plain
+		// fallback reconnect) is VncClientTransportTest's business
+		TlsClientPolicy plainPolicy;
+		plainPolicy.mode = VeyonCore::TlsClientMode::Disabled;
+		connection->setTlsClientPolicy(plainPolicy);
 		connection->start();
 
 		QTRY_VERIFY_WITH_TIMEOUT(recorder.isConnected(), 10000);
