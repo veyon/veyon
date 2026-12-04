@@ -14,6 +14,19 @@
 #include <algorithm>
 
 
+// the short format of many locales has a two-digit year, which is ambiguous for validity dates
+static QString shortDateWithFullYear(const QDate& date)
+{
+	auto format = QLocale().dateFormat(QLocale::ShortFormat);
+	if (format.contains(QLatin1String("yyyy")) == false)
+	{
+		format.replace(QLatin1String("yy"), QLatin1String("yyyy"));
+	}
+	return QLocale().toString(date, format);
+}
+
+
+
 ConnectionSecurityStatus::HostCertificate ConnectionSecurityStatus::hostCertificate(
 	const VeyonConfiguration& configuration, const TlsHostCredentials::CredentialStatus& status, const QDateTime& now)
 {
@@ -48,7 +61,7 @@ ConnectionSecurityStatus::HostCertificate ConnectionSecurityStatus::hostCertific
 		}
 		else
 		{
-			result.state = {tr("valid until %1").arg(QLocale().toString(status.notAfter.toLocalTime().date(), QLocale::ShortFormat))};
+			result.state = {tr("valid until %1").arg(shortDateWithFullYear(status.notAfter.toLocalTime().date()))};
 		}
 		break;
 	case Error::MissingCertificate:
