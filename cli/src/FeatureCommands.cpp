@@ -266,17 +266,11 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 			.arg(featureNameOrUid, host, computerController->credentialRefusalReason());
 	};
 
+	// only a refusal of credentials is an error (other operations a feature does not handle, e.g. Stop,
+	// succeed as before)
 	if (featureManager.controlFeature(featureUid, operation, featureArgsJson.toVariant().toMap(), {computerController}) == false)
 	{
-		if (featureManager.sensitiveArguments(featureUid).isEmpty() == false &&
-			computerController->credentialRefusalReason().isEmpty() == false)
-		{
-			error(credentialsNotSent());
-		}
-		else
-		{
-			error(tr("Failed to control feature %1 on host %2").arg(featureNameOrUid, host));
-		}
+		error(credentialsNotSent());
 		return Failed;
 	}
 

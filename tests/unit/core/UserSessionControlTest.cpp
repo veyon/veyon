@@ -12,6 +12,7 @@
 
 #include "AuthenticationCredentials.h"
 #include "ComputerController.h"
+#include "FeatureCommands.h"
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "Logger.h"
@@ -158,6 +159,18 @@ private:
 														  {computerController});
 	}
 
+	static Feature featureByName(const QString& name)
+	{
+		for (const auto& feature : VeyonCore::featureManager().features())
+		{
+			if (feature.name() == name)
+			{
+				return feature;
+			}
+		}
+		return Feature{Feature::Uid{}};
+	}
+
 	QString log() const
 	{
 		return m_logMessages.join(QLatin1Char('\n'));
@@ -188,6 +201,11 @@ private Q_SLOTS:
 		const auto publicKeyDirectory = m_configurationDirectory.filePath(QStringLiteral("keys/%1").arg(QLatin1String(KeyName)));
 		QVERIFY(QDir().mkpath(publicKeyDirectory));
 		QVERIFY(masterKey.toPublicKey().toPEMFile(publicKeyDirectory + QStringLiteral("/key")));
+		// also as file, for veyon-cli's initAuthentication()
+		VeyonCore::config().setPrivateKeyBaseDir(m_configurationDirectory.filePath(QStringLiteral("private")));
+		const auto privateKeyDirectory = m_configurationDirectory.filePath(QStringLiteral("private/%1").arg(QLatin1String(KeyName)));
+		QVERIFY(QDir().mkpath(privateKeyDirectory));
+		QVERIFY(masterKey.toPEMFile(privateKeyDirectory + QStringLiteral("/key")));
 		VeyonCore::authenticationCredentials().setPrivateKey(masterKey);
 		VeyonCore::authenticationCredentials().setAuthenticationKeyName(QString::fromLatin1(KeyName));
 
@@ -214,6 +232,73 @@ private Q_SLOTS:
 	void init()
 	{
 		m_logMessages.clear();
+	}
+
+	// only a refused credential-bearing feature is an error for controlFeature() callers (veyon-cli,
+	// WebAPI): a feature a plugin does not handle, e.g. Stop of a feature without stop, is not
+	void controlFeatureResult()
+	{
+		Computer computer;
+		computer.setHostAddress(QStringLiteral("192.0.2.1"));
+		const auto computerController = ComputerController::Pointer::create(computer);
+
+		// UserLogin refused (no connection, so no TLS)
+		QVERIFY(startUserLogin(computerController) == false);
+
+		// unknown features and operations nobody handles
+		QVERIFY(VeyonCore::featureManager().controlFeature(Feature::Uid::createUuid(), FeatureProviderInterface::Operation::Stop,
+														   {}, {computerController}));
+		const auto textMessage = featureByName(QStringLiteral("TextMessage"));
+		if (textMessage.isValid())
+		{
+			QVERIFY(VeyonCore::featureManager().controlFeature(textMessage.uid(), FeatureProviderInterface::Operation::Stop, {},
+															   {computerController}));
+		}
+	}
+
+	// veyon-cli feature start/stop: exit code for UserLogin refused, UserLogin allowed and a feature's Stop
+	void cliFeatureCommands()
+	{
+		requireTls();
+		if (featureByName(QStringLiteral("TextMessage")).isValid() == false)
+		{
+			QSKIP("TextMessage plugin not available");
+		}
+
+		TestVeyonServer server(serverPolicy(VeyonCore::TlsServerMode::Optional));
+		QVERIFY(server.listen());
+
+		// 127.0.0.1 is this computer: verified by the pin of the own certificate if there is one, plain otherwise
+		const auto certificateFile = m_configurationDirectory.filePath(QStringLiteral("host-cert.pem"));
+		{
+			QFile file(certificateFile);
+			QVERIFY(file.open(QFile::WriteOnly));
+			file.write(m_hostCredentials->certificateChain().constFirst().toPem());
+		}
+		const auto previousPort = VeyonCore::config().veyonServerPort();
+		VeyonCore::config().setVeyonServerPort(server.port());
+		VeyonCore::config().setTlsHostCertificateFile(certificateFile);
+		const auto restoreConfiguration = qScopeGuard([previousPort]() {
+			VeyonCore::config().setVeyonServerPort(previousPort);
+			VeyonCore::config().setTlsHostCertificateFile({});
+		});
+
+		FeatureCommands commands;
+		const QStringList userLogin{QStringLiteral("127.0.0.1"), userLoginUid().toString(),
+									QStringLiteral("{\"username\":\"%1\",\"password\":\"%2\"}")
+										.arg(QLatin1String(UsernameMarker), QLatin1String(PasswordMarker))};
+
+		// TLS verified by the own certificate: sent
+		QCOMPARE(commands.handle_start(userLogin), CommandLinePluginInterface::Successful);
+		QTRY_VERIFY_WITH_TIMEOUT(server.receivedOnAllConnections().contains(PasswordMarker), Timeout);
+
+		// a feature without stop: success as before
+		QCOMPARE(commands.handle_stop({QStringLiteral("127.0.0.1"), QStringLiteral("TextMessage")}),
+				 CommandLinePluginInterface::Successful);
+
+		// without own certificate the own computer is plain: refused, the command fails
+		VeyonCore::config().setTlsHostCertificateFile(m_configurationDirectory.filePath(QStringLiteral("missing.pem")));
+		QCOMPARE(commands.handle_start(userLogin), CommandLinePluginInterface::Failed);
 	}
 
 	// computers without an established TLS connection (here: none at all) get no password

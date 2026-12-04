@@ -46,8 +46,10 @@ public:
 	QString redactedArguments(Feature::Uid featureUid, const QVariantMap& arguments) const;
 
 
-	// true if a feature plugin handled the operation; false e.g. for a UserLogin that was refused
-	// for some computer (credentials not sent: server identity not verified, 05-tls.md §7)
+	// false only if a feature with credential arguments (sensitiveArguments()) was not applied while
+	// the credential rule refuses them for one of the computers (UserLogin, 05-tls.md §7, reason:
+	// ComputerController::credentialRefusalReason()); other operations a plugin does not handle
+	// (e.g. Stop of a feature without stop) are no errors
 	bool controlFeature(Feature::Uid featureUid,
 						FeatureProviderInterface::Operation operation,
 						const QVariantMap& arguments,

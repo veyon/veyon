@@ -385,11 +385,9 @@ WebApiController::Response WebApiController::setFeatureStatus(const Request& req
 
 	if (applied == false)
 	{
-		// e.g. a UserLogin refused by the credential rule (05-tls.md §7)
-		const auto reason = VeyonCore::featureManager().sensitiveArguments(featureUid).isEmpty() ?
-			QString{} :
-			connection->controlInterface()->credentialRefusalReason();
-		return {Error::FeatureNotApplied, reason};
+		// a UserLogin refused by the credential rule (05-tls.md §7); a message dropped right before
+		// sending can't be reported here (asynchronous)
+		return {Error::FeatureNotApplied, connection->controlInterface()->credentialRefusalReason()};
 	}
 
 	return {};

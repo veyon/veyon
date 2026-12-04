@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "ComputerController.h"
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "FeatureWorkerManager.h"
@@ -9,6 +10,8 @@
 #include "PluginManager.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServerInterface.h"
+
+#include <algorithm>
 
 Q_DECLARE_METATYPE(Feature)
 Q_DECLARE_METATYPE(FeatureMessage)
@@ -165,7 +168,15 @@ bool FeatureManager::controlFeature(Feature::Uid featureUid,
 		handled |= featureInterface->controlFeature(featureUid, operation, arguments, computerControllers);
 	}
 
-	return handled;
+	if (handled || sensitiveArguments(featureUid).isEmpty())
+	{
+		return true;
+	}
+
+	return std::none_of(computerControllers.cbegin(), computerControllers.cend(),
+						[](const ComputerController::Pointer& computerController) {
+		return computerController->credentialRefusalReason().isEmpty() == false;
+	});
 }
 
 

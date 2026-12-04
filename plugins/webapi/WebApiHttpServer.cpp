@@ -65,26 +65,7 @@ static QHttpServerResponse convertResponse(const WebApiController::Request& requ
 		return {QJsonObject::fromVariantMap(response.mapData)};
 	}
 
-	const auto statusCode = [&response]() {
-		switch (response.error)
-		{
-		case WebApiController::Error::NoError: return QHttpServerResponse::StatusCode::Ok;
-		case WebApiController::Error::InvalidData: return QHttpServerResponse::StatusCode::BadRequest;
-		case WebApiController::Error::InvalidConnection: return QHttpServerResponse::StatusCode::Unauthorized;
-		case WebApiController::Error::InvalidFeature: return QHttpServerResponse::StatusCode::BadRequest;
-		case WebApiController::Error::InvalidCredentials: return QHttpServerResponse::StatusCode::BadRequest;
-		case WebApiController::Error::AuthenticationMethodNotAvailable: return QHttpServerResponse::StatusCode::BadRequest;
-		case WebApiController::Error::AuthenticationFailed: return QHttpServerResponse::StatusCode::Unauthorized;
-		case WebApiController::Error::ConnectionLimitReached: return QHttpServerResponse::StatusCode::TooManyRequests;
-		case WebApiController::Error::ConnectionTimedOut: return QHttpServerResponse::StatusCode::RequestTimeout;
-		case WebApiController::Error::UnsupportedImageFormat: return QHttpServerResponse::StatusCode::ServiceUnavailable;
-		case WebApiController::Error::FramebufferNotAvailable: return QHttpServerResponse::StatusCode::ServiceUnavailable;
-		case WebApiController::Error::FramebufferEncodingError: return QHttpServerResponse::StatusCode::InternalServerError;
-		case WebApiController::Error::ProtocolMismatch: return QHttpServerResponse::StatusCode::NotImplemented;
-		case WebApiController::Error::FeatureNotApplied: return QHttpServerResponse::StatusCode::Conflict;
-		}
-		return QHttpServerResponse::StatusCode::BadRequest;
-	}();
+	const auto statusCode = QHttpServerResponse::StatusCode(WebApiController::httpStatusCode(response.error));
 
 	QJsonObject errorObject{
 		{QStringLiteral("code"), int(response.error)},

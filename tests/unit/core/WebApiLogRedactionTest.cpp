@@ -16,6 +16,15 @@ private:
 	}
 
 private Q_SLOTS:
+	// PUT feature (setFeatureStatus): a refused credential-bearing feature (UserLogin) is 409, success 200
+	void httpStatusCodes()
+	{
+		QCOMPARE(WebApiController::httpStatusCode(WebApiController::Error::FeatureNotApplied), 409);
+		QCOMPARE(WebApiController::httpStatusCode(WebApiController::Error::NoError), 200);
+		QCOMPARE(WebApiController::httpStatusCode(WebApiController::Error::InvalidConnection), 401);
+		QCOMPARE(WebApiController::httpStatusCode(WebApiController::Error::ProtocolMismatch), 501);
+	}
+
 	void sensitiveHeaders_data()
 	{
 		QTest::addColumn<QByteArray>("name");

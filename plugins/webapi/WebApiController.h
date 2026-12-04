@@ -97,6 +97,30 @@ public:
 		QString errorDetails{};
 	};
 
+	// HTTP status of an error response
+	static int httpStatusCode(Error error)
+	{
+		switch (error)
+		{
+		case Error::NoError: return 200;
+		case Error::InvalidData: return 400;
+		case Error::InvalidConnection: return 401;
+		case Error::InvalidFeature: return 400;
+		case Error::InvalidCredentials: return 400;
+		case Error::AuthenticationMethodNotAvailable: return 400;
+		case Error::AuthenticationFailed: return 401;
+		case Error::ConnectionLimitReached: return 429;
+		case Error::ConnectionTimedOut: return 408;
+		case Error::UnsupportedImageFormat: return 503;
+		case Error::FramebufferNotAvailable: return 503;
+		case Error::FramebufferEncodingError: return 500;
+		case Error::ProtocolMismatch: return 501;
+		// a credential-bearing feature (UserLogin) refused by the credential rule (05-tls.md §7)
+		case Error::FeatureNotApplied: return 409;
+		}
+		return 400;
+	}
+
 	explicit WebApiController(const WebApiConfiguration& configuration, QObject* parent = nullptr);
 	~WebApiController() override;
 
