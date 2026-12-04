@@ -115,6 +115,19 @@ if(WITH_TESTS)
 		add_test(NAME VncProxyServerTlsTest COMMAND VncProxyServerTlsTest)
 	endif()
 
+	# VncConnection against a scripted RFB server: messages buffered by libvncclient and messages
+	# split across TCP segments
+	add_executable(VncConnectionBufferedDataTest VncConnectionBufferedDataTest.cpp)
+	set_default_target_properties(VncConnectionBufferedDataTest)
+	target_link_libraries(VncConnectionBufferedDataTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	# rfb/threading.h
+	target_compile_options(VncConnectionBufferedDataTest PRIVATE -Wno-parentheses)
+	if(VEYON_BUILD_WINDOWS)
+		# the RFB headers need winsock2.h before windows.h
+		target_compile_options(VncConnectionBufferedDataTest PRIVATE -include winsock2.h)
+	endif()
+	add_test(NAME VncConnectionBufferedDataTest COMMAND VncConnectionBufferedDataTest)
+
 	add_executable(IpcChannelTest IpcChannelTest.cpp)
 	set_default_target_properties(IpcChannelTest)
 	target_link_libraries(IpcChannelTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
