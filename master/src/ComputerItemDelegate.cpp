@@ -24,8 +24,10 @@ void ComputerItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
 
 	if (index.isValid() && index.model())
 	{
-		drawFeatureIcons(painter, option.rect.topLeft(),
-						 index.model()->data(index, ComputerControllerListModel::ControlInterfaceRole).value<ComputerController::Pointer>());
+		const auto controlInterface =
+			index.model()->data(index, ComputerControllerListModel::ControlInterfaceRole).value<ComputerController::Pointer>();
+		drawFeatureIcons(painter, option.rect.topLeft(), controlInterface);
+		drawTransportStateIcon(painter, option.rect, controlInterface);
 	}
 }
 
@@ -65,6 +67,75 @@ void ComputerItemDelegate::initFeaturePixmaps()
 			m_featurePixmaps[feature.uid()] = QIcon(feature.iconUrl()).pixmap(QSize(OverlayIconSize, OverlayIconSize));
 		}
 	}
+}
+
+
+
+void ComputerItemDelegate::drawTransportStateIcon(QPainter* painter, const QRect& rect,
+												  ComputerController::Pointer controlInterface) const
+{
+	if (painter == nullptr || controlInterface.isNull() ||
+		controlInterface->transportState() == TransportState::Unknown)
+	{
+		return;
+	}
+
+	const auto pixmap = transportStatePixmap(controlInterface->transportState());
+	painter->drawPixmap(QPoint(rect.right() - OverlayIconsPadding - TransportIconSize, rect.top() + OverlayIconsPadding), pixmap);
+}
+
+
+
+QPixmap ComputerItemDelegate::transportStatePixmap(TransportState state)
+{
+	const auto key = QStringLiteral("veyon-transport-state-%1").arg(int(state));
+	QPixmap pixmap;
+	if (QPixmapCache::find(key, &pixmap))
+	{
+		return pixmap;
+	}
+
+	// colour and symbol per state: verified, encrypted but unverified, unencrypted, failed
+	QColor color;
+	QString symbol;
+	switch (state)
+	{
+	case TransportState::Unknown: return {};
+	case TransportState::TlsVerified:
+		color = QColor(39, 174, 96);
+		symbol = QStringLiteral("\u2713");
+		break;
+	case TransportState::TlsUnverified:
+		color = QColor(41, 128, 185);
+		symbol = QStringLiteral("?");
+		break;
+	case TransportState::Plain:
+	case TransportState::PlainFallback:
+		color = QColor(243, 156, 18);
+		symbol = QStringLiteral("!");
+		break;
+	case TransportState::Failed:
+		color = QColor(218, 68, 83);
+		symbol = QStringLiteral("\u2715");
+		break;
+	}
+
+	pixmap = QPixmap(TransportIconSize, TransportIconSize);
+	pixmap.fill(Qt::transparent);
+	QPainter painter(&pixmap);
+	painter.setRenderHint(QPainter::Antialiasing);
+	painter.setPen(QPen(Qt::white, 1.5));
+	painter.setBrush(color);
+	painter.drawEllipse(QRectF(1, 1, TransportIconSize - 2, TransportIconSize - 2));
+	auto font = painter.font();
+	font.setBold(true);
+	font.setPixelSize(TransportIconSize * 2 / 3);
+	painter.setFont(font);
+	painter.drawText(QRect(0, 0, TransportIconSize, TransportIconSize), Qt::AlignCenter, symbol);
+	painter.end();
+
+	QPixmapCache::insert(key, pixmap);
+	return pixmap;
 }
 
 

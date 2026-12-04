@@ -89,6 +89,9 @@ QVariant ComputerControllerListModel::data(const QModelIndex& index, int role) c
 	case StateRole:
 		return QVariant::fromValue(computerControl->state());
 
+	case TransportStateRole:
+		return QVariant::fromValue(computerControl->transportState());
+
 	case UserLoginNameRole:
 		return computerControl->userLoginName();
 
@@ -267,6 +270,13 @@ void ComputerControllerListModel::updateState(const QModelIndex& index)
 
 
 
+void ComputerControllerListModel::updateTransportState(const QModelIndex& index)
+{
+	Q_EMIT dataChanged(index, index, {TransportStateRole, Qt::DisplayRole, Qt::ToolTipRole});
+}
+
+
+
 void ComputerControllerListModel::updateAccessControlDetails(const QModelIndex& index)
 {
 	Q_EMIT dataChanged(index, index, {Qt::ToolTipRole});
@@ -337,6 +347,9 @@ void ComputerControllerListModel::startComputerController(ComputerController* co
 
 	connect(controlInterface, &ComputerController::stateChanged,
 			this, [=, this]() { updateState(interfaceIndex(controlInterface)); });
+
+	connect(controlInterface, &ComputerController::transportStateChanged,
+			this, [=, this]() { updateTransportState(interfaceIndex(controlInterface)); });
 
 	connect(controlInterface, &ComputerController::userChanged,
 			this, [=, this]() { updateUser(interfaceIndex(controlInterface)); });
@@ -431,6 +444,7 @@ QImage ComputerControllerListModel::computerDecorationRole(const ComputerControl
 		return scaleAndAlignIcon(m_iconHostAccessDenied, controlInterface->scaledFramebufferSize());
 
 	case ComputerController::State::AccessControlFailed:
+	case ComputerController::State::TransportSecurityFailed:
 		return scaleAndAlignIcon(m_iconHostAccessDenied, controlInterface->scaledFramebufferSize());
 
 	default:
@@ -453,13 +467,40 @@ QString ComputerControllerListModel::computerToolTipRole(const ComputerControlle
 		tr("IP address: %1").arg(controlInterface->computer().hostAddress().toString());
 	const QString user(userInformation(controlInterface));
 	const QString features = activeFeaturesInformation(controlInterface);
+	const auto connection = transportInformation(controlInterface);
+	const auto hostAndConnection = connection.isEmpty() ? host : host + QStringLiteral("<br>") + connection;
 
 	if (controlInterface->state() != ComputerController::State::Connected)
 	{
-		return QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4").arg(state, name, location, host);
+		return QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4").arg(state, name, location, hostAndConnection);
 	}
 
-	return QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4<br>%5<br>%6").arg(state, name, location, host, features, user);
+	return QStringLiteral("<b>%1</b><br>%2<br>%3<br>%4<br>%5<br>%6").arg(state, name, location, hostAndConnection, features, user);
+}
+
+
+
+QString ComputerControllerListModel::transportInformation(const ComputerController::Pointer& controlInterface)
+{
+	QString text;
+	switch (controlInterface->transportState())
+	{
+	case TransportState::Unknown: return {};
+	case TransportState::TlsVerified: text = tr("encrypted, identity verified"); break;
+	case TransportState::TlsUnverified: text = tr("encrypted, identity not verified"); break;
+	case TransportState::Plain: text = tr("unencrypted"); break;
+	case TransportState::PlainFallback: text = tr("unencrypted (server does not support TLS)"); break;
+	case TransportState::Failed: text = tr("failed"); break;
+	}
+
+	const auto error = controlInterface->transportError();
+	if (error != TlsError::None)
+	{
+		// the code for the administrator, no details about the peer
+		text += QStringLiteral(" – %1 (%2)").arg(tlsErrorMessage(error).toHtmlEscaped(), tlsErrorCode(error));
+	}
+
+	return tr("Connection: %1").arg(text);
 }
 
 
@@ -562,6 +603,10 @@ QString ComputerControllerListModel::computerStateDescription(const ComputerCont
 
 	case ComputerController::State::AccessControlFailed:
 		return controlInterface->accessControlDetails();
+
+	case ComputerController::State::TransportSecurityFailed:
+		// teachers make no trust decisions (05-tls.md §5.6), the error code is in the tooltip
+		return tr("Security problem – please contact your administrator");
 
 	default:
 		break;
