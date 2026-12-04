@@ -54,7 +54,7 @@ void SniffedConnection::start()
 	}
 
 	connect(m_socket, &QSslSocket::readyRead, this, [this]() { sniff(false); });
-	m_sniffTimer.start(m_server->policy().sniffTimeoutMs);
+	m_sniffTimer.start(m_server->policy().effectiveSniffTimeout());
 }
 
 
@@ -89,7 +89,7 @@ void SniffedConnection::sniff(bool sniffTimeoutExpired)
 		return;
 	}
 
-	const auto sniffTimeout = m_server->policy().sniffTimeoutMs;
+	const auto sniffTimeout = m_server->policy().effectiveSniffTimeout();
 	const auto elapsed = sniffTimeoutExpired ? qMax<qint64>(sniffTimeout, m_elapsedTimer.elapsed()) : m_elapsedTimer.elapsed();
 
 	switch (SniffClassifier::classify(m_socket->peek(SniffClassifier::PeekSize), elapsed, sniffTimeout))
