@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QImage>
 #include <QMutex>
 #include <QQueue>
@@ -130,6 +131,8 @@ public:
 
 	static constexpr int VncConnectionTag = 0x590123;
 
+	// tagged data for the libvncclient hooks of this connection; setClientData() may be called from
+	// any thread (the data is kept here, not in the rfbClient, which only the connection thread uses)
 	static void* clientData(rfbClient* client, int tag);
 	void setClientData(int tag, void* data);
 
@@ -240,6 +243,8 @@ private:
 
 	// thread and timing control
 	QMutex m_globalMutex;
+	QMutex m_clientDataMutex;
+	QHash<int, void*> m_clientData;
 	QMutex m_eventQueueMutex;
 	QWaitCondition m_throttleSleeper;
 	QWaitCondition m_updateIntervalSleeper;
