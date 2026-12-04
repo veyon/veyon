@@ -73,6 +73,18 @@ public:
 		return m_state;
 	}
 
+	// transport of the current or last connection attempt (05-tls.md §4.7); a failed connection
+	// with a transport error has the state TransportSecurityFailed
+	TransportState transportState() const
+	{
+		return m_transportState;
+	}
+
+	TlsError transportError() const
+	{
+		return m_transportError;
+	}
+
 	bool hasValidFramebuffer() const;
 
 	QSize screenSize() const;
@@ -179,6 +191,7 @@ private:
 	void restartConnection();
 
 	void updateState();
+	void updateTransportState();
 	void updateServerVersion();
 	void updateActiveFeatures();
 	void updateUser();
@@ -204,6 +217,8 @@ private:
 	Computer::NameSource m_computerNameSource{Computer::NameSource::Default};
 
 	State m_state{State::Disconnected};
+	TransportState m_transportState{TransportState::Failed};
+	TlsError m_transportError{TlsError::None};
 	QString m_userLoginName{};
 	QString m_userFullName{};
 	Veyon::Platform::SessionFunctions::SessionInfo m_sessionInfo{};
@@ -234,6 +249,7 @@ Q_SIGNALS:
 	void sessionInfoChanged();
 	void screensChanged();
 	void stateChanged();
+	void transportStateChanged();
 	void activeFeaturesChanged();
 	void propertyChanged(QUuid propertyId);
 };
