@@ -8,6 +8,7 @@
 #include "ComputerController.h"
 
 class QButtonGroup;
+class QTimer;
 class QToolButton;
 
 class VeyonMaster;
@@ -39,6 +40,10 @@ public:
 
 	ComputerControllerList selectedComputerControllers() const;
 
+	// status bar summary of computers without verified identity and the availability of features
+	// that depend on the connection security of the computers (UserLogin), 09-ui.md §7
+	void updateTransportInformation();
+
 protected:
 	void closeEvent(QCloseEvent* event) override;
 	bool eventFilter(QObject* object, QEvent* event) override;
@@ -54,11 +59,14 @@ private:
 		return int(qHash(feature.uid()));
 	}
 
+	static constexpr auto TransportInformationUpdateInterval = 200;
+
 	static constexpr const char* originalSizePropertyName()
 	{
 		return "originalSize";
 	}
 
+	void initTransportInformation();
 	void addFeaturesToToolBar();
 	void addSubFeaturesToToolButton(QToolButton* button, const Feature& parentFeature);
 
@@ -71,4 +79,7 @@ private:
 	VeyonMaster& m_master;
 
 	QButtonGroup* m_modeGroup;
+
+	QToolButton* m_securityStatusButton;
+	QTimer* m_transportInformationTimer;
 };

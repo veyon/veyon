@@ -3,6 +3,7 @@
 
 #include "ComputerControllerListModel.h"
 #include "ComputerMonitoringModel.h"
+#include "TransportStateInfo.h"
 
 #if defined(QT_TESTLIB_LIB)
 #include <QAbstractItemModelTester>
@@ -61,6 +62,18 @@ void ComputerMonitoringModel::setFilterNonEmptyUserLoginNames(bool enabled)
 
 
 
+void ComputerMonitoringModel::setFilterUnverifiedComputers(bool enabled)
+{
+	if (enabled != m_filterUnverifiedComputers)
+	{
+		beginResetModel();
+		m_filterUnverifiedComputers = enabled;
+		endResetModel();
+	}
+}
+
+
+
 bool ComputerMonitoringModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
 {
 	if (m_stateFilter != ComputerController::State::None &&
@@ -80,6 +93,18 @@ bool ComputerMonitoringModel::filterAcceptsRow(int sourceRow, const QModelIndex&
 			.isEmpty())
 	{
 		return false;
+	}
+
+	if (m_filterUnverifiedComputers)
+	{
+		const auto controller = sourceModel()
+									->data(sourceModel()->index(sourceRow, 0, sourceParent), ComputerControllerListModel::ControlInterfaceRole)
+									.value<ComputerController::Pointer>();
+		if (controller.isNull() ||
+			TransportStateInfo::lacksVerifiedIdentity(controller->transportState(), controller->isPlainLoopbackTransport()) == false)
+		{
+			return false;
+		}
 	}
 
 	return QSortFilterProxyModel::filterAcceptsRow(sourceRow, sourceParent);

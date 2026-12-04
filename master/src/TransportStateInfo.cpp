@@ -104,15 +104,20 @@ QString TransportStateInfo::failureText(TlsError error)
 
 
 
+bool TransportStateInfo::lacksVerifiedIdentity(TransportState state, bool plainLoopback)
+{
+	return state != TransportState::Unknown && state != TransportState::TlsVerified && plainLoopback == false;
+}
+
+
+
 TransportStateInfo::Summary TransportStateInfo::summarize(const QList<Entry>& entries, const TlsClientPolicy& policy)
 {
 	Summary summary;
 
 	for (const auto& entry : entries)
 	{
-		if (entry.state == TransportState::Unknown ||
-			entry.state == TransportState::TlsVerified ||
-			entry.plainLoopback)
+		if (lacksVerifiedIdentity(entry.state, entry.plainLoopback) == false)
 		{
 			continue;
 		}

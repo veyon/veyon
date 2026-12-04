@@ -9,6 +9,8 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QSplitter>
+#include <QStatusBar>
+#include <QTimer>
 
 #include "AboutDialog.h"
 #include "AccessControlProvider.h"
@@ -17,6 +19,7 @@
 #include "CheckableItemProxyModel.h"
 #include "ComputerControllerListModel.h"
 #include "ComputerManager.h"
+#include "ComputerMonitoringModel.h"
 #include "ComputerSelectPanel.h"
 #include "FeatureManager.h"
 #include "MainWindow.h"
@@ -27,6 +30,7 @@
 #include "SlideshowPanel.h"
 #include "SpotlightPanel.h"
 #include "ToolButton.h"
+#include "TransportStateInfo.h"
 #include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
@@ -40,7 +44,9 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow),
 	m_master(masterCore),
-	m_modeGroup(new QButtonGroup(this))
+	m_modeGroup(new QButtonGroup(this)),
+	m_securityStatusButton(new QToolButton(this)),
+	m_transportInformationTimer(new QTimer(this))
 {
 	ui->setupUi(this);
 
@@ -253,6 +259,7 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 
 	addFeaturesToToolBar();
 	reloadSubFeatures();
+	initTransportInformation();
 
 	const auto monitoringModeButton = m_modeGroup->button(int(qHash(VeyonCore::builtinFeatures().monitoringMode().feature().uid()))); // clazy:exclude=qt6-qhash-signature
 	if (monitoringModeButton)
@@ -330,6 +337,89 @@ void MainWindow::reloadSubFeatures()
 		if (button)
 		{
 			addSubFeaturesToToolButton(button, feature);
+		}
+	}
+}
+
+
+
+void MainWindow::initTransportInformation()
+{
+	m_securityStatusButton->setAutoRaise(true);
+	m_securityStatusButton->setCheckable(true);
+	m_securityStatusButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+	m_securityStatusButton->setIconSize(QSize(20, 20));
+	m_securityStatusButton->setIcon(QIcon(TransportStateInfo::iconResource(TransportStateInfo::Icon::Plain, VeyonCore::useDarkMode())));
+	m_securityStatusButton->setToolTip(tr("Show only computers without verified identity"));
+	m_securityStatusButton->setObjectName(QStringLiteral("securityStatusButton"));
+	m_securityStatusButton->hide();
+	ui->statusBar->insertPermanentWidget(0, m_securityStatusButton);
+
+	connect(m_securityStatusButton, &QToolButton::toggled,
+			this, [this](bool enabled) { ui->computerMonitoringWidget->setFilterUnverifiedComputers(enabled); });
+
+	// the transport of many computers changes at the start
+	m_transportInformationTimer->setSingleShot(true);
+	m_transportInformationTimer->setInterval(TransportInformationUpdateInterval);
+	connect(m_transportInformationTimer, &QTimer::timeout, this, &MainWindow::updateTransportInformation);
+
+	const auto scheduleUpdate = [this]() { m_transportInformationTimer->start(); };
+	const auto* listModel = &m_master.computerControllerListModel();
+	connect(listModel, &QAbstractItemModel::dataChanged, this,
+			[scheduleUpdate](const QModelIndex&, const QModelIndex&, const QList<int>& roles) {
+		if (roles.isEmpty() || roles.contains(ComputerControllerListModel::TransportStateRole))
+		{
+			scheduleUpdate();
+		}
+	});
+	connect(listModel, &QAbstractItemModel::rowsInserted, this, scheduleUpdate);
+	connect(listModel, &QAbstractItemModel::rowsRemoved, this, scheduleUpdate);
+	connect(listModel, &QAbstractItemModel::modelReset, this, scheduleUpdate);
+	// the computers the actions apply to (filter)
+	const auto* monitoringModel = m_master.computerMonitoringModel();
+	connect(monitoringModel, &QAbstractItemModel::rowsInserted, this, scheduleUpdate);
+	connect(monitoringModel, &QAbstractItemModel::rowsRemoved, this, scheduleUpdate);
+	connect(monitoringModel, &QAbstractItemModel::modelReset, this, scheduleUpdate);
+
+	updateTransportInformation();
+}
+
+
+
+void MainWindow::updateTransportInformation()
+{
+	// status bar: computers without verified identity
+	const auto policy = TlsClientPolicy::fromConfiguration();
+	QList<TransportStateInfo::Entry> entries;
+	const auto& computerControllers = m_master.allComputerControllers();
+	entries.reserve(computerControllers.size());
+	for (const auto& computerController : computerControllers)
+	{
+		entries.append({computerController->transportState(), computerController->isPlainLoopbackTransport()});
+	}
+
+	const auto text = TransportStateInfo::summaryText(TransportStateInfo::summarize(entries, policy));
+	m_securityStatusButton->setText(text);
+	if (text.isEmpty())
+	{
+		// don't keep a filter that can't be switched off
+		m_securityStatusButton->setChecked(false);
+	}
+	m_securityStatusButton->setVisible(text.isEmpty() == false);
+
+	// actions that need verified connection security
+	const auto targetComputerControllers = m_master.filteredComputerControllers();
+	for (const auto& feature : m_master.features())
+	{
+		if (feature.testFlag(Feature::Flag::Meta))
+		{
+			continue;
+		}
+
+		const auto button = ui->toolBar->findChild<ToolButton*>(feature.name());
+		if (button)
+		{
+			button->setUnavailableReason(VeyonCore::featureManager().unavailableReason(feature.uid(), targetComputerControllers));
 		}
 	}
 }
