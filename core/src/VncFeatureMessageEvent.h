@@ -15,6 +15,11 @@ public:
 
 	void fire(rfbClient* client) override;
 
+	bool carriesCredentials() const override
+	{
+		return m_featureMessage.carriesCredentials();
+	}
+
 private:
 	FeatureMessage m_featureMessage;
 };

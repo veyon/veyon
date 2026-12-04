@@ -132,6 +132,12 @@ public:
 		return allowsLogonCredentials(m_state, m_parameters.policy);
 	}
 
+	// credential arguments on the current connection with the configured policy (connection thread only)
+	bool allowsCredentialArguments() const
+	{
+		return allowsCredentialArguments(m_state, m_parameters.policy);
+	}
+
 	// SHA-256 of the SPKI of the certificate the peer presented in the TLS handshake of the current
 	// connection (key file authentication bound to the server identity, 05-tls.md §6b); empty
 	// without TLS (connection thread only)
