@@ -452,6 +452,23 @@ private Q_SLOTS:
 		messageBox->close();
 	}
 
+	// a malformed pin is refused with its own message (review F7)
+	void demoClientWithMalformedPin()
+	{
+		if (claimFreshWorker(WorkerState::DemoClient) == false)
+		{
+			QSKIP("needs a demo plugin with unused worker state - run this test function on its own");
+		}
+
+		startDemoClient(QStringLiteral("sha256:1234"));
+
+		const auto messageBox = visibleMessageBox();
+		QVERIFY(messageBox);
+		QVERIFY2(messageBox->text().contains(QLatin1String("identity of the demo server")), qPrintable(messageBox->text()));
+		QVERIFY(hasDemoWindow() == false);
+		messageBox->close();
+	}
+
 	void workerReportsOnlyThePin()
 	{
 		if (claimFreshWorker(WorkerState::DemoServer) == false)

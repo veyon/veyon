@@ -1019,12 +1019,22 @@ void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 	const auto tlsClientPolicy = DemoTls::clientPolicy(demoServerCertificatePin, TlsConfiguration::clientMode(VeyonCore::config()));
 	if (tlsClientPolicy.has_value() == false)
 	{
-		vCritical() << "not connecting to demo server" << demoServerHost << "without TLS since TLS is required";
 		m_demoClientRefused = true;
 
-		auto messageBox = new QMessageBox(QMessageBox::Critical, tr("Veyon Demo"),
-										  tr("The demo can't be shown since it is not transmitted encrypted, "
-											 "but encrypted connections are required by the configuration."));
+		QString message;
+		if (demoServerCertificatePin.isEmpty())
+		{
+			vCritical() << "not connecting to demo server" << demoServerHost << "without TLS since TLS is required";
+			message = tr("The demo can't be shown since it is not transmitted encrypted, "
+						 "but encrypted connections are required by the configuration.");
+		}
+		else
+		{
+			vCritical() << "not connecting to demo server" << demoServerHost << "with a malformed certificate pin";
+			message = tr("The demo can't be shown since the identity of the demo server can't be verified.");
+		}
+
+		auto messageBox = new QMessageBox(QMessageBox::Critical, tr("Veyon Demo"), message);
 		messageBox->setAttribute(Qt::WA_DeleteOnClose);
 		messageBox->show();
 		VeyonCore::platform().coreFunctions().raiseWindow(messageBox, false);

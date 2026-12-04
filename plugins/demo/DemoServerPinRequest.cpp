@@ -85,7 +85,7 @@ void DemoServerPinRequest::handleServerStatus(const QString& requestId, const QS
 	else
 	{
 		vWarning() << "demo server reported an invalid certificate pin";
-		fail(serverErrorMessage(DemoTls::ServerError::KeyGenerationFailed));
+		fail(tr("The demo server reported an invalid identity."));
 	}
 }
 
