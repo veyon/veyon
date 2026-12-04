@@ -38,6 +38,8 @@ constexpr int Timeout = 15000;
 constexpr auto Username = "teacher";
 constexpr auto Password = "Password-4e8a";
 constexpr auto KeyName = "teacher";
+constexpr auto CredentialMarker = "CredentialMarker-5b0e";
+constexpr auto OtherMarker = "OtherMarker-c7d2";
 
 QList<QVariantList> parseMessages(const QByteArray& data)
 {
@@ -267,6 +269,62 @@ private:
 	int m_relayedConnectionCount = 0;
 };
 
+
+// forwards TCP connections unchanged, the n-th one to the n-th upstream port (the last one for
+// all further connections); can cut a connection like an attacker resetting it
+class SwitchingProxy : public QObject
+{
+	Q_OBJECT
+public:
+	explicit SwitchingProxy(const QList<quint16>& upstreamPorts) :
+		m_upstreamPorts(upstreamPorts)
+	{
+		connect(&m_server, &QTcpServer::newConnection, this, [this]() {
+			while (m_server.hasPendingConnections())
+			{
+				auto client = m_server.nextPendingConnection();
+				client->setParent(this);
+				auto upstream = new QTcpSocket(this);
+				const auto index = std::min<qsizetype>(m_connections.size(), m_upstreamPorts.size() - 1);
+				m_connections.append(qMakePair(client, upstream));
+				connect(client, &QTcpSocket::readyRead, upstream, [client, upstream]() { upstream->write(client->readAll()); });
+				connect(upstream, &QTcpSocket::readyRead, client, [client, upstream]() { client->write(upstream->readAll()); });
+				connect(upstream, &QTcpSocket::disconnected, client, &QTcpSocket::disconnectFromHost);
+				connect(client, &QTcpSocket::disconnected, upstream, &QTcpSocket::disconnectFromHost);
+				upstream->connectToHost(QHostAddress::LocalHost, m_upstreamPorts.at(index));
+				// the client may send before the upstream connection is established
+				connect(upstream, &QTcpSocket::connected, client, [client, upstream]() { upstream->write(client->readAll()); });
+			}
+		});
+	}
+
+	bool listen()
+	{
+		return m_server.listen(QHostAddress::LocalHost);
+	}
+
+	quint16 port() const
+	{
+		return m_server.serverPort();
+	}
+
+	int connectionCount() const
+	{
+		return m_connections.size();
+	}
+
+	void reset(int index)
+	{
+		m_connections[index].first->abort();
+		m_connections[index].second->abort();
+	}
+
+private:
+	QTcpServer m_server;
+	const QList<quint16> m_upstreamPorts;
+	QList<QPair<QTcpSocket*, QTcpSocket*>> m_connections;
+};
+
 } // namespace
 
 
@@ -311,6 +369,25 @@ private:
 			break;
 		}
 		return policy;
+	}
+
+	// a plain-only server (like 4.11): the master falls back to plain (PlainFallback)
+	static TlsServerPolicy plainServerPolicy()
+	{
+		auto policy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Disabled, nullptr);
+		policy.sniffTimeoutMs = 100;
+		return policy;
+	}
+
+	static void sendMarkerMessage(ComputerConnection* connection, const char* marker, bool carriesCredentials)
+	{
+		FeatureMessage message{Feature::Uid(QStringLiteral("2f0bd5a1-1b62-4d41-9d1c-6f2d0f0e6c11"))};
+		message.addArgument(0, QByteArray(marker));
+		if (carriesCredentials)
+		{
+			message.setCarriesCredentials();
+		}
+		connection->sendFeatureMessage(message);
 	}
 
 	TlsServerPolicy serverPolicy(const TlsHostCredentials& credentials) const
@@ -570,6 +647,103 @@ private Q_SLOTS:
 		QVERIFY(publicKey.verifyMessage(CryptoCore::boundKeyAuthenticationMessage(challenge, spkiSha256(*m_credentialsA)),
 										signature, CryptoCore::DefaultSignatureAlgorithm) == false);
 		QVERIFY(publicKey.verifyMessage(challenge, signature, CryptoCore::DefaultSignatureAlgorithm) == false);
+
+		stopMaster(connection);
+	}
+
+	// messages with credentials (UserLogin) are checked again right before sending, against the
+	// transport they actually go out on (05-tls.md §7)
+	void credentialMessageAtSendTime_data()
+	{
+		QTest::addColumn<bool>("tlsServer");
+		QTest::addColumn<int>("clientMode");
+		QTest::addColumn<int>("trustAnchor");
+		QTest::addColumn<VeyonCore::TlsCredentialPolicy>("credentialPolicy");
+		QTest::addColumn<TransportState>("transportState");
+		QTest::addColumn<bool>("sent");
+
+		using Policy = VeyonCore::TlsCredentialPolicy;
+		const auto prefer = int(VeyonCore::TlsClientMode::Prefer);
+		QTest::newRow("PlainFallback") << false << prefer << int(TrustAnchor::None) << Policy::Always
+									   << TransportState::PlainFallback << false;
+		QTest::newRow("Plain") << true << int(VeyonCore::TlsClientMode::Disabled) << int(TrustAnchor::None) << Policy::Always
+							   << TransportState::Plain << false;
+		QTest::newRow("TlsUnverified, never") << true << prefer << int(TrustAnchor::None) << Policy::Never
+											  << TransportState::TlsUnverified << false;
+		QTest::newRow("TlsUnverified, auto") << true << prefer << int(TrustAnchor::None) << Policy::Auto
+											 << TransportState::TlsUnverified << true;
+		QTest::newRow("TlsVerified") << true << prefer << int(TrustAnchor::Ca) << Policy::Never
+									 << TransportState::TlsVerified << true;
+	}
+
+	void credentialMessageAtSendTime()
+	{
+		QFETCH(bool, tlsServer);
+		QFETCH(int, clientMode);
+		QFETCH(int, trustAnchor);
+		QFETCH(VeyonCore::TlsCredentialPolicy, credentialPolicy);
+		QFETCH(TransportState, transportState);
+		QFETCH(bool, sent);
+		requireTls();
+
+		TestVeyonServer server(tlsServer ? serverPolicy(*m_credentialsA) : plainServerPolicy());
+		QVERIFY(server.listen());
+
+		auto connection = startMaster(server.port(),
+									  policy(VeyonCore::TlsClientMode(clientMode), TrustAnchor(trustAnchor), credentialPolicy),
+									  new TestAuthenticationProxy(AuthType::KeyFile, keyFileCredentials()));
+		auto vncConnection = connection->vncConnection();
+		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->state(), VncConnection::State::Connected, Timeout);
+		QCOMPARE(vncConnection->transportState(), transportState);
+
+		// sent in this order, so the credential message is handled when the other one arrives
+		sendMarkerMessage(connection, CredentialMarker, true);
+		sendMarkerMessage(connection, OtherMarker, false);
+
+		// a plain-only server sees the master's TLS attempt first
+		QTRY_VERIFY_WITH_TIMEOUT(server.receivedOnAllConnections().contains(OtherMarker), Timeout);
+		QCOMPARE(server.receivedOnAllConnections().contains(CredentialMarker), sent);
+
+		stopMaster(connection);
+	}
+
+	// a message with credentials queued for a TLS connection is not sent on the next connection,
+	// which an attacker forced to plain by resetting the first one
+	void queuedCredentialMessageNotSentAfterReconnect()
+	{
+		requireTls();
+		TestVeyonServer tlsServer(serverPolicy(*m_credentialsA));
+		QVERIFY(tlsServer.listen());
+		TestVeyonServer plainServer(plainServerPolicy());
+		QVERIFY(plainServer.listen());
+		SwitchingProxy proxy({tlsServer.port(), plainServer.port()});
+		QVERIFY(proxy.listen());
+
+		auto connection = startMaster(proxy.port(),
+									  policy(VeyonCore::TlsClientMode::Prefer, TrustAnchor::None, VeyonCore::TlsCredentialPolicy::Always),
+									  new TestAuthenticationProxy(AuthType::KeyFile, keyFileCredentials()));
+		auto vncConnection = connection->vncConnection();
+		// the connection thread then waits for server messages long enough to keep events queued
+		vncConnection->setFramebufferUpdateInterval(1000);
+		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->state(), VncConnection::State::Connected, Timeout);
+		QCOMPARE(vncConnection->transportState(), TransportState::TlsUnverified);
+
+		sendMarkerMessage(connection, CredentialMarker, true);
+		sendMarkerMessage(connection, OtherMarker, false);
+		QVERIFY(vncConnection->isEventQueueEmpty() == false);
+
+		proxy.reset(0);
+
+		QTRY_VERIFY_WITH_TIMEOUT(plainServer.connectionCount() >= 1 &&
+									 vncConnection->state() == VncConnection::State::Connected &&
+									 vncConnection->transportState() == TransportState::PlainFallback,
+								 Timeout);
+		QTest::qWait(500);
+		QVERIFY(vncConnection->isEventQueueEmpty());
+		QVERIFY(tlsServer.receivedOnAllConnections().contains(CredentialMarker) == false);
+		QVERIFY(plainServer.receivedOnAllConnections().contains(CredentialMarker) == false);
+		// queued events of the old connection are discarded altogether
+		QVERIFY(plainServer.receivedOnAllConnections().contains(OtherMarker) == false);
 
 		stopMaster(connection);
 	}
