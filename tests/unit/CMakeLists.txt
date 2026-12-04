@@ -604,7 +604,8 @@ if(WITH_TESTS AND VEYON_BUILD_MACOS)
 	endforeach()
 
 	# windows, presentation options and the menu bar need the window server
-	set_tests_properties(MacOSCoreFunctionsTest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=cocoa TIMEOUT 900)
+	# a hanging case fails after a minute with its name instead of running into the timeout of the whole test
+	set_tests_properties(MacOSCoreFunctionsTest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=cocoa;QTEST_FUNCTION_TIMEOUT=60000" TIMEOUT 900)
 
 endif()
 

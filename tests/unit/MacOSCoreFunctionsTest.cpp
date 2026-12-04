@@ -1210,6 +1210,8 @@ private Q_SLOTS:
 			auto box = new QMessageBox(QMessageBox::Information, QStringLiteral("Message from teacher"), QStringLiteral("text"));
 			box->setTextFormat(Qt::RichText);
 			box->setTextInteractionFlags(Qt::TextBrowserInteraction | Qt::TextSelectableByKeyboard);
+			// like TextMessageFeaturePlugin: the native message box would block show() until it is closed
+			box->setOption(QMessageBox::Option::DontUseNativeDialog);
 			window.reset(box);
 		}
 		else if (kind == QLatin1String("dialog"))
