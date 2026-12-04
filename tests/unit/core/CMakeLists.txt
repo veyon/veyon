@@ -339,6 +339,7 @@ if(WITH_TESTS)
 	# the master's TLS transport and the real server authentication (05-tls.md §6, §6b)
 	add_executable(VeyonAuthenticationTlsTest
 		VeyonAuthenticationTlsTest.cpp
+		TestVeyonServer.h
 		TlsTestHostCredentials.h
 		PkiTestCertificates.h
 		${CMAKE_SOURCE_DIR}/server/src/ServerAuthenticationManager.cpp

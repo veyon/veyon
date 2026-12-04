@@ -12,17 +12,14 @@
 #include "AuthenticationProxy.h"
 #include "ComputerConnection.h"
 #include "CryptoCore.h"
-#include "ServerAuthenticationManager.h"
+#include "TestVeyonServer.h"
 #include "TlsSniffingServer.h"
 #include "TlsTestHostCredentials.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
-#include "VncServerClient.h"
-#include "VncServerProtocol.h"
 
 #include <memory>
-#include <vector>
 
 // Credential rule (05-tls.md §6) and key file authentication bound to the server identity (§6b)
 // end to end: a real master connection (ComputerConnection with VncConnection and its TLS
@@ -36,29 +33,11 @@ namespace {
 const auto RfbBanner = QByteArrayLiteral("RFB 003.008\n");
 // client version (12 bytes) and chosen security type (1 byte)
 constexpr qsizetype RfbHandshakeSize = 13;
-constexpr int PreAuthTimeout = 30000;
 constexpr int Timeout = 15000;
 
 constexpr auto Username = "teacher";
 constexpr auto Password = "Password-4e8a";
 constexpr auto KeyName = "teacher";
-
-ConnectionLimiter::Config connectionLimits()
-{
-	return ConnectionLimiter::Config{64, 64, 1, 0};
-}
-
-// ServerInit for a 16x16 framebuffer, 32 bpp, depth 24, true colour, name "test"
-QByteArray serverInitMessage()
-{
-	return QByteArray::fromHex("00100010"
-							   "20180001"
-							   "00ff00ff00ff"
-							   "100800"
-							   "000000"
-							   "00000004") +
-		QByteArrayLiteral("test");
-}
 
 QList<QVariantList> parseMessages(const QByteArray& data)
 {
@@ -104,107 +83,6 @@ private:
 };
 
 
-// VeyonServerProtocol without access control
-class TestServerProtocol : public VncServerProtocol
-{
-public:
-	TestServerProtocol(QTcpSocket* socket, VncServerClient* client, ServerAuthenticationManager& authenticationManager) :
-		VncServerProtocol(socket, client),
-		m_authenticationManager(authenticationManager)
-	{
-	}
-
-	QVector<RfbVeyonAuth::Type> supportedAuthTypes() const override
-	{
-		return m_authenticationManager.supportedAuthTypes(VeyonCore::isSecureTransport(socket()));
-	}
-
-	void processAuthenticationMessage(VariantArrayMessage& message) override
-	{
-		m_authenticationManager.processAuthenticationMessage(client(), message);
-	}
-
-	void performAccessControl() override
-	{
-		client()->setAccessControlState(VncServerClient::AccessControlState::Successful);
-	}
-
-private:
-	ServerAuthenticationManager& m_authenticationManager;
-};
-
-
-// a Veyon 4.12 session server: TLS optional, real authentication, no access control, empty framebuffer
-class TestVeyonServer : public QObject
-{
-	Q_OBJECT
-public:
-	explicit TestVeyonServer(const TlsServerPolicy& policy) :
-		m_server(policy, connectionLimits(), PreAuthTimeout),
-		m_authenticationManager(this)
-	{
-		connect(&m_server, &QTcpServer::newConnection, this, [this]() {
-			while (m_server.hasPendingConnections())
-			{
-				auto socket = m_server.nextPendingConnection();
-				m_server.reportAuthenticationResult(socket, true);
-				socket->setParent(this);
-
-				auto connection = std::make_unique<Connection>();
-				connection->secureTransport = VeyonCore::isSecureTransport(socket);
-				connection->protocol = std::make_unique<TestServerProtocol>(socket, &connection->client, m_authenticationManager);
-				connection->protocol->setServerInitMessage(serverInitMessage());
-				auto protocol = connection->protocol.get();
-				connect(socket, &QTcpSocket::readyRead, this, [protocol]() {
-					while (protocol->read())
-					{
-					}
-				});
-				protocol->start();
-				m_connections.push_back(std::move(connection));
-			}
-		});
-	}
-
-	bool listen()
-	{
-		return m_server.listen(QHostAddress::LocalHost);
-	}
-
-	quint16 port() const
-	{
-		return m_server.serverPort();
-	}
-
-	int connectionCount() const
-	{
-		return int(m_connections.size());
-	}
-
-	bool secureTransport(int index) const
-	{
-		return m_connections.at(size_t(index))->secureTransport;
-	}
-
-	const VncServerClient& client(int index) const
-	{
-		return m_connections.at(size_t(index))->client;
-	}
-
-private:
-	struct Connection
-	{
-		VncServerClient client;
-		std::unique_ptr<TestServerProtocol> protocol;
-		bool secureTransport = false;
-	};
-
-	TlsSniffingServer m_server;
-	ServerAuthenticationManager m_authenticationManager;
-	std::vector<std::unique_ptr<Connection>> m_connections;
-};
-
-
 // a rogue listener speaking the Veyon authentication like a server up to what the master sends
 // after the authentication type: the public key of its own RSA key (Logon) or a challenge (key file)
 class RogueServer : public QObject
@@ -232,7 +110,7 @@ public:
 
 	bool listenTls(const TlsServerPolicy& policy)
 	{
-		m_tlsServer = std::make_unique<TlsSniffingServer>(policy, connectionLimits(), PreAuthTimeout);
+		m_tlsServer = std::make_unique<TlsSniffingServer>(policy, TestVeyonServer::connectionLimits(), TestVeyonServer::PreAuthTimeout);
 		connect(m_tlsServer.get(), &QTcpServer::newConnection, this, [this]() {
 			while (m_tlsServer->hasPendingConnections())
 			{
@@ -326,7 +204,7 @@ class TlsRelay : public QObject
 	Q_OBJECT
 public:
 	TlsRelay(const TlsServerPolicy& policy, quint16 targetPort) :
-		m_server(policy, connectionLimits(), PreAuthTimeout),
+		m_server(policy, TestVeyonServer::connectionLimits(), TestVeyonServer::PreAuthTimeout),
 		m_targetPort(targetPort)
 	{
 		connect(&m_server, &QTcpServer::newConnection, this, [this]() {
