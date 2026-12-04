@@ -348,6 +348,7 @@ if(WITH_TESTS)
 	# the master's TLS transport and the real server authentication (05-tls.md §6, §6b)
 	add_executable(VeyonAuthenticationTlsTest
 		VeyonAuthenticationTlsTest.cpp
+		TestNetworkProxy.h
 		TestVeyonServer.h
 		TlsTestHostCredentials.h
 		PkiTestCertificates.h

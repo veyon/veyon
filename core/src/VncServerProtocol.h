@@ -92,5 +92,9 @@ private:
 
 	QByteArray m_serverInitMessage;
 
+	// offered to the client and checked against its choice: evaluated once per connection, so that
+	// offer and acceptance can't differ (e.g. after a configuration change)
+	QVector<RfbVeyonAuth::Type> m_offeredAuthTypes;
+
 	QTimer m_accessControlDetailsSendTimer;
 };

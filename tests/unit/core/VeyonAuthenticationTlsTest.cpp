@@ -13,6 +13,7 @@
 #include "AuthenticationProxy.h"
 #include "ComputerConnection.h"
 #include "CryptoCore.h"
+#include "TestNetworkProxy.h"
 #include "TestVeyonServer.h"
 #include "TlsSniffingServer.h"
 #include "TlsTestHostCredentials.h"
@@ -350,6 +351,79 @@ private:
 	const QList<quint16> m_upstreamPorts;
 	QList<QPair<QTcpSocket*, QTcpSocket*>> m_connections;
 };
+
+} // namespace
+
+
+
+namespace {
+
+struct PlainClientResult
+{
+	QVariantList offeredAuthTypes;
+	bool closedByServer = false;
+};
+
+// a plain client (like a 4.11 master) from the given address that chooses chosenAuthType
+PlainClientResult runPlainClient(const QHostAddress& address, quint16 port, AuthType chosenAuthType)
+{
+	PlainClientResult result;
+	std::unique_ptr<QThread> thread(QThread::create([&]() {
+		QTcpSocket client;
+		client.setProxy(QNetworkProxy::NoProxy);
+		client.connectToHost(address, port);
+		if (client.waitForConnected(Timeout) == false)
+		{
+			return;
+		}
+		const auto read = [&client](qsizetype size) {
+			QByteArray data;
+			for (int i = 0; i < 100 && data.size() < size; ++i)
+			{
+				if (client.bytesAvailable() == 0)
+				{
+					client.waitForReadyRead(100);
+				}
+				data += client.read(size - data.size());
+			}
+			return data;
+		};
+		// the sniffing server sends the banner after its sniff timeout
+		if (read(RfbBanner.size()) != RfbBanner)
+		{
+			return;
+		}
+		client.write(RfbBanner);
+		if (read(2) != QByteArray("\x01\x28", 2))
+		{
+			return;
+		}
+		client.write(QByteArray(1, rfbSecTypeVeyon));
+		QByteArray received;
+		for (int i = 0; i < 100 && parseMessages(received).isEmpty(); ++i)
+		{
+			client.waitForReadyRead(100);
+			received += client.readAll();
+		}
+		result.offeredAuthTypes = parseMessages(received).value(0);
+
+		(void)VariantArrayMessage(&client).write(int(chosenAuthType)).write(QString::fromLatin1(Username)).send();
+		client.flush();
+		for (int i = 0; i < 50 && client.state() == QAbstractSocket::ConnectedState; ++i)
+		{
+			client.waitForReadyRead(100);
+			(void)client.readAll();
+		}
+		result.closedByServer = client.state() != QAbstractSocket::ConnectedState;
+	}));
+	thread->start();
+	while (thread->isFinished() == false)
+	{
+		QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+	}
+	thread->wait();
+	return result;
+}
 
 } // namespace
 
@@ -1029,6 +1103,90 @@ private Q_SLOTS:
 		}
 
 		stopMaster(connection);
+	}
+
+	// ----- authentication types offered by the server (05-tls.md §7, real loopback determination)
+
+	// Logon on plain connections with a trust anchor: offered to loopback peers only (they verify
+	// credentials through LocalCredentialsVerifier), and a client choosing it anyway is rejected
+	void logonOfferedOnPlainConnections_data()
+	{
+		QTest::addColumn<bool>("loopback");
+		QTest::addColumn<bool>("logonOffered");
+		QTest::newRow("loopback") << true << true;
+		QTest::newRow("other address") << false << false;
+	}
+
+	void logonOfferedOnPlainConnections()
+	{
+		QFETCH(bool, loopback);
+		QFETCH(bool, logonOffered);
+		requireTls();
+
+		const auto address = loopback ? QHostAddress(QHostAddress::LocalHost) : TestNetworkProxy::nonLoopbackAddress();
+		if (address.isNull())
+		{
+			QSKIP("no non-loopback address on this computer");
+		}
+
+		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::LogonAuthentication);
+		VeyonCore::config().setTlsCaCertificate(QString::fromLatin1(m_caCertificate.toPem()));
+		const auto restoreConfiguration = qScopeGuard([]() {
+			VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
+			VeyonCore::config().setTlsCaCertificate({});
+		});
+
+		TestVeyonServer server(serverPolicy(*m_credentialsA));
+		QVERIFY(server.listen(address));
+
+		const auto result = runPlainClient(address, server.port(), AuthType::Logon);
+		QCOMPARE(result.offeredAuthTypes.value(0).toInt(), logonOffered ? 1 : 0);
+		QCOMPARE(result.offeredAuthTypes.contains(int(AuthType::Logon)), logonOffered);
+		QCOMPARE(server.connectionCount(), 1);
+		QVERIFY(server.secureTransport(0) == false);
+		if (logonOffered == false)
+		{
+			// chosen although not offered
+			QVERIFY(result.closedByServer);
+			QVERIFY(server.client(0).authType() != AuthType::Logon);
+			QVERIFY(server.client(0).authState() != VncServerClient::AuthState::Successful);
+		}
+	}
+
+	// the loopback determination covers IPv4-mapped peers (dual-stack listener)
+	void ipv4MappedLoopbackPeer()
+	{
+		QVERIFY(QHostAddress(QStringLiteral("::ffff:127.0.0.1")).isLoopback());
+		QVERIFY(QHostAddress(QStringLiteral("::ffff:192.0.2.1")).isLoopback() == false);
+		requireTls();
+
+		// a dual-stack listener sees IPv4 peers as IPv4-mapped addresses (where the OS has dual-stack sockets)
+		QTcpServer dualStackServer;
+		if (dualStackServer.listen(QHostAddress::Any))
+		{
+			QTcpSocket client;
+			client.connectToHost(QHostAddress::LocalHost, dualStackServer.serverPort());
+			QVERIFY(dualStackServer.waitForNewConnection(Timeout));
+			const auto peerAddress = dualStackServer.nextPendingConnection()->peerAddress();
+			QVERIFY2(peerAddress.isLoopback(), qPrintable(peerAddress.toString()));
+		}
+
+		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::LogonAuthentication);
+		VeyonCore::config().setTlsCaCertificate(QString::fromLatin1(m_caCertificate.toPem()));
+		const auto restoreConfiguration = qScopeGuard([]() {
+			VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
+			VeyonCore::config().setTlsCaCertificate({});
+		});
+
+		TestVeyonServer server(serverPolicy(*m_credentialsA));
+		if (server.listen(QHostAddress::Any) == false)
+		{
+			QSKIP("no dual-stack listener");
+		}
+
+		const auto result = runPlainClient(QHostAddress(QHostAddress::LocalHost), server.port(), AuthType::Logon);
+		QCOMPARE(server.connectionCount(), 1);
+		QVERIFY(result.offeredAuthTypes.contains(int(AuthType::Logon)));
 	}
 
 	// a master without TLS (like 4.11) against a 4.12 server: KeyFile on the plain connection
