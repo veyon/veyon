@@ -901,6 +901,60 @@ private Q_SLOTS:
 		QCOMPARE(server.secureTransport(), QList<bool>{true});
 	}
 
+	// a send() while more than ReadBufferSize arrives fills the read buffer; the read paused by the full
+	// buffer resumes through a queued call, which the connection thread (no event loop) has to process
+	// itself, or the rest stays undecrypted until the read timeout
+	void moreThanReadBufferAroundSend()
+	{
+		requireTls();
+		const auto payloadSize = int(VncClientTransport::ReadBufferSize * 3 / 2);
+		QByteArray payload(payloadSize, Qt::Uninitialized);
+		for (int i = 0; i < payloadSize; ++i)
+		{
+			payload[i] = char(i * 13 + i / 1000);
+		}
+
+		TestServer server;
+		QVERIFY(listenTls(server, [&payload](QTcpSocket* socket) { socket->write(RfbBanner + payload); }));
+
+		QByteArray received;
+		bool sent = false;
+		qint64 elapsed = 0;
+		const auto port = server.port();
+		runInThread([&]() {
+			// read timeout 5 s: a stall shows as a much longer read
+			Client client(parameters(policy(VeyonCore::TlsClientMode::Prefer)), 10, 5);
+			if (client.connect(QStringLiteral("127.0.0.1"), port) == false || client.read(int(RfbBanner.size())) != RfbBanner)
+			{
+				return;
+			}
+			// everything has arrived at this computer before the client writes
+			QThread::msleep(500);
+			// long enough for the write to wait, which reads meanwhile
+			const QByteArray message(int(VncClientTransport::ReadBufferSize * 4), 'm');
+			sent = WriteToRFBServer(client.client, message.constData(), int(message.size()));
+
+			QElapsedTimer timer;
+			timer.start();
+			static constexpr int ChunkSize = 65536;
+			while (received.size() < payloadSize)
+			{
+				const auto chunk = client.read(std::min<int>(ChunkSize, payloadSize - int(received.size())));
+				if (chunk.isEmpty())
+				{
+					break;
+				}
+				received += chunk;
+			}
+			elapsed = timer.elapsed();
+		});
+
+		QVERIFY(sent);
+		QCOMPARE(received.size(), payload.size());
+		QVERIFY(received == payload);
+		QVERIFY2(elapsed < 3000, QByteArray::number(elapsed).constData());
+	}
+
 	void disabledIsPlain()
 	{
 		TestServer server;

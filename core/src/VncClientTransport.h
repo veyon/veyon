@@ -209,6 +209,7 @@ private:
 	// non-authoritative address
 	void setState(State state, TlsError error, const QString& verifiedName = {});
 
+	void resumeDecryption();
 	int receive(char* buffer, unsigned int size);
 	bool send(rfbClient* client, const char* buffer, unsigned int size);
 	int wait(unsigned int microseconds);

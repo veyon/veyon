@@ -5,6 +5,7 @@
 #include <winsock2.h>
 #endif
 
+#include <QCoreApplication>
 #include <QDeadlineTimer>
 #include <QHostAddress>
 #include <QHostInfo>
@@ -629,8 +630,22 @@ void VncClientTransport::setState(State state, TlsError error, const QString& ve
 
 
 
+void VncClientTransport::resumeDecryption()
+{
+	// with a full read buffer QSslSocket stops decrypting and resumes through a queued call after a
+	// read; this thread has no event loop, and waitForReadyRead() only waits for new network data
+	if (m_socket->bytesAvailable() <= 0 && m_socket->encryptedBytesAvailable() > 0)
+	{
+		QCoreApplication::sendPostedEvents(m_socket.get(), QEvent::MetaCall);
+	}
+}
+
+
+
 int VncClientTransport::receive(char* buffer, unsigned int size)
 {
+	resumeDecryption();
+
 	if (m_socket->bytesAvailable() <= 0 && m_socket->state() == QAbstractSocket::ConnectedState)
 	{
 		// process what arrived meanwhile without blocking; libvncclient waits via wait() otherwise
@@ -684,6 +699,8 @@ bool VncClientTransport::send(rfbClient* client, const char* buffer, unsigned in
 
 int VncClientTransport::wait(unsigned int microseconds)
 {
+	resumeDecryption();
+
 	// decrypted data that is already buffered does not make the socket readable; libvncclient's own
 	// buffer is not reported (as with the default transport, libvncserver commit 30860286)
 	if (m_socket->bytesAvailable() > 0 || m_socket->state() != QAbstractSocket::ConnectedState)
