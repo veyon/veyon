@@ -41,6 +41,17 @@ MacOSServerProcess::MacOSServerProcess(uid_t userId, const QString& serverPath, 
 		}
 	});
 
+	// a launcher or helper which hangs before reporting the process ID must not keep the session without server
+	m_startTimer.setSingleShot(true);
+	m_startTimer.setInterval(StartTimeout);
+	connect(&m_startTimer, &QTimer::timeout, this, [this]() {
+		if (m_serverProcessId <= 0 && m_launcher.state() != QProcess::NotRunning)
+		{
+			cancelStart("no process ID reported in time");
+			m_launcher.kill();
+		}
+	});
+
 	m_exitPollTimer.setInterval(ExitPollInterval);
 	connect(&m_exitPollTimer, &QTimer::timeout, this, &MacOSServerProcess::checkServerExited);
 }
@@ -74,6 +85,7 @@ void MacOSServerProcess::start(const CredentialsProvider& credentialsProvider)
 	m_startCancelled = false;
 
 	m_launcher.setArguments(MacOSServerLauncher::launchArguments(m_userId, m_helperPath, m_serverPath, m_serverArguments));
+	m_startTimer.start();
 	m_launcher.start();
 }
 
@@ -222,6 +234,7 @@ void MacOSServerProcess::confirmStart(pid_t processId)
 	}
 
 	m_serverProcessId = processId;
+	m_startTimer.stop();
 
 	m_launcher.write(&MacOSServerLauncher::ContinueByte, 1);
 	m_launcher.write(credentialsLine->constData(), credentialsLine->size());
@@ -247,6 +260,8 @@ void MacOSServerProcess::cancelStart(const char* reason)
 
 void MacOSServerProcess::handleLauncherFinished()
 {
+	m_startTimer.stop();
+
 	// launchctl usually waits for the helper (and therefore the server) to exit, but if it executed the helper
 	// directly or left it running on its own, the server outlives the launcher
 	if (m_serverProcessId > 0 && isServerAlive())

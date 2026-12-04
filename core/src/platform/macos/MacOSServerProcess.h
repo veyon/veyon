@@ -58,6 +58,8 @@ Q_SIGNALS:
 
 private:
 	static constexpr int ExitPollInterval = 1000;
+	// for launchctl and the helper to report the process ID
+	static constexpr int StartTimeout = 30000;
 	static constexpr int WaitInterval = 100;
 
 	void readLauncherOutput();
@@ -74,6 +76,7 @@ private:
 
 	QProcess m_launcher{};
 	QTimer m_exitPollTimer{};
+	QTimer m_startTimer{};
 	CredentialsProvider m_credentialsProvider{};
 	QByteArray m_launcherOutput{};
 	pid_t m_serverProcessId{-1};
