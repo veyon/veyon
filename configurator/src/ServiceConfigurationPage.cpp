@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QDir>
 #include <QFileInfo>
 #include <QLocale>
 #include <QMessageBox>
@@ -154,8 +155,16 @@ void ServiceConfigurationPage::updateHostCertificateStatus(bool force)
 	m_hostCertificateFileStamp = fileStamp;
 
 	const auto status = TlsHostCredentials::status(VeyonCore::config());
+	// TLS/HostCertificateFile set to something else than the default location
+	const auto isCustomPath = VeyonCore::config().tlsHostCertificateFile().trimmed().isEmpty() == false &&
+		QFileInfo(certificateFile.absoluteFilePath()) !=
+			QFileInfo(TlsHostCredentials::defaultCertificateFilePath());
 
 	QStringList lines;
+	if (isCustomPath)
+	{
+		lines.append(tr("File: %1").arg(QDir::toNativeSeparators(certificateFile.absoluteFilePath())));
+	}
 	switch (status.kind)
 	{
 	case Kind::SelfSigned: lines.append(tr("self-signed (created automatically)")); break;
@@ -179,7 +188,7 @@ void ServiceConfigurationPage::updateHostCertificateStatus(bool force)
 		}
 		break;
 	case Error::MissingCertificate:
-		lines.append(tr("not configured"));
+		lines.append(isCustomPath ? tr("file not found") : tr("not created yet"));
 		break;
 	case Error::MissingKey:
 	case Error::InvalidKey:
@@ -209,6 +218,16 @@ void ServiceConfigurationPage::updateHostCertificateStatus(bool force)
 	{
 		ui->hostCertificateHint->setText(tr("Connections are encrypted but other computers cannot verify this computer "
 											"until its key is pinned or a certificate authority is set up."));
+	}
+	else if (status.error == Error::MissingCertificate && tlsDisabled == false && hasTrustAnchor == false &&
+			 isCustomPath)
+	{
+		ui->hostCertificateHint->setText(
+			tr("The configured certificate file does not exist. The Veyon Service creates a self-signed certificate "
+			   "there only if the directory and all of its parent directories belong to the system administrator "
+			   "and cannot be modified by other users. Clear the certificate file setting to use the default "
+			   "location %1.")
+				.arg(QDir::toNativeSeparators(TlsHostCredentials::defaultCertificateFilePath())));
 	}
 	else if (status.error == Error::MissingCertificate && tlsDisabled == false && hasTrustAnchor == false)
 	{
