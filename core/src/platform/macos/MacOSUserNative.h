@@ -19,9 +19,12 @@ enum class PasswordVerification {
 // upper bound for one verification, below the server's IPC wait (IpcAuthenticationRequest::CallTimeout)
 constexpr int PasswordVerificationTimeout = 10000;
 
-// minimum duration of a failed verification in milliseconds from the start of the call, so that the time of the
-// answer does not tell which accounts exist (unknown names are refused without a directory round trip)
-constexpr int FailedVerificationDelay = 250;
+// duration of every verification that does not succeed, in milliseconds from the start of the call, so that the
+// time of the answer does not tell which accounts exist: unknown names are refused without a directory round trip,
+// while checking the password of an existing account takes its key derivation (PBKDF2, a few hundred
+// milliseconds) or the round trip to a network node. Well above both; slower failures (e.g. an unreachable node)
+// are not delayed further.
+constexpr int FailedVerificationDelay = 1000;
 
 // verifies the password of a local or directory user through OpenDirectory (veyon-service, 02-ipc.md §6b). Only
 // the canonical short name of the user record is accepted, as access control compares the authenticated name

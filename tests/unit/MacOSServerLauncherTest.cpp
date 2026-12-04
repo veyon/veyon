@@ -250,7 +250,7 @@ private Q_SLOTS:
 										   Veyon::Crypto::SecureBuffer::fromByteArray(QByteArrayLiteral("password")),
 										   &shortLivedContext, [&called](AuthenticationResult) { called = true; });
 		}
-		QTest::qWait(1000);
+		QTest::qWait(MacOSUserNative::FailedVerificationDelay + 500);
 		QVERIFY(called == false);
 	}
 
