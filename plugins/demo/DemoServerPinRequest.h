@@ -33,8 +33,15 @@ public:
 	// the transport of the connection to the demo server host, at the start and whenever it changes
 	void setTransportState(TransportState transportState);
 
-	// the status reported by the demo server (DemoFeaturePlugin::FeatureCommand::ReportDemoServerStatus)
-	void handleServerStatus(const QString& pin, DemoTls::ServerError error);
+	// random, sent with StartDemoServer and echoed with the status of the demo server
+	const QString& requestId() const
+	{
+		return m_requestId;
+	}
+
+	// the status reported by the demo server (DemoFeaturePlugin::FeatureCommand::ReportDemoServerStatus);
+	// ignored for another request id, e.g. a late reply of a demo server stopped meanwhile (review F3)
+	void handleServerStatus(const QString& requestId, const QString& pin, DemoTls::ServerError error);
 
 	// started through startDemoClients() once the pin is known, at once if it is known already
 	void addDemoClientStarts(const DemoClientStarts& demoClientStarts);
@@ -82,6 +89,7 @@ private:
 	void fail(const QString& message);
 
 	const VeyonCore::TlsClientMode m_clientMode;
+	const QString m_requestId;
 	QTimer m_timeoutTimer{this};
 	State m_state{State::Waiting};
 	bool m_pinRequested{false};

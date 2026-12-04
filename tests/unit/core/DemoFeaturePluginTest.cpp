@@ -11,6 +11,7 @@
 #include <QSslSocket>
 #include <QTcpServer>
 #include <QTemporaryDir>
+#include <QUuid>
 #include <QtTest>
 
 #include "AuthenticationCredentials.h"
@@ -55,6 +56,7 @@ enum class Argument {
 	DemoServerCertificatePin,
 	DemoServerCertificateRequested,
 	DemoServerError,
+	DemoServerRequestId,
 };
 
 // DemoFeaturePlugin::FeatureCommand
@@ -248,10 +250,12 @@ private:
 		return {};
 	}
 
-	void sendStartDemoServer(VeyonWorkerInterface& worker, quint16 demoServerPort, bool certificateRequested) const
+	void sendStartDemoServer(VeyonWorkerInterface& worker, quint16 demoServerPort, bool certificateRequested,
+							 const QString& requestId = QStringLiteral("request-1")) const
 	{
 		FeatureMessage message{m_demoServerFeatureUid, Command::StartDemoServer};
-		message.addArgument(Argument::DemoAccessToken, CryptoCore::generateChallenge())
+		message.addArgument(Argument::DemoServerRequestId, requestId)
+			.addArgument(Argument::DemoAccessToken, CryptoCore::generateChallenge())
 			// no VNC server: the listener works without it
 			.addArgument(Argument::VncServerPort, unusedPort())
 			.addArgument(Argument::DemoServerPort, demoServerPort)
@@ -443,11 +447,13 @@ private Q_SLOTS:
 		sendStartDemoServer(worker, demoServerPort, true);
 
 		QCOMPARE(worker.replies.size(), 1);
-		const auto& reply = worker.replies.constFirst();
+		// a copy: further replies are appended
+		const FeatureMessage reply{worker.replies.constFirst()};
 		QCOMPARE(reply.featureUid(), m_demoServerFeatureUid);
 		QCOMPARE(reply.command<Command>(), Command::ReportDemoServerStatus);
-		// nothing but the pin: no key material in any form
-		QCOMPARE(reply.arguments().keys(), QStringList{argumentKey(Argument::DemoServerCertificatePin)});
+		// nothing but the pin and the request id: no key material in any form
+		QCOMPARE(reply.arguments().keys(), QStringList({argumentKey(Argument::DemoServerCertificatePin), argumentKey(Argument::DemoServerRequestId)}));
+		QCOMPARE(reply.argument(Argument::DemoServerRequestId).toString(), QStringLiteral("request-1"));
 		const auto pin = reply.argument(Argument::DemoServerCertificatePin).toString();
 		QVERIFY(TlsClientPolicy::parseFingerprint(pin).has_value());
 
@@ -457,6 +463,13 @@ private Q_SLOTS:
 		// the master repeats StartDemoServer: same demo server, same pin
 		sendStartDemoServer(worker, demoServerPort, true);
 		QCOMPARE(worker.replies.size(), 2);
+
+		// stopped: a StartDemoServer queued behind StopDemoServer gets no new key and no reply (review F3)
+		TestWorker stoppedWorker;
+		FeatureMessage stop{m_demoServerFeatureUid, Command::StopDemoServer};
+		VeyonCore::featureManager().handleFeatureMessage(stoppedWorker, stop);
+		sendStartDemoServer(stoppedWorker, demoServerPort, true, QStringLiteral("request-2"));
+		QVERIFY(stoppedWorker.replies.isEmpty());
 		QCOMPARE(worker.replies.at(1).arguments(), reply.arguments());
 
 		// a request over a plain connection (or from a 4.11 master) gets no reply
@@ -486,6 +499,7 @@ private Q_SLOTS:
 		// a worker message with more than the pin: only the pin is passed on
 		FeatureMessage status{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
 		status.addArgument(Argument::DemoServerCertificatePin, pin)
+			.addArgument(Argument::DemoServerRequestId, QStringLiteral("request-1"))
 			.addArgument(Argument::VncServerPassword, QByteArrayLiteral("VncPasswordMarker"))
 			.addArgument(Argument::DemoAccessToken, QByteArrayLiteral("TokenMarker"));
 		VeyonCore::featureManager().handleFeatureMessageFromWorker(server, status);
@@ -495,8 +509,9 @@ private Q_SLOTS:
 		const auto& reply = server.replies.constFirst();
 		QCOMPARE(reply.featureUid(), m_demoServerFeatureUid);
 		QCOMPARE(reply.command<Command>(), Command::ReportDemoServerStatus);
-		QCOMPARE(reply.arguments().keys(), QStringList{argumentKey(Argument::DemoServerCertificatePin)});
+		QCOMPARE(reply.arguments().keys(), QStringList({argumentKey(Argument::DemoServerCertificatePin), argumentKey(Argument::DemoServerRequestId)}));
 		QCOMPARE(reply.argument(Argument::DemoServerCertificatePin).toString(), pin);
+		QCOMPARE(reply.argument(Argument::DemoServerRequestId).toString(), QStringLiteral("request-1"));
 
 		// nobody asked again
 		VeyonCore::featureManager().handleFeatureMessageFromWorker(server, status);
@@ -545,15 +560,25 @@ private Q_SLOTS:
 		VeyonCore::featureManager().startFeature(master, feature, {computerB});
 
 		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StartDemoServer).isEmpty() == false, Timeout);
+		const auto requestId = receivedFeatureMessages(demoServerHost, Command::StartDemoServer)
+								   .constFirst()
+								   .argument(Argument::DemoServerRequestId)
+								   .toString();
+		QVERIFY(requestId.isEmpty() == false);
 		QTest::qWait(500);
 		QVERIFY(receivedFeatureMessages(computers, Command::StartDemoClient).isEmpty());
 
 		const auto pin = QStringLiteral("sha256:%1").arg(QString(64, QLatin1Char('b')));
 		FeatureMessage status{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
-		status.addArgument(Argument::DemoServerCertificatePin, pin);
+		status.addArgument(Argument::DemoServerCertificatePin, pin).addArgument(Argument::DemoServerRequestId, requestId);
 
 		// only the demo server host reports the pin
 		QVERIFY(status.sendAsRfbMessage(computers.socket(0)));
+		// a late reply for another demo start (review F3)
+		FeatureMessage staleStatus{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
+		staleStatus.addArgument(Argument::DemoServerCertificatePin, QStringLiteral("sha256:%1").arg(QString(64, QLatin1Char('c'))))
+			.addArgument(Argument::DemoServerRequestId, QUuid::createUuid().toString(QUuid::WithoutBraces));
+		QVERIFY(staleStatus.sendAsRfbMessage(demoServerHost.socket(0)));
 		QTest::qWait(500);
 		QVERIFY(receivedFeatureMessages(computers, Command::StartDemoClient).isEmpty());
 

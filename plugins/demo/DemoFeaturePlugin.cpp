@@ -193,7 +193,8 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 		auto request = demoServerPinRequest(master, feature, demoServerController);
 
 		// start demo server
-		controlFeature(m_demoServerFeature.uid(), Operation::Start, {}, {demoServerController});
+		controlFeature(m_demoServerFeature.uid(), Operation::Start,
+					   {{argToString(Argument::DemoServerRequestId), request->requestId()}}, {demoServerController});
 
 		// start demo clients once the demo server is ready
 		request->addDemoClientStarts({{feature == m_shareOwnScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
@@ -256,6 +257,7 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 					   {
 						   {argToString(Argument::VncServerPortOffset), vncServerPortOffset},
 						   {argToString(Argument::DemoServerPort), demoServerPort},
+						   {argToString(Argument::DemoServerRequestId), request->requestId()},
 					   },
 					   selectedComputerControllers);
 
@@ -337,7 +339,8 @@ bool DemoFeaturePlugin::handleFeatureMessage(ComputerController::Pointer compute
 	// only the demo server of the demo being started is asked for its pin
 	if (m_demoServerPinRequest && computerController && computerController.data() == m_demoServerController.data())
 	{
-		m_demoServerPinRequest->handleServerStatus(message.argument(Argument::DemoServerCertificatePin).toString(),
+		m_demoServerPinRequest->handleServerStatus(message.argument(Argument::DemoServerRequestId).toString(),
+												   message.argument(Argument::DemoServerCertificatePin).toString(),
 												   static_cast<DemoTls::ServerError>(message.argument(Argument::DemoServerError).toInt()));
 	}
 
@@ -457,6 +460,11 @@ bool DemoFeaturePlugin::handleFeatureMessageFromWorker(VeyonServerInterface& ser
 	{
 		status.addArgument(Argument::DemoServerError, message.argument(Argument::DemoServerError).toInt());
 	}
+	if (message.hasArgument(Argument::DemoServerRequestId))
+	{
+		status.addArgument(Argument::DemoServerRequestId,
+						   message.argument(Argument::DemoServerRequestId).toString().left(MaximumRequestIdLength));
+	}
 
 	const auto receivers = std::exchange(m_demoServerStatusReceivers, {});
 	for (const auto& receiver : receivers)
@@ -489,6 +497,7 @@ bool DemoFeaturePlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const
 			}
 			m_demoServer = nullptr;
 			m_demoServerCertificatePin.clear();
+			m_demoServerStopped = true;
 
 			QCoreApplication::quit();
 
@@ -702,11 +711,18 @@ void DemoFeaturePlugin::controlDemoServer()
 															   m_demoAccessToken.toByteArray())
 										 .toByteArray();
 
-		sendFeatureMessage(FeatureMessage{m_demoServerFeature.uid(), FeatureCommand::StartDemoServer}
-							   .addArgument(Argument::DemoAccessToken, demoAccessToken)
-							   .addArgument(Argument::VncServerPortOffset, vncServerPortOffset)
-							   .addArgument(Argument::DemoServerPort, demoServerPort),
-						   demoServerControlInterfaces);
+		FeatureMessage startDemoServerMessage{m_demoServerFeature.uid(), FeatureCommand::StartDemoServer};
+		startDemoServerMessage.addArgument(Argument::DemoAccessToken, demoAccessToken)
+			.addArgument(Argument::VncServerPortOffset, vncServerPortOffset)
+			.addArgument(Argument::DemoServerPort, demoServerPort);
+
+		const auto requestId = demoServerArguments.value(argToString(Argument::DemoServerRequestId)).toString();
+		if (requestId.isEmpty() == false)
+		{
+			startDemoServerMessage.addArgument(Argument::DemoServerRequestId, requestId);
+		}
+
+		sendFeatureMessage(startDemoServerMessage, demoServerControlInterfaces);
 	}
 	else
 	{
@@ -896,6 +912,12 @@ void DemoFeaturePlugin::addDemoServerStatusReceiver(const MessageContext& messag
 
 bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const FeatureMessage& message)
 {
+	// a StartDemoServer queued behind StopDemoServer must not create a new key that nobody serves
+	if (m_demoServerStopped)
+	{
+		return true;
+	}
+
 	// the StartDemoServer request arrived over TLS (05-tls.md §8a.1)
 	const auto certificateRequested = message.argument(Argument::DemoServerCertificateRequested).toBool();
 
@@ -954,6 +976,7 @@ bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const Feat
 	}
 
 	FeatureMessage status{m_demoServerFeature.uid(), FeatureCommand::ReportDemoServerStatus};
+	status.addArgument(Argument::DemoServerRequestId, message.argument(Argument::DemoServerRequestId).toString());
 	if (error != DemoTls::ServerError::None)
 	{
 		status.addArgument(Argument::DemoServerError, int(error));

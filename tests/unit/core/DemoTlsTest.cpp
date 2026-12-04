@@ -384,13 +384,23 @@ private Q_SLOTS:
 		request.setTransportState(TransportState::TlsUnverified);
 		QCOMPARE(readySpy.count(), 0);
 
-		request.handleServerStatus(m_credentials->pin, DemoTls::ServerError::None);
+		// a late reply for an earlier demo start (review F3), or one without request id
+		QVERIFY(request.requestId().isEmpty() == false);
+		DemoServerPinRequest otherRequest(VeyonCore::TlsClientMode::Prefer);
+		QVERIFY(otherRequest.requestId() != request.requestId());
+		request.handleServerStatus(otherRequest.requestId(), m_credentials->pin, DemoTls::ServerError::None);
+		request.handleServerStatus({}, m_credentials->pin, DemoTls::ServerError::None);
+		request.handleServerStatus(otherRequest.requestId(), {}, DemoTls::ServerError::ListenFailed);
+		QCOMPARE(readySpy.count(), 0);
+		QCOMPARE(failedSpy.count(), 0);
+
+		request.handleServerStatus(request.requestId(), m_credentials->pin, DemoTls::ServerError::None);
 		QCOMPARE(readySpy.count(), 1);
 		QCOMPARE(readySpy.calls.first().second, m_credentials->pin);
 		QVERIFY(request.isReady());
 
 		// further reports (the master repeats StartDemoServer) change nothing
-		request.handleServerStatus({}, DemoTls::ServerError::ListenFailed);
+		request.handleServerStatus(request.requestId(), {}, DemoTls::ServerError::ListenFailed);
 		QCOMPARE(readySpy.count(), 1);
 		QCOMPARE(failedSpy.count(), 0);
 	}
@@ -417,7 +427,7 @@ private Q_SLOTS:
 		QVERIFY(request.hasPendingDemoClientStarts());
 		QCOMPARE(recorder.count(), 0);
 
-		request.handleServerStatus(m_credentials->pin, DemoTls::ServerError::None);
+		request.handleServerStatus(request.requestId(), m_credentials->pin, DemoTls::ServerError::None);
 		QCOMPARE(recorder.count(), 1);
 		QCOMPARE(recorder.calls.at(0).second, m_credentials->pin);
 		const auto& started = recorder.calls.at(0).first;
@@ -483,7 +493,7 @@ private Q_SLOTS:
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
 		request.setTransportState(TransportState::TlsVerified);
-		request.handleServerStatus(pin, error);
+		request.handleServerStatus(request.requestId(), pin, error);
 		QCOMPARE(readySpy.count(), 0);
 		QCOMPARE(failedSpy.count(), 1);
 		QVERIFY(failedSpy.first().first().toString().isEmpty() == false);

@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QUuid>
+
 #include "DemoServerPinRequest.h"
 
 
 DemoServerPinRequest::DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, int timeout, QObject* parent) :
 	QObject(parent),
-	m_clientMode(clientMode)
+	m_clientMode(clientMode),
+	m_requestId(QUuid::createUuid().toString(QUuid::WithoutBraces))
 {
 	m_timeoutTimer.setSingleShot(true);
 	connect(&m_timeoutTimer, &QTimer::timeout, this, [this]() {
@@ -55,10 +58,16 @@ void DemoServerPinRequest::setTransportState(TransportState transportState)
 
 
 
-void DemoServerPinRequest::handleServerStatus(const QString& pin, DemoTls::ServerError error)
+void DemoServerPinRequest::handleServerStatus(const QString& requestId, const QString& pin, DemoTls::ServerError error)
 {
 	if (m_state != State::Waiting)
 	{
+		return;
+	}
+
+	if (requestId != m_requestId)
+	{
+		vDebug() << "ignoring status of another demo server request";
 		return;
 	}
 

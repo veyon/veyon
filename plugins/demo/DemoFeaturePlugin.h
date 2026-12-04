@@ -44,6 +44,8 @@ public:
 		// TLS, so the worker creates a key and reports its pin
 		DemoServerCertificateRequested,
 		DemoServerError,
+		// chosen by the master per demo start, echoed with the demo server's status (stale replies)
+		DemoServerRequestId,
 	};
 	Q_ENUM(Argument)
 
@@ -116,6 +118,7 @@ private:
 	static constexpr auto ScreenSelectionNone = 0;
 	static constexpr auto DemoServerControlInterval = 1000;
 	static constexpr auto MaximumDemoServerStatusReceivers = 64;
+	static constexpr auto MaximumRequestIdLength = 64;
 
 
 	void addScreen(QScreen* screen);
@@ -170,6 +173,8 @@ private:
 
 	DemoServer* m_demoServer;
 	QString m_demoServerCertificatePin;
+	// a stopped worker answers no further StartDemoServer (it is about to quit)
+	bool m_demoServerStopped{false};
 	DemoClient* m_demoClient;
 	bool m_demoClientRefused{false};
 
