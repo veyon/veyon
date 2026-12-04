@@ -49,6 +49,7 @@ private:
 	DemoServer* m_demoServer;
 
 	QTcpSocket* m_socket;
+	QTimer* m_protocolRetryTimer{nullptr};
 	bool m_authenticationResultReported{false};
 
 	VncServerClient m_vncServerClient;
