@@ -808,6 +808,48 @@ private Q_SLOTS:
 		QCOMPARE(plainServer.connectionCount(), 2);
 	}
 
+	// more data than the TLS socket buffers (ReadBufferSize, e.g. a large framebuffer update) arrives
+	// completely: reading on resumes what the full buffer paused
+	void moreThanReadBuffer()
+	{
+		requireTls();
+		const auto payloadSize = int(3 * VncClientTransport::ReadBufferSize + 12345);
+		QByteArray payload(payloadSize, Qt::Uninitialized);
+		for (int i = 0; i < payloadSize; ++i)
+		{
+			payload[i] = char(i * 7 + i / 4096);
+		}
+
+		TestServer server;
+		QVERIFY(listenTls(server, [&payload](QTcpSocket* socket) { socket->write(RfbBanner + payload); }));
+
+		QByteArray received;
+		bool connected = false;
+		const auto port = server.port();
+		runInThread([&]() {
+			Client client(parameters(policy(VeyonCore::TlsClientMode::Prefer)));
+			connected = client.connect(QStringLiteral("127.0.0.1"), port);
+			if (connected == false || client.read(int(RfbBanner.size())) != RfbBanner)
+			{
+				return;
+			}
+			static constexpr int ChunkSize = 65536;
+			while (received.size() < payloadSize)
+			{
+				const auto chunk = client.read(std::min<int>(ChunkSize, payloadSize - int(received.size())));
+				if (chunk.isEmpty())
+				{
+					break;
+				}
+				received += chunk;
+			}
+		});
+
+		QVERIFY(connected);
+		QCOMPARE(received.size(), payload.size());
+		QVERIFY(received == payload);
+	}
+
 	void disabledIsPlain()
 	{
 		TestServer server;

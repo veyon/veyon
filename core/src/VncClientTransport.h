@@ -49,6 +49,9 @@ public:
 
 	static constexpr int ClientDataTag = 0x7c5a1105;
 	static constexpr int DefaultHandshakeTimeout = 10000;
+	// decrypted data buffered by the TLS socket at most: a peer that floods data while the master
+	// waits for a write (send() reads meanwhile) can't make it buffer more; libvncclient drains it
+	static constexpr qint64 ReadBufferSize = 4 * 1024 * 1024;
 	static constexpr qintptr InvalidSocket = -1;
 
 	struct Parameters
