@@ -124,6 +124,8 @@ private Q_SLOTS:
 	void pinMismatchFallsBackToCa();
 	void barePinPerConnection();
 	void pinRejectsUnsupportedCriticalExtension();
+	void nonAuthoritativeAddressCaPath();
+	void nonAuthoritativeAddressPins();
 
 	void parsePinEntry_data();
 	void parsePinEntry();
@@ -849,6 +851,96 @@ void TlsPeerVerifierTest::pinMatch()
 	// IP-bound pin
 	policy.pins = {pin(QStringLiteral("2001:db8::10"), certificate)};
 	QVERIFY(verify(policy, {certificate}, target(QStringLiteral("[2001:DB8::10]"))).isVerified());
+}
+
+
+
+void TlsPeerVerifierTest::nonAuthoritativeAddressCaPath()
+{
+	// 05-tls.md §5.7: the certificate is the identity, the address is only where the host was found
+	const auto certificate = leaf(QStringLiteral("DNS:pc01.school.example"));
+	auto nonAuthoritativeTarget = target(QStringLiteral("192.0.2.77"));
+	nonAuthoritativeTarget.addressIsAuthoritative = false;
+
+	auto result = verify(caPolicy(), {certificate}, nonAuthoritativeTarget);
+	QCOMPARE(result.status, TlsPeerVerifier::Status::Verified);
+	QCOMPARE(result.verifiedName, QStringLiteral("pc01.school.example"));
+
+	// the same address from an authoritative directory needs a matching name
+	result = verify(caPolicy(), {certificate}, target(QStringLiteral("192.0.2.77")));
+	QCOMPARE(result.error, TlsError::NameMismatch);
+	QVERIFY(result.verifiedName.isEmpty());
+
+	// a certificate without DNS name can't identify the computer
+	result = verify(caPolicy(), {leaf(QStringLiteral("IP:192.0.2.77"))}, nonAuthoritativeTarget);
+	QCOMPARE(result.error, TlsError::NameMismatch);
+
+	// wildcards don't name a computer
+	result = verify(caPolicy(), {leaf(QStringLiteral("DNS:*.school.example"))}, nonAuthoritativeTarget);
+	QCOMPARE(result.error, TlsError::NameMismatch);
+
+	// chain, EKU and revocation stay mandatory
+	TlsClientPolicy otherCaPolicy;
+	otherCaPolicy.caCertificates = {m_otherCaCertificate};
+	result = verify(otherCaPolicy, {certificate}, nonAuthoritativeTarget);
+	QCOMPARE(result.error, TlsError::UntrustedCa);
+
+	auto revokedPolicy = caPolicy();
+	revokedPolicy.revokedSerials = {certificate.serialNumberHex()};
+	result = verify(revokedPolicy, {certificate}, nonAuthoritativeTarget);
+	QCOMPARE(result.error, TlsError::Revoked);
+
+	Specification noServerAuth;
+	noServerAuth.subjectAltNames = QStringLiteral("DNS:pc01.school.example");
+	noServerAuth.extendedKeyUsage = QStringLiteral("clientAuth");
+	noServerAuth.serialNumber = ++m_serialNumber;
+	result = verify(caPolicy(), {leaf(noServerAuth)}, nonAuthoritativeTarget);
+	QCOMPARE(result.error, TlsError::UntrustedCa);
+}
+
+
+
+void TlsPeerVerifierTest::nonAuthoritativeAddressPins()
+{
+	Specification specificationA;
+	specificationA.subjectAltNames = QStringLiteral("DNS:pc01.school.example");
+	Specification specificationB;
+	specificationB.commonName = QStringLiteral("pc02.school.example");
+	specificationB.subjectAltNames = QStringLiteral("DNS:pc02.school.example");
+	const auto certificateOfA = PkiTestCertificates::create(m_leafKey, specificationA, m_leafKey, {}, m_now);
+	const auto certificateOfB = PkiTestCertificates::create(m_otherLeafKey, specificationB, m_otherLeafKey, {}, m_now);
+	// B claims to be A
+	const auto forgedCertificate = PkiTestCertificates::create(m_otherLeafKey, specificationA, m_otherLeafKey, {}, m_now);
+
+	TlsClientPolicy policy;
+	policy.pins = {pin(QStringLiteral("pc01.school.example"), certificateOfA),
+				   pin(QStringLiteral("pc02.school.example"), certificateOfB)};
+
+	auto scannedTarget = target(QStringLiteral("192.0.2.99"));
+	scannedTarget.addressIsAuthoritative = false;
+
+	auto result = verify(policy, {certificateOfA}, scannedTarget);
+	QCOMPARE(result.status, TlsPeerVerifier::Status::Verified);
+	QCOMPARE(result.verifiedName, QStringLiteral("pc01.school.example"));
+
+	result = verify(policy, {certificateOfB}, scannedTarget);
+	QCOMPARE(result.status, TlsPeerVerifier::Status::Verified);
+	QCOMPARE(result.verifiedName, QStringLiteral("pc02.school.example"));
+
+	// a pinned key never verifies a name it isn't pinned for (no "any key from the pin list")
+	result = verify(policy, {forgedCertificate}, scannedTarget);
+	QCOMPARE(result.error, TlsError::PinMismatch);
+
+	Specification specificationC;
+	specificationC.subjectAltNames = QStringLiteral("DNS:pc03.school.example");
+	const auto unpinnedName = PkiTestCertificates::create(m_otherLeafKey, specificationC, m_otherLeafKey, {}, m_now);
+	result = verify(policy, {unpinnedName}, scannedTarget);
+	QCOMPARE(result.error, TlsError::PinMismatch);
+
+	// the directory host name plays no role for non-authoritative addresses
+	scannedTarget.directoryHostName = QStringLiteral("pc02.school.example");
+	result = verify(policy, {forgedCertificate}, scannedTarget);
+	QCOMPARE(result.error, TlsError::PinMismatch);
 }
 
 

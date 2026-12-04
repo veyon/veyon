@@ -65,6 +65,12 @@ public:
 		// IP targets only: forward-confirmed reverse DNS name of this IP address, looked up by the
 		// caller (TLS/IpTargetPolicy AcceptCaSignedWithReverseDnsHostname only)
 		QString confirmedReverseDnsHostName = {};
+		// false for addresses from a directory that only found the host (e.g. by a network scan,
+		// 05-tls.md §5.7): the certificate is the identity, not the address. The CA path then skips
+		// the name check and takes the name from a DNS SAN; a host-bound pin applies if its host
+		// equals a DNS SAN of the certificate. directoryHostName and confirmedReverseDnsHostName are
+		// not used.
+		bool addressIsAuthoritative = true;
 	};
 
 	struct Result
@@ -74,6 +80,9 @@ public:
 		int clockSkewMinutes = 0;
 		// one-line reason for the log (no secrets; certificate data only as fingerprints/serials)
 		QString reason = {};
+		// Verified with a non-authoritative address: the computer name proven by the certificate
+		// (normalised DNS name), to be shown instead of the address
+		QString verifiedName = {};
 
 		bool isVerified() const
 		{
@@ -134,6 +143,8 @@ private:
 	QList<Veyon::Crypto::Certificate> buildPath(const QList<Veyon::Crypto::Certificate>& chain, const QDateTime& currentTime) const;
 	bool matchesName(const Veyon::Crypto::Certificate& certificate, const Target& target,
 					 const QString& normalizedTarget) const;
+	// normalised DNS SANs without wildcards (identities of a certificate for non-authoritative addresses)
+	static QStringList certificateHostNames(const Veyon::Crypto::Certificate& certificate);
 	static Result checkValidity(const Veyon::Crypto::Certificate& certificate, const QDateTime& currentTime);
 	static Result rejected(TlsError error, const QString& reason);
 
