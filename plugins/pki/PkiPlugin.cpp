@@ -197,19 +197,9 @@ CommandLinePluginInterface::RunResult PkiPlugin::listPins()
 
 
 
-QList<PkiPlugin::Target> PkiPlugin::resolveTargets(const QStringList& names)
+QList<TlsPinCollector::Target> PkiPlugin::resolveTargets(const QStringList& names)
 {
-	QList<Target> targets;
-	QStringList seenHosts;
-	const auto addTarget = [&](const Target& target) {
-		// the same computer listed twice (e.g. in two locations) is probed once
-		const auto key = TlsPeerVerifier::normalizedHost(target.host);
-		if (seenHosts.contains(key) == false)
-		{
-			seenHosts.append(key);
-			targets.append(target);
-		}
-	};
+	QList<TlsPinCollector::Target> targets;
 
 	const auto directory = VeyonCore::objectDirectoryManager().configuredDirectory();
 	const auto isAuthoritative = [directory](const DirectoryObject& host) {
@@ -235,11 +225,11 @@ QList<PkiPlugin::Target> PkiPlugin::resolveTargets(const QStringList& names)
 							   scannedHosts.end());
 			if (scannedHosts.size() == 1)
 			{
-				addTarget({scannedHosts.first().hostAddress(), false, name, scannedHosts.first().name()});
+				targets.append({scannedHosts.first().hostAddress(), false, name, scannedHosts.first().name()});
 			}
 			else
 			{
-				addTarget({name});
+				targets.append({name});
 			}
 			continue;
 		}
@@ -253,13 +243,13 @@ QList<PkiPlugin::Target> PkiPlugin::resolveTargets(const QStringList& names)
 				if (host.hostAddress().isEmpty() == false)
 				{
 					// scanned hosts of a whole location are shown, but never pinned
-					addTarget({host.hostAddress(), isAuthoritative(host), {}, host.name()});
+					targets.append({host.hostAddress(), isAuthoritative(host), {}, host.name(), false});
 				}
 			}
 		}
 	}
 
-	return targets;
+	return TlsPinCollector::uniqueTargets(targets);
 }
 
 

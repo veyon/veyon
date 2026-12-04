@@ -59,6 +59,23 @@ public:
 		QString pinEntry() const;
 	};
 
+	// a computer to probe
+	struct VEYON_CORE_EXPORT Target
+	{
+		QString host;
+		bool addressIsAuthoritative = true;
+		// non-authoritative addresses: the name given on the command line (empty for location members)
+		QString expectedName = {};
+		// display only (e.g. the scan or PTR name of a discovered host)
+		QString directoryName = {};
+		// given on the command line (not a member of a location)
+		bool explicitlyListed = true;
+	};
+
+	// targets in argument order, each address once; a computer given explicitly replaces a location
+	// member with the same address, whatever the order of the arguments
+	[[nodiscard]] static QList<Target> uniqueTargets(const QList<Target>& targets);
+
 	// connects to host:port with TLS (no verification) and returns the presented key, bound to the
 	// normalised target
 	[[nodiscard]] static Entry probe(const QString& host, int port, int timeout = DefaultTimeout);

@@ -200,6 +200,31 @@ private Q_SLOTS:
 		QCOMPARE(entries.at(0).state, State::Unusable);
 	}
 
+	// `tls pins collect Room1 pc1` and `tls pins collect pc1 Room1`: the explicitly named scanned pc1
+	// (at 10.0.0.7, also a member of Room1) keeps its expected name and stays acceptable
+	void uniqueTargets()
+	{
+		const TlsPinCollector::Target locationMember{QStringLiteral("10.0.0.7"), false, {}, QStringLiteral("dhcp-7"), false};
+		const TlsPinCollector::Target otherMember{QStringLiteral("10.0.0.8"), false, {}, QStringLiteral("dhcp-8"), false};
+		const TlsPinCollector::Target explicitTarget{QStringLiteral("10.0.0.7"), false, QStringLiteral("pc1"), QStringLiteral("dhcp-7")};
+
+		for (const auto& targets : {QList<TlsPinCollector::Target>{locationMember, otherMember, explicitTarget},
+									QList<TlsPinCollector::Target>{explicitTarget, locationMember, otherMember}})
+		{
+			const auto unique = TlsPinCollector::uniqueTargets(targets);
+			QCOMPARE(unique.size(), 2);
+			const auto pc1 = std::find_if(unique.cbegin(), unique.cend(), [](const TlsPinCollector::Target& target) {
+				return target.host == QLatin1String("10.0.0.7");
+			});
+			QVERIFY(pc1 != unique.cend());
+			QCOMPARE(pc1->expectedName, QStringLiteral("pc1"));
+			QVERIFY(pc1->explicitlyListed);
+		}
+
+		// the same computer in two locations is probed once
+		QCOMPARE(TlsPinCollector::uniqueTargets({locationMember, locationMember}).size(), 1);
+	}
+
 	void updatedPinEntries()
 	{
 		const auto keyA = QByteArray(32, 'a');

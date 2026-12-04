@@ -65,19 +65,9 @@ public Q_SLOTS:
 	CommandLinePluginInterface::RunResult handle_pins(const QStringList& arguments);
 
 private:
-	struct Target
-	{
-		QString host;
-		bool addressIsAuthoritative = true;
-		// non-authoritative addresses: the name given on the command line (empty for location members)
-		QString expectedName = {};
-		// display only (e.g. the scan or PTR name of a discovered host)
-		QString directoryName = {};
-	};
-
 	CommandLinePluginInterface::RunResult collectPins(const QStringList& arguments);
 	CommandLinePluginInterface::RunResult listPins();
-	static QList<Target> resolveTargets(const QStringList& names);
+	static QList<TlsPinCollector::Target> resolveTargets(const QStringList& names);
 	static void printEntries(const QList<TlsPinCollector::Entry>& entries);
 
 	QMap<QString, QString> m_commands;

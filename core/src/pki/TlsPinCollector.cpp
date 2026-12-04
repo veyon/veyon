@@ -26,6 +26,29 @@ QString TlsPinCollector::Entry::pinEntry() const
 
 
 
+QList<TlsPinCollector::Target> TlsPinCollector::uniqueTargets(const QList<Target>& targets)
+{
+	QList<Target> result;
+	QStringList addresses;
+	for (const auto& target : targets)
+	{
+		const auto address = TlsPeerVerifier::normalizedHost(target.host);
+		const auto index = addresses.indexOf(address);
+		if (index < 0)
+		{
+			addresses.append(address);
+			result.append(target);
+		}
+		else if (target.explicitlyListed && result.at(index).explicitlyListed == false)
+		{
+			result[index] = target;
+		}
+	}
+	return result;
+}
+
+
+
 TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int timeout)
 {
 	Entry entry{host};
