@@ -727,6 +727,15 @@ bool LdapClient::reconnect()
 		vWarning() << "failed to set LDAP network timeout";
 	}
 
+	// timeout of synchronous operations (bind); KLDAP passes LdapServer::timeout() as int although
+	// libldap reads a struct timeval, i.e. with arbitrary microseconds (on Windows a negative timeout)
+	struct timeval operationTimeout{};
+	operationTimeout.tv_sec = m_server->timeout();
+	if (ldap_set_option(ldap, LDAP_OPT_TIMEOUT, &operationTimeout) != LDAP_OPT_SUCCESS)
+	{
+		vWarning() << "failed to set LDAP operation timeout";
+	}
+
 	m_state = Connected;
 
 	m_operation->setConnection(*m_connection);
