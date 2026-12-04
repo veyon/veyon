@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <winsock2.h>
+
 #include <windows.h>
 
 #include <QDir>
@@ -159,8 +160,7 @@ private Q_SLOTS:
 		file.close();
 
 		const auto junctionPath = path(QStringLiteral("junction"));
-		QCOMPARE(QProcess::execute(QStringLiteral("cmd.exe"), {QStringLiteral("/c"), QStringLiteral("mklink"), QStringLiteral("/J"),
-																 junctionPath, target}),
+		QCOMPARE(QProcess::execute(QStringLiteral("cmd.exe"), {QStringLiteral("/c"), QStringLiteral("mklink"), QStringLiteral("/J"), junctionPath, target}),
 				 0);
 		QVERIFY(WindowsTrustedDirectory::isReparsePoint(junctionPath));
 		bool isUntrusted = false;
