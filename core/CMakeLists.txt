@@ -210,6 +210,8 @@ set(veyoncore_SOURCES
 	src/Configuration/Property.h
 	src/Configuration/Proxy.cpp
 	src/Configuration/Proxy.h
+	src/Configuration/SecretField.cpp
+	src/Configuration/SecretField.h
 	src/Configuration/SecretProperty.h
 	src/Configuration/SecretPropertyRegistry.cpp
 	src/Configuration/SecretPropertyRegistry.h

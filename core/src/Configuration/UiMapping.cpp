@@ -10,6 +10,7 @@
 #include <QRadioButton>
 #include <QSpinBox>
 
+#include "Configuration/SecretField.h"
 #include "Configuration/SecretPropertyRegistry.h"
 #include "Configuration/UiMapping.h"
 #include "SecretStore.h"
@@ -91,6 +92,15 @@ static void updateSecretWidget(const Configuration::TypedProperty<SecretReferenc
 void UiMapping::initWidgetFromProperty(const Configuration::TypedProperty<SecretReference>& property, QLineEdit* widget)
 {
 	updateSecretWidget(property, widget);
+}
+
+
+
+// 09-ui.md §6.1: the secret is written or removed when the configuration is applied
+// (SecretField::applyPendingChange())
+void UiMapping::initWidgetFromProperty(const Configuration::TypedProperty<SecretReference>& property, SecretField* widget)
+{
+	widget->setSecretProperty(&property);
 }
 
 
@@ -203,6 +213,15 @@ void UiMapping::connectWidgetToProperty(const Configuration::TypedProperty<Secre
 
 		updateSecretWidget(property, widget);
 	});
+}
+
+
+
+void UiMapping::connectWidgetToProperty(const Configuration::TypedProperty<SecretReference>& property, SecretField* widget)
+{
+	// the pending change is applied by the configurator; the widget needs the property earlier
+	// than resetWidgets() if it is connected first
+	widget->setSecretProperty(&property);
 }
 
 
