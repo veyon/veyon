@@ -140,6 +140,7 @@ public:
 
 	void setServerReachable();
 
+	// takes ownership; events are only queued while connected (deleted otherwise) and belong to that connection
 	void enqueueEvent(VncEvent* event);
 	bool isEventQueueEmpty();
 

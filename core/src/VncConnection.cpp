@@ -785,12 +785,13 @@ void VncConnection::closeConnection()
 
 	m_transport.close();
 
+	// first, so that enqueueEvent() queues nothing after the discard
+	setState(State::Disconnected);
+
 	// events belong to the connection they were queued for: a message (e.g. with credentials) must
 	// never go out on the next connection, which may have a weaker transport (05-tls.md §7);
 	// ComputerController re-sends what a new connection needs (active features, mode)
 	discardEvents();
-
-	setState(State::Disconnected);
 }
 
 
@@ -1088,14 +1089,17 @@ void VncConnection::deleteLaterInMainThread()
 
 void VncConnection::enqueueEvent(VncEvent* event)
 {
-	if (state() != State::Connected)
 	{
-		return;
+		// checked under the queue lock: closeConnection() sets the state before discarding the queue
+		QMutexLocker lock(&m_eventQueueMutex);
+		if (state() != State::Connected)
+		{
+			lock.unlock();
+			delete event;
+			return;
+		}
+		m_eventQueue.enqueue(event);
 	}
-
-	m_eventQueueMutex.lock();
-	m_eventQueue.enqueue(event);
-	m_eventQueueMutex.unlock();
 
 	m_updateIntervalSleeper.wakeAll();
 }
