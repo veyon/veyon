@@ -76,6 +76,8 @@ GeneralConfigurationPage::GeneralConfigurationPage() :
 
 	populateObjectDirectories();
 
+	Configuration::UiMapping::setFlags(ui->directoryAccessGroupBox, Configuration::Property::Flag::Advanced);
+
 	connect(ui->logonAuthenticationWarningLabel, &QLabel::linkActivated, this,
 			&GeneralConfigurationPage::connectionSecurityPageRequested);
 	connect(&VeyonCore::config(), &VeyonConfiguration::configurationChanged, this,
@@ -102,6 +104,11 @@ void GeneralConfigurationPage::resetWidgets()
 	FOREACH_VEYON_USER_GROUPS_BACKEND_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 	FOREACH_VEYON_AUTHENTICATION_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 
+	// 04-directory-broker.md §2; the default host "localhost" is shown as placeholder
+	Configuration::UiMapping::initWidgetFromProperty(VeyonCore::config().directoryBrokerModeProperty(), ui->directoryBrokerMode);
+	const auto brokerHost = VeyonCore::config().directoryBrokerHost();
+	ui->directoryBrokerHost->setText(brokerHost.compare(QLatin1String("localhost"), Qt::CaseInsensitive) == 0 ? QString{} : brokerHost);
+
 	updateLogFileLocations();
 	updateLogonAuthenticationWarning();
 }
@@ -115,6 +122,16 @@ void GeneralConfigurationPage::connectWidgetsToProperties()
 	FOREACH_VEYON_OBJECT_DIRECTORY_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
 	FOREACH_VEYON_USER_GROUPS_BACKEND_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
 	FOREACH_VEYON_AUTHENTICATION_CONFIG_PROPERTY(CONNECT_WIDGET_TO_PROPERTY);
+
+	Configuration::UiMapping::connectWidgetToProperty(VeyonCore::config().directoryBrokerModeProperty(), ui->directoryBrokerMode);
+	connect(ui->directoryBrokerHost, &QLineEdit::textChanged, this, [](const QString& host) {
+		const auto localHost = QStringLiteral("localhost");
+		if (host.trimmed().isEmpty() && VeyonCore::config().directoryBrokerHost().compare(localHost, Qt::CaseInsensitive) == 0)
+		{
+			return;
+		}
+		VeyonCore::config().setDirectoryBrokerHost(host.trimmed().isEmpty() ? localHost : host.trimmed());
+	});
 }
 
 

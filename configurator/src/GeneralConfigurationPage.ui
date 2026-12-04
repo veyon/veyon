@@ -217,6 +217,65 @@
     </widget>
    </item>
    <item>
+    <widget class="QGroupBox" name="directoryAccessGroupBox">
+     <property name="title">
+      <string>Directory access</string>
+     </property>
+     <layout class="QGridLayout" name="directoryAccessLayout" columnstretch="0,1">
+      <item row="0" column="0">
+       <widget class="QLabel" name="directoryBrokerModeLabel">
+        <property name="text">
+         <string>Mode:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="directoryBrokerMode">
+        <item>
+         <property name="text">
+          <string>Automatic</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Always via Veyon Service (recommended for LDAP)</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Disabled (legacy)</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="directoryBrokerHostLabel">
+        <property name="text">
+         <string>Veyon Service host:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QLineEdit" name="directoryBrokerHost">
+        <property name="placeholderText">
+         <string>localhost</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0" colspan="2">
+       <widget class="QLabel" name="directoryAccessInfoLabel">
+        <property name="text">
+         <string>Programs without administrator privileges such as Veyon Master query the directory and the user groups through the Veyon Service, so that they never need the directory credentials. Veyon Master therefore needs access to the local Veyon Service.</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QGroupBox" name="groupBox_7">
      <property name="title">
       <string>Logging</string>
@@ -439,6 +498,8 @@
   <tabstop>objectDirectoryPlugin</tabstop>
   <tabstop>objectDirectoryUpdateInterval</tabstop>
   <tabstop>userGroupsBackend</tabstop>
+  <tabstop>directoryBrokerMode</tabstop>
+  <tabstop>directoryBrokerHost</tabstop>
   <tabstop>logFileDirectory</tabstop>
   <tabstop>openLogFileDirectory</tabstop>
   <tabstop>logLevel</tabstop>
