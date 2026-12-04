@@ -13,6 +13,10 @@
 #ifdef Q_OS_LINUX
 #include <sys/prctl.h>
 #endif
+#ifdef Q_OS_MACOS
+#include <sys/ptrace.h>
+#include <sys/types.h>
+#endif
 
 
 bool ProcessHardening::hardenCurrentProcess()
@@ -23,6 +27,17 @@ bool ProcessHardening::hardenCurrentProcess()
 	if (prctl(PR_SET_DUMPABLE, 0, 0, 0, 0) != 0 || prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) != 0)
 	{
 		Logger::logEarlyCritical("failed to make process non-dumpable - refusing to run");
+		return false;
+	}
+#endif
+
+#ifdef Q_OS_MACOS
+	// defence in depth for servers running as the session user (02-ipc.md §1a): no debugger can attach via
+	// ptrace() any more (it does not stop task_for_pid(), which the hardened runtime covers, see
+	// MacOSServerLauncher::tlsHostKeyRefusal()); a process already being traced is terminated
+	if (ptrace(PT_DENY_ATTACH, 0, nullptr, 0) != 0)
+	{
+		Logger::logEarlyCritical("failed to deny debugger attachment - refusing to run");
 		return false;
 	}
 #endif
