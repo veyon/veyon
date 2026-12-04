@@ -73,6 +73,8 @@ public:
 
 	ComputerControllerList filteredComputerControllers() const override;
 
+	void resetMode(Feature::Uid modeFeatureUid) override;
+
 public Q_SLOTS:
 	void runFeature(const Feature& feature);
 	void enforceDesignatedMode(const QModelIndex& index);

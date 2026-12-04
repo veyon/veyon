@@ -31,6 +31,10 @@ public:
 	virtual ComputerControllerList selectedComputerControllers() const = 0;
 	virtual ComputerControllerList filteredComputerControllers() const = 0;
 
+	// a mode feature ended on its own (e.g. its start failed): if it is the current mode, switch back
+	// to the monitoring mode, so that the next click on the feature starts it again
+	virtual void resetMode(Feature::Uid modeFeatureUid) = 0;
+
 Q_SIGNALS:
 	void computerControllerListModelAboutToReset();
 };

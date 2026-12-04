@@ -11,10 +11,14 @@
 #include "platform/Platform.h"
 
 
-DemoClient::DemoClient(const QString& host, int port, bool fullscreen, QRect viewport, QObject* parent) :
+DemoClient::DemoClient(const QString& host, int port, bool fullscreen, QRect viewport, const TlsClientPolicy& tlsClientPolicy,
+					   QObject* parent) :
 	QObject(parent),
 	m_computerController(ComputerController::Pointer::create(Computer({}, host, host), port, this))
 {
+	// also for a loopback demo server, whose key is not the own host certificate (05-tls.md §8a.4, §4.6a)
+	m_computerController->setTlsClientPolicy(tlsClientPolicy);
+
 	if (fullscreen)
 	{
 		m_toplevel = new LockWidget(LockWidget::NoBackground);

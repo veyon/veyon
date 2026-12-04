@@ -209,6 +209,23 @@ void VeyonMaster::runFeature(const Feature& feature)
 
 
 
+void VeyonMaster::resetMode(Feature::Uid modeFeatureUid)
+{
+	if (m_currentMode != modeFeatureUid)
+	{
+		return;
+	}
+
+	const auto& monitoringModeFeature = VeyonCore::builtinFeatures().monitoringMode().feature();
+
+	VeyonCore::featureManager().startFeature(*this, monitoringModeFeature, filteredComputerControllers());
+	m_currentMode = monitoringModeFeature.uid();
+
+	m_mainWindow->updateModeButtonGroup();
+}
+
+
+
 void VeyonMaster::enforceDesignatedMode(const QModelIndex& index)
 {
 	auto controlInterface = m_computerControllerListModel->computerController(index);

@@ -4,46 +4,109 @@
 #pragma once
 
 #include <QTimer>
+#include <QVariantMap>
 
+#include "ComputerController.h"
 #include "DemoTls.h"
 
-// Master side of a demo start (05-tls.md §8a.2): decides by the transport of the connection to the
+// Master side of a demo server (05-tls.md §8a.2): decides by the transport of the connection to the
 // demo server host whether the demo runs with TLS and, if so, waits for the certificate pin the demo
-// server reports through that connection. Emits exactly one of ready() and failed().
+// server reports through that connection. Demo clients are started only then; the pin is kept for
+// clients added later (further computers, mode enforcement) as long as the demo server runs.
 class DemoServerPinRequest : public QObject
 {
 	Q_OBJECT
 public:
 	static constexpr int DefaultTimeout = 10000;
 
+	struct DemoClientStart
+	{
+		Feature::Uid featureUid;
+		QVariantMap arguments;
+		ComputerControllerList computerControllers;
+	};
+	using DemoClientStarts = QList<DemoClientStart>;
+
 	explicit DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, int timeout = DefaultTimeout,
 								  QObject* parent = nullptr);
 
-	// the transport of the connection to the demo server host, at the start and whenever it changes
-	void setTransportState(TransportState transportState);
+	// the connection to the demo server host, at the start and whenever its state or transport changes;
+	// the transport is only taken into account while connected, since a disconnected or reconnecting
+	// connection still reports the transport of its last attempt (review F4)
+	void setConnectionState(VncConnection::State connectionState, TransportState transportState);
 
-	// the status reported by the demo server (DemoFeaturePlugin::FeatureCommand::ReportDemoServerStatus)
-	void handleServerStatus(const QString& pin, DemoTls::ServerError error);
-
-	bool isFinished() const
+	// random, sent with StartDemoServer and echoed with the status of the demo server; a new one when
+	// the status is asked for again after a reconnect (statusRequested())
+	const QString& requestId() const
 	{
-		return m_finished;
+		return m_requestId;
+	}
+
+	// the status reported by the demo server (DemoFeaturePlugin::FeatureCommand::ReportDemoServerStatus);
+	// ignored for another request id, e.g. a late reply of a demo server stopped meanwhile (review F3)
+	void handleServerStatus(const QString& requestId, const QString& pin, DemoTls::ServerError error);
+
+	// started through startDemoClients() once the pin is known, at once if it is known already
+	void addDemoClientStarts(const DemoClientStarts& demoClientStarts);
+
+	// computers whose demo was stopped before the demo server reported its pin
+	void removeComputerControllers(const ComputerControllerList& computerControllers);
+
+	bool hasPendingDemoClientStarts() const
+	{
+		return m_pendingDemoClientStarts.isEmpty() == false;
+	}
+
+	bool isReady() const
+	{
+		return m_state == State::Ready;
+	}
+
+	bool isFailed() const
+	{
+		return m_state == State::Failed;
+	}
+
+	// empty for a plain demo or as long as the pin is not known
+	const QString& pin() const
+	{
+		return m_pin;
 	}
 
 	static QString serverErrorMessage(DemoTls::ServerError error);
 
 Q_SIGNALS:
-	// start the demo clients with this pin; an empty pin means a plain demo
-	void ready(const QString& pin);
-	// the demo must not start; message is user-visible
-	void failed(const QString& message);
+	// start these demo clients with this pin; an empty pin means a plain demo
+	void startDemoClients(const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin);
+	// the connection to the demo server host was re-established while the demo runs with a pin: the
+	// demo server (worker) may have been restarted with a new key, so its status is asked for again
+	// with this request id; until the reply, demo clients are held back, and without a reply in time
+	// the known pin stays in use
+	void statusRequested(const QString& requestId);
+	// the demo must not start (emitted once); message is user-visible; stopDemoServer is false if the
+	// demo server belongs to someone else (another master's demo running without TLS)
+	void failed(const QString& message, bool stopDemoServer);
 
 private:
+	enum class State {
+		Waiting,
+		Ready,
+		Refreshing, // reconnected to the demo server host: the demo server may have a new key
+		Failed,
+	};
+
+	void refresh();
+
 	void finish(const QString& pin);
-	void fail(const QString& message);
+	void fail(const QString& message, bool stopDemoServer = true);
 
 	const VeyonCore::TlsClientMode m_clientMode;
+	QString m_requestId;
 	QTimer m_timeoutTimer{this};
+	State m_state{State::Waiting};
+	const int m_timeout;
+	VncConnection::State m_connectionState{VncConnection::State::Disconnected};
 	bool m_pinRequested{false};
-	bool m_finished{false};
+	QString m_pin;
+	DemoClientStarts m_pendingDemoClientStarts;
 };
