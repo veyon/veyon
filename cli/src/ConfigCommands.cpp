@@ -366,7 +366,14 @@ CommandLinePluginInterface::RunResult ConfigCommands::handle_get(const QStringLi
 
 	if (VeyonCore::config().hasValue(key, parentKey) == false)
 	{
-		return operationError(tr("Specified key does not exist in current configuration!"));
+		// not set: print the default value of known properties
+		const auto property = Configuration::Property::find(&VeyonCore::config(), key, parentKey);
+		if (property == nullptr)
+		{
+			return operationError(tr("Specified key does not exist in current configuration!"));
+		}
+		CommandLineIO::print(printableConfigurationValue(property->defaultValue()));
+		return NoResult;
 	}
 
 	CommandLineIO::print(printableConfigurationValue(VeyonCore::config().value(key, parentKey, QVariant())));
