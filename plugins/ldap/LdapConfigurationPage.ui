@@ -701,6 +701,39 @@
             </property>
            </widget>
           </item>
+          <item row="8" column="0">
+           <widget class="QLabel" name="computerDnsNameAttributeLabel">
+            <property name="text">
+             <string>Computer DNS name attribute</string>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="1">
+           <widget class="QLineEdit" name="computerDnsNameAttribute">
+            <property name="toolTip">
+             <string>Holds the computer's DNS name. It is used to verify the identity of computers whose hostname attribute contains an IP address (connection security).</string>
+            </property>
+            <property name="placeholderText">
+             <string>e.g. dNSHostName</string>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="2">
+           <widget class="QPushButton" name="browseComputerDnsNameAttribute">
+            <property name="icon">
+             <iconset resource="../../core/resources/core.qrc">
+              <normaloff>:/core/edit-find.png</normaloff>:/core/edit-find.png</iconset>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="3">
+           <widget class="QPushButton" name="testComputerDnsNameAttribute">
+            <property name="icon">
+             <iconset resource="../../core/resources/core.qrc">
+              <normaloff>:/core/dialog-ok-apply.png</normaloff>:/core/dialog-ok-apply.png</iconset>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
@@ -1170,6 +1203,9 @@
   <tabstop>testComputerHostNameAttribute</tabstop>
   <tabstop>browseComputerMacAddressAttribute</tabstop>
   <tabstop>testComputerMacAddressAttribute</tabstop>
+  <tabstop>computerDnsNameAttribute</tabstop>
+  <tabstop>browseComputerDnsNameAttribute</tabstop>
+  <tabstop>testComputerDnsNameAttribute</tabstop>
   <tabstop>browseComputerLocationAttribute</tabstop>
   <tabstop>testComputerLocationAttribute</tabstop>
   <tabstop>browseLocationNameAttribute</tabstop>

@@ -35,6 +35,7 @@ LdapConfigurationPage::LdapConfigurationPage(LdapConfiguration& configuration, Q
 	connect(ui->browseComputerDisplayNameAttribute, &QPushButton::clicked, this, [this]() { browseAttribute(ui->computerDisplayNameAttribute, m_configuration.computerTree()); });
 	connect(ui->browseComputerHostNameAttribute, &QPushButton::clicked, this, [this]() { browseAttribute(ui->computerHostNameAttribute, m_configuration.computerTree()); });
 	connect(ui->browseComputerMacAddressAttribute, &QPushButton::clicked, this, [this]() { browseAttribute(ui->computerMacAddressAttribute, m_configuration.computerTree()); });
+	connect(ui->browseComputerDnsNameAttribute, &QPushButton::clicked, this, [this]() { browseAttribute(ui->computerDnsNameAttribute, m_configuration.computerTree()); });
 	connect(ui->browseComputerLocationAttribute, &QPushButton::clicked, this, [this]() { browseAttribute(ui->computerLocationAttribute, m_configuration.computerTree()); });
 	connect(ui->browseLocationNameAttribute, &QPushButton::clicked, this, [this]() { browseAttribute(ui->locationNameAttribute, m_configuration.computerTree()); });
 	connect(ui->browseUserGroupsAttribute, &QPushButton::clicked, this, [this]() { browseAttribute(ui->userGroupsAttribute, m_configuration.userTree()); });
@@ -52,6 +53,7 @@ LdapConfigurationPage::LdapConfigurationPage(LdapConfiguration& configuration, Q
 	CONNECT_BUTTON_SLOT(testComputerDisplayNameAttribute)
 	CONNECT_BUTTON_SLOT(testComputerHostNameAttribute)
 	CONNECT_BUTTON_SLOT(testComputerMacAddressAttribute)
+	CONNECT_BUTTON_SLOT(testComputerDnsNameAttribute)
 	CONNECT_BUTTON_SLOT(testComputerLocationAttribute)
 	CONNECT_BUTTON_SLOT(testLocationNameAttribute)
 
@@ -397,6 +399,26 @@ void LdapConfigurationPage::testComputerHostNameAttribute()
 
 		reportLdapObjectQueryResults(tr("computer objects"), {ui->computerHostNameAttributeLabel->text()},
 									 ldapDirectory.computersByHostName(computerName), ldapDirectory);
+	}
+}
+
+
+
+void LdapConfigurationPage::testComputerDnsNameAttribute()
+{
+	const auto computerDn = QInputDialog::getText(this, tr("Enter computer DN"),
+												  tr("Please enter the DN of a computer whose DNS name to query:"));
+	if (computerDn.isEmpty() == false)
+	{
+		vDebug() << "[TEST][LDAP] Testing computer DNS name attribute";
+
+		LdapDirectory ldapDirectory(m_configuration);
+		ldapDirectory.disableFilters();
+
+		const auto dnsName = ldapDirectory.computerDnsName(computerDn);
+
+		reportLdapObjectQueryResults(tr("computer DNS names"), {ui->computerDnsNameAttributeLabel->text()},
+									 dnsName.isEmpty() ? QStringList() : QStringList(dnsName), ldapDirectory);
 	}
 }
 

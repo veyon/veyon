@@ -309,6 +309,12 @@ void LdapObjectDirectory::updateComputers(const DirectoryObject& parent)
 		computerAttributes.append(macAddressAttribute);
 	}
 
+	const auto dnsNameAttribute = m_ldapDirectory.computerDnsNameAttribute();
+	if (dnsNameAttribute.isEmpty() == false)
+	{
+		computerAttributes.append(dnsNameAttribute);
+	}
+
 	computerAttributes.removeDuplicates();
 
 	const auto computers = m_ldapDirectory.client().queryObjects(baseDn, computerAttributes,
@@ -322,7 +328,12 @@ void LdapObjectDirectory::updateComputers(const DirectoryObject& parent)
 		const auto hostName = it.value()[hostNameAttribute].value(0);
 		const auto macAddress = (macAddressAttribute.isEmpty() == false) ? it.value()[macAddressAttribute].value(0) : QString();
 
-		addOrUpdateObject(DirectoryObject{DirectoryObject::Type::Host, displayName, hostName, macAddress, it.key()}, parent);
+		DirectoryObject computer{DirectoryObject::Type::Host, displayName, hostName, macAddress, it.key()};
+		if (dnsNameAttribute.isEmpty() == false)
+		{
+			computer.setDnsHostName(it.value()[dnsNameAttribute].value(0));
+		}
+		addOrUpdateObject(computer, parent);
 
 		computerDns.append(it.key());
 	}
@@ -353,12 +364,18 @@ DirectoryObject LdapObjectDirectory::computerToObject(LdapDirectory* directory, 
 													  const QMap<QString, QStringList>& attributes)
 {
 	const auto macAddressAttribute = directory->computerMacAddressAttribute();
+	const auto dnsNameAttribute = directory->computerDnsNameAttribute();
 
-	return DirectoryObject{DirectoryObject::Type::Host,
-						   attributes.value(directory->computerDisplayNameAttribute()).value(0),
-						   attributes.value(computerHostNameAttribute(directory)).value(0),
-						   macAddressAttribute.isEmpty() ? QString() : attributes.value(macAddressAttribute).value(0),
-						   computerDn};
+	DirectoryObject computer{DirectoryObject::Type::Host,
+							 attributes.value(directory->computerDisplayNameAttribute()).value(0),
+							 attributes.value(computerHostNameAttribute(directory)).value(0),
+							 macAddressAttribute.isEmpty() ? QString() : attributes.value(macAddressAttribute).value(0),
+							 computerDn};
+	if (dnsNameAttribute.isEmpty() == false)
+	{
+		computer.setDnsHostName(attributes.value(dnsNameAttribute).value(0));
+	}
+	return computer;
 }
 
 
@@ -379,6 +396,12 @@ QStringList LdapObjectDirectory::computerAttributes(LdapDirectory* directory)
 	if (macAddressAttribute.isEmpty() == false)
 	{
 		attributes.append(macAddressAttribute);
+	}
+
+	const auto dnsNameAttribute = directory->computerDnsNameAttribute();
+	if (dnsNameAttribute.isEmpty() == false)
+	{
+		attributes.append(dnsNameAttribute);
 	}
 
 	attributes.removeDuplicates();

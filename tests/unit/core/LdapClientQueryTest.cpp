@@ -138,7 +138,9 @@ private:
 	static QByteArray entry(const QString& dn)
 	{
 		const auto attribute = tlv(0x30, tlv(0x04, QByteArrayLiteral("cn")) + tlv(0x31, tlv(0x04, QByteArrayLiteral("pc1"))));
-		return tlv(0x64, tlv(0x04, dn.toUtf8()) + tlv(0x30, attribute));
+		// the DNS name of AD computer objects (TLS verification of IP targets, 05-tls.md §5.2)
+		const auto dnsName = tlv(0x30, tlv(0x04, QByteArrayLiteral("dNSHostName")) + tlv(0x31, tlv(0x04, QByteArrayLiteral("pc1.ad.example.org"))));
+		return tlv(0x64, tlv(0x04, dn.toUtf8()) + tlv(0x30, attribute + dnsName));
 	}
 
 	// parses one complete LDAPMessage from the front of the buffer
@@ -478,6 +480,21 @@ private Q_SLOTS:
 		QVERIFY(client.hasQueryFailed());
 	}
 
+	void dnsNameAttributeDisabled()
+	{
+		FakeLdapServer server;
+		Setup setup(server.port());
+		setup.ldapConfiguration.setComputerDnsNameAttribute({});
+		LdapObjectDirectory directory(setup.ldapConfiguration, nullptr);
+		directory.setHostNameResolutionEnabled(false);
+
+		const auto hosts = directory.tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress,
+													 QStringLiteral("pc1.example.org"));
+		QVERIFY(hosts.has_value());
+		QCOMPARE(hosts->size(), 1);
+		QVERIFY(hosts->first().dnsHostName().isEmpty());
+	}
+
 	// the fail-closed directory queries used for access control
 	void directoryTryQueries()
 	{
@@ -491,6 +508,8 @@ private Q_SLOTS:
 		QVERIFY(hosts.has_value());
 		QCOMPARE(hosts->size(), 1);
 		QCOMPARE(hosts->first().hostAddress(), QStringLiteral("pc1"));
+		// LDAP/ComputerDnsNameAttribute, default dNSHostName
+		QCOMPARE(hosts->first().dnsHostName(), QStringLiteral("pc1.ad.example.org"));
 		// one search for all attributes (no search per computer)
 		QCOMPARE(server.searches(), 1);
 

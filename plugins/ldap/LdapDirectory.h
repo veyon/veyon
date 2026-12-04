@@ -54,6 +54,7 @@ public:
 	QString computerDisplayName(const QString& computerDn);
 	QString computerHostName(const QString& computerDn);
 	QString computerMacAddress(const QString& computerDn);
+	QString computerDnsName(const QString& computerDn);
 	QString groupMemberUserIdentification(const QString& userDn);
 	QString groupMemberComputerIdentification(const QString& computerDn);
 
@@ -94,6 +95,12 @@ public:
 		return m_computerMacAddressAttribute;
 	}
 
+	// the computer's DNS name for TLS verification (DirectoryObject::dnsHostName(), 05-tls.md §5.2)
+	const QString& computerDnsNameAttribute() const
+	{
+		return m_computerDnsNameAttribute;
+	}
+
 	bool computerLocationsByContainer() const
 	{
 		return m_computerLocationsByContainer;
@@ -124,6 +131,7 @@ private:
 	QString m_computerDisplayNameAttribute;
 	QString m_computerHostNameAttribute;
 	QString m_computerMacAddressAttribute;
+	QString m_computerDnsNameAttribute;
 	QString m_locationNameAttribute;
 
 	QString m_usersFilter;
