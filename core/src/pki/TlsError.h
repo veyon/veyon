@@ -6,7 +6,7 @@
 #include "VeyonCore.h"
 
 // Stable TLS error codes (05-tls.md §5.4), shared by TlsPeerVerifier (PkiPublicApi) and the TLS
-// transport (VncTlsTunnel, WP7). The kebab-case codes are a stable interface (logs, master UI,
+// transport (VncClientTransport, WP7). The kebab-case codes are a stable interface (logs, master UI,
 // admin documentation) and must not be changed.
 enum class TlsError {
 	None,

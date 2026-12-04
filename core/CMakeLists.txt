@@ -177,6 +177,8 @@ set(veyoncore_SOURCES
 	src/VeyonWorkerInterface.h
 	src/VncClientProtocol.cpp
 	src/VncClientProtocol.h
+	src/VncClientTransport.cpp
+	src/VncClientTransport.h
 	src/VncConnection.cpp
 	src/VncConnection.h
 	src/VncConnectionConfiguration.h

@@ -1,0 +1,148 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include <QObject>
+
+#include "pki/TlsClientPolicy.h"
+#include "pki/TlsError.h"
+#include "pki/TlsPeerVerifier.h"
+
+#include <atomic>
+#include <functional>
+#include <memory>
+#include <optional>
+
+class QSslSocket;
+
+using rfbClient = struct _rfbClient;
+
+// Transport of a libvncclient connection (05-tls.md §4, master side): installed as the socket
+// transport of an rfbClient (rfbClientSetSocketOps()), it connects to the target with TLS,
+// verifies the peer with TlsPeerVerifier and only then hands the connection to libvncclient. It
+// decides between TLS and plain RFB per TlsClientPolicy::mode (§4.6):
+// - Disabled: plain, libvncclient's default socket functions.
+// - Prefer: TLS; a plain-only peer (4.11 server or ServerMode=Disabled) is detected before or by
+//   the handshake and gets one new plain TCP connection (PlainFallback). Any other handshake or
+//   verification failure fails the connection, there is never a fallback after it.
+// - Required: TLS with an accepted verification result only; nothing reaches libvncclient otherwise.
+// Loopback targets are verified by the pin of this computer's own host certificate (§4.6a).
+//
+// One instance per VncConnection, used in its thread only, except for state() and error(), which
+// may be read from any thread. The QSslSocket is used with its blocking API (libvncclient I/O is
+// blocking anyway), so it needs no event loop.
+class VEYON_CORE_EXPORT VncClientTransport
+{
+	Q_GADGET
+public:
+	enum class State {
+		Plain,
+		TlsUnverified,
+		TlsVerified,
+		PlainFallback,
+		Failed,
+	};
+	Q_ENUM(State)
+
+	static constexpr int ClientDataTag = 0x7c5a1105;
+	static constexpr int DefaultHandshakeTimeout = 10000;
+	static constexpr qintptr InvalidSocket = -1;
+
+	struct Parameters
+	{
+		TlsClientPolicy policy = {};
+		// verify loopback targets by ownCertificateSpkiSha256 instead of the policy's trust anchors
+		// (for the policy from the configuration; a per-connection policy, e.g. the demo pin, applies
+		// to loopback targets as well)
+		bool verifyLoopbackByOwnCertificate = true;
+		// SPKI SHA-256 of this computer's host certificate; unset if there is none
+		std::optional<QByteArray> ownCertificateSpkiSha256 = {};
+		// IP targets: the host name the directory associates with the address (05-tls.md §5.1/§5.2)
+		QString directoryHostName = {};
+		int handshakeTimeout = DefaultHandshakeTimeout;
+	};
+
+	VncClientTransport() = default;
+	~VncClientTransport();
+
+	VncClientTransport(const VncClientTransport&) = delete;
+	VncClientTransport& operator=(const VncClientTransport&) = delete;
+
+	// used by the next connect
+	void setParameters(const Parameters& parameters);
+
+	// after rfbGetClient(): registers this transport in the client's data and as its socket transport
+	void install(rfbClient* client);
+
+	// releases the connection; rfbClientCleanup() calls the transport's close only after it freed the
+	// client data, where the transport can no longer be found, so call this after it as well
+	void close();
+
+	State state() const
+	{
+		return m_state;
+	}
+
+	TlsError error() const
+	{
+		return m_error;
+	}
+
+	// called in the connection thread whenever state() or error() changed
+	void setStateChangedHandler(const std::function<void()>& handler)
+	{
+		m_stateChangedHandler = handler;
+	}
+
+	// 127.0.0.1, ::1 (also in brackets) and localhost (case-insensitive, optional trailing dot)
+	[[nodiscard]] static bool isLoopbackTarget(const QString& host);
+
+	// the peer answered the ClientHello with something that is not TLS: OpenSSL rejected the first
+	// record before any TLS record was received ("wrong version number", 05-tls.md §4.6 b)
+	[[nodiscard]] static bool isNonTlsPeerError(const QString& handshakeErrorString);
+
+private:
+	enum class PeerKind {
+		Tls,
+		Plain,
+		Failed,
+	};
+
+	struct EffectivePolicy
+	{
+		TlsClientPolicy policy;
+		// plain without trying TLS (Disabled, or Prefer for a loopback target without own certificate)
+		bool plainOnly = false;
+		State plainState = State::Plain;
+		TlsError error = TlsError::None;
+	};
+
+	EffectivePolicy effectivePolicy(const QString& host) const;
+
+	qintptr connectToHost(rfbClient* client, const char* hostname, int port);
+	qintptr connectPlain(rfbClient* client, const char* hostname, int port, State state);
+	PeerKind connectTls(rfbClient* client, const QString& host, int port, const TlsClientPolicy& policy);
+	TlsPeerVerifier::Target verificationTarget(const QString& host, const TlsClientPolicy& policy) const;
+	qintptr fail(TlsError error, const QString& reason);
+	void setState(State state, TlsError error);
+
+	int receive(char* buffer, unsigned int size);
+	bool send(rfbClient* client, const char* buffer, unsigned int size);
+	int wait(unsigned int microseconds);
+
+	// rfbSocketOps, in VncClientTransport.cpp
+	friend struct VncClientTransportHooks;
+
+	Parameters m_parameters;
+
+	// TLS connection, or none for a plain connection with libvncclient's socket functions on m_plainSocket
+	std::unique_ptr<QSslSocket> m_socket;
+	qintptr m_plainSocket = InvalidSocket;
+
+	std::atomic<State> m_state{State::Failed};
+	std::atomic<TlsError> m_error{TlsError::None};
+	std::function<void()> m_stateChangedHandler;
+};
+
+using TransportState = VncClientTransport::State;
