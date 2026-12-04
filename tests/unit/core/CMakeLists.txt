@@ -423,4 +423,10 @@ if(WITH_TESTS)
 		add_test(NAME WindowsLogFileDirectoryTest COMMAND WindowsLogFileDirectoryTest)
 	endif()
 
+	# configurator widget for secrets (09-ui.md §6.1)
+	add_executable(SecretFieldTest SecretFieldTest.cpp)
+	set_default_target_properties(SecretFieldTest)
+	target_link_libraries(SecretFieldTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
+	add_test(NAME SecretFieldTest COMMAND SecretFieldTest)
+
 endif()
