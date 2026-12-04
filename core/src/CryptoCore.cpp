@@ -55,13 +55,6 @@ QByteArray CryptoCore::boundKeyAuthenticationMessage(const QByteArray& challenge
 
 
 
-QString CryptoCore::encryptPassword(const PlaintextPassword& password) const
-{
-	return QString::fromLatin1(m_defaultPrivateKey.toPublicKey().encrypt(password, DefaultEncryptionAlgorithm).toByteArray().toHex());
-}
-
-
-
 CryptoCore::PlaintextPassword CryptoCore::decryptPassword(const QString& encryptedPassword, bool* ok) const
 {
 	PlaintextPassword decryptedPassword;

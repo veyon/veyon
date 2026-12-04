@@ -13,6 +13,7 @@
 #include "Configuration/Proxy.h"
 #include "Configuration/SecretPropertyRegistry.h"
 #include "CryptoCore.h"
+#include "LegacyRsa.h"
 #include "SecretExport.h"
 #include "SecretStore.h"
 #include "VeyonConfiguration.h"
@@ -135,9 +136,20 @@ private:
 		return m_temporaryDirectory.filePath(name + QStringLiteral(".json"));
 	}
 
-	QString legacyValue(const QByteArray& plainText) const
+	// a value as 4.x stored it: obfuscated with the public key of the built-in default-pkey.pem
+	static QString legacyValue(const QByteArray& plainText)
 	{
-		return m_cryptoCore->encryptPassword(CryptoCore::PlaintextPassword(plainText));
+		QFile defaultKeyFile(QStringLiteral(":/core/default-pkey.pem"));
+		if (defaultKeyFile.open(QFile::ReadOnly) == false)
+		{
+			return {};
+		}
+		const auto defaultKey = Veyon::Crypto::LegacyRsaPrivateKey::fromPem(defaultKeyFile.readAll());
+		if (defaultKey.has_value() == false)
+		{
+			return {};
+		}
+		return Veyon::Crypto::LegacyRsa::encryptPasswordHex(defaultKey->publicKey(), plainText).value_or(QString{});
 	}
 
 	static QString value(const Configuration::Object& configuration, const QString& key, const QString& parentKey)
@@ -1118,18 +1130,17 @@ private Q_SLOTS:
 		QVERIFY(parse("{") == false);
 	}
 
-	// 05-tls.md §7: the public default-pkey.pem only decrypts legacy values in LegacySecretMigration
+	// 05-tls.md §7: the public default-pkey.pem only decrypts legacy values in LegacySecretMigration;
+	// nothing encrypts with it any more
 	void noLegacyPasswordEncryption()
 	{
-		static const QRegularExpression legacyApiRX(QStringLiteral("encryptPassword|decryptPassword|fromPlainText"));
+		static const QRegularExpression legacyApiRX(QStringLiteral("encryptPassword\\b|decryptPassword\\b|fromPlainText"));
+		static const QRegularExpression decryptRX(QStringLiteral("decryptPassword\\b"));
+		// declaration and definition of CryptoCore::decryptPassword(), and its only caller
 		const QStringList allowedFiles{
 			QStringLiteral("core/src/CryptoCore.h"),
 			QStringLiteral("core/src/CryptoCore.cpp"),
 			QStringLiteral("core/src/Configuration/LegacySecretMigration.cpp"),
-			// UserLogin feature message: replaced by a plain argument over verified TLS in WP5b, which
-			// needs TransportState::TlsVerified and isSecureTransport (WP6/WP7); the redaction of the
-			// argument in logs is in place already (05-tls.md §7, §7a)
-			QStringLiteral("plugins/usersessioncontrol/UserSessionControlPlugin.cpp"),
 		};
 
 		const QDir sourceDirectory(QStringLiteral(VEYON_SOURCE_DIR));
@@ -1144,7 +1155,14 @@ private Q_SLOTS:
 				const auto relativePath = sourceDirectory.relativeFilePath(filePath);
 				QFile file(filePath);
 				QVERIFY(file.open(QFile::ReadOnly));
-				if (QString::fromUtf8(file.readAll()).contains(legacyApiRX) && allowedFiles.contains(relativePath) == false)
+				const auto content = QString::fromUtf8(file.readAll());
+				if (content.contains(legacyApiRX) && allowedFiles.contains(relativePath) == false)
+				{
+					offendingFiles.append(relativePath);
+				}
+				// the allowed files only decrypt
+				if (allowedFiles.contains(relativePath) &&
+					QString(content).remove(decryptRX).contains(legacyApiRX))
 				{
 					offendingFiles.append(relativePath);
 				}
