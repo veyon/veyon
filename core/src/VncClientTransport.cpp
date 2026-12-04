@@ -410,29 +410,26 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	m_socket->abort();
 	m_socket.reset();
 
-	auto verificationError = result->has_value() ? (*result)->error : TlsError::HandshakeFailed;
+	// a peer accepted in sslErrors() whose handshake fails afterwards is a handshake failure as well
+	const auto rejected = result->has_value() && (*result)->status == TlsPeerVerifier::Status::Rejected;
+	auto error = rejected ? (*result)->error : TlsError::HandshakeFailed;
 	if (encrypted && result->has_value() && (*result)->status == TlsPeerVerifier::Status::Unverified)
 	{
 		// Required with an unverified peer (not reached with the check in connectToHost())
-		verificationError = TlsError::UntrustedCa;
+		error = TlsError::UntrustedCa;
 	}
+	// no verification of a received certificate took place
+	const auto noCertificateVerified = result->has_value() == false || (rejected && error == TlsError::HandshakeFailed);
 
 	// (b) the handshake failed on the peer's first record, which was not TLS: a plain-only server whose
 	// banner arrived after the check above (never after a TLS record, alert or certificate)
-	if (encrypted == false && verificationError == TlsError::HandshakeFailed && firstBytesArePlainRfb &&
+	if (encrypted == false && error == TlsError::HandshakeFailed && noCertificateVerified && firstBytesArePlainRfb &&
 		canDetectTlsRecords && *alertExchanged == false && isNonTlsPeerError(handshakeError))
 	{
 		return PeerKind::Plain;
 	}
 
-	if (verificationError != TlsError::HandshakeFailed)
-	{
-		fail(verificationError, (*result)->reason);
-	}
-	else
-	{
-		fail(TlsError::HandshakeFailed, result->has_value() ? (*result)->reason : handshakeError);
-	}
+	fail(error, rejected || error == TlsError::UntrustedCa ? (*result)->reason : handshakeError);
 
 	return PeerKind::Failed;
 }
