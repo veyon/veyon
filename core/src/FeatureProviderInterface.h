@@ -87,6 +87,23 @@ public:
 	}
 
 	/*!
+	 * \brief Returns why the feature can't be used with any of the computers right now (user-visible,
+	 * translated), e.g. UserLogin while the credential rule refuses their connections (05-tls.md §7), with
+	 * the reason of the first one; empty if it can be used with at least one of them or there are none.
+	 * The master disables the feature's action then. Called for all computers at once, so that e.g. the
+	 * configuration is read once.
+	 * \param featureUid the UID of the feature
+	 * \param computerControllers the computers the action applies to
+	 */
+	virtual QString unavailableReason(Feature::Uid featureUid, const ComputerControllerList& computerControllers) const
+	{
+		Q_UNUSED(featureUid)
+		Q_UNUSED(computerControllers)
+
+		return {};
+	}
+
+	/*!
 	 * \brief Control feature in a generic way based on passed arguments
 	 * \param featureUid the UID of the feature to control
 	 * \param operation the operation to perform for the feature

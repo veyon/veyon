@@ -49,7 +49,7 @@ private:
 	void handleSizeHintChanges(const QModelIndex& topLeft, const QModelIndex& bottomRight, const QVector<int>& roles);
 
 	void populateFeatureMenu(const ComputerControllerList& computerControllers);
-	void addFeatureToMenu(const Feature& feature, const QString& label);
+	void addFeatureToMenu(const Feature& feature, const QString& label, const QString& unavailableReason);
 	void addSubFeaturesToMenu(const Feature& parentFeature, const FeatureList& subFeatures, const QString& label);
 
 	void runDoubleClickFeature(const QModelIndex& index);

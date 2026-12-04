@@ -48,6 +48,43 @@ QStringList UserSessionControlPlugin::sensitiveArguments(Feature::Uid featureUid
 
 
 
+QString UserSessionControlPlugin::unavailableReason(Feature::Uid featureUid,
+													const ComputerControllerList& computerControllers) const
+{
+	if (featureUid != m_userLoginFeature.uid() || computerControllers.isEmpty())
+	{
+		return {};
+	}
+
+	// once for all computers: parses the CA certificates and pins, and logs invalid entries (review B6)
+	const auto policy = TlsClientPolicy::fromConfiguration();
+
+	QString firstReason;
+	for (const auto& computerController : computerControllers)
+	{
+		// the same rule as in userLoginComputerControllers(), for connected computers only: the
+		// transport of a closed connection says nothing about the next one
+		const auto connected = computerController.isNull() == false &&
+			computerController->state() == ComputerController::State::Connected;
+		if (computerController.isNull() ||
+			(connected && VncClientTransport::allowsCredentialArguments(computerController->transportState(), policy)))
+		{
+			return {};
+		}
+
+		if (firstReason.isEmpty())
+		{
+			firstReason = connected == false || computerController->transportState() == TransportState::Unknown ?
+				tr("Computer not connected") :
+				tr("Requires verified connection security");
+		}
+	}
+
+	return firstReason;
+}
+
+
+
 bool UserSessionControlPlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 											  const ComputerControllerList& computerControllers)
 {
