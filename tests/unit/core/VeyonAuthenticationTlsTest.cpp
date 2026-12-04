@@ -7,6 +7,7 @@
 #include <QSslSocket>
 #include <QTcpServer>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtTest>
 
 #include "AuthenticationProxy.h"
@@ -649,6 +650,86 @@ private Q_SLOTS:
 		QVERIFY(publicKey.verifyMessage(challenge, signature, CryptoCore::DefaultSignatureAlgorithm) == false);
 
 		stopMaster(connection);
+	}
+
+	// a client choosing the unbound KeyFile on a TLS connection is rejected by the server
+	void serverRejectsKeyFileOnTls()
+	{
+		requireTls();
+		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
+		TestVeyonServer server(serverPolicy(*m_credentialsA));
+		QVERIFY(server.listen());
+
+		// a blocking client in a worker thread while the server runs in this one
+		QVariantList offeredAuthTypes;
+		bool closedByServer = false;
+		const auto port = server.port();
+		std::unique_ptr<QThread> thread(QThread::create([&]() {
+			QSslSocket client;
+			auto configuration = client.sslConfiguration();
+			configuration.setPeerVerifyMode(QSslSocket::VerifyNone);
+			client.setSslConfiguration(configuration);
+			client.connectToHostEncrypted(QStringLiteral("127.0.0.1"), port);
+			if (client.waitForEncrypted(Timeout) == false)
+			{
+				return;
+			}
+
+			const auto read = [&client](qsizetype size) {
+				QByteArray data;
+				for (int i = 0; i < 100 && data.size() < size; ++i)
+				{
+					if (client.bytesAvailable() == 0)
+					{
+						client.waitForReadyRead(100);
+					}
+					data += client.read(size - data.size());
+				}
+				return data;
+			};
+
+			if (read(RfbBanner.size()) != RfbBanner)
+			{
+				return;
+			}
+			client.write(RfbBanner);
+			if (read(2) != QByteArray("\x01\x28", 2))
+			{
+				return;
+			}
+			client.write(QByteArray(1, rfbSecTypeVeyon));
+
+			QByteArray received;
+			for (int i = 0; i < 100 && parseMessages(received).isEmpty(); ++i)
+			{
+				client.waitForReadyRead(100);
+				received += client.readAll();
+			}
+			offeredAuthTypes = parseMessages(received).value(0);
+
+			VariantArrayMessage reply(&client);
+			(void)reply.write(int(AuthType::KeyFile)).write(QString::fromLatin1(Username)).send();
+			client.flush();
+			for (int i = 0; i < 100 && client.state() == QAbstractSocket::ConnectedState; ++i)
+			{
+				client.waitForReadyRead(100);
+				(void)client.readAll();
+			}
+			closedByServer = client.state() != QAbstractSocket::ConnectedState;
+		}));
+		thread->start();
+		while (thread->isFinished() == false)
+		{
+			QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+		}
+		thread->wait();
+
+		QCOMPARE(offeredAuthTypes, (QVariantList{1, int(AuthType::KeyFileBound)}));
+		QVERIFY(closedByServer);
+		QCOMPARE(server.connectionCount(), 1);
+		QVERIFY(server.secureTransport(0));
+		QVERIFY(server.client(0).authState() != VncServerClient::AuthState::Successful);
+		QVERIFY(server.client(0).authType() != AuthType::KeyFile);
 	}
 
 	// messages with credentials (UserLogin) are checked again right before sending, against the
