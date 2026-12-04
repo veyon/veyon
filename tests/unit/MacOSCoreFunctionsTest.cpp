@@ -465,10 +465,21 @@ private Q_SLOTS:
 		QCOMPARE(MacOSFileTrust::trustedCanonicalPath(QStringLiteral("/bin/sh"), &reason), QStringLiteral("/bin/sh"));
 		QCOMPARE(MacOSFileTrust::trustedCanonicalPath(QStringLiteral("/usr/bin/../bin/osascript")), QStringLiteral("/usr/bin/osascript"));
 
-		// Safari resolves to the root:wheel cryptex on the Preboot volume (not via /Applications), so both accept it
-		const auto safari = MacOSFileTrust::trustedCanonicalPath(QStringLiteral("/Applications/Safari.app/Contents/MacOS/Safari"), &reason);
-		qInfo() << "Safari (strict) ->" << safari << reason;
-		QVERIFY(safari.startsWith(QStringLiteral("/System/Volumes/Preboot/Cryptexes/")));
+		// the Safari of the system resolves to the root:wheel cryptex on the Preboot volume (not via /Applications), so
+		// it is accepted; a Safari update installed separately is stored in /Applications (root:admin 0775) like any
+		// other application and is refused (e.g. on the GitHub runner images)
+		const auto safariPath = QStringLiteral("/Applications/Safari.app/Contents/MacOS/Safari");
+		const auto canonicalSafari = QFileInfo(safariPath).canonicalFilePath();
+		const auto safari = MacOSFileTrust::trustedCanonicalPath(safariPath, &reason);
+		qInfo() << "Safari" << canonicalSafari << "(strict) ->" << safari << reason;
+		if (canonicalSafari.startsWith(QStringLiteral("/System/Volumes/Preboot/Cryptexes/")))
+		{
+			QCOMPARE(safari, canonicalSafari);
+		}
+		else if (canonicalSafari.startsWith(QStringLiteral("/Applications/")))
+		{
+			QVERIFY2(safari.isEmpty() && reason.isEmpty() == false, qPrintable(canonicalSafari));
+		}
 
 		// an application really stored in /Applications (root:admin 0775): admins may rename/replace it without a
 		// password, so it is refused
@@ -775,22 +786,46 @@ private Q_SLOTS:
 			"eval \"[ -n \\\"\\${$v+x}\\\" ]\" && echo $v=yes || echo $v=no; done; "
 			"echo PATH=$PATH; [ \"$(pwd -P)\" = / ] && echo cwd=root || echo cwd=other");
 
-		const auto runScript = [&](const QStringList& osascriptArguments) {
+		// dyld ignores DYLD_* for the platform binary osascript only while System Integrity Protection is enabled
+		// (it is disabled on the GitHub runner images); otherwise it would refuse to start osascript because of
+		// the missing library, which says nothing about the script
+		const auto sipEnabled = run(QStringLiteral("/usr/bin/csrutil"), {QStringLiteral("status")}).contains("status: enabled");
+		qInfo() << "System Integrity Protection enabled:" << sipEnabled;
+
+		// empty on success, otherwise what went wrong
+		const auto runScript = [&](const QStringList& osascriptArguments) -> QString {
 			QFile::remove(out);
 			auto env = QProcessEnvironment::systemEnvironment();
 			env.insert(QStringLiteral("QT_PLUGIN_PATH"), dir.path());
-			env.insert(QStringLiteral("DYLD_INSERT_LIBRARIES"), dir.filePath(QStringLiteral("evil.dylib")));
+			if (sipEnabled)
+			{
+				env.insert(QStringLiteral("DYLD_INSERT_LIBRARIES"), dir.filePath(QStringLiteral("evil.dylib")));
+			}
 			env.insert(QStringLiteral("DYLD_LIBRARY_PATH"), dir.path());
 			env.insert(QStringLiteral("VEYON_TEST_HOSTILE"), QStringLiteral("1"));
 			QProcess osascript;
 			osascript.setProcessEnvironment(env);
 			osascript.setWorkingDirectory(dir.path());
 			osascript.start(QStringLiteral("/usr/bin/osascript"), osascriptArguments);
-			return osascript.waitForFinished(20000) && osascript.exitCode() == 0;
+			if (osascript.waitForFinished(20000) == false)
+			{
+				osascript.kill();
+				osascript.waitForFinished();
+				return QStringLiteral("osascript did not finish: %1").arg(osascript.errorString());
+			}
+			if (osascript.exitStatus() != QProcess::NormalExit || osascript.exitCode() != 0)
+			{
+				return QStringLiteral("osascript exit status %1 code %2: %3")
+					.arg(int(osascript.exitStatus()))
+					.arg(osascript.exitCode())
+					.arg(QString::fromUtf8(osascript.readAllStandardError()).trimmed());
+			}
+			return {};
 		};
 
 		const QStringList parameters{QStringLiteral("-c"), QStringLiteral("{ ") + probe + QStringLiteral("; } > \"$0\""), out};
-		QVERIFY(runScript(MacOSProcesses::adminScriptArguments(QStringLiteral("/bin/sh"), parameters, false)));
+		const auto scriptError = runScript(MacOSProcesses::adminScriptArguments(QStringLiteral("/bin/sh"), parameters, false));
+		QVERIFY2(scriptError.isEmpty(), qPrintable(scriptError));
 		const auto result = QString::fromUtf8(readFile(out)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
 		qInfo() << "child of the script:" << result;
 		QCOMPARE(result, (QStringList{QStringLiteral("QT_PLUGIN_PATH=no"), QStringLiteral("DYLD_INSERT_LIBRARIES=no"), QStringLiteral("DYLD_LIBRARY_PATH=no"), QStringLiteral("VEYON_TEST_HOSTILE=no"), QStringLiteral("HOME=no"), QStringLiteral("USER=no"), QStringLiteral("PATH=/usr/bin:/bin:/usr/sbin:/sbin"), QStringLiteral("cwd=root")}));
@@ -800,7 +835,8 @@ private Q_SLOTS:
 		// osascript, which is why they are not part of this comparison)
 		auto control = MacOSProcesses::adminScriptArguments(QStringLiteral("/bin/sh"), parameters, false);
 		control[control.indexOf(QStringLiteral("end repeat")) + 2] = QStringLiteral("do shell script cmd");
-		QVERIFY(runScript(control));
+		const auto controlError = runScript(control);
+		QVERIFY2(controlError.isEmpty(), qPrintable(controlError));
 		const auto controlResult = QString::fromUtf8(readFile(out));
 		qInfo() << "control (old script):" << controlResult.split(QLatin1Char('\n'), Qt::SkipEmptyParts).filter(QRegularExpression(QStringLiteral("^(QT_|VEYON|cwd)")));
 		QVERIFY(controlResult.contains(QStringLiteral("QT_PLUGIN_PATH=yes")));
@@ -1099,13 +1135,19 @@ private Q_SLOTS:
 		QVERIFY2(windowInfo(&w).onScreen, qPrintable(describe(windowInfo(&w))));
 		qInfo() << "after raiseWindow(stayOnTop):" << describe(windowInfo(&w));
 
-		// frontmost only if the activation was granted (another GUI test may hold the focus)
-		const auto frontAsn = run(QStringLiteral("/usr/bin/lsappinfo"), {QStringLiteral("front")}).trimmed();
-		const auto frontApp = run(QStringLiteral("/usr/bin/lsappinfo"), {QStringLiteral("info"), QStringLiteral("-only"), QStringLiteral("pid"), QString::fromUtf8(frontAsn)});
-		qInfo().noquote() << "lsappinfo front:" << frontApp.trimmed() << "own pid" << getpid() << "active" << QGuiApplication::applicationState();
+		// frontmost only if the activation was granted (another GUI test may hold the focus); Launch Services
+		// learns about the activation asynchronously, so lsappinfo may still report the previous application
+		const auto frontApplication = []() {
+			const auto frontAsn = run(QStringLiteral("/usr/bin/lsappinfo"), {QStringLiteral("front")}).trimmed();
+			return run(QStringLiteral("/usr/bin/lsappinfo"), {QStringLiteral("info"), QStringLiteral("-only"), QStringLiteral("pid"), QString::fromUtf8(frontAsn)}).trimmed();
+		};
+		const auto ownPid = QByteArray(QByteArray("pid = ") + QByteArray::number(getpid()));
+		qInfo().noquote() << "lsappinfo front:" << frontApplication() << "own pid" << getpid() << "active" << QGuiApplication::applicationState();
 		if (QGuiApplication::applicationState() == Qt::ApplicationActive)
 		{
-			QVERIFY(frontApp.contains(QByteArray(QByteArray("pid = ") + QByteArray::number(getpid()))));
+			QTRY_VERIFY2_WITH_TIMEOUT(frontApplication().contains(ownPid),
+									  qPrintable(QStringLiteral("front: %1, own pid %2").arg(QString::fromUtf8(frontApplication())).arg(getpid())),
+									  5000);
 		}
 	}
 
