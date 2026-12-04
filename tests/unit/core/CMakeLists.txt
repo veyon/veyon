@@ -308,6 +308,13 @@ if(WITH_TESTS)
 	add_dependencies(FeatureMessageRedactionTest usersessioncontrol demo remoteaccess filetransfer)
 	add_test(NAME FeatureMessageRedactionTest COMMAND FeatureMessageRedactionTest)
 
+	# UserLogin only over TLS (05-tls.md §7)
+	add_executable(UserSessionControlTest UserSessionControlTest.cpp)
+	set_default_target_properties(UserSessionControlTest)
+	target_link_libraries(UserSessionControlTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
+	add_dependencies(UserSessionControlTest usersessioncontrol)
+	add_test(NAME UserSessionControlTest COMMAND UserSessionControlTest)
+
 	# debug output of the WebAPI plugin (05-tls.md §7a)
 	if(WITH_WEBAPI)
 		add_executable(WebApiLogRedactionTest WebApiLogRedactionTest.cpp)

@@ -3,10 +3,12 @@
 
 #include <QMessageBox>
 
+#include "MessageContext.h"
 #include "UserLoginDialog.h"
 #include "UserSessionControlPlugin.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
+#include "VncClientTransport.h"
 #include "platform/Platform.h"
 #include "platform/SessionFunctions.h"
 #include "platform/UserFunctions.h"
@@ -63,12 +65,26 @@ bool UserSessionControlPlugin::controlFeature(Feature::Uid featureUid, Operation
 			return false;
 		}
 
-		sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
-							   .addArgument(Argument::Username, username)
-							   .addArgument(Argument::Password, VeyonCore::cryptoCore().encryptPassword(password)),
-						   computerControllers);
+		ComputerControllerList refusedComputerControllers;
+		const auto allowedComputerControllers = userLoginComputerControllers(computerControllers, &refusedComputerControllers);
+		for (const auto& computerController : std::as_const(refusedComputerControllers))
+		{
+			vWarning() << "not sending user login to" << computerController->computerName()
+					   << "- credentials not sent: server identity not verified ("
+					   << computerController->transportState() << ")";
+		}
 
-		return true;
+		if (allowedComputerControllers.isEmpty() == false)
+		{
+			// the password is a plain argument: confidentiality comes from TLS, and the argument is
+			// redacted in logs (sensitiveArguments())
+			sendFeatureMessage(FeatureMessage{featureUid, FeatureMessage::Command::Default}
+								   .addArgument(Argument::Username, username)
+								   .addArgument(Argument::Password, password),
+							   allowedComputerControllers);
+		}
+
+		return refusedComputerControllers.isEmpty();
 	}
 
 	if (featureUid == m_userLogoffFeature.uid())
@@ -90,13 +106,34 @@ bool UserSessionControlPlugin::startFeature(VeyonMasterInterface& master, const 
 
 	if (feature == m_userLoginFeature)
 	{
+		ComputerControllerList refusedComputerControllers;
+		const auto allowedComputerControllers = userLoginComputerControllers(computerControllers, &refusedComputerControllers);
+		if (refusedComputerControllers.isEmpty() == false)
+		{
+			QStringList computerNames;
+			for (const auto& computerController : std::as_const(refusedComputerControllers))
+			{
+				computerNames.append(computerController->computerName());
+			}
+
+			const auto message = tr("For security reasons the login credentials are not sent to the following computers "
+									"because their connection is not encrypted or their identity could not be verified:"
+									"\n\n%1");
+			if (allowedComputerControllers.isEmpty())
+			{
+				QMessageBox::critical(master.mainWindow(), feature.displayName(), message.arg(computerNames.join(QStringLiteral(", "))));
+				return true;
+			}
+			QMessageBox::warning(master.mainWindow(), feature.displayName(), message.arg(computerNames.join(QStringLiteral(", "))));
+		}
+
 		UserLoginDialog loginDialog(master.mainWindow());
 		if (loginDialog.exec())
 		{
 			return controlFeature(feature.uid(), Operation::Start,
 								  {{argToString(Argument::Username), loginDialog.username()},
 								   {argToString(Argument::Password), loginDialog.password().toByteArray()}},
-								  computerControllers);
+								  allowedComputerControllers);
 		}
 	}
 	else if (feature == m_userLogoffFeature)
@@ -122,13 +159,20 @@ bool UserSessionControlPlugin::handleFeatureMessage(VeyonServerInterface& server
 													const FeatureMessage& message)
 {
 	Q_UNUSED(server)
-	Q_UNUSED(messageContext)
 
 	if (message.featureUid() == m_userLoginFeature.uid())
 	{
-		VeyonCore::platform().userFunctions().prepareLogon(message.argument(Argument::Username).toString(),
-														   VeyonCore::cryptoCore().decryptPassword(
-															   message.argument(Argument::Password).toString()));
+		// the password is a plain argument and therefore only accepted through TLS (05-tls.md §7);
+		// masters of Veyon 4.11 and older (no TLS) can no longer log in users
+		if (messageContext.isSecureTransport() == false)
+		{
+			vWarning() << "rejecting user login received over a connection without TLS";
+			return true;
+		}
+
+		VeyonCore::platform().userFunctions().prepareLogon(
+			message.argument(Argument::Username).toString(),
+			Veyon::Platform::UserFunctions::Password(message.argument(Argument::Password).toByteArray()));
 		return true;
 	}
 	else if (message.featureUid() == m_userLogoffFeature.uid())
@@ -145,6 +189,30 @@ bool UserSessionControlPlugin::handleFeatureMessage(VeyonServerInterface& server
 	}
 
 	return false;
+}
+
+
+
+ComputerControllerList UserSessionControlPlugin::userLoginComputerControllers(const ComputerControllerList& computerControllers,
+																			  ComputerControllerList* refusedComputerControllers)
+{
+	// the same credential rule as for the logon authentication, but never without TLS (05-tls.md §6, §7)
+	const auto policy = TlsClientPolicy::fromConfiguration();
+
+	ComputerControllerList allowedComputerControllers;
+	for (const auto& computerController : computerControllers)
+	{
+		if (VncClientTransport::allowsCredentialArguments(computerController->transportState(), policy))
+		{
+			allowedComputerControllers.append(computerController);
+		}
+		else if (refusedComputerControllers)
+		{
+			refusedComputerControllers->append(computerController);
+		}
+	}
+
+	return allowedComputerControllers;
 }
 
 
