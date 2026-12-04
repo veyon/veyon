@@ -37,6 +37,7 @@ class VEYON_CORE_EXPORT VncClientTransport
 	Q_GADGET
 public:
 	enum class State {
+		Unknown, // no transport decision yet, e.g. before the first connect or when the host is unreachable
 		Plain,
 		TlsUnverified,
 		TlsVerified,
@@ -142,7 +143,7 @@ private:
 	std::unique_ptr<QSslSocket> m_socket;
 	qintptr m_plainSocket = InvalidSocket;
 
-	std::atomic<State> m_state{State::Failed};
+	std::atomic<State> m_state{State::Unknown};
 	std::atomic<TlsError> m_error{TlsError::None};
 	std::function<void()> m_stateChangedHandler;
 };

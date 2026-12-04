@@ -323,7 +323,7 @@ qintptr VncClientTransport::connectPlain(rfbClient* client, const char* hostname
 	const auto socket = rfbDefaultSocketConnect(client, hostname, port);
 	if (socket == RFB_INVALID_SOCKET)
 	{
-		setState(State::Failed, TlsError::None);
+		setState(State::Unknown, TlsError::None);
 		return InvalidSocket;
 	}
 
@@ -355,7 +355,7 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	{
 		vDebug() << "tls: could not connect to" << host << m_socket->errorString();
 		m_socket.reset();
-		setState(State::Failed, TlsError::None);
+		setState(State::Unknown, TlsError::None);
 		return PeerKind::Failed;
 	}
 

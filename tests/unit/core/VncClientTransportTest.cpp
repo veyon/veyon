@@ -259,7 +259,7 @@ private:
 	struct Result
 	{
 		bool connected = false;
-		TransportState state = TransportState::Failed;
+		TransportState state = TransportState::Unknown;
 		TlsError error = TlsError::None;
 		QByteArray banner;
 		qint64 elapsed = 0;
@@ -690,7 +690,7 @@ private Q_SLOTS:
 		const auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)),
 										  QStringLiteral("192.0.2.1"), 11100, false, 1);
 		QVERIFY(result.connected == false);
-		QCOMPARE(result.state, TransportState::Failed);
+		QCOMPARE(result.state, TransportState::Unknown);
 		// not a TLS failure: VncConnection reports the host as offline/unreachable
 		QCOMPARE(result.error, TlsError::None);
 		QVERIFY(result.elapsed < 5000);
@@ -744,6 +744,7 @@ private Q_SLOTS:
 		QVERIFY(server.listenPlain(QHostAddress::LocalHost, sendBanner));
 
 		auto connection = new VncConnection;
+		QCOMPARE(connection->transportState(), TransportState::Unknown);
 		QSignalSpy transportStateSpy(connection, &VncConnection::transportStateChanged);
 		connection->setHost(QStringLiteral("127.0.0.1"));
 		connection->setPort(server.port());
@@ -767,7 +768,7 @@ private Q_SLOTS:
 		QVERIFY(listenTls(server, runMinimalRfbServer));
 
 		bool initialized = false;
-		TransportState state = TransportState::Failed;
+		TransportState state = TransportState::Unknown;
 		int width = 0;
 		QByteArray desktopName;
 		const auto port = server.port();

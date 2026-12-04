@@ -217,7 +217,7 @@ private:
 	Computer::NameSource m_computerNameSource{Computer::NameSource::Default};
 
 	State m_state{State::Disconnected};
-	TransportState m_transportState{TransportState::Failed};
+	TransportState m_transportState{TransportState::Unknown};
 	TlsError m_transportError{TlsError::None};
 	QString m_userLoginName{};
 	QString m_userFullName{};
