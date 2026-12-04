@@ -123,6 +123,13 @@ to install package files in /usr instead of /usr/local.
 If some requirements are not fullfilled, CMake will inform you about it and
 you will have to install the missing software before continuing.
 
+Veyon Master connects with TLS through the socket transport hooks of libvncclient
+(`rfbClientSetSocketOps()`, LibVNCServer after 0.9.15). If the system libvncclient does not
+provide them, the bundled libvncclient from `3rdparty/libvncserver` is built and used
+automatically (the system LibVNCServer is still used for the server part). Distributions that want
+to keep using the system library can apply `3rdparty/patches/libvncserver-0.9.15-socket-ops.patch`
+to their LibVNCServer package (see `3rdparty/patches/README.md`).
+
 You can now generate a package (.deb or .rpm depending what system you are in).
 
 For generating a package you can run

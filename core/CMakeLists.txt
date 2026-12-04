@@ -484,11 +484,14 @@ endif()
 
 target_link_libraries(veyon-core PUBLIC OpenSSL::SSL)
 
-if(WITH_BUNDLED_LIBVNC)
+if(VEYON_BUNDLED_LIBVNCCLIENT)
 	target_link_libraries(veyon-core PUBLIC vncclient)
+	target_include_directories(veyon-core PRIVATE ${VEYON_LIBVNCCLIENT_INCLUDE_DIRS})
 else()
 	target_link_libraries(veyon-core PUBLIC LibVNC::LibVNCClient)
 endif()
+# rfbClientSetSocketOps(), checked by the top-level CMakeLists.txt (master TLS, 05-tls.md §4)
+target_compile_definitions(veyon-core PRIVATE VEYON_HAVE_LIBVNC_SOCKET_OPS)
 
 if(VEYON_BUILD_WINDOWS)
 	# add Windows Socket library required by libvncclient

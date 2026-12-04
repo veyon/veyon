@@ -24,11 +24,12 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      # only the submodules needed for this build (UltraVNC is disabled and LibVNCServer comes from MSYS2)
+      # only the submodules needed for this build: UltraVNC is disabled and LibVNCServer comes from MSYS2,
+      # but MSYS2's LibVNCClient lacks rfbClientSetSocketOps(), so the bundled one is built instead
       - uses: actions/checkout@v4
       - name: Submodules
         shell: bash
-        run: git submodule update --init 3rdparty/kldap
+        run: git submodule update --init 3rdparty/kldap 3rdparty/libvncserver
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
