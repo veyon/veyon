@@ -452,25 +452,44 @@ void VncConnection::rescaleFramebuffer()
 
 
 
+// the only client data stored in the rfbClient: set once by the connection thread right after
+// rfbGetClient(), never changed by other threads (they may run while the connection thread frees
+// the client, e.g. inside a failing rfbInitClient())
+static int s_connectionTag = 0;
+
+
+
 void* VncConnection::clientData(rfbClient* client, int tag)
 {
-	if (client)
+	if (client == nullptr)
 	{
-		return rfbClientGetClientData(client, reinterpret_cast<void*>(tag));
+		return nullptr;
 	}
 
-	return nullptr;
+	// the hooks run in the connection thread, so the connection outlives this call
+	const auto connection = static_cast<VncConnection*>(rfbClientGetClientData(client, &s_connectionTag));
+	if (connection == nullptr)
+	{
+		return nullptr;
+	}
+
+	QMutexLocker locker(&connection->m_clientDataMutex);
+	return connection->m_clientData.value(tag, nullptr);
 }
 
 
 
 void VncConnection::setClientData(int tag, void* data)
 {
-	QMutexLocker globalLock(&m_globalMutex);
+	QMutexLocker locker(&m_clientDataMutex);
 
-	if (m_client)
+	if (data)
 	{
-		rfbClientSetClientData(m_client, reinterpret_cast<void*>(tag), data);
+		m_clientData[tag] = data;
+	}
+	else
+	{
+		m_clientData.remove(tag);
 	}
 }
 
@@ -524,6 +543,7 @@ void VncConnection::establishConnection()
 		m_client->GotXCutText = hookCutText;
 		m_client->connectTimeout = m_connectTimeout / 1000;
 		m_client->readTimeout = m_readTimeout / 1000;
+		rfbClientSetClientData(m_client, &s_connectionTag, this);
 		m_globalMutex.unlock();
 
 		setClientData(VncConnectionTag, this);
