@@ -45,6 +45,16 @@ QByteArray CryptoCore::generateChallenge()
 
 
 
+QByteArray CryptoCore::boundKeyAuthenticationMessage(const QByteArray& challenge, const QByteArray& serverSpkiSha256)
+{
+	static constexpr char DomainSeparator[] = "veyon-keyauth-v2";
+
+	// the terminating NUL of DomainSeparator is the 0x00 separator
+	return QByteArray(DomainSeparator, sizeof(DomainSeparator)) + challenge + serverSpkiSha256;
+}
+
+
+
 QString CryptoCore::encryptPassword(const PlaintextPassword& password) const
 {
 	return QString::fromLatin1(m_defaultPrivateKey.toPublicKey().encrypt(password, DefaultEncryptionAlgorithm).toByteArray().toHex());
