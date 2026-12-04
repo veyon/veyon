@@ -1,0 +1,573 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QSettings>
+#include <QSignalSpy>
+#include <QSslSocket>
+#include <QTcpServer>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "AuthenticationCredentials.h"
+#include "ComputerConnection.h"
+#include "DemoConfiguration.h"
+#include "DemoServer.h"
+#include "DemoServerPinRequest.h"
+#include "DemoTls.h"
+#include "VeyonConfiguration.h"
+#include "VncConnection.h"
+
+#include <memory>
+
+// Demo over TLS with an ephemeral key pinned through the Veyon connection (05-tls.md §8a, §10): the
+// key and the transport decisions (DemoTls), the master's wait for the pin (DemoServerPinRequest)
+// and the real DemoServer behind its TlsSniffingServer with real demo client connections
+// (ComputerConnection with VncConnection and token authentication) on loopback.
+
+IMPLEMENT_CONFIG_PROXY(DemoConfiguration)
+
+namespace {
+
+constexpr int Timeout = 30000;
+// a class of 64 viewers starting at the same moment (05-tls.md §8)
+constexpr int ViewerCount = 64;
+
+// ServerInit for a 16x16 framebuffer, 32 bpp, depth 24, true colour, name "test"
+QByteArray serverInitMessage()
+{
+	return QByteArray::fromHex("00100010"
+							   "20180001"
+							   "00ff00ff00ff"
+							   "100800"
+							   "000000"
+							   "00000004") +
+		QByteArrayLiteral("test");
+}
+
+} // namespace
+
+
+// the VNC server the demo server reads the screen from: RFB 3.8 without authentication, then
+// everything the demo server sends is ignored (no framebuffer updates)
+class FakeVncServer : public QObject
+{
+	Q_OBJECT
+public:
+	FakeVncServer()
+	{
+		connect(&m_server, &QTcpServer::newConnection, this, [this]() {
+			while (m_server.hasPendingConnections())
+			{
+				handleConnection(m_server.nextPendingConnection());
+			}
+		});
+	}
+
+	bool listen()
+	{
+		return m_server.listen(QHostAddress::LocalHost);
+	}
+
+	quint16 port() const
+	{
+		return m_server.serverPort();
+	}
+
+private:
+	enum class State {
+		Version,
+		SecurityType,
+		ClientInit,
+		Running,
+	};
+
+	void handleConnection(QTcpSocket* socket)
+	{
+		socket->setParent(this);
+		auto state = std::make_shared<State>(State::Version);
+		connect(socket, &QTcpSocket::readyRead, socket, [socket, state]() {
+			while (true)
+			{
+				switch (*state)
+				{
+				case State::Version:
+					if (socket->bytesAvailable() < 12)
+					{
+						return;
+					}
+					socket->read(12);
+					// one security type: None
+					socket->write(QByteArray::fromHex("0101"));
+					*state = State::SecurityType;
+					break;
+				case State::SecurityType:
+					if (socket->bytesAvailable() < 1)
+					{
+						return;
+					}
+					socket->read(1);
+					socket->write(QByteArray::fromHex("00000000"));
+					*state = State::ClientInit;
+					break;
+				case State::ClientInit:
+					if (socket->bytesAvailable() < 1)
+					{
+						return;
+					}
+					socket->read(1);
+					socket->write(serverInitMessage());
+					*state = State::Running;
+					break;
+				case State::Running:
+					socket->readAll();
+					return;
+				}
+			}
+		});
+		socket->write(QByteArrayLiteral("RFB 003.008\n"));
+	}
+
+	QTcpServer m_server;
+};
+
+
+
+class DemoTlsTest : public QObject
+{
+	Q_OBJECT
+private:
+	using Credentials = DemoTls::ServerCredentials;
+
+	void requireTls()
+	{
+		if (VeyonCore::isTlsAvailable() == false || m_credentials.has_value() == false)
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+	}
+
+	static TlsServerPolicy configuredPolicy(VeyonCore::TlsServerMode mode)
+	{
+		TlsServerPolicy policy;
+		policy.mode = mode;
+		return policy;
+	}
+
+	std::unique_ptr<DemoServer> startDemoServer(const TlsServerPolicy& policy) const
+	{
+		VncServerEndpoint vncServerEndpoint;
+		vncServerEndpoint.port = m_vncServer.port();
+		auto demoServer = std::make_unique<DemoServer>(vncServerEndpoint, QByteArray{}, m_demoAccessToken,
+													   *m_configuration, policy, 0, nullptr);
+		if (demoServer->isListening() == false)
+		{
+			return nullptr;
+		}
+		return demoServer;
+	}
+
+	static void stopDemoServer(std::unique_ptr<DemoServer> demoServer)
+	{
+		// deletes itself once all connection threads have finished
+		demoServer.release()->terminate();
+	}
+
+	// a demo client connection (token authentication) with the given TLS policy
+	static ComputerConnection* startDemoClient(quint16 port, const TlsClientPolicy& policy)
+	{
+		auto connection = new ComputerConnection;
+		auto vncConnection = connection->vncConnection();
+		vncConnection->setHost(QStringLiteral("127.0.0.1"));
+		vncConnection->setPort(port);
+		vncConnection->setSkipHostPing(true);
+		vncConnection->setTlsClientPolicy(policy);
+		vncConnection->start();
+		return connection;
+	}
+
+	static void stopDemoClient(ComputerConnection* connection)
+	{
+		connection->stopAndDeleteLater();
+	}
+
+	static TlsClientPolicy clientPolicy(const QString& pin)
+	{
+		return DemoTls::clientPolicy(pin, VeyonCore::TlsClientMode::Prefer).value_or(TlsClientPolicy{});
+	}
+
+private Q_SLOTS:
+	void initTestCase()
+	{
+		QVERIFY(m_temporaryDirectory.isValid());
+		// never read or write a real configuration
+		QSettings::setPath(QSettings::NativeFormat, QSettings::SystemScope, m_temporaryDirectory.filePath(QStringLiteral("system")));
+		QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, m_temporaryDirectory.filePath(QStringLiteral("user")));
+
+		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::CLI, QStringLiteral("DemoTlsTest"),
+							   VeyonCore::InitializationFlags(VeyonCore::InitializationFlag::LegacyCrypto) |
+								   VeyonCore::InitializationFlag::AuthenticationCredentials);
+		m_configuration = std::make_unique<DemoConfiguration>(&VeyonCore::config());
+
+		// what the demo client worker does (DemoFeaturePlugin, StartDemoClient): every connection of
+		// this process authenticates with the demo access token
+		m_demoAccessToken = CryptoCore::generateChallenge();
+		VeyonCore::authenticationCredentials().setToken(m_demoAccessToken);
+
+		QVERIFY(m_vncServer.listen());
+
+		m_credentials = DemoTls::generateServerCredentials();
+	}
+
+	void cleanupTestCase()
+	{
+		// connection threads finish asynchronously
+		QTest::qWait(500);
+		m_configuration.reset();
+		delete m_core;
+		m_core = nullptr;
+	}
+
+	void generatedCredentials()
+	{
+		requireTls();
+
+		const auto now = QDateTime::currentDateTimeUtc();
+		const auto credentials = DemoTls::generateServerCredentials(now);
+		QVERIFY(credentials.has_value());
+
+		const auto& chain = credentials->credentials.certificateChain();
+		QCOMPARE(chain.size(), 1);
+		const auto certificate = Veyon::Crypto::Certificate::fromDer(chain.first().toDer());
+		QVERIFY(certificate.has_value());
+
+		// the single SPKI pin definition (05-tls.md §5.1)
+		QCOMPARE(credentials->pin, certificate->spkiFingerprint());
+		QVERIFY(credentials->pin.startsWith(QLatin1String("sha256:")));
+		QVERIFY(TlsClientPolicy::parseFingerprint(credentials->pin).has_value());
+
+		QVERIFY(certificate->isSelfSigned());
+		QCOMPARE(certificate->publicKey().algorithm(), Veyon::Crypto::KeyAlgorithm::EcP256);
+		QCOMPARE(credentials->credentials.privateKey().algorithm(), QSsl::Ec);
+		QVERIFY(qAbs(certificate->notBefore().secsTo(now) - 5 * 60) <= 2);
+		QVERIFY(qAbs(now.secsTo(certificate->notAfter()) - 24 * 60 * 60) <= 2);
+
+		// a new key for every demo
+		const auto otherCredentials = DemoTls::generateServerCredentials(now);
+		QVERIFY(otherCredentials.has_value());
+		QVERIFY(otherCredentials->pin != credentials->pin);
+	}
+
+	void serverPolicy_data()
+	{
+		QTest::addColumn<VeyonCore::TlsServerMode>("configuredMode");
+		QTest::addColumn<bool>("withKey");
+		QTest::addColumn<bool>("starts");
+		QTest::addColumn<VeyonCore::TlsServerMode>("mode");
+
+		QTest::newRow("Optional, key") << VeyonCore::TlsServerMode::Optional << true << true << VeyonCore::TlsServerMode::Optional;
+		QTest::newRow("Required, key") << VeyonCore::TlsServerMode::Required << true << true << VeyonCore::TlsServerMode::Required;
+		QTest::newRow("Disabled, key") << VeyonCore::TlsServerMode::Disabled << true << true << VeyonCore::TlsServerMode::Optional;
+		QTest::newRow("Optional, no key") << VeyonCore::TlsServerMode::Optional << false << true << VeyonCore::TlsServerMode::Disabled;
+		QTest::newRow("Disabled, no key") << VeyonCore::TlsServerMode::Disabled << false << true << VeyonCore::TlsServerMode::Disabled;
+		QTest::newRow("Required, no key") << VeyonCore::TlsServerMode::Required << false << false << VeyonCore::TlsServerMode::Required;
+	}
+
+	void serverPolicy()
+	{
+		QFETCH(VeyonCore::TlsServerMode, configuredMode);
+		QFETCH(bool, withKey);
+		QFETCH(bool, starts);
+		QFETCH(VeyonCore::TlsServerMode, mode);
+
+		requireTls();
+
+		auto configured = configuredPolicy(configuredMode);
+		configured.sniffTimeoutMs = 123;
+		const auto policy = DemoTls::serverPolicy(configured, withKey ? &*m_credentials : nullptr);
+		QCOMPARE(policy.has_value(), starts);
+		if (starts)
+		{
+			QCOMPARE(policy->mode, mode);
+			QCOMPARE(policy->hasCredentials(), withKey);
+			QCOMPARE(policy->sniffTimeoutMs, 123);
+		}
+	}
+
+	void startAction_data()
+	{
+		QTest::addColumn<TransportState>("transportState");
+		QTest::addColumn<VeyonCore::TlsClientMode>("clientMode");
+		QTest::addColumn<DemoTls::StartAction>("action");
+
+		using Action = DemoTls::StartAction;
+		using Mode = VeyonCore::TlsClientMode;
+		QTest::newRow("verified") << TransportState::TlsVerified << Mode::Prefer << Action::RequestPin;
+		QTest::newRow("unverified") << TransportState::TlsUnverified << Mode::Prefer << Action::RequestPin;
+		QTest::newRow("verified, Required") << TransportState::TlsVerified << Mode::Required << Action::RequestPin;
+		QTest::newRow("plain") << TransportState::Plain << Mode::Prefer << Action::StartPlain;
+		QTest::newRow("plain, Disabled") << TransportState::Plain << Mode::Disabled << Action::StartPlain;
+		QTest::newRow("plain fallback") << TransportState::PlainFallback << Mode::Prefer << Action::StartPlain;
+		QTest::newRow("plain, Required") << TransportState::Plain << Mode::Required << Action::Refuse;
+		QTest::newRow("plain fallback, Required") << TransportState::PlainFallback << Mode::Required << Action::Refuse;
+		QTest::newRow("unknown") << TransportState::Unknown << Mode::Prefer << Action::WaitForTransport;
+		QTest::newRow("failed") << TransportState::Failed << Mode::Required << Action::WaitForTransport;
+	}
+
+	void startAction()
+	{
+		QFETCH(TransportState, transportState);
+		QFETCH(VeyonCore::TlsClientMode, clientMode);
+		QFETCH(DemoTls::StartAction, action);
+
+		QCOMPARE(DemoTls::startAction(transportState, clientMode), action);
+	}
+
+	void clientPolicy()
+	{
+		requireTls();
+
+		const auto spkiSha256 = TlsClientPolicy::parseFingerprint(m_credentials->pin);
+		QVERIFY(spkiSha256.has_value());
+
+		// pin: TLS required, only this key, no name, no CA
+		for (const auto mode : {VeyonCore::TlsClientMode::Disabled, VeyonCore::TlsClientMode::Prefer, VeyonCore::TlsClientMode::Required})
+		{
+			const auto policy = DemoTls::clientPolicy(m_credentials->pin, mode);
+			QVERIFY(policy.has_value());
+			QCOMPARE(policy->mode, VeyonCore::TlsClientMode::Required);
+			QCOMPARE(policy->pins.size(), 1);
+			QVERIFY(policy->pins.first().host.isEmpty());
+			QCOMPARE(policy->pins.first().spkiSha256, *spkiSha256);
+			QVERIFY(policy->caCertificates.isEmpty());
+		}
+
+		// no pin (4.11 master or demo server): plain unless TLS is required
+		QCOMPARE(DemoTls::clientPolicy({}, VeyonCore::TlsClientMode::Prefer)->mode, VeyonCore::TlsClientMode::Disabled);
+		QCOMPARE(DemoTls::clientPolicy({}, VeyonCore::TlsClientMode::Disabled)->mode, VeyonCore::TlsClientMode::Disabled);
+		QVERIFY(DemoTls::clientPolicy({}, VeyonCore::TlsClientMode::Required).has_value() == false);
+
+		// malformed pin: never connect
+		QVERIFY(DemoTls::clientPolicy(QStringLiteral("sha256:1234"), VeyonCore::TlsClientMode::Prefer).has_value() == false);
+		QVERIFY(DemoTls::clientPolicy(m_credentials->pin.mid(7), VeyonCore::TlsClientMode::Prefer).has_value() == false);
+	}
+
+	void pinRequestWithPin()
+	{
+		requireTls();
+
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
+		QSignalSpy readySpy(&request, &DemoServerPinRequest::ready);
+		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
+
+		request.setTransportState(TransportState::Unknown);
+		request.setTransportState(TransportState::TlsUnverified);
+		QCOMPARE(readySpy.count(), 0);
+
+		request.handleServerStatus(m_credentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(readySpy.count(), 1);
+		QCOMPARE(readySpy.first().first().toString(), m_credentials->pin);
+		QVERIFY(request.isFinished());
+
+		// further reports (the master repeats StartDemoServer) change nothing
+		request.handleServerStatus({}, DemoTls::ServerError::ListenFailed);
+		QCOMPARE(readySpy.count(), 1);
+		QCOMPARE(failedSpy.count(), 0);
+	}
+
+	void pinRequestPlain()
+	{
+		// 4.11 demo server host (plain connection): plain demo
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
+		QSignalSpy readySpy(&request, &DemoServerPinRequest::ready);
+		request.setTransportState(TransportState::PlainFallback);
+		QCOMPARE(readySpy.count(), 1);
+		QVERIFY(readySpy.first().first().toString().isEmpty());
+
+		// TLS/ClientMode=Required: refused
+		DemoServerPinRequest requiredRequest(VeyonCore::TlsClientMode::Required);
+		QSignalSpy requiredReadySpy(&requiredRequest, &DemoServerPinRequest::ready);
+		QSignalSpy requiredFailedSpy(&requiredRequest, &DemoServerPinRequest::failed);
+		requiredRequest.setTransportState(TransportState::Plain);
+		QCOMPARE(requiredReadySpy.count(), 0);
+		QCOMPARE(requiredFailedSpy.count(), 1);
+	}
+
+	void pinRequestServerErrors_data()
+	{
+		QTest::addColumn<QString>("pin");
+		QTest::addColumn<DemoTls::ServerError>("error");
+
+		// Required without key on the demo host refuses the demo (05-tls.md §8a.3)
+		QTest::newRow("TLS required without key") << QString{} << DemoTls::ServerError::TlsRequiredWithoutKey;
+		QTest::newRow("running without TLS") << QString{} << DemoTls::ServerError::RunningWithoutTls;
+		QTest::newRow("key generation failed") << QString{} << DemoTls::ServerError::KeyGenerationFailed;
+		QTest::newRow("listen failed") << QString{} << DemoTls::ServerError::ListenFailed;
+		QTest::newRow("unknown error") << QString{} << DemoTls::ServerError(42);
+		QTest::newRow("no pin") << QString{} << DemoTls::ServerError::None;
+		QTest::newRow("malformed pin") << QStringLiteral("sha256:00") << DemoTls::ServerError::None;
+	}
+
+	void pinRequestServerErrors()
+	{
+		QFETCH(QString, pin);
+		QFETCH(DemoTls::ServerError, error);
+
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
+		QSignalSpy readySpy(&request, &DemoServerPinRequest::ready);
+		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
+
+		request.setTransportState(TransportState::TlsVerified);
+		request.handleServerStatus(pin, error);
+		QCOMPARE(readySpy.count(), 0);
+		QCOMPARE(failedSpy.count(), 1);
+		QVERIFY(failedSpy.first().first().toString().isEmpty() == false);
+	}
+
+	void pinTimeoutFailsStart()
+	{
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer, 300);
+		QSignalSpy readySpy(&request, &DemoServerPinRequest::ready);
+		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
+
+		request.setTransportState(TransportState::TlsUnverified);
+		// a fallback after the pin was requested does not start a plain demo
+		request.setTransportState(TransportState::PlainFallback);
+
+		QVERIFY(failedSpy.wait(5000));
+		QCOMPARE(failedSpy.count(), 1);
+		QCOMPARE(readySpy.count(), 0);
+
+		// no transport decision at all
+		DemoServerPinRequest unreachableRequest(VeyonCore::TlsClientMode::Prefer, 300);
+		QSignalSpy unreachableFailedSpy(&unreachableRequest, &DemoServerPinRequest::failed);
+		unreachableRequest.setTransportState(TransportState::Unknown);
+		QVERIFY(unreachableFailedSpy.wait(5000));
+	}
+
+	void tlsDemoWithPin()
+	{
+		requireTls();
+
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), &*m_credentials));
+		QVERIFY(demoServer);
+
+		auto client = startDemoClient(demoServer->serverPort(), clientPolicy(m_credentials->pin));
+		QTRY_COMPARE_WITH_TIMEOUT(client->vncConnection()->state(), VncConnection::State::Connected, Timeout);
+		QCOMPARE(client->vncConnection()->transportState(), TransportState::TlsVerified);
+
+		stopDemoClient(client);
+		stopDemoServer(std::move(demoServer));
+	}
+
+	void wrongPinRefused()
+	{
+		requireTls();
+
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), &*m_credentials));
+		QVERIFY(demoServer);
+
+		// a fake demo server (or the pin of another demo)
+		const auto otherCredentials = DemoTls::generateServerCredentials();
+		QVERIFY(otherCredentials.has_value());
+
+		auto client = startDemoClient(demoServer->serverPort(), clientPolicy(otherCredentials->pin));
+		QTRY_COMPARE_WITH_TIMEOUT(client->vncConnection()->transportError(), TlsError::PinMismatch, Timeout);
+		QTRY_COMPARE_WITH_TIMEOUT(client->vncConnection()->state(), VncConnection::State::TransportSecurityFailed, Timeout);
+		QCOMPARE(client->vncConnection()->transportState(), TransportState::Failed);
+
+		stopDemoClient(client);
+		stopDemoServer(std::move(demoServer));
+	}
+
+	void plainClientInOptional()
+	{
+		requireTls();
+
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), &*m_credentials));
+		QVERIFY(demoServer);
+
+		// a 4.11 demo client, or a 4.12 one started without a pin
+		auto client = startDemoClient(demoServer->serverPort(), clientPolicy({}));
+		QTRY_COMPARE_WITH_TIMEOUT(client->vncConnection()->state(), VncConnection::State::Connected, Timeout);
+		QCOMPARE(client->vncConnection()->transportState(), TransportState::Plain);
+
+		stopDemoClient(client);
+		stopDemoServer(std::move(demoServer));
+	}
+
+	void plainClientRefusedInRequired()
+	{
+		requireTls();
+
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Required), &*m_credentials));
+		QVERIFY(demoServer);
+
+		auto plainClient = startDemoClient(demoServer->serverPort(), clientPolicy({}));
+		auto tlsClient = startDemoClient(demoServer->serverPort(), clientPolicy(m_credentials->pin));
+		QTRY_COMPARE_WITH_TIMEOUT(tlsClient->vncConnection()->state(), VncConnection::State::Connected, Timeout);
+		QCOMPARE(tlsClient->vncConnection()->transportState(), TransportState::TlsVerified);
+
+		QTest::qWait(1000);
+		QVERIFY(plainClient->vncConnection()->state() != VncConnection::State::Connected);
+
+		stopDemoClient(plainClient);
+		stopDemoClient(tlsClient);
+		stopDemoServer(std::move(demoServer));
+	}
+
+	void plainDemoServer()
+	{
+		// no key requested (4.11 master or plain connection to the demo host): plain demo server
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), nullptr));
+		QVERIFY(demoServer);
+
+		auto client = startDemoClient(demoServer->serverPort(), clientPolicy({}));
+		QTRY_COMPARE_WITH_TIMEOUT(client->vncConnection()->state(), VncConnection::State::Connected, Timeout);
+		QCOMPARE(client->vncConnection()->transportState(), TransportState::Plain);
+
+		stopDemoClient(client);
+		stopDemoServer(std::move(demoServer));
+	}
+
+	void manyViewers()
+	{
+		requireTls();
+
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), &*m_credentials));
+		QVERIFY(demoServer);
+
+		// all viewers of a class start at the same moment from the same address (limiter config §8)
+		QList<ComputerConnection*> clients;
+		clients.reserve(ViewerCount);
+		for (int i = 0; i < ViewerCount; ++i)
+		{
+			clients.append(startDemoClient(demoServer->serverPort(), clientPolicy(m_credentials->pin)));
+		}
+
+		const auto connectedCount = [&clients]() {
+			return std::count_if(clients.cbegin(), clients.cend(), [](ComputerConnection* client) {
+				return client->vncConnection()->state() == VncConnection::State::Connected &&
+					client->vncConnection()->transportState() == TransportState::TlsVerified;
+			});
+		};
+		QTRY_COMPARE_WITH_TIMEOUT(connectedCount(), ViewerCount, Timeout * 2);
+
+		for (auto client : std::as_const(clients))
+		{
+			stopDemoClient(client);
+		}
+		stopDemoServer(std::move(demoServer));
+	}
+
+private:
+	QTemporaryDir m_temporaryDirectory;
+	VeyonCore* m_core = nullptr;
+	std::unique_ptr<DemoConfiguration> m_configuration;
+	QByteArray m_demoAccessToken;
+	FakeVncServer m_vncServer;
+	std::optional<Credentials> m_credentials;
+};
+
+
+QTEST_GUILESS_MAIN(DemoTlsTest)
+#include "DemoTlsTest.moc"

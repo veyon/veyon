@@ -309,6 +309,32 @@ if(WITH_TESTS)
 	add_dependencies(FeatureMessageRedactionTest usersessioncontrol demo remoteaccess filetransfer)
 	add_test(NAME FeatureMessageRedactionTest COMMAND FeatureMessageRedactionTest)
 
+	# demo over TLS with an ephemeral key pinned through the Veyon connection (05-tls.md §8a, §10)
+	add_executable(DemoTlsTest
+		DemoTlsTest.cpp
+		${CMAKE_SOURCE_DIR}/plugins/demo/DemoServer.cpp
+		${CMAKE_SOURCE_DIR}/plugins/demo/DemoServerConnection.cpp
+		${CMAKE_SOURCE_DIR}/plugins/demo/DemoServerPinRequest.cpp
+		${CMAKE_SOURCE_DIR}/plugins/demo/DemoServerProtocol.cpp
+		${CMAKE_SOURCE_DIR}/plugins/demo/DemoTls.cpp
+		)
+	set_default_target_properties(DemoTlsTest)
+	target_include_directories(DemoTlsTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/demo)
+	target_link_libraries(DemoTlsTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	if(VEYON_BUILD_WINDOWS)
+		# the RFB headers need winsock2.h before windows.h
+		target_compile_options(DemoTlsTest PRIVATE -include winsock2.h)
+	endif()
+	add_test(NAME DemoTlsTest COMMAND DemoTlsTest)
+
+	# the ephemeral demo server key with the demo plugin of the build tree: only its pin leaves the
+	# demo server worker (05-tls.md §8a.1)
+	add_executable(DemoFeaturePluginTest DemoFeaturePluginTest.cpp)
+	set_default_target_properties(DemoFeaturePluginTest)
+	target_link_libraries(DemoFeaturePluginTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
+	add_dependencies(DemoFeaturePluginTest demo)
+	add_test(NAME DemoFeaturePluginTest COMMAND DemoFeaturePluginTest)
+
 	# UserLogin only over TLS (05-tls.md §7)
 	add_executable(UserSessionControlTest
 		UserSessionControlTest.cpp
