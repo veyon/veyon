@@ -363,6 +363,17 @@ if(WITH_TESTS)
 	add_dependencies(UserSessionControlTest usersessioncontrol textmessage)
 	add_test(NAME UserSessionControlTest COMMAND UserSessionControlTest)
 
+	# presentation of the connection security in the master (09-ui.md §7)
+	add_executable(MasterTransportStateTest
+		MasterTransportStateTest.cpp
+		${CMAKE_SOURCE_DIR}/master/src/TransportStateInfo.cpp
+		${CMAKE_SOURCE_DIR}/master/resources/master.qrc
+		)
+	set_default_target_properties(MasterTransportStateTest)
+	target_include_directories(MasterTransportStateTest PRIVATE ${CMAKE_SOURCE_DIR}/master/src)
+	target_link_libraries(MasterTransportStateTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	add_test(NAME MasterTransportStateTest COMMAND MasterTransportStateTest)
+
 	# debug output of the WebAPI plugin (05-tls.md §7a)
 	if(WITH_WEBAPI)
 		add_executable(WebApiLogRedactionTest WebApiLogRedactionTest.cpp)

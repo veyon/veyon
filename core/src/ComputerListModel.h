@@ -20,6 +20,7 @@ public:
 		FramebufferRole,
 		ControlInterfaceRole,
 		TransportStateRole,
+		TransportIconRole, // TransportStateInfo::Icon as int (master)
 	};
 
 	enum class DisplayRoleContent {

@@ -1,0 +1,174 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QFile>
+#include <QtTest>
+
+#include "pki/TlsError.h"
+#include "TransportStateInfo.h"
+
+// Presentation of the connection security in the master (09-ui.md §7, 05-tls.md §5.4, §11): which
+// icon and which texts a transport state and error code map to, and the counts of the status bar.
+class MasterTransportStateTest : public QObject
+{
+	Q_OBJECT
+private:
+	using Icon = TransportStateInfo::Icon;
+
+	static TlsClientPolicy policy(VeyonCore::TlsCredentialPolicy credentialPolicy, bool trustAnchor)
+	{
+		TlsClientPolicy result;
+		result.credentialPolicy = credentialPolicy;
+		result.hasIgnoredPinEntries = trustAnchor;
+		return result;
+	}
+
+private Q_SLOTS:
+	void iconMapping_data()
+	{
+		QTest::addColumn<TransportState>("state");
+		QTest::addColumn<TlsError>("error");
+		QTest::addColumn<bool>("plainLoopback");
+		QTest::addColumn<Icon>("icon");
+
+		QTest::newRow("unknown") << TransportState::Unknown << TlsError::None << false << Icon::None;
+		QTest::newRow("verified") << TransportState::TlsVerified << TlsError::None << false << Icon::Verified;
+		QTest::newRow("unverified") << TransportState::TlsUnverified << TlsError::None << false << Icon::Unverified;
+		QTest::newRow("plain") << TransportState::Plain << TlsError::None << false << Icon::Plain;
+		QTest::newRow("fallback") << TransportState::PlainFallback << TlsError::None << false << Icon::Plain;
+		QTest::newRow("plain loopback") << TransportState::Plain << TlsError::None << true << Icon::None;
+		QTest::newRow("fallback loopback") << TransportState::PlainFallback << TlsError::None << true << Icon::None;
+		QTest::newRow("verified loopback") << TransportState::TlsVerified << TlsError::None << true << Icon::Verified;
+		QTest::newRow("failed without code") << TransportState::Failed << TlsError::None << false << Icon::Failed;
+		QTest::newRow("tls-required-peer-plain") << TransportState::Failed << TlsError::TlsRequiredPeerPlain << false << Icon::Failed;
+		QTest::newRow("credentials-refused") << TransportState::Failed << TlsError::CredentialsRefused << false << Icon::Failed;
+
+		for (const auto error : {TlsError::Expired, TlsError::NotYetValid, TlsError::ClockSkew, TlsError::NameMismatch,
+								 TlsError::UntrustedCa, TlsError::Revoked, TlsError::PinMismatch, TlsError::HandshakeFailed,
+								 TlsError::DowngradeSuspected, TlsError::LocalServerWithoutTls})
+		{
+			QTest::newRow(qPrintable(tlsErrorCode(error))) << TransportState::Failed << error << false << Icon::Problem;
+		}
+	}
+
+	void iconMapping()
+	{
+		QFETCH(TransportState, state);
+		QFETCH(TlsError, error);
+		QFETCH(bool, plainLoopback);
+		QFETCH(Icon, icon);
+
+		QCOMPARE(TransportStateInfo::icon(state, error, plainLoopback), icon);
+	}
+
+	void iconResources()
+	{
+		QVERIFY(TransportStateInfo::iconResource(Icon::None).isEmpty());
+
+		for (const auto icon : {Icon::Verified, Icon::Unverified, Icon::Plain, Icon::Failed, Icon::Problem})
+		{
+			const auto light = TransportStateInfo::iconResource(icon);
+			const auto dark = TransportStateInfo::iconResource(icon, true);
+			QVERIFY2(QFile::exists(light), qPrintable(light));
+			QVERIFY2(QFile::exists(dark), qPrintable(dark));
+			QVERIFY(light != dark);
+			QVERIFY(dark.contains(QLatin1String("-dark")));
+		}
+	}
+
+	void toolTips()
+	{
+		QVERIFY(TransportStateInfo::toolTip(TransportState::Unknown, TlsError::None).isEmpty());
+		QCOMPARE(TransportStateInfo::toolTip(TransportState::TlsVerified, TlsError::None),
+				 QStringLiteral("Connection: encrypted, identity verified"));
+		QCOMPARE(TransportStateInfo::toolTip(TransportState::TlsUnverified, TlsError::None),
+				 QStringLiteral("Connection: encrypted, identity not verified"));
+		QCOMPARE(TransportStateInfo::toolTip(TransportState::Plain, TlsError::None),
+				 QStringLiteral("Connection: unencrypted"));
+		QVERIFY(TransportStateInfo::toolTip(TransportState::PlainFallback, TlsError::None)
+					.contains(QLatin1String("server does not support TLS")));
+
+		// failed: the error text and the code, for every error
+		for (const auto error : {TlsError::Expired, TlsError::NotYetValid, TlsError::ClockSkew, TlsError::NameMismatch,
+								 TlsError::UntrustedCa, TlsError::Revoked, TlsError::PinMismatch, TlsError::HandshakeFailed,
+								 TlsError::TlsRequiredPeerPlain, TlsError::DowngradeSuspected, TlsError::CredentialsRefused,
+								 TlsError::LocalServerWithoutTls})
+		{
+			const auto text = TransportStateInfo::toolTip(TransportState::Failed, error);
+			QVERIFY2(text.contains(tlsErrorMessage(error)), qPrintable(text));
+			QVERIFY2(text.contains(QStringLiteral("(%1)").arg(tlsErrorCode(error))), qPrintable(text));
+		}
+		QVERIFY(TransportStateInfo::toolTip(TransportState::Failed, TlsError::Expired)
+					.contains(QLatin1String("certificate expired")));
+	}
+
+	void failureTexts()
+	{
+		QCOMPARE(TransportStateInfo::failureText(TlsError::CredentialsRefused),
+				 QStringLiteral("Password not sent: identity of this computer not verified"));
+		QCOMPARE(TransportStateInfo::failureText(TlsError::TlsRequiredPeerPlain),
+				 QStringLiteral("Connection refused: verified TLS required"));
+		QVERIFY(TransportStateInfo::isSecurityFailure(TlsError::CredentialsRefused) == false);
+
+		// identity failures give no details, the code is only in the tooltip
+		for (const auto error : {TlsError::Expired, TlsError::NotYetValid, TlsError::ClockSkew, TlsError::NameMismatch,
+								 TlsError::UntrustedCa, TlsError::Revoked, TlsError::PinMismatch, TlsError::HandshakeFailed,
+								 TlsError::DowngradeSuspected, TlsError::LocalServerWithoutTls})
+		{
+			QVERIFY(TransportStateInfo::isSecurityFailure(error));
+			const auto text = TransportStateInfo::failureText(error);
+			QCOMPARE(text, QStringLiteral("Security problem – please contact your administrator"));
+			QVERIFY(text.contains(tlsErrorCode(error)) == false);
+		}
+	}
+
+	void summary()
+	{
+		using Entry = TransportStateInfo::Entry;
+		const QList<Entry> entries{{TransportState::TlsVerified, false},
+								   {TransportState::TlsVerified, false},
+								   {TransportState::Unknown, false},		// offline
+								   {TransportState::Plain, true},			// own computer
+								   {TransportState::TlsUnverified, false},
+								   {TransportState::PlainFallback, false},
+								   {TransportState::Failed, false}};
+
+		// default: no trust anchor, Auto: unverified and plain connections get the logon password;
+		// only the failed one does not
+		auto summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, false));
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.refusingPasswords, 1);
+
+		// a trust anchor: all of them refuse
+		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, true));
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.refusingPasswords, 3);
+
+		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Never, false));
+		QCOMPARE(summary.refusingPasswords, 3);
+
+		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Always, true));
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.refusingPasswords, 1);
+
+		// all verified (or not known): nothing to show
+		summary = TransportStateInfo::summarize({{TransportState::TlsVerified, false}, {TransportState::Unknown, false}},
+												policy(VeyonCore::TlsCredentialPolicy::Never, true));
+		QCOMPARE(summary.withoutVerifiedIdentity, 0);
+		QCOMPARE(summary.refusingPasswords, 0);
+		QVERIFY(TransportStateInfo::summaryText(summary).isEmpty());
+		QVERIFY(TransportStateInfo::summarize({}, {}).withoutVerifiedIdentity == 0);
+	}
+
+	void summaryText()
+	{
+		QCOMPARE(TransportStateInfo::summaryText({3, 0}), QStringLiteral("3 computer(s) without verified identity"));
+		QCOMPARE(TransportStateInfo::summaryText({3, 2}),
+				 QStringLiteral("3 computer(s) without verified identity, 2 refuse logon passwords"));
+		QVERIFY(TransportStateInfo::summaryText({0, 0}).isEmpty());
+	}
+};
+
+QTEST_GUILESS_MAIN(MasterTransportStateTest)
+
+#include "MasterTransportStateTest.moc"
