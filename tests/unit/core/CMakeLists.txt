@@ -150,6 +150,13 @@ if(WITH_TESTS)
 	endif()
 	add_test(NAME VncClientTransportTest COMMAND VncClientTransportTest)
 
+	# `veyon-cli tls pins collect` (05-tls.md §5.5, WP7)
+	add_executable(TlsPinCollectorTest TlsPinCollectorTest.cpp TlsTestHostCredentials.h PkiTestCertificates.h)
+	set_default_target_properties(TlsPinCollectorTest)
+	target_compile_definitions(TlsPinCollectorTest PRIVATE OPENSSL_API_COMPAT=10101)
+	target_link_libraries(TlsPinCollectorTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core OpenSSL::Crypto)
+	add_test(NAME TlsPinCollectorTest COMMAND TlsPinCollectorTest)
+
 	add_executable(IpcChannelTest IpcChannelTest.cpp)
 	set_default_target_properties(IpcChannelTest)
 	target_link_libraries(IpcChannelTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
