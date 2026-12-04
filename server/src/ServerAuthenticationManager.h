@@ -9,6 +9,7 @@
 #include "RfbVeyonAuth.h"
 #include "VncServerClient.h"
 
+class QIODevice;
 class VariantArrayMessage;
 
 class ServerAuthenticationManager : public QObject
@@ -30,12 +31,17 @@ public:
 	void processAuthenticationMessage(VncServerClient* client,
 									  VariantArrayMessage& message);
 
+	// SHA-256 of the SPKI of the certificate this server presented on the TLS connection device;
+	// empty without TLS
+	[[nodiscard]] static QByteArray serverSpkiSha256(const QIODevice* device);
+
 
 Q_SIGNALS:
 	void finished(VncServerClient* client);
 
 private:
-	VncServerClient::AuthState performKeyAuthentication(VncServerClient* client, VariantArrayMessage& message);
+	VncServerClient::AuthState performKeyAuthentication(VncServerClient* client, VariantArrayMessage& message,
+														bool boundToServerCertificate);
 	VncServerClient::AuthState performLogonAuthentication(VncServerClient* client, VariantArrayMessage& message);
 	VncServerClient::AuthState performTokenAuthentication(VncServerClient* client, VariantArrayMessage& message);
 };
