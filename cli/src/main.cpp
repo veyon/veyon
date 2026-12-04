@@ -129,37 +129,43 @@ int main(int argc, char** argv)
 			switch (runResult)
 			{
 			case CommandLinePluginInterface::NoResult:
-				return 0;
+				break;
 			case CommandLinePluginInterface::Successful:
 				CommandLineIO::print(VeyonCore::tr("[OK]"));
-				return 0;
+				break;
 			case CommandLinePluginInterface::Failed:
+			case CommandLinePluginInterface::Unreachable:
 				CommandLineIO::print(VeyonCore::tr("[FAIL]"));
-				return -1;
+				break;
 			case CommandLinePluginInterface::InvalidArguments:
 				CommandLineIO::error(VeyonCore::tr("Invalid arguments given"));
-				return -1;
+				break;
 			case CommandLinePluginInterface::NotEnoughArguments:
 				CommandLineIO::error(VeyonCore::tr("Not enough arguments given - "
 												   "use \"%1 help\" for more information")
 										 .arg(module));
-				return -1;
+				break;
 			case CommandLinePluginInterface::EmptyCommand:
 				CommandLineIO::error(VeyonCore::tr("No command given"));
 				printCommands();
-				return -1;
+				break;
 			case CommandLinePluginInterface::InvalidCommand:
 				CommandLineIO::error(VeyonCore::tr("Invalid command given"));
 				printCommands();
-				return -1;
+				break;
 			case CommandLinePluginInterface::NotLicensed:
 				CommandLineIO::error(VeyonCore::tr("Plugin not licensed"));
-				return -1;
+				break;
+			case CommandLinePluginInterface::InsufficientPrivileges:
+				CommandLineIO::error(VeyonCore::tr("Insufficient privileges"));
+				break;
 			case CommandLinePluginInterface::Unknown:
 			default:
 				CommandLineIO::error(VeyonCore::tr("Unknown command result"));
 				return -1;
 			}
+
+			return it.key()->exitCode(runResult);
 		}
 	}
 

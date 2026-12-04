@@ -21,10 +21,19 @@ public:
 		InvalidCommand,
 		NotLicensed,
 		NoResult,
+		InsufficientPrivileges,
+		Unreachable,
 		RunResultCount
 	};
 
 	Q_ENUM(RunResult)
+
+	// exit code of veyon-cli for the result of a command; modules with documented exit codes (e.g.
+	// `veyon-cli tls`, 09-ui.md §8) override it
+	virtual int exitCode(RunResult result) const
+	{
+		return result == Successful || result == NoResult ? 0 : -1;
+	}
 
 	virtual QString commandLineModuleName() const = 0;
 	virtual QString commandLineModuleHelp() const = 0;
