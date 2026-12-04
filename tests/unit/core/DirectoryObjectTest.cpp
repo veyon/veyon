@@ -84,10 +84,11 @@ private Q_SLOTS:
 		host.setAddressAuthoritative(false);
 		QCOMPARE(host.uid(), uid);
 
+		QCOMPARE(host.toJson().value(QStringLiteral("AddressIsAuthoritative")).toBool(true), false);
 		const DirectoryObject copy(host.toJson());
 		QCOMPARE(copy.dnsHostName(), QStringLiteral("pc1.school.example"));
-		QVERIFY(copy.isAddressAuthoritative() == false);
-		QVERIFY(copy.exactMatch(host));
+		// only the directory (or the broker) decides about the authority, never stored JSON
+		QVERIFY(copy.isAddressAuthoritative());
 		QCOMPARE(copy.attributeValue(DirectoryObject::Attribute::DnsHostName).toString(), QStringLiteral("pc1.school.example"));
 	}
 

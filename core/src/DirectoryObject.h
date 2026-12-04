@@ -49,6 +49,10 @@ public:
 							 const QString& directoryAddress = {},
 							 Uid uid = {},
 							 Uid parentUid = {});
+	// AddressIsAuthoritative is not taken from JSON: a directory's own data (e.g. the builtin
+	// directory's configuration) must not mark its objects; it is set by the directory
+	// (ObjectDirectory::addressesAreAuthoritative()) or, for objects passed on by the directory
+	// broker, by DirectoryBrokerMessage::objectFromVariant()
 	explicit DirectoryObject(const QJsonObject& jsonObject);
 	~DirectoryObject() = default;
 

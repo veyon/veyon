@@ -528,6 +528,11 @@ std::optional<DirectoryObject> DirectoryBrokerMessage::objectFromVariant(const Q
 	json[QStringLiteral("Type")] = int(type);
 
 	DirectoryObject object(json);
+	// the broker passes on the authority of the directory it queried
+	if (map.contains(QStringLiteral("AddressIsAuthoritative")))
+	{
+		object.setAddressAuthoritative(map.value(QStringLiteral("AddressIsAuthoritative")).toBool());
+	}
 	if (object.uid().isNull() ||
 		(map.contains(QStringLiteral("ParentUid")) && object.parentUid().isNull()))
 	{

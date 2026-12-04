@@ -83,7 +83,6 @@ DirectoryObject::DirectoryObject(const QJsonObject& jsonObject) :
 	m_macAddress(jsonObject.value(QStringLiteral("MacAddress")).toString()),
 	m_directoryAddress(jsonObject.value(QStringLiteral("DirectoryAddress")).toString()),
 	m_dnsHostName(jsonObject.value(QStringLiteral("DnsHostName")).toString()),
-	m_addressIsAuthoritative(jsonObject.value(QStringLiteral("AddressIsAuthoritative")).toBool(true)),
 	m_uid(jsonObject.value(QStringLiteral("Uid")).toString()),
 	m_parentUid(jsonObject.value(QStringLiteral("ParentUid")).toString()),
 	m_populated(false)
