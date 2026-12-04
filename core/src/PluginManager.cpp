@@ -12,6 +12,7 @@
 #include "PluginManager.h"
 #include "VeyonConfiguration.h"
 
+#include <algorithm>
 #include <veyonconfig.h>
 
 #if defined(Q_OS_WIN)
@@ -288,8 +289,17 @@ void PluginManager::initPluginSearchPath()
 		QCoreApplication::addLibraryPath(pluginSearchPath);
 	}
 #if defined(VEYON_WITH_TESTS)
-#ifdef Q_OS_MACOS
-	// never load plugins from the (user-writable) build tree into a process running as root
+	// plugins of the build tree only for programs started from the build tree itself (an installed
+	// test build must not pick them up a second time) and never in a process running as root (the
+	// build tree is user-writable)
+	const auto buildDir = QDir(QStringLiteral(CMAKE_BINARY_DIR)).canonicalPath();
+	const auto applicationDir = QDir(QCoreApplication::applicationDirPath()).canonicalPath();
+	if (buildDir.isEmpty() ||
+		(applicationDir != buildDir && applicationDir.startsWith(buildDir + QLatin1Char('/')) == false))
+	{
+		return;
+	}
+#ifndef Q_OS_WIN
 	if (geteuid() == 0)
 	{
 		return;
@@ -344,8 +354,20 @@ void PluginManager::loadPlugins(const QString& nameFilter)
 		auto pluginObject = loadPluginInstance(*pluginLoader);
 		auto pluginInterface = qobject_cast<PluginInterface*>(pluginObject);
 
-		if (pluginObject && pluginInterface &&
-			m_pluginInterfaces.contains(pluginInterface) == false)
+		// the same plugin a second time, e.g. a copy in another search path or a renamed leftover file
+		const auto isDuplicate = pluginInterface &&
+			std::any_of(m_pluginInterfaces.cbegin(), m_pluginInterfaces.cend(),
+						[pluginInterface](const PluginInterface* loadedInterface) {
+			return loadedInterface == pluginInterface ||
+				loadedInterface->uid() == pluginInterface->uid();
+		});
+		if (isDuplicate && m_pluginInterfaces.contains(pluginInterface) == false)
+		{
+			vWarning() << "ignoring plugin" << pluginInterface->name() << "at" << fileInfo.filePath()
+					   << "- a plugin with the same UID has been loaded already";
+		}
+
+		if (pluginObject && pluginInterface && isDuplicate == false)
 		{
 			if (m_noDebugMessages == false)
 			{
