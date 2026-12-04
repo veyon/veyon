@@ -320,6 +320,41 @@ private Q_SLOTS:
 		setCaConfigured(false);
 		QTest::qWait(100);
 	}
+
+	// over TLS the server takes the password and prepares the logon (LogonHelper: skipped while a
+	// user is logged on, otherwise it fails here without the service connection)
+	void serverAcceptsOverTls()
+	{
+		requireTls();
+		TlsSniffingServer tlsServer(serverPolicy(VeyonCore::TlsServerMode::Required), TestVeyonServer::connectionLimits(),
+									TestVeyonServer::PreAuthTimeout);
+		QVERIFY(tlsServer.listen(QHostAddress::LocalHost));
+
+		QSslSocket client;
+		auto configuration = client.sslConfiguration();
+		configuration.setPeerVerifyMode(QSslSocket::VerifyNone);
+		client.setSslConfiguration(configuration);
+		client.connectToHostEncrypted(QStringLiteral("127.0.0.1"), tlsServer.serverPort());
+		QTRY_VERIFY_WITH_TIMEOUT(tlsServer.hasPendingConnections(), Timeout);
+		auto socket = tlsServer.nextPendingConnection();
+		QVERIFY(socket);
+		socket->setParent(this);
+		QVERIFY(VeyonCore::isSecureTransport(socket));
+
+		TestServer server;
+		FeatureMessage message{userLoginUid()};
+		message.addArgument(UserLoginArgument::Username, QString::fromLatin1(UsernameMarker))
+			.addArgument(UserLoginArgument::Password, QByteArray(PasswordMarker));
+
+		m_logMessages.clear();
+		QVERIFY(userSessionControlPlugin()->handleFeatureMessage(server, MessageContext{socket}, message));
+		QVERIFY2(log().contains(QLatin1String("rejecting user login")) == false, qPrintable(log()));
+		QVERIFY2(log().contains(QLatin1String("Skipping user logon as a user is already logged on")) ||
+					 log().contains(QLatin1String("no connection to service")),
+				 qPrintable(log()));
+		QVERIFY2(log().contains(QLatin1String(PasswordMarker)) == false, qPrintable(log()));
+		delete socket;
+	}
 };
 
 
