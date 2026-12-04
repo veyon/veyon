@@ -18,7 +18,8 @@ public:
 		ImageIdRole,
 		GroupsRole,
 		FramebufferRole,
-		ControlInterfaceRole
+		ControlInterfaceRole,
+		TransportStateRole,
 	};
 
 	enum class DisplayRoleContent {

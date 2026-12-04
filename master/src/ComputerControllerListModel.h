@@ -49,6 +49,7 @@ private:
 	QVariant uidRoleData(const ComputerController::Pointer& controlInterface) const;
 
 	void updateState(const QModelIndex& index);
+	void updateTransportState(const QModelIndex& index);
 	void updateAccessControlDetails(const QModelIndex& index);
 	void updateScreen(const QModelIndex& index);
 	void updateActiveFeatures(const QModelIndex& index);
@@ -64,6 +65,7 @@ private:
 	QImage computerDecorationRole(const ComputerController::Pointer& controlInterface) const;
 	QString computerToolTipRole(const ComputerController::Pointer& controlInterface) const;
 	QString computerDisplayRole(const ComputerController::Pointer& controlInterface) const;
+	static QString transportInformation(const ComputerController::Pointer& controlInterface);
 	QString computerSortRole(const ComputerController::Pointer& controlInterface) const;
 	static QString computerStateDescription(const ComputerController::Pointer& controlInterface);
 	static QString userInformation(const ComputerController::Pointer& controlInterface);

@@ -63,6 +63,10 @@ public:
 
 	QString computerName() const;
 
+	// the name for the computer tile and its tooltip: computerName(), but for a host found by scanning
+	// the name its certificate proved (05-tls.md §5.7); features keep using computerName()
+	QString tileName() const;
+
 	Computer::NameSource computerNameSource() const
 	{
 		return m_computerNameSource;
@@ -84,6 +88,10 @@ public:
 	{
 		return m_transportError;
 	}
+
+	// a plain connection to this computer's own server, e.g. without own host certificate: no warning
+	// (05-tls.md §4.6a)
+	bool isPlainLoopbackTransport() const;
 
 	// TlsVerified with a non-authoritative address: the name the certificate proved (05-tls.md §5.7)
 	const QString& verifiedHostName() const
