@@ -43,10 +43,9 @@ public:
 	// bound and the unbound (raw challenge) variant apart
 	static QByteArray boundKeyAuthenticationMessage(const QByteArray& challenge, const QByteArray& serverSpkiSha256);
 
-	// legacy obfuscation with the public default-pkey.pem: only for the UserLogin feature message
-	// (replaced in 4.12, 05-tls.md §7) and LegacySecretMigration, never for new stored data
-	QString encryptPassword(const PlaintextPassword& password) const;
-	// ok (if given) tells a failure apart from an empty plaintext
+	// legacy obfuscation with the public default-pkey.pem: only for LegacySecretMigration, which reads
+	// values stored by 4.x (03-secretstore-config.md §4, 05-tls.md §7); nothing encrypts with it any
+	// more; ok (if given) tells a failure apart from an empty plaintext
 	PlaintextPassword decryptPassword(const QString& encryptedPassword, bool* ok = nullptr) const;
 
 private:
