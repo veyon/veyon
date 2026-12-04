@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Configuration/LocalStore.h"
 #include "ConfigurationManager.h"
-#include "ObjectDirectory.h"
 #include "ObjectDirectoryManager.h"
+#include "PinCollectTargets.h"
 #include "PkiPlugin.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsPeerVerifier.h"
@@ -14,8 +15,11 @@
 PkiPlugin::PkiPlugin(QObject* parent) :
 	QObject(parent),
 	m_commands({
-		{QStringLiteral("pins"), tr("Collect and list pinned server keys (TLS/PinnedFingerprints)")},
-	})
+		{QStringLiteral("pins"), tr("Collect, list and remove pinned server keys (TLS/PinnedFingerprints)")},
+	}),
+	m_configurationWriter(&PkiPlugin::writeSystemConfiguration),
+	m_probe([](const QString& host, int port) { return TlsPinCollector::probe(host, port); }),
+	m_directoryProvider([]() { return VeyonCore::objectDirectoryManager().configuredDirectory(); })
 {
 }
 
@@ -35,6 +39,51 @@ QString PkiPlugin::commandHelp(const QString& command) const
 
 
 
+int PkiPlugin::exitCode(RunResult result) const
+{
+	switch (result)
+	{
+	case Successful:
+	case NoResult:
+		return ExitSuccess;
+	case InvalidArguments:
+	case NotEnoughArguments:
+	case EmptyCommand:
+	case InvalidCommand:
+		return ExitInvalidArguments;
+	case InsufficientPrivileges:
+		return ExitInsufficientPrivileges;
+	case Unreachable:
+		return ExitUnreachable;
+	default:
+		break;
+	}
+
+	return ExitError;
+}
+
+
+
+PkiPlugin::WriteResult PkiPlugin::writeSystemConfiguration(QString& errorString)
+{
+	if (Configuration::LocalStore(Configuration::Store::Scope::System).isWritable() == false)
+	{
+		errorString = tr("Writing the configuration requires administrator privileges.");
+		return WriteResult::InsufficientPrivileges;
+	}
+
+	ConfigurationManager configurationManager;
+	if (configurationManager.saveConfiguration() == false)
+	{
+		errorString = configurationManager.errorString();
+		return WriteResult::Failed;
+	}
+
+	return WriteResult::Written;
+}
+
+
+
 CommandLinePluginInterface::RunResult PkiPlugin::handle_help(const QStringList& arguments)
 {
 	if (arguments.value(0) != QLatin1String("pins"))
@@ -46,19 +95,33 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_help(const QStringList& 
 	printUsage(commandLineModuleName(), QStringLiteral("pins"),
 			   {{QStringLiteral("collect"), {}},
 				{QStringLiteral("<%1|%2>...").arg(tr("HOST"), tr("LOCATION")), {}}},
-			   {{QStringLiteral("--accept-new"), {}}, {QStringLiteral("--accept-changed"), {}}, {QStringLiteral("--dry-run"), {}}});
+			   {{QStringLiteral("--accept-new"), {}},
+				{QStringLiteral("--accept-changed"), {}},
+				{QStringLiteral("--expect"), QStringLiteral("<%1>=sha256:<%2>").arg(tr("HOST"), tr("FINGERPRINT"))},
+				{QStringLiteral("--dry-run"), {}}});
+	printUsage(commandLineModuleName(), QStringLiteral("pins"), {{QStringLiteral("list"), {}}});
+	printUsage(commandLineModuleName(), QStringLiteral("pins"), {{QStringLiteral("remove"), tr("HOST")}});
 	printDescription(tr("\"pins collect\" connects to the given computers (host names, addresses or locations of the "
 						"configured directory) with TLS and shows the key of each computer's certificate and how it "
 						"relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without "
-						"pin) and/or --accept-changed (computers whose key differs from their pin). Collect pins at a "
+						"pin) and/or --accept-changed (computers whose key differs from their pin). --accept-changed "
+						"replaces a pin only if the key was reviewed beforehand and given with --expect, e.g. "
+						"--expect pc01=sha256:… from an earlier run; --expect also applies to new pins, and nothing is "
+						"written if a key differs from its expectation. Collect pins at a "
 						"trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers "
 						"sharing a name or a key are reported as conflict and never pinned. \"pins list\" shows the "
-						"configured pins. Note: as soon as a CA or pins are configured, computers found by network "
+						"configured pins, \"pins remove\" removes all pins of a computer (this revokes its key). "
+						"Note: as soon as a CA or pins are configured, computers found by network "
 						"discovery that do not speak TLS (e.g. Veyon 4.11) no longer receive credentials (downgrade "
-						"guard)."));
+						"guard). Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, "
+						"5 no computer reachable."));
 	printExamples(commandLineModuleName(), QStringLiteral("pins"),
 				  {{tr("Show the keys of all computers of a location"), {QStringLiteral("collect"), QStringLiteral("\"Room 1\"")}},
-				   {tr("Pin all new computers"), {QStringLiteral("collect"), QStringLiteral("--accept-new"), QStringLiteral("\"Room 1\"")}}});
+				   {tr("Pin all new computers"), {QStringLiteral("collect"), QStringLiteral("--accept-new"), QStringLiteral("\"Room 1\"")}},
+				   {tr("Accept the reviewed new key of a reinstalled computer"),
+					{QStringLiteral("collect"), QStringLiteral("--accept-changed"), QStringLiteral("--expect"),
+					 QStringLiteral("pc01.school.example=sha256:<%1>").arg(tr("FINGERPRINT")), QStringLiteral("pc01.school.example")}},
+				   {tr("Remove the pin of a computer"), {QStringLiteral("remove"), QStringLiteral("pc01.school.example")}}});
 
 	return NoResult;
 }
@@ -76,6 +139,10 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_pins(const QStringList& 
 	{
 		return listPins();
 	}
+	if (subCommand == QLatin1String("remove"))
+	{
+		return removePins(arguments.mid(1));
+	}
 
 	return InvalidCommand;
 }
@@ -87,9 +154,12 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 	bool acceptNew = false;
 	bool acceptChanged = false;
 	bool dryRun = false;
+	// keys the administrator reviewed (e.g. in an earlier run without --accept-*), by pin host
+	QMap<QString, QByteArray> expectedKeys;
 	QStringList names;
-	for (const auto& argument : arguments)
+	for (int index = 0; index < arguments.size(); ++index)
 	{
+		const auto& argument = arguments.at(index);
 		if (argument == QLatin1String("--accept-new"))
 		{
 			acceptNew = true;
@@ -102,9 +172,25 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 		{
 			dryRun = true;
 		}
+		else if (argument == QLatin1String("--expect") || argument.startsWith(QLatin1String("--expect=")))
+		{
+			const auto value = argument == QLatin1String("--expect") ? arguments.value(++index) : argument.mid(9);
+			const auto pin = TlsClientPolicy::parsePinEntry(value);
+			if (pin.has_value() == false)
+			{
+				error(tr("Invalid expected key \"%1\": use <host>=sha256:<64 hex digits>.").arg(TlsPinCollector::printable(value)));
+				return InvalidArguments;
+			}
+			if (expectedKeys.contains(pin->host) && expectedKeys.value(pin->host) != pin->spkiSha256)
+			{
+				error(tr("Different keys expected for %1.").arg(pin->host));
+				return InvalidArguments;
+			}
+			expectedKeys[pin->host] = pin->spkiSha256;
+		}
 		else if (argument.startsWith(QLatin1String("--")))
 		{
-			error(tr("Unknown option %1").arg(argument));
+			error(tr("Unknown option %1").arg(TlsPinCollector::printable(argument)));
 			return InvalidArguments;
 		}
 		else
@@ -118,7 +204,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 		return NotEnoughArguments;
 	}
 
-	const auto targets = resolveTargets(names);
+	const auto targets = PinCollectTargets::resolve(m_directoryProvider(), names);
 	if (targets.isEmpty())
 	{
 		error(tr("No computers found."));
@@ -130,7 +216,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 	entries.reserve(targets.size());
 	for (const auto& target : targets)
 	{
-		auto entry = TlsPinCollector::probe(target.host, port);
+		auto entry = m_probe(target.host, port);
 		if (target.addressIsAuthoritative == false)
 		{
 			// pins of scanned hosts are bound to the name the administrator gave (05-tls.md §5.7)
@@ -143,12 +229,81 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 	TlsPinCollector::classify(entries, policy.pins);
 	printEntries(entries);
 
+	if (std::none_of(entries.cbegin(), entries.cend(), [](const TlsPinCollector::Entry& entry) {
+		return entry.state != TlsPinCollector::State::Unreachable;
+	}))
+	{
+		error(tr("No computer could be reached."));
+		return Unreachable;
+	}
+
+	// a key the administrator did not review is never written (WP7 review: --accept-changed is bound
+	// to the reviewed key); one mismatch stops the whole run
+	auto result = Successful;
+	for (auto it = expectedKeys.constBegin(); it != expectedKeys.constEnd(); ++it)
+	{
+		auto keyCollected = false;
+		auto computerGiven = false;
+		for (const auto& entry : std::as_const(entries))
+		{
+			if (entry.pinHost != it.key() && TlsPeerVerifier::normalizedHost(entry.host) != it.key())
+			{
+				continue;
+			}
+			computerGiven = true;
+			if (entry.pinHost != it.key() || entry.spkiSha256.isEmpty())
+			{
+				continue;
+			}
+			keyCollected = true;
+			if (entry.spkiSha256 != it.value())
+			{
+				error(tr("The key of %1 (%2) is not the expected one.").arg(entry.pinHost, entry.fingerprint()));
+				result = Failed;
+			}
+		}
+		if (computerGiven == false)
+		{
+			error(tr("A key is expected for %1, but the computer is not among the given ones.").arg(it.key()));
+			return InvalidArguments;
+		}
+		if (keyCollected == false)
+		{
+			error(tr("No key of %1 was collected.").arg(it.key()));
+			if (result == Successful)
+			{
+				result = Unreachable;
+			}
+		}
+	}
+	if (result != Successful)
+	{
+		error(tr("No pins written."));
+		return result;
+	}
+
 	QList<TlsPinCollector::Entry> acceptedEntries;
 	for (const auto& entry : std::as_const(entries))
 	{
-		if (entry.acceptable && ((acceptNew && entry.state == TlsPinCollector::State::New) || (acceptChanged && entry.state == TlsPinCollector::State::Differs)))
+		if (entry.acceptable == false)
+		{
+			continue;
+		}
+		if (acceptNew && entry.state == TlsPinCollector::State::New)
 		{
 			acceptedEntries.append(entry);
+		}
+		else if (acceptChanged && entry.state == TlsPinCollector::State::Differs)
+		{
+			if (expectedKeys.contains(entry.pinHost))
+			{
+				acceptedEntries.append(entry);
+			}
+			else
+			{
+				info(tr("Not replacing the pin of %1: review the new key and confirm it with --expect %2.")
+						 .arg(entry.pinHost, entry.pinEntry()));
+			}
 		}
 	}
 
@@ -175,14 +330,8 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 	}
 
 	VeyonCore::config().setTlsPinnedFingerprints(updatedEntries);
-	ConfigurationManager configurationManager;
-	if (configurationManager.saveConfiguration() == false)
-	{
-		error(configurationManager.errorString());
-		return Failed;
-	}
 
-	return Successful;
+	return writeConfiguration();
 }
 
 
@@ -191,7 +340,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::listPins()
 {
 	for (const auto& entry : VeyonCore::config().tlsPinnedFingerprints())
 	{
-		print(entry);
+		print(TlsPinCollector::printable(entry));
 	}
 
 	return Successful;
@@ -199,59 +348,71 @@ CommandLinePluginInterface::RunResult PkiPlugin::listPins()
 
 
 
-QList<TlsPinCollector::Target> PkiPlugin::resolveTargets(const QStringList& names)
+CommandLinePluginInterface::RunResult PkiPlugin::removePins(const QStringList& arguments)
 {
-	QList<TlsPinCollector::Target> targets;
-
-	const auto directory = VeyonCore::objectDirectoryManager().configuredDirectory();
-	const auto isAuthoritative = [directory](const DirectoryObject& host) {
-		return directory->addressesAreAuthoritative() && host.isAddressAuthoritative();
-	};
-
-	for (const auto& name : names)
+	if (arguments.isEmpty())
 	{
-		const auto locations = directory ? directory->queryObjects(DirectoryObject::Type::Location,
-																   DirectoryObject::Attribute::Name, name) :
-										   DirectoryObjectList{};
-		if (locations.isEmpty())
-		{
-			// a computer given explicitly; if it is a scanned host of the directory, the given name is
-			// the one its certificate has to prove
-			auto scannedHosts = directory ? directory->queryObjects(DirectoryObject::Type::Host,
-																	DirectoryObject::Attribute::Name, name) :
-											DirectoryObjectList{};
-			scannedHosts.erase(std::remove_if(scannedHosts.begin(), scannedHosts.end(),
-											  [&](const DirectoryObject& host) {
-				return isAuthoritative(host) || host.hostAddress().isEmpty();
-			}),
-							   scannedHosts.end());
-			if (scannedHosts.size() == 1)
-			{
-				targets.append({scannedHosts.first().hostAddress(), false, name, scannedHosts.first().name()});
-			}
-			else
-			{
-				targets.append({name});
-			}
-			continue;
-		}
+		return NotEnoughArguments;
+	}
+	if (arguments.size() > 1)
+	{
+		return InvalidArguments;
+	}
 
-		for (const auto& location : locations)
+	const auto host = TlsPeerVerifier::normalizedHost(arguments.first());
+	if (host.isEmpty())
+	{
+		error(tr("Invalid computer name or address \"%1\".").arg(TlsPinCollector::printable(arguments.first())));
+		return InvalidArguments;
+	}
+
+	QStringList remainingEntries;
+	QStringList removedEntries;
+	for (const auto& entry : VeyonCore::config().tlsPinnedFingerprints())
+	{
+		const auto pin = TlsClientPolicy::parsePinEntry(entry);
+		if (pin.has_value() && pin->host == host)
 		{
-			const auto hosts = directory->queryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::ParentUid,
-													   location.uid());
-			for (const auto& host : hosts)
-			{
-				if (host.hostAddress().isEmpty() == false)
-				{
-					// scanned hosts of a whole location are shown, but never pinned
-					targets.append({host.hostAddress(), isAuthoritative(host), {}, host.name(), false});
-				}
-			}
+			removedEntries.append(entry);
+		}
+		else
+		{
+			remainingEntries.append(entry);
 		}
 	}
 
-	return TlsPinCollector::uniqueTargets(targets);
+	if (removedEntries.isEmpty())
+	{
+		error(tr("There is no pin for %1.").arg(host));
+		return Failed;
+	}
+
+	for (const auto& entry : std::as_const(removedEntries))
+	{
+		print(tr("removing %1").arg(entry));
+	}
+
+	VeyonCore::config().setTlsPinnedFingerprints(remainingEntries);
+
+	return writeConfiguration();
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiPlugin::writeConfiguration()
+{
+	QString errorString;
+	switch (m_configurationWriter(errorString))
+	{
+	case WriteResult::Written: return Successful;
+	case WriteResult::InsufficientPrivileges:
+		error(errorString);
+		return InsufficientPrivileges;
+	case WriteResult::Failed: break;
+	}
+
+	error(errorString);
+	return Failed;
 }
 
 

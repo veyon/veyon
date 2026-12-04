@@ -325,6 +325,10 @@ private Q_SLOTS:
 		const auto updated = TlsPinCollector::updatedPinEntries(
 			configured, {entry(QStringLiteral("pc01"), keyA), entry(QStringLiteral("pc09"), keyB)});
 		QCOMPARE(updated, (QStringList{configured.at(1), QStringLiteral("garbage"), entry(QStringLiteral("pc01"), keyA).pinEntry(), entry(QStringLiteral("pc09"), keyB).pinEntry()}));
+
+		// one computer accepted twice (location member and network range): one entry
+		const auto twice = TlsPinCollector::updatedPinEntries({}, {entry(QStringLiteral("pc09"), keyB), entry(QStringLiteral("pc09"), keyB)});
+		QCOMPARE(twice, QStringList{entry(QStringLiteral("pc09"), keyB).pinEntry()});
 	}
 };
 

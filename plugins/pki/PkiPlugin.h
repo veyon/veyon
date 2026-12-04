@@ -7,6 +7,10 @@
 #include "CommandLinePluginInterface.h"
 #include "pki/TlsPinCollector.h"
 
+#include <functional>
+
+class ObjectDirectory;
+
 // `veyon-cli tls …` (06-pki.md §12); for now the administrator's pin management (05-tls.md §5.5)
 class PkiPlugin : public QObject, CommandLinePluginInterface, PluginInterface, CommandLineIO
 {
@@ -14,6 +18,27 @@ class PkiPlugin : public QObject, CommandLinePluginInterface, PluginInterface, C
 	Q_PLUGIN_METADATA(IID "io.veyon.Veyon.Plugins.Pki")
 	Q_INTERFACES(PluginInterface CommandLinePluginInterface)
 public:
+	// exit codes of `veyon-cli tls …` (09-ui.md §8)
+	enum ExitCode {
+		ExitSuccess = 0,
+		ExitError = 1,
+		ExitInvalidArguments = 2,
+		ExitInsufficientPrivileges = 3,
+		ExitNotCaHost = 4,
+		ExitUnreachable = 5,
+	};
+
+	enum class WriteResult {
+		Written,
+		InsufficientPrivileges,
+		Failed,
+	};
+
+	// saves the configuration (test seam; default: the system configuration, if writable)
+	using ConfigurationWriter = std::function<WriteResult(QString& errorString)>;
+	using Probe = std::function<TlsPinCollector::Entry(const QString& host, int port)>;
+	using DirectoryProvider = std::function<ObjectDirectory*()>;
+
 	explicit PkiPlugin(QObject* parent = nullptr);
 	~PkiPlugin() override = default;
 
@@ -59,6 +84,24 @@ public:
 
 	QStringList commands() const override;
 	QString commandHelp(const QString& command) const override;
+	int exitCode(RunResult result) const override;
+
+	void setConfigurationWriter(const ConfigurationWriter& writer)
+	{
+		m_configurationWriter = writer;
+	}
+
+	void setProbe(const Probe& probe)
+	{
+		m_probe = probe;
+	}
+
+	void setDirectoryProvider(const DirectoryProvider& provider)
+	{
+		m_directoryProvider = provider;
+	}
+
+	static WriteResult writeSystemConfiguration(QString& errorString);
 
 public Q_SLOTS:
 	CommandLinePluginInterface::RunResult handle_help(const QStringList& arguments);
@@ -67,8 +110,12 @@ public Q_SLOTS:
 private:
 	CommandLinePluginInterface::RunResult collectPins(const QStringList& arguments);
 	CommandLinePluginInterface::RunResult listPins();
-	static QList<TlsPinCollector::Target> resolveTargets(const QStringList& names);
+	CommandLinePluginInterface::RunResult removePins(const QStringList& arguments);
+	CommandLinePluginInterface::RunResult writeConfiguration();
 	static void printEntries(const QList<TlsPinCollector::Entry>& entries);
 
 	QMap<QString, QString> m_commands;
+	ConfigurationWriter m_configurationWriter;
+	Probe m_probe;
+	DirectoryProvider m_directoryProvider;
 };
