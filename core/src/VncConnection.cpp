@@ -1048,7 +1048,14 @@ void VncConnection::sendEvents()
 		// unlock the queue mutex during the runtime of ClientEvent::fire()
 		m_eventQueueMutex.unlock();
 
-		if (isControlFlagSet(ControlFlag::TerminateThread) == false)
+		// credentials are checked again here, in the connection thread, against the transport the
+		// event would actually go out on (05-tls.md §7): the sender checked an earlier state
+		if (event->carriesCredentials() && m_transport.allowsCredentialArguments() == false)
+		{
+			vWarning() << "dropping message with credentials for" << QString::fromUtf8(m_client->serverHost)
+					   << "- not allowed on transport" << m_transport.state();
+		}
+		else if (isControlFlagSet(ControlFlag::TerminateThread) == false)
 		{
 			event->fire(m_client);
 		}

@@ -14,6 +14,12 @@ class VncEvent
 public:
 	virtual ~VncEvent() = default;
 	virtual void fire(rfbClient* client) = 0;
+
+	// sent only where the credential rule allows credential arguments (VncConnection::sendEvents())
+	virtual bool carriesCredentials() const
+	{
+		return false;
+	}
 };
 
 

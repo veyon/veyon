@@ -48,7 +48,8 @@ public:
 	explicit FeatureMessage(const FeatureMessage& other) :
 		m_featureUid(other.featureUid()),
 		m_command(other.command()),
-		m_arguments(other.arguments())
+		m_arguments(other.arguments()),
+		m_carriesCredentials(other.carriesCredentials())
 	{
 	}
 
@@ -59,6 +60,7 @@ public:
 		m_featureUid = other.featureUid();
 		m_command = other.command();
 		m_arguments = other.arguments();
+		m_carriesCredentials = other.carriesCredentials();
 
 		return *this;
 	}
@@ -111,6 +113,20 @@ public:
 		return m_arguments.contains(QString::number(static_cast<int>(index)));
 	}
 
+	// the message carries credentials (e.g. the UserLogin password) and is only sent on connections
+	// the credential rule allows (05-tls.md §7, VncClientTransport::allowsCredentialArguments()); not
+	// transmitted
+	FeatureMessage& setCarriesCredentials()
+	{
+		m_carriesCredentials = true;
+		return *this;
+	}
+
+	bool carriesCredentials() const
+	{
+		return m_carriesCredentials;
+	}
+
 	bool sendPlain(QIODevice* ioDevice) const;
 	bool sendAsRfbMessage(QIODevice* ioDevice) const;
 
@@ -127,6 +143,7 @@ private:
 	FeatureUid m_featureUid{};
 	Command m_command = Command::Invalid;
 	Arguments m_arguments{};
+	bool m_carriesCredentials = false;
 };
 
 VEYON_CORE_EXPORT QDebug operator<<(QDebug stream, const FeatureMessage& message);
