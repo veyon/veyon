@@ -160,6 +160,11 @@ bool GeneralConfigurationPage::testLogonAuthentication()
 								 tr("Logon authentication can only be tested while Veyon Server is running on "
 									"this computer."));
 		break;
+	case LocalCredentialsVerifier::Result::ServerNotVerified:
+		QMessageBox::warning(this, authenticationTestTitle(),
+							 tr("Logon authentication could not be tested since the Veyon Server on this computer "
+								"did not prove the host certificate of this computer. The password was not sent."));
+		break;
 	}
 
 	return false;

@@ -86,6 +86,7 @@ void PasswordDialog::accept()
 		break;
 
 	case LocalCredentialsVerifier::Result::Unavailable:
+	case LocalCredentialsVerifier::Result::ServerNotVerified:
 		// a mistyped password must not be sent to all computers unnoticed
 		if (QMessageBox::question(window(), tr("Authentication"),
 								  tr("The password of the account \"%1\" cannot be verified on this computer. It "

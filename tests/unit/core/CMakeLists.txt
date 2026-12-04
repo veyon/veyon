@@ -182,9 +182,10 @@ if(WITH_TESTS)
 	add_test(NAME AuthenticationLimiterTest COMMAND AuthenticationLimiterTest)
 
 	# credential check of master and configurator through the local server (02-ipc.md §6b)
-	add_executable(LocalCredentialsVerifierTest LocalCredentialsVerifierTest.cpp)
+	add_executable(LocalCredentialsVerifierTest LocalCredentialsVerifierTest.cpp TlsTestHostCredentials.h PkiTestCertificates.h)
 	set_default_target_properties(LocalCredentialsVerifierTest)
-	target_link_libraries(LocalCredentialsVerifierTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Network veyon-core)
+	target_compile_definitions(LocalCredentialsVerifierTest PRIVATE OPENSSL_API_COMPAT=10101)
+	target_link_libraries(LocalCredentialsVerifierTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Network veyon-core OpenSSL::Crypto)
 	add_test(NAME LocalCredentialsVerifierTest COMMAND LocalCredentialsVerifierTest)
 
 	add_executable(ServiceIpcCommandHandlerTest
