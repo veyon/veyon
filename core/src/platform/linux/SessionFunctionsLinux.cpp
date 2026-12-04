@@ -82,9 +82,13 @@ bool SessionFunctions::currentSessionHasUser() const
 
 bool SessionFunctions::isServerTlsHostKeyPossiblyWithheld() const
 {
-	// a server running as the session user (Wayland) gets the host key with Yama's ptrace restriction;
-	// without it only under conditions of its launch that are not known here (LinuxServerHostKeyPolicy)
-	return currentSessionType() == QLatin1String("wayland") && LinuxServerHostKeyPolicy::isPtraceRestricted() == false;
+	// the session type as veyon-service sees it (logind), not the display variables of this process
+	// (e.g. a master without WAYLAND_DISPLAY, veyon-cli over SSH, the WebAPI in the service)
+	const auto sessionPath = LinuxLogind::currentSessionPath(true);
+	const auto sessionType = sessionPath.isEmpty() ?
+		QString{} :
+		LinuxLogind::getSessionProperty(sessionPath, QStringLiteral("Type"), false).toString();
+	return LinuxServerHostKeyPolicy::isPossiblyWithheld(sessionType, LinuxServerHostKeyPolicy::isPtraceRestricted());
 }
 
 

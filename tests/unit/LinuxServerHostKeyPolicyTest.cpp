@@ -22,6 +22,42 @@ private:
 	}
 
 private Q_SLOTS:
+	// the session side decides by the logind type like veyon-service; only x11 is sure
+	void possiblyWithheld_data()
+	{
+		QTest::addColumn<QString>("sessionType");
+		QTest::addColumn<bool>("ptraceRestricted");
+		QTest::addColumn<bool>("possiblyWithheld");
+
+		QTest::newRow("x11") << QStringLiteral("x11") << false << false;
+		QTest::newRow("wayland") << QStringLiteral("wayland") << false << true;
+		QTest::newRow("wayland, Yama") << QStringLiteral("wayland") << true << false;
+		QTest::newRow("tty (SSH)") << QStringLiteral("tty") << false << true;
+		QTest::newRow("no session (service)") << QString{} << false << true;
+		QTest::newRow("no session, Yama") << QString{} << true << false;
+		QTest::newRow("mir") << QStringLiteral("mir") << false << true;
+	}
+
+	void possiblyWithheld()
+	{
+		QFETCH(QString, sessionType);
+		QFETCH(bool, ptraceRestricted);
+		QFETCH(bool, possiblyWithheld);
+
+		QCOMPARE(LinuxServerHostKeyPolicy::isPossiblyWithheld(sessionType, ptraceRestricted), possiblyWithheld);
+		// consistent with the service: whenever it could refuse, the session side is unsure
+		if (sessionType == QLatin1String("wayland") || sessionType.isEmpty() == false)
+		{
+			LinuxServerHostKeyPolicy::Conditions conditions;
+			conditions.runAsSessionUser = sessionType == QLatin1String("wayland");
+			conditions.ptraceRestricted = ptraceRestricted;
+			if (LinuxServerHostKeyPolicy::refusal(conditions).isEmpty() == false)
+			{
+				QVERIFY(LinuxServerHostKeyPolicy::isPossiblyWithheld(sessionType, ptraceRestricted));
+			}
+		}
+	}
+
 	void nonDumpableFromExec_data()
 	{
 		QTest::addColumn<bool>("statSucceeded");

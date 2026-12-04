@@ -36,6 +36,13 @@ public:
 	// kernel.yama.ptrace_scope >= 1
 	static bool isPtraceRestricted();
 
+	// as seen from the session (master, CLI, WebAPI): whether the server of the session may lack
+	// the host key. logindSessionType is the logind Type of the session as veyon-service decides
+	// with it (empty if unknown); only "x11" is sure, every other type (wayland, tty, none) may run
+	// the server as the session user. The further launch conditions of refusal() are not known
+	// there, so this is true whenever refusal() could be non-empty.
+	static bool isPossiblyWithheld(const QString& logindSessionType, bool ptraceRestricted);
+
 	// why the server binary would not be non-dumpable from execve() on, empty if it would be;
 	// statSucceeded false, fileSystemType 0 (statfs() failed) or suidDumpable empty (unreadable)
 	// fail closed

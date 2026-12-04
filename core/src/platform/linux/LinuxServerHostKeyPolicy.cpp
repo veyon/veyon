@@ -36,6 +36,13 @@ QString LinuxServerHostKeyPolicy::refusal(const Conditions& conditions)
 
 
 
+bool LinuxServerHostKeyPolicy::isPossiblyWithheld(const QString& logindSessionType, bool ptraceRestricted)
+{
+	return ptraceRestricted == false && logindSessionType != QLatin1String("x11");
+}
+
+
+
 bool LinuxServerHostKeyPolicy::isPtraceRestricted()
 {
 	QFile ptraceScopeFile(QStringLiteral("/proc/sys/kernel/yama/ptrace_scope"));
