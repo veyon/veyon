@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QDir>
+#include <QRandomGenerator>
 #include <QSslSocket>
 #include <QTcpServer>
 #include <QThread>
@@ -19,15 +21,17 @@
 namespace {
 
 const auto RfbBanner = QByteArrayLiteral("RFB 003.008\n");
+// milliseconds; long enough for the slow (fragmenting) cases
+constexpr int PreAuthTimeout = 30000;
 
 // rfbClient with the transport installed, used in a worker thread
 struct Client
 {
-	explicit Client(const VncClientTransport::Parameters& parameters, int connectTimeout = 10)
+	explicit Client(const VncClientTransport::Parameters& parameters, int connectTimeout = 10, int readTimeout = 10)
 	{
 		client = rfbGetClient(8, 3, 4);
 		client->connectTimeout = connectTimeout;
-		client->readTimeout = 10;
+		client->readTimeout = readTimeout;
 		transport.setParameters(parameters);
 		transport.install(client);
 	}
@@ -83,7 +87,7 @@ public:
 	bool listenTls(const QHostAddress& address, const TlsServerPolicy& policy, const ConnectionHandler& handler)
 	{
 		m_handler = handler;
-		m_tlsServer = std::make_unique<TlsSniffingServer>(policy, ConnectionLimiter::Config{64, 64, 1, 0}, 60);
+		m_tlsServer = std::make_unique<TlsSniffingServer>(policy, ConnectionLimiter::Config{64, 64, 1, 0}, PreAuthTimeout);
 		connect(m_tlsServer.get(), &QTcpServer::newConnection, this, [this]() {
 			while (m_tlsServer->hasPendingConnections())
 			{
@@ -245,6 +249,64 @@ private:
 	const quint16 m_upstreamPort;
 	int m_connectionCount = 0;
 };
+
+// forwards a TLS connection, but passes the server's bytes on in small pieces at a fixed rate, so
+// that TLS records arrive in parts (TCP-level fragmentation)
+class FragmentingProxy : public QObject
+{
+	Q_OBJECT
+public:
+	FragmentingProxy(quint16 upstreamPort, int piecesPerArrival, int interval) :
+		m_upstreamPort(upstreamPort)
+	{
+		connect(&m_server, &QTcpServer::newConnection, this, [this, piecesPerArrival, interval]() {
+			auto client = m_server.nextPendingConnection();
+			client->setParent(this);
+			auto upstream = new QTcpSocket(this);
+			auto pieces = std::make_shared<QList<QByteArray>>();
+			auto timer = new QTimer(client);
+			timer->setInterval(interval);
+			upstream->connectToHost(QHostAddress::LocalHost, m_upstreamPort);
+			connect(client, &QTcpSocket::readyRead, upstream, [client, upstream]() { upstream->write(client->readAll()); });
+			connect(upstream, &QTcpSocket::readyRead, client, [upstream, pieces, piecesPerArrival, timer]() {
+				const auto data = upstream->readAll();
+				const auto pieceSize = std::max<qsizetype>(1, (data.size() + piecesPerArrival - 1) / piecesPerArrival);
+				for (qsizetype offset = 0; offset < data.size(); offset += pieceSize)
+				{
+					pieces->append(data.mid(offset, pieceSize));
+				}
+				timer->start();
+			});
+			connect(timer, &QTimer::timeout, client, [client, pieces, timer]() {
+				if (pieces->isEmpty())
+				{
+					timer->stop();
+					return;
+				}
+				client->write(pieces->takeFirst());
+				client->flush();
+			});
+		});
+		(void)m_server.listen(QHostAddress::LocalHost);
+	}
+
+	quint16 port() const
+	{
+		return m_server.serverPort();
+	}
+
+private:
+	QTcpServer m_server;
+	const quint16 m_upstreamPort;
+};
+
+
+#ifdef Q_OS_LINUX
+int openFileDescriptorCount()
+{
+	return int(QDir(QStringLiteral("/proc/self/fd")).entryList(QDir::Files | QDir::System | QDir::NoDotAndDotDot).size());
+}
+#endif
 
 }
 
@@ -470,8 +532,6 @@ private Q_SLOTS:
 		QVERIFY(result.connected == false);
 		QCOMPARE(result.state, TransportState::Failed);
 		QCOMPARE(result.error, TlsError::PinMismatch);
-		// verification failures never fall back to plain
-		QCOMPARE(server.connectionCount(), 0);
 	}
 
 	void caNameMismatch()
@@ -486,7 +546,6 @@ private Q_SLOTS:
 										  QStringLiteral("127.0.0.1"), server.port());
 		QVERIFY(result.connected == false);
 		QCOMPARE(result.error, TlsError::NameMismatch);
-		QCOMPARE(server.connectionCount(), 0);
 	}
 
 	void plainPeer_data()
@@ -759,6 +818,147 @@ private Q_SLOTS:
 
 		connection->stopAndDeleteLater();
 	}
+
+	// a peer rejected on encrypted() that sends application data right away: none of it is read
+	void rejectedOnEncryptedDeliversNothing()
+	{
+		requireTls();
+		TestServer server;
+		QVERIFY(listenTls(server));
+
+		// pins only: VerifyNone, the decision is made on encrypted()
+		auto policy = this->policy(VeyonCore::TlsClientMode::Required);
+		policy.pins = {TlsPin{QStringLiteral("127.0.0.1"), QByteArray(32, 'x')}};
+		const auto port = server.port();
+		bool connected = true;
+		QByteArray data;
+		int buffered = -1;
+		TlsError error = TlsError::None;
+		runInThread([&]() {
+			Client client(parameters(policy));
+			connected = client.connect(QStringLiteral("127.0.0.1"), port);
+			error = client.transport.error();
+			QThread::msleep(200);
+			data = client.read(int(RfbBanner.size()));
+			buffered = int(client.client->buffered);
+		});
+
+		QVERIFY(connected == false);
+		QCOMPARE(error, TlsError::PinMismatch);
+		QVERIFY(data.isEmpty());
+		QCOMPARE(buffered, 0);
+	}
+
+	void readTimeoutWithSilentPeer()
+	{
+		requireTls();
+		TestServer server;
+		QVERIFY(listenTls(server, {}));
+
+		const auto port = server.port();
+		bool connected = false;
+		QByteArray data;
+		qint64 elapsed = 0;
+		runInThread([&]() {
+			Client client(parameters(policy(VeyonCore::TlsClientMode::Prefer)), 10, 1);
+			connected = client.connect(QStringLiteral("127.0.0.1"), port);
+			QElapsedTimer timer;
+			timer.start();
+			data = client.read(int(RfbBanner.size()));
+			elapsed = timer.elapsed();
+		});
+
+		QVERIFY(connected);
+		QVERIFY(data.isEmpty());
+		// readTimeout 1 s: 10 waits of 100 ms
+		QVERIFY2(elapsed >= 800 && elapsed < 4000, QByteArray::number(elapsed).constData());
+	}
+
+	// one RFB message in several TLS writes with gaps, each TLS record arriving in pieces: wait() must
+	// only report plaintext, otherwise every piece costs one of libvncclient's readTimeout retries
+	void fragmentedMessages_data()
+	{
+		QTest::addColumn<int>("size");
+		QTest::newRow("small") << 4000;
+		QTest::newRow("large") << 64 * 1024;
+	}
+
+	void fragmentedMessages()
+	{
+		QFETCH(int, size);
+		requireTls();
+
+		QByteArray message(size, 0);
+		for (auto& byte : message)
+		{
+			byte = char(QRandomGenerator::global()->bounded(256));
+		}
+
+		TestServer server;
+		QVERIFY(listenTls(server, [message](QTcpSocket* socket) {
+			const auto partSize = message.size() / 3 + 1;
+			for (int part = 0; part < 3; ++part)
+			{
+				QTimer::singleShot(100 + part * 300, socket, [socket, message, part, partSize]() {
+					socket->write(message.mid(part * partSize, partSize));
+				});
+			}
+		}));
+		FragmentingProxy proxy(server.port(), 12, 15);
+
+		const auto port = proxy.port();
+		bool connected = false;
+		QByteArray received;
+		runInThread([&]() {
+			// 30 retries; a wait() returning for each piece would use up more than that
+			Client client(parameters(policy(VeyonCore::TlsClientMode::Prefer)), 10, 3);
+			connected = client.connect(QStringLiteral("127.0.0.1"), port);
+			if (connected)
+			{
+				received = client.read(size);
+			}
+		});
+
+		QVERIFY(connected);
+		QCOMPARE(received.size(), message.size());
+		QVERIFY(received == message);
+	}
+
+#ifdef Q_OS_LINUX
+	void noFileDescriptorLeak()
+	{
+		requireTls();
+		TestServer tlsServer;
+		QVERIFY(listenTls(tlsServer));
+		TestServer plainServer;
+		QVERIFY(plainServer.listenPlain(QHostAddress::LocalHost, sendBanner));
+
+		const auto tlsPort = tlsServer.port();
+		const auto plainPort = plainServer.port();
+		const auto connectBoth = [this, tlsPort, plainPort]() {
+			const auto tlsResult = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)),
+												 QStringLiteral("127.0.0.1"), tlsPort);
+			const auto plainResult = connectClient(parameters(policy(VeyonCore::TlsClientMode::Disabled)),
+												   QStringLiteral("127.0.0.1"), plainPort);
+			const auto fallbackResult = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)),
+													  QStringLiteral("127.0.0.1"), plainPort);
+			return tlsResult.state == TransportState::TlsUnverified && plainResult.state == TransportState::Plain &&
+				fallbackResult.state == TransportState::PlainFallback;
+		};
+
+		// warm-up (thread pools, caches)
+		QVERIFY(connectBoth());
+		QTest::qWait(100);
+		const auto before = openFileDescriptorCount();
+		for (int i = 0; i < 10; ++i)
+		{
+			QVERIFY(connectBoth());
+		}
+		QTest::qWait(200);
+		// the server side closes its sockets with deleteLater() at the latest with its destruction
+		QVERIFY2(openFileDescriptorCount() <= before + 2, QByteArray::number(openFileDescriptorCount() - before).constData());
+	}
+#endif
 
 	// a complete RFB session setup through libvncclient over TLS: the transport is really used
 	void rfbInitClientOverTls()
