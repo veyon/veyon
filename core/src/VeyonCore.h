@@ -271,6 +271,15 @@ public:
 	};
 	Q_ENUM(TlsIpTargetPolicy)
 
+	// TLS/AllowCredentialsOverUnverifiedChannel (05-tls.md §6); Never first, so that the generic
+	// accessor reads invalid values as the strictest policy as well
+	enum class TlsCredentialPolicy {
+		Never,
+		Auto,
+		Always,
+	};
+	Q_ENUM(TlsCredentialPolicy)
+
 	// DirectoryBroker/Mode (04-directory-broker.md §2); the enumerator names are the configuration values
 	enum class DirectoryBrokerMode {
 		Auto,

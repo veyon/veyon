@@ -29,6 +29,9 @@ struct VEYON_CORE_EXPORT TlsClientPolicy
 	QList<Veyon::Crypto::Certificate> caCertificates;
 	QList<TlsPin> pins;
 	VeyonCore::TlsIpTargetPolicy ipTargetPolicy = VeyonCore::TlsIpTargetPolicy::AcceptCaSignedWithHostname;
+	// whether credentials may be sent without a verified server identity (05-tls.md §6, see
+	// VncClientTransport::allowsLogonCredentials())
+	VeyonCore::TlsCredentialPolicy credentialPolicy = VeyonCore::TlsCredentialPolicy::Auto;
 	// hex serial numbers, compared in normalised form (normalizedSerialNumber())
 	QStringList revokedSerials;
 
@@ -44,8 +47,9 @@ struct VEYON_CORE_EXPORT TlsClientPolicy
 	bool hasInvalidRevokedSerials = false;
 
 	// TLS/ClientMode, TLS/CaCertificate, TLS/PinnedFingerprints, TLS/RevokedSerials,
-	// TLS/IpTargetPolicy; invalid values are logged (one line each) and handled as described above,
-	// an invalid TLS/ClientMode or TLS/IpTargetPolicy as Required or RequireIpSan
+	// TLS/IpTargetPolicy, TLS/AllowCredentialsOverUnverifiedChannel; invalid values are logged (one
+	// line each) and handled as described above, an invalid TLS/ClientMode, TLS/IpTargetPolicy or
+	// TLS/AllowCredentialsOverUnverifiedChannel as Required, RequireIpSan or Never
 	[[nodiscard]] static TlsClientPolicy fromConfiguration(const VeyonConfiguration& configuration);
 	[[nodiscard]] static TlsClientPolicy fromConfiguration();
 

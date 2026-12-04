@@ -108,6 +108,7 @@
 	OP(VeyonConfiguration, VeyonCore::config(), QStringList, tlsPinnedFingerprints, setTlsPinnedFingerprints, "PinnedFingerprints", "TLS", QStringList(), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), QStringList, tlsRevokedSerials, setTlsRevokedSerials, "RevokedSerials", "TLS", QStringList(), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), VeyonCore::TlsIpTargetPolicy, tlsIpTargetPolicy, setTlsIpTargetPolicy, "IpTargetPolicy", "TLS", QVariant::fromValue(VeyonCore::TlsIpTargetPolicy::AcceptCaSignedWithHostname), Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), VeyonCore::TlsCredentialPolicy, tlsAllowCredentialsOverUnverifiedChannel, setTlsAllowCredentialsOverUnverifiedChannel, "AllowCredentialsOverUnverifiedChannel", "TLS", QVariant::fromValue(VeyonCore::TlsCredentialPolicy::Auto), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), QString, tlsHostCertificateFile, setTlsHostCertificateFile, "HostCertificateFile", "TLS", QString(), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), int, tlsSniffTimeoutMs, setTlsSniffTimeoutMs, "SniffTimeoutMs", "TLS", 200, Configuration::Property::Flag::Hidden)
 
