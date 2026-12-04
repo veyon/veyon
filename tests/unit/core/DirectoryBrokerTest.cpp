@@ -170,11 +170,14 @@ private:
 		static quint32 requestId = 0;
 		std::optional<Reply> reply;
 		int calls = 0;
+		QElapsedTimer timer;
+		timer.start();
 		service.handleRequest(clientId, {++requestId, command, arguments}, [&reply, &calls](const Reply& result) {
 			reply = result;
 			++calls;
 		});
 		(void)QTest::qWaitFor([&reply]() { return reply.has_value(); }, 5000);
+		s_lastCallDuration = timer.elapsed();
 		// exactly once
 		QTest::qWait(1);
 		if (calls != 1)
@@ -183,6 +186,17 @@ private:
 		}
 		return reply.value_or(DirectoryBrokerMessage::error(0, QLatin1String("no-reply")));
 	}
+
+	// error code, message and duration of a reply for failure messages
+	static QByteArray describe(const Reply& reply)
+	{
+		return QStringLiteral("error \"%1\" (%2) after %3 ms")
+			.arg(reply.errorCode(), reply.errorMessage())
+			.arg(s_lastCallDuration)
+			.toUtf8();
+	}
+
+	static inline qint64 s_lastCallDuration = 0;
 
 	static int jsonSize(const Reply& reply)
 	{
@@ -532,7 +546,7 @@ private Q_SLOTS:
 
 		for (;;)
 		{
-			QVERIFY(reply.isError() == false);
+			QVERIFY2(reply.isError() == false, describe(reply).prepend("page " + QByteArray::number(pages) + ": ").constData());
 			const auto objects = reply.arguments.value(Key::Objects).toList();
 			QVERIFY(objects.size() > 0);
 			QVERIFY(objects.size() <= DirectoryBrokerLimits::MaximumObjectsPerPage);
@@ -600,13 +614,14 @@ private Q_SLOTS:
 		auto service = createService(plugin);
 
 		const QVariantMap forwardedArguments{{Key::Type, QStringLiteral("Host")}, {Key::Attribute, QStringLiteral("None")}, {Key::Forwarded, true}};
-		QCOMPARE(call(*service, Command::DirectoryQueryObjects, forwardedArguments).errorCode(), QString(Error::TooLarge));
+		const auto tooManyObjects = call(*service, Command::DirectoryQueryObjects, forwardedArguments);
+		QVERIFY2(tooManyObjects.errorCode() == QString(Error::TooLarge), describe(tooManyObjects).constData());
 
 		// the session server's own cursor pool (1 MiB) does not hold 10 000 objects
 		DummyDirectoryPlugin mediumPlugin(20, 500);
 		auto mediumService = createService(mediumPlugin);
-		QCOMPARE(call(*mediumService, Command::DirectoryQueryObjects, {{Key::Type, QStringLiteral("Host")}, {Key::Attribute, QStringLiteral("None")}}).errorCode(),
-				 QString(Error::TooLarge));
+		const auto tooLargeForPool = call(*mediumService, Command::DirectoryQueryObjects, {{Key::Type, QStringLiteral("Host")}, {Key::Attribute, QStringLiteral("None")}});
+		QVERIFY2(tooLargeForPool.errorCode() == QString(Error::TooLarge), describe(tooLargeForPool).constData());
 	}
 
 	// a full cursor pool evicts its oldest cursor instead of failing (cursors abandoned by masters
