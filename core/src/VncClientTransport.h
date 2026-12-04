@@ -214,6 +214,16 @@ private:
 	bool send(rfbClient* client, const char* buffer, unsigned int size);
 	int wait(unsigned int microseconds);
 
+	// plain connections (VncClientTransportUnix.cpp, VncClientTransportWindows.cpp): poll() on Unix, so
+	// that descriptors beyond FD_SETSIZE work (libvncclient's own functions use select()); libvncclient's
+	// functions on Windows, whose select() has no such limit. The connected socket is non-blocking like
+	// one of libvncclient's connect with timeout.
+	static qintptr plainConnect(rfbClient* client, const char* hostname, int port);
+	static int plainReceive(rfbClient* client, char* buffer, unsigned int size);
+	static bool plainSend(rfbClient* client, const char* buffer, unsigned int size);
+	// > 0: readable (also the end of the connection), 0: timeout, < 0: error
+	static int plainWait(rfbClient* client, unsigned int microseconds);
+
 	// rfbSocketOps, in VncClientTransport.cpp
 	friend struct VncClientTransportHooks;
 

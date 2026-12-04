@@ -243,6 +243,7 @@ if(VEYON_BUILD_WINDOWS)
 		src/StandardInputReaderWindows.cpp
 		src/TlsDefaultHostCertificateWindows.cpp
 		src/TlsHostCredentialsWindows.cpp
+		src/VncClientTransportWindows.cpp
 		)
 else()
 	list(APPEND veyoncore_SOURCES
@@ -253,6 +254,7 @@ else()
 		src/StandardInputReaderUnix.cpp
 		src/TlsDefaultHostCertificateUnix.cpp
 		src/TlsHostCredentialsUnix.cpp
+		src/VncClientTransportUnix.cpp
 		)
 endif()
 
@@ -542,6 +544,8 @@ if(VEYON_BUILD_WINDOWS)
 	target_compile_options(veyon-core PRIVATE -Wno-unknown-pragmas)
 	set_source_files_properties(src/platform/windows/NetworkFunctionsWindows.cpp PROPERTIES
 		SKIP_UNITY_BUILD_INCLUSION TRUE SKIP_PRECOMPILE_HEADERS TRUE)
+	# winsock2.h and rfb/rfbclient.h must not end up in a unity batch with the shell API users
+	set_source_files_properties(src/VncClientTransportWindows.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)
 
 	if(WITH_ULTRAVNC)
 		# only for the sources using UltraVNC headers: e.g. its rfb/rfbproto.h would shadow the one of

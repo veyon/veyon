@@ -99,7 +99,7 @@ struct VncClientTransportHooks
 		}
 		if (instance->m_socket == nullptr)
 		{
-			return rfbDefaultSocketRead(client, buffer, size);
+			return VncClientTransport::plainReceive(client, buffer, size);
 		}
 		return instance->receive(buffer, size);
 	}
@@ -113,7 +113,7 @@ struct VncClientTransportHooks
 		}
 		if (instance->m_socket == nullptr)
 		{
-			return rfbDefaultSocketWrite(client, buffer, size);
+			return VncClientTransport::plainSend(client, buffer, size) ? TRUE : FALSE;
 		}
 		return instance->send(client, buffer, size) ? TRUE : FALSE;
 	}
@@ -139,7 +139,7 @@ struct VncClientTransportHooks
 		}
 		if (instance->m_socket == nullptr)
 		{
-			return rfbDefaultSocketWait(client, microseconds);
+			return VncClientTransport::plainWait(client, microseconds);
 		}
 		return instance->wait(microseconds);
 	}
@@ -320,6 +320,13 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 
 	// "localhost" is never resolved: whatever it resolves to is not necessarily this computer
 	const auto host = isLocalHostName(QString::fromUtf8(hostname)) ? QHostAddress(QHostAddress::LocalHost).toString() : QString::fromUtf8(hostname);
+	if (host.isEmpty())
+	{
+		// no implicit "localhost" (e.g. getaddrinfo() of libvncclient on Windows)
+		vDebug() << "no host to connect to";
+		setState(State::Unknown, TlsError::None);
+		return InvalidSocket;
+	}
 	const auto hostData = host.toUtf8();
 	hostname = hostData.constData();
 	m_ownServerExpectsTls = isOwnServerExpectedToSpeakTls(host);
@@ -376,14 +383,14 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 
 qintptr VncClientTransport::connectPlain(rfbClient* client, const char* hostname, int port, State state)
 {
-	const auto socket = rfbDefaultSocketConnect(client, hostname, port);
-	if (socket == RFB_INVALID_SOCKET)
+	const auto socket = plainConnect(client, hostname, port);
+	if (socket == InvalidSocket)
 	{
 		setState(State::Unknown, TlsError::None);
 		return InvalidSocket;
 	}
 
-	m_plainSocket = qintptr(socket);
+	m_plainSocket = socket;
 	setState(state, TlsError::None);
 
 	return m_plainSocket;

@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QDir>
+#include <QLocalServer>
 #include <QRandomGenerator>
 #include <QSslSocket>
 #include <QTcpServer>
+#include <QTemporaryDir>
 #include <QThread>
 #include <QtTest>
 
@@ -20,6 +22,12 @@
 #include <functional>
 #include <memory>
 #include <rfb/rfbclient.h>
+
+#ifdef Q_OS_UNIX
+#include <fcntl.h>
+#include <sys/resource.h>
+#include <unistd.h>
+#endif
 
 namespace {
 
@@ -302,6 +310,68 @@ private:
 	QTcpServer m_server;
 	const quint16 m_upstreamPort;
 };
+
+
+#ifdef Q_OS_UNIX
+// descriptors of /dev/null until the next free one is at least minimum; closed on destruction
+class HighFileDescriptors
+{
+public:
+	explicit HighFileDescriptors(int minimum)
+	{
+		rlimit limit{};
+		if (getrlimit(RLIMIT_NOFILE, &limit) != 0)
+		{
+			return;
+		}
+		if (limit.rlim_cur < rlim_t(minimum + 64) && limit.rlim_max >= rlim_t(minimum + 64))
+		{
+			m_previousLimit = limit;
+			limit.rlim_cur = rlim_t(minimum + 64);
+			if (setrlimit(RLIMIT_NOFILE, &limit) != 0)
+			{
+				return;
+			}
+		}
+		while (true)
+		{
+			const auto descriptor = ::open("/dev/null", O_RDONLY);
+			if (descriptor < 0)
+			{
+				return;
+			}
+			m_descriptors.append(descriptor);
+			if (descriptor >= minimum - 1)
+			{
+				m_ok = true;
+				return;
+			}
+		}
+	}
+
+	~HighFileDescriptors()
+	{
+		for (const auto descriptor : std::as_const(m_descriptors))
+		{
+			::close(descriptor);
+		}
+		if (m_previousLimit.has_value())
+		{
+			setrlimit(RLIMIT_NOFILE, &*m_previousLimit);
+		}
+	}
+
+	bool isOk() const
+	{
+		return m_ok;
+	}
+
+private:
+	QList<int> m_descriptors;
+	std::optional<rlimit> m_previousLimit;
+	bool m_ok = false;
+};
+#endif
 
 
 #ifdef Q_OS_LINUX
@@ -953,6 +1023,156 @@ private Q_SLOTS:
 		QCOMPARE(received.size(), payload.size());
 		QVERIFY(received == payload);
 		QVERIFY2(elapsed < 3000, QByteArray::number(elapsed).constData());
+	}
+
+	// plain connections use poll(): a descriptor beyond FD_SETSIZE works (select() aborts or corrupts
+	// memory with it)
+	void plainSocketAboveFdSetSize()
+	{
+#ifdef Q_OS_UNIX
+		TestServer server;
+		QVERIFY(server.listenPlain(QHostAddress::LocalHost, runMinimalRfbServer));
+
+		const HighFileDescriptors highFileDescriptors(FD_SETSIZE + 16);
+		if (highFileDescriptors.isOk() == false)
+		{
+			QSKIP("can't open enough file descriptors");
+		}
+
+		bool initialized = false;
+		int socket = -1;
+		int waitResult = -1;
+		QByteArray desktopName;
+		const auto port = server.port();
+		runInThread([&]() {
+			auto client = rfbGetClient(8, 3, 4);
+			VncClientTransport transport;
+			transport.setParameters(parameters(policy(VeyonCore::TlsClientMode::Disabled)));
+			transport.install(client);
+			free(client->serverHost);
+			client->serverHost = strdup("127.0.0.1");
+			client->serverPort = port;
+			initialized = rfbInitClient(client, nullptr, nullptr);
+			if (initialized)
+			{
+				socket = client->sock;
+				desktopName = client->desktopName;
+				// nothing more from the server: times out
+				waitResult = WaitForMessage(client, 100000);
+				rfbClientCleanup(client);
+			}
+			transport.close();
+		});
+
+		QVERIFY(initialized);
+		QVERIFY2(socket >= FD_SETSIZE, QByteArray::number(socket).constData());
+		QCOMPARE(desktopName, QByteArray("test"));
+		QCOMPARE(waitResult, 0);
+#else
+		QSKIP("select() on Windows has no descriptor limit, libvncclient's functions are used");
+#endif
+	}
+
+	// a peer that stops reading must not block the connection thread for ever: sending gives up after
+	// the read timeout, like on TLS connections
+	void plainSendToPeerThatStopsReading()
+	{
+		// not TestServer, which reads everything: this one takes the handshake (it only peeks), then reads
+		// nothing more, so that the client's send buffer fills up
+		QTcpServer server;
+		QVERIFY(server.listen(QHostAddress::LocalHost));
+		connect(&server, &QTcpServer::newConnection, &server, [&server]() {
+			auto socket = server.nextPendingConnection();
+			socket->setReadBufferSize(256);
+			runMinimalRfbServer(socket);
+		});
+
+		bool initialized = false;
+		bool sent = true;
+		qint64 elapsed = -1;
+		const auto port = server.serverPort();
+		runInThread([&]() {
+			auto client = rfbGetClient(8, 3, 4);
+			VncClientTransport transport;
+			transport.setParameters(parameters(policy(VeyonCore::TlsClientMode::Disabled)));
+			transport.install(client);
+			free(client->serverHost);
+			client->serverHost = strdup("127.0.0.1");
+			client->serverPort = port;
+			client->readTimeout = 1;
+			initialized = rfbInitClient(client, nullptr, nullptr);
+			if (initialized)
+			{
+				// far more than socket buffers hold, in chunks: Winsock takes a whole send() of any size as
+				// long as its send buffer isn't full yet, only a later one has to wait; the time is that of
+				// the last (failing) call
+				const QByteArray data(1024 * 1024, 'x');
+				QElapsedTimer timer;
+				for (int i = 0; i < 256 && sent; ++i)
+				{
+					timer.start();
+					sent = WriteToRFBServer(client, data.constData(), int(data.size()));
+				}
+				elapsed = timer.elapsed();
+				rfbClientCleanup(client);
+			}
+			transport.close();
+		});
+
+		QVERIFY(initialized);
+		QVERIFY(sent == false);
+		QVERIFY2(elapsed >= 900 && elapsed < 10000, QByteArray::number(elapsed).constData());
+	}
+
+	// the plain connect waits for writability: a server that says nothing is connected at once
+	void plainConnectToSilentPeer()
+	{
+		TestServer server;
+		QVERIFY(server.listenPlain(QHostAddress::LocalHost, [](QTcpSocket*) {}));
+
+		const auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Disabled)), QStringLiteral("127.0.0.1"),
+										  server.port(), false, 10);
+		QVERIFY(result.connected);
+		QCOMPARE(result.state, TransportState::Plain);
+		QVERIFY2(result.elapsed < 2000, QByteArray::number(result.elapsed).constData());
+	}
+
+	void plainConnectRefused()
+	{
+		QTcpServer closedServer;
+		QVERIFY(closedServer.listen(QHostAddress::LocalHost));
+		const auto port = closedServer.serverPort();
+		closedServer.close();
+
+		const auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Disabled)), QStringLiteral("127.0.0.1"),
+										  port, false, 10);
+		QVERIFY(result.connected == false);
+		QCOMPARE(result.state, TransportState::Unknown);
+		// on Windows a refused loopback connect is only reported after retries (about 2 s)
+		QVERIFY2(result.elapsed < 5000, QByteArray::number(result.elapsed).constData());
+	}
+
+	// a host string never opens a UNIX socket, and an empty host is no implicit "localhost"
+	void plainConnectRefusesPathsAndEmptyHost()
+	{
+#ifdef Q_OS_WIN
+		QSKIP("libvncclient's functions are used on Windows");
+#else
+		QTemporaryDir directory;
+		QVERIFY(directory.isValid());
+		QLocalServer localServer;
+		const auto socketPath = directory.filePath(QStringLiteral("vnc"));
+		QVERIFY(localServer.listen(socketPath));
+
+		auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Disabled)), socketPath, 0, false, 10);
+		QVERIFY(result.connected == false);
+		QVERIFY(localServer.waitForNewConnection(100) == false);
+
+		TestServer server;
+		QVERIFY(server.listenPlain(QHostAddress::LocalHost, sendBanner));
+		result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Disabled)), QString{}, server.port(), false, 10);
+		QVERIFY(result.connected == false);
+#endif
 	}
 
 	void disabledIsPlain()
