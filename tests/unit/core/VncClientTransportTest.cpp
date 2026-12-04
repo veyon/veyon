@@ -457,6 +457,58 @@ private Q_SLOTS:
 		QVERIFY(VncClientTransport::isLoopbackTarget(QStringLiteral("192.0.2.1")) == false);
 	}
 
+	// credential rule (05-tls.md §6, §7) for every transport state; report regression test 1 for
+	// UserLogin (allowsCredentialArguments())
+	void credentialRule_data()
+	{
+		QTest::addColumn<TransportState>("state");
+		QTest::addColumn<int>("trustAnchor"); // 0: none, 1: CA, 2: pins
+		QTest::addColumn<VeyonCore::TlsCredentialPolicy>("credentialPolicy");
+		QTest::addColumn<bool>("logonAllowed");
+		QTest::addColumn<bool>("argumentsAllowed");
+
+		using Policy = VeyonCore::TlsCredentialPolicy;
+		const QList<TransportState> unencryptedStates{TransportState::Plain, TransportState::PlainFallback,
+													  TransportState::Failed, TransportState::Unknown};
+		for (const auto state : unencryptedStates)
+		{
+			const auto name = QByteArray(QMetaEnum::fromType<TransportState>().valueToKey(int(state)));
+			// Logon keeps its RSA exchange, so it works with 4.11 servers until a trust anchor exists
+			QTest::newRow(QByteArray(name + ", auto, no anchor").constData()) << state << 0 << Policy::Auto << true << false;
+			QTest::newRow(QByteArray(name + ", auto, CA").constData()) << state << 1 << Policy::Auto << false << false;
+			QTest::newRow(QByteArray(name + ", auto, pins").constData()) << state << 2 << Policy::Auto << false << false;
+			QTest::newRow(QByteArray(name + ", never").constData()) << state << 0 << Policy::Never << false << false;
+			QTest::newRow(QByteArray(name + ", always").constData()) << state << 1 << Policy::Always << true << false;
+		}
+
+		QTest::newRow("TlsUnverified, auto, no anchor") << TransportState::TlsUnverified << 0 << Policy::Auto << true << true;
+		QTest::newRow("TlsUnverified, auto, CA") << TransportState::TlsUnverified << 1 << Policy::Auto << false << false;
+		QTest::newRow("TlsUnverified, auto, pins") << TransportState::TlsUnverified << 2 << Policy::Auto << false << false;
+		QTest::newRow("TlsUnverified, never") << TransportState::TlsUnverified << 0 << Policy::Never << false << false;
+		QTest::newRow("TlsUnverified, always") << TransportState::TlsUnverified << 1 << Policy::Always << true << true;
+		QTest::newRow("TlsVerified, auto, CA") << TransportState::TlsVerified << 1 << Policy::Auto << true << true;
+		QTest::newRow("TlsVerified, never") << TransportState::TlsVerified << 2 << Policy::Never << true << true;
+	}
+
+	void credentialRule()
+	{
+		QFETCH(TransportState, state);
+		QFETCH(int, trustAnchor);
+		QFETCH(VeyonCore::TlsCredentialPolicy, credentialPolicy);
+		QFETCH(bool, logonAllowed);
+		QFETCH(bool, argumentsAllowed);
+
+		auto policy = trustAnchor == 1 ? caPolicy(VeyonCore::TlsClientMode::Prefer) : this->policy(VeyonCore::TlsClientMode::Prefer);
+		if (trustAnchor == 2)
+		{
+			policy.pins = {TlsPin{QStringLiteral("192.0.2.1"), m_hostCertificate.spkiSha256()}};
+		}
+		policy.credentialPolicy = credentialPolicy;
+
+		QCOMPARE(VncClientTransport::allowsLogonCredentials(state, policy), logonAllowed);
+		QCOMPARE(VncClientTransport::allowsCredentialArguments(state, policy), argumentsAllowed);
+	}
+
 	void nonTlsPeerErrors()
 	{
 		QVERIFY(VncClientTransport::isNonTlsPeerError(
