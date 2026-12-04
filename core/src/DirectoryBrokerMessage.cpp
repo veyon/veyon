@@ -472,16 +472,30 @@ std::optional<DirectoryObject> DirectoryBrokerMessage::objectFromVariant(const Q
 		return {};
 	}
 
+	// the keys of DirectoryObject::toJson(): Type, Uid, Name, HostAddress, MacAddress, DirectoryAddress,
+	// ParentUid, DnsHostName, AddressIsAuthoritative
+	static constexpr auto MaximumObjectKeys = 9;
 	const auto map = value.toMap();
-	if (map.size() > 7)
+	if (map.size() > MaximumObjectKeys)
 	{
 		return {};
 	}
 
 	for (auto it = map.constBegin(); it != map.constEnd(); ++it)
 	{
-		if (it.key() != QLatin1String("Type") &&
-			(isString(it.value()) == false || it.value().toString().size() > DirectoryBrokerLimits::MaximumReplyStringSize))
+		if (it.key() == QLatin1String("Type"))
+		{
+			continue;
+		}
+		if (it.key() == QLatin1String("AddressIsAuthoritative"))
+		{
+			if (it.value().userType() != QMetaType::Bool)
+			{
+				return {};
+			}
+			continue;
+		}
+		if (isString(it.value()) == false || it.value().toString().size() > DirectoryBrokerLimits::MaximumReplyStringSize)
 		{
 			return {};
 		}
