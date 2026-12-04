@@ -6,6 +6,7 @@
 #include <QSettings>
 
 #include "LinuxLogind.h"
+#include "LinuxServerHostKeyPolicy.h"
 #include "SessionFunctions.h"
 #include "SessionManager.h"
 
@@ -75,6 +76,19 @@ QString SessionFunctions::currentSessionType() const
 bool SessionFunctions::currentSessionHasUser() const
 {
 	return LinuxLogind::getSessionClass(LinuxLogind::currentSessionPath()) == LinuxLogind::Class::User;
+}
+
+
+
+bool SessionFunctions::isServerTlsHostKeyPossiblyWithheld() const
+{
+	// the session type as veyon-service sees it (logind), not the display variables of this process
+	// (e.g. a master without WAYLAND_DISPLAY, veyon-cli over SSH, the WebAPI in the service)
+	const auto sessionPath = LinuxLogind::currentSessionPath(true);
+	const auto sessionType = sessionPath.isEmpty() ?
+		QString{} :
+		LinuxLogind::getSessionProperty(sessionPath, QStringLiteral("Type"), false).toString();
+	return LinuxServerHostKeyPolicy::isPossiblyWithheld(sessionType, LinuxServerHostKeyPolicy::isPtraceRestricted());
 }
 
 

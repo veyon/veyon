@@ -47,7 +47,6 @@ private:
 	void sendIpcCredentials();
 
 	bool hasDesktopPortalRegistry();
-	static bool isPtraceRestricted();
 	static QString nonDumpableFromExecFailure();
 	void startInSystemdScope(const QString& systemdRun);
 

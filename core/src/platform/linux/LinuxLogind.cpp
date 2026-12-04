@@ -3,6 +3,8 @@
 
 #include <QDBusReply>
 #include <QDateTime>
+#include <QDeadlineTimer>
+#include <QMutex>
 #include <QProcessEnvironment>
 
 #include "LinuxDBusInterfaces.h"
@@ -260,6 +262,11 @@ QString LinuxLogind::currentSessionPath(bool ignoreErrors)
 
 	const auto sessionAuto = QStringLiteral("/org/freedesktop/login1/session/auto");
 	const auto sessionSelf = QStringLiteral("/org/freedesktop/login1/session/self"); // systemd < 243
+
+	// called from connection threads, too (isServerTlsHostKeyPossiblyWithheld())
+	static QMutex cacheMutex;
+	QMutexLocker cacheLocker(&cacheMutex);
+
 	static QString sessionPathFromXdgSessionId;
 
 	static bool hasSessionAuto = false;
@@ -278,6 +285,14 @@ QString LinuxLogind::currentSessionPath(bool ignoreErrors)
 	if (sessionPathFromXdgSessionId.isEmpty() == false)
 	{
 		return sessionPathFromXdgSessionId;
+	}
+
+	// a process without a session (e.g. the WebAPI in the service) doesn't repeat the failing D-Bus calls
+	// on every connect; not for ever, in case logind was not reachable yet (e.g. at boot)
+	static QDeadlineTimer noSessionUntil;
+	if (noSessionUntil.isForever() == false && noSessionUntil.hasExpired() == false)
+	{
+		return {};
 	}
 
 	if (getSessionId(sessionAuto, false).isNull() == false)
@@ -304,6 +319,8 @@ QString LinuxLogind::currentSessionPath(bool ignoreErrors)
 			return sessionPathFromXdgSessionId;
 		}
 	}
+
+	noSessionUntil.setRemainingTime(NoSessionRetryInterval);
 
 	if (ignoreErrors == false)
 	{

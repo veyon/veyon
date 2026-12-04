@@ -18,6 +18,9 @@ public:
 	using SessionUptime = Veyon::Platform::SessionFunctions::SessionUptime;
 	using DBusInterfacePointer = QSharedPointer<QDBusInterface>;
 
+	// how long currentSessionPath() reports "no session" without asking logind again
+	static constexpr int NoSessionRetryInterval = 60000;
+
 	// D-Bus interface of the login manager (logind)
 	static DBusInterfacePointer systemdLoginManager();
 
