@@ -5,18 +5,20 @@
 
 #include "CommandLineIO.h"
 #include "CommandLinePluginInterface.h"
+#include "ConfigurationPagePluginInterface.h"
 #include "pki/TlsPinCollector.h"
 
 #include <functional>
 
 class ObjectDirectory;
 
-// `veyon-cli tls …` (06-pki.md §12); for now the administrator's pin management (05-tls.md §5.5)
-class PkiPlugin : public QObject, CommandLinePluginInterface, PluginInterface, CommandLineIO
+// `veyon-cli tls …` (06-pki.md §12) and the configurator page "Connection security" (09-ui.md §2);
+// for now the administrator's pin management (05-tls.md §5.5)
+class PkiPlugin : public QObject, CommandLinePluginInterface, PluginInterface, ConfigurationPagePluginInterface, CommandLineIO
 {
 	Q_OBJECT
 	Q_PLUGIN_METADATA(IID "io.veyon.Veyon.Plugins.Pki")
-	Q_INTERFACES(PluginInterface CommandLinePluginInterface)
+	Q_INTERFACES(PluginInterface CommandLinePluginInterface ConfigurationPagePluginInterface)
 public:
 	// exit codes of `veyon-cli tls …` (09-ui.md §8)
 	enum ExitCode {
@@ -59,7 +61,7 @@ public:
 
 	QString description() const override
 	{
-		return tr("Command line support for TLS connection security");
+		return tr("Connection security (TLS) settings and commands");
 	}
 
 	QString vendor() const override
@@ -85,6 +87,8 @@ public:
 	QStringList commands() const override;
 	QString commandHelp(const QString& command) const override;
 	int exitCode(RunResult result) const override;
+
+	ConfigurationPage* createConfigurationPage() override;
 
 	void setConfigurationWriter(const ConfigurationWriter& writer)
 	{

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QElapsedTimer>
 #include <QTcpServer>
 #include <QThread>
 #include <QtTest>
@@ -12,6 +13,7 @@
 #include "pki/TlsPeerVerifier.h"
 #include "pki/TlsPinCollector.h"
 
+#include <atomic>
 #include <functional>
 #include <memory>
 
@@ -150,6 +152,32 @@ private Q_SLOTS:
 	}
 
 	// certificates TlsPeerVerifier never accepts by pin are not offered for pinning
+	// closing the collect dialog cancels running probes instead of waiting for their timeout (A13)
+	void probeIsCancelled()
+	{
+		// accepts the connection, but never answers the TLS handshake
+		QTcpServer silentServer;
+		QVERIFY(silentServer.listen(QHostAddress::LocalHost));
+		const auto port = silentServer.serverPort();
+
+		std::atomic_bool cancelled{false};
+		TlsPinCollector::Entry entry{};
+		QElapsedTimer timer;
+		timer.start();
+		std::unique_ptr<QThread> thread(QThread::create([&]() {
+			entry = TlsPinCollector::probe(QStringLiteral("127.0.0.1"), port, 10000, &cancelled);
+		}));
+		thread->start();
+		QTest::qWait(300);
+		QVERIFY(thread->isFinished() == false);
+		cancelled = true;
+		QVERIFY(thread->wait(2000));
+		QVERIFY2(timer.elapsed() < 2500, QByteArray::number(timer.elapsed()).constData());
+		QCOMPARE(entry.state, State::Unreachable);
+		QCOMPARE(entry.message, QStringLiteral("cancelled"));
+		QVERIFY(entry.spkiSha256.isEmpty());
+	}
+
 	void probeUnusableCertificate()
 	{
 		if (VeyonCore::isTlsAvailable() == false)

@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QDeadlineTimer>
+#include <QEventLoop>
 #include <QHash>
 #include <QHostAddress>
 #include <QNetworkProxy>
 #include <QSet>
 #include <QSslSocket>
+#include <QTimer>
 
 #include "Certificate.h"
 #include "TlsPeerVerifier.h"
@@ -52,7 +55,8 @@ QList<TlsPinCollector::Target> TlsPinCollector::uniqueTargets(const QList<Target
 
 
 
-TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int timeout)
+TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int timeout,
+											  const std::atomic_bool* cancelled)
 {
 	Entry entry{host};
 
@@ -73,11 +77,44 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 	socket.setSslConfiguration(configuration);
 
 	// like VncClientTransport: "localhost" is not resolved
+	// waits until the condition holds, the socket fails, the timeout expires or the probe is cancelled
+	// (waitForConnected() can't be called in steps: it resets the socket on its timeout)
+	const auto waitUntil = [&](const auto& condition) {
+		if (condition() == false)
+		{
+			QEventLoop loop;
+			const QDeadlineTimer deadline(timeout);
+			QTimer step;
+			step.setInterval(CancelCheckInterval);
+			QObject::connect(&step, &QTimer::timeout, &loop, [&]() {
+				if (condition() || deadline.hasExpired() || (cancelled && *cancelled))
+				{
+					loop.quit();
+				}
+			});
+			QObject::connect(&socket, &QAbstractSocket::connected, &loop, &QEventLoop::quit);
+			QObject::connect(&socket, &QSslSocket::encrypted, &loop, &QEventLoop::quit);
+			QObject::connect(&socket, &QAbstractSocket::disconnected, &loop, &QEventLoop::quit);
+			QObject::connect(&socket, &QAbstractSocket::errorOccurred, &loop, &QEventLoop::quit);
+			step.start();
+			loop.exec();
+		}
+		return condition();
+	};
+	const auto failureMessage = [&]() {
+		if (cancelled && *cancelled)
+		{
+			return QStringLiteral("cancelled");
+		}
+		return socket.error() == QAbstractSocket::UnknownSocketError ? QStringLiteral("Socket operation timed out")
+																	  : socket.errorString();
+	};
+
 	socket.connectToHost(VncClientTransport::isLocalHostName(host) ? QHostAddress(QHostAddress::LocalHost).toString() : host,
 						 quint16(port));
-	if (socket.waitForConnected(timeout) == false)
+	if (waitUntil([&]() { return socket.state() == QAbstractSocket::ConnectedState; }) == false)
 	{
-		entry.message = socket.errorString();
+		entry.message = failureMessage();
 		return entry;
 	}
 	entry.peerAddress = TlsPeerVerifier::normalizedHost(socket.peerAddress().toString());
@@ -91,9 +128,9 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 	}
 
 	socket.startClientEncryption();
-	if (socket.waitForEncrypted(timeout) == false)
+	if (waitUntil([&]() { return socket.isEncrypted(); }) == false)
 	{
-		entry.message = socket.errorString();
+		entry.message = failureMessage();
 		entry.state = VncClientTransport::isNonTlsPeerError(entry.message) ? State::NoTls : State::Unreachable;
 		return entry;
 	}
