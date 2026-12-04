@@ -238,6 +238,14 @@ void MacOSServerProcess::confirmStart(pid_t processId)
 		return;
 	}
 
+	// the helper is waiting for the confirmation, so this is its start time, which the server keeps (exec)
+	const auto startTime = MacOSServerLauncher::processStartTime(processId);
+	if (startTime == 0)
+	{
+		cancelStart("the start time of the helper is not available");
+		return;
+	}
+
 	std::optional<Veyon::Crypto::SecureBuffer> credentialsLine;
 	if (m_credentialsProvider)
 	{
@@ -251,6 +259,7 @@ void MacOSServerProcess::confirmStart(pid_t processId)
 	}
 
 	m_serverProcessId = processId;
+	m_serverStartTime = startTime;
 	m_startTimer.stop();
 
 	m_launcher.write(&MacOSServerLauncher::ContinueByte, 1);
@@ -308,6 +317,14 @@ void MacOSServerProcess::checkServerExited()
 
 bool MacOSServerProcess::isServerAlive() const
 {
-	// before the helper executes the server the process still runs the helper
-	return m_serverProcessId > 0 && MacOSServerLauncher::isProcessOf(m_serverProcessId, {m_serverPath, m_helperPath});
+	if (m_serverProcessId <= 0 || MacOSServerLauncher::processStartTime(m_serverProcessId) != m_serverStartTime)
+	{
+		return false;
+	}
+
+	// before the helper executes the server the process still runs the helper as root
+	bool ok = false;
+	const auto userId = MacOSServerLauncher::processUserId(m_serverProcessId, &ok);
+	return ok && (userId == m_userId || userId == 0) &&
+		MacOSServerLauncher::isProcessOf(m_serverProcessId, {m_serverPath, m_helperPath});
 }

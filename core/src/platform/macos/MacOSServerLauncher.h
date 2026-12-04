@@ -66,6 +66,13 @@ public:
 	// the process exists (not a zombie) and executes one of the given programs
 	static bool isProcessOf(pid_t processId, const QStringList& programs);
 
+	// start time of the process in microseconds since the epoch (kept across exec), 0 if there is no such process;
+	// together with the process ID it identifies a process even after the process ID has been reused
+	static quint64 processStartTime(pid_t processId);
+
+	// effective user of the process if it equals the real one
+	static uid_t processUserId(pid_t processId, bool* ok);
+
 	// why the TLS host key must not be handed to a server started from these executables, empty if it may
 	// (threat model T-PROC-02). The server runs as the session user, so a process of that user which gets its
 	// task port can read its memory (IPC token, TLS host key). macOS hands out the task port of another process
@@ -80,7 +87,6 @@ public:
 
 private:
 	static pid_t parentProcessId(pid_t processId);
-	static uid_t processUserId(pid_t processId, bool* ok);
 	// why the code signature of the executable does not protect the process, empty if it does
 	static QString codeSignatureRefusal(const QString& executable);
 };

@@ -414,6 +414,19 @@ pid_t MacOSServerLauncher::parentProcessId(pid_t processId)
 
 
 
+quint64 MacOSServerLauncher::processStartTime(pid_t processId)
+{
+	proc_bsdinfo info{};
+	if (processId <= 0 || proc_pidinfo(processId, PROC_PIDTBSDINFO, 0, &info, int(sizeof(info))) != int(sizeof(info)))
+	{
+		return 0;
+	}
+
+	return quint64(info.pbi_start_tvsec) * 1000000 + quint64(info.pbi_start_tvusec);
+}
+
+
+
 uid_t MacOSServerLauncher::processUserId(pid_t processId, bool* ok)
 {
 	proc_bsdinfo info{};

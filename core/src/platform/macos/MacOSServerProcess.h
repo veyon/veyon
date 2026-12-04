@@ -83,5 +83,6 @@ private:
 	CredentialsProvider m_credentialsProvider{};
 	QByteArray m_launcherOutput{};
 	pid_t m_serverProcessId{-1};
+	quint64 m_serverStartTime{0}; // with the process ID it identifies the server after the launcher exited
 	bool m_startCancelled{false};
 };

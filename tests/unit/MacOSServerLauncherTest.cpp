@@ -145,6 +145,15 @@ private Q_SLOTS:
 		QVERIFY(MacOSServerLauncher::isProcessOf(getpid(), {QStringLiteral("/bin/ls")}) == false);
 		QVERIFY(MacOSServerLauncher::isProcessOf(-1, {selfPath()}) == false);
 
+		const auto startTime = MacOSServerLauncher::processStartTime(getpid());
+		QVERIFY(startTime > 0);
+		QCOMPARE(MacOSServerLauncher::processStartTime(getpid()), startTime);
+		QVERIFY(MacOSServerLauncher::processStartTime(getppid()) <= startTime);
+		QCOMPARE(MacOSServerLauncher::processStartTime(-1), quint64(0));
+		bool ok = false;
+		QCOMPARE(MacOSServerLauncher::processUserId(getpid(), &ok), geteuid());
+		QVERIFY(ok);
+
 		// the helper has to run as root
 		QVERIFY(MacOSServerLauncher::isHelperProcess(getpid(), getpid(), selfPath()) == (geteuid() == 0 && getuid() == 0));
 		QVERIFY(MacOSServerLauncher::isHelperProcess(getpid(), getppid(), selfPath()) == (geteuid() == 0 && getuid() == 0));
