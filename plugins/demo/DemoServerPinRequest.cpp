@@ -62,6 +62,11 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 		if (m_pinRequested == false)
 		{
 			vWarning() << "running demo without TLS since the connection to the demo server host is not encrypted";
+			// not if TLS was disabled on purpose
+			if (m_clientMode != VeyonCore::TlsClientMode::Disabled)
+			{
+				Q_EMIT startedWithoutTls(plainDemoWarning(m_hostName));
+			}
 			finish({});
 		}
 		break;
@@ -69,8 +74,7 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 	case DemoTls::StartAction::Refuse:
 		if (m_pinRequested == false)
 		{
-			fail(tr("The connection to the computer that shares its screen is not encrypted, "
-					"but encrypted connections are required by the configuration."));
+			fail(refusedWithoutTlsMessage(m_hostName));
 		}
 		break;
 	}
@@ -106,6 +110,31 @@ void DemoServerPinRequest::handleServerStatus(const QString& requestId, const QS
 		vWarning() << "demo server reported an invalid certificate pin";
 		fail(tr("The demo server reported an invalid identity."));
 	}
+}
+
+
+
+QString DemoServerPinRequest::refusedWithoutTlsMessage(const QString& hostName)
+{
+	if (hostName.isEmpty())
+	{
+		return tr("Demo not possible without TLS on the computer that shares its screen. "
+				  "Encrypted connections are required by the configuration.");
+	}
+
+	return tr("Demo not possible without TLS on %1. Encrypted connections are required by the configuration.").arg(hostName);
+}
+
+
+
+QString DemoServerPinRequest::plainDemoWarning(const QString& hostName)
+{
+	if (hostName.isEmpty())
+	{
+		return tr("The demo is not encrypted since the computer that shares its screen does not support TLS.");
+	}
+
+	return tr("The demo is not encrypted since %1 does not support TLS.").arg(hostName);
 }
 
 

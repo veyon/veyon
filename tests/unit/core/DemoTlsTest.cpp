@@ -606,6 +606,38 @@ private Q_SLOTS:
 		QVERIFY(stoppedRequest.hasPendingDemoClientStarts() == false);
 	}
 
+	// a plain demo is visible to the user (09-ui.md §7), a refused one names the computer
+	void pinRequestWarnsAboutPlainDemo()
+	{
+		// 4.11 demo server host: plain demo with a warning
+		DemoServerPinRequest preferRequest(VeyonCore::TlsClientMode::Prefer);
+		preferRequest.setHostName(QStringLiteral("pc42"));
+		ClientStartRecorder recorder(preferRequest);
+		QSignalSpy warningSpy(&preferRequest, &DemoServerPinRequest::startedWithoutTls);
+		preferRequest.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
+		QCOMPARE(recorder.count(), 1);
+		QCOMPARE(warningSpy.count(), 1);
+		QVERIFY(warningSpy.first().first().toString().contains(QLatin1String("pc42")));
+		QVERIFY(warningSpy.first().first().toString().contains(QLatin1String("not encrypted")));
+
+		// TLS disabled on purpose: no warning
+		DemoServerPinRequest disabledRequest(VeyonCore::TlsClientMode::Disabled);
+		QSignalSpy disabledWarningSpy(&disabledRequest, &DemoServerPinRequest::startedWithoutTls);
+		disabledRequest.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
+		QCOMPARE(disabledWarningSpy.count(), 0);
+		QVERIFY(disabledRequest.isReady());
+
+		// TLS/ClientMode=Required: refused, "Demo not possible without TLS on <host>"
+		DemoServerPinRequest requiredRequest(VeyonCore::TlsClientMode::Required);
+		requiredRequest.setHostName(QStringLiteral("pc42"));
+		QSignalSpy failedSpy(&requiredRequest, &DemoServerPinRequest::failed);
+		QSignalSpy requiredWarningSpy(&requiredRequest, &DemoServerPinRequest::startedWithoutTls);
+		requiredRequest.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
+		QCOMPARE(failedSpy.count(), 1);
+		QCOMPARE(requiredWarningSpy.count(), 0);
+		QVERIFY(failedSpy.first().first().toString().startsWith(QLatin1String("Demo not possible without TLS on pc42")));
+	}
+
 	// a disconnected or reconnecting connection reports the transport of its last attempt (review F4)
 	void pinRequestIgnoresStaleTransport()
 	{

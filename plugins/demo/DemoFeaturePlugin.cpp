@@ -829,6 +829,10 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 	auto request = new DemoServerPinRequest(TlsConfiguration::clientMode(VeyonCore::config()), DemoServerPinRequest::DefaultTimeout, this);
 	m_demoServerPinRequest = request;
 	m_demoServerController = demoServerController.data();
+	if (demoServerController)
+	{
+		request->setHostName(demoServerController->tileName());
+	}
 
 	// deferred: the request may finish while a feature message is handled with the computer controller locked
 	connect(request, &DemoServerPinRequest::startDemoClients, this,
@@ -854,6 +858,17 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 				controlFeature(demoClientStart.featureUid, Operation::Start, demoClientStart.arguments,
 							   demoClientStart.computerControllers);
 			}
+		});
+	});
+
+	// visible state instead of a log line only: a non-modal warning
+	connect(request, &DemoServerPinRequest::startedWithoutTls, this, [&master](const QString& message) {
+		QTimer::singleShot(0, &master, [&master, message]() {
+			auto messageBox = new QMessageBox(QMessageBox::Warning, tr("Demo without encryption"), message, QMessageBox::Ok,
+											  master.mainWindow());
+			messageBox->setAttribute(Qt::WA_DeleteOnClose);
+			messageBox->setWindowModality(Qt::NonModal);
+			messageBox->show();
 		});
 	});
 
