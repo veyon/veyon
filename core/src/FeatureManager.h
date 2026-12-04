@@ -46,6 +46,10 @@ public:
 	QString redactedArguments(Feature::Uid featureUid, const QVariantMap& arguments) const;
 
 
+	// why the feature can't be used with any of the computers (FeatureProviderInterface::unavailableReason()
+	// of the first one); empty if there are no computers or at least one of them can be used
+	QString unavailableReason(Feature::Uid featureUid, const ComputerControllerList& computerControllers) const;
+
 	// false only if a feature with credential arguments (sensitiveArguments()) was not applied while
 	// the credential rule refuses them for one of the computers (UserLogin, 05-tls.md §7, reason:
 	// ComputerController::credentialRefusalReason()); other operations a plugin does not handle

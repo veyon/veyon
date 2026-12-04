@@ -41,6 +41,14 @@ public:
 
 	void addTo(QToolBar* toolBar);
 
+	// disables the button and shows the reason as tooltip; an empty reason enables it again
+	void setUnavailableReason(const QString& reason);
+
+	const QString& unavailableReason() const
+	{
+		return m_unavailableReason;
+	}
+
 protected:
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	void enterEvent(QEnterEvent* event) override;
@@ -62,4 +70,5 @@ private:
 	QString m_label;
 	QString m_altLabel;
 	QString m_descr;
+	QString m_unavailableReason;
 };

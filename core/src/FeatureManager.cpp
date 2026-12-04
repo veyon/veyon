@@ -181,6 +181,38 @@ bool FeatureManager::controlFeature(Feature::Uid featureUid,
 
 
 
+QString FeatureManager::unavailableReason(Feature::Uid featureUid, const ComputerControllerList& computerControllers) const
+{
+	QString firstReason;
+
+	for (const auto& computerController : computerControllers)
+	{
+		QString reason;
+		for (auto featureInterface : std::as_const(m_featurePluginInterfaces))
+		{
+			reason = featureInterface->unavailableReason(featureUid, computerController);
+			if (reason.isEmpty() == false)
+			{
+				break;
+			}
+		}
+
+		if (reason.isEmpty())
+		{
+			return {};
+		}
+
+		if (firstReason.isEmpty())
+		{
+			firstReason = reason;
+		}
+	}
+
+	return firstReason;
+}
+
+
+
 void FeatureManager::startFeature(VeyonMasterInterface& master,
 								  const Feature& feature,
 								  const ComputerControllerList& computerControllers) const

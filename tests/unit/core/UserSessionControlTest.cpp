@@ -389,6 +389,10 @@ private Q_SLOTS:
 		m_logMessages.clear();
 		QCOMPARE(startUserLogin(computerController), sent);
 		QCOMPARE(computerController->credentialRefusalReason().isEmpty(), sent);
+		// the master disables the action for computers the rule refuses, with the reason as tooltip
+		QCOMPARE(VeyonCore::featureManager().unavailableReason(userLoginUid(), {computerController}).isEmpty(), sent);
+		QVERIFY(VeyonCore::featureManager().unavailableReason(userLoginUid(), {}).isEmpty());
+		QVERIFY(VeyonCore::featureManager().unavailableReason(featureByName(QStringLiteral("UserLogoff")).uid(), {computerController}).isEmpty());
 
 		if (sent)
 		{
@@ -408,6 +412,8 @@ private Q_SLOTS:
 		QCOMPARE(computerController->transportState(), TransportState::Unknown);
 		QCOMPARE(computerController->transportError(), TlsError::None);
 		QVERIFY(computerController->verifiedHostName().isEmpty());
+		// not connected: the transport is not known, the action is not available
+		QVERIFY(VeyonCore::featureManager().unavailableReason(userLoginUid(), {computerController}).isEmpty() == false);
 		QCOMPARE(transportStateChanged.count(), 1);
 		setCaConfigured(false);
 		QTest::qWait(100);

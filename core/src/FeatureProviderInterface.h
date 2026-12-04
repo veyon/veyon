@@ -87,6 +87,21 @@ public:
 	}
 
 	/*!
+	 * \brief Returns why the feature can't be used with a computer right now (user-visible, translated),
+	 * e.g. UserLogin while the credential rule refuses the connection (05-tls.md §7); empty if it can.
+	 * The master disables the feature's action while all computers it applies to are unavailable.
+	 * \param featureUid the UID of the feature
+	 * \param computerController the computer
+	 */
+	virtual QString unavailableReason(Feature::Uid featureUid, const ComputerController::Pointer& computerController) const
+	{
+		Q_UNUSED(featureUid)
+		Q_UNUSED(computerController)
+
+		return {};
+	}
+
+	/*!
 	 * \brief Control feature in a generic way based on passed arguments
 	 * \param featureUid the UID of the feature to control
 	 * \param operation the operation to perform for the feature

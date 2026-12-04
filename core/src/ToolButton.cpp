@@ -59,6 +59,15 @@ void ToolButton::addTo(QToolBar* toolBar)
 
 
 
+void ToolButton::setUnavailableReason(const QString& reason)
+{
+	m_unavailableReason = reason;
+	setEnabled(reason.isEmpty());
+	setToolTip(reason);
+}
+
+
+
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 void ToolButton::enterEvent(QEnterEvent* event)
 #else
@@ -68,7 +77,11 @@ void ToolButton::enterEvent(QEvent* event)
 	if (!s_toolTipsDisabled)
 	{
 		const auto pos = mapToGlobal(QPoint(width() / 2, height()));
-		if (s_iconOnlyMode || m_descr.isEmpty())
+		if (m_unavailableReason.isEmpty() == false)
+		{
+			QToolTip::showText(pos, s_iconOnlyMode ? QStringLiteral("%1\n%2").arg(text(), m_unavailableReason) : m_unavailableReason, this);
+		}
+		else if (s_iconOnlyMode || m_descr.isEmpty())
 		{
 			QToolTip::showText(pos, text(), this);
 		}

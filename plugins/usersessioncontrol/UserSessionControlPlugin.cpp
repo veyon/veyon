@@ -48,6 +48,32 @@ QStringList UserSessionControlPlugin::sensitiveArguments(Feature::Uid featureUid
 
 
 
+QString UserSessionControlPlugin::unavailableReason(Feature::Uid featureUid,
+													const ComputerController::Pointer& computerController) const
+{
+	if (featureUid != m_userLoginFeature.uid() || computerController.isNull())
+	{
+		return {};
+	}
+
+	// the same rule as in userLoginComputerControllers()
+	if (VncClientTransport::allowsCredentialArguments(computerController->transportState(),
+													  TlsClientPolicy::fromConfiguration()))
+	{
+		return {};
+	}
+
+	// not connected yet: the transport is not known
+	if (computerController->transportState() == TransportState::Unknown)
+	{
+		return tr("Computer not connected");
+	}
+
+	return tr("Requires verified connection security");
+}
+
+
+
 bool UserSessionControlPlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 											  const ComputerControllerList& computerControllers)
 {

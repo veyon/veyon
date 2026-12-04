@@ -21,6 +21,8 @@ ComputerMonitoringWidget::ComputerMonitoringWidget(QWidget* parent) :
 	m_featureMenu(new QMenu(this)),
 	m_itemsLayoutDebounceTimer(new QTimer(this))
 {
+	m_featureMenu->setToolTipsVisible(true);
+
 	const auto computerMonitoringThumbnailSpacing = VeyonCore::config().computerMonitoringThumbnailSpacing();
 
 	setContextMenuPolicy(Qt::CustomContextMenu);
@@ -237,14 +239,15 @@ void ComputerMonitoringWidget::populateFeatureMenu(const ComputerControllerList&
 		if (feature.displayNameActive().isEmpty() == false &&
 			isFeatureOrRelatedFeatureActive(computerControllers, feature.uid()))
 		{
-			addFeatureToMenu(feature, feature.displayNameActive());
+			addFeatureToMenu(feature, feature.displayNameActive(), {});
 		}
 		else
 		{
 			const auto subFeatures = master()->subFeatures(feature.uid());
 			if (subFeatures.isEmpty())
 			{
-				addFeatureToMenu(feature, feature.displayName());
+				addFeatureToMenu(feature, feature.displayName(),
+								 VeyonCore::featureManager().unavailableReason(feature.uid(), computerControllers));
 			}
 			else
 			{
@@ -256,11 +259,16 @@ void ComputerMonitoringWidget::populateFeatureMenu(const ComputerControllerList&
 
 
 
-void ComputerMonitoringWidget::addFeatureToMenu(const Feature& feature, const QString& label)
+void ComputerMonitoringWidget::addFeatureToMenu(const Feature& feature, const QString& label, const QString& unavailableReason)
 {
-	m_featureMenu->addAction(QIcon(feature.iconUrl()),
-							 label,
-							 this, [=, this]() { runFeature(feature); });
+	auto action = m_featureMenu->addAction(QIcon(feature.iconUrl()),
+										   label,
+										   this, [=, this]() { runFeature(feature); });
+	if (unavailableReason.isEmpty() == false)
+	{
+		action->setEnabled(false);
+		action->setToolTip(unavailableReason);
+	}
 }
 
 

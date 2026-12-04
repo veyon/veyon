@@ -59,6 +59,9 @@ public:
 
 	QStringList sensitiveArguments(Feature::Uid featureUid) const override;
 
+	// UserLogin is unavailable for computers the credential rule refuses (userLoginComputerControllers())
+	QString unavailableReason(Feature::Uid featureUid, const ComputerController::Pointer& computerController) const override;
+
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 						const ComputerControllerList& computerControllers) override;
 
