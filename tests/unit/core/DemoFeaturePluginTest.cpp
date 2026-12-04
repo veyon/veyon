@@ -505,6 +505,10 @@ private Q_SLOTS:
 		sendStartDemoServer(worker, demoServerPort, true);
 		QCOMPARE(worker.replies.size(), 2);
 
+		// the master does not ask for the status (any more, or a 4.11 master): no reply
+		sendStartDemoServer(worker, demoServerPort, true, {});
+		QCOMPARE(worker.replies.size(), 2);
+
 		// stopped: a StartDemoServer queued behind StopDemoServer gets no new key and no reply (review F3)
 		TestWorker stoppedWorker;
 		FeatureMessage stop{m_demoServerFeatureUid, Command::StopDemoServer};
@@ -632,6 +636,11 @@ private Q_SLOTS:
 		// the pin is kept while the demo server runs: a computer added later starts at once
 		VeyonCore::featureManager().startFeature(master, feature, {computerC});
 		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 3, Timeout);
+
+		// the status is no longer asked for by the repeated StartDemoServer
+		const auto startCount = receivedFeatureMessages(demoServerHost, Command::StartDemoServer).size();
+		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StartDemoServer).size() > startCount, Timeout);
+		QVERIFY(receivedFeatureMessages(demoServerHost, Command::StartDemoServer).constLast().hasArgument(Argument::DemoServerRequestId) == false);
 
 		for (const auto& message : receivedFeatureMessages(computers, Command::StartDemoClient))
 		{

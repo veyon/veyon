@@ -193,8 +193,7 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 		auto request = demoServerPinRequest(master, feature, demoServerController);
 
 		// start demo server
-		controlFeature(m_demoServerFeature.uid(), Operation::Start,
-					   {{argToString(Argument::DemoServerRequestId), request->requestId()}}, {demoServerController});
+		controlFeature(m_demoServerFeature.uid(), Operation::Start, withStatusRequest({}, request), {demoServerController});
 
 		// start demo clients once the demo server is ready
 		request->addDemoClientStarts({{feature == m_shareOwnScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
@@ -254,11 +253,11 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 
 		// start demo server
 		controlFeature(m_demoServerFeature.uid(), Operation::Start,
-					   {
-						   {argToString(Argument::VncServerPortOffset), vncServerPortOffset},
-						   {argToString(Argument::DemoServerPort), demoServerPort},
-						   {argToString(Argument::DemoServerRequestId), request->requestId()},
-					   },
+					   withStatusRequest({
+											 {argToString(Argument::VncServerPortOffset), vncServerPortOffset},
+											 {argToString(Argument::DemoServerPort), demoServerPort},
+										 },
+										 request),
 					   selectedComputerControllers);
 
 		// start demo clients once the demo server is ready
@@ -837,6 +836,12 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 			{
 				return;
 			}
+
+			// the status is known: the repeated StartDemoServer no longer asks for it
+			{
+				QMutexLocker locker(&m_demoServerMutex);
+				m_demoServerArguments.remove(argToString(Argument::DemoServerRequestId));
+			}
 			for (auto demoClientStart : demoClientStarts)
 			{
 				if (pin.isEmpty() == false)
@@ -924,6 +929,19 @@ void DemoFeaturePlugin::addDemoServerStatusReceiver(const MessageContext& messag
 
 
 
+QVariantMap DemoFeaturePlugin::withStatusRequest(QVariantMap demoServerArguments, const DemoServerPinRequest* request)
+{
+	// only while waiting: the master repeats StartDemoServer every second for the whole demo
+	if (request->isReady() == false && request->isFailed() == false)
+	{
+		demoServerArguments[argToString(Argument::DemoServerRequestId)] = request->requestId();
+	}
+
+	return demoServerArguments;
+}
+
+
+
 bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const FeatureMessage& message)
 {
 	// a StartDemoServer queued behind StopDemoServer must not create a new key that nobody serves
@@ -989,8 +1007,15 @@ bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const Feat
 		error = DemoTls::ServerError::RunningWithoutTls;
 	}
 
+	// a master only asks for the status while it waits for it (4.11 masters never do)
+	const auto requestId = message.argument(Argument::DemoServerRequestId).toString();
+	if (requestId.isEmpty())
+	{
+		return true;
+	}
+
 	FeatureMessage status{m_demoServerFeature.uid(), FeatureCommand::ReportDemoServerStatus};
-	status.addArgument(Argument::DemoServerRequestId, message.argument(Argument::DemoServerRequestId).toString());
+	status.addArgument(Argument::DemoServerRequestId, requestId);
 	if (error != DemoTls::ServerError::None)
 	{
 		status.addArgument(Argument::DemoServerError, int(error));

@@ -137,6 +137,7 @@ private:
 	DemoServerPinRequest* demoServerPinRequest(VeyonMasterInterface& master, const Feature& feature,
 											   const ComputerController::Pointer& demoServerController);
 	void cancelDemoServerPinRequest();
+	static QVariantMap withStatusRequest(QVariantMap demoServerArguments, const DemoServerPinRequest* request);
 
 	void addDemoServerStatusReceiver(const MessageContext& messageContext);
 
