@@ -295,6 +295,7 @@ void BuiltinDirectoryConfigurationPage::populateComputers()
 			ui->computerTableWidget->setItem(rowCount, 0, nameItem);
 			ui->computerTableWidget->setItem(rowCount, 1, new QTableWidgetItem(directoryObject.hostAddress()));
 			ui->computerTableWidget->setItem(rowCount, 2, new QTableWidgetItem(directoryObject.macAddress()));
+			ui->computerTableWidget->setItem(rowCount, 3, new QTableWidgetItem(directoryObject.dnsHostName()));
 			++rowCount;
 		}
 	}
@@ -333,14 +334,17 @@ DirectoryObject BuiltinDirectoryConfigurationPage::currentComputerObject() const
 		auto nameItem = ui->computerTableWidget->item(row, 0);
 		auto hostAddressItem = ui->computerTableWidget->item(row, 1);
 		auto macAddressItem = ui->computerTableWidget->item(row, 2);
+		auto dnsNameItem = ui->computerTableWidget->item(row, 3);
 
-		return DirectoryObject(DirectoryObject::Type::Host,
-							   nameItem->text(),
-							   hostAddressItem->text().trimmed(),
-							   macAddressItem->text().trimmed(),
-							   {},
-							   nameItem->data(DirectoryObjectModel::UidRole).toUuid(),
-							   nameItem->data(DirectoryObjectModel::ParentUidRole).toUuid());
+		DirectoryObject computer(DirectoryObject::Type::Host,
+								 nameItem->text(),
+								 hostAddressItem->text().trimmed(),
+								 macAddressItem->text().trimmed(),
+								 {},
+								 nameItem->data(DirectoryObjectModel::UidRole).toUuid(),
+								 nameItem->data(DirectoryObjectModel::ParentUidRole).toUuid());
+		computer.setDnsHostName(dnsNameItem ? dnsNameItem->text().trimmed() : QString{});
+		return computer;
 	}
 
 	return DirectoryObject();

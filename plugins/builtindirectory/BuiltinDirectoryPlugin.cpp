@@ -104,9 +104,11 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_help(const 
 	}
 	else if (command == addCommand())
 	{
-		printUsage(commandLineModuleName(), addCommand(), {{tr("TYPE"), {}}, {tr("NAME"), {}}}, {{tr("HOST ADDRESS"), {}}, {tr("MAC ADDRESS"), {}}, {tr("PARENT"), {}}});
+		printUsage(commandLineModuleName(), addCommand(), {{tr("TYPE"), {}}, {tr("NAME"), {}}}, {{tr("HOST ADDRESS"), {}}, {tr("MAC ADDRESS"), {}}, {tr("PARENT"), {}}, {tr("DNS NAME"), {}}});
 
-		printDescription(tr("Adds an object where %1 can be one of \"%2\" or \"%3\". %4 can be specified by name or UUID.").arg(tr("TYPE"), typeLocation(), typeComputer(), tr("PARENT")));
+		printDescription(tr("Adds an object where %1 can be one of \"%2\" or \"%3\". %4 can be specified by name or UUID.").arg(tr("TYPE"), typeLocation(), typeComputer(), tr("PARENT")) +
+						 QLatin1Char(' ') +
+						 tr("%1 is the computer's DNS name, which verifies its identity when %2 is an IP address (connection security).").arg(tr("DNS NAME"), tr("HOST ADDRESS")));
 
 		printExamples(commandLineModuleName(), addCommand(), {{tr("Add a room"), {typeLocation(), exampleRoom()}}, {tr("Add a computer to room %1").arg(exampleRoom()), {typeComputer(), exampleComputer(), QStringLiteral("comp01.example.com"), QStringLiteral("11:22:33:44:55:66"), exampleRoom()}}});
 
@@ -159,6 +161,7 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_add(const Q
 		const auto parent = findDirectoryObject(arguments.value(4));
 		object = DirectoryObject(DirectoryObject::Type::Host, name, hostAddress, macAddress,
 								 {}, DirectoryObject::Uid(), parent.isValid() ? parent.uid() : DirectoryObject::Uid());
+		object.setDnsHostName(arguments.value(5));
 	}
 	else
 	{
@@ -188,7 +191,7 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_clear(const
 
 CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_dump(const QStringList& arguments)
 {
-	TableHeader tableHeader({tr("Object UUID"), tr("Parent UUID"), tr("Type"), tr("Name"), tr("Host address"), tr("MAC address")});
+	TableHeader tableHeader({tr("Object UUID"), tr("Parent UUID"), tr("Type"), tr("Name"), tr("Host address"), tr("MAC address"), tr("DNS name")});
 	TableRows tableRows;
 
 	const auto objects = m_configuration.directoryObjects();
@@ -429,7 +432,8 @@ QStringList BuiltinDirectoryPlugin::dumpDirectoryObject(const DirectoryObject& o
 			directoryObjectTypeName(object),
 			object.name(),
 			object.hostAddress(),
-			object.macAddress()};
+			object.macAddress(),
+			object.dnsHostName()};
 }
 
 
@@ -548,13 +552,14 @@ bool BuiltinDirectoryPlugin::importFile(QFile& inputFile,
 
 		for (const DirectoryObject& directoryObject : std::as_const(it.value()))
 		{
-			objectManager.update(DirectoryObject(directoryObject.type(),
-												 directoryObject.name(),
-												 directoryObject.hostAddress(),
-												 directoryObject.macAddress(),
-												 {}, DirectoryObject::Uid(),
-												 parentLocationUid),
-								 true);
+			DirectoryObject object(directoryObject.type(),
+								   directoryObject.name(),
+								   directoryObject.hostAddress(),
+								   directoryObject.macAddress(),
+								   {}, DirectoryObject::Uid(),
+								   parentLocationUid);
+			object.setDnsHostName(directoryObject.dnsHostName());
+			objectManager.update(object, true);
 		}
 	}
 
@@ -667,10 +672,12 @@ DirectoryObject BuiltinDirectoryPlugin::toDirectoryObject(const QString& line, c
 		const auto nameIndex = placeholders.indexOf(QStringLiteral("%name%"));
 		const auto hostIndex = placeholders.indexOf(QStringLiteral("%host%"));
 		const auto macIndex = placeholders.indexOf(QStringLiteral("%mac%"));
+		const auto dnsIndex = placeholders.indexOf(QStringLiteral("%dns%"));
 
 		auto name = (nameIndex != -1) ? match.captured(1 + nameIndex).trimmed() : QString();
 		auto host = (hostIndex != -1) ? match.captured(1 + hostIndex).trimmed() : QString();
 		auto mac = (macIndex != -1) ? match.captured(1 + macIndex).trimmed() : QString();
+		const auto dnsName = (dnsIndex != -1) ? match.captured(1 + dnsIndex).trimmed() : QString();
 
 		if (objectType == DirectoryObject::Type::Location)
 		{
@@ -690,7 +697,9 @@ DirectoryObject BuiltinDirectoryPlugin::toDirectoryObject(const QString& line, c
 		{
 			name = host;
 		}
-		return DirectoryObject(DirectoryObject::Type::Host, name, host, mac);
+		DirectoryObject computer(DirectoryObject::Type::Host, name, host, mac);
+		computer.setDnsHostName(dnsName);
+		return computer;
 	}
 
 	return DirectoryObject(DirectoryObject::Type::None);
@@ -702,7 +711,7 @@ QString BuiltinDirectoryPlugin::toFormattedString(const DirectoryObject& directo
 												  const QString& formatString,
 												  const QString& location)
 {
-	return QString(formatString).replace(QStringLiteral("%location%"), location).replace(QStringLiteral("%name%"), directoryObject.name()).replace(QStringLiteral("%host%"), directoryObject.hostAddress()).replace(QStringLiteral("%mac%"), directoryObject.macAddress()).replace(QStringLiteral("%type%"), directoryObjectTypeName(directoryObject));
+	return QString(formatString).replace(QStringLiteral("%location%"), location).replace(QStringLiteral("%name%"), directoryObject.name()).replace(QStringLiteral("%host%"), directoryObject.hostAddress()).replace(QStringLiteral("%mac%"), directoryObject.macAddress()).replace(QStringLiteral("%dns%"), directoryObject.dnsHostName()).replace(QStringLiteral("%type%"), directoryObjectTypeName(directoryObject));
 }
 
 
@@ -713,6 +722,7 @@ QStringList BuiltinDirectoryPlugin::importExportPlaceholders()
 			QStringLiteral("%name%"),
 			QStringLiteral("%host%"),
 			QStringLiteral("%mac%"),
+			QStringLiteral("%dns%"),
 			QStringLiteral("%type%")};
 }
 

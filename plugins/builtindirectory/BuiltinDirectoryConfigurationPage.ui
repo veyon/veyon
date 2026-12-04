@@ -138,6 +138,14 @@
           <string>MAC address</string>
          </property>
         </column>
+        <column>
+         <property name="text">
+          <string>DNS name</string>
+         </property>
+         <property name="toolTip">
+          <string>The computer's DNS name verifies its identity when the host address is an IP address (connection security).</string>
+         </property>
+        </column>
        </widget>
       </item>
       <item row="2" column="0">
