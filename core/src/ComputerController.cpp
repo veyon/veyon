@@ -81,6 +81,10 @@ void ComputerController::start(QSize scaledFramebufferSize, UpdateMode updateMod
 		{
 			vncConnection->setPort(m_port);
 		}
+		if (m_tlsClientPolicy.has_value())
+		{
+			vncConnection->setTlsClientPolicy(*m_tlsClientPolicy);
+		}
 		vncConnection->setScaledSize(m_scaledFramebufferSize);
 		connect(vncConnection, &VncConnection::framebufferUpdateComplete, this, &ComputerController::resetWatchdog);
 		connect(vncConnection, &VncConnection::framebufferUpdateComplete, this, &ComputerController::framebufferUpdated);

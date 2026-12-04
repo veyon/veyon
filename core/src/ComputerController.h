@@ -56,6 +56,12 @@ public:
 	void start(QSize scaledFramebufferSize = {}, UpdateMode updateMode = UpdateMode::Monitoring, AuthenticationProxy* authenticationProxy = nullptr);
 	void stop();
 
+	// see VncConnection::setTlsClientPolicy(); takes effect with the next start()
+	void setTlsClientPolicy(const TlsClientPolicy& policy)
+	{
+		m_tlsClientPolicy = policy;
+	}
+
 	const Computer& computer() const
 	{
 		return m_computer;
@@ -235,6 +241,7 @@ private:
 	Computer::NameSource m_computerNameSource{Computer::NameSource::Default};
 
 	State m_state{State::Disconnected};
+	std::optional<TlsClientPolicy> m_tlsClientPolicy;
 	TransportState m_transportState{TransportState::Unknown};
 	TlsError m_transportError{TlsError::None};
 	QString m_verifiedHostName;
