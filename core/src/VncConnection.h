@@ -122,6 +122,12 @@ public:
 		return m_transport.allowsLogonCredentials();
 	}
 
+	// see VncClientTransport::peerSpkiSha256(); for the authentication hook
+	QByteArray peerSpkiSha256() const
+	{
+		return m_transport.peerSpkiSha256();
+	}
+
 	// a transport security failure found by the authentication hook (connection thread only)
 	void setTransportError(TlsError error)
 	{
