@@ -16,7 +16,9 @@
 #include "VeyonConfiguration.h"
 #include "WindowsTrustedDirectory.h"
 
+#include <aclapi.h>
 #include <map>
+#include <sddl.h>
 
 using DaclCheck = WindowsTrustedDirectory::DaclCheck;
 
@@ -133,7 +135,6 @@ private Q_SLOTS:
 		QTest::newRow("creator owner full access (inherit only)")
 			<< QStringLiteral("O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICIIO;FA;;;CO)");
 		QTest::newRow("generic write for users") << QStringLiteral("O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;GW;;;BU)");
-		QTest::newRow("DACL not protected") << QStringLiteral("O:BAD:(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)");
 		QTest::newRow("everyone full access") << QStringLiteral("O:BAD:P(A;OICI;FA;;;WD)");
 	}
 
@@ -151,6 +152,34 @@ private Q_SLOTS:
 	}
 
 	// a junction is refused and renamed itself, never its target
+	// a DACL set without SE_DACL_PROTECTED at creation counts as protected (GetSecurityInfo() reports
+	// legacy, not auto-inherited DACLs that way and inheritance never reaches them), so the
+	// inheritance is turned on afterwards like an administrator would in the Explorer
+	void unprotectedDaclRefused()
+	{
+		const auto directory = path(QStringLiteral("unprotected"));
+		QVERIFY(WindowsTrustedDirectory::create(directory, TrustedDescriptor));
+		QVERIFY(isValid(directory, DaclCheck::ReadOnlyForOthers));
+
+		PSECURITY_DESCRIPTOR descriptor = nullptr;
+		QVERIFY(ConvertStringSecurityDescriptorToSecurityDescriptorW(TrustedDescriptor, SDDL_REVISION_1, &descriptor,
+																	 nullptr));
+		const auto freeDescriptor = qScopeGuard([descriptor]() { LocalFree(descriptor); });
+		PACL dacl = nullptr;
+		BOOL daclPresent = FALSE;
+		BOOL daclDefaulted = FALSE;
+		QVERIFY(GetSecurityDescriptorDacl(descriptor, &daclPresent, &dacl, &daclDefaulted));
+		auto nativePath = QDir::toNativeSeparators(directory).toStdWString();
+		QCOMPARE(SetNamedSecurityInfoW(nativePath.data(), SE_FILE_OBJECT,
+									   DACL_SECURITY_INFORMATION | UNPROTECTED_DACL_SECURITY_INFORMATION, nullptr,
+									   nullptr, dacl, nullptr),
+				 DWORD(ERROR_SUCCESS));
+
+		bool isUntrusted = false;
+		QVERIFY(isValid(directory, DaclCheck::ReadOnlyForOthers, &isUntrusted) == false);
+		QVERIFY(isUntrusted);
+	}
+
 	void junction()
 	{
 		const auto target = path(QStringLiteral("junction-target"));
