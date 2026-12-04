@@ -3,6 +3,8 @@
 
 #include <QApplication>
 #include <QBuffer>
+#include <QMessageBox>
+#include <QSet>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QSslSocket>
@@ -16,6 +18,7 @@
 #include "FeatureMessage.h"
 #include "FeatureWorkerManager.h"
 #include "MessageContext.h"
+#include "VeyonConfiguration.h"
 #include "VeyonServerInterface.h"
 #include "VeyonWorkerInterface.h"
 #include "pki/TlsClientPolicy.h"
@@ -188,6 +191,57 @@ private:
 		return certificate.has_value() ? certificate->spkiFingerprint() : QString{};
 	}
 
+	enum class WorkerState {
+		DemoServer,
+		DemoClient,
+	};
+
+	// the demo plugin's worker state (demo server, refused demo client) lasts for the process: tests that
+	// need it unused are run in processes of their own (see CMakeLists.txt) and skipped otherwise
+	void requireFreshWorker(WorkerState state)
+	{
+		if (m_usedWorkerStates.contains(state))
+		{
+			QSKIP("needs a demo plugin with unused worker state - run this test function on its own");
+		}
+		m_usedWorkerStates.insert(state);
+	}
+
+	static QMessageBox* visibleMessageBox()
+	{
+		const auto widgets = QApplication::topLevelWidgets();
+		for (auto widget : widgets)
+		{
+			if (auto messageBox = qobject_cast<QMessageBox*>(widget); messageBox && messageBox->isVisible())
+			{
+				return messageBox;
+			}
+		}
+		return nullptr;
+	}
+
+	static bool hasDemoWindow()
+	{
+		const auto widgets = QApplication::topLevelWidgets();
+		return std::any_of(widgets.cbegin(), widgets.cend(), [](const QWidget* widget) {
+			return qobject_cast<const QMessageBox*>(widget) == nullptr && widget->windowTitle() == QLatin1String("Veyon Demo");
+		});
+	}
+
+	void startDemoClient(const QString& pin)
+	{
+		TestWorker worker;
+		FeatureMessage message{m_demoClientWindowFeatureUid, Command::StartDemoClient};
+		message.addArgument(Argument::DemoAccessToken, CryptoCore::generateChallenge())
+			.addArgument(Argument::DemoServerHost, QStringLiteral("127.0.0.1"))
+			.addArgument(Argument::DemoServerPort, unusedPort());
+		if (pin.isEmpty() == false)
+		{
+			message.addArgument(Argument::DemoServerCertificatePin, pin);
+		}
+		VeyonCore::featureManager().handleFeatureMessage(worker, message);
+	}
+
 private Q_SLOTS:
 	void initTestCase()
 	{
@@ -204,6 +258,8 @@ private Q_SLOTS:
 
 		m_demoServerFeatureUid = featureUid(QStringLiteral("DemoServer"));
 		QVERIFY(m_demoServerFeatureUid.isNull() == false);
+		m_demoClientWindowFeatureUid = featureUid(QStringLiteral("WindowDemo"));
+		QVERIFY(m_demoClientWindowFeatureUid.isNull() == false);
 	}
 
 	void cleanupTestCase()
@@ -212,8 +268,26 @@ private Q_SLOTS:
 		m_core = nullptr;
 	}
 
+	// a garbled TLS/ClientMode fails closed as Required (05-tls.md §8a.4, review F1): no plain demo
+	void demoClientWithInvalidClientMode()
+	{
+		requireFreshWorker(WorkerState::DemoClient);
+
+		VeyonCore::config().setValue(QStringLiteral("ClientMode"), QStringLiteral("Requierd"), QStringLiteral("TLS"));
+		startDemoClient({});
+		VeyonCore::config().setTlsClientMode(VeyonCore::TlsClientMode::Prefer);
+
+		const auto messageBox = visibleMessageBox();
+		QVERIFY(messageBox);
+		QVERIFY2(messageBox->text().contains(QLatin1String("encrypted connections are required")), qPrintable(messageBox->text()));
+		QVERIFY(hasDemoWindow() == false);
+		messageBox->close();
+	}
+
 	void workerReportsOnlyThePin()
 	{
+		requireFreshWorker(WorkerState::DemoServer);
+
 		if (VeyonCore::isTlsAvailable() == false)
 		{
 			QSKIP("TLS (OpenSSL backend) not available");
@@ -299,6 +373,8 @@ private:
 	QTemporaryDir m_temporaryDirectory;
 	VeyonCore* m_core = nullptr;
 	Feature::Uid m_demoServerFeatureUid;
+	Feature::Uid m_demoClientWindowFeatureUid;
+	QSet<WorkerState> m_usedWorkerStates;
 };
 
 

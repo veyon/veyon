@@ -333,7 +333,11 @@ if(WITH_TESTS)
 	set_default_target_properties(DemoFeaturePluginTest)
 	target_link_libraries(DemoFeaturePluginTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
 	add_dependencies(DemoFeaturePluginTest demo)
+	# the demo plugin's worker state lasts for the process, so these test functions run on their own
 	add_test(NAME DemoFeaturePluginTest COMMAND DemoFeaturePluginTest)
+	foreach(DEMO_TEST_FUNCTION demoClientWithInvalidClientMode)
+		add_test(NAME DemoFeaturePluginTest_${DEMO_TEST_FUNCTION} COMMAND DemoFeaturePluginTest ${DEMO_TEST_FUNCTION})
+	endforeach()
 
 	# UserLogin only over TLS (05-tls.md §7)
 	add_executable(UserSessionControlTest

@@ -23,6 +23,7 @@
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
 #include "VeyonWorkerInterface.h"
+#include "pki/TlsConfiguration.h"
 #include "platform/CoreFunctions.h"
 #include "platform/Platform.h"
 #include "platform/SessionFunctions.h"
@@ -791,7 +792,7 @@ void DemoFeaturePlugin::startDemoClientsWhenReady(VeyonMasterInterface& master, 
 {
 	cancelDemoServerPinRequest();
 
-	auto request = new DemoServerPinRequest(VeyonCore::config().tlsClientMode(), DemoServerPinRequest::DefaultTimeout, this);
+	auto request = new DemoServerPinRequest(TlsConfiguration::clientMode(VeyonCore::config()), DemoServerPinRequest::DefaultTimeout, this);
 	m_demoServerPinRequest = request;
 	m_demoServerController = demoServerController.data();
 
@@ -967,7 +968,7 @@ void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 	const auto viewport = message.argument(Argument::Viewport).toRect();
 	const auto demoServerCertificatePin = message.argument(Argument::DemoServerCertificatePin).toString();
 
-	const auto tlsClientPolicy = DemoTls::clientPolicy(demoServerCertificatePin, VeyonCore::config().tlsClientMode());
+	const auto tlsClientPolicy = DemoTls::clientPolicy(demoServerCertificatePin, TlsConfiguration::clientMode(VeyonCore::config()));
 	if (tlsClientPolicy.has_value() == false)
 	{
 		vCritical() << "not connecting to demo server" << demoServerHost << "without TLS since TLS is required";
