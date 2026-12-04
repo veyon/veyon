@@ -13,12 +13,17 @@
 #include "DemoConfigurationPage.h"
 #include "DemoFeaturePlugin.h"
 #include "DemoServer.h"
+#include "DemoServerPinRequest.h"
+#include "DemoTls.h"
+#include "FeatureManager.h"
 #include "FeatureWorkerManager.h"
 #include "HostAddress.h"
 #include "Logger.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
+#include "VeyonWorkerInterface.h"
+#include "platform/CoreFunctions.h"
 #include "platform/Platform.h"
 #include "platform/SessionFunctions.h"
 
@@ -183,13 +188,17 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 {
 	if (feature == m_shareOwnScreenWindowFeature || feature == m_shareOwnScreenFullScreenFeature)
 	{
-		// start demo clients
-		controlFeature(feature == m_shareOwnScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() : m_demoClientWindowFeature.uid(),
-					   Operation::Start, {}, computerControllers);
+		const auto demoServerController = master.localSessionControlInterface().weakPointer();
 
 		// start demo server
-		controlFeature(m_demoServerFeature.uid(), Operation::Start, {},
-					   {master.localSessionControlInterface().weakPointer()});
+		controlFeature(m_demoServerFeature.uid(), Operation::Start, {}, {demoServerController});
+
+		// start demo clients once the demo server is ready
+		startDemoClientsWhenReady(master, feature, computerControllers, demoServerController,
+								  {{feature == m_shareOwnScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
+																				   m_demoClientWindowFeature.uid(),
+									{},
+									computerControllers}});
 
 		return true;
 	}
@@ -225,7 +234,6 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 			demoServerPort += sessionId;
 		}
 
-		// start demo clients
 		auto userDemoControlInterfaces = computerControllers;
 		userDemoControlInterfaces.removeAll(demoServerInterface);
 
@@ -240,12 +248,6 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 			{argToString(Argument::DemoServerPort), demoServerPort},
 		};
 
-		controlFeature(feature == m_shareUserScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() : m_demoClientWindowFeature.uid(),
-					   Operation::Start, demoClientArgs, userDemoControlInterfaces);
-
-		controlFeature(m_demoClientWindowFeature.uid(), Operation::Start, demoClientArgs,
-					   {master.localSessionControlInterface().weakPointer()});
-
 		// start demo server
 		controlFeature(m_demoServerFeature.uid(), Operation::Start,
 					   {
@@ -253,6 +255,13 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 						   {argToString(Argument::DemoServerPort), demoServerPort},
 					   },
 					   selectedComputerControllers);
+
+		// start demo clients once the demo server is ready
+		startDemoClientsWhenReady(master, feature, computerControllers, demoServerInterface,
+								  {{feature == m_shareUserScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
+																					m_demoClientWindowFeature.uid(),
+									demoClientArgs, userDemoControlInterfaces},
+								   {m_demoClientWindowFeature.uid(), demoClientArgs, {master.localSessionControlInterface().weakPointer()}}});
 
 		return true;
 	}
@@ -277,6 +286,8 @@ bool DemoFeaturePlugin::stopFeature(VeyonMasterInterface& master, const Feature&
 		feature == m_shareOwnScreenWindowFeature || feature == m_shareOwnScreenFullScreenFeature ||
 		feature == m_shareUserScreenWindowFeature || feature == m_shareUserScreenFullScreenFeature)
 	{
+		cancelDemoServerPinRequest();
+
 		controlFeature(m_demoClientFullScreenFeature.uid(), Operation::Stop, {}, computerControllers);
 		controlFeature(m_demoClientWindowFeature.uid(), Operation::Stop, {}, computerControllers);
 
@@ -303,6 +314,26 @@ bool DemoFeaturePlugin::stopFeature(VeyonMasterInterface& master, const Feature&
 
 
 
+bool DemoFeaturePlugin::handleFeatureMessage(ComputerController::Pointer computerController, const FeatureMessage& message)
+{
+	if (message.featureUid() != m_demoServerFeature.uid() ||
+		message.command<FeatureCommand>() != FeatureCommand::ReportDemoServerStatus)
+	{
+		return false;
+	}
+
+	// only the demo server of the demo being started is asked for its pin
+	if (m_demoServerPinRequest && computerController && computerController.data() == m_demoServerController.data())
+	{
+		m_demoServerPinRequest->handleServerStatus(message.argument(Argument::DemoServerCertificatePin).toString(),
+												   static_cast<DemoTls::ServerError>(message.argument(Argument::DemoServerError).toInt()));
+	}
+
+	return true;
+}
+
+
+
 bool DemoFeaturePlugin::handleFeatureMessage(VeyonServerInterface& server,
 											 const MessageContext& messageContext,
 											 const FeatureMessage& message)
@@ -311,16 +342,29 @@ bool DemoFeaturePlugin::handleFeatureMessage(VeyonServerInterface& server,
 	{
 		if (message.command<FeatureCommand>() == FeatureCommand::StartDemoServer)
 		{
+			addDemoServerStatusReceiver(messageContext);
+
 			// add VNC server password and endpoint to message - the Unix domain socket of
-			// veyon-capture-helper (02-ipc.md §1a.5) belongs to this server's session only
+			// veyon-capture-helper (02-ipc.md §1a.5) belongs to this server's session only; the demo
+			// server gets a key whenever the master is connected with TLS (05-tls.md §8a.1), which
+			// is decided here and never taken from the message
 			server.featureWorkerManager().sendMessageToManagedSystemWorker(
 				FeatureMessage{message}
 					.addArgument(Argument::VncServerPassword, VeyonCore::authenticationCredentials().internalVncServerPassword().toByteArray())
 					.addArgument(Argument::VncServerPort, server.vncServerBasePort() + message.argument(Argument::VncServerPortOffset).toInt())
-					.addArgument(Argument::VncServerLocalSocketPath, server.vncServerLocalSocketPath()));
+					.addArgument(Argument::VncServerLocalSocketPath, server.vncServerLocalSocketPath())
+					.addArgument(Argument::DemoServerCertificateRequested, messageContext.isSecureTransport()));
 		}
-		else if (message.command<FeatureCommand>() != FeatureCommand::StopDemoServer ||
-				 server.featureWorkerManager().isWorkerRunning(m_demoServerFeature.uid()))
+		else if (message.command<FeatureCommand>() == FeatureCommand::StopDemoServer)
+		{
+			m_demoServerStatusReceivers.clear();
+
+			if (server.featureWorkerManager().isWorkerRunning(m_demoServerFeature.uid()))
+			{
+				server.featureWorkerManager().sendMessageToManagedSystemWorker(message);
+			}
+		}
+		else if (message.command<FeatureCommand>() != FeatureCommand::ReportDemoServerStatus)
 		{
 			// forward message to worker
 			server.featureWorkerManager().sendMessageToManagedSystemWorker(message);
@@ -383,30 +427,48 @@ bool DemoFeaturePlugin::handleFeatureMessage(VeyonServerInterface& server,
 
 
 
+bool DemoFeaturePlugin::handleFeatureMessageFromWorker(VeyonServerInterface& server, const FeatureMessage& message)
+{
+	if (message.featureUid() != m_demoServerFeature.uid() ||
+		message.command<FeatureCommand>() != FeatureCommand::ReportDemoServerStatus)
+	{
+		return false;
+	}
+
+	// pass on the pin or the error only
+	FeatureMessage status{m_demoServerFeature.uid(), FeatureCommand::ReportDemoServerStatus};
+	if (message.hasArgument(Argument::DemoServerCertificatePin))
+	{
+		status.addArgument(Argument::DemoServerCertificatePin, message.argument(Argument::DemoServerCertificatePin).toString());
+	}
+	if (message.hasArgument(Argument::DemoServerError))
+	{
+		status.addArgument(Argument::DemoServerError, message.argument(Argument::DemoServerError).toInt());
+	}
+
+	const auto receivers = std::exchange(m_demoServerStatusReceivers, {});
+	for (const auto& receiver : receivers)
+	{
+		// closed connections have ioDevice=nullptr
+		if (receiver.ioDevice())
+		{
+			server.sendFeatureMessageReply(receiver, status);
+		}
+	}
+
+	return true;
+}
+
+
+
 bool DemoFeaturePlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message)
 {
-	Q_UNUSED(worker)
-
 	if (message.featureUid() == m_demoServerFeature.uid())
 	{
 		switch (message.command<FeatureCommand>())
 		{
 		case FeatureCommand::StartDemoServer:
-			if (m_demoServer == nullptr)
-			{
-				VncServerEndpoint vncServerEndpoint;
-				vncServerEndpoint.port = message.argument(Argument::VncServerPort).toInt();
-				vncServerEndpoint.localSocketPath = message.argument(Argument::VncServerLocalSocketPath).toString();
-				// the demo server worker and veyon-capture-helper are both started by the server
-				vncServerEndpoint.expectedParentProcessId = VncServerSocket::parentProcessId();
-				m_demoServer = new DemoServer(vncServerEndpoint,
-											  message.argument(Argument::VncServerPassword).toByteArray(),
-											  message.argument(Argument::DemoAccessToken).toByteArray(),
-											  m_configuration,
-											  message.argument(Argument::DemoServerPort).toInt(),
-											  this);
-			}
-			return true;
+			return startDemoServer(worker, message);
 
 		case FeatureCommand::StopDemoServer:
 			if (m_demoServer)
@@ -414,6 +476,7 @@ bool DemoFeaturePlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const
 				m_demoServer->terminate();
 			}
 			m_demoServer = nullptr;
+			m_demoServerCertificatePin.clear();
 
 			QCoreApplication::quit();
 
@@ -429,18 +492,7 @@ bool DemoFeaturePlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const
 		switch (message.command<FeatureCommand>())
 		{
 		case FeatureCommand::StartDemoClient:
-			VeyonCore::authenticationCredentials().setToken(message.argument(Argument::DemoAccessToken).toByteArray());
-
-			if (m_demoClient == nullptr)
-			{
-				const auto demoServerHost = message.argument(Argument::DemoServerHost).toString();
-				const auto demoServerPort = message.argument(Argument::DemoServerPort).toInt();
-				const auto isFullscreenDemo = message.featureUid() == m_demoClientFullScreenFeature.uid();
-				const auto viewport = message.argument(Argument::Viewport).toRect();
-
-				vDebug() << "connecting with master" << demoServerHost;
-				m_demoClient = new DemoClient(demoServerHost, demoServerPort, isFullscreenDemo, viewport);
-			}
+			startDemoClient(message);
 			return true;
 
 		case FeatureCommand::StopDemoClient:
@@ -689,12 +741,20 @@ bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation ope
 			}
 		}
 
-		sendFeatureMessage(FeatureMessage{featureUid, FeatureCommand::StartDemoClient}
-							   .addArgument(Argument::DemoAccessToken, demoAccessToken)
-							   .addArgument(Argument::DemoServerHost, demoServerHost)
-							   .addArgument(Argument::DemoServerPort, demoServerPort)
-							   .addArgument(Argument::Viewport, viewport),
-						   computerControllers);
+		FeatureMessage startDemoClientMessage{featureUid, FeatureCommand::StartDemoClient};
+		startDemoClientMessage.addArgument(Argument::DemoAccessToken, demoAccessToken)
+			.addArgument(Argument::DemoServerHost, demoServerHost)
+			.addArgument(Argument::DemoServerPort, demoServerPort)
+			.addArgument(Argument::Viewport, viewport);
+
+		// without a pin the demo client connects plain (4.11 demo server, 05-tls.md §8a.2)
+		const auto demoServerCertificatePin = arguments.value(argToString(Argument::DemoServerCertificatePin)).toString();
+		if (demoServerCertificatePin.isEmpty() == false)
+		{
+			startDemoClientMessage.addArgument(Argument::DemoServerCertificatePin, demoServerCertificatePin);
+		}
+
+		sendFeatureMessage(startDemoClientMessage, computerControllers);
 
 		return true;
 	}
@@ -720,6 +780,210 @@ bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation ope
 	}
 
 	return false;
+}
+
+
+
+void DemoFeaturePlugin::startDemoClientsWhenReady(VeyonMasterInterface& master, const Feature& feature,
+												  const ComputerControllerList& computerControllers,
+												  const ComputerController::Pointer& demoServerController,
+												  const QList<DemoClientStart>& demoClientStarts)
+{
+	cancelDemoServerPinRequest();
+
+	auto request = new DemoServerPinRequest(VeyonCore::config().tlsClientMode(), DemoServerPinRequest::DefaultTimeout, this);
+	m_demoServerPinRequest = request;
+	m_demoServerController = demoServerController.data();
+
+	// queued: the request may finish while a feature message is handled with the computer controller locked
+	connect(request, &DemoServerPinRequest::ready, this, [this, request, demoClientStarts](const QString& pin) {
+		// cancelled meanwhile
+		if (m_demoServerPinRequest != request)
+		{
+			return;
+		}
+		for (auto demoClientStart : demoClientStarts)
+		{
+			if (pin.isEmpty() == false)
+			{
+				demoClientStart.arguments[argToString(Argument::DemoServerCertificatePin)] = pin;
+			}
+			controlFeature(demoClientStart.featureUid, Operation::Start, demoClientStart.arguments,
+						   demoClientStart.computerControllers);
+		}
+		request->deleteLater();
+	}, Qt::QueuedConnection);
+
+	connect(request, &DemoServerPinRequest::failed, this,
+			[this, request, &master, feature, computerControllers](const QString& message) {
+		if (m_demoServerPinRequest != request)
+		{
+			return;
+		}
+		request->deleteLater();
+		vCritical() << "demo not started:" << message;
+
+		// stops the demo server and resets the mode of the computers
+		VeyonCore::featureManager().stopFeature(master, feature, computerControllers);
+
+		QMessageBox::critical(master.mainWindow(), feature.name(), message);
+	}, Qt::QueuedConnection);
+
+	if (demoServerController)
+	{
+		const QPointer<ComputerController> controller = demoServerController.data();
+		connect(controller, &ComputerController::transportStateChanged, request, [request, controller]() {
+			if (controller)
+			{
+				request->setTransportState(controller->transportState());
+			}
+		});
+		request->setTransportState(controller->transportState());
+	}
+}
+
+
+
+void DemoFeaturePlugin::cancelDemoServerPinRequest()
+{
+	delete m_demoServerPinRequest;
+	m_demoServerController = nullptr;
+}
+
+
+
+void DemoFeaturePlugin::addDemoServerStatusReceiver(const MessageContext& messageContext)
+{
+	if (messageContext.ioDevice() == nullptr)
+	{
+		return;
+	}
+
+	m_demoServerStatusReceivers.removeIf([&messageContext](const MessageContext& receiver) {
+		return receiver.ioDevice() == nullptr || receiver.ioDevice() == messageContext.ioDevice();
+	});
+
+	if (m_demoServerStatusReceivers.size() >= MaximumDemoServerStatusReceivers)
+	{
+		m_demoServerStatusReceivers.removeFirst();
+	}
+
+	m_demoServerStatusReceivers.append(messageContext);
+}
+
+
+
+bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const FeatureMessage& message)
+{
+	// the StartDemoServer request arrived over TLS (05-tls.md §8a.1)
+	const auto certificateRequested = message.argument(Argument::DemoServerCertificateRequested).toBool();
+
+	auto error = DemoTls::ServerError::None;
+
+	if (m_demoServer == nullptr)
+	{
+		std::optional<DemoTls::ServerCredentials> credentials;
+		if (certificateRequested)
+		{
+			credentials = DemoTls::generateServerCredentials();
+		}
+
+		const auto tlsServerPolicy = DemoTls::serverPolicy(TlsServerPolicy::fromConfiguration(VeyonCore::config()),
+														   credentials ? &*credentials : nullptr);
+
+		if (certificateRequested && credentials.has_value() == false)
+		{
+			error = DemoTls::ServerError::KeyGenerationFailed;
+		}
+		else if (tlsServerPolicy.has_value() == false)
+		{
+			vCritical() << "not starting demo server without key since TLS is required";
+			error = DemoTls::ServerError::TlsRequiredWithoutKey;
+		}
+		else
+		{
+			VncServerEndpoint vncServerEndpoint;
+			vncServerEndpoint.port = message.argument(Argument::VncServerPort).toInt();
+			vncServerEndpoint.localSocketPath = message.argument(Argument::VncServerLocalSocketPath).toString();
+			// the demo server worker and veyon-capture-helper are both started by the server
+			vncServerEndpoint.expectedParentProcessId = VncServerSocket::parentProcessId();
+			m_demoServer = new DemoServer(vncServerEndpoint,
+										  message.argument(Argument::VncServerPassword).toByteArray(),
+										  message.argument(Argument::DemoAccessToken).toByteArray(),
+										  m_configuration,
+										  *tlsServerPolicy,
+										  message.argument(Argument::DemoServerPort).toInt(),
+										  this);
+			if (m_demoServer->isListening())
+			{
+				// the key stays in the demo server's listener, only the pin is ever sent
+				m_demoServerCertificatePin = credentials ? credentials->pin : QString{};
+			}
+			else
+			{
+				delete m_demoServer;
+				m_demoServer = nullptr;
+				error = DemoTls::ServerError::ListenFailed;
+			}
+		}
+	}
+	else if (certificateRequested && m_demoServerCertificatePin.isEmpty())
+	{
+		error = DemoTls::ServerError::RunningWithoutTls;
+	}
+
+	FeatureMessage status{m_demoServerFeature.uid(), FeatureCommand::ReportDemoServerStatus};
+	if (error != DemoTls::ServerError::None)
+	{
+		status.addArgument(Argument::DemoServerError, int(error));
+	}
+	else if (certificateRequested)
+	{
+		status.addArgument(Argument::DemoServerCertificatePin, m_demoServerCertificatePin);
+	}
+	else
+	{
+		// a 4.11 master or a plain connection: nobody waits for a pin
+		return true;
+	}
+
+	return worker.sendFeatureMessageReply(status);
+}
+
+
+
+void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
+{
+	VeyonCore::authenticationCredentials().setToken(message.argument(Argument::DemoAccessToken).toByteArray());
+
+	if (m_demoClient || m_demoClientRefused)
+	{
+		return;
+	}
+
+	const auto demoServerHost = message.argument(Argument::DemoServerHost).toString();
+	const auto demoServerPort = message.argument(Argument::DemoServerPort).toInt();
+	const auto isFullscreenDemo = message.featureUid() == m_demoClientFullScreenFeature.uid();
+	const auto viewport = message.argument(Argument::Viewport).toRect();
+	const auto demoServerCertificatePin = message.argument(Argument::DemoServerCertificatePin).toString();
+
+	const auto tlsClientPolicy = DemoTls::clientPolicy(demoServerCertificatePin, VeyonCore::config().tlsClientMode());
+	if (tlsClientPolicy.has_value() == false)
+	{
+		vCritical() << "not connecting to demo server" << demoServerHost << "without TLS since TLS is required";
+		m_demoClientRefused = true;
+
+		auto messageBox = new QMessageBox(QMessageBox::Critical, tr("Veyon Demo"),
+										  tr("The demo can't be shown since it is not transmitted encrypted, "
+											 "but encrypted connections are required by the configuration."));
+		messageBox->setAttribute(Qt::WA_DeleteOnClose);
+		messageBox->show();
+		VeyonCore::platform().coreFunctions().raiseWindow(messageBox, false);
+		return;
+	}
+
+	vDebug() << "connecting with master" << demoServerHost << "TLS:" << (demoServerCertificatePin.isEmpty() == false);
+	m_demoClient = new DemoClient(demoServerHost, demoServerPort, isFullscreenDemo, viewport, *tlsClientPolicy);
 }
 
 

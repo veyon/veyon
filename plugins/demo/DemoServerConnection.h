@@ -6,6 +6,7 @@
 #include "DemoServerProtocol.h"
 
 class DemoServer;
+class QSslSocket;
 
 // clazy:excludeall=ctor-missing-parent-argument
 
@@ -22,7 +23,9 @@ public:
 		ProtocolRetryTime = 250,
 	};
 
-	DemoServerConnection(DemoServer* demoServer, const Password& demoAccessToken, quintptr socketDescriptor);
+	// takes over the socket (TLS or plain, as handed over by the TlsSniffingServer of demoServer),
+	// which must have no parent, and moves it to the connection's thread
+	DemoServerConnection(DemoServer* demoServer, const Password& demoAccessToken, QSslSocket* socket);
 	~DemoServerConnection() = default;
 
 	qsizetype fbuSequenceNumber() const
@@ -40,12 +43,13 @@ private:
 	void sendFramebufferUpdate();
 
 	bool receiveClientMessage();
+	void reportAuthenticationResult();
 
 	const Password m_demoAccessToken;
 	DemoServer* m_demoServer;
 
-	quintptr m_socketDescriptor;
-	QTcpSocket* m_socket{nullptr};
+	QTcpSocket* m_socket;
+	bool m_authenticationResultReported{false};
 
 	VncServerClient m_vncServerClient;
 	DemoServerProtocol* m_serverProtocol{nullptr};

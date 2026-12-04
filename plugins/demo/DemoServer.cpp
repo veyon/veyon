@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2006-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QTcpSocket>
+#include <QSslSocket>
 
 #include "DemoConfiguration.h"
 #include "DemoServer.h"
 #include "DemoServerConnection.h"
+#include "TlsSniffingServer.h"
+#include "VeyonConfiguration.h"
 #include "VncClientProtocol.h"
 #include "platform/NetworkFunctions.h"
 #include "platform/Platform.h"
@@ -13,12 +15,16 @@
 
 
 DemoServer::DemoServer(const VncServerEndpoint& vncServerEndpoint, const Password& vncServerPassword, const Password& demoAccessToken,
-					   const DemoConfiguration& configuration, int demoServerPort, QObject* parent) :
-	QTcpServer(parent),
+					   const DemoConfiguration& configuration, const TlsServerPolicy& tlsServerPolicy, int demoServerPort,
+					   QObject* parent) :
+	QObject(parent),
 	m_configuration(configuration),
 	m_memoryLimit(m_configuration.memoryLimit() * BytesPerMB),
 	m_keyFrameInterval(m_configuration.keyFrameInterval() * 1000),
 	m_demoAccessToken(demoAccessToken),
+	m_server(new TlsSniffingServer(tlsServerPolicy, connectionLimits(),
+								   qBound(1, VeyonCore::config().connectionLimitPreAuthTimeoutSeconds(), MaximumPreAuthTimeoutSeconds) * 1000,
+								   this)),
 	m_vncServerSocket(new VncServerSocket(vncServerEndpoint, this)),
 	m_vncClientProtocol(new VncClientProtocol(m_vncServerSocket->device(), vncServerPassword)),
 	m_framebufferUpdateTimer(this),
@@ -55,9 +61,11 @@ DemoServer::DemoServer(const VncServerEndpoint& vncServerEndpoint, const Passwor
 
 	connect(&m_framebufferUpdateTimer, &QTimer::timeout, this, &DemoServer::requestFramebufferUpdate);
 
-	if (listen(QHostAddress::Any, demoServerPort) == false)
+	connect(m_server, &QTcpServer::newConnection, this, &DemoServer::acceptConnections);
+
+	if (m_server->listen(QHostAddress::Any, static_cast<quint16>(demoServerPort)) == false)
 	{
-		vCritical() << "could not listen to demo server port";
+		vCritical() << "could not listen to demo server port" << demoServerPort << m_server->errorString();
 		return;
 	}
 
@@ -76,8 +84,24 @@ DemoServer::~DemoServer()
 
 
 
+bool DemoServer::isListening() const
+{
+	return m_server->isListening();
+}
+
+
+
+quint16 DemoServer::serverPort() const
+{
+	return m_server->serverPort();
+}
+
+
+
 void DemoServer::terminate()
 {
+	m_server->close();
+
 	m_vncServerSocket->disconnect(this);
 	m_vncServerSocket->device()->disconnect(this);
 
@@ -127,11 +151,31 @@ void DemoServer::lockDataForRead()
 
 
 
-void DemoServer::incomingConnection(qintptr socketDescriptor)
+void DemoServer::reportAuthenticationResult(QTcpSocket* socket, bool authenticated)
 {
-	vDebug() << socketDescriptor;
+	// only looks at the socket's own state, which belongs to the calling connection thread
+	m_server->reportAuthenticationResult(socket, authenticated);
+}
 
-	m_pendingConnectionSockets.append(socketDescriptor);
+
+
+void DemoServer::acceptConnections()
+{
+	while (m_server->hasPendingConnections())
+	{
+		auto socket = qobject_cast<QSslSocket*>(m_server->nextPendingConnection());
+		if (socket == nullptr)
+		{
+			vCritical() << "ignoring invalid client socket";
+			continue;
+		}
+
+		vDebug() << socket->peerAddress().toString() << "secure transport:" << VeyonCore::isSecureTransport(socket);
+
+		// a client may go away before the connection to the VNC server is up
+		connect(socket, &QAbstractSocket::disconnected, socket, &QObject::deleteLater);
+		m_pendingConnections.append(socket);
+	}
 
 	if (m_vncClientProtocol->state() == VncClientProtocol::State::Running)
 	{
@@ -143,9 +187,22 @@ void DemoServer::incomingConnection(qintptr socketDescriptor)
 
 void DemoServer::acceptPendingConnections()
 {
-	while (m_pendingConnectionSockets.isEmpty() == false)
+	while (m_pendingConnections.isEmpty() == false)
 	{
-		auto connection = new DemoServerConnection(this, m_demoAccessToken, m_pendingConnectionSockets.takeFirst());
+		const auto socket = m_pendingConnections.takeFirst().data();
+		if (socket == nullptr)
+		{
+			continue;
+		}
+
+		disconnect(socket, &QAbstractSocket::disconnected, socket, &QObject::deleteLater);
+		if (socket->state() != QAbstractSocket::ConnectedState)
+		{
+			delete socket;
+			continue;
+		}
+
+		auto connection = new DemoServerConnection(this, m_demoAccessToken, socket);
 		connect(connection, &DemoServerConnection::synchronizationLost, this, [this](int epochId) {
 			if (epochId == m_epochId)
 			{

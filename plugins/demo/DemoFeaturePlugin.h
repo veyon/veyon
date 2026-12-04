@@ -5,6 +5,7 @@
 
 #include <QGuiApplication>
 #include <QMutex>
+#include <QPointer>
 
 #include "ConfigurationPagePluginInterface.h"
 #include "DemoConfiguration.h"
@@ -13,6 +14,7 @@
 class QScreen;
 
 class DemoServer;
+class DemoServerPinRequest;
 class DemoClient;
 
 class DemoFeaturePlugin : public QObject, FeatureProviderInterface, PluginInterface, ConfigurationPagePluginInterface
@@ -36,6 +38,12 @@ public:
 		ViewportHeight,
 		VncServerPortOffset,
 		VncServerLocalSocketPath,
+		// "sha256:<hex>" of the SPKI of the demo server's ephemeral key (05-tls.md §8a); public
+		DemoServerCertificatePin,
+		// set by the server (never taken from the master): the StartDemoServer request arrived over
+		// TLS, so the worker creates a key and reports its pin
+		DemoServerCertificateRequested,
+		DemoServerError,
 	};
 	Q_ENUM(Argument)
 
@@ -90,9 +98,13 @@ public:
 	bool stopFeature(VeyonMasterInterface& master, const Feature& feature,
 					 const ComputerControllerList& computerControllers) override;
 
+	bool handleFeatureMessage(ComputerController::Pointer computerController, const FeatureMessage& message) override;
+
 	bool handleFeatureMessage(VeyonServerInterface& server,
 							  const MessageContext& messageContext,
 							  const FeatureMessage& message) override;
+
+	bool handleFeatureMessageFromWorker(VeyonServerInterface& server, const FeatureMessage& message) override;
 
 	bool handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message) override;
 
@@ -103,6 +115,14 @@ public:
 private:
 	static constexpr auto ScreenSelectionNone = 0;
 	static constexpr auto DemoServerControlInterval = 1000;
+	static constexpr auto MaximumDemoServerStatusReceivers = 64;
+
+	struct DemoClientStart
+	{
+		Feature::Uid featureUid;
+		QVariantMap arguments;
+		ComputerControllerList computerControllers;
+	};
 
 	void addScreen(QScreen* screen);
 	void removeScreen(QScreen* screen);
@@ -116,11 +136,24 @@ private:
 	bool controlDemoClient(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 						   const ComputerControllerList& computerControllers);
 
+	void startDemoClientsWhenReady(VeyonMasterInterface& master, const Feature& feature,
+								   const ComputerControllerList& computerControllers,
+								   const ComputerController::Pointer& demoServerController,
+								   const QList<DemoClientStart>& demoClientStarts);
+	void cancelDemoServerPinRequest();
+
+	void addDemoServerStatusReceiver(const MessageContext& messageContext);
+
+	bool startDemoServer(VeyonWorkerInterface& worker, const FeatureMessage& message);
+	void startDemoClient(const FeatureMessage& message);
+
 	enum class FeatureCommand {
 		StartDemoServer,
 		StopDemoServer,
 		StartDemoClient,
-		StopDemoClient
+		StopDemoClient,
+		// demo server worker → server → master: the certificate pin or why the demo server did not start
+		ReportDemoServerStatus,
 	};
 
 	const Feature m_demoFeature;
@@ -143,7 +176,16 @@ private:
 	DemoConfiguration m_configuration;
 
 	DemoServer* m_demoServer;
+	QString m_demoServerCertificatePin;
 	DemoClient* m_demoClient;
+	bool m_demoClientRefused{false};
+
+	// server: the connections of the masters which asked for the demo server's status
+	QList<MessageContext> m_demoServerStatusReceivers;
+
+	// master: start of the demo clients waiting for the demo server
+	QPointer<DemoServerPinRequest> m_demoServerPinRequest;
+	QPointer<ComputerController> m_demoServerController;
 
 	QMutex m_demoServerMutex;
 	ComputerControllerList m_demoServerControlInterfaces{};

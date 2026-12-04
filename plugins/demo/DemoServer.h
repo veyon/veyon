@@ -4,20 +4,25 @@
 #pragma once
 
 #include <QElapsedTimer>
+#include <QPointer>
 #include <QReadWriteLock>
-#include <QTcpServer>
 #include <QTimer>
 
+#include "ConnectionLimiter.h"
 #include "CryptoCore.h"
 #include "DemoServerConnection.h"
 #include "VncServerSocket.h"
 
 class DemoConfiguration;
-class QTcpServer;
+class QSslSocket;
 class QTcpSocket;
+class TlsSniffingServer;
 class VncClientProtocol;
+struct TlsServerPolicy;
 
-class DemoServer : public QTcpServer
+// Listens for demo clients through a TlsSniffingServer (05-tls.md §8a.3): TLS with the ephemeral
+// key of this demo and plain for 4.11 demo clients, as the given policy allows.
+class DemoServer : public QObject
 {
 	Q_OBJECT
 public:
@@ -25,11 +30,33 @@ public:
 	using MessageList = QList<QPair<qint64, QByteArray>>;
 	static constexpr auto DefaultBandwidthLimit = 100;
 
+	// own limits of the demo listener (05-tls.md §8): a whole class (or many viewers on one terminal
+	// server) starts at the same moment, no per-address backoff since the demo access token is the gate
+	static constexpr int ConnectionLimitPreAuthMax = 256;
+	static constexpr int ConnectionLimitPerIpBurst = 64;
+	static constexpr int ConnectionLimitPerIpRefillSeconds = 1;
+	static constexpr int ConnectionLimitBackoffMaxSeconds = 0;
+	static constexpr int MaximumPreAuthTimeoutSeconds = 300;
+
 	DemoServer(const VncServerEndpoint& vncServerEndpoint, const Password& vncServerPassword, const Password& demoAccessToken,
-			   const DemoConfiguration& configuration, int demoServerPort, QObject* parent);
+			   const DemoConfiguration& configuration, const TlsServerPolicy& tlsServerPolicy, int demoServerPort,
+			   QObject* parent);
 	~DemoServer() override;
 
+	static ConnectionLimiter::Config connectionLimits()
+	{
+		return {ConnectionLimitPreAuthMax, ConnectionLimitPerIpBurst, ConnectionLimitPerIpRefillSeconds,
+				ConnectionLimitBackoffMaxSeconds};
+	}
+
+	bool isListening() const;
+
+	quint16 serverPort() const;
+
 	void terminate();
+
+	// called by the connections (from their threads) once the demo access token was checked
+	void reportAuthenticationResult(QTcpSocket* socket, bool authenticated);
 
 	const DemoConfiguration& configuration() const
 	{
@@ -61,7 +88,7 @@ public:
 	}
 
 private:
-	void incomingConnection(qintptr socketDescriptor) override;
+	void acceptConnections();
 	void acceptPendingConnections();
 	void reconnectToVncServer();
 	void readFromVncServer();
@@ -93,7 +120,8 @@ private:
 	const int m_keyFrameInterval;
 	const Password m_demoAccessToken;
 
-	QList<quintptr> m_pendingConnectionSockets;
+	TlsSniffingServer* m_server;
+	QList<QPointer<QSslSocket>> m_pendingConnections;
 	QList<QPointer<DemoServerConnection>> m_connections;
 
 	VncServerSocket* m_vncServerSocket;

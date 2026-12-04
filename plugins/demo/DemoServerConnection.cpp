@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2006-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QTcpSocket>
+#include <QSslSocket>
 
 #include "DemoConfiguration.h"
 #include "DemoServer.h"
@@ -12,11 +12,11 @@
 
 DemoServerConnection::DemoServerConnection(DemoServer* demoServer,
 										   const Password& demoAccessToken,
-										   quintptr socketDescriptor) :
+										   QSslSocket* socket) :
 	QThread(demoServer),
 	m_demoAccessToken(demoAccessToken),
 	m_demoServer(demoServer),
-	m_socketDescriptor(socketDescriptor),
+	m_socket(socket),
 	m_vncServerClient(),
 	m_rfbClientToServerMessageSizes({
 		std::pair<int, int>(rfbSetPixelFormat, sz_rfbSetPixelFormatMsg),
@@ -27,6 +27,10 @@ DemoServerConnection::DemoServerConnection(DemoServer* demoServer,
 	m_epochId(demoServer->epochId()),
 	m_framebufferUpdateInterval(m_demoServer->configuration().framebufferUpdateInterval())
 {
+	// owned by run() from now on
+	socket->setParent(nullptr);
+	socket->moveToThread(this);
+
 	start();
 }
 
@@ -34,18 +38,7 @@ DemoServerConnection::DemoServerConnection(DemoServer* demoServer,
 
 void DemoServerConnection::run()
 {
-	vDebug() << m_socketDescriptor;
-
-	m_socket = new QTcpSocket;
-
-	if (m_socket->setSocketDescriptor(m_socketDescriptor) == false)
-	{
-		vCritical() << "failed to set socket descriptor";
-		delete m_socket;
-		m_socket = nullptr;
-		deleteLater();
-		return;
-	}
+	vDebug() << m_socket->peerAddress().toString();
 
 	connect(m_socket, &QTcpSocket::readyRead, this, &DemoServerConnection::processClient, Qt::DirectConnection);
 	connect(m_socket, &QTcpSocket::disconnected, this, &DemoServerConnection::quit);
@@ -55,7 +48,11 @@ void DemoServerConnection::run()
 	m_serverProtocol->setServerInitMessage(m_demoServer->serverInitMessage());
 	m_serverProtocol->start();
 
-	exec();
+	// the client may have gone away while the socket was handed over
+	if (m_socket->state() == QAbstractSocket::ConnectedState)
+	{
+		exec();
+	}
 
 	delete m_serverProtocol;
 	delete m_socket;
@@ -74,6 +71,8 @@ void DemoServerConnection::processClient()
 		while (m_serverProtocol->read())
 		{
 		}
+
+		reportAuthenticationResult();
 
 		// try again later in case we could not proceed because of
 		// external protocol dependencies or in case we're finished
@@ -152,6 +151,23 @@ bool DemoServerConnection::receiveClientMessage()
 	}
 
 	return false;
+}
+
+
+
+void DemoServerConnection::reportAuthenticationResult()
+{
+	if (m_authenticationResultReported)
+	{
+		return;
+	}
+
+	const auto authState = m_vncServerClient.authState();
+	if (authState == VncServerClient::AuthState::Successful || authState == VncServerClient::AuthState::Failed)
+	{
+		m_demoServer->reportAuthenticationResult(m_socket, authState == VncServerClient::AuthState::Successful);
+		m_authenticationResultReported = true;
+	}
 }
 
 

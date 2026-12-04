@@ -13,7 +13,9 @@ class DemoClient : public QObject
 {
 	Q_OBJECT
 public:
-	DemoClient(const QString& host, int port, bool fullscreen, QRect viewport, QObject* parent = nullptr);
+	// tlsClientPolicy: see DemoTls::clientPolicy()
+	DemoClient(const QString& host, int port, bool fullscreen, QRect viewport, const TlsClientPolicy& tlsClientPolicy,
+			   QObject* parent = nullptr);
 	~DemoClient() override;
 
 protected:
