@@ -42,6 +42,8 @@ DirectoryObject::DirectoryObject(const DirectoryObject& other) :
 	m_hostAddress(other.hostAddress()),
 	m_macAddress(other.macAddress()),
 	m_directoryAddress(other.directoryAddress()),
+	m_dnsHostName(other.dnsHostName()),
+	m_addressIsAuthoritative(other.isAddressAuthoritative()),
 	m_uid(other.uid()),
 	m_parentUid(other.parentUid()),
 	m_populated(other.isPopulated())
@@ -80,6 +82,7 @@ DirectoryObject::DirectoryObject(const QJsonObject& jsonObject) :
 	m_hostAddress(jsonObject.value(QStringLiteral("HostAddress")).toString()),
 	m_macAddress(jsonObject.value(QStringLiteral("MacAddress")).toString()),
 	m_directoryAddress(jsonObject.value(QStringLiteral("DirectoryAddress")).toString()),
+	m_dnsHostName(jsonObject.value(QStringLiteral("DnsHostName")).toString()),
 	m_uid(jsonObject.value(QStringLiteral("Uid")).toString()),
 	m_parentUid(jsonObject.value(QStringLiteral("ParentUid")).toString()),
 	m_populated(false)
@@ -100,6 +103,8 @@ DirectoryObject& DirectoryObject::operator=(const DirectoryObject& other)
 	m_hostAddress = other.hostAddress();
 	m_macAddress = other.macAddress();
 	m_directoryAddress = other.directoryAddress();
+	m_dnsHostName = other.dnsHostName();
+	m_addressIsAuthoritative = other.isAddressAuthoritative();
 	m_uid = other.uid();
 	m_parentUid = other.parentUid();
 
@@ -123,6 +128,8 @@ bool DirectoryObject::exactMatch(const DirectoryObject& other) const
 		hostAddress() == other.hostAddress() &&
 		macAddress() == other.macAddress() &&
 		directoryAddress() == other.directoryAddress() &&
+		dnsHostName() == other.dnsHostName() &&
+		isAddressAuthoritative() == other.isAddressAuthoritative() &&
 		parentUid() == other.parentUid();
 }
 
@@ -180,6 +187,16 @@ QJsonObject DirectoryObject::toJson() const
 		json[QStringLiteral("ParentUid")] = parentUid().toString();
 	}
 
+	if (dnsHostName().isEmpty() == false)
+	{
+		json[QStringLiteral("DnsHostName")] = dnsHostName();
+	}
+
+	if (isAddressAuthoritative() == false)
+	{
+		json[QStringLiteral("AddressIsAuthoritative")] = false;
+	}
+
 	return json;
 }
 
@@ -197,6 +214,7 @@ QVariant DirectoryObject::attributeValue(DirectoryObject::Attribute attribute) c
 	case Attribute::DirectoryAddress: return directoryAddress();
 	case Attribute::Uid: return uid();
 	case Attribute::ParentUid: return parentUid();
+	case Attribute::DnsHostName: return dnsHostName();
 	}
 
 	return {};

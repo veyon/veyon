@@ -296,6 +296,48 @@ private Q_SLOTS:
 		QCOMPARE(failed.errorCode(), QString(Error::Unavailable));
 	}
 
+	// the TLS name binding attributes (05-tls.md §5.1, §5.7) pass the broker
+	void ipcEncodingOfNameBinding()
+	{
+		auto withDnsName = DummyObjectDirectory::host(1, 2);
+		withDnsName.setDnsHostName(QStringLiteral("pc02.school.example"));
+		auto scanned = DummyObjectDirectory::host(1, 3);
+		scanned.setAddressAuthoritative(false);
+		// all keys at once (never produced by a directory: scanned objects have no DNS name)
+		auto allKeys = withDnsName;
+		allKeys.setAddressAuthoritative(false);
+		QCOMPARE(DirectoryBrokerMessage::objectToVariant(withDnsName).toMap().size(), 8);
+		QCOMPARE(DirectoryBrokerMessage::objectToVariant(allKeys).toMap().size(), 9);
+
+		for (const auto& object : {withDnsName, scanned, allKeys})
+		{
+			const Reply reply{7, QString(Command::DirectoryQueryObjects), {{Key::Objects, QVariantList{DirectoryBrokerMessage::objectToVariant(object)}}, {Key::NextCursor, QString()}}};
+			const auto response =
+				IpcMessage::decodeResponse(IpcMessage::encodeResponse(DirectoryBrokerMessage::toIpcResponse(7, reply)));
+			QVERIFY(response.has_value());
+			const auto decoded = DirectoryBrokerMessage::fromIpcResponse(7, reply.command, *response);
+			QVERIFY(decoded.isError() == false);
+			const auto objects = decoded.arguments.value(Key::Objects).toList();
+			QCOMPARE(objects.size(), 1);
+			const auto decodedObject = DirectoryBrokerMessage::objectFromVariant(objects.first());
+			QVERIFY(decodedObject.has_value());
+			QVERIFY(decodedObject->exactMatch(object));
+			QCOMPARE(decodedObject->dnsHostName(), object.dnsHostName());
+			QCOMPARE(decodedObject->isAddressAuthoritative(), object.isAddressAuthoritative());
+		}
+
+		auto map = DirectoryBrokerMessage::objectToVariant(allKeys).toMap();
+		auto stringFlag = map;
+		stringFlag[QStringLiteral("AddressIsAuthoritative")] = QStringLiteral("false");
+		QVERIFY(DirectoryBrokerMessage::objectFromVariant(stringFlag).has_value() == false);
+		auto nonStringName = map;
+		nonStringName[QStringLiteral("DnsHostName")] = true;
+		QVERIFY(DirectoryBrokerMessage::objectFromVariant(nonStringName).has_value() == false);
+		auto tooManyKeys = map;
+		tooManyKeys[QStringLiteral("Extra")] = QStringLiteral("x");
+		QVERIFY(DirectoryBrokerMessage::objectFromVariant(tooManyKeys).has_value() == false);
+	}
+
 	void replyObjectValidation()
 	{
 		auto map = DirectoryBrokerMessage::objectToVariant(DummyObjectDirectory::host(0, 0)).toMap();

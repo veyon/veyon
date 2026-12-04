@@ -36,7 +36,8 @@ public:
 		MacAddress,
 		DirectoryAddress,
 		Uid,
-		ParentUid
+		ParentUid,
+		DnsHostName,
 	};
 	Q_ENUM(Attribute)
 
@@ -48,6 +49,10 @@ public:
 							 const QString& directoryAddress = {},
 							 Uid uid = {},
 							 Uid parentUid = {});
+	// AddressIsAuthoritative is not taken from JSON: a directory's own data (e.g. the builtin
+	// directory's configuration) must not mark its objects; it is set by the directory
+	// (ObjectDirectory::addressesAreAuthoritative()) or, for objects passed on by the directory
+	// broker, by DirectoryBrokerMessage::objectFromVariant()
 	explicit DirectoryObject(const QJsonObject& jsonObject);
 	~DirectoryObject() = default;
 
@@ -124,6 +129,31 @@ public:
 		return m_directoryAddress;
 	}
 
+	// the computer's DNS name as declared by the directory itself (e.g. an LDAP attribute that holds
+	// it), never derived from the display name; used to verify TLS peers reached by IP address
+	// (05-tls.md §5.1/§5.2). Empty if the directory has no such attribute.
+	const QString& dnsHostName() const
+	{
+		return m_dnsHostName;
+	}
+
+	void setDnsHostName(const QString& dnsHostName)
+	{
+		m_dnsHostName = dnsHostName;
+	}
+
+	// false if the directory only found the host at hostAddress() (e.g. a network scan), so the
+	// address does not identify it (05-tls.md §5.7, ObjectDirectory::addressesAreAuthoritative())
+	bool isAddressAuthoritative() const
+	{
+		return m_addressIsAuthoritative;
+	}
+
+	void setAddressAuthoritative(bool authoritative)
+	{
+		m_addressIsAuthoritative = authoritative;
+	}
+
 	QJsonObject toJson() const;
 
 	QVariant attributeValue(Attribute attribute) const;
@@ -138,6 +168,8 @@ private:
 	QString m_hostAddress;
 	QString m_macAddress;
 	QString m_directoryAddress;
+	QString m_dnsHostName;
+	bool m_addressIsAuthoritative = true;
 	Uid m_uid;
 	Uid m_parentUid;
 	bool m_populated;

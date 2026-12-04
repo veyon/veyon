@@ -300,6 +300,15 @@ void ObjectDirectory::addOrUpdateObject(const DirectoryObject& directoryObject, 
 	{
 		completeDirectoryObject.setParentUid(parent.uid());
 	}
+	// objects can only lose authority here (e.g. those a directory broker passes on keep theirs)
+	if (addressesAreAuthoritative() == false)
+	{
+		completeDirectoryObject.setAddressAuthoritative(false);
+	}
+	if (completeDirectoryObject.isAddressAuthoritative() == false)
+	{
+		completeDirectoryObject.setDnsHostName({});
+	}
 
 	auto& objectList = m_objects[parent.modelId()]; // clazy:exclude=detaching-member
 	const auto index = objectList.indexOf(completeDirectoryObject);
