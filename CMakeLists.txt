@@ -15,9 +15,12 @@ option(WITH_ADDRESS_SANITIZER "Build with address sanitizer" OFF)
 option(WITH_THREAD_SANITIZER "Build with thread sanitizer" OFF)
 option(WITH_UB_SANITIZER "Build with undefined behavior sanitizer" OFF)
 option(WITH_FUZZERS "Build LLVM fuzzer tests (implies WITH_TESTS=ON)" OFF)
-# the VNC server and client are built from 3rdparty/libvncserver with only the features Veyon needs, so
-# security fixes of LibVNCServer/LibVNCClient don't depend on the libraries of the system or toolchain
-option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" ON)
+if(APPLE)
+	# the VNC server and client are built from 3rdparty/libvncserver with only the features Veyon needs
+	option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" ON)
+else()
+	option(WITH_BUNDLED_LIBVNC "Build with bundled LibVNCServer/Client" OFF)
+endif()
 option(WITH_ULTRAVNC "Build the components based on the bundled UltraVNC sources (Windows only)" ON)
 option(WITH_WEBAPI "Build WebAPI plugin" ON)
 
@@ -182,11 +185,6 @@ endif()
 if(WITH_BUNDLED_LIBVNC)
 	set(libvncserver_SOURCE_DIR ${CMAKE_SOURCE_DIR}/3rdparty/libvncserver)
 	set(libvncserver_BINARY_DIR ${CMAKE_BINARY_DIR}/3rdparty/libvncserver)
-	if(NOT EXISTS ${libvncserver_SOURCE_DIR}/CMakeLists.txt)
-		message(FATAL_ERROR "The bundled LibVNCServer sources are missing in ${libvncserver_SOURCE_DIR}: run "
-			"\"git submodule update --init 3rdparty/libvncserver\" or configure with -DWITH_BUNDLED_LIBVNC=OFF "
-			"to use the LibVNCServer/LibVNCClient libraries of the system")
-	endif()
 
 	message("Checking for LibVNCServer/LibVNCClient dependencies")
 	find_package(ZLIB REQUIRED)
@@ -205,16 +203,12 @@ if(WITH_BUNDLED_LIBVNC)
 	set(WITH_GNUTLS OFF)
 	set(WITH_GTK OFF)
 	set(WITH_LIBSSHTUNNEL OFF)
-	# Veyon only speaks plain RFB to its VNC servers and its own TLS to masters: no TLS, crypto backend
-	# (VNC authentication uses the built-in DES) or websockets of LibVNCServer/LibVNCClient
-	set(WITH_OPENSSL OFF)
 	set(WITH_QT OFF)
 	set(WITH_SASL OFF)
 	set(WITH_SDL OFF)
 	set(WITH_SYSTEMD OFF)
 	set(WITH_TESTS OFF)
 	set(WITH_TIGHTVNC_FILETRANSFER OFF)
-	set(WITH_WEBSOCKETS OFF)
 	set(WITH_XCB OFF)
 	set(LIBVNCSERVER_INSTALL OFF)
 	if(APPLE)
@@ -222,50 +216,20 @@ if(WITH_BUNDLED_LIBVNC)
 		set(WITH_WEBSOCKETS OFF)
 	endif()
 
-	# static libraries linked into veyon-core (client) and the VNC server plugins (server) without
-	# exporting their symbols: never confused with a system LibVNCServer of the same SONAME (which a
-	# package would otherwise also claim to provide), and only the code Veyon uses is linked
-	set(VEYON_SAVED_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS})
-	set(BUILD_SHARED_LIBS OFF)
-	if(WIN32)
-		# LibVNCServer uses the ANSI variants of the Windows API
-		remove_definitions(-DUNICODE -D_UNICODE)
-	endif()
-
-	# EXCLUDE_FROM_ALL: only what Veyon links is built (e.g. not LibVNCServer's target copying
-	# compile_commands.json into the source tree)
-	add_subdirectory(${libvncserver_SOURCE_DIR} ${libvncserver_BINARY_DIR} EXCLUDE_FROM_ALL)
+	add_subdirectory(${libvncserver_SOURCE_DIR})
 	set(WITH_TESTS ${VEYON_SAVED_WITH_TESTS})
-	set(BUILD_SHARED_LIBS ${VEYON_SAVED_BUILD_SHARED_LIBS})
-	if(WIN32)
-		add_definitions(-DUNICODE -D_UNICODE)
-	endif()
 
 	set_default_target_properties(vncclient)
 	set_default_target_properties(vncserver)
-	set_target_properties(vncclient vncserver PROPERTIES
-		POSITION_INDEPENDENT_CODE ON
-		C_VISIBILITY_PRESET hidden)
-	foreach(_libvnc_target vncclient vncserver)
-		# third-party code: its warnings (some only with optimization or other compilers, warning options
-		# above which Clang doesn't know) are no errors
-		target_compile_options(${_libvnc_target} PRIVATE "-Wno-error;$<$<C_COMPILER_ID:Clang,AppleClang>:-Wno-unknown-warning-option>")
-		# hardening as for Veyon's own code, whose definitions below don't reach this subdirectory
-		if(NOT VEYON_DEBUG AND NOT CMAKE_C_FLAGS MATCHES "FORTIFY_SOURCE")
-			target_compile_definitions(${_libvnc_target} PRIVATE _FORTIFY_SOURCE=2)
-		endif()
-	endforeach()
 
 	target_compile_options(vncclient PRIVATE "-Wno-unused-function;-Wno-unused-variable;-Wno-deprecated-declarations")
 	target_compile_options(vncserver PRIVATE "-Wno-deprecated-declarations;-Wno-unused-function;-Wno-unused-variable;-Wno-unused-but-set-variable;-Wno-discarded-qualifiers;-Wno-unused-result;-Wno-restrict;-Wno-switch;-Wno-maybe-uninitialized")
 
-	# BEFORE: the headers of a LibVNCServer installed in the system or toolchain prefix (e.g. the
-	# MinGW sysroot) must never be used with the bundled libraries
-	target_include_directories(vncclient BEFORE PUBLIC
+	target_include_directories(vncclient PUBLIC
 		${libvncserver_SOURCE_DIR}/src/common
 		${libvncserver_SOURCE_DIR}/include
 		${libvncserver_BINARY_DIR}/include)
-	target_include_directories(vncserver BEFORE PUBLIC
+	target_include_directories(vncserver PUBLIC
 		${libvncserver_SOURCE_DIR}/src/common
 		${libvncserver_SOURCE_DIR}/include
 		${libvncserver_BINARY_DIR}/include)
@@ -285,6 +249,8 @@ if(WITH_BUNDLED_LIBVNC)
 
 	set_property(TARGET vncclient PROPERTY PUBLIC_HEADER)
 	set_property(TARGET vncserver PROPERTY PUBLIC_HEADER)
+
+	install(TARGETS vncclient vncserver LIBRARY DESTINATION "${VEYON_LIB_DIR}")
 else()
 	find_package(LibVNCServer 0.9.14)
 	find_package(LibVNCClient 0.9.14)

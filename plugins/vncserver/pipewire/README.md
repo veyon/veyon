@@ -66,7 +66,7 @@ every portal call and the PipeWire stream run in the separate executable
 | PipeWire ≥ 0.3 | `libpipewire-0.3-dev` |
 | xdg-desktop-portal | `xdg-desktop-portal` |
 | xdg-desktop-portal-kde (KDE) | `xdg-desktop-portal-kde` |
-| LibVNCServer ≥ 0.9.8 | bundled (`3rdparty/libvncserver`), or `libvncserver-dev` with `-DWITH_BUNDLED_LIBVNC=OFF` |
+| LibVNCServer ≥ 0.9.8 | `libvncserver-dev` |
 | Qt5 DBus | `qtbase5-dev` (included) |
 
 ## Application identifier
