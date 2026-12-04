@@ -40,6 +40,7 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="$(brew --prefix)" \
             -DWITH_TESTS=ON -DWITH_TRANSLATIONS=OFF -DWITH_LTO=OFF 2>&1 | tee build.log
       - name: Build
+        id: build
         run: |
           set -o pipefail
           # -k 0: report all compile errors at once
@@ -48,6 +49,17 @@ jobs:
         run: |
           set -o pipefail
           QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --timeout 300 2>&1 | tee -a build.log
+      - name: Run tests as root
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          # starting session servers in the GUI login session of the runner's user needs root
+          status=0
+          sudo VEYON_TEST_ROOT=1 QT_QPA_PLATFORM=offscreen ctest --test-dir build -R MacOSServerLauncherTest -V \
+            --timeout 300 2>&1 | tee root-tests.log | tee -a build.log || status=$?
+          # job logs are not public: tell whether the root cases ran
+          echo "::notice title=MacOSServerLauncherTest as root::$(grep -E 'PASS|SKIP|FAIL!|report of the server' root-tests.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          exit $status
       # job logs are only readable with authentication, annotations are public: report compiler, linker and test
       # errors as annotations
       - name: Report errors
@@ -62,6 +74,18 @@ jobs:
           count = 0
           compiler = re.compile(r'^(/[^:]+|[A-Za-z0-9_./-]+):(\d+):(?:\d+:)? (?:fatal )?error: (.*)$')
           test = re.compile(r'^\s*Loc: \[(.*)\((\d+)\)\]$')
+          # the last lines of a test that timed out, crashed or failed tell where (ctest prints its output right after)
+          broken = re.compile(r'^\s*\d+/\d+ Test\s+#\d+: (\S+) .*(\*\*\*\w+(?::\s*[A-Za-z]\w*)?|Subprocess aborted|Child aborted|Not Run)')
+          for index, line in enumerate(lines):
+              match = broken.match(line)
+              if match:
+                  end = index + 1
+                  while end < len(lines) and not re.match(r'^\s*(Start \d+:|\d+/\d+ Test)', lines[end]):
+                      end += 1
+                  output = [l for l in lines[index + 1:end] if 'QDEBUG' not in l][-25:]
+                  print(f'::error title={match.group(1)} {match.group(2).strip("* ")}::' +
+                        escape('\n'.join([line.strip()] + output)))
+                  count += 1
           for index, line in enumerate(lines):
               if count >= 50:
                   break
@@ -82,6 +106,9 @@ jobs:
                       location = test.match(lines[index + 1])
                       if location:
                           context += ' @ ' + location.group(1).split('/veyon/veyon/', 1)[-1] + ':' + location.group(2)
+                  if 'Received a fatal error' in line:
+                      # what the crashed test printed before (uncaught exception, signal, stack trace)
+                      context = '\n'.join(lines[max(0, index - 30):index + 1])
                   elif 'Undefined symbols' in line or 'CMake Error' in line:
                       context = '\n'.join(lines[index:index + 8])
                   if context not in seen:
