@@ -999,6 +999,29 @@ void TlsPeerVerifierTest::pinByDirectoryNameForIpTarget()
 	// the reverse DNS name never selects pins
 	QCOMPARE(verify(policy, {certificate}, {QStringLiteral("192.0.2.10"), QString(), QStringLiteral("pc01.school.example")}).error,
 			 TlsError::PinMismatch);
+
+	// an address as directory "DNS name" (e.g. shifted CSV columns) never makes the pin of that
+	// address apply to another one
+	TlsClientPolicy addressPolicy;
+	addressPolicy.pins = {pin(QStringLiteral("192.0.2.5"), certificate)};
+	QCOMPARE(verify(addressPolicy, {certificate}, {QStringLiteral("192.0.2.9"), QStringLiteral("192.0.2.5")}).error,
+			 TlsError::PinMismatch);
+	QCOMPARE(verify(addressPolicy, {certificate}, {QStringLiteral("192.0.2.9"), QStringLiteral("[192.0.2.5]")}).error,
+			 TlsError::PinMismatch);
+	QVERIFY(verify(addressPolicy, {certificate}, target(QStringLiteral("192.0.2.5"))).isVerified());
+
+	// nor does it match an IP SAN on the CA path
+	const auto ipCertificate = leaf(QStringLiteral("IP:192.0.2.5,DNS:*.school.example"));
+	QCOMPARE(verify(caPolicy(), {ipCertificate}, {QStringLiteral("192.0.2.9"), QStringLiteral("192.0.2.5")}).error,
+			 TlsError::NameMismatch);
+	QCOMPARE(verify(caPolicy(), {ipCertificate}, {QStringLiteral("192.0.2.9"), QStringLiteral("*.school.example")}).error,
+			 TlsError::NameMismatch);
+
+	QCOMPARE(TlsPeerVerifier::normalizedDirectoryHostName(QStringLiteral("PC01.School.Example.")), QStringLiteral("pc01.school.example"));
+	QVERIFY(TlsPeerVerifier::normalizedDirectoryHostName(QStringLiteral("192.0.2.5")).isEmpty());
+	QVERIFY(TlsPeerVerifier::normalizedDirectoryHostName(QStringLiteral("::1")).isEmpty());
+	QVERIFY(TlsPeerVerifier::normalizedDirectoryHostName(QStringLiteral("*.school.example")).isEmpty());
+	QVERIFY(TlsPeerVerifier::normalizedDirectoryHostName({}).isEmpty());
 }
 
 

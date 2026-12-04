@@ -11,6 +11,7 @@
 #include "ConfigurationManager.h"
 #include "ObjectManager.h"
 #include "VeyonConfiguration.h"
+#include "pki/TlsPeerVerifier.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
 
@@ -161,7 +162,13 @@ CommandLinePluginInterface::RunResult BuiltinDirectoryPlugin::handle_add(const Q
 		const auto parent = findDirectoryObject(arguments.value(4));
 		object = DirectoryObject(DirectoryObject::Type::Host, name, hostAddress, macAddress,
 								 {}, DirectoryObject::Uid(), parent.isValid() ? parent.uid() : DirectoryObject::Uid());
-		object.setDnsHostName(arguments.value(5));
+		const auto dnsName = arguments.value(5);
+		if (dnsName.isEmpty() == false && TlsPeerVerifier::normalizedDirectoryHostName(dnsName).isEmpty())
+		{
+			error(tr("\"%1\" is not a DNS name (IP addresses and wildcards are not allowed).").arg(dnsName));
+			return InvalidArguments;
+		}
+		object.setDnsHostName(dnsName);
 	}
 	else
 	{
@@ -698,7 +705,15 @@ DirectoryObject BuiltinDirectoryPlugin::toDirectoryObject(const QString& line, c
 			name = host;
 		}
 		DirectoryObject computer(DirectoryObject::Type::Host, name, host, mac);
-		computer.setDnsHostName(dnsName);
+		if (dnsName.isEmpty() == false && TlsPeerVerifier::normalizedDirectoryHostName(dnsName).isEmpty())
+		{
+			// e.g. shifted columns: never take an address for the computer's name
+			CommandLineIO::warning(tr("Ignoring invalid DNS name \"%1\" of computer \"%2\".").arg(dnsName, name));
+		}
+		else
+		{
+			computer.setDnsHostName(dnsName);
+		}
 		return computer;
 	}
 

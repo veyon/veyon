@@ -163,7 +163,7 @@ TlsPeerVerifier::Result TlsPeerVerifier::verify(const QList<QSslCertificate>& pe
 
 	const auto normalizedTarget = normalizedHost(target.host);
 	const auto isIpTarget = normalizedTarget.isEmpty() == false && QHostAddress(normalizedTarget).isNull() == false;
-	const auto normalizedDirectoryHostName = isIpTarget ? normalizedHost(target.directoryHostName) : QString{};
+	const auto normalizedDirectoryHostName = isIpTarget ? TlsPeerVerifier::normalizedDirectoryHostName(target.directoryHostName) : QString{};
 
 	// non-authoritative address: pins are bound to the names the certificate claims (and must still
 	// match its key), never to the address
@@ -313,6 +313,24 @@ QString TlsPeerVerifier::normalizedHost(const QString& host)
 	}
 
 	return asciiName;
+}
+
+
+
+QString TlsPeerVerifier::normalizedDirectoryHostName(const QString& directoryHostName)
+{
+	if (directoryHostName.contains(QLatin1Char('*')))
+	{
+		return {};
+	}
+
+	const auto name = normalizedHost(directoryHostName);
+	if (name.isEmpty() || QHostAddress(name).isNull() == false)
+	{
+		return {};
+	}
+
+	return name;
 }
 
 
@@ -576,7 +594,7 @@ bool TlsPeerVerifier::matchesName(const Veyon::Crypto::Certificate& certificate,
 		acceptedHostNames.append(normalizedHost(target.confirmedReverseDnsHostName));
 		Q_FALLTHROUGH();
 	case VeyonCore::TlsIpTargetPolicy::AcceptCaSignedWithHostname:
-		acceptedHostNames.append(normalizedHost(target.directoryHostName));
+		acceptedHostNames.append(normalizedDirectoryHostName(target.directoryHostName));
 		break;
 	}
 
