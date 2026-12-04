@@ -76,8 +76,9 @@ public:
 	// after rfbGetClient(): registers this transport in the client's data and as its socket transport
 	void install(rfbClient* client);
 
-	// releases the connection; rfbClientCleanup() calls the transport's close only after it freed the
-	// client data, where the transport can no longer be found, so call this after it as well
+	// releases the connection, idempotent; rfbClientCleanup() of the bundled libvncclient calls it via
+	// the close hook, but LibVNC 0.9.15 with the socket ops backport frees the client data first (the
+	// transport can't be found there), so owners call it after rfbClientCleanup() as well
 	void close();
 
 	State state() const

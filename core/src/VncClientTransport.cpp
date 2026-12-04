@@ -109,8 +109,8 @@ struct VncClientTransportHooks
 
 	static void close(rfbClient* client)
 	{
-		// rfbClientCleanup() frees the client data before it closes the socket, so the transport
-		// is usually not found here and VncClientTransport::close() is called by its owner instead
+		// not found with LibVNC 0.9.15 + backport, whose rfbClientCleanup() frees the client data
+		// first; the owner calls VncClientTransport::close() then
 		const auto instance = transport(client);
 		if (instance)
 		{
