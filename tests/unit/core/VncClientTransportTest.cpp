@@ -9,6 +9,7 @@
 #include <QtTest>
 
 #include "ComputerConnection.h"
+#include "TestNetworkProxy.h"
 #include "TlsSniffingServer.h"
 #include "TlsTestHostCredentials.h"
 #include "VariantArrayMessage.h"
@@ -768,6 +769,36 @@ private Q_SLOTS:
 		QCOMPARE(requiredResult.error, TlsError::TlsRequiredPeerPlain);
 		QCOMPARE(server.connectionCount(), 3);
 		QVERIFY(server.received(2).contains("RFB ") == false);
+	}
+
+	// connections to computers never use a system or application proxy (05-tls.md §4)
+	void noProxy()
+	{
+		requireTls();
+		const auto address = TestNetworkProxy::nonLoopbackAddress();
+		if (address.isNull())
+		{
+			QSKIP("no non-loopback address on this computer");
+		}
+
+		TestServer tlsServer;
+		QVERIFY(listenTls(tlsServer, sendBanner, address));
+		TestServer plainServer;
+		QVERIFY(plainServer.listenPlain(address, sendBanner));
+
+		const TestNetworkProxy::DeadApplicationProxy deadProxy;
+
+		auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)), address.toString(), tlsServer.port());
+		QVERIFY(result.connected);
+		QCOMPARE(result.state, TransportState::TlsUnverified);
+		QCOMPARE(result.banner, RfbBanner);
+		QCOMPARE(tlsServer.secureTransport(), QList<bool>{true});
+
+		// the TLS attempt and the plain fallback take the same (direct) path
+		result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)), address.toString(), plainServer.port());
+		QVERIFY(result.connected);
+		QCOMPARE(result.state, TransportState::PlainFallback);
+		QCOMPARE(plainServer.connectionCount(), 2);
 	}
 
 	void disabledIsPlain()
