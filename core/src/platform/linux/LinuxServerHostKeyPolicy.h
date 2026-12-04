@@ -33,6 +33,9 @@ public:
 	// empty if the server may get the host key, else the cause and remedy
 	static QString refusal(const Conditions& conditions);
 
+	// kernel.yama.ptrace_scope >= 1
+	static bool isPtraceRestricted();
+
 	// why the server binary would not be non-dumpable from execve() on, empty if it would be;
 	// statSucceeded false, fileSystemType 0 (statfs() failed) or suidDumpable empty (unreadable)
 	// fail closed

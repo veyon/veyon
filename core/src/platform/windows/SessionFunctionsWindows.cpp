@@ -85,6 +85,14 @@ QString SessionFunctions::currentSessionType() const
 
 
 
+bool SessionFunctions::isServerTlsHostKeyPossiblyWithheld() const
+{
+	// the server runs as SYSTEM and always gets the host key
+	return false;
+}
+
+
+
 bool SessionFunctions::currentSessionHasUser() const
 {
 	return WtsSessionManager::querySessionInformation(WtsSessionManager::currentSession(),

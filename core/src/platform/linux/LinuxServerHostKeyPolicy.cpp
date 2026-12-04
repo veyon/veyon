@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QFile>
+
 #include "LinuxServerHostKeyPolicy.h"
 
 #include <linux/magic.h>
@@ -30,6 +32,14 @@ QString LinuxServerHostKeyPolicy::refusal(const Conditions& conditions)
 						  "(kernel.yama.ptrace_scope is 0 and %1) - set kernel.yama.ptrace_scope >= 1 "
 						  "or install veyon-server with mode 0711 on a local file system")
 		.arg(conditions.nonDumpableFromExecFailure);
+}
+
+
+
+bool LinuxServerHostKeyPolicy::isPtraceRestricted()
+{
+	QFile ptraceScopeFile(QStringLiteral("/proc/sys/kernel/yama/ptrace_scope"));
+	return ptraceScopeFile.open(QFile::ReadOnly) && ptraceScopeFile.readAll().trimmed().toInt() >= 1;
 }
 
 

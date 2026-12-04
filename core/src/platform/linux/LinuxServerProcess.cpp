@@ -89,7 +89,7 @@ void LinuxServerProcess::start()
 
 	LinuxServerHostKeyPolicy::Conditions hostKeyConditions;
 	hostKeyConditions.runAsSessionUser = runAsSessionUser;
-	hostKeyConditions.ptraceRestricted = isPtraceRestricted();
+	hostKeyConditions.ptraceRestricted = LinuxServerHostKeyPolicy::isPtraceRestricted();
 	hostKeyConditions.launchedThroughSystemdRun = systemdRun.isEmpty() == false;
 	hostKeyConditions.nonDumpableFromExecFailure = nonDumpableFromExecFailure();
 
@@ -364,14 +364,6 @@ void LinuxServerProcess::startInSystemdScope(const QString& systemdRun)
 	const auto unitName = QStringLiteral("app-io.veyon.veyon\\x2dserver-s%1%2").arg(m_sessionId).arg(*unitSuffix);
 
 	QProcess::start(systemdRun, {QStringLiteral("--user"), QStringLiteral("--scope"), QStringLiteral("--collect"), QStringLiteral("--unit=%1").arg(unitName), QStringLiteral("--"), VeyonCore::paths().serverFilePath()});
-}
-
-
-
-bool LinuxServerProcess::isPtraceRestricted()
-{
-	QFile ptraceScopeFile(QStringLiteral("/proc/sys/kernel/yama/ptrace_scope"));
-	return ptraceScopeFile.open(QFile::ReadOnly) && ptraceScopeFile.readAll().trimmed().toInt() >= 1;
 }
 
 

@@ -8,6 +8,8 @@
 #include "SecretStore.h"
 #include "TlsHostCredentials.h"
 #include "VeyonConfiguration.h"
+#include "platform/Platform.h"
+#include "platform/SessionFunctions.h"
 
 
 TlsHostCredentials::Error TlsHostCredentials::check(const Veyon::Crypto::SecureBuffer& privateKeyDer,
@@ -288,6 +290,14 @@ std::optional<QByteArray> TlsHostCredentials::leafSpkiSha256(const QString& cert
 	}
 
 	return leaf->spkiSha256();
+}
+
+
+
+bool TlsHostCredentials::isLocalServerTlsEnabled(const VeyonConfiguration& configuration)
+{
+	return configuration.tlsServerMode() != VeyonCore::TlsServerMode::Disabled &&
+		VeyonCore::platform().sessionFunctions().isServerTlsHostKeyPossiblyWithheld() == false;
 }
 
 

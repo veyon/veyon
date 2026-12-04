@@ -6,6 +6,7 @@
 #include <QSettings>
 
 #include "LinuxLogind.h"
+#include "LinuxServerHostKeyPolicy.h"
 #include "SessionFunctions.h"
 #include "SessionManager.h"
 
@@ -75,6 +76,15 @@ QString SessionFunctions::currentSessionType() const
 bool SessionFunctions::currentSessionHasUser() const
 {
 	return LinuxLogind::getSessionClass(LinuxLogind::currentSessionPath()) == LinuxLogind::Class::User;
+}
+
+
+
+bool SessionFunctions::isServerTlsHostKeyPossiblyWithheld() const
+{
+	// a server running as the session user (Wayland) gets the host key with Yama's ptrace restriction;
+	// without it only under conditions of its launch that are not known here (LinuxServerHostKeyPolicy)
+	return currentSessionType() == QLatin1String("wayland") && LinuxServerHostKeyPolicy::isPtraceRestricted() == false;
 }
 
 

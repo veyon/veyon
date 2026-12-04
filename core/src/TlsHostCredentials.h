@@ -128,6 +128,11 @@ public:
 	// connections, 05-tls.md §4.6a); unset if the file can't be read or has no certificate; never logs
 	[[nodiscard]] static std::optional<QByteArray> leafSpkiSha256(const QString& certificateFilePath);
 
+	// the Veyon Server of this computer speaks TLS if it has a host certificate: TLS/ServerMode is not
+	// Disabled and veyon-service does not withhold the host key from it; a plain answer from the own
+	// port then is a downgrade (05-tls.md §4, WP7 details)
+	[[nodiscard]] static bool isLocalServerTlsEnabled(const VeyonConfiguration& configuration);
+
 	[[nodiscard]] static CertificateKind certificateKind(const QList<Veyon::Crypto::Certificate>& chain);
 
 	// TLS/HostCertificateFile or, if empty, defaultCertificateFilePath()

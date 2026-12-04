@@ -67,6 +67,10 @@ public:
 	QString currentSessionType() const;
 	bool currentSessionHasUser() const;
 
+	// veyon-service may withhold the TLS host key from the Veyon Server of the current session
+	// (threat model T-PROC-02), which then speaks plain RFB only; true if unsure
+	bool isServerTlsHostKeyPossiblyWithheld() const;
+
 	EnvironmentVariables currentSessionEnvironmentVariables() const;
 	QVariant querySettingsValueInCurrentSession(const QString& key) const;
 

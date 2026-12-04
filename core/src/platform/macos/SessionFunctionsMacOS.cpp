@@ -9,6 +9,8 @@
 #include <QSettings>
 #include <QStringList>
 
+#include "MacOSServerLauncher.h"
+#include "Paths.h"
 #include "SessionFunctions.h"
 #include "SessionManager.h"
 
@@ -352,6 +354,15 @@ QString SessionFunctions::currentSessionType() const
 	}
 
 	return QStringLiteral("tty");
+}
+
+
+
+bool SessionFunctions::isServerTlsHostKeyPossiblyWithheld() const
+{
+	// veyon-service withholds the host key from servers without a hardened code signature (also checks
+	// itself as launch helper, which is signed like the server in release builds)
+	return MacOSServerLauncher::tlsHostKeyRefusal({VeyonCore::paths().serverFilePath()}).isEmpty() == false;
 }
 
 
