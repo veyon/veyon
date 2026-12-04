@@ -180,7 +180,20 @@ private:
 		}
 	}
 
+	QElapsedTimer m_functionTimer;
+
 private Q_SLOTS:
+	// the duration of every case: tells where the time goes when ctest's timeout hits
+	void init()
+	{
+		m_functionTimer.start();
+	}
+
+	void cleanup()
+	{
+		qInfo() << QTest::currentTestFunction() << "took" << m_functionTimer.elapsed() << "ms";
+	}
+
 	void configurationAndBusAreNoOps()
 	{
 		QVERIFY(core().applyConfiguration());
@@ -474,7 +487,7 @@ private Q_SLOTS:
 		qInfo() << "Safari" << canonicalSafari << "(strict) ->" << safari << reason;
 		if (canonicalSafari.startsWith(QStringLiteral("/System/Volumes/Preboot/Cryptexes/")))
 		{
-			QCOMPARE(safari, canonicalSafari);
+			QVERIFY2(safari == canonicalSafari, qPrintable(reason));
 		}
 		else if (canonicalSafari.startsWith(QStringLiteral("/Applications/")))
 		{
@@ -1141,11 +1154,12 @@ private Q_SLOTS:
 			const auto frontAsn = run(QStringLiteral("/usr/bin/lsappinfo"), {QStringLiteral("front")}).trimmed();
 			return run(QStringLiteral("/usr/bin/lsappinfo"), {QStringLiteral("info"), QStringLiteral("-only"), QStringLiteral("pid"), QString::fromUtf8(frontAsn)}).trimmed();
 		};
-		const auto ownPid = QByteArray(QByteArray("pid = ") + QByteArray::number(getpid()));
+		// "pid = 123" or ""pid"=123", depending on the version of macOS
+		const QRegularExpression ownPid(QStringLiteral("\"?pid\"?\\s*=\\s*%1\\b").arg(getpid()));
 		qInfo().noquote() << "lsappinfo front:" << frontApplication() << "own pid" << getpid() << "active" << QGuiApplication::applicationState();
 		if (QGuiApplication::applicationState() == Qt::ApplicationActive)
 		{
-			QTRY_VERIFY2_WITH_TIMEOUT(frontApplication().contains(ownPid),
+			QTRY_VERIFY2_WITH_TIMEOUT(ownPid.match(QString::fromUtf8(frontApplication())).hasMatch(),
 									  qPrintable(QStringLiteral("front: %1, own pid %2").arg(QString::fromUtf8(frontApplication())).arg(getpid())),
 									  5000);
 		}

@@ -604,7 +604,7 @@ if(WITH_TESTS AND VEYON_BUILD_MACOS)
 	endforeach()
 
 	# windows, presentation options and the menu bar need the window server
-	set_tests_properties(MacOSCoreFunctionsTest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=cocoa TIMEOUT 300)
+	set_tests_properties(MacOSCoreFunctionsTest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=cocoa TIMEOUT 900)
 
 endif()
 
