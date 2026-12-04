@@ -5,6 +5,7 @@
 #include <winsock2.h>
 #endif
 
+#include <QDeadlineTimer>
 #include <QHostAddress>
 #include <QHostInfo>
 #include <QNetworkProxy>
@@ -30,6 +31,11 @@ namespace {
 // first bytes of the banner of an RFB server, which speaks first (05-tls.md §4.6 a)
 constexpr auto RfbBannerPrefix = "RFB ";
 constexpr int RfbBannerPrefixLength = 4;
+
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+// milliseconds a Qt 5 master waits for the banner of a plain-only server before the ClientHello
+constexpr int Qt5BannerTimeout = 300;
+#endif
 
 // libvncclient's connectTimeout default (DEFAULT_CONNECT_TIMEOUT), for clients without one
 constexpr int DefaultConnectTimeout = 60000;
@@ -400,9 +406,20 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 		return PeerKind::Failed;
 	}
 
-	// (a) a plain-only server sends its banner right after the TCP connect; only what has already
-	// arrived is looked at, a TLS server waits for the ClientHello
+	// (a) a plain-only server sends its banner right after the TCP connect; a TLS server waits for the
+	// ClientHello
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+	// only what has already arrived is looked at, (b) covers a later banner
 	(void)m_socket->waitForReadyRead(0);
+#else
+	// (b) needs the alert signals of Qt 6, so wait for the banner of a 4.11 server for a moment (costs
+	// this delay per TLS connect)
+	QDeadlineTimer bannerDeadline(Qt5BannerTimeout);
+	while (m_socket->bytesAvailable() < RfbBannerPrefixLength && bannerDeadline.hasExpired() == false &&
+		   m_socket->waitForReadyRead(int(bannerDeadline.remainingTime())))
+	{
+	}
+#endif
 	const auto firstBytes = m_socket->peek(RfbBannerPrefixLength);
 	const auto firstBytesArePlainRfb = QByteArray(RfbBannerPrefix).startsWith(firstBytes);
 	if (firstBytes.size() == RfbBannerPrefixLength && firstBytesArePlainRfb)
