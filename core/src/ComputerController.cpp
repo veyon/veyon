@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QHostAddress>
-
 #include "AccessControlProvider.h"
 #include "BuiltinFeatures.h"
 #include "Computer.h"
@@ -65,11 +63,6 @@ void ComputerController::start(QSize scaledFramebufferSize, UpdateMode updateMod
 
 		auto vncConnection = m_connection->vncConnection();
 		vncConnection->setHost(m_computer.hostName());
-		if (QHostAddress(vncConnection->host()).isNull() == false)
-		{
-			// the directory's name of a computer with an IP address (TLS name check, 05-tls.md §5.2)
-			vncConnection->setDirectoryHostName(m_computer.displayName());
-		}
 		if (m_port > 0)
 		{
 			vncConnection->setPort(m_port);
