@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <QThread>
 
 #include "DirectoryBrokerService.h"
@@ -19,13 +20,17 @@
 // sleeps like a slow LDAP query, aborted cooperatively like LdapClient does
 inline bool dummyBackendDelay(int delay)
 {
-	for (int elapsed = 0; elapsed < delay; elapsed += 10)
+	// measured: a sleep may take considerably longer than requested (e.g. timer coalescing on macOS), so
+	// adding up the nominal sleep durations would make the delay much longer than intended
+	QElapsedTimer timer;
+	timer.start();
+	while (timer.elapsed() < delay)
 	{
 		if (DirectoryBrokerService::isCurrentRequestCancelled())
 		{
 			return false;
 		}
-		QThread::msleep(10);
+		QThread::msleep(ulong(qBound(qint64(1), qint64(delay) - timer.elapsed(), qint64(10))));
 	}
 
 	return true;
