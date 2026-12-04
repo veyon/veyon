@@ -583,10 +583,10 @@ endif()
 
 if(WITH_TESTS AND VEYON_BUILD_MACOS)
 
-	# MacOSCoreFunctionsTest, MacOSFilesystemFunctionsTest: the macOS platform layer against the live system
-	# (unified logging, power assertions, window server, launchd, file system); a few cases need root and
-	# VEYON_TEST_ROOT=1 and are skipped otherwise
-	foreach(MACOS_PLATFORM_TEST MacOSCoreFunctionsTest MacOSFilesystemFunctionsTest)
+	# MacOSCoreFunctionsTest, MacOSFilesystemFunctionsTest, MacOSServerLauncherTest: the macOS platform layer
+	# against the live system (unified logging, power assertions, window server, launchd, file system, session
+	# server launch); a few cases need root and VEYON_TEST_ROOT=1 and are skipped otherwise
+	foreach(MACOS_PLATFORM_TEST MacOSCoreFunctionsTest MacOSFilesystemFunctionsTest MacOSServerLauncherTest)
 		add_executable(${MACOS_PLATFORM_TEST} ${MACOS_PLATFORM_TEST}.cpp)
 		set_default_target_properties(${MACOS_PLATFORM_TEST})
 		target_link_libraries(${MACOS_PLATFORM_TEST} PRIVATE
@@ -598,6 +598,7 @@ if(WITH_TESTS AND VEYON_BUILD_MACOS)
 			"-framework ApplicationServices"
 			"-framework CoreFoundation"
 			"-framework IOKit"
+			"-framework Security"
 		)
 		add_test(NAME ${MACOS_PLATFORM_TEST} COMMAND ${MACOS_PLATFORM_TEST})
 	endforeach()
