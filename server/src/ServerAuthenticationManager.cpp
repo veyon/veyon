@@ -7,6 +7,7 @@
 #include "ServerAuthenticationManager.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
+#include "VncClientTransport.h"
 #include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
@@ -18,7 +19,7 @@ ServerAuthenticationManager::ServerAuthenticationManager(QObject* parent) :
 
 
 
-QVector<RfbVeyonAuth::Type> ServerAuthenticationManager::supportedAuthTypes() const
+QVector<RfbVeyonAuth::Type> ServerAuthenticationManager::supportedAuthTypes(bool secureTransport, bool loopbackPeer) const
 {
 	QVector<RfbVeyonAuth::Type> authTypes;
 
@@ -29,7 +30,19 @@ QVector<RfbVeyonAuth::Type> ServerAuthenticationManager::supportedAuthTypes() co
 
 	if (VeyonCore::config().authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication)
 	{
-		authTypes.append(RfbVeyonAuth::Logon);
+		// without TLS only if the credential rule would allow the master to send the password
+		// (05-tls.md §7); the actual protection is the master's rule (§6). Plain connections from
+		// this computer are not exposed to the network, and LocalCredentialsVerifier (master and
+		// configurator) verifies logon credentials through them
+		if (secureTransport || loopbackPeer ||
+			VncClientTransport::allowsLogonCredentials(TransportState::Plain, TlsClientPolicy::fromConfiguration()))
+		{
+			authTypes.append(RfbVeyonAuth::Logon);
+		}
+		else
+		{
+			vDebug() << "not offering logon authentication without TLS";
+		}
 	}
 
 	if (VeyonCore::authenticationCredentials().hasCredentials(AuthenticationCredentials::Type::Token))

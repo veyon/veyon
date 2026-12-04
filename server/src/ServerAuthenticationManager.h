@@ -23,7 +23,9 @@ public:
 
 	explicit ServerAuthenticationManager(QObject* parent);
 
-	QVector<RfbVeyonAuth::Type> supportedAuthTypes() const;
+	// secureTransport: the connection is TLS (VeyonCore::isSecureTransport()); loopbackPeer: the
+	// connection comes from this computer (e.g. LocalCredentialsVerifier)
+	QVector<RfbVeyonAuth::Type> supportedAuthTypes(bool secureTransport, bool loopbackPeer = false) const;
 
 	void processAuthenticationMessage(VncServerClient* client,
 									  VariantArrayMessage& message);

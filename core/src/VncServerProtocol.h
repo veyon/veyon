@@ -54,6 +54,11 @@ protected:
 		return m_socket;
 	}
 
+	const QTcpSocket* socket() const
+	{
+		return m_socket;
+	}
+
 	VncServerClient* client()
 	{
 		return m_client;
