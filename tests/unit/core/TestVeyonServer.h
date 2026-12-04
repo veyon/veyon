@@ -30,7 +30,8 @@ public:
 
 	QVector<RfbVeyonAuth::Type> supportedAuthTypes() const override
 	{
-		return m_authenticationManager.supportedAuthTypes(VeyonCore::isSecureTransport(socket()));
+		// as VeyonServerProtocol, including the loopback exemption for Logon
+		return m_authenticationManager.supportedAuthTypes(socket());
 	}
 
 	void processAuthenticationMessage(VariantArrayMessage& message) override
@@ -104,9 +105,9 @@ public:
 		});
 	}
 
-	bool listen()
+	bool listen(const QHostAddress& address = QHostAddress(QHostAddress::LocalHost))
 	{
-		return m_server.listen(QHostAddress::LocalHost);
+		return m_server.listen(address);
 	}
 
 	quint16 port() const

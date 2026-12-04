@@ -9,6 +9,8 @@
 #include "RfbVeyonAuth.h"
 #include "VncServerClient.h"
 
+class QTcpSocket;
+
 class QIODevice;
 class VariantArrayMessage;
 
@@ -27,6 +29,9 @@ public:
 	// secureTransport: the connection is TLS (VeyonCore::isSecureTransport()); loopbackPeer: the
 	// connection comes from this computer (e.g. LocalCredentialsVerifier)
 	QVector<RfbVeyonAuth::Type> supportedAuthTypes(bool secureTransport, bool loopbackPeer = false) const;
+	// for a client connection: TLS from the socket, loopback from its peer address (127.0.0.0/8, ::1,
+	// also IPv4-mapped)
+	QVector<RfbVeyonAuth::Type> supportedAuthTypes(const QTcpSocket* socket) const;
 
 	void processAuthenticationMessage(VncServerClient* client,
 									  VariantArrayMessage& message);

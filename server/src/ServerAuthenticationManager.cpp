@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QHostAddress>
 #include <QSslSocket>
 
 #include "AuthenticationCredentials.h"
@@ -56,6 +57,13 @@ QVector<RfbVeyonAuth::Type> ServerAuthenticationManager::supportedAuthTypes(bool
 	}
 
 	return authTypes;
+}
+
+
+
+QVector<RfbVeyonAuth::Type> ServerAuthenticationManager::supportedAuthTypes(const QTcpSocket* socket) const
+{
+	return supportedAuthTypes(VeyonCore::isSecureTransport(socket), socket->peerAddress().isLoopback());
 }
 
 

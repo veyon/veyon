@@ -23,8 +23,7 @@ VeyonServerProtocol::VeyonServerProtocol(QTcpSocket* socket,
 
 QVector<RfbVeyonAuth::Type> VeyonServerProtocol::supportedAuthTypes() const
 {
-	return m_serverAuthenticationManager.supportedAuthTypes(VeyonCore::isSecureTransport(socket()),
-															socket()->peerAddress().isLoopback());
+	return m_serverAuthenticationManager.supportedAuthTypes(socket());
 }
 
 

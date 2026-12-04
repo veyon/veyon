@@ -177,12 +177,12 @@ bool VncServerProtocol::receiveSecurityTypeResponse()
 
 bool VncServerProtocol::sendAuthenticationTypes()
 {
-	const auto authTypes = supportedAuthTypes();
+	m_offeredAuthTypes = supportedAuthTypes();
 
 	VariantArrayMessage message(m_socket, VariantArrayMessage::MaxAuthenticationMessageSize);
-	message.write(int(authTypes.count()));
+	message.write(int(m_offeredAuthTypes.count()));
 
-	for (auto authType : authTypes)
+	for (auto authType : std::as_const(m_offeredAuthTypes))
 	{
 		message.write(authType);
 	}
@@ -200,7 +200,7 @@ bool VncServerProtocol::receiveAuthenticationTypeResponse()
 	{
 		const auto chosenAuthType = message.read().value<RfbVeyonAuth::Type>();
 
-		if (supportedAuthTypes().contains(chosenAuthType) == false)
+		if (m_offeredAuthTypes.contains(chosenAuthType) == false)
 		{
 			vCritical() << "unsupported authentication type chosen by client!";
 			m_socket->close();
