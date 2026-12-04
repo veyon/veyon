@@ -161,6 +161,7 @@ bool DirectoryBrokerFeaturePlugin::isAuthorized(const VncServerClient* client)
 	switch (client->authType())
 	{
 	case RfbVeyonAuth::KeyFile:
+	case RfbVeyonAuth::KeyFileBound:
 	case RfbVeyonAuth::Logon:
 		return true;
 	default:

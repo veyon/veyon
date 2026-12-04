@@ -1288,13 +1288,13 @@ private Q_SLOTS:
 
 		// key file and logon connections that passed access control are forwarded
 		server.replies.clear();
-		for (const auto authType : {RfbVeyonAuth::KeyFile, RfbVeyonAuth::Logon})
+		for (const auto authType : {RfbVeyonAuth::KeyFile, RfbVeyonAuth::KeyFileBound, RfbVeyonAuth::Logon})
 		{
 			server.client.setAuthType(authType);
 			QVERIFY(plugin.handleFeatureMessage(server, context, message));
 		}
-		QCOMPARE(forwarded, 2);
-		QCOMPARE(server.replies.size(), 2);
+		QCOMPARE(forwarded, 3);
+		QCOMPARE(server.replies.size(), 3);
 		QVERIFY(server.replies.first().isError() == false);
 		// the master's RequestId, not the one of the IPC request
 		QCOMPARE(server.replies.first().requestId, 11u);
@@ -1320,7 +1320,7 @@ private Q_SLOTS:
 		const auto receivedObject = DirectoryBrokerMessage::objectFromVariant(server.replies.first().arguments.value(Key::Objects).toList().value(0));
 		QVERIFY(receivedObject.has_value());
 		QVERIFY(receivedObject->exactMatch(host));
-		QCOMPARE(forwarded, 3);
+		QCOMPARE(forwarded, 4);
 
 		// invalid requests are not forwarded
 		server.replies.clear();
@@ -1330,7 +1330,7 @@ private Q_SLOTS:
 		FeatureMessage malformed{DirectoryBrokerMessage::featureUid()};
 		malformed.addArgument(DirectoryBrokerMessage::Argument::RequestId, 13);
 		QVERIFY(plugin.handleFeatureMessage(server, context, malformed));
-		QCOMPARE(forwarded, 3);
+		QCOMPARE(forwarded, 4);
 		QCOMPARE(server.replies.size(), 2);
 		QCOMPARE(server.replies.at(0).errorCode(), QString(Error::BadRequest));
 		QCOMPARE(server.replies.at(1).errorCode(), QString(Error::BadRequest));
