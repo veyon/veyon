@@ -11,7 +11,10 @@
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QGridLayout" name="gridLayout" columnstretch="0,1">
-    <item row="0" column="0">
+    <item row="0" column="0" colspan="2">
+     <widget class="ConnectionSecurityInfoBar" name="connectionSecurityInfoBar"/>
+    </item>
+    <item row="1" column="0">
      <widget class="QListWidget" name="pageSelector">
       <property name="verticalScrollBarPolicy">
        <enum>Qt::ScrollBarAsNeeded</enum>
@@ -93,7 +96,7 @@
       </item>
      </widget>
     </item>
-    <item row="0" column="1">
+    <item row="1" column="1">
      <widget class="QScrollArea" name="scrollArea">
       <property name="horizontalScrollBarPolicy">
        <enum>Qt::ScrollBarAlwaysOff</enum>
@@ -130,14 +133,14 @@
       </widget>
      </widget>
     </item>
-    <item row="1" column="0" colspan="2">
+    <item row="2" column="0" colspan="2">
      <widget class="Line" name="line">
       <property name="orientation">
        <enum>Qt::Horizontal</enum>
       </property>
      </widget>
     </item>
-    <item row="2" column="1">
+    <item row="3" column="1">
      <widget class="QDialogButtonBox" name="buttonBox">
       <property name="standardButtons">
        <set>QDialogButtonBox::Apply|QDialogButtonBox::Reset</set>
@@ -255,6 +258,12 @@
   </action>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>ConnectionSecurityInfoBar</class>
+   <extends>QFrame</extends>
+   <header>ConnectionSecurityInfoBar.h</header>
+   <container>1</container>
+  </customwidget>
   <customwidget>
    <class>AccessControlPage</class>
    <extends>QWidget</extends>

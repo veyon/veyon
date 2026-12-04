@@ -16,6 +16,9 @@ build_veyon_application(veyon-configurator
 	src/AccessControlRulesTestDialog.cpp
 	src/AccessControlRulesTestDialog.h
 	src/AccessControlRulesTestDialog.ui
+	src/ConnectionSecurityInfoBar.cpp
+	src/ConnectionSecurityInfoBar.h
+	src/ConnectionSecurityInfoBar.ui
 	src/GeneralConfigurationPage.cpp
 	src/GeneralConfigurationPage.h
 	src/GeneralConfigurationPage.ui
