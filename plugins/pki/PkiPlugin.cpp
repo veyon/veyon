@@ -262,8 +262,11 @@ void PkiPlugin::printEntries(const QList<TlsPinCollector::Entry>& entries)
 	rows.reserve(entries.size());
 	for (const auto& entry : entries)
 	{
-		rows.append({entry.host, entry.directoryName, entry.pinHost, entry.spkiSha256.isEmpty() ? QString{} : entry.fingerprint(),
-					 TlsPinCollector::kindName(entry.kind), TlsPinCollector::stateName(entry.state), entry.message});
+		// host, directory name and messages come from the directory or the network (escape sequences
+		// could rewrite the other columns); pin host and fingerprint are normalised
+		rows.append({TlsPinCollector::printable(entry.host), TlsPinCollector::printable(entry.directoryName), entry.pinHost,
+					 entry.spkiSha256.isEmpty() ? QString{} : entry.fingerprint(), TlsPinCollector::kindName(entry.kind),
+					 TlsPinCollector::stateName(entry.state), TlsPinCollector::printable(entry.message)});
 	}
 
 	printTable({{tr("Computer"), tr("Directory name"), tr("Pin name"), tr("Key fingerprint"), tr("Certificate"),

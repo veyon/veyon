@@ -294,6 +294,23 @@ private Q_SLOTS:
 
 		// the same computer in two locations is probed once
 		QCOMPARE(TlsPinCollector::uniqueTargets({locationMember, locationMember}).size(), 1);
+
+		// names that don't normalise are kept apart and reported by probe()
+		const TlsPinCollector::Target invalidA{QStringLiteral("pc 1")};
+		const TlsPinCollector::Target invalidB{QStringLiteral("pc\x1b[2J")};
+		QCOMPARE(TlsPinCollector::uniqueTargets({invalidA, invalidB, otherMember}).size(), 3);
+		QCOMPARE(TlsPinCollector::uniqueTargets({invalidA, invalidA}).size(), 1);
+		const auto entry = TlsPinCollector::probe(invalidB.host, 1, 1000);
+		QCOMPARE(entry.state, State::Unreachable);
+		QCOMPARE(entry.message, QStringLiteral("invalid host name"));
+	}
+
+	// strings from the directory or the network are printed without control characters
+	void printable()
+	{
+		QCOMPARE(TlsPinCollector::printable(QStringLiteral("pc01.school.example")), QStringLiteral("pc01.school.example"));
+		QCOMPARE(TlsPinCollector::printable(QStringLiteral("dhcp\x1b[2K\rpc99\n\t")), QStringLiteral("dhcp?[2K?pc99??"));
+		QCOMPARE(TlsPinCollector::printable(QStringLiteral("Räume")), QStringLiteral("Räume"));
 	}
 
 	void updatedPinEntries()

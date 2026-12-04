@@ -33,7 +33,9 @@ QList<TlsPinCollector::Target> TlsPinCollector::uniqueTargets(const QList<Target
 	QStringList addresses;
 	for (const auto& target : targets)
 	{
-		const auto address = TlsPeerVerifier::normalizedHost(target.host);
+		// distinct invalid names must not collapse into one empty key
+		const auto normalizedHost = TlsPeerVerifier::normalizedHost(target.host);
+		const auto address = normalizedHost.isEmpty() ? target.host : normalizedHost;
 		const auto index = addresses.indexOf(address);
 		if (index < 0)
 		{
@@ -53,6 +55,12 @@ QList<TlsPinCollector::Target> TlsPinCollector::uniqueTargets(const QList<Target
 TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int timeout)
 {
 	Entry entry{host};
+
+	if (TlsPeerVerifier::normalizedHost(host).isEmpty())
+	{
+		entry.message = QStringLiteral("invalid host name");
+		return entry;
+	}
 
 	QSslSocket socket;
 	// the computer itself, never a proxy (its address is compared with the other computers' ones)
@@ -263,6 +271,21 @@ QStringList TlsPinCollector::updatedPinEntries(const QStringList& configuredEntr
 		result.append(entry.pinEntry());
 	}
 
+	return result;
+}
+
+
+
+QString TlsPinCollector::printable(const QString& text)
+{
+	QString result = text;
+	for (auto& character : result)
+	{
+		if (character.isPrint() == false)
+		{
+			character = QLatin1Char('?');
+		}
+	}
 	return result;
 }
 

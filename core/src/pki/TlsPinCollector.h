@@ -73,7 +73,8 @@ public:
 	};
 
 	// targets in argument order, each address once; a computer given explicitly replaces a location
-	// member with the same address, whatever the order of the arguments
+	// member with the same address, whatever the order of the arguments; names that don't normalise
+	// are kept as given (probe() reports them as invalid)
 	[[nodiscard]] static QList<Target> uniqueTargets(const QList<Target>& targets);
 
 	// connects to host:port with TLS (no verification) and returns the presented key, bound to the
@@ -92,6 +93,10 @@ public:
 
 	// configuredEntries with the pins of the accepted entries added, replacing all others for the same host
 	[[nodiscard]] static QStringList updatedPinEntries(const QStringList& configuredEntries, const QList<Entry>& acceptedEntries);
+
+	// for terminal output of strings from the directory or the network (host, directory name,
+	// messages): control characters (e.g. escape sequences) replaced by '?'
+	[[nodiscard]] static QString printable(const QString& text);
 
 	[[nodiscard]] static QString stateName(State state);
 	[[nodiscard]] static QString kindName(CertificateKind kind);
