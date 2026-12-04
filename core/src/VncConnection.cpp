@@ -9,6 +9,7 @@
 #include <QTime>
 
 #include "SocketDevice.h"
+#include "TlsHostCredentials.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
 #include "VncEvents.h"
@@ -166,6 +167,8 @@ VncConnection::VncConnection(QObject* parent) :
 	m_updateIntervalSleeper(),
 	m_framebufferUpdateInterval(0)
 {
+	m_transport.setStateChangedHandler([this]() { Q_EMIT transportStateChanged(); });
+
 	if (VeyonCore::config().useCustomVncConnectionSettings())
 	{
 		m_threadTerminationTimeout = VeyonCore::config().vncConnectionThreadTerminationTimeout();
@@ -313,6 +316,17 @@ void VncConnection::setHost(const QString& host)
 			m_port = port;
 		}
 	}
+
+	// loopback targets are verified by the pin of this computer's own host certificate (05-tls.md §4.6a)
+	m_ownCertificateSpkiSha256.reset();
+	if (VncClientTransport::isLoopbackTarget(m_host))
+	{
+		const auto ownCertificate = TlsHostCredentials::status(VeyonCore::config(), QDateTime::currentDateTimeUtc(), false);
+		if (ownCertificate.spkiFingerprint.isEmpty() == false)
+		{
+			m_ownCertificateSpkiSha256 = TlsClientPolicy::parseFingerprint(ownCertificate.spkiFingerprint);
+		}
+	}
 }
 
 
@@ -375,6 +389,22 @@ void VncConnection::setUseRemoteCursor(bool enabled)
 
 		enqueueEvent(new VncUpdateFormatAndEncodingsEvent);
 	}
+}
+
+
+
+void VncConnection::setDirectoryHostName(const QString& directoryHostName)
+{
+	QMutexLocker globalLock(&m_globalMutex);
+	m_directoryHostName = directoryHostName;
+}
+
+
+
+void VncConnection::setTlsClientPolicy(const TlsClientPolicy& policy)
+{
+	QMutexLocker globalLock(&m_globalMutex);
+	m_tlsClientPolicy = policy;
 }
 
 
@@ -544,6 +574,8 @@ void VncConnection::establishConnection()
 		m_client->connectTimeout = m_connectTimeout / 1000;
 		m_client->readTimeout = m_readTimeout / 1000;
 		rfbClientSetClientData(m_client, &s_connectionTag, this);
+		m_transport.setParameters(transportParameters());
+		m_transport.install(m_client);
 		m_globalMutex.unlock();
 
 		setClientData(VncConnectionTag, this);
@@ -573,6 +605,7 @@ void VncConnection::establishConnection()
 		{
 			// rfbInitClient() calls rfbClientCleanup() when failed
 			m_client = nullptr;
+			m_transport.close();
 		}
 
 		// do not continue/sleep when already requested to stop
@@ -598,8 +631,12 @@ void VncConnection::establishConnection()
 		}
 		else
 		{
+			if (m_transport.error() != TlsError::None)
+			{
+				setState(State::TransportSecurityFailed);
+			}
 			// guess reason why connection failed
-			if (isControlFlagSet(ControlFlag::ServerReachable) == false)
+			else if (isControlFlagSet(ControlFlag::ServerReachable) == false)
 			{
 				if (isControlFlagSet(ControlFlag::SkipHostPing))
 				{
@@ -733,6 +770,8 @@ void VncConnection::closeConnection()
 		m_client = nullptr;
 	}
 
+	m_transport.close();
+
 	setState(State::Disconnected);
 }
 
@@ -744,6 +783,26 @@ void VncConnection::setState(State state)
 	{
 		Q_EMIT stateChanged();
 	}
+}
+
+
+
+VncClientTransport::Parameters VncConnection::transportParameters()
+{
+	VncClientTransport::Parameters parameters;
+	if (m_tlsClientPolicy.has_value())
+	{
+		parameters.policy = *m_tlsClientPolicy;
+		parameters.verifyLoopbackByOwnCertificate = false;
+	}
+	else
+	{
+		parameters.policy = m_configuredTlsClientPolicy;
+		parameters.ownCertificateSpkiSha256 = m_ownCertificateSpkiSha256;
+	}
+	parameters.directoryHostName = m_directoryHostName;
+
+	return parameters;
 }
 
 

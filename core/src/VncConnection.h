@@ -15,6 +15,7 @@
 
 #include "SocketDevice.h"
 #include "VeyonCore.h"
+#include "VncClientTransport.h"
 #include "VncConnectionConfiguration.h"
 
 using rfbClient = struct _rfbClient;
@@ -48,6 +49,7 @@ public:
 		AuthenticationFailed,
 		AccessControlFailed,
 		ConnectionFailed,
+		TransportSecurityFailed, // TLS transport failed, see transportError()
 		Connected
 	};
 	Q_ENUM(State)
@@ -78,6 +80,25 @@ public:
 	const QString& host() const
 	{
 		return m_host;
+	}
+
+	// IP targets: the host name the directory associates with the address (TLS verification,
+	// 05-tls.md §5.1/§5.2)
+	void setDirectoryHostName(const QString& directoryHostName);
+
+	// overrides TlsClientPolicy::fromConfiguration() for this connection, also for loopback targets
+	// (e.g. the demo client's pin, 05-tls.md §8a.4); takes effect with the next connect
+	void setTlsClientPolicy(const TlsClientPolicy& policy);
+
+	// of the current or last connection attempt; also readable from the authentication hook
+	TransportState transportState() const
+	{
+		return m_transport.state();
+	}
+
+	TlsError transportError() const
+	{
+		return m_transport.error();
 	}
 
 	void setQuality(VncConnectionConfiguration::Quality quality);
@@ -151,6 +172,7 @@ Q_SIGNALS:
 	void cursorShapeUpdated(const QImage& cursorShape, int xh, int yh);
 	void gotCut(const QString& text);
 	void stateChanged();
+	void transportStateChanged();
 
 protected:
 	void run() override;
@@ -182,6 +204,9 @@ private:
 	void closeConnection();
 
 	void setState(State state);
+
+	// with m_globalMutex held
+	VncClientTransport::Parameters transportParameters();
 
 	void setControlFlag(ControlFlag flag, bool on);
 	bool isControlFlagSet(ControlFlag flag);
@@ -239,6 +264,12 @@ private:
 	int m_port;
 	int m_defaultPort{-1};
 	bool m_useRemoteCursor{false};
+	QString m_directoryHostName;
+	std::optional<TlsClientPolicy> m_tlsClientPolicy;
+	// from the configuration, read in the main thread
+	TlsClientPolicy m_configuredTlsClientPolicy{TlsClientPolicy::fromConfiguration()};
+	std::optional<QByteArray> m_ownCertificateSpkiSha256;
+	VncClientTransport m_transport;
 
 	// thread and timing control
 	QMutex m_globalMutex;
