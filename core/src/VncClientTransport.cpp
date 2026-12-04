@@ -264,6 +264,7 @@ VncClientTransport::EffectivePolicy VncClientTransport::effectivePolicy(const QS
 qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostname, int port)
 {
 	close();
+	setVerifiedName({});
 
 	// "localhost" is never resolved: whatever it resolves to is not necessarily this computer
 	const auto host = isLocalHostName(QString::fromUtf8(hostname)) ? QHostAddress(QHostAddress::LocalHost).toString() : QString::fromUtf8(hostname);
@@ -400,6 +401,7 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	{
 		const auto verified = (*result)->isVerified();
 		vDebug() << "tls: connected to" << host << (verified ? "(verified:" : "(unverified:") << (*result)->reason << ")";
+		setVerifiedName((*result)->verifiedName);
 		setState(verified ? State::TlsVerified : State::TlsUnverified, TlsError::None);
 		return PeerKind::Tls;
 	}
@@ -439,9 +441,10 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 TlsPeerVerifier::Target VncClientTransport::verificationTarget(const QString& host, const TlsClientPolicy& policy) const
 {
 	TlsPeerVerifier::Target target{host};
+	target.addressIsAuthoritative = m_parameters.addressIsAuthoritative;
 
 	const QHostAddress address(host);
-	if (address.isNull())
+	if (address.isNull() || m_parameters.addressIsAuthoritative == false)
 	{
 		return target;
 	}
@@ -461,6 +464,22 @@ TlsPeerVerifier::Target VncClientTransport::verificationTarget(const QString& ho
 	}
 
 	return target;
+}
+
+
+
+QString VncClientTransport::verifiedName() const
+{
+	QMutexLocker locker(&m_verifiedNameMutex);
+	return m_verifiedName;
+}
+
+
+
+void VncClientTransport::setVerifiedName(const QString& verifiedName)
+{
+	QMutexLocker locker(&m_verifiedNameMutex);
+	m_verifiedName = verifiedName;
 }
 
 

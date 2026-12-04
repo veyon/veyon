@@ -401,6 +401,14 @@ void VncConnection::setDirectoryHostName(const QString& directoryHostName)
 
 
 
+void VncConnection::setAddressAuthoritative(bool authoritative)
+{
+	QMutexLocker globalLock(&m_globalMutex);
+	m_addressIsAuthoritative = authoritative;
+}
+
+
+
 void VncConnection::setTlsClientPolicy(const TlsClientPolicy& policy)
 {
 	QMutexLocker globalLock(&m_globalMutex);
@@ -805,6 +813,7 @@ VncClientTransport::Parameters VncConnection::transportParameters()
 		}
 	}
 	parameters.directoryHostName = m_directoryHostName;
+	parameters.addressIsAuthoritative = m_addressIsAuthoritative;
 
 	return parameters;
 }

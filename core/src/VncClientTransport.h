@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QMutex>
 #include <QObject>
 
 #include "pki/TlsClientPolicy.h"
@@ -61,6 +62,9 @@ public:
 		std::optional<QByteArray> ownCertificateSpkiSha256 = {};
 		// IP targets: the host name the directory associates with the address (05-tls.md §5.1/§5.2)
 		QString directoryHostName = {};
+		// false for addresses of a directory that found the host by scanning (05-tls.md §5.7): the
+		// peer is identified by its certificate, see verifiedName()
+		bool addressIsAuthoritative = true;
 		int handshakeTimeout = DefaultHandshakeTimeout;
 	};
 
@@ -90,6 +94,10 @@ public:
 	{
 		return m_error;
 	}
+
+	// TlsVerified with a non-authoritative address: the computer name the certificate proved (to be
+	// shown instead of the address); empty otherwise
+	QString verifiedName() const;
 
 	// called in the connection thread whenever state() or error() changed
 	void setStateChangedHandler(const std::function<void()>& handler)
@@ -129,6 +137,7 @@ private:
 	PeerKind connectTls(rfbClient* client, const QString& host, int port, const TlsClientPolicy& policy);
 	TlsPeerVerifier::Target verificationTarget(const QString& host, const TlsClientPolicy& policy) const;
 	qintptr fail(TlsError error, const QString& reason);
+	void setVerifiedName(const QString& verifiedName);
 	void setState(State state, TlsError error);
 
 	int receive(char* buffer, unsigned int size);
@@ -146,6 +155,8 @@ private:
 
 	std::atomic<State> m_state{State::Unknown};
 	std::atomic<TlsError> m_error{TlsError::None};
+	mutable QMutex m_verifiedNameMutex;
+	QString m_verifiedName;
 	std::function<void()> m_stateChangedHandler;
 };
 

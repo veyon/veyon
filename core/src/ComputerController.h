@@ -85,6 +85,12 @@ public:
 		return m_transportError;
 	}
 
+	// TlsVerified with a non-authoritative address: the name the certificate proved (05-tls.md §5.7)
+	const QString& verifiedHostName() const
+	{
+		return m_verifiedHostName;
+	}
+
 	bool hasValidFramebuffer() const;
 
 	QSize screenSize() const;
@@ -219,6 +225,7 @@ private:
 	State m_state{State::Disconnected};
 	TransportState m_transportState{TransportState::Unknown};
 	TlsError m_transportError{TlsError::None};
+	QString m_verifiedHostName;
 	QString m_userLoginName{};
 	QString m_userFullName{};
 	Veyon::Platform::SessionFunctions::SessionInfo m_sessionInfo{};

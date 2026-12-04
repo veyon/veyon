@@ -86,6 +86,15 @@ public:
 	// 05-tls.md §5.1/§5.2)
 	void setDirectoryHostName(const QString& directoryHostName);
 
+	// false if the host's address does not identify it (05-tls.md §5.7)
+	void setAddressAuthoritative(bool authoritative);
+
+	// see VncClientTransport::verifiedName()
+	QString verifiedHostName() const
+	{
+		return m_transport.verifiedName();
+	}
+
 	// overrides TlsClientPolicy::fromConfiguration() for this connection, also for loopback targets
 	// (e.g. the demo client's pin, 05-tls.md §8a.4); takes effect with the next connect
 	void setTlsClientPolicy(const TlsClientPolicy& policy);
@@ -265,6 +274,7 @@ private:
 	int m_defaultPort{-1};
 	bool m_useRemoteCursor{false};
 	QString m_directoryHostName;
+	bool m_addressIsAuthoritative{true};
 	std::optional<TlsClientPolicy> m_tlsClientPolicy;
 	// from the configuration, read in the main thread
 	TlsClientPolicy m_configuredTlsClientPolicy{TlsClientPolicy::fromConfiguration()};

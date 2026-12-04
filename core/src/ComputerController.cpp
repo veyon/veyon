@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QHostAddress>
+
 #include "AccessControlProvider.h"
 #include "BuiltinFeatures.h"
 #include "Computer.h"
@@ -63,6 +65,15 @@ void ComputerController::start(QSize scaledFramebufferSize, UpdateMode updateMod
 
 		auto vncConnection = m_connection->vncConnection();
 		vncConnection->setHost(m_computer.hostName());
+		if (m_computer.isAddressAuthoritative() == false)
+		{
+			vncConnection->setAddressAuthoritative(false);
+		}
+		else if (QHostAddress(vncConnection->host()).isNull() == false)
+		{
+			// the DNS name the directory declares for the computer, never its display name
+			vncConnection->setDirectoryHostName(m_computer.dnsHostName());
+		}
 		if (m_port > 0)
 		{
 			vncConnection->setPort(m_port);
@@ -498,11 +509,13 @@ void ComputerController::updateTransportState()
 	lock();
 
 	const auto changed = vncConnection() &&
-		(m_transportState != vncConnection()->transportState() || m_transportError != vncConnection()->transportError());
+		(m_transportState != vncConnection()->transportState() || m_transportError != vncConnection()->transportError() ||
+		 m_verifiedHostName != vncConnection()->verifiedHostName());
 	if (changed)
 	{
 		m_transportState = vncConnection()->transportState();
 		m_transportError = vncConnection()->transportError();
+		m_verifiedHostName = vncConnection()->verifiedHostName();
 	}
 
 	unlock();
