@@ -455,4 +455,18 @@ if(WITH_TESTS)
 	target_link_libraries(SecretFieldTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
 	add_test(NAME SecretFieldTest COMMAND SecretFieldTest)
 
+	# renders the UI with sample data for the visual review (not a test):
+	# ConnectionSecurityFigures <output directory>
+	add_executable(ConnectionSecurityFigures
+		ConnectionSecurityFigures.cpp
+		TlsTestHostCredentials.h
+		PkiTestCertificates.h
+		${CONNECTION_SECURITY_UI_SOURCES}
+		)
+	set_default_target_properties(ConnectionSecurityFigures)
+	set_target_properties(ConnectionSecurityFigures PROPERTIES AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/configurator/src)
+	target_include_directories(ConnectionSecurityFigures PRIVATE ${CMAKE_SOURCE_DIR}/plugins/pki ${CMAKE_SOURCE_DIR}/configurator/src)
+	target_compile_definitions(ConnectionSecurityFigures PRIVATE OPENSSL_API_COMPAT=10101)
+	target_link_libraries(ConnectionSecurityFigures PRIVATE Qt${QT_MAJOR_VERSION}::Widgets veyon-core OpenSSL::Crypto)
+
 endif()
