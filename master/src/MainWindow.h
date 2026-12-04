@@ -34,6 +34,9 @@ public:
 
 	void reloadSubFeatures();
 
+	// checks the monitoring mode button if it is the current mode
+	void updateModeButtonGroup();
+
 	ComputerControllerList selectedComputerControllers() const;
 
 protected:
@@ -59,7 +62,6 @@ private:
 	void addFeaturesToToolBar();
 	void addSubFeaturesToToolButton(QToolButton* button, const Feature& parentFeature);
 
-	void updateModeButtonGroup();
 
 	void loadComputerPositions();
 	void saveComputerPositions();

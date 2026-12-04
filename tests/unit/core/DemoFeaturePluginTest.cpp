@@ -59,6 +59,15 @@ enum class Argument {
 	DemoServerRequestId,
 };
 
+// DemoTls::ServerError
+enum class ServerError {
+	None,
+	KeyGenerationFailed,
+	TlsRequiredWithoutKey,
+	ListenFailed,
+	RunningWithoutTls,
+};
+
 // DemoFeaturePlugin::FeatureCommand
 enum class Command {
 	StartDemoServer,
@@ -227,6 +236,13 @@ public:
 		return m_computerControllers;
 	}
 
+	void resetMode(Feature::Uid modeFeatureUid) override
+	{
+		resetModes.append(modeFeatureUid);
+	}
+
+	QList<Feature::Uid> resetModes;
+
 private:
 	const ComputerController::Pointer m_localSessionController;
 	const ComputerControllerList m_computerControllers;
@@ -313,7 +329,8 @@ private:
 		const auto received = parseFeatureMessages(server.receivedOnAllConnections());
 		for (const auto& message : received)
 		{
-			if ((message.featureUid() == m_demoServerFeatureUid || message.featureUid() == m_demoClientWindowFeatureUid) &&
+			if ((message.featureUid() == m_demoServerFeatureUid || message.featureUid() == m_demoClientWindowFeatureUid ||
+				 message.featureUid() == m_demoClientFullScreenFeatureUid) &&
 				message.command<Command>() == command)
 			{
 				messages.append(message);
@@ -391,6 +408,8 @@ private Q_SLOTS:
 		QVERIFY(m_demoServerFeatureUid.isNull() == false);
 		m_demoClientWindowFeatureUid = featureUid(QStringLiteral("WindowDemo"));
 		QVERIFY(m_demoClientWindowFeatureUid.isNull() == false);
+		m_demoClientFullScreenFeatureUid = featureUid(QStringLiteral("FullScreenDemo"));
+		QVERIFY(m_demoClientFullScreenFeatureUid.isNull() == false);
 
 		// key file authentication of the master (global credentials) against TestVeyonServer
 		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
@@ -604,11 +623,81 @@ private Q_SLOTS:
 		QTest::qWait(100);
 	}
 
+	// a failed start stops the demo server and resets the master's mode, so that the next click on the
+	// demo button starts it again (review F6)
+	void masterFailedStart_data()
+	{
+		QTest::addColumn<int>("error");
+		QTest::addColumn<bool>("stopsDemoServer");
+
+		QTest::newRow("listen failed") << int(ServerError::ListenFailed) << true;
+	}
+
+	void masterFailedStart()
+	{
+		QFETCH(int, error);
+		QFETCH(bool, stopsDemoServer);
+		requireTls();
+
+		TestVeyonServer demoServerHost(serverPolicy());
+		TestVeyonServer computers(serverPolicy());
+		QVERIFY(demoServerHost.listen());
+		QVERIFY(computers.listen());
+
+		const auto localSession = startComputerController(QStringLiteral("local"), demoServerHost.port());
+		const auto computerA = startComputerController(QStringLiteral("a"), computers.port());
+		for (const auto& computerController : ComputerControllerList{localSession, computerA})
+		{
+			QTRY_VERIFY_WITH_TIMEOUT(computerController->state() == ComputerController::State::Connected &&
+										 computerController->transportState() == TransportState::TlsUnverified,
+									 Timeout);
+		}
+
+		TestMaster master(localSession, {computerA});
+		const auto& feature = VeyonCore::featureManager().feature(featureUid(QStringLiteral("ShareOwnScreenFullScreen")));
+		QVERIFY(feature.isValid());
+
+		VeyonCore::featureManager().startFeature(master, feature, {computerA});
+		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StartDemoServer).isEmpty() == false, Timeout);
+		const auto requestId = receivedFeatureMessages(demoServerHost, Command::StartDemoServer)
+								   .constFirst()
+								   .argument(Argument::DemoServerRequestId)
+								   .toString();
+
+		FeatureMessage status{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
+		status.addArgument(Argument::DemoServerError, error).addArgument(Argument::DemoServerRequestId, requestId);
+		QVERIFY(status.sendAsRfbMessage(demoServerHost.socket(0)));
+
+		QTRY_COMPARE_WITH_TIMEOUT(master.resetModes, QList<Feature::Uid>{feature.uid()}, Timeout);
+		QVERIFY(computerA->designatedModeFeature() != feature.uid());
+		auto messageBox = visibleMessageBox();
+		QVERIFY(messageBox);
+		messageBox->close();
+
+		if (stopsDemoServer)
+		{
+			QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StopDemoServer).isEmpty() == false, Timeout);
+		}
+		else
+		{
+			QTest::qWait(1500);
+			QVERIFY(receivedFeatureMessages(demoServerHost, Command::StopDemoServer).isEmpty());
+		}
+		QVERIFY(receivedFeatureMessages(computers, Command::StartDemoClient).isEmpty());
+
+		for (const auto& computerController : ComputerControllerList{localSession, computerA})
+		{
+			computerController->stop();
+		}
+		QTest::qWait(100);
+	}
+
 private:
 	QTemporaryDir m_temporaryDirectory;
 	VeyonCore* m_core = nullptr;
 	Feature::Uid m_demoServerFeatureUid;
 	Feature::Uid m_demoClientWindowFeatureUid;
+	Feature::Uid m_demoClientFullScreenFeatureUid;
 	QSet<WorkerState> m_usedWorkerStates;
 	std::optional<TlsHostCredentials> m_hostCredentials;
 };

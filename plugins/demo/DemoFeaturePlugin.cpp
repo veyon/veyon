@@ -857,10 +857,13 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 			}
 			vCritical() << "demo not started:" << message;
 
-			// stops the demo server and resets the mode of the computers
+			// stops the demo server, resets the mode of the computers and the master's mode (review F6)
 			VeyonCore::featureManager().stopFeature(master, feature, master.allComputerControllers());
+			master.resetMode(feature.uid());
 
-			QMessageBox::critical(master.mainWindow(), feature.name(), message);
+			auto messageBox = new QMessageBox(QMessageBox::Critical, feature.name(), message, QMessageBox::Ok, master.mainWindow());
+			messageBox->setAttribute(Qt::WA_DeleteOnClose);
+			messageBox->open();
 		});
 	});
 
