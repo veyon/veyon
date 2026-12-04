@@ -1378,6 +1378,15 @@ private Q_SLOTS:
 		parameters.ownCertificateSpkiSha256 = m_hostCertificate.spkiSha256();
 		parameters.localServerTlsEnabled = true;
 		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")) == false);
+
+		// ClientMode=Disabled: no guard, but Logon only where plain is legitimate
+		parameters.policy.mode = VeyonCore::TlsClientMode::Disabled;
+		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")) == false);
+		parameters.localServerTlsEnabled = false;
+		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")));
+		parameters.localServerTlsEnabled = true;
+		parameters.ownCertificateSpkiSha256.reset();
+		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")));
 	}
 
 	void downgradeGuard_data()

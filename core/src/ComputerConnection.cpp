@@ -267,9 +267,11 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, VncConnect
 	if ((chosenAuthType == RfbVeyonAuth::KeyFile || chosenAuthType == RfbVeyonAuth::Logon) &&
 		vncConnection->isDowngradeSuspected())
 	{
-		vWarning() << QThread::currentThreadId() << "pinned host" << vncConnection->host()
-				   << "connected without TLS - not authenticating";
-		vncConnection->setTransportError(TlsError::DowngradeSuspected);
+		const auto error = vncConnection->downgradeError();
+		vWarning() << QThread::currentThreadId() << "host" << vncConnection->host()
+				   << "is expected to speak TLS but connected without - not authenticating:"
+				   << qUtf8Printable(tlsErrorMessage(error));
+		vncConnection->setTransportError(error);
 		return false;
 	}
 

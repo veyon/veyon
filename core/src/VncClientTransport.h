@@ -114,6 +114,13 @@ public:
 		return m_targetIsPinned && (state == State::Plain || state == State::PlainFallback);
 	}
 
+	// the error for isDowngradeSuspected(): LocalServerWithoutTls for this computer's own server,
+	// DowngradeSuspected otherwise
+	TlsError downgradeError() const
+	{
+		return m_ownServerExpectsTls ? TlsError::LocalServerWithoutTls : TlsError::DowngradeSuspected;
+	}
+
 	// a failure found above the transport, e.g. by the authentication (DowngradeSuspected, CredentialsRefused)
 	void reportFailure(TlsError error);
 
@@ -188,6 +195,10 @@ private:
 
 	EffectivePolicy effectivePolicy(const QString& host) const;
 	bool isTargetPinned(const QString& host) const;
+	// this computer's server speaks TLS with the own certificate (05-tls.md §4, WP7 details)
+	bool isOwnServerExpectedToSpeakTls(const QString& host) const;
+	// plain is legitimate for this computer's server: no own certificate, or the server without TLS
+	bool isOwnServerPlainLegitimate() const;
 
 	qintptr connectToHost(rfbClient* client, const char* hostname, int port);
 	qintptr connectPlain(rfbClient* client, const char* hostname, int port, State state);
@@ -218,6 +229,7 @@ private:
 	std::atomic_bool m_wasTlsVerified{false};
 	// loopback target verified by the own certificate (configured policy)
 	std::atomic_bool m_isOwnComputerTarget{false};
+	std::atomic_bool m_ownServerExpectsTls{false};
 	mutable QMutex m_verifiedNameMutex;
 	QString m_verifiedName;
 	std::function<void()> m_stateChangedHandler;

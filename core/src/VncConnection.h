@@ -116,6 +116,12 @@ public:
 		return m_transport.isDowngradeSuspected();
 	}
 
+	// see VncClientTransport::downgradeError()
+	TlsError downgradeError() const
+	{
+		return m_transport.downgradeError();
+	}
+
 	// see VncClientTransport::allowsLogonCredentials(); for the authentication hook
 	bool allowsLogonCredentials() const
 	{

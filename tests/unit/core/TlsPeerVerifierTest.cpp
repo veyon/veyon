@@ -246,6 +246,7 @@ void TlsPeerVerifierTest::errorCodes()
 	QCOMPARE(tlsErrorCode(TlsError::TlsRequiredPeerPlain), QStringLiteral("tls-required-peer-plain"));
 	QCOMPARE(tlsErrorCode(TlsError::DowngradeSuspected), QStringLiteral("downgrade-suspected"));
 	QCOMPARE(tlsErrorCode(TlsError::CredentialsRefused), QStringLiteral("credentials-refused"));
+	QCOMPARE(tlsErrorCode(TlsError::LocalServerWithoutTls), QStringLiteral("local-server-without-tls"));
 
 	QCOMPARE(tlsErrorMessage(TlsError::ClockSkew, 7), QStringLiteral("system clock differs by 7 min from peer"));
 }
