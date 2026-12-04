@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QCryptographicHash>
 #include <QJsonObject>
 
 #include "DirectoryObject.h"
@@ -8,6 +9,31 @@
 
 
 const QUuid DirectoryObject::directoryObjectNamespace(QStringLiteral("8a6c479e-243e-4ccb-8e5a-0ddf5cf3c7d0"));
+
+
+namespace {
+
+// the same as QUuid::createUuidV5(), but with one hash object per thread: with some backends of
+// QCryptographicHash creating a hash object is expensive (Qt with OpenSSL 3, e.g. Homebrew's on macOS,
+// fetches the algorithm every time, about 100 µs), which made listing large directories exceed the
+// time budgets of the directory broker
+QUuid nameBasedUuid(const QUuid& namespaceUuid, const QByteArray& name)
+{
+	thread_local QCryptographicHash hash(QCryptographicHash::Sha1);
+	hash.reset();
+	hash.addData(namespaceUuid.toRfc4122());
+	hash.addData(name);
+
+	auto uuid = QUuid::fromRfc4122(hash.result().left(16));
+	// version 5 (name based, SHA-1), variant RFC 4122
+	uuid.data3 = ushort((uuid.data3 & 0x0fff) | (5 << 12));
+	uuid.data4[0] = uchar((uuid.data4[0] & 0x3f) | 0x80);
+
+	return uuid;
+}
+
+}
+
 
 
 DirectoryObject::DirectoryObject(const DirectoryObject& other) :
@@ -210,12 +236,13 @@ DirectoryObject::Uid DirectoryObject::calculateUid() const
 	// used for hashing
 	if (directoryAddress().isEmpty() == false)
 	{
-		return QUuid::createUuidV5(directoryObjectNamespace, directoryAddress());
+		return nameBasedUuid(directoryObjectNamespace, directoryAddress().toUtf8());
 	}
 	else if (type() == Type::Root)
 	{
-		return QUuid::createUuidV5(directoryObjectNamespace, QByteArrayLiteral("Root"));
+		return nameBasedUuid(directoryObjectNamespace, QByteArrayLiteral("Root"));
 	}
 
-	return QUuid::createUuidV5(directoryObjectNamespace, name() + hostAddress() + macAddress() + parentUid().toString());
+	return nameBasedUuid(directoryObjectNamespace,
+						 (name() + hostAddress() + macAddress() + parentUid().toString()).toUtf8());
 }

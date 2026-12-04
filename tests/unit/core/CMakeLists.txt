@@ -152,6 +152,12 @@ if(WITH_TESTS)
 	target_link_libraries(ServiceIpcCommandHandlerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME ServiceIpcCommandHandlerTest COMMAND ServiceIpcCommandHandlerTest)
 
+	# UIDs of directory objects
+	add_executable(DirectoryObjectTest DirectoryObjectTest.cpp)
+	set_default_target_properties(DirectoryObjectTest)
+	target_link_libraries(DirectoryObjectTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	add_test(NAME DirectoryObjectTest COMMAND DirectoryObjectTest)
+
 	# directory and user-groups broker (04-directory-broker.md §7)
 	add_executable(DirectoryBrokerTest DirectoryBrokerTest.cpp DummyDirectoryPlugin.h)
 	set_default_target_properties(DirectoryBrokerTest)
