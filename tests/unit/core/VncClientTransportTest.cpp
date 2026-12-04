@@ -419,6 +419,20 @@ private Q_SLOTS:
 		QCOMPARE(result.banner, RfbBanner);
 	}
 
+	// Required accepts verified peers only (05-tls.md §4.6)
+	void requiredWithoutTrustAnchor()
+	{
+		requireTls();
+		TestServer server;
+		QVERIFY(listenTls(server));
+
+		const auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Required)),
+										  QStringLiteral("127.0.0.1"), server.port());
+		QVERIFY(result.connected == false);
+		QCOMPARE(result.state, TransportState::Failed);
+		QCOMPARE(result.error, TlsError::UntrustedCa);
+	}
+
 	void pinMismatch()
 	{
 		requireTls();
@@ -488,7 +502,7 @@ private Q_SLOTS:
 		}
 
 		// Required: fails without a second connection and without forwarding a byte of libvncclient
-		const auto requiredResult = connectClient(parameters(policy(VeyonCore::TlsClientMode::Required)),
+		const auto requiredResult = connectClient(parameters(caPolicy(VeyonCore::TlsClientMode::Required)),
 												  QStringLiteral("127.0.0.1"), server.port());
 		QVERIFY(requiredResult.connected == false);
 		QCOMPARE(requiredResult.state, TransportState::Failed);
@@ -604,9 +618,15 @@ private Q_SLOTS:
 			QSKIP("IPv6 loopback not available");
 		}
 
-		const auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Required)),
-										  QStringLiteral("::1"), server.port());
+		auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)), QStringLiteral("::1"),
+									server.port());
 		QCOMPARE(result.state, TransportState::TlsUnverified);
+		QCOMPARE(result.banner, RfbBanner);
+
+		auto policy = this->policy(VeyonCore::TlsClientMode::Required);
+		policy.pins = {TlsPin{QStringLiteral("::1"), m_hostCertificate.spkiSha256()}};
+		result = connectClient(parameters(policy), QStringLiteral("[::1]"), server.port());
+		QCOMPARE(result.state, TransportState::TlsVerified);
 		QCOMPARE(result.banner, RfbBanner);
 	}
 
@@ -661,7 +681,7 @@ private Q_SLOTS:
 		bool readAfterClose = true;
 		const auto port = server.port();
 		runInThread([&]() {
-			Client client(parameters(policy(VeyonCore::TlsClientMode::Required)));
+			Client client(parameters(caPolicy(VeyonCore::TlsClientMode::Required)));
 			connected = client.connect(QStringLiteral("127.0.0.1"), port);
 			if (connected)
 			{
@@ -693,7 +713,7 @@ private Q_SLOTS:
 		connection->setHost(QStringLiteral("127.0.0.1"));
 		connection->setPort(server.port());
 		connection->setSkipHostPing(true);
-		connection->setTlsClientPolicy(policy(VeyonCore::TlsClientMode::Required));
+		connection->setTlsClientPolicy(caPolicy(VeyonCore::TlsClientMode::Required));
 		connection->start();
 
 		QTRY_COMPARE_WITH_TIMEOUT(connection->state(), VncConnection::State::TransportSecurityFailed, 10000);

@@ -266,6 +266,12 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 		return connectPlain(client, hostname, port, effective.plainState);
 	}
 
+	// Required accepts verified peers only (05-tls.md §4.6), which needs a CA or pins
+	if (required && effective.policy.hasTrustAnchor() == false)
+	{
+		return fail(TlsError::UntrustedCa, QStringLiteral("TLS/ClientMode=Required without CA or pins"));
+	}
+
 	if (VeyonCore::isTlsAvailable() == false)
 	{
 		if (required)
@@ -359,7 +365,9 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	m_socket->startClientEncryption();
 	const auto encrypted = m_socket->waitForEncrypted(m_parameters.handshakeTimeout);
 
-	if (encrypted && result->has_value() && (*result)->status != TlsPeerVerifier::Status::Rejected)
+	const auto required = policy.mode == VeyonCore::TlsClientMode::Required;
+	if (encrypted && result->has_value() && (*result)->status != TlsPeerVerifier::Status::Rejected &&
+		((*result)->isVerified() || required == false))
 	{
 		const auto verified = (*result)->isVerified();
 		vDebug() << "tls: connected to" << host << (verified ? "(verified:" : "(unverified:") << (*result)->reason << ")";
@@ -373,7 +381,12 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	m_socket->abort();
 	m_socket.reset();
 
-	const auto verificationError = result->has_value() ? (*result)->error : TlsError::HandshakeFailed;
+	auto verificationError = result->has_value() ? (*result)->error : TlsError::HandshakeFailed;
+	if (encrypted && result->has_value() && (*result)->status == TlsPeerVerifier::Status::Unverified)
+	{
+		// Required with an unverified peer (not reached with the check in connectToHost())
+		verificationError = TlsError::UntrustedCa;
+	}
 
 	// (b) the handshake failed on the peer's first record, which was not TLS: a plain-only server whose
 	// banner arrived after the check above (never after a TLS record, alert or certificate)
