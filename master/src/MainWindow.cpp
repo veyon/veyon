@@ -31,6 +31,7 @@
 #include "SpotlightPanel.h"
 #include "ToolButton.h"
 #include "TransportStateInfo.h"
+#include "TransportSummaryButton.h"
 #include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
@@ -45,7 +46,7 @@ MainWindow::MainWindow(VeyonMaster& masterCore, QWidget* parent) :
 	ui(new Ui::MainWindow),
 	m_master(masterCore),
 	m_modeGroup(new QButtonGroup(this)),
-	m_securityStatusButton(new QToolButton(this)),
+	m_securityStatusButton(new TransportSummaryButton(this)),
 	m_transportInformationTimer(new QTimer(this))
 {
 	ui->setupUi(this);
@@ -345,15 +346,7 @@ void MainWindow::reloadSubFeatures()
 
 void MainWindow::initTransportInformation()
 {
-	m_securityStatusButton->setAutoRaise(true);
-	m_securityStatusButton->setCheckable(true);
-	m_securityStatusButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	m_securityStatusButton->setIconSize(QSize(20, 20));
-	m_securityStatusButton->setIcon(QIcon(TransportStateInfo::iconResource(TransportStateInfo::Icon::Plain, VeyonCore::useDarkMode())));
-	m_securityStatusButton->setToolTip(tr("Show only computers without verified identity"));
-	m_securityStatusButton->setObjectName(QStringLiteral("securityStatusButton"));
-	m_securityStatusButton->hide();
-	ui->statusBar->insertPermanentWidget(0, m_securityStatusButton);
+	ui->statusBar->addPermanentWidget(m_securityStatusButton);
 
 	connect(m_securityStatusButton, &QToolButton::toggled,
 			this, [this](bool enabled) { ui->computerMonitoringWidget->setFilterUnverifiedComputers(enabled); });
@@ -398,14 +391,7 @@ void MainWindow::updateTransportInformation()
 		entries.append({computerController->transportState(), computerController->isPlainLoopbackTransport()});
 	}
 
-	const auto text = TransportStateInfo::summaryText(TransportStateInfo::summarize(entries, policy));
-	m_securityStatusButton->setText(text);
-	if (text.isEmpty())
-	{
-		// don't keep a filter that can't be switched off
-		m_securityStatusButton->setChecked(false);
-	}
-	m_securityStatusButton->setVisible(text.isEmpty() == false);
+	m_securityStatusButton->setSummary(TransportStateInfo::summarize(entries, policy));
 
 	// actions that need verified connection security
 	const auto targetComputerControllers = m_master.filteredComputerControllers();

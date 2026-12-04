@@ -11,6 +11,8 @@ class QButtonGroup;
 class QTimer;
 class QToolButton;
 
+class TransportSummaryButton;
+
 class VeyonMaster;
 
 namespace Ui {
@@ -80,6 +82,6 @@ private:
 
 	QButtonGroup* m_modeGroup;
 
-	QToolButton* m_securityStatusButton;
+	TransportSummaryButton* m_securityStatusButton;
 	QTimer* m_transportInformationTimer;
 };
