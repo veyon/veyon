@@ -108,6 +108,30 @@ public:
 	// a failure found above the transport, e.g. by the authentication (DowngradeSuspected, CredentialsRefused)
 	void reportFailure(TlsError error);
 
+	// TLS, verified or not
+	[[nodiscard]] static bool isEncrypted(State state)
+	{
+		return state == State::TlsVerified || state == State::TlsUnverified;
+	}
+
+	// credential rule (05-tls.md §6) for the logon password of the Logon authentication: always on
+	// TlsVerified, otherwise only if the policy allows credentials over a channel without verified
+	// server identity (Always, or Auto as long as neither a CA nor pins are configured)
+	[[nodiscard]] static bool allowsLogonCredentials(State state, const TlsClientPolicy& policy);
+
+	// credentials sent as arguments inside an established connection (UserLogin, 05-tls.md §7): the
+	// same rule, but never without TLS, since they are not encrypted otherwise
+	[[nodiscard]] static bool allowsCredentialArguments(State state, const TlsClientPolicy& policy)
+	{
+		return isEncrypted(state) && allowsLogonCredentials(state, policy);
+	}
+
+	// the credential rule for the current connection with the configured policy (connection thread only)
+	bool allowsLogonCredentials() const
+	{
+		return allowsLogonCredentials(m_state, m_parameters.policy);
+	}
+
 	// TlsVerified with a non-authoritative address: the computer name the certificate proved (to be
 	// shown instead of the address); empty otherwise
 	QString verifiedName() const;
