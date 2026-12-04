@@ -16,8 +16,11 @@
 #include "VeyonConfiguration.h"
 #include "VeyonCore.h"
 #include "VeyonServiceController.h"
+#include "pki/TlsConfiguration.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
+
+#include <algorithm>
 
 #include "ui_GeneralConfigurationPage.h"
 
@@ -72,6 +75,14 @@ GeneralConfigurationPage::GeneralConfigurationPage() :
 	});
 
 	populateObjectDirectories();
+
+	connect(ui->logonAuthenticationWarningLabel, &QLabel::linkActivated, this,
+			&GeneralConfigurationPage::connectionSecurityPageRequested);
+	connect(&VeyonCore::config(), &VeyonConfiguration::configurationChanged, this,
+			&GeneralConfigurationPage::updateLogonAuthenticationWarning);
+	ui->logonAuthenticationWarningLabel->setStyleSheet(
+		QStringLiteral("QLabel { color: %1; }")
+			.arg(palette().color(QPalette::Window).lightness() < 128 ? QStringLiteral("#ffb74d") : QStringLiteral("#b35c00")));
 }
 
 
@@ -92,6 +103,7 @@ void GeneralConfigurationPage::resetWidgets()
 	FOREACH_VEYON_AUTHENTICATION_CONFIG_PROPERTY(INIT_WIDGET_FROM_PROPERTY);
 
 	updateLogFileLocations();
+	updateLogonAuthenticationWarning();
 }
 
 
@@ -110,6 +122,24 @@ void GeneralConfigurationPage::connectWidgetsToProperties()
 void GeneralConfigurationPage::applyConfiguration()
 {
 	VeyonCore::userGroupsBackendManager().reloadConfiguration();
+}
+
+
+
+// 09-ui.md §6: Logon passwords are sent only to verified computers once a trust anchor exists
+// (05-tls.md §6), which is the setup Logon authentication needs
+void GeneralConfigurationPage::updateLogonAuthenticationWarning()
+{
+	const auto& configuration = VeyonCore::config();
+	// a CA or pins (TlsClientPolicy::hasTrustAnchor()), without parsing them on every change
+	const auto pinEntries = configuration.tlsPinnedFingerprints();
+	const auto showWarning =
+		configuration.authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication &&
+		TlsConfiguration::clientMode(configuration) != VeyonCore::TlsClientMode::Required &&
+		configuration.tlsCaCertificate().trimmed().isEmpty() &&
+		std::all_of(pinEntries.cbegin(), pinEntries.cend(), [](const QString& entry) { return entry.trimmed().isEmpty(); });
+
+	ui->logonAuthenticationWarningLabel->setVisible(showWarning);
 }
 
 
