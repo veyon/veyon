@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QBitmap>
+#include <QDir>
 #include <QHostAddress>
 #include <QMutexLocker>
 #include <QPixmap>
@@ -9,6 +10,7 @@
 #include <QTime>
 
 #include "SocketDevice.h"
+#include "TlsHostCredentials.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
 #include "VncEvents.h"
@@ -171,6 +173,18 @@ VncConnection::VncConnection(QObject* parent) :
 	m_updateIntervalSleeper(),
 	m_framebufferUpdateInterval(0)
 {
+	m_transport.setStateChangedHandler([this]() { Q_EMIT transportStateChanged(); });
+
+	// the pin of loopback connections is only as trustworthy as the file it comes from (05-tls.md §4.6a)
+	m_ownCertificateFilePath = TlsHostCredentials::certificateFilePath(VeyonCore::config());
+	static std::atomic_bool certificatePathWarned{false};
+	if (QDir::cleanPath(m_ownCertificateFilePath) != QDir::cleanPath(TlsHostCredentials::defaultCertificateFilePath()) &&
+		certificatePathWarned.exchange(true) == false)
+	{
+		vWarning() << "tls: TLS/HostCertificateFile" << m_ownCertificateFilePath
+				   << "is not the default path; it must be writable by administrators only";
+	}
+
 	if (VeyonCore::config().useCustomVncConnectionSettings())
 	{
 		m_threadTerminationTimeout = VeyonCore::config().vncConnectionThreadTerminationTimeout();
@@ -384,6 +398,22 @@ void VncConnection::setUseRemoteCursor(bool enabled)
 
 
 
+void VncConnection::setDirectoryHostName(const QString& directoryHostName)
+{
+	QMutexLocker globalLock(&m_globalMutex);
+	m_directoryHostName = directoryHostName;
+}
+
+
+
+void VncConnection::setTlsClientPolicy(const TlsClientPolicy& policy)
+{
+	QMutexLocker globalLock(&m_globalMutex);
+	m_tlsClientPolicy = policy;
+}
+
+
+
 void VncConnection::setServerReachable()
 {
 	setControlFlag(ControlFlag::ServerReachable, true);
@@ -549,6 +579,8 @@ void VncConnection::establishConnection()
 		m_client->connectTimeout = m_connectTimeout / 1000;
 		m_client->readTimeout = m_readTimeout / 1000;
 		rfbClientSetClientData(m_client, &s_connectionTag, this);
+		m_transport.setParameters(transportParameters());
+		m_transport.install(m_client);
 		m_globalMutex.unlock();
 
 		setClientData(VncConnectionTag, this);
@@ -578,6 +610,7 @@ void VncConnection::establishConnection()
 		{
 			// rfbInitClient() calls rfbClientCleanup() when failed
 			m_client = nullptr;
+			m_transport.close();
 		}
 
 		// do not continue/sleep when already requested to stop
@@ -603,8 +636,12 @@ void VncConnection::establishConnection()
 		}
 		else
 		{
+			if (m_transport.error() != TlsError::None)
+			{
+				setState(State::TransportSecurityFailed);
+			}
 			// guess reason why connection failed
-			if (isControlFlagSet(ControlFlag::ServerReachable) == false)
+			else if (isControlFlagSet(ControlFlag::ServerReachable) == false)
 			{
 				if (isControlFlagSet(ControlFlag::SkipHostPing))
 				{
@@ -738,6 +775,8 @@ void VncConnection::closeConnection()
 		m_client = nullptr;
 	}
 
+	m_transport.close();
+
 	setState(State::Disconnected);
 }
 
@@ -749,6 +788,30 @@ void VncConnection::setState(State state)
 	{
 		Q_EMIT stateChanged();
 	}
+}
+
+
+
+VncClientTransport::Parameters VncConnection::transportParameters()
+{
+	VncClientTransport::Parameters parameters;
+	if (m_tlsClientPolicy.has_value())
+	{
+		parameters.policy = *m_tlsClientPolicy;
+		parameters.verifyLoopbackByOwnCertificate = false;
+	}
+	else
+	{
+		parameters.policy = m_configuredTlsClientPolicy;
+		// read for every connect, so that a new certificate (enrollment) takes effect without restart
+		if (VncClientTransport::isLoopbackTarget(m_host))
+		{
+			parameters.ownCertificateSpkiSha256 = TlsHostCredentials::leafSpkiSha256(m_ownCertificateFilePath);
+		}
+	}
+	parameters.directoryHostName = m_directoryHostName;
+
+	return parameters;
 }
 
 

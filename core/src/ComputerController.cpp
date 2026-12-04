@@ -81,6 +81,7 @@ void ComputerController::start(QSize scaledFramebufferSize, UpdateMode updateMod
 		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateActiveFeatures);
 		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::updateScreens);
 		connect(vncConnection, &VncConnection::stateChanged, this, &ComputerController::stateChanged);
+		connect(vncConnection, &VncConnection::transportStateChanged, this, &ComputerController::updateTransportState);
 
 		connect(m_connection, &ComputerConnection::featureMessageReceived, this, &ComputerController::handleFeatureMessage);
 		connect(m_connection, &ComputerConnection::featureMessageReceived, this, &ComputerController::resetWatchdog);
@@ -488,6 +489,28 @@ void ComputerController::updateState()
 	}
 
 	unlock();
+}
+
+
+
+void ComputerController::updateTransportState()
+{
+	lock();
+
+	const auto changed = vncConnection() &&
+		(m_transportState != vncConnection()->transportState() || m_transportError != vncConnection()->transportError());
+	if (changed)
+	{
+		m_transportState = vncConnection()->transportState();
+		m_transportError = vncConnection()->transportError();
+	}
+
+	unlock();
+
+	if (changed)
+	{
+		Q_EMIT transportStateChanged();
+	}
 }
 
 

@@ -312,6 +312,7 @@ bool DirectoryBrokerConnectionClient::isFailedState(VncConnection::State state)
 	case VncConnection::State::AuthenticationFailed:
 	case VncConnection::State::AccessControlFailed:
 	case VncConnection::State::ConnectionFailed:
+	case VncConnection::State::TransportSecurityFailed:
 		return true;
 	default:
 		break;

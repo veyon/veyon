@@ -273,6 +273,25 @@ std::optional<Veyon::Crypto::Certificate> TlsHostCredentials::leafCertificate(co
 
 
 
+std::optional<QByteArray> TlsHostCredentials::leafSpkiSha256(const QString& certificateFilePath)
+{
+	QByteArray certificateChainPem;
+	if (readCertificateFile(certificateFilePath, certificateChainPem) != FileState::Readable)
+	{
+		return std::nullopt;
+	}
+
+	const auto leaf = leafCertificate(certificateChainPem);
+	if (leaf.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	return leaf->spkiSha256();
+}
+
+
+
 QString TlsHostCredentials::certificateFilePath(const VeyonConfiguration& configuration)
 {
 	const auto configuredPath = configuration.tlsHostCertificateFile();
