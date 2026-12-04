@@ -13,7 +13,7 @@ TransportSummaryButton::TransportSummaryButton(QWidget* parent) :
 	setCheckable(true);
 	setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 	setIconSize(QSize(20, 20));
-	setIcon(QIcon(TransportStateInfo::iconResource(TransportStateInfo::Icon::Plain, VeyonCore::useDarkMode())));
+	setIcon(QIcon(TransportStateInfo::iconResource(TransportStateInfo::Icon::Unverified, VeyonCore::useDarkMode())));
 	setToolTip(tr("Show only computers without verified identity"));
 	hide();
 }

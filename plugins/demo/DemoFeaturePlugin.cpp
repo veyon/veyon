@@ -1092,8 +1092,8 @@ void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 		if (demoServerCertificatePin.isEmpty())
 		{
 			vCritical() << "not connecting to demo server" << demoServerHost << "without TLS since TLS is required";
-			message = tr("The demo can't be shown since it is not transmitted encrypted, "
-						 "but encrypted connections are required by the configuration.");
+			message = tr("Demo not possible without TLS on %1. Encrypted connections are required by the configuration.")
+						  .arg(demoServerHost);
 		}
 		else
 		{

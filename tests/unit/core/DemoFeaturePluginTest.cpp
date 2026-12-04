@@ -492,7 +492,7 @@ private Q_SLOTS:
 
 		const auto messageBox = visibleMessageBox();
 		QVERIFY(messageBox);
-		QVERIFY2(messageBox->text().contains(QLatin1String("encrypted connections are required")), qPrintable(messageBox->text()));
+		QVERIFY2(messageBox->text().contains(QLatin1String("Demo not possible without TLS on")), qPrintable(messageBox->text()));
 		QVERIFY(hasDemoWindow() == false);
 		messageBox->close();
 	}
