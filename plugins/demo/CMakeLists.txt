@@ -9,6 +9,8 @@ build_veyon_plugin(demo
 	DemoServer.cpp
 	DemoServerConnection.cpp
 	DemoServerProtocol.cpp
+	DemoServerPinRequest.cpp
+	DemoTls.cpp
 	DemoClient.cpp
 	DemoFeaturePlugin.h
 	DemoConfiguration.h
@@ -16,6 +18,8 @@ build_veyon_plugin(demo
 	DemoServer.h
 	DemoServerConnection.h
 	DemoServerProtocol.h
+	DemoServerPinRequest.h
+	DemoTls.h
 	DemoClient.h
 	demo.qrc
 	)
