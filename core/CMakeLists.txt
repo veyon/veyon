@@ -486,9 +486,18 @@ endif()
 
 target_link_libraries(veyon-core PUBLIC OpenSSL::SSL)
 
-if(VEYON_BUNDLED_LIBVNCCLIENT)
-	target_link_libraries(veyon-core PUBLIC vncclient)
+if(VEYON_PRIVATE_LIBVNCCLIENT)
+	# static bundled client next to a system LibVNCServer: linked in, its symbols are not exported
+	target_link_libraries(veyon-core PRIVATE vncclient)
 	target_include_directories(veyon-core PRIVATE ${VEYON_LIBVNCCLIENT_INCLUDE_DIRS})
+	# users of public headers with RFB protocol definitions (rfb/rfbproto.h, wire formats only) get the
+	# system ones, as without the bundled client
+	target_include_directories(veyon-core INTERFACE ${LibVNCServer_INCLUDE_DIRS})
+	if(NOT APPLE)
+		target_link_options(veyon-core PRIVATE "-Wl,--exclude-libs,$<TARGET_FILE_NAME:vncclient>")
+	endif()
+elseif(VEYON_BUNDLED_LIBVNCCLIENT)
+	target_link_libraries(veyon-core PUBLIC vncclient)
 else()
 	target_link_libraries(veyon-core PUBLIC LibVNC::LibVNCClient)
 endif()
