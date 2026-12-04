@@ -18,17 +18,12 @@ class ServiceConfigurationPage : public ConfigurationPage
 {
 	Q_OBJECT
 public:
-	static constexpr int HostCertificateStatusUpdateInterval = 10000;
-
 	ServiceConfigurationPage();
 	~ServiceConfigurationPage() override;
 
 	void resetWidgets() override;
 	void connectWidgetsToProperties() override;
 	void applyConfiguration() override;
-
-protected:
-	void showEvent(QShowEvent* event) override;
 
 public Q_SLOTS:
 	void startService();
@@ -37,7 +32,6 @@ public Q_SLOTS:
 
 private Q_SLOTS:
 	void updateServiceControl();
-	void updateHostCertificateStatus(bool force);
 	void updateVncServerPluginConfigurationWidget();
 
 private:
@@ -47,5 +41,4 @@ private:
 
 	QMap<Plugin::Uid, VncServerPluginInterface*> m_vncServerPluginInterfaces;
 	QWidget* m_vncServerPluginConfigurationWidget;
-	QString m_hostCertificateFileStamp;
 };
