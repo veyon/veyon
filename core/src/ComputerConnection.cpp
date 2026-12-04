@@ -241,7 +241,22 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice&
 	const auto vncConnection = connection->vncConnection();
 	const auto transportState = vncConnection->transportState();
 
-	const auto chosenAuthType = configuredAuthType;
+	auto chosenAuthType = configuredAuthType;
+
+	// key file authentication on TLS connections is bound to the server's certificate (05-tls.md §6b);
+	// a TLS server offering the unbound variant instead could relay the challenge of another server
+	if (configuredAuthType == RfbVeyonAuth::KeyFile && VncClientTransport::isEncrypted(transportState))
+	{
+		chosenAuthType = RfbVeyonAuth::KeyFileBound;
+		if (authTypes.contains(RfbVeyonAuth::KeyFileBound) == false && authTypes.contains(RfbVeyonAuth::KeyFile))
+		{
+			vWarning() << QThread::currentThreadId() << "server" << vncConnection->host()
+					   << "does not offer key file authentication bound to its certificate on a TLS connection"
+					   << "- not authenticating";
+			vncConnection->setTransportError(TlsError::DowngradeSuspected);
+			return false;
+		}
+	}
 
 	vDebug() << QThread::currentThreadId() << "chose authentication type:" << chosenAuthType;
 
@@ -313,6 +328,7 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice&
 	switch (chosenAuthType)
 	{
 	case RfbVeyonAuth::KeyFile:
+	case RfbVeyonAuth::KeyFileBound:
 		if (connection->authenticationCredentials().hasCredentials(AuthenticationCredentials::Type::PrivateKey))
 		{
 			VariantArrayMessage challengeReceiveMessage(&socketDevice, MaxMessageSize);
@@ -345,7 +361,21 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice&
 				return false;
 			}
 
-			const auto signature = key.signMessage(challenge, CryptoCore::DefaultSignatureAlgorithm);
+			auto signedMessage = challenge;
+			if (chosenAuthType == RfbVeyonAuth::KeyFileBound)
+			{
+				// the server certificate as seen by this connection: a relayed challenge of another
+				// server fails the verification there
+				const auto serverSpkiSha256 = vncConnection->peerSpkiSha256();
+				if (serverSpkiSha256.isEmpty())
+				{
+					vCritical() << QThread::currentThreadId() << "no server certificate for bound key file authentication";
+					return false;
+				}
+				signedMessage = CryptoCore::boundKeyAuthenticationMessage(challenge, serverSpkiSha256);
+			}
+
+			const auto signature = key.signMessage(signedMessage, CryptoCore::DefaultSignatureAlgorithm);
 
 			VariantArrayMessage challengeResponseMessage(&socketDevice, MaxMessageSize);
 			challengeResponseMessage.write(connection->authenticationCredentials().authenticationKeyName());
