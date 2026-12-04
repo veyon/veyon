@@ -1,0 +1,452 @@
+From 0f4d0fecf5e8f235bb054b5e97ecc6af5c227dd2 Mon Sep 17 00:00:00 2001
+From: Christian Beier <info@christianbeier.net>
+Date: Thu, 26 Nov 2026 12:19:43 +0100
+Subject: [PATCH 1/2] libvncclient: add sockOps vtable, route plain socket I/O
+ through it
+
+Add a struct rfbSocketOps (connect/read/write/close/wait) and a
+sockOps pointer in rfbClient, installed via the new
+rfbClientSetSocketOps() (NULL restores the default). rfbGetClient()
+sets rfbDefaultSocketOps, which contains the previous
+plain-BSD-socket code verbatim.
+
+The plain branch of ConnectToRFBServer, ReadFromRFBServer,
+WriteToRFBServer, WaitForMessage and the close in rfbClientCleanup
+now dispatch through sockOps, so native behavior is unchanged.
+
+This enables custom socket I/O: an application can install its
+own transport table after rfbGetClient(), e.g. WebSockets, QWebSockets,
+etc.
+
+Follow-up: real layering, i.e. letting the existing TLS / SASL
+layers read through sockOps (custom BIO / pull-push glue)
+instead of binding the fd directly.
+
+Closes #477
+re #240
+re #432
+
+(cherry picked from commit 7f88f91f38c2250bc27f8f6b9cdf796bb791bf03)
+---
+ include/rfb/rfbclient.h      |  36 +++++++++
+ src/libvncclient/rfbclient.c |  47 +++++++-----
+ src/libvncclient/sockets.c   | 141 +++++++++++++++++++++++------------
+ src/libvncclient/vncviewer.c |   7 +-
+ 4 files changed, 163 insertions(+), 68 deletions(-)
+
+diff --git a/include/rfb/rfbclient.h b/include/rfb/rfbclient.h
+index a974ff5f..3e8af58d 100644
+--- a/include/rfb/rfbclient.h
++++ b/include/rfb/rfbclient.h
+@@ -239,6 +239,25 @@ typedef char* (*GetUserProc)(struct _rfbClient* client);
+ typedef char* (*GetSASLMechanismProc)(struct _rfbClient* client, char* mechlist);
+ #endif /* LIBVNCSERVER_HAVE_SASL */
+ 
++/**
++ * Socket transport operations. libvncclient's plain socket I/O goes through
++ * these. Install a custom transport with rfbClientSetSocketOps() after
++ * rfbGetClient(); it defaults to rfbDefaultSocketOps (BSD sockets).
++ */
++typedef rfbSocket (*rfbSocketConnectProc)(struct _rfbClient* client, const char* hostname, int port);
++typedef int (*rfbSocketReadProc)(struct _rfbClient* client, char* buf, unsigned int len);
++typedef rfbBool (*rfbSocketWriteProc)(struct _rfbClient* client, const char* buf, unsigned int len);
++typedef void (*rfbSocketCloseProc)(struct _rfbClient* client);
++typedef int (*rfbSocketWaitProc)(struct _rfbClient* client, unsigned int usecs);
++
++typedef struct rfbSocketOps {
++	rfbSocketConnectProc connect;
++	rfbSocketReadProc read;
++	rfbSocketWriteProc write;
++	rfbSocketCloseProc close;
++	rfbSocketWaitProc wait;
++} rfbSocketOps;
++
+ typedef struct _rfbClient {
+ 	uint8_t* frameBuffer;
+ 	int width, height;
+@@ -489,6 +508,10 @@ typedef struct _rfbClient {
+ 
+         /* flag to indicate wheter updateRect is managed by lib or user */
+         rfbBool isUpdateRectManagedByLib;
++
++        /** Socket transport ops. Set via rfbClientSetSocketOps(); defaults
++         *  to rfbDefaultSocketOps in rfbGetClient(). */
++        const rfbSocketOps *sockOps;
+ } rfbClient;
+ 
+ /* cursor.c */
+@@ -810,6 +833,19 @@ extern rfbBool SameMachine(rfbSocket sock);
+  */
+ extern int WaitForMessage(rfbClient* client,unsigned int usecs);
+ 
++/* sockets.c / rfbclient.c */
++/** Default socket transport ops (plain BSD sockets), installed by rfbGetClient(). */
++extern const rfbSocketOps rfbDefaultSocketOps;
++extern rfbSocket rfbDefaultSocketConnect(rfbClient* client, const char* hostname, int port);
++extern int rfbDefaultSocketRead(rfbClient* client, char* buf, unsigned int len);
++extern rfbBool rfbDefaultSocketWrite(rfbClient* client, const char* buf, unsigned int len);
++extern void rfbDefaultSocketClose(rfbClient* client);
++extern int rfbDefaultSocketWait(rfbClient* client, unsigned int usecs);
++
++/* vncviewer.c */
++/** Install a custom socket transport ops table; NULL restores the default. */
++extern void rfbClientSetSocketOps(rfbClient* client, const rfbSocketOps* ops);
++
+ /* vncviewer.c */
+ /**
+  * Allocates and returns a pointer to an rfbClient structure. This will probably
+diff --git a/src/libvncclient/rfbclient.c b/src/libvncclient/rfbclient.c
+index 9c2f3497..d84dc0ab 100644
+--- a/src/libvncclient/rfbclient.c
++++ b/src/libvncclient/rfbclient.c
+@@ -286,6 +286,32 @@ IsUnixSocket(const char *name)
+ }
+ #endif
+ 
++/*
++ * Default socket transport connect op: plain BSD socket (TCP or UNIX socket).
++ */
++
++rfbSocket
++rfbDefaultSocketConnect(rfbClient* client, const char* hostname, int port)
++{
++#ifndef WIN32
++  if(IsUnixSocket(hostname))
++    /* serverHost is a UNIX socket. */
++    return ConnectClientToUnixSockWithTimeout(hostname, client->connectTimeout);
++#endif
++#ifdef LIBVNCSERVER_IPv6
++  return ConnectClientToTcpAddr6WithTimeout(hostname, port, client->connectTimeout);
++#else
++  unsigned int host;
++
++  /* serverHost is a hostname */
++  if (!StringToIPAddr(hostname, &host)) {
++    rfbClientLog("Couldn't convert '%s' to host address\n", hostname);
++    return RFB_INVALID_SOCKET;
++  }
++  return ConnectClientToTcpAddrWithTimeout(host, port, client->connectTimeout);
++#endif
++}
++
+ /*
+  * ConnectToRFBServer.
+  */
+@@ -324,26 +350,7 @@ ConnectToRFBServer(rfbClient* client,const char *hostname, int port)
+     return TRUE;
+   }
+ 
+-#ifndef WIN32
+-  if(IsUnixSocket(hostname))
+-    /* serverHost is a UNIX socket. */
+-    client->sock = ConnectClientToUnixSockWithTimeout(hostname, client->connectTimeout);
+-  else
+-#endif
+-  {
+-#ifdef LIBVNCSERVER_IPv6
+-    client->sock = ConnectClientToTcpAddr6WithTimeout(hostname, port, client->connectTimeout);
+-#else
+-    unsigned int host;
+-
+-    /* serverHost is a hostname */
+-    if (!StringToIPAddr(hostname, &host)) {
+-      rfbClientLog("Couldn't convert '%s' to host address\n", hostname);
+-      return FALSE;
+-    }
+-    client->sock = ConnectClientToTcpAddrWithTimeout(host, port, client->connectTimeout);
+-#endif
+-  }
++  client->sock = client->sockOps->connect(client, hostname, port);
+ 
+   if (client->sock == RFB_INVALID_SOCKET) {
+     rfbClientLog("Unable to connect to VNC server\n");
+diff --git a/src/libvncclient/sockets.c b/src/libvncclient/sockets.c
+index 1bd41818..9920a802 100644
+--- a/src/libvncclient/sockets.c
++++ b/src/libvncclient/sockets.c
+@@ -140,15 +140,9 @@ ReadFromRFBServer(rfbClient* client, char *out, unsigned int n)
+ #ifdef LIBVNCSERVER_HAVE_SASL
+       if (client->saslconn)
+         i = ReadFromSASL(client, client->buf + client->buffered, RFB_BUF_SIZE - client->buffered);
+-      else {
++      else
+ #endif /* LIBVNCSERVER_HAVE_SASL */
+-        i = read(client->sock, client->buf + client->buffered, RFB_BUF_SIZE - client->buffered);
+-#ifdef WIN32
+-	if (i < 0) errno=WSAGetLastError();
+-#endif
+-#ifdef LIBVNCSERVER_HAVE_SASL
+-      }
+-#endif
++        i = client->sockOps->read(client, client->buf + client->buffered, RFB_BUF_SIZE - client->buffered);
+   
+       if (i <= 0) {
+ 	if (i < 0) {
+@@ -194,7 +188,7 @@ ReadFromRFBServer(rfbClient* client, char *out, unsigned int n)
+         i = ReadFromSASL(client, out, n);
+       else
+ #endif
+-        i = read(client->sock, out, n);
++        i = client->sockOps->read(client, out, n);
+ 
+       if (i <= 0) {
+ 	if (i < 0) {
+@@ -249,9 +243,7 @@ hexdump:
+ rfbBool
+ WriteToRFBServer(rfbClient* client, const char *buf, unsigned int n)
+ {
+-  fd_set fds;
+   int i = 0;
+-  int j;
+   const char *obuf = buf;
+ #ifdef LIBVNCSERVER_HAVE_SASL
+   const char *output;
+@@ -284,38 +276,7 @@ WriteToRFBServer(rfbClient* client, const char *buf, unsigned int n)
+   }
+ #endif /* LIBVNCSERVER_HAVE_SASL */
+ 
+-  while (i < n) {
+-    j = write(client->sock, obuf + i, (n - i));
+-    if (j <= 0) {
+-      if (j < 0) {
+-#ifdef WIN32
+-	 errno=WSAGetLastError();
+-#endif
+-	if (errno == EWOULDBLOCK ||
+-#ifdef LIBVNCSERVER_ENOENT_WORKAROUND
+-		errno == ENOENT ||
+-#endif
+-		errno == EAGAIN) {
+-	  FD_ZERO(&fds);
+-	  FD_SET(client->sock,&fds);
+-
+-	  if (select(client->sock+1, NULL, &fds, NULL, NULL) <= 0) {
+-	    rfbClientErr("select\n");
+-	    return FALSE;
+-	  }
+-	  j = 0;
+-	} else {
+-	  rfbClientErr("write\n");
+-	  return FALSE;
+-	}
+-      } else {
+-	rfbClientLog("write failed\n");
+-	return FALSE;
+-      }
+-    }
+-    i += j;
+-  }
+-  return TRUE;
++  return client->sockOps->write(client, obuf, n);
+ }
+ 
+ 
+@@ -846,15 +807,93 @@ PrintInHex(char *buf, int len)
+ }
+ 
+ int WaitForMessage(rfbClient* client,unsigned int usecs)
++{
++  if (client->serverPort==-1)
++    /* playing back vncrec file */
++    return 1;
++
++  if(client->sock == RFB_INVALID_SOCKET) {
++      errno = EBADF;
++      return -1;
++  }
++
++  return client->sockOps->wait(client, usecs);
++}
++
++/*
++ * Default socket transport ops: plain BSD sockets.
++ */
++
++int
++rfbDefaultSocketRead(rfbClient* client, char* buf, unsigned int len)
++{
++  int i = read(client->sock, buf, len);
++#ifdef WIN32
++  if (i < 0) errno=WSAGetLastError();
++#endif
++  return i;
++}
++
++rfbBool
++rfbDefaultSocketWrite(rfbClient* client, const char* buf, unsigned int n)
++{
++  fd_set fds;
++  int i = 0;
++  int j;
++
++  while (i < n) {
++    j = write(client->sock, buf + i, (n - i));
++    if (j <= 0) {
++      if (j < 0) {
++#ifdef WIN32
++	 errno=WSAGetLastError();
++#endif
++	if (errno == EWOULDBLOCK ||
++#ifdef LIBVNCSERVER_ENOENT_WORKAROUND
++		errno == ENOENT ||
++#endif
++		errno == EAGAIN) {
++          if(client->sock == RFB_INVALID_SOCKET) {
++              errno = EBADF;
++              rfbClientErr("socket invalid\n");
++              return FALSE;
++          }
++
++	  FD_ZERO(&fds);
++	  FD_SET(client->sock,&fds);
++
++	  if (select(client->sock+1, NULL, &fds, NULL, NULL) <= 0) {
++	    rfbClientErr("select\n");
++	    return FALSE;
++	  }
++	  j = 0;
++	} else {
++	  rfbClientErr("write\n");
++	  return FALSE;
++	}
++      } else {
++	rfbClientLog("write failed\n");
++	return FALSE;
++      }
++    }
++    i += j;
++  }
++  return TRUE;
++}
++
++void
++rfbDefaultSocketClose(rfbClient* client)
++{
++  rfbCloseSocket(client->sock);
++}
++
++int
++rfbDefaultSocketWait(rfbClient* client, unsigned int usecs)
+ {
+   fd_set fds;
+   struct timeval timeout;
+   int num;
+ 
+-  if (client->serverPort==-1)
+-    /* playing back vncrec file */
+-    return 1;
+-  
+   timeout.tv_sec=(usecs/1000000);
+   timeout.tv_usec=(usecs%1000000);
+ 
+@@ -872,4 +911,12 @@ int WaitForMessage(rfbClient* client,unsigned int usecs)
+   return num;
+ }
+ 
++const rfbSocketOps rfbDefaultSocketOps = {
++  rfbDefaultSocketConnect,
++  rfbDefaultSocketRead,
++  rfbDefaultSocketWrite,
++  rfbDefaultSocketClose,
++  rfbDefaultSocketWait
++};
++
+ 
+diff --git a/src/libvncclient/vncviewer.c b/src/libvncclient/vncviewer.c
+index 28e369cb..293c29fc 100644
+--- a/src/libvncclient/vncviewer.c
++++ b/src/libvncclient/vncviewer.c
+@@ -248,6 +248,10 @@ static void initAppData(AppData* data) {
+ 	data->useRemoteCursor=FALSE;
+ }
+ 
++void rfbClientSetSocketOps(rfbClient* client, const rfbSocketOps* ops) {
++  client->sockOps = ops ? ops : &rfbDefaultSocketOps;
++}
++
+ rfbClient* rfbGetClient(int bitsPerSample,int samplesPerPixel,
+ 			int bytesPerPixel) {
+ #ifdef WIN32
+@@ -350,6 +354,7 @@ rfbClient* rfbGetClient(int bitsPerSample,int samplesPerPixel,
+   client->LockWriteToTLS = NULL;
+   client->UnlockWriteToTLS = NULL;
+   client->sock = RFB_INVALID_SOCKET;
++  rfbClientSetSocketOps(client, &rfbDefaultSocketOps);
+   client->listenSock = RFB_INVALID_SOCKET;
+   client->listenAddress = NULL;
+   client->listen6Sock = RFB_INVALID_SOCKET;
+@@ -555,7 +560,7 @@ void rfbClientCleanup(rfbClient* client) {
+ 	  free(client->vncRec);
+ 
+   if (client->sock != RFB_INVALID_SOCKET)
+-    rfbCloseSocket(client->sock);
++    client->sockOps->close(client);
+   if (client->listenSock != RFB_INVALID_SOCKET)
+     rfbCloseSocket(client->listenSock);
+   if (client->listen6Sock != RFB_INVALID_SOCKET)
+-- 
+2.43.0
+
+
+From ecddaac646525ed4e137f2aae4483b4cd42a4591 Mon Sep 17 00:00:00 2001
+From: Christian Beier <info@christianbeier.net>
+Date: Thu, 26 Nov 2026 13:13:23 +0100
+Subject: [PATCH 2/2] libvncclient: rename read,write rfbSocketOps to recv,send
+
+Fixes MinGW builds.
+
+(cherry picked from commit ef2d03936b2cc573d325a64ff72de9c9cc209cf3)
+---
+ include/rfb/rfbclient.h    | 4 ++--
+ src/libvncclient/sockets.c | 6 +++---
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/include/rfb/rfbclient.h b/include/rfb/rfbclient.h
+index 3e8af58d..f9822289 100644
+--- a/include/rfb/rfbclient.h
++++ b/include/rfb/rfbclient.h
+@@ -252,8 +252,8 @@ typedef int (*rfbSocketWaitProc)(struct _rfbClient* client, unsigned int usecs);
+ 
+ typedef struct rfbSocketOps {
+ 	rfbSocketConnectProc connect;
+-	rfbSocketReadProc read;
+-	rfbSocketWriteProc write;
++	rfbSocketReadProc recv;
++	rfbSocketWriteProc send;
+ 	rfbSocketCloseProc close;
+ 	rfbSocketWaitProc wait;
+ } rfbSocketOps;
+diff --git a/src/libvncclient/sockets.c b/src/libvncclient/sockets.c
+index 9920a802..fa231c1d 100644
+--- a/src/libvncclient/sockets.c
++++ b/src/libvncclient/sockets.c
+@@ -142,7 +142,7 @@ ReadFromRFBServer(rfbClient* client, char *out, unsigned int n)
+         i = ReadFromSASL(client, client->buf + client->buffered, RFB_BUF_SIZE - client->buffered);
+       else
+ #endif /* LIBVNCSERVER_HAVE_SASL */
+-        i = client->sockOps->read(client, client->buf + client->buffered, RFB_BUF_SIZE - client->buffered);
++        i = client->sockOps->recv(client, client->buf + client->buffered, RFB_BUF_SIZE - client->buffered);
+   
+       if (i <= 0) {
+ 	if (i < 0) {
+@@ -188,7 +188,7 @@ ReadFromRFBServer(rfbClient* client, char *out, unsigned int n)
+         i = ReadFromSASL(client, out, n);
+       else
+ #endif
+-        i = client->sockOps->read(client, out, n);
++        i = client->sockOps->recv(client, out, n);
+ 
+       if (i <= 0) {
+ 	if (i < 0) {
+@@ -276,7 +276,7 @@ WriteToRFBServer(rfbClient* client, const char *buf, unsigned int n)
+   }
+ #endif /* LIBVNCSERVER_HAVE_SASL */
+ 
+-  return client->sockOps->write(client, obuf, n);
++  return client->sockOps->send(client, obuf, n);
+ }
+ 
+ 
+-- 
+2.43.0
+
