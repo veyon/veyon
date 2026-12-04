@@ -40,6 +40,13 @@ void DemoServerConnection::run()
 {
 	vDebug() << m_socket->peerAddress().toString();
 
+	// one retry timer per connection: restarting it never adds a second chain of retries
+	QTimer protocolRetryTimer;
+	protocolRetryTimer.setSingleShot(true);
+	protocolRetryTimer.setInterval(ProtocolRetryTime);
+	connect(&protocolRetryTimer, &QTimer::timeout, this, &DemoServerConnection::processClient, Qt::DirectConnection);
+	m_protocolRetryTimer = &protocolRetryTimer;
+
 	connect(m_socket, &QTcpSocket::readyRead, this, &DemoServerConnection::processClient, Qt::DirectConnection);
 	connect(m_socket, &QTcpSocket::disconnected, this, &DemoServerConnection::quit);
 
@@ -53,6 +60,8 @@ void DemoServerConnection::run()
 	{
 		exec();
 	}
+
+	m_protocolRetryTimer = nullptr;
 
 	delete m_serverProtocol;
 	delete m_socket;
@@ -77,7 +86,7 @@ void DemoServerConnection::processClient()
 		// try again later in case we could not proceed because of
 		// external protocol dependencies or in case we're finished
 		// and already have RFB messages in receive queue
-		QTimer::singleShot(ProtocolRetryTime, m_socket, [this]() { processClient(); });
+		m_protocolRetryTimer->start();
 	}
 	else
 	{
