@@ -243,7 +243,7 @@ private:
 
 		bool authenticate(ScriptedServerDevice& device)
 		{
-			return ComputerConnection::authenticate(connection, device);
+			return ComputerConnection::authenticate(connection, connection->vncConnection(), device);
 		}
 
 		ComputerConnection* connection;

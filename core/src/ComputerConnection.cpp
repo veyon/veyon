@@ -157,19 +157,22 @@ rfbBool ComputerConnection::handleSecTypeVeyon(rfbClient* client, uint32_t authS
 	hookPrepareAuthentication(client);
 
 	auto connection = static_cast<ComputerConnection*>(VncConnection::clientData(client, ComputerConnectionTag));
-	if (connection == nullptr)
+	// from the client data of this thread: ComputerConnection::m_vncConnection is reset by
+	// stopAndDeleteLater() in the main thread, while the VncConnection lives until this thread ended
+	auto vncConnection = static_cast<VncConnection*>(VncConnection::clientData(client, VncConnection::VncConnectionTag));
+	if (connection == nullptr || vncConnection == nullptr)
 	{
 		return FALSE;
 	}
 
 	SocketDevice socketDevice(VncConnection::libvncClientDispatcher, client);
 
-	return authenticate(connection, socketDevice) ? TRUE : FALSE;
+	return authenticate(connection, vncConnection, socketDevice) ? TRUE : FALSE;
 }
 
 
 
-bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice& socketDevice)
+bool ComputerConnection::authenticate(ComputerConnection* connection, VncConnection* vncConnection, QIODevice& socketDevice)
 {
 	const auto proxy = connection->m_authenticationProxy;
 
@@ -232,29 +235,53 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice&
 
 	// only the type of the configured method (or the one requested through the authentication proxy),
 	// never a type the server prefers
-	const auto chosenAuthType = proxy ? proxy->initCredentials() : connection->veyonAuthType();
-	if (chosenAuthType == RfbVeyonAuth::Invalid)
+	const auto configuredAuthType = proxy ? proxy->initCredentials() : connection->veyonAuthType();
+	if (configuredAuthType == RfbVeyonAuth::Invalid)
 	{
 		return false;
 	}
 
-	if (authTypes.contains(chosenAuthType) == false)
-	{
-		vWarning() << QThread::currentThreadId() << "server does not offer authentication type" << chosenAuthType
-				   << "- offered:" << authTypes;
-		return false;
-	}
+	const auto transportState = vncConnection->transportState();
+
+	const auto chosenAuthType = configuredAuthType;
 
 	vDebug() << QThread::currentThreadId() << "chose authentication type:" << chosenAuthType;
 
 	// downgrade guard (05-tls.md §6b): a pinned host speaking plain RFB may be an attacker in the
 	// middle, so no credentials go to it
 	if ((chosenAuthType == RfbVeyonAuth::KeyFile || chosenAuthType == RfbVeyonAuth::Logon) &&
-		connection->vncConnection()->isDowngradeSuspected())
+		vncConnection->isDowngradeSuspected())
 	{
-		vWarning() << QThread::currentThreadId() << "pinned host" << connection->vncConnection()->host()
+		vWarning() << QThread::currentThreadId() << "pinned host" << vncConnection->host()
 				   << "connected without TLS - not authenticating";
-		connection->vncConnection()->setTransportError(TlsError::DowngradeSuspected);
+		vncConnection->setTransportError(TlsError::DowngradeSuspected);
+		return false;
+	}
+
+	// credential rule (05-tls.md §6): the logon password only goes to a server with verified identity,
+	// unless TLS/AllowCredentialsOverUnverifiedChannel allows otherwise
+	if (chosenAuthType == RfbVeyonAuth::Logon)
+	{
+		if (vncConnection->allowsLogonCredentials() == false)
+		{
+			vWarning() << QThread::currentThreadId() << "refusing to send logon password to" << vncConnection->host()
+					   << "over a channel without verified server identity (" << transportState << ")";
+			vncConnection->setTransportError(TlsError::CredentialsRefused);
+			return false;
+		}
+
+		if (transportState != TransportState::TlsVerified)
+		{
+			vWarning() << QThread::currentThreadId() << "sending logon password to" << vncConnection->host()
+					   << "over a channel without verified server identity (" << transportState
+					   << "; no trust anchor configured or legacy override)";
+		}
+	}
+
+	if (authTypes.contains(chosenAuthType) == false)
+	{
+		vWarning() << QThread::currentThreadId() << "server does not offer authentication type" << chosenAuthType
+				   << "- offered:" << authTypes;
 		return false;
 	}
 

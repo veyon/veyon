@@ -61,7 +61,8 @@ public:
 
 	// client side of the Veyon authentication on the connected socketDevice; called by libvncclient
 	// for the Veyon security type, public for tests
-	[[nodiscard]] static bool authenticate(ComputerConnection* connection, QIODevice& socketDevice);
+	[[nodiscard]] static bool authenticate(ComputerConnection* connection, VncConnection* vncConnection,
+										   QIODevice& socketDevice);
 
 	static constexpr auto ComputerConnectionTag = 0xFE14A11;
 	static constexpr auto MaxAuthTypeCount = 32;
