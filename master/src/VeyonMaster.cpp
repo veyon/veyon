@@ -12,6 +12,7 @@
 #include "MainWindow.h"
 #include "MonitoringMode.h"
 #include "PluginManager.h"
+#include "TransportStateInfo.h"
 #include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
@@ -60,6 +61,8 @@ VeyonMaster::VeyonMaster(QObject* parent) :
 	m_computerMonitoringModel->sort(0);
 
 	m_mainWindow = new MainWindow(*this);
+
+	connect(&m_localSessionControlInterface, &ComputerController::stateChanged, this, &VeyonMaster::checkLocalServer);
 }
 
 
@@ -74,6 +77,32 @@ VeyonMaster::~VeyonMaster()
 
 	m_userConfiguration->flushStore();
 	delete m_userConfiguration;
+}
+
+
+
+void VeyonMaster::checkLocalServer()
+{
+	if (m_localServerWarningShown)
+	{
+		return;
+	}
+
+	const auto problem = TransportStateInfo::localServerProblem(m_localSessionControlInterface.state(),
+																m_localSessionControlInterface.transportError());
+	if (problem.isEmpty())
+	{
+		return;
+	}
+
+	m_localServerWarningShown = true;
+	vWarning() << "local Veyon Server not usable:" << problem;
+
+	auto messageBox = new QMessageBox(QMessageBox::Warning, tr("Veyon Server on this computer"), problem,
+									  QMessageBox::Ok, m_mainWindow);
+	messageBox->setAttribute(Qt::WA_DeleteOnClose);
+	messageBox->setWindowModality(Qt::NonModal);
+	messageBox->show();
 }
 
 

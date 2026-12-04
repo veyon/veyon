@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "pki/TlsError.h"
 #include "TransportStateInfo.h"
+#include "pki/TlsError.h"
 
 
 TransportStateInfo::Icon TransportStateInfo::icon(TransportState state, TlsError error, bool plainLoopback)
@@ -100,6 +100,37 @@ QString TransportStateInfo::failureText(TlsError error)
 
 	// teachers make no trust decisions (05-tls.md §5.6), the error code is in the tooltip
 	return tr("Security problem – please contact your administrator");
+}
+
+
+
+QString TransportStateInfo::localServerProblem(VncConnection::State state, TlsError error)
+{
+	switch (state)
+	{
+	case VncConnection::State::HostOffline:
+	case VncConnection::State::HostNameResolutionFailed:
+	case VncConnection::State::ServerNotRunning:
+	case VncConnection::State::ConnectionFailed:
+		return tr("The Veyon Server on this computer is not running or not reachable. Please start Veyon Service. "
+				  "Until then the directory service and the demo are not available.");
+	case VncConnection::State::AuthenticationFailed:
+		return tr("The Veyon Server on this computer did not accept the authentication. "
+				  "Until this is fixed the directory service and the demo are not available.");
+	case VncConnection::State::AccessControlFailed:
+		return tr("Access to the Veyon Server on this computer was denied by the access control rules. "
+				  "Until this is fixed the directory service and the demo are not available.");
+	case VncConnection::State::TransportSecurityFailed:
+		return tr("%1 (%2). Until this is fixed the directory service and the demo are not available.")
+			.arg(failureText(error), tlsErrorCode(error));
+	case VncConnection::State::None:
+	case VncConnection::State::Disconnected:
+	case VncConnection::State::Connecting:
+	case VncConnection::State::Connected:
+		break;
+	}
+
+	return {};
 }
 
 

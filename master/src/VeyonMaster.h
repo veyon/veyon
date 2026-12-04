@@ -83,6 +83,9 @@ public Q_SLOTS:
 private:
 	void shutdown();
 
+	// non-modal warning if the Veyon Server of this computer can't be used, once per start
+	void checkLocalServer();
+
 	FeatureList featureList() const;
 
 	UserConfiguration* m_userConfiguration;
@@ -94,6 +97,7 @@ private:
 	ComputerController m_localSessionControlInterface;
 
 	MainWindow* m_mainWindow;
+	bool m_localServerWarningShown{false};
 
 	Feature::Uid m_currentMode;
 };
