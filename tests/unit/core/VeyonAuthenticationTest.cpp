@@ -418,6 +418,109 @@ private Q_SLOTS:
 		credentials.setLogonUsername(QString::fromLatin1(Username));
 		credentials.setLogonPassword(AuthenticationCredentials::Password(QByteArray(Password)));
 		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::LogonAuthentication);
+		VeyonCore::config().setTlsAllowCredentialsOverUnverifiedChannel(VeyonCore::TlsCredentialPolicy::Auto);
+		VeyonCore::config().setTlsPinnedFingerprints({});
+	}
+
+	// ----- KeyFileBound (05-tls.md §6b)
+
+	// signatures of the bound (v2) and the unbound (v1) variant never verify as each other
+	void boundKeyAuthenticationMessage()
+	{
+		const auto challenge = CryptoCore::generateChallenge();
+		const auto spkiSha256 = QByteArray(32, 's');
+		const auto otherSpkiSha256 = QByteArray(32, 'o');
+
+		const auto message = CryptoCore::boundKeyAuthenticationMessage(challenge, spkiSha256);
+		QCOMPARE(message, QByteArrayLiteral("veyon-keyauth-v2") + QByteArray(1, 0) + challenge + spkiSha256);
+
+		auto publicKey = m_privateKey.toPublicKey();
+		const auto v1Signature = m_privateKey.signMessage(challenge, CryptoCore::DefaultSignatureAlgorithm);
+		const auto v2Signature = m_privateKey.signMessage(message, CryptoCore::DefaultSignatureAlgorithm);
+
+		QVERIFY(publicKey.verifyMessage(challenge, v1Signature, CryptoCore::DefaultSignatureAlgorithm));
+		QVERIFY(publicKey.verifyMessage(message, v2Signature, CryptoCore::DefaultSignatureAlgorithm));
+		// v2 signature with v1 verification and vice versa
+		QVERIFY(publicKey.verifyMessage(challenge, v2Signature, CryptoCore::DefaultSignatureAlgorithm) == false);
+		QVERIFY(publicKey.verifyMessage(message, v1Signature, CryptoCore::DefaultSignatureAlgorithm) == false);
+		// another server's certificate
+		QVERIFY(publicKey.verifyMessage(CryptoCore::boundKeyAuthenticationMessage(challenge, otherSpkiSha256), v2Signature,
+										CryptoCore::DefaultSignatureAlgorithm) == false);
+	}
+
+	// the master never chooses KeyFileBound without TLS (here: no transport at all)
+	void masterKeyFileBoundOnlyOnTls()
+	{
+		setKeyFileCredentials();
+		ScriptedServerDevice device(authTypesMessage({AuthType::KeyFileBound}) + ackMessage() +
+									serverMessage({CryptoCore::generateChallenge()}));
+		QCOMPARE(Connection(AuthType::KeyFile).authenticate(device), false);
+		QVERIFY(device.clientData().isEmpty());
+	}
+
+	void serverAuthTypes_data()
+	{
+		QTest::addColumn<VeyonCore::AuthenticationMethod>("method");
+		QTest::addColumn<VeyonCore::TlsCredentialPolicy>("credentialPolicy");
+		QTest::addColumn<bool>("trustAnchor");
+		QTest::addColumn<QList<AuthType>>("plain");
+		QTest::addColumn<QList<AuthType>>("tls");
+
+		using Method = VeyonCore::AuthenticationMethod;
+		using Policy = VeyonCore::TlsCredentialPolicy;
+		const QList<AuthType> none{};
+
+		// the server never offers KeyFile on TLS, and KeyFileBound only there
+		QTest::newRow("key file") << Method::KeyFileAuthentication << Policy::Auto << false
+								  << QList<AuthType>{AuthType::KeyFile} << QList<AuthType>{AuthType::KeyFileBound};
+		QTest::newRow("key file, never") << Method::KeyFileAuthentication << Policy::Never << true
+										 << QList<AuthType>{AuthType::KeyFile} << QList<AuthType>{AuthType::KeyFileBound};
+		// Logon without TLS only where the master's rule may send the password (05-tls.md §7)
+		QTest::newRow("logon, auto") << Method::LogonAuthentication << Policy::Auto << false
+									 << QList<AuthType>{AuthType::Logon} << QList<AuthType>{AuthType::Logon};
+		QTest::newRow("logon, auto, trust anchor") << Method::LogonAuthentication << Policy::Auto << true
+												   << none << QList<AuthType>{AuthType::Logon};
+		QTest::newRow("logon, never") << Method::LogonAuthentication << Policy::Never << false
+									  << none << QList<AuthType>{AuthType::Logon};
+		QTest::newRow("logon, always") << Method::LogonAuthentication << Policy::Always << true
+									   << QList<AuthType>{AuthType::Logon} << QList<AuthType>{AuthType::Logon};
+	}
+
+	void serverAuthTypes()
+	{
+		QFETCH(VeyonCore::AuthenticationMethod, method);
+		QFETCH(VeyonCore::TlsCredentialPolicy, credentialPolicy);
+		QFETCH(bool, trustAnchor);
+		QFETCH(QList<AuthType>, plain);
+		QFETCH(QList<AuthType>, tls);
+
+		VeyonCore::config().setAuthenticationMethod(method);
+		VeyonCore::config().setTlsAllowCredentialsOverUnverifiedChannel(credentialPolicy);
+		if (trustAnchor)
+		{
+			VeyonCore::config().setTlsPinnedFingerprints({QStringLiteral("pc01.school.example=sha256:") +
+														  QString(64, QLatin1Char('a'))});
+		}
+
+		const ServerAuthenticationManager authenticationManager(nullptr);
+		QCOMPARE(authenticationManager.supportedAuthTypes(false), plain);
+		QCOMPARE(authenticationManager.supportedAuthTypes(true), tls);
+		// plain connections from this computer (LocalCredentialsVerifier) as TLS ones
+		QCOMPARE(authenticationManager.supportedAuthTypes(false, true),
+				 method == VeyonCore::AuthenticationMethod::LogonAuthentication ? tls : plain);
+	}
+
+	// a master choosing KeyFileBound on a plain connection: not offered, closed
+	void serverKeyFileBoundNotOnPlain()
+	{
+		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
+		ServerAuthenticationManager authenticationManager(nullptr);
+		ServerConnection server(authenticationManager);
+
+		QCOMPARE(server.startHandshake(), (QVariantList{1, int(AuthType::KeyFile)}));
+		server.sendToServer(serverMessage({int(AuthType::KeyFileBound), QString::fromLatin1(Username)}));
+		QVERIFY(server.isClosed());
+		QVERIFY(server.client.authState() != VncServerClient::AuthState::Successful);
 	}
 
 	// ----- master
@@ -487,8 +590,8 @@ private Q_SLOTS:
 		// the configured type is chosen wherever the server lists it
 		QTest::newRow("only") << QList<int>{AuthType::Logon};
 		QTest::newRow("last") << QList<int>{AuthType::KeyFile, AuthType::Token, AuthType::Logon};
-		// unknown types (e.g. KeyFileBound = 6 of a newer server) are ignored
-		QTest::newRow("unknown types") << QList<int>{6, 99, AuthType::Logon};
+		// types of a newer server and KeyFileBound (not configured, and only on TLS) are ignored
+		QTest::newRow("unknown types") << QList<int>{AuthType::KeyFileBound, 99, AuthType::Logon};
 		QTest::newRow("maximum count") << QList<int>(ComputerConnection::MaxAuthTypeCount, AuthType::Logon);
 	}
 

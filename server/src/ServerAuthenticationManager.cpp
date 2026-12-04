@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QSslSocket>
+
 #include "AuthenticationCredentials.h"
 #include "CryptoCore.h"
 #include "Paths.h"
@@ -8,6 +10,7 @@
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
 #include "VncClientTransport.h"
+#include "pki/TlsPeerVerifier.h"
 #include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
@@ -25,7 +28,9 @@ QVector<RfbVeyonAuth::Type> ServerAuthenticationManager::supportedAuthTypes(bool
 
 	if (VeyonCore::config().authenticationMethod() == VeyonCore::AuthenticationMethod::KeyFileAuthentication)
 	{
-		authTypes.append(RfbVeyonAuth::KeyFile);
+		// only the variant bound to this server's certificate on TLS connections (05-tls.md §6b; only
+		// 4.12 masters speak TLS), the unbound one for 4.11 masters on plain connections
+		authTypes.append(secureTransport ? RfbVeyonAuth::KeyFileBound : RfbVeyonAuth::KeyFile);
 	}
 
 	if (VeyonCore::config().authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication)
@@ -67,7 +72,11 @@ void ServerAuthenticationManager::processAuthenticationMessage(VncServerClient* 
 	{
 		// authentication via DSA-challenge/-response
 	case RfbVeyonAuth::KeyFile:
-		client->setAuthState(performKeyAuthentication(client, message));
+		client->setAuthState(performKeyAuthentication(client, message, false));
+		break;
+
+	case RfbVeyonAuth::KeyFileBound:
+		client->setAuthState(performKeyAuthentication(client, message, true));
 		break;
 
 	case RfbVeyonAuth::Logon:
@@ -97,8 +106,22 @@ void ServerAuthenticationManager::processAuthenticationMessage(VncServerClient* 
 
 
 
+QByteArray ServerAuthenticationManager::serverSpkiSha256(const QIODevice* device)
+{
+	const auto socket = qobject_cast<const QSslSocket*>(device);
+	if (socket == nullptr || socket->isEncrypted() == false)
+	{
+		return {};
+	}
+
+	return TlsPeerVerifier::spkiSha256(socket->localCertificate());
+}
+
+
+
 VncServerClient::AuthState ServerAuthenticationManager::performKeyAuthentication(VncServerClient* client,
-																				 VariantArrayMessage& message)
+																				 VariantArrayMessage& message,
+																				 bool boundToServerCertificate)
 {
 	switch (client->authState())
 	{
@@ -146,7 +169,22 @@ VncServerClient::AuthState ServerAuthenticationManager::performKeyAuthentication
 		}
 
 		vDebug() << "loaded public key from" << publicKeyPath;
-		if (publicKey.verifyMessage(client->challenge(), signature, CryptoCore::DefaultSignatureAlgorithm) == false)
+
+		auto signedMessage = client->challenge();
+		if (boundToServerCertificate)
+		{
+			// the master signed the certificate it saw: a challenge relayed through another server
+			// fails here (05-tls.md §6b)
+			const auto spkiSha256 = serverSpkiSha256(message.ioDevice());
+			if (spkiSha256.isEmpty())
+			{
+				vWarning() << "no server certificate for bound key file authentication";
+				return VncServerClient::AuthState::Failed;
+			}
+			signedMessage = CryptoCore::boundKeyAuthenticationMessage(client->challenge(), spkiSha256);
+		}
+
+		if (publicKey.verifyMessage(signedMessage, signature, CryptoCore::DefaultSignatureAlgorithm) == false)
 		{
 			vWarning() << "FAIL";
 			return VncServerClient::AuthState::Failed;
