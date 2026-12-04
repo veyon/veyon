@@ -47,6 +47,8 @@ ComputerController::ComputerController(const Computer& computer, int port, QObje
 
 ComputerController::~ComputerController()
 {
+	// no signals of an object being destroyed
+	blockSignals(true);
 	stop();
 }
 
@@ -122,6 +124,20 @@ void ComputerController::stop()
 	m_connectionWatchdogTimer.stop();
 
 	m_state = State::Disconnected;
+
+	// a new connection starts at Unknown and only reports changes (e.g. not for an unreachable host)
+	lock();
+	const auto transportChanged = m_transportState != TransportState::Unknown || m_transportError != TlsError::None ||
+		m_verifiedHostName.isEmpty() == false;
+	m_transportState = TransportState::Unknown;
+	m_transportError = TlsError::None;
+	m_verifiedHostName.clear();
+	unlock();
+
+	if (transportChanged)
+	{
+		Q_EMIT transportStateChanged();
+	}
 }
 
 
