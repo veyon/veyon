@@ -82,6 +82,21 @@ std::optional<DirectoryObjectList> RemoteObjectDirectory::tryQueryParents(const 
 
 
 
+void RemoteObjectDirectory::retry()
+{
+	if (m_status == Status::Failed && m_updatePending == false)
+	{
+		clearError();
+		// the error label stays until the broker answers
+		setStatus(Status::Connecting);
+		replaceObjects({DirectoryObject(DirectoryObject::Type::Label, tr("Connecting to directory service…"))}, rootObject());
+		setObjectPopulated(rootObject());
+		update();
+	}
+}
+
+
+
 void RemoteObjectDirectory::update()
 {
 	if (m_updatePending)
@@ -90,6 +105,14 @@ void RemoteObjectDirectory::update()
 	}
 
 	m_updatePending = true;
+
+	if (m_status == Status::Idle)
+	{
+		// busy item until the first answer; a later failure replaces it by the error label
+		setStatus(Status::Connecting);
+		replaceObjects({DirectoryObject(DirectoryObject::Type::Label, tr("Connecting to directory service…"))}, rootObject());
+		setObjectPopulated(rootObject());
+	}
 
 	const QPointer<RemoteObjectDirectory> directory(this);
 	m_client->requestListAsync(Command::DirectoryUpdate, {},
@@ -109,6 +132,7 @@ void RemoteObjectDirectory::update()
 		}
 
 		directory->clearError();
+		directory->setStatus(Status::Ready);
 		directory->m_generation = reply.arguments.value(Key::Generation).toInt();
 		directory->replaceObjects(*objects, directory->rootObject());
 		directory->setObjectPopulated(directory->rootObject());
@@ -175,10 +199,22 @@ void RemoteObjectDirectory::setError(const QString& errorString)
 	}
 
 	m_errorString = message;
+	setStatus(Status::Failed);
 
 	// persistent, visible error state instead of the (possibly stale) objects
 	replaceObjects({DirectoryObject(DirectoryObject::Type::Label, tr("Directory not available: %1").arg(message))}, rootObject());
 	setObjectPopulated(rootObject());
+}
+
+
+
+void RemoteObjectDirectory::setStatus(Status status)
+{
+	if (m_status != status)
+	{
+		m_status = status;
+		Q_EMIT statusChanged();
+	}
 }
 
 

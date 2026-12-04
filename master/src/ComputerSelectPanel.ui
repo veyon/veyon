@@ -29,6 +29,16 @@
     </widget>
    </item>
    <item>
+    <widget class="QPushButton" name="retryDirectoryButton">
+     <property name="text">
+      <string>Retry</string>
+     </property>
+     <property name="visible">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
     <widget class="QLineEdit" name="filterLineEdit">
      <property name="placeholderText">
       <string>Search computers</string>

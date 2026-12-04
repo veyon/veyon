@@ -9,6 +9,9 @@
 #include "ComputerSelectPanel.h"
 #include "DirectoryObjectModel.h"
 #include "LocationDialog.h"
+#include "ObjectDirectory.h"
+#include "ObjectDirectoryManager.h"
+#include "RemoteObjectDirectory.h"
 #include "VeyonConfiguration.h"
 
 #include "ui_ComputerSelectPanel.h"
@@ -40,6 +43,19 @@ ComputerSelectPanel::ComputerSelectPanel(ComputerManager& computerManager, QWidg
 									  VeyonCore::config().allowAddingHiddenLocations());
 
 	ui->filterLineEdit->setHidden(VeyonCore::config().hideComputerFilter());
+
+	// the directory is read through the directory service: offer to retry if it is not available
+	ui->retryDirectoryButton->setVisible(false);
+	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(VeyonCore::objectDirectoryManager().configuredDirectory());
+	if (remoteDirectory)
+	{
+		const auto updateRetryButton = [this, remoteDirectory]() {
+			ui->retryDirectoryButton->setVisible(remoteDirectory->status() == RemoteObjectDirectory::Status::Failed);
+		};
+		connect(remoteDirectory, &RemoteObjectDirectory::statusChanged, this, updateRetryButton);
+		connect(ui->retryDirectoryButton, &QPushButton::clicked, remoteDirectory, &RemoteObjectDirectory::retry);
+		updateRetryButton();
+	}
 
 	connect(ui->filterLineEdit, &QLineEdit::textChanged,
 			this, &ComputerSelectPanel::updateFilter);

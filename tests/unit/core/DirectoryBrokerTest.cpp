@@ -1133,7 +1133,9 @@ private Q_SLOTS:
 		QVERIFY(qobject_cast<RemoteObjectDirectory*>(directory.get()) != nullptr);
 
 		directory->update();
-		QVERIFY(QTest::qWaitFor([&directory]() { return directory->childCount(directory->rootId()) > 0; }, 2000));
+		QVERIFY(QTest::qWaitFor([&directory]() {
+			return qobject_cast<RemoteObjectDirectory*>(directory.get())->status() == RemoteObjectDirectory::Status::Failed;
+		}, 2000));
 
 		// visible error state, no backend instantiation
 		const auto& objects = directory->objects(directory->rootObject());
@@ -1163,9 +1165,18 @@ private Q_SLOTS:
 		const auto client = std::make_shared<TestBrokerClient>(service.get());
 
 		RemoteObjectDirectory directory(client, nullptr);
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Idle);
+		QSignalSpy statusChanged(&directory, &RemoteObjectDirectory::statusChanged);
 		directory.update();
+		// busy item until the broker answers (09-ui.md §7)
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Connecting);
+		QCOMPARE(directory.objects(directory.rootObject()).size(), 1);
+		QCOMPARE(directory.objects(directory.rootObject()).first().type(), DirectoryObject::Type::Label);
+		QVERIFY(directory.objects(directory.rootObject()).first().name().contains(QLatin1String("Connecting to directory service")));
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 2; }, 2000));
 		QVERIFY(directory.errorString().isEmpty());
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Ready);
+		QCOMPARE(statusChanged.count(), 2);
 		QCOMPARE(directory.generation(), 1);
 
 		const auto location = directory.objects(directory.rootObject()).first();
@@ -1195,12 +1206,20 @@ private Q_SLOTS:
 		directory.update();
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.errorString().isEmpty() == false; }, 2000));
 		QCOMPARE(directory.objects(directory.rootObject()).size(), 1);
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Failed);
 		QVERIFY(directory.tryQueryParents(host).has_value() == false);
 		QVERIFY(directory.queryObjectAttribute(host.uid(), DirectoryObject::Attribute::MacAddress).isValid() == false);
 
+		// retry shows the busy item, as long as the broker is not available the error again
+		directory.retry();
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Connecting);
+		QVERIFY(directory.errorString().isEmpty());
+		QVERIFY(directory.objects(directory.rootObject()).first().name().contains(QLatin1String("Connecting to directory service")));
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
+
 		// and recovers
 		client->available = true;
-		directory.update();
+		directory.retry();
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.errorString().isEmpty(); }, 2000));
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 2; }, 2000));
 	}

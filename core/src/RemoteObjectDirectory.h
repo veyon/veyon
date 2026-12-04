@@ -34,6 +34,21 @@ public:
 	void update() override;
 	void fetchObjects(const DirectoryObject& object) override;
 
+	enum class Status {
+		Idle,		// nothing requested yet
+		Connecting, // first update pending: the root contains a busy label
+		Ready,
+		Failed, // the root contains an error label, see errorString()
+	};
+
+	Status status() const
+	{
+		return m_status;
+	}
+
+	// asks the broker again after a failure, showing the busy label meanwhile
+	void retry();
+
 	// empty while the broker answers
 	const QString& errorString() const
 	{
@@ -46,6 +61,7 @@ public:
 	}
 
 private:
+	void setStatus(Status status);
 	void setError(const QString& errorString);
 	void clearError();
 
@@ -57,4 +73,8 @@ private:
 	QSet<DirectoryObject::Uid> m_pendingFetches;
 	QString m_errorString;
 	int m_generation = -1;
+	Status m_status = Status::Idle;
+
+Q_SIGNALS:
+	void statusChanged();
 };
