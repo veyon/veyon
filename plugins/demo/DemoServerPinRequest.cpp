@@ -21,7 +21,7 @@ DemoServerPinRequest::DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, 
 
 void DemoServerPinRequest::setTransportState(TransportState transportState)
 {
-	if (m_finished)
+	if (m_state != State::Waiting)
 	{
 		return;
 	}
@@ -57,7 +57,7 @@ void DemoServerPinRequest::setTransportState(TransportState transportState)
 
 void DemoServerPinRequest::handleServerStatus(const QString& pin, DemoTls::ServerError error)
 {
-	if (m_finished)
+	if (m_state != State::Waiting)
 	{
 		return;
 	}
@@ -99,20 +99,56 @@ QString DemoServerPinRequest::serverErrorMessage(DemoTls::ServerError error)
 
 
 
+void DemoServerPinRequest::addDemoClientStarts(const DemoClientStarts& demoClientStarts)
+{
+	switch (m_state)
+	{
+	case State::Waiting:
+		m_pendingDemoClientStarts.append(demoClientStarts);
+		break;
+	case State::Ready:
+		Q_EMIT startDemoClients(demoClientStarts, m_pin);
+		break;
+	case State::Failed:
+		break;
+	}
+}
+
+
+
+void DemoServerPinRequest::removeComputerControllers(const ComputerControllerList& computerControllers)
+{
+	for (auto& demoClientStart : m_pendingDemoClientStarts)
+	{
+		for (const auto& computerController : computerControllers)
+		{
+			demoClientStart.computerControllers.removeAll(computerController);
+		}
+	}
+
+	m_pendingDemoClientStarts.removeIf([](const DemoClientStart& demoClientStart) {
+		return demoClientStart.computerControllers.isEmpty();
+	});
+}
+
+
+
 void DemoServerPinRequest::finish(const QString& pin)
 {
-	m_finished = true;
+	m_state = State::Ready;
+	m_pin = pin;
 	m_timeoutTimer.stop();
 
-	Q_EMIT ready(pin);
+	Q_EMIT startDemoClients(std::exchange(m_pendingDemoClientStarts, {}), m_pin);
 }
 
 
 
 void DemoServerPinRequest::fail(const QString& message)
 {
-	m_finished = true;
+	m_state = State::Failed;
 	m_timeoutTimer.stop();
+	m_pendingDemoClientStarts.clear();
 
 	Q_EMIT failed(message);
 }

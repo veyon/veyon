@@ -3,6 +3,7 @@
 
 #include <QApplication>
 #include <QBuffer>
+#include <QDir>
 #include <QMessageBox>
 #include <QSet>
 #include <QSettings>
@@ -12,13 +13,18 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "AuthenticationCredentials.h"
 #include "Certificate.h"
+#include "ComputerController.h"
 #include "CryptoCore.h"
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "FeatureWorkerManager.h"
 #include "MessageContext.h"
+#include "TestVeyonServer.h"
+#include "TlsTestHostCredentials.h"
 #include "VeyonConfiguration.h"
+#include "VeyonMasterInterface.h"
 #include "VeyonServerInterface.h"
 #include "VeyonWorkerInterface.h"
 #include "pki/TlsClientPolicy.h"
@@ -63,6 +69,32 @@ enum class Command {
 QString argumentKey(Argument argument)
 {
 	return QString::number(static_cast<int>(argument));
+}
+
+constexpr int Timeout = 15000;
+constexpr auto KeyName = "teacher";
+
+// the feature messages in what a master sent, skipping RFB client messages in between
+QList<FeatureMessage> parseFeatureMessages(const QByteArray& data)
+{
+	QList<FeatureMessage> messages;
+	for (qsizetype i = 0; i < data.size(); ++i)
+	{
+		if (quint8(data.at(i)) != FeatureMessage::RfbMessageType)
+		{
+			continue;
+		}
+		QBuffer buffer;
+		buffer.setData(data.mid(i + 1));
+		buffer.open(QIODevice::ReadOnly);
+		FeatureMessage message;
+		if (message.isReadyForReceive(&buffer) && message.receive(&buffer) && message.featureUid().isNull() == false)
+		{
+			messages.append(message);
+			i += buffer.pos();
+		}
+	}
+	return messages;
 }
 
 quint16 unusedPort()
@@ -147,6 +179,59 @@ private:
 
 
 
+// the master: the local session is the demo server host when sharing the own screen
+class TestMaster : public VeyonMasterInterface
+{
+	Q_OBJECT
+public:
+	TestMaster(const ComputerController::Pointer& localSessionController, const ComputerControllerList& computerControllers) :
+		VeyonMasterInterface(nullptr),
+		m_localSessionController(localSessionController),
+		m_computerControllers(computerControllers)
+	{
+	}
+
+	QWidget* mainWindow() override
+	{
+		return nullptr;
+	}
+
+	Configuration::Object* userConfigurationObject() override
+	{
+		return nullptr;
+	}
+
+	void reloadSubFeatures() override
+	{
+	}
+
+	ComputerController& localSessionControlInterface() override
+	{
+		return *m_localSessionController;
+	}
+
+	const ComputerControllerList& allComputerControllers() const override
+	{
+		return m_computerControllers;
+	}
+
+	ComputerControllerList selectedComputerControllers() const override
+	{
+		return {};
+	}
+
+	ComputerControllerList filteredComputerControllers() const override
+	{
+		return m_computerControllers;
+	}
+
+private:
+	const ComputerController::Pointer m_localSessionController;
+	const ComputerControllerList m_computerControllers;
+};
+
+
+
 class DemoFeaturePluginTest : public QObject
 {
 	Q_OBJECT
@@ -189,6 +274,48 @@ private:
 		const auto certificate = Veyon::Crypto::Certificate::fromDer(socket.peerCertificate().toDer());
 		socket.abort();
 		return certificate.has_value() ? certificate->spkiFingerprint() : QString{};
+	}
+
+	void requireTls()
+	{
+		if (VeyonCore::isTlsAvailable() == false || m_hostCredentials.has_value() == false)
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+	}
+
+	TlsServerPolicy serverPolicy() const
+	{
+		auto policy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Optional, &*m_hostCredentials);
+		policy.sniffTimeoutMs = 100;
+		return policy;
+	}
+
+	// a master connection over TLS (no trust anchor: TlsUnverified)
+	static ComputerController::Pointer startComputerController(const QString& name, quint16 port)
+	{
+		const auto computerController = ComputerController::Pointer::create(
+			Computer(DirectoryObject::Uid::createUuid(), name, QStringLiteral("127.0.0.1")), port);
+		TlsClientPolicy policy;
+		policy.mode = VeyonCore::TlsClientMode::Prefer;
+		computerController->setTlsClientPolicy(policy);
+		computerController->start({}, ComputerController::UpdateMode::FeatureControlOnly);
+		return computerController;
+	}
+
+	QList<FeatureMessage> receivedFeatureMessages(const TestVeyonServer& server, Command command) const
+	{
+		QList<FeatureMessage> messages;
+		const auto received = parseFeatureMessages(server.receivedOnAllConnections());
+		for (const auto& message : received)
+		{
+			if ((message.featureUid() == m_demoServerFeatureUid || message.featureUid() == m_demoClientWindowFeatureUid) &&
+				message.command<Command>() == command)
+			{
+				messages.append(message);
+			}
+		}
+		return messages;
 	}
 
 	enum class WorkerState {
@@ -260,6 +387,22 @@ private Q_SLOTS:
 		QVERIFY(m_demoServerFeatureUid.isNull() == false);
 		m_demoClientWindowFeatureUid = featureUid(QStringLiteral("WindowDemo"));
 		QVERIFY(m_demoClientWindowFeatureUid.isNull() == false);
+
+		// key file authentication of the master (global credentials) against TestVeyonServer
+		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
+		VeyonCore::config().setPublicKeyBaseDir(m_temporaryDirectory.filePath(QStringLiteral("keys")));
+		auto masterKey = CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize);
+		QVERIFY(masterKey.canSign());
+		const auto publicKeyDirectory = m_temporaryDirectory.filePath(QStringLiteral("keys/%1").arg(QLatin1String(KeyName)));
+		QVERIFY(QDir().mkpath(publicKeyDirectory));
+		QVERIFY(masterKey.toPublicKey().toPEMFile(publicKeyDirectory + QStringLiteral("/key")));
+		VeyonCore::authenticationCredentials().setPrivateKey(masterKey);
+		VeyonCore::authenticationCredentials().setAuthenticationKeyName(QString::fromLatin1(KeyName));
+
+		const auto now = QDateTime::currentDateTimeUtc();
+		const auto hostKey = TlsTestHostCredentials::generateKey();
+		const auto hostCertificate = TlsTestHostCredentials::createCertificate(hostKey, now);
+		m_hostCredentials = TlsHostCredentials::fromEncoded(TlsTestHostCredentials::encode(hostKey, {hostCertificate}), now);
 	}
 
 	void cleanupTestCase()
@@ -369,12 +512,80 @@ private Q_SLOTS:
 		QCOMPARE(server.replies.at(1).argument(Argument::DemoServerError).toInt(), 2);
 	}
 
+	// the master's side with real connections (05-tls.md §8a.2): demo clients start only with the pin
+	// reported by the demo server host, also when the demo is started for further computers while
+	// waiting (mode enforcement, review F2) and afterwards
+	void masterStartsDemoClientsWithPin()
+	{
+		requireTls();
+
+		TestVeyonServer demoServerHost(serverPolicy());
+		TestVeyonServer computers(serverPolicy());
+		QVERIFY(demoServerHost.listen());
+		QVERIFY(computers.listen());
+
+		const auto localSession = startComputerController(QStringLiteral("local"), demoServerHost.port());
+		const auto computerA = startComputerController(QStringLiteral("a"), computers.port());
+		const auto computerB = startComputerController(QStringLiteral("b"), computers.port());
+		const auto computerC = startComputerController(QStringLiteral("c"), computers.port());
+		const ComputerControllerList all{computerA, computerB, computerC};
+		for (const auto& computerController : ComputerControllerList{localSession, computerA, computerB, computerC})
+		{
+			QTRY_VERIFY_WITH_TIMEOUT(computerController->state() == ComputerController::State::Connected &&
+										 computerController->transportState() == TransportState::TlsUnverified,
+									 Timeout);
+		}
+
+		TestMaster master(localSession, all);
+		const auto& feature = VeyonCore::featureManager().feature(featureUid(QStringLiteral("ShareOwnScreenWindow")));
+		QVERIFY(feature.isValid());
+
+		VeyonCore::featureManager().startFeature(master, feature, {computerA});
+		// e.g. mode enforcement for a computer whose features changed meanwhile
+		VeyonCore::featureManager().startFeature(master, feature, {computerB});
+
+		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StartDemoServer).isEmpty() == false, Timeout);
+		QTest::qWait(500);
+		QVERIFY(receivedFeatureMessages(computers, Command::StartDemoClient).isEmpty());
+
+		const auto pin = QStringLiteral("sha256:%1").arg(QString(64, QLatin1Char('b')));
+		FeatureMessage status{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
+		status.addArgument(Argument::DemoServerCertificatePin, pin);
+
+		// only the demo server host reports the pin
+		QVERIFY(status.sendAsRfbMessage(computers.socket(0)));
+		QTest::qWait(500);
+		QVERIFY(receivedFeatureMessages(computers, Command::StartDemoClient).isEmpty());
+
+		QVERIFY(status.sendAsRfbMessage(demoServerHost.socket(0)));
+		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 2, Timeout);
+
+		// the pin is kept while the demo server runs: a computer added later starts at once
+		VeyonCore::featureManager().startFeature(master, feature, {computerC});
+		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 3, Timeout);
+
+		for (const auto& message : receivedFeatureMessages(computers, Command::StartDemoClient))
+		{
+			QCOMPARE(message.argument(Argument::DemoServerCertificatePin).toString(), pin);
+		}
+
+		VeyonCore::featureManager().stopFeature(master, feature, all);
+		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StopDemoServer).isEmpty() == false, Timeout);
+
+		for (const auto& computerController : ComputerControllerList{localSession, computerA, computerB, computerC})
+		{
+			computerController->stop();
+		}
+		QTest::qWait(100);
+	}
+
 private:
 	QTemporaryDir m_temporaryDirectory;
 	VeyonCore* m_core = nullptr;
 	Feature::Uid m_demoServerFeatureUid;
 	Feature::Uid m_demoClientWindowFeatureUid;
 	QSet<WorkerState> m_usedWorkerStates;
+	std::optional<TlsHostCredentials> m_hostCredentials;
 };
 
 

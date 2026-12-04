@@ -132,6 +132,27 @@ private:
 
 
 
+// records DemoServerPinRequest::startDemoClients()
+struct ClientStartRecorder
+{
+	explicit ClientStartRecorder(DemoServerPinRequest& request)
+	{
+		QObject::connect(&request, &DemoServerPinRequest::startDemoClients, &request,
+						 [this](const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin) {
+			calls.append({demoClientStarts, pin});
+		});
+	}
+
+	qsizetype count() const
+	{
+		return calls.size();
+	}
+
+	QList<QPair<DemoServerPinRequest::DemoClientStarts, QString>> calls;
+};
+
+
+
 class DemoTlsTest : public QObject
 {
 	Q_OBJECT
@@ -356,7 +377,7 @@ private Q_SLOTS:
 		requireTls();
 
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
-		QSignalSpy readySpy(&request, &DemoServerPinRequest::ready);
+		ClientStartRecorder readySpy(request);
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
 		request.setTransportState(TransportState::Unknown);
@@ -365,8 +386,8 @@ private Q_SLOTS:
 
 		request.handleServerStatus(m_credentials->pin, DemoTls::ServerError::None);
 		QCOMPARE(readySpy.count(), 1);
-		QCOMPARE(readySpy.first().first().toString(), m_credentials->pin);
-		QVERIFY(request.isFinished());
+		QCOMPARE(readySpy.calls.first().second, m_credentials->pin);
+		QVERIFY(request.isReady());
 
 		// further reports (the master repeats StartDemoServer) change nothing
 		request.handleServerStatus({}, DemoTls::ServerError::ListenFailed);
@@ -374,18 +395,63 @@ private Q_SLOTS:
 		QCOMPARE(failedSpy.count(), 0);
 	}
 
+	// further computers while waiting for the pin and after it (mode enforcement, review F2)
+	void pinRequestCollectsDemoClientStarts()
+	{
+		requireTls();
+
+		const auto computerA = ComputerController::Pointer::create(Computer({}, QStringLiteral("a"), QStringLiteral("192.0.2.1")));
+		const auto computerB = ComputerController::Pointer::create(Computer({}, QStringLiteral("b"), QStringLiteral("192.0.2.2")));
+		const auto computerC = ComputerController::Pointer::create(Computer({}, QStringLiteral("c"), QStringLiteral("192.0.2.3")));
+		const auto computerD = ComputerController::Pointer::create(Computer({}, QStringLiteral("d"), QStringLiteral("192.0.2.4")));
+		const auto featureUid = Feature::Uid::createUuid();
+
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
+		ClientStartRecorder recorder(request);
+		request.setTransportState(TransportState::TlsUnverified);
+
+		request.addDemoClientStarts({{featureUid, {}, {computerA, computerB}}});
+		request.addDemoClientStarts({{featureUid, {}, {computerC}}});
+		// stopped again before the pin arrived
+		request.removeComputerControllers({computerB});
+		QVERIFY(request.hasPendingDemoClientStarts());
+		QCOMPARE(recorder.count(), 0);
+
+		request.handleServerStatus(m_credentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(recorder.count(), 1);
+		QCOMPARE(recorder.calls.at(0).second, m_credentials->pin);
+		const auto& started = recorder.calls.at(0).first;
+		QCOMPARE(started.size(), 2);
+		QCOMPARE(started.at(0).computerControllers, ComputerControllerList({computerA}));
+		QCOMPARE(started.at(1).computerControllers, ComputerControllerList({computerC}));
+		QVERIFY(request.hasPendingDemoClientStarts() == false);
+
+		// the pin is kept: a computer added later starts at once
+		request.addDemoClientStarts({{featureUid, {}, {computerD}}});
+		QCOMPARE(recorder.count(), 2);
+		QCOMPARE(recorder.calls.at(1).second, m_credentials->pin);
+		QCOMPARE(recorder.calls.at(1).first.constFirst().computerControllers, ComputerControllerList({computerD}));
+
+		// all stopped before the pin arrived: nothing left to wait for
+		DemoServerPinRequest stoppedRequest(VeyonCore::TlsClientMode::Prefer);
+		stoppedRequest.setTransportState(TransportState::TlsUnverified);
+		stoppedRequest.addDemoClientStarts({{featureUid, {}, {computerA}}});
+		stoppedRequest.removeComputerControllers({computerA});
+		QVERIFY(stoppedRequest.hasPendingDemoClientStarts() == false);
+	}
+
 	void pinRequestPlain()
 	{
 		// 4.11 demo server host (plain connection): plain demo
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
-		QSignalSpy readySpy(&request, &DemoServerPinRequest::ready);
+		ClientStartRecorder readySpy(request);
 		request.setTransportState(TransportState::PlainFallback);
 		QCOMPARE(readySpy.count(), 1);
-		QVERIFY(readySpy.first().first().toString().isEmpty());
+		QVERIFY(readySpy.calls.first().second.isEmpty());
 
 		// TLS/ClientMode=Required: refused
 		DemoServerPinRequest requiredRequest(VeyonCore::TlsClientMode::Required);
-		QSignalSpy requiredReadySpy(&requiredRequest, &DemoServerPinRequest::ready);
+		ClientStartRecorder requiredReadySpy(requiredRequest);
 		QSignalSpy requiredFailedSpy(&requiredRequest, &DemoServerPinRequest::failed);
 		requiredRequest.setTransportState(TransportState::Plain);
 		QCOMPARE(requiredReadySpy.count(), 0);
@@ -413,7 +479,7 @@ private Q_SLOTS:
 		QFETCH(DemoTls::ServerError, error);
 
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
-		QSignalSpy readySpy(&request, &DemoServerPinRequest::ready);
+		ClientStartRecorder readySpy(request);
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
 		request.setTransportState(TransportState::TlsVerified);
@@ -426,7 +492,7 @@ private Q_SLOTS:
 	void pinTimeoutFailsStart()
 	{
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer, 300);
-		QSignalSpy readySpy(&request, &DemoServerPinRequest::ready);
+		ClientStartRecorder readySpy(request);
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
 		request.setTransportState(TransportState::TlsUnverified);

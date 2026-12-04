@@ -117,12 +117,6 @@ private:
 	static constexpr auto DemoServerControlInterval = 1000;
 	static constexpr auto MaximumDemoServerStatusReceivers = 64;
 
-	struct DemoClientStart
-	{
-		Feature::Uid featureUid;
-		QVariantMap arguments;
-		ComputerControllerList computerControllers;
-	};
 
 	void addScreen(QScreen* screen);
 	void removeScreen(QScreen* screen);
@@ -136,10 +130,9 @@ private:
 	bool controlDemoClient(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 						   const ComputerControllerList& computerControllers);
 
-	void startDemoClientsWhenReady(VeyonMasterInterface& master, const Feature& feature,
-								   const ComputerControllerList& computerControllers,
-								   const ComputerController::Pointer& demoServerController,
-								   const QList<DemoClientStart>& demoClientStarts);
+	// the request of the running or starting demo server, a new one for another demo server
+	DemoServerPinRequest* demoServerPinRequest(VeyonMasterInterface& master, const Feature& feature,
+											   const ComputerController::Pointer& demoServerController);
 	void cancelDemoServerPinRequest();
 
 	void addDemoServerStatusReceiver(const MessageContext& messageContext);

@@ -190,16 +190,16 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 	if (feature == m_shareOwnScreenWindowFeature || feature == m_shareOwnScreenFullScreenFeature)
 	{
 		const auto demoServerController = master.localSessionControlInterface().weakPointer();
+		auto request = demoServerPinRequest(master, feature, demoServerController);
 
 		// start demo server
 		controlFeature(m_demoServerFeature.uid(), Operation::Start, {}, {demoServerController});
 
 		// start demo clients once the demo server is ready
-		startDemoClientsWhenReady(master, feature, computerControllers, demoServerController,
-								  {{feature == m_shareOwnScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
-																				   m_demoClientWindowFeature.uid(),
-									{},
-									computerControllers}});
+		request->addDemoClientStarts({{feature == m_shareOwnScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
+																					  m_demoClientWindowFeature.uid(),
+									   {},
+									   computerControllers}});
 
 		return true;
 	}
@@ -249,6 +249,8 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 			{argToString(Argument::DemoServerPort), demoServerPort},
 		};
 
+		auto request = demoServerPinRequest(master, feature, demoServerInterface);
+
 		// start demo server
 		controlFeature(m_demoServerFeature.uid(), Operation::Start,
 					   {
@@ -258,11 +260,10 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 					   selectedComputerControllers);
 
 		// start demo clients once the demo server is ready
-		startDemoClientsWhenReady(master, feature, computerControllers, demoServerInterface,
-								  {{feature == m_shareUserScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
-																					m_demoClientWindowFeature.uid(),
-									demoClientArgs, userDemoControlInterfaces},
-								   {m_demoClientWindowFeature.uid(), demoClientArgs, {master.localSessionControlInterface().weakPointer()}}});
+		request->addDemoClientStarts({{feature == m_shareUserScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
+																					   m_demoClientWindowFeature.uid(),
+									   demoClientArgs, userDemoControlInterfaces},
+									  {m_demoClientWindowFeature.uid(), demoClientArgs, {master.localSessionControlInterface().weakPointer()}}});
 
 		return true;
 	}
@@ -287,17 +288,27 @@ bool DemoFeaturePlugin::stopFeature(VeyonMasterInterface& master, const Feature&
 		feature == m_shareOwnScreenWindowFeature || feature == m_shareOwnScreenFullScreenFeature ||
 		feature == m_shareUserScreenWindowFeature || feature == m_shareUserScreenFullScreenFeature)
 	{
-		cancelDemoServerPinRequest();
+		const auto localSessionController = master.localSessionControlInterface().weakPointer();
+
+		// demo clients still waiting for the demo server
+		if (m_demoServerPinRequest)
+		{
+			auto stoppedComputerControllers = computerControllers;
+			stoppedComputerControllers.append(localSessionController);
+			m_demoServerPinRequest->removeComputerControllers(stoppedComputerControllers);
+		}
 
 		controlFeature(m_demoClientFullScreenFeature.uid(), Operation::Stop, {}, computerControllers);
 		controlFeature(m_demoClientWindowFeature.uid(), Operation::Stop, {}, computerControllers);
 
-		controlFeature(m_demoClientWindowFeature.uid(), Operation::Stop, {},
-					   {master.localSessionControlInterface().weakPointer()});
+		controlFeature(m_demoClientWindowFeature.uid(), Operation::Stop, {}, {localSessionController});
 
-		// no demo clients left?
-		if (m_demoServerClients.isEmpty())
+		// no demo clients left (started or waiting)?
+		if (m_demoServerClients.isEmpty() &&
+			(m_demoServerPinRequest.isNull() || m_demoServerPinRequest->hasPendingDemoClientStarts() == false))
 		{
+			cancelDemoServerPinRequest();
+
 			// then we can stop the server
 			setDemoServerActive(false);
 
@@ -785,50 +796,57 @@ bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation ope
 
 
 
-void DemoFeaturePlugin::startDemoClientsWhenReady(VeyonMasterInterface& master, const Feature& feature,
-												  const ComputerControllerList& computerControllers,
-												  const ComputerController::Pointer& demoServerController,
-												  const QList<DemoClientStart>& demoClientStarts)
+DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterface& master, const Feature& feature,
+															  const ComputerController::Pointer& demoServerController)
 {
+	// further demo clients for the same demo server (e.g. mode enforcement, review F2) share its request
+	if (m_demoServerPinRequest && m_demoServerPinRequest->isFailed() == false &&
+		m_demoServerController == demoServerController.data())
+	{
+		return m_demoServerPinRequest;
+	}
+
 	cancelDemoServerPinRequest();
 
 	auto request = new DemoServerPinRequest(TlsConfiguration::clientMode(VeyonCore::config()), DemoServerPinRequest::DefaultTimeout, this);
 	m_demoServerPinRequest = request;
 	m_demoServerController = demoServerController.data();
 
-	// queued: the request may finish while a feature message is handled with the computer controller locked
-	connect(request, &DemoServerPinRequest::ready, this, [this, request, demoClientStarts](const QString& pin) {
-		// cancelled meanwhile
-		if (m_demoServerPinRequest != request)
-		{
-			return;
-		}
-		for (auto demoClientStart : demoClientStarts)
-		{
-			if (pin.isEmpty() == false)
+	// deferred: the request may finish while a feature message is handled with the computer controller locked
+	connect(request, &DemoServerPinRequest::startDemoClients, this,
+			[this, request](const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin) {
+		QTimer::singleShot(0, this, [this, request = QPointer<DemoServerPinRequest>(request), demoClientStarts, pin]() {
+			// cancelled meanwhile
+			if (request.isNull() || m_demoServerPinRequest != request)
 			{
-				demoClientStart.arguments[argToString(Argument::DemoServerCertificatePin)] = pin;
+				return;
 			}
-			controlFeature(demoClientStart.featureUid, Operation::Start, demoClientStart.arguments,
-						   demoClientStart.computerControllers);
-		}
-		request->deleteLater();
-	}, Qt::QueuedConnection);
+			for (auto demoClientStart : demoClientStarts)
+			{
+				if (pin.isEmpty() == false)
+				{
+					demoClientStart.arguments[argToString(Argument::DemoServerCertificatePin)] = pin;
+				}
+				controlFeature(demoClientStart.featureUid, Operation::Start, demoClientStart.arguments,
+							   demoClientStart.computerControllers);
+			}
+		});
+	});
 
-	connect(request, &DemoServerPinRequest::failed, this,
-			[this, request, &master, feature, computerControllers](const QString& message) {
-		if (m_demoServerPinRequest != request)
-		{
-			return;
-		}
-		request->deleteLater();
-		vCritical() << "demo not started:" << message;
+	connect(request, &DemoServerPinRequest::failed, this, [this, request, &master, feature](const QString& message) {
+		QTimer::singleShot(0, this, [this, request = QPointer<DemoServerPinRequest>(request), &master, feature, message]() {
+			if (request.isNull() || m_demoServerPinRequest != request)
+			{
+				return;
+			}
+			vCritical() << "demo not started:" << message;
 
-		// stops the demo server and resets the mode of the computers
-		VeyonCore::featureManager().stopFeature(master, feature, computerControllers);
+			// stops the demo server and resets the mode of the computers
+			VeyonCore::featureManager().stopFeature(master, feature, master.allComputerControllers());
 
-		QMessageBox::critical(master.mainWindow(), feature.name(), message);
-	}, Qt::QueuedConnection);
+			QMessageBox::critical(master.mainWindow(), feature.name(), message);
+		});
+	});
 
 	if (demoServerController)
 	{
@@ -841,6 +859,8 @@ void DemoFeaturePlugin::startDemoClientsWhenReady(VeyonMasterInterface& master, 
 		});
 		request->setTransportState(controller->transportState());
 	}
+
+	return request;
 }
 
 

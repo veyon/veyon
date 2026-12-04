@@ -329,9 +329,17 @@ if(WITH_TESTS)
 
 	# the ephemeral demo server key with the demo plugin of the build tree: only its pin leaves the
 	# demo server worker (05-tls.md §8a.1)
-	add_executable(DemoFeaturePluginTest DemoFeaturePluginTest.cpp)
+	add_executable(DemoFeaturePluginTest
+		DemoFeaturePluginTest.cpp
+		TestVeyonServer.h
+		TlsTestHostCredentials.h
+		PkiTestCertificates.h
+		${CMAKE_SOURCE_DIR}/server/src/ServerAuthenticationManager.cpp
+		)
 	set_default_target_properties(DemoFeaturePluginTest)
-	target_link_libraries(DemoFeaturePluginTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
+	target_include_directories(DemoFeaturePluginTest PRIVATE ${CMAKE_SOURCE_DIR}/server/src)
+	target_compile_definitions(DemoFeaturePluginTest PRIVATE OPENSSL_API_COMPAT=10101)
+	target_link_libraries(DemoFeaturePluginTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core OpenSSL::Crypto)
 	add_dependencies(DemoFeaturePluginTest demo)
 	# the demo plugin's worker state lasts for the process, so these test functions run on their own
 	add_test(NAME DemoFeaturePluginTest COMMAND DemoFeaturePluginTest)

@@ -4,17 +4,28 @@
 #pragma once
 
 #include <QTimer>
+#include <QVariantMap>
 
+#include "ComputerController.h"
 #include "DemoTls.h"
 
-// Master side of a demo start (05-tls.md §8a.2): decides by the transport of the connection to the
+// Master side of a demo server (05-tls.md §8a.2): decides by the transport of the connection to the
 // demo server host whether the demo runs with TLS and, if so, waits for the certificate pin the demo
-// server reports through that connection. Emits exactly one of ready() and failed().
+// server reports through that connection. Demo clients are started only then; the pin is kept for
+// clients added later (further computers, mode enforcement) as long as the demo server runs.
 class DemoServerPinRequest : public QObject
 {
 	Q_OBJECT
 public:
 	static constexpr int DefaultTimeout = 10000;
+
+	struct DemoClientStart
+	{
+		Feature::Uid featureUid;
+		QVariantMap arguments;
+		ComputerControllerList computerControllers;
+	};
+	using DemoClientStarts = QList<DemoClientStart>;
 
 	explicit DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, int timeout = DefaultTimeout,
 								  QObject* parent = nullptr);
@@ -25,25 +36,55 @@ public:
 	// the status reported by the demo server (DemoFeaturePlugin::FeatureCommand::ReportDemoServerStatus)
 	void handleServerStatus(const QString& pin, DemoTls::ServerError error);
 
-	bool isFinished() const
+	// started through startDemoClients() once the pin is known, at once if it is known already
+	void addDemoClientStarts(const DemoClientStarts& demoClientStarts);
+
+	// computers whose demo was stopped before the demo server reported its pin
+	void removeComputerControllers(const ComputerControllerList& computerControllers);
+
+	bool hasPendingDemoClientStarts() const
 	{
-		return m_finished;
+		return m_pendingDemoClientStarts.isEmpty() == false;
+	}
+
+	bool isReady() const
+	{
+		return m_state == State::Ready;
+	}
+
+	bool isFailed() const
+	{
+		return m_state == State::Failed;
+	}
+
+	// empty for a plain demo or as long as the pin is not known
+	const QString& pin() const
+	{
+		return m_pin;
 	}
 
 	static QString serverErrorMessage(DemoTls::ServerError error);
 
 Q_SIGNALS:
-	// start the demo clients with this pin; an empty pin means a plain demo
-	void ready(const QString& pin);
-	// the demo must not start; message is user-visible
+	// start these demo clients with this pin; an empty pin means a plain demo
+	void startDemoClients(const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin);
+	// the demo must not start (emitted once); message is user-visible
 	void failed(const QString& message);
 
 private:
+	enum class State {
+		Waiting,
+		Ready,
+		Failed,
+	};
+
 	void finish(const QString& pin);
 	void fail(const QString& message);
 
 	const VeyonCore::TlsClientMode m_clientMode;
 	QTimer m_timeoutTimer{this};
+	State m_state{State::Waiting};
 	bool m_pinRequested{false};
-	bool m_finished{false};
+	QString m_pin;
+	DemoClientStarts m_pendingDemoClientStarts;
 };
