@@ -546,6 +546,9 @@ if(VEYON_BUILD_WINDOWS)
 		SKIP_UNITY_BUILD_INCLUSION TRUE SKIP_PRECOMPILE_HEADERS TRUE)
 	# winsock2.h and rfb/rfbclient.h must not end up in a unity batch with the shell API users
 	set_source_files_properties(src/VncClientTransportWindows.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)
+	# initguid.h changes how the Windows headers included after it in the same batch declare GUIDs
+	# (e.g. FOLDERID_* of knownfolders.h)
+	set_source_files_properties(src/platform/windows/WindowsDeviceFunctions.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)
 
 	if(WITH_ULTRAVNC)
 		# only for the sources using UltraVNC headers: e.g. its rfb/rfbproto.h would shadow the one of
