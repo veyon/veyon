@@ -250,8 +250,18 @@ if(VEYON_BUNDLED_LIBVNCCLIENT)
 		set(WITH_WEBSOCKETS OFF)
 	endif()
 
+	if(NOT VEYON_BUNDLED_LIBVNCSERVER)
+		# a client-only bundle becomes a private part of veyon-core (see core/CMakeLists.txt), so it can
+		# never be confused with a system libvncclient of the same SONAME
+		set(VEYON_SAVED_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS})
+		set(BUILD_SHARED_LIBS OFF)
+	endif()
+
 	add_subdirectory(${libvncserver_SOURCE_DIR})
 	set(WITH_TESTS ${VEYON_SAVED_WITH_TESTS})
+	if(NOT VEYON_BUNDLED_LIBVNCSERVER)
+		set(BUILD_SHARED_LIBS ${VEYON_SAVED_BUILD_SHARED_LIBS})
+	endif()
 
 	set(LIBVNC_BUNDLED_TARGETS vncclient)
 	if(VEYON_BUNDLED_LIBVNCSERVER)
@@ -277,7 +287,9 @@ if(VEYON_BUNDLED_LIBVNCCLIENT)
 		# the system LibVNCServer must be compiled against its own headers: the bundled ones are
 		# only used where the bundled LibVNCClient is (veyon-core and tests, VEYON_LIBVNCCLIENT_INCLUDE_DIRS)
 		target_include_directories(vncclient PRIVATE ${LIBVNC_BUNDLED_INCLUDE_DIRS})
+		set_property(TARGET vncclient PROPERTY POSITION_INDEPENDENT_CODE ON)
 		set(VEYON_LIBVNCCLIENT_INCLUDE_DIRS ${LIBVNC_BUNDLED_INCLUDE_DIRS})
+		set(VEYON_PRIVATE_LIBVNCCLIENT ON)
 	endif()
 
 	if(APPLE)
@@ -289,7 +301,9 @@ if(VEYON_BUNDLED_LIBVNCCLIENT)
 		endforeach()
 	endif()
 
-	install(TARGETS ${LIBVNC_BUNDLED_TARGETS} LIBRARY DESTINATION "${VEYON_LIB_DIR}")
+	if(VEYON_BUNDLED_LIBVNCSERVER)
+		install(TARGETS ${LIBVNC_BUNDLED_TARGETS} LIBRARY DESTINATION "${VEYON_LIB_DIR}")
+	endif()
 endif()
 
 # find required libraries

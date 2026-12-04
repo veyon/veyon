@@ -120,6 +120,11 @@ if(WITH_TESTS)
 	add_executable(VncConnectionBufferedDataTest VncConnectionBufferedDataTest.cpp)
 	set_default_target_properties(VncConnectionBufferedDataTest)
 	target_link_libraries(VncConnectionBufferedDataTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	target_include_directories(VncConnectionBufferedDataTest PRIVATE ${VEYON_LIBVNCCLIENT_INCLUDE_DIRS})
+	if(VEYON_PRIVATE_LIBVNCCLIENT)
+		# veyon-core does not export the functions of its private libvncclient
+		target_link_libraries(VncConnectionBufferedDataTest PRIVATE vncclient)
+	endif()
 	# rfb/threading.h
 	target_compile_options(VncConnectionBufferedDataTest PRIVATE -Wno-parentheses)
 	if(VEYON_BUILD_WINDOWS)
@@ -135,6 +140,10 @@ if(WITH_TESTS)
 	target_compile_options(VncClientTransportTest PRIVATE -Wno-parentheses)
 	target_compile_definitions(VncClientTransportTest PRIVATE OPENSSL_API_COMPAT=10101)
 	target_link_libraries(VncClientTransportTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core OpenSSL::Crypto)
+	if(VEYON_PRIVATE_LIBVNCCLIENT)
+		# veyon-core does not export the functions of its private libvncclient
+		target_link_libraries(VncClientTransportTest PRIVATE vncclient)
+	endif()
 	if(VEYON_BUILD_WINDOWS)
 		# the RFB headers need winsock2.h before windows.h
 		target_compile_options(VncClientTransportTest PRIVATE -include winsock2.h)
