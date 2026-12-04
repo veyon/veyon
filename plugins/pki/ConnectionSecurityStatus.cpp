@@ -1,0 +1,310 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QLocale>
+
+#include "ConnectionSecurityStatus.h"
+#include "VeyonConfiguration.h"
+#include "pki/TlsClientPolicy.h"
+#include "pki/TlsConfiguration.h"
+
+#include <algorithm>
+
+
+ConnectionSecurityStatus::HostCertificate ConnectionSecurityStatus::hostCertificate(
+	const VeyonConfiguration& configuration, const TlsHostCredentials::CredentialStatus& status, const QDateTime& now)
+{
+	using Error = TlsHostCredentials::Error;
+	using Kind = TlsHostCredentials::CertificateKind;
+
+	HostCertificate result;
+
+	const QFileInfo certificateFile(status.certificateFilePath);
+	// TLS/HostCertificateFile set to something else than the default location
+	const auto isCustomPath = configuration.tlsHostCertificateFile().trimmed().isEmpty() == false &&
+		QFileInfo(certificateFile.absoluteFilePath()) != QFileInfo(TlsHostCredentials::defaultCertificateFilePath());
+	const auto tlsDisabled = TlsConfiguration::serverMode(configuration) == VeyonCore::TlsServerMode::Disabled;
+	const auto hasCaCertificate = configuration.tlsCaCertificate().trimmed().isEmpty() == false;
+
+	if (isCustomPath)
+	{
+		result.details.append(tr("File: %1").arg(QDir::toNativeSeparators(certificateFile.absoluteFilePath())));
+	}
+
+	const auto daysLeft = now.daysTo(status.notAfter);
+	switch (status.error)
+	{
+	case Error::None:
+		if (hasCaCertificate && isIssuedByConfiguredCa(configuration, status.certificateFilePath) == false)
+		{
+			result.state = {tr("not signed by a trusted CA"), Level::Error};
+		}
+		else if (daysLeft < TlsHostCredentials::ExpiryWarningDays)
+		{
+			result.state = {tr("expires in %n day(s)", "", int(daysLeft)), Level::Warning};
+		}
+		else
+		{
+			result.state = {tr("valid until %1").arg(QLocale().toString(status.notAfter.toLocalTime().date(), QLocale::ShortFormat))};
+		}
+		break;
+	case Error::MissingCertificate:
+		result.state = {isCustomPath ? tr("not configured (file not found)") : tr("not configured"),
+						tlsDisabled ? Level::Normal : Level::Warning};
+		break;
+	case Error::MissingKey:
+	case Error::InvalidKey:
+	case Error::UnsupportedKeyAlgorithm:
+		result.state = {tr("host key missing or invalid"), Level::Error};
+		break;
+	case Error::InvalidCertificate: result.state = {tr("invalid"), Level::Error}; break;
+	case Error::KeyMismatch: result.state = {tr("does not match key"), Level::Error}; break;
+	case Error::NotYetValid: result.state = {tr("not yet valid"), Level::Error}; break;
+	case Error::Expired: result.state = {tr("expired"), Level::Error}; break;
+	}
+
+	if (status.spkiFingerprint.isEmpty() == false)
+	{
+		result.details.append(tr("Key fingerprint: %1").arg(status.spkiFingerprint));
+	}
+	if (status.keyChecked == false && status.error != Error::MissingCertificate)
+	{
+		result.details.append(tr("The host key can only be checked with administrator privileges."));
+	}
+
+	switch (status.kind)
+	{
+	case Kind::SelfSigned: result.kind = {tr("self-signed (created automatically)")}; break;
+	case Kind::CaIssued:
+		result.kind = {status.isLeafSelfSigned ? tr("self-signed, followed by further or damaged content in the file") :
+												 tr("issued by %1").arg(status.issuer)};
+		break;
+	case Kind::Unknown: result.kind = {tr("none")}; break;
+	}
+
+	if (status.kind == Kind::SelfSigned)
+	{
+		result.hint = tr("Connections are encrypted but other computers cannot verify this computer until its key is "
+						 "pinned or a certificate authority is set up.");
+	}
+	else if (status.error == Error::MissingCertificate && tlsDisabled == false && hasCaCertificate == false && isCustomPath)
+	{
+		result.hint = tr("The configured certificate file does not exist. The Veyon Service creates a self-signed "
+						 "certificate there only if the directory and all of its parent directories belong to the "
+						 "system administrator and cannot be modified by other users. Clear the certificate file "
+						 "setting to use the default location %1.")
+						  .arg(QDir::toNativeSeparators(TlsHostCredentials::defaultCertificateFilePath()));
+	}
+	else if (status.error == Error::MissingCertificate && tlsDisabled == false && hasCaCertificate == false)
+	{
+		result.hint = tr("The Veyon Service creates a self-signed certificate when it starts.");
+	}
+	else if (status.error == Error::MissingCertificate && tlsDisabled == false)
+	{
+		result.hint = tr("With a certificate authority configured, this computer needs a certificate issued by it. "
+						 "Until then it accepts unencrypted connections only (or none if TLS is required).");
+	}
+	else if (status.kind == Kind::CaIssued && status.isLeafSelfSigned &&
+			 TlsHostCredentials::isUsable(status.error) == false && status.keyChecked)
+	{
+		result.hint = tr("The Veyon Service does not replace a certificate file with unexpected content. Remove the "
+						 "file to let the service create a new certificate.");
+	}
+	else if (status.kind == Kind::CaIssued && TlsHostCredentials::isUsable(status.error) == false && status.keyChecked)
+	{
+		result.hint = tr("The Veyon Service never replaces a certificate issued by a certificate authority. Enroll "
+						 "this computer again or remove the certificate file to let the service create a "
+						 "self-signed certificate.");
+	}
+
+	return result;
+}
+
+
+
+ConnectionSecurityStatus::Row ConnectionSecurityStatus::serverMode(const VeyonConfiguration& configuration)
+{
+	const auto& property = configuration.tlsServerModeProperty();
+	const auto isValid = TlsConfiguration::enumValue<VeyonCore::TlsServerMode>(property.variantValue()).has_value();
+
+	Row row;
+	switch (TlsConfiguration::serverMode(configuration))
+	{
+	case VeyonCore::TlsServerMode::Disabled:
+		row = {tr("Disabled – this computer accepts unencrypted connections only"), Level::Warning};
+		break;
+	case VeyonCore::TlsServerMode::Optional:
+		row = {tr("Optional – this computer accepts TLS and unencrypted connections (e.g. from Veyon 4.11)")};
+		break;
+	case VeyonCore::TlsServerMode::Required:
+		row = {tr("Required – this computer accepts TLS connections only")};
+		break;
+	}
+
+	if (isValid == false)
+	{
+		row = {tr("invalid value, handled as \"Required\""), Level::Error};
+	}
+
+	return row;
+}
+
+
+
+ConnectionSecurityStatus::Row ConnectionSecurityStatus::clientMode(const VeyonConfiguration& configuration)
+{
+	const auto& property = configuration.tlsClientModeProperty();
+	const auto isValid = TlsConfiguration::enumValue<VeyonCore::TlsClientMode>(property.variantValue()).has_value();
+	const auto trustAnchorConfigured = hasTrustAnchor(configuration);
+
+	Row row;
+	switch (TlsConfiguration::clientMode(configuration))
+	{
+	case VeyonCore::TlsClientMode::Disabled:
+		row = {tr("Disabled – Veyon Master connects without encryption"), Level::Warning};
+		break;
+	case VeyonCore::TlsClientMode::Prefer:
+		row = {tr("Prefer TLS – Veyon Master falls back to unencrypted connections for computers without TLS")};
+		break;
+	case VeyonCore::TlsClientMode::Required:
+		row = trustAnchorConfigured ?
+			Row{tr("Required – Veyon Master connects only to computers with verified identity")} :
+			Row{tr("Required, but no trust anchor is configured – Veyon Master cannot connect to other "
+				   "computers"),
+				Level::Error};
+		break;
+	}
+
+	if (isValid == false)
+	{
+		row = {tr("invalid value, handled as \"Required\""), Level::Error};
+	}
+
+	return row;
+}
+
+
+
+ConnectionSecurityStatus::Row ConnectionSecurityStatus::trustAnchors(const VeyonConfiguration& configuration)
+{
+	const auto pem = configuration.tlsCaCertificate().trimmed();
+	if (pem.isEmpty())
+	{
+		const auto modesDisabled = TlsConfiguration::serverMode(configuration) == VeyonCore::TlsServerMode::Disabled &&
+			TlsConfiguration::clientMode(configuration) == VeyonCore::TlsClientMode::Disabled;
+		return {tr("none"), modesDisabled ? Level::Normal : Level::Warning};
+	}
+
+	const auto certificates = TlsClientPolicy::parseCaCertificates(pem.toUtf8());
+	if (certificates.has_value() == false)
+	{
+		return {tr("invalid CA certificate configuration – the identity of other computers cannot be verified"), Level::Error};
+	}
+
+	QStringList lines{tr("%n CA certificate(s)", "", int(certificates->size()))};
+	for (const auto& certificate : std::as_const(*certificates))
+	{
+		const auto name = certificate.subjectCommonName().isEmpty() ? certificate.subject() : certificate.subjectCommonName();
+		lines.append(QStringLiteral("%1 (%2)").arg(name, fingerprintPrefix(certificate.spkiFingerprint())));
+	}
+
+	return {lines.join(QLatin1Char('\n'))};
+}
+
+
+
+ConnectionSecurityStatus::Row ConnectionSecurityStatus::pins(const VeyonConfiguration& configuration)
+{
+	int validEntries = 0;
+	int ignoredEntries = 0;
+	for (const auto& entry : configuration.tlsPinnedFingerprints())
+	{
+		if (TlsClientPolicy::parsePinEntry(entry).has_value())
+		{
+			++validEntries;
+		}
+		else
+		{
+			++ignoredEntries;
+		}
+	}
+
+	if (validEntries == 0 && ignoredEntries == 0)
+	{
+		return {tr("none")};
+	}
+
+	auto text = tr("%n pinned key(s)", "", validEntries);
+	if (ignoredEntries > 0)
+	{
+		text += QLatin1Char('\n') + tr("%n entry/entries ignored (no computer or invalid fingerprint)", "", ignoredEntries);
+		return {text, Level::Warning};
+	}
+
+	return {text};
+}
+
+
+
+bool ConnectionSecurityStatus::hasTrustAnchor(const VeyonConfiguration& configuration)
+{
+	if (configuration.tlsCaCertificate().trimmed().isEmpty() == false)
+	{
+		return true;
+	}
+
+	const auto pinEntries = configuration.tlsPinnedFingerprints();
+	return std::any_of(pinEntries.cbegin(), pinEntries.cend(), [](const QString& entry) { return entry.trimmed().isEmpty() == false; });
+}
+
+
+
+bool ConnectionSecurityStatus::isIssuedByConfiguredCa(const VeyonConfiguration& configuration, const QString& certificateFilePath)
+{
+	const auto caCertificates = TlsClientPolicy::parseCaCertificates(configuration.tlsCaCertificate().toUtf8());
+	QFile file(certificateFilePath);
+	if (caCertificates.has_value() == false || file.open(QFile::ReadOnly) == false)
+	{
+		return false;
+	}
+
+	const auto chain = Veyon::Crypto::Certificate::chainFromPem(file.read(Veyon::Crypto::Certificate::MaximumPemSize));
+	if (chain.has_value() == false)
+	{
+		return false;
+	}
+
+	for (int index = 0; index < chain->size(); ++index)
+	{
+		const auto& certificate = chain->at(index);
+		for (const auto& caCertificate : std::as_const(*caCertificates))
+		{
+			if (certificate.isSignedBy(caCertificate.publicKey()))
+			{
+				return true;
+			}
+		}
+		if (index + 1 >= chain->size() || certificate.isSignedBy(chain->at(index + 1).publicKey()) == false)
+		{
+			break;
+		}
+	}
+
+	return false;
+}
+
+
+
+QString ConnectionSecurityStatus::fingerprintPrefix(const QString& fingerprint)
+{
+	const auto prefix = QStringLiteral("sha256:");
+	if (fingerprint.startsWith(prefix) == false)
+	{
+		return fingerprint;
+	}
+
+	return fingerprint.left(prefix.size() + FingerprintPrefixLength) + QStringLiteral("…");
+}

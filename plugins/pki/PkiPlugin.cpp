@@ -3,6 +3,7 @@
 
 #include "Configuration/LocalStore.h"
 #include "ConfigurationManager.h"
+#include "ConnectionSecurityPage.h"
 #include "ObjectDirectoryManager.h"
 #include "PinCollectTargets.h"
 #include "PkiPlugin.h"
@@ -60,6 +61,13 @@ int PkiPlugin::exitCode(RunResult result) const
 	}
 
 	return ExitError;
+}
+
+
+
+ConfigurationPage* PkiPlugin::createConfigurationPage()
+{
+	return new ConnectionSecurityPage();
 }
 
 
