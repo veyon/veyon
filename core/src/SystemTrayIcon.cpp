@@ -137,6 +137,11 @@ bool SystemTrayIcon::handleFeatureMessage(VeyonWorkerInterface& worker, const Fe
 			auto messageBox = new QMessageBox(QMessageBox::Information,
 											  message.argument(Argument::MessageTitle).toString(),
 											  message.argument(Argument::MessageText).toString());
+#if defined(Q_OS_MACOS) && QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+			// the native message box of macOS (NSAlert) blocks show() in an application modal loop until it is
+			// closed, so it would not close automatically
+			messageBox->setOption(QMessageBox::Option::DontUseNativeDialog);
+#endif
 			messageBox->setAttribute(Qt::WA_DeleteOnClose);
 			connect(messageBox, &QObject::destroyed,
 					QCoreApplication::instance(), &QCoreApplication::quit);
