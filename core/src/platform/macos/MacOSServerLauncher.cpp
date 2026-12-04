@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QFileInfo>
+#include <QScopeGuard>
 #include <QUrl>
 
 #include "MacOSLaunchd.h"
@@ -237,20 +238,12 @@ QString MacOSServerLauncher::tlsHostKeyRefusal(const QStringList& executables)
 {
 	for (const auto& executable : executables)
 	{
-		QString error;
-		const auto getTaskAllow = hasGetTaskAllowEntitlement(executable, &error);
-		if (error.isEmpty() == false)
+		const auto refusal = codeSignatureRefusal(executable);
+		if (refusal.isEmpty() == false)
 		{
-			return QStringLiteral("could not read the code signature of %1 (%2) - the session server does not get "
-								  "the TLS host key")
-				.arg(executable, error);
-		}
-		if (getTaskAllow)
-		{
-			return QStringLiteral("%1 is signed with the get-task-allow entitlement, so other processes of the "
-								  "session user could read the memory of the session server - sign it without "
-								  "this entitlement")
-				.arg(executable);
+			return QStringLiteral("%1: %2 - the session server does not get the TLS host key (sign veyon-server and "
+								  "veyon-service with a Developer ID and the hardened runtime)")
+				.arg(executable, refusal);
 		}
 	}
 
@@ -433,41 +426,72 @@ uid_t MacOSServerLauncher::processUserId(pid_t processId, bool* ok)
 
 
 
-bool MacOSServerLauncher::hasGetTaskAllowEntitlement(const QString& executable, QString* error)
+QString MacOSServerLauncher::codeSignatureRefusal(const QString& executable)
 {
-	error->clear();
-
 	const auto url = QUrl::fromLocalFile(executable).toCFURL();
 	SecStaticCodeRef code = nullptr;
 	auto status = SecStaticCodeCreateWithPath(url, kSecCSDefaultFlags, &code);
 	CFRelease(url);
 	if (status != errSecSuccess || code == nullptr)
 	{
-		*error = QStringLiteral("SecStaticCodeCreateWithPath() failed with %1").arg(status);
-		return false;
+		return QStringLiteral("SecStaticCodeCreateWithPath() failed with %1").arg(status);
+	}
+
+	const auto releaseCode = qScopeGuard([code]() { CFRelease(code); });
+
+	// fails for unsigned code and for code modified after signing
+	status = SecStaticCodeCheckValidity(code, kSecCSDefaultFlags, nullptr);
+	if (status != errSecSuccess)
+	{
+		return QStringLiteral("no valid code signature (%1)").arg(status);
 	}
 
 	CFDictionaryRef information = nullptr;
 	status = SecCodeCopySigningInformation(code, SecCSFlags(kSecCSSigningInformation | kSecCSRequirementInformation),
 										   &information);
-	CFRelease(code);
 	if (status != errSecSuccess || information == nullptr)
 	{
-		*error = QStringLiteral("SecCodeCopySigningInformation() failed with %1").arg(status);
-		return false;
+		return QStringLiteral("SecCodeCopySigningInformation() failed with %1").arg(status);
+	}
+	const auto releaseInformation = qScopeGuard([information]() { CFRelease(information); });
+
+	// without the hardened runtime (and for ad-hoc signed code, which a user could replace by an equally valid
+	// ad-hoc signed copy of their own) a debugger authorised by an administrator (system.privilege.taskport,
+	// DevToolsSecurity) gets the task port of a session server running as the session user
+	uint32_t flags = 0;
+	const auto flagsValue = CFDictionaryGetValue(information, kSecCodeInfoFlags);
+	if (flagsValue == nullptr || CFGetTypeID(flagsValue) != CFNumberGetTypeID() ||
+		CFNumberGetValue(static_cast<CFNumberRef>(flagsValue), kCFNumberSInt32Type, &flags) == false)
+	{
+		return QStringLiteral("no code signature flags");
+	}
+	if (flags & kSecCodeSignatureAdhoc)
+	{
+		return QStringLiteral("ad-hoc signature");
+	}
+	if ((flags & kSecCodeSignatureRuntime) == 0)
+	{
+		return QStringLiteral("not signed with the hardened runtime");
 	}
 
-	bool getTaskAllow = false;
-	// unsigned code and code without entitlements have no entitlements dictionary
+	const auto teamIdentifier = CFDictionaryGetValue(information, kSecCodeInfoTeamIdentifier);
+	if (teamIdentifier == nullptr || CFGetTypeID(teamIdentifier) != CFStringGetTypeID() ||
+		CFStringGetLength(static_cast<CFStringRef>(teamIdentifier)) == 0)
+	{
+		return QStringLiteral("signature without team identifier");
+	}
+
+	// with this entitlement any process of the session user may get the task port
 	const auto entitlements = CFDictionaryGetValue(information, kSecCodeInfoEntitlementsDict);
 	if (entitlements && CFGetTypeID(entitlements) == CFDictionaryGetTypeID())
 	{
 		const auto value = CFDictionaryGetValue(static_cast<CFDictionaryRef>(entitlements),
 												CFSTR("com.apple.security.get-task-allow"));
-		getTaskAllow = value && CFGetTypeID(value) == CFBooleanGetTypeID() &&
-			CFBooleanGetValue(static_cast<CFBooleanRef>(value));
+		if (value && CFGetTypeID(value) == CFBooleanGetTypeID() && CFBooleanGetValue(static_cast<CFBooleanRef>(value)))
+		{
+			return QStringLiteral("signed with the get-task-allow entitlement");
+		}
 	}
-	CFRelease(information);
 
-	return getTaskAllow;
+	return {};
 }

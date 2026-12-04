@@ -84,6 +84,7 @@ private:
 	QTimer m_watchdogTimer{};
 	QTimer m_prepareTimer{};
 	QString m_lastPrepareError;
+	QString m_lastTlsHostKeyRefusal;
 	bool m_prepared{false};
 
 	SCDynamicStoreRef m_store{nullptr};

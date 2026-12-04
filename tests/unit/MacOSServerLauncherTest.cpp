@@ -168,9 +168,17 @@ private Q_SLOTS:
 
 	void tlsHostKeyRefusal()
 	{
-		// the test binary is linked with an ad-hoc signature (or none) without entitlements
-		QCOMPARE(MacOSServerLauncher::tlsHostKeyRefusal({selfPath()}), QString());
-		QVERIFY(MacOSServerLauncher::tlsHostKeyRefusal({selfPath(), QStringLiteral("/nonexistent/veyon-server")}).isEmpty() == false);
+		// the test binary has the ad-hoc signature of the linker (or none), so a debugger an administrator allows
+		// could attach to it
+		const auto ownRefusal = MacOSServerLauncher::tlsHostKeyRefusal({selfPath()});
+		qInfo() << ownRefusal;
+		QVERIFY(ownRefusal.startsWith(selfPath()));
+		QVERIFY2(ownRefusal.contains(QLatin1String("ad-hoc signature")) ||
+					 ownRefusal.contains(QLatin1String("no valid code signature")),
+				 qPrintable(ownRefusal));
+
+		QVERIFY(MacOSServerLauncher::tlsHostKeyRefusal({QStringLiteral("/nonexistent/veyon-server")})
+					.contains(QLatin1String("SecStaticCodeCreateWithPath")));
 	}
 
 	void desiredSessions()

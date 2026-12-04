@@ -328,9 +328,19 @@ void MacOSServiceCore::launchServer(uid_t userId)
 
 	// a new endpoint and token for every start, created before the server starts (02 §1); servers only run in
 	// sessions with a logged-on user (there is no server at the login window)
+	const auto tlsHostKeyRefusal = MacOSServerLauncher::tlsHostKeyRefusal({m_serverPath, m_helperPath});
+	if (tlsHostKeyRefusal != m_lastTlsHostKeyRefusal)
+	{
+		// e.g. development and CI builds, which are not signed with the hardened runtime
+		if (tlsHostKeyRefusal.isEmpty() == false)
+		{
+			vCritical() << qUtf8Printable(tlsHostKeyRefusal);
+		}
+		m_lastTlsHostKeyRefusal = tlsHostKeyRefusal;
+	}
+
 	auto endpoint = m_dataManager.createServerEndpoint(ipcSessionId, QString::number(userId), peerPolicy,
-													   []() { return true; },
-													   MacOSServerLauncher::tlsHostKeyRefusal({m_serverPath, m_helperPath}));
+													   []() { return true; }, tlsHostKeyRefusal);
 	if (endpoint.has_value() == false)
 	{
 		vCritical() << "not starting server for uid" << userId << "without IPC endpoint";

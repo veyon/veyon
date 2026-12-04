@@ -67,9 +67,12 @@ public:
 	static bool isProcessOf(pid_t processId, const QStringList& programs);
 
 	// why the TLS host key must not be handed to a server started from these executables, empty if it may
-	// (threat model T-PROC-02): a process of the session user can read the memory of a session-user server only
-	// through its task port, which macOS hands out to non-root processes only for targets signed with the
-	// get-task-allow entitlement (or after an administrator authorised the debugger)
+	// (threat model T-PROC-02). The server runs as the session user, so a process of that user which gets its
+	// task port can read its memory (IPC token, TLS host key). macOS hands out the task port of another process
+	// of the same user only to a debugger an administrator authorised (system.privilege.taskport, DevToolsSecurity)
+	// unless the target runs with the hardened runtime, and to anybody for targets with the get-task-allow
+	// entitlement. Therefore every executable needs a valid signature with a team identifier (no ad-hoc or linker
+	// signature), the hardened runtime and no get-task-allow; development and CI builds don't get the host key.
 	static QString tlsHostKeyRefusal(const QStringList& executables);
 
 	// main() of the helper, only returns on errors
@@ -78,5 +81,6 @@ public:
 private:
 	static pid_t parentProcessId(pid_t processId);
 	static uid_t processUserId(pid_t processId, bool* ok);
-	static bool hasGetTaskAllowEntitlement(const QString& executable, QString* error);
+	// why the code signature of the executable does not protect the process, empty if it does
+	static QString codeSignatureRefusal(const QString& executable);
 };
