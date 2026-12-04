@@ -124,6 +124,10 @@ public:
 												 const QDateTime& now = QDateTime::currentDateTimeUtc(),
 												 bool checkKey = true);
 
+	// SPKI SHA-256 of the first certificate in the given file (the own-certificate pin for loopback
+	// connections, 05-tls.md §4.6a); unset if the file can't be read or has no certificate; never logs
+	[[nodiscard]] static std::optional<QByteArray> leafSpkiSha256(const QString& certificateFilePath);
+
 	[[nodiscard]] static CertificateKind certificateKind(const QList<Veyon::Crypto::Certificate>& chain);
 
 	// TLS/HostCertificateFile or, if empty, defaultCertificateFilePath()

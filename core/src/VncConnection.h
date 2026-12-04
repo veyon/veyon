@@ -268,7 +268,7 @@ private:
 	std::optional<TlsClientPolicy> m_tlsClientPolicy;
 	// from the configuration, read in the main thread
 	TlsClientPolicy m_configuredTlsClientPolicy{TlsClientPolicy::fromConfiguration()};
-	std::optional<QByteArray> m_ownCertificateSpkiSha256;
+	QString m_ownCertificateFilePath;
 	VncClientTransport m_transport;
 
 	// thread and timing control

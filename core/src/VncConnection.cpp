@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QBitmap>
+#include <QDir>
 #include <QHostAddress>
 #include <QMutexLocker>
 #include <QPixmap>
@@ -169,6 +170,16 @@ VncConnection::VncConnection(QObject* parent) :
 {
 	m_transport.setStateChangedHandler([this]() { Q_EMIT transportStateChanged(); });
 
+	// the pin of loopback connections is only as trustworthy as the file it comes from (05-tls.md §4.6a)
+	m_ownCertificateFilePath = TlsHostCredentials::certificateFilePath(VeyonCore::config());
+	static std::atomic_bool certificatePathWarned{false};
+	if (QDir::cleanPath(m_ownCertificateFilePath) != QDir::cleanPath(TlsHostCredentials::defaultCertificateFilePath()) &&
+		certificatePathWarned.exchange(true) == false)
+	{
+		vWarning() << "tls: TLS/HostCertificateFile" << m_ownCertificateFilePath
+				   << "is not the default path; it must be writable by administrators only";
+	}
+
 	if (VeyonCore::config().useCustomVncConnectionSettings())
 	{
 		m_threadTerminationTimeout = VeyonCore::config().vncConnectionThreadTerminationTimeout();
@@ -314,17 +325,6 @@ void VncConnection::setHost(const QString& host)
 		if (port > 0)
 		{
 			m_port = port;
-		}
-	}
-
-	// loopback targets are verified by the pin of this computer's own host certificate (05-tls.md §4.6a)
-	m_ownCertificateSpkiSha256.reset();
-	if (VncClientTransport::isLoopbackTarget(m_host))
-	{
-		const auto ownCertificate = TlsHostCredentials::status(VeyonCore::config(), QDateTime::currentDateTimeUtc(), false);
-		if (ownCertificate.spkiFingerprint.isEmpty() == false)
-		{
-			m_ownCertificateSpkiSha256 = TlsClientPolicy::parseFingerprint(ownCertificate.spkiFingerprint);
 		}
 	}
 }
@@ -798,7 +798,11 @@ VncClientTransport::Parameters VncConnection::transportParameters()
 	else
 	{
 		parameters.policy = m_configuredTlsClientPolicy;
-		parameters.ownCertificateSpkiSha256 = m_ownCertificateSpkiSha256;
+		// read for every connect, so that a new certificate (enrollment) takes effect without restart
+		if (VncClientTransport::isLoopbackTarget(m_host))
+		{
+			parameters.ownCertificateSpkiSha256 = TlsHostCredentials::leafSpkiSha256(m_ownCertificateFilePath);
+		}
 	}
 	parameters.directoryHostName = m_directoryHostName;
 
