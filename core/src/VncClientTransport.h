@@ -102,8 +102,9 @@ public:
 	// downgrade guard (05-tls.md §6b): the connection is plain although an administrator pinned the
 	// target (TLS/PinnedFingerprints entry for its address or directory DNS name; for a
 	// non-authoritative address: any host pin or a CA), which therefore is expected to speak TLS, or
-	// although the target is this computer's server with TLS (Parameters::localServerTlsEnabled); no
-	// credentials (KeyFile, Logon) must be sent then
+	// although the target is this computer's server with TLS (Parameters::localServerTlsEnabled), or
+	// although this transport was TlsVerified before (sticky for its lifetime: a host does not stop
+	// speaking TLS within a session, 05-tls.md §6b); no credentials (KeyFile, Logon) must be sent then
 	bool isDowngradeSuspected() const
 	{
 		const auto state = m_state.load();
@@ -210,6 +211,8 @@ private:
 	std::atomic<State> m_state{State::Unknown};
 	std::atomic<TlsError> m_error{TlsError::None};
 	std::atomic_bool m_targetIsPinned{false};
+	// a connection of this transport was TlsVerified (in memory only)
+	std::atomic_bool m_wasTlsVerified{false};
 	// loopback target verified by the own certificate (configured policy)
 	std::atomic_bool m_isOwnComputerTarget{false};
 	mutable QMutex m_verifiedNameMutex;

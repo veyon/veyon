@@ -829,6 +829,51 @@ private Q_SLOTS:
 		stopMaster(connection);
 	}
 
+	// downgrade guard after a TlsVerified connection (05-tls.md §6b): an attacker resets the verified
+	// connection and answers the reconnect in plain RFB; the connection object gets no credentials
+	void downgradeGuardAfterTlsVerified_data()
+	{
+		QTest::addColumn<int>("authType");
+		QTest::newRow("key file") << int(AuthType::KeyFile);
+		QTest::newRow("logon") << int(AuthType::Logon);
+	}
+
+	void downgradeGuardAfterTlsVerified()
+	{
+		QFETCH(int, authType);
+		requireTls();
+
+		TestVeyonServer tlsServer(serverPolicy(*m_credentialsA));
+		QVERIFY(tlsServer.listen());
+		RogueServer plainServer({AuthType::KeyFile, AuthType::Logon}, m_rogueLogonKey.toPublicKey(),
+								CryptoCore::generateChallenge());
+		QVERIFY(plainServer.listenPlain());
+
+		// Always: the credential rule alone would let the credentials go to the plain server, as it does
+		// for a connection object without a verified history
+		const auto masterPolicy = policy(VeyonCore::TlsClientMode::Prefer, TrustAnchor::Ca, VeyonCore::TlsCredentialPolicy::Always);
+		const auto credentials = authType == AuthType::Logon ? logonCredentials() : keyFileCredentials();
+		auto connection = startMaster(plainServer.port(), masterPolicy, new TestAuthenticationProxy(AuthType(authType), credentials));
+		QTRY_VERIFY_WITH_TIMEOUT(plainServer.messages().size() >= 2, Timeout);
+		stopMaster(connection);
+		const auto messageCount = plainServer.messages().size();
+
+		// TLS first, plain after the reset
+		SwitchingProxy proxy({tlsServer.port(), plainServer.port()});
+		QVERIFY(proxy.listen());
+		connection = startMaster(proxy.port(), masterPolicy, new TestAuthenticationProxy(AuthType(authType), credentials));
+		auto vncConnection = connection->vncConnection();
+		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->transportState(), TransportState::TlsVerified, Timeout);
+
+		proxy.reset(0);
+
+		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->transportError(), TlsError::DowngradeSuspected, Timeout);
+		QTest::qWait(200);
+		QCOMPARE(plainServer.messages().size(), messageCount);
+
+		stopMaster(connection);
+	}
+
 	// 4.12 master and 4.11 server (plain): the unbound KeyFile, in every credential rule mode (review D-1)
 	void keyFileOnPlainServer_data()
 	{

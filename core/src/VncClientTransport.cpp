@@ -305,7 +305,7 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 	const auto host = isLocalHostName(QString::fromUtf8(hostname)) ? QHostAddress(QHostAddress::LocalHost).toString() : QString::fromUtf8(hostname);
 	const auto hostData = host.toUtf8();
 	hostname = hostData.constData();
-	m_targetIsPinned = isTargetPinned(host);
+	m_targetIsPinned = m_wasTlsVerified || isTargetPinned(host);
 	m_isOwnComputerTarget = m_parameters.verifyLoopbackByOwnCertificate && isLoopbackTarget(host);
 	const auto effective = effectivePolicy(host);
 	const auto required = effective.policy.mode == VeyonCore::TlsClientMode::Required;
@@ -581,6 +581,10 @@ void VncClientTransport::setState(State state, TlsError error, const QString& ve
 		QMutexLocker locker(&m_verifiedNameMutex);
 		verifiedNameChanged = m_verifiedName != verifiedName;
 		m_verifiedName = verifiedName;
+	}
+	if (state == State::TlsVerified)
+	{
+		m_wasTlsVerified = true;
 	}
 	const auto previousState = m_state.exchange(state);
 	const auto previousError = m_error.exchange(error);
