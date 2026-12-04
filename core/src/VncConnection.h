@@ -116,6 +116,12 @@ public:
 		return m_transport.isDowngradeSuspected();
 	}
 
+	// see VncClientTransport::allowsLogonCredentials(); for the authentication hook
+	bool allowsLogonCredentials() const
+	{
+		return m_transport.allowsLogonCredentials();
+	}
+
 	// a transport security failure found by the authentication hook (connection thread only)
 	void setTransportError(TlsError error)
 	{

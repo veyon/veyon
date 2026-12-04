@@ -501,6 +501,23 @@ void VncClientTransport::reportFailure(TlsError error)
 
 
 
+bool VncClientTransport::allowsLogonCredentials(State state, const TlsClientPolicy& policy)
+{
+	switch (policy.credentialPolicy)
+	{
+	case VeyonCore::TlsCredentialPolicy::Always:
+		return true;
+	case VeyonCore::TlsCredentialPolicy::Auto:
+		return state == State::TlsVerified || policy.hasTrustAnchor() == false;
+	case VeyonCore::TlsCredentialPolicy::Never:
+		break;
+	}
+
+	return state == State::TlsVerified;
+}
+
+
+
 QString VncClientTransport::verifiedName() const
 {
 	QMutexLocker locker(&m_verifiedNameMutex);
