@@ -114,7 +114,7 @@ public:
 
 	QVector<RfbVeyonAuth::Type> supportedAuthTypes() const override
 	{
-		return m_authenticationManager.supportedAuthTypes();
+		return m_authenticationManager.supportedAuthTypes(VeyonCore::isSecureTransport(socket()));
 	}
 
 	void processAuthenticationMessage(VariantArrayMessage& message) override
