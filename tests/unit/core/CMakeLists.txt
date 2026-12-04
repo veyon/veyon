@@ -309,9 +309,17 @@ if(WITH_TESTS)
 	add_test(NAME FeatureMessageRedactionTest COMMAND FeatureMessageRedactionTest)
 
 	# UserLogin only over TLS (05-tls.md §7)
-	add_executable(UserSessionControlTest UserSessionControlTest.cpp)
+	add_executable(UserSessionControlTest
+		UserSessionControlTest.cpp
+		TestVeyonServer.h
+		TlsTestHostCredentials.h
+		PkiTestCertificates.h
+		${CMAKE_SOURCE_DIR}/server/src/ServerAuthenticationManager.cpp
+		)
 	set_default_target_properties(UserSessionControlTest)
-	target_link_libraries(UserSessionControlTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
+	target_include_directories(UserSessionControlTest PRIVATE ${CMAKE_SOURCE_DIR}/server/src)
+	target_compile_definitions(UserSessionControlTest PRIVATE OPENSSL_API_COMPAT=10101)
+	target_link_libraries(UserSessionControlTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core OpenSSL::Crypto)
 	add_dependencies(UserSessionControlTest usersessioncontrol)
 	add_test(NAME UserSessionControlTest COMMAND UserSessionControlTest)
 

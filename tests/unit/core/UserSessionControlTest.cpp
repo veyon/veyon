@@ -3,17 +3,23 @@
 
 #include <QApplication>
 #include <QBuffer>
+#include <QDir>
 #include <QSettings>
+#include <QSslSocket>
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "AuthenticationCredentials.h"
 #include "ComputerController.h"
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "Logger.h"
 #include "MessageContext.h"
 #include "PluginManager.h"
+#include "TestVeyonServer.h"
+#include "TlsTestHostCredentials.h"
+#include "VeyonConfiguration.h"
 #include "VeyonServerInterface.h"
 
 // UserLogin sends the password as a plain (redacted) argument (05-tls.md §7): the master sends it
@@ -32,6 +38,8 @@ private:
 
 	static constexpr auto UsernameMarker = "UsernameMarker-6d1f";
 	static constexpr auto PasswordMarker = "PasswordMarker-a93c";
+	static constexpr auto KeyName = "teacher";
+	static constexpr int Timeout = 15000;
 
 	static inline QStringList* s_logMessages = nullptr;
 
@@ -84,6 +92,12 @@ private:
 	QStringList m_logMessages;
 	QtMessageHandler m_previousMessageHandler = nullptr;
 
+	QDateTime m_now;
+	Veyon::Crypto::PrivateKey m_caKey;
+	Veyon::Crypto::Certificate m_caCertificate;
+	// CA-issued, SANs pc01.school.example and 127.0.0.1
+	std::optional<TlsHostCredentials> m_hostCredentials;
+
 	static void captureMessage(QtMsgType type, const QMessageLogContext& context, const QString& message)
 	{
 		Q_UNUSED(type)
@@ -116,6 +130,34 @@ private:
 		return nullptr;
 	}
 
+	TlsServerPolicy serverPolicy(VeyonCore::TlsServerMode mode) const
+	{
+		auto policy = TlsTestHostCredentials::policy(mode, mode == VeyonCore::TlsServerMode::Disabled ? nullptr : &*m_hostCredentials);
+		policy.sniffTimeoutMs = 100;
+		return policy;
+	}
+
+	void requireTls()
+	{
+		if (VeyonCore::isTlsAvailable() == false || m_hostCredentials.has_value() == false)
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+	}
+
+	void setCaConfigured(bool configured)
+	{
+		VeyonCore::config().setTlsCaCertificate(configured ? QString::fromLatin1(m_caCertificate.toPem()) : QString{});
+	}
+
+	static void startUserLogin(const ComputerController::Pointer& computerController)
+	{
+		VeyonCore::featureManager().controlFeature(userLoginUid(), FeatureProviderInterface::Operation::Start,
+												   {{QStringLiteral("username"), QString::fromLatin1(UsernameMarker)},
+													{QStringLiteral("password"), QByteArray(PasswordMarker)}},
+												   {computerController});
+	}
+
 	QString log() const
 	{
 		return m_logMessages.join(QLatin1Char('\n'));
@@ -137,6 +179,25 @@ private Q_SLOTS:
 								   VeyonCore::InitializationFlag::AuthenticationCredentials);
 		QVERIFY(userLoginUid().isNull() == false);
 		QVERIFY(userSessionControlPlugin());
+
+		// key file authentication of the master (global credentials) against TestVeyonServer
+		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
+		VeyonCore::config().setPublicKeyBaseDir(m_configurationDirectory.filePath(QStringLiteral("keys")));
+		auto masterKey = CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize);
+		QVERIFY(masterKey.canSign());
+		const auto publicKeyDirectory = m_configurationDirectory.filePath(QStringLiteral("keys/%1").arg(QLatin1String(KeyName)));
+		QVERIFY(QDir().mkpath(publicKeyDirectory));
+		QVERIFY(masterKey.toPublicKey().toPEMFile(publicKeyDirectory + QStringLiteral("/key")));
+		VeyonCore::authenticationCredentials().setPrivateKey(masterKey);
+		VeyonCore::authenticationCredentials().setAuthenticationKeyName(QString::fromLatin1(KeyName));
+
+		m_now = QDateTime::currentDateTimeUtc();
+		m_caKey = TlsTestHostCredentials::generateKey();
+		m_caCertificate = PkiTestCertificates::createCa(m_caKey, QStringLiteral("Veyon Test CA"), m_now);
+		const auto hostKey = TlsTestHostCredentials::generateKey();
+		const auto hostCertificate = TlsTestHostCredentials::createCertificate(hostKey, m_now, -60, 86400, &m_caKey,
+																			   m_caCertificate.subjectCommonName());
+		m_hostCredentials = TlsHostCredentials::fromEncoded(TlsTestHostCredentials::encode(hostKey, {hostCertificate}), m_now);
 
 		s_logMessages = &m_logMessages;
 		m_previousMessageHandler = qInstallMessageHandler(captureMessage);
@@ -195,6 +256,69 @@ private Q_SLOTS:
 			QVERIFY2(log().contains(QLatin1String("rejecting user login received over a connection without TLS")), qPrintable(log()));
 			QVERIFY2(log().contains(QLatin1String(PasswordMarker)) == false, qPrintable(log()));
 		}
+	}
+	// the plugin's gate with real connections: the password goes out only where the credential rule
+	// allows credential arguments
+	void masterGate_data()
+	{
+		QTest::addColumn<VeyonCore::TlsServerMode>("serverMode");
+		QTest::addColumn<bool>("caWhileConnecting");
+		QTest::addColumn<bool>("caWhenSending");
+		QTest::addColumn<TransportState>("transportState");
+		QTest::addColumn<bool>("sent");
+
+		using Mode = VeyonCore::TlsServerMode;
+		QTest::newRow("TlsVerified") << Mode::Optional << true << true << TransportState::TlsVerified << true;
+		QTest::newRow("PlainFallback") << Mode::Disabled << true << true << TransportState::PlainFallback << false;
+		// a CA configured after the connection was established unverified
+		QTest::newRow("TlsUnverified, CA") << Mode::Optional << false << true << TransportState::TlsUnverified << false;
+		QTest::newRow("TlsUnverified, no anchor") << Mode::Optional << false << false << TransportState::TlsUnverified << true;
+	}
+
+	void masterGate()
+	{
+		QFETCH(VeyonCore::TlsServerMode, serverMode);
+		QFETCH(bool, caWhileConnecting);
+		QFETCH(bool, caWhenSending);
+		QFETCH(TransportState, transportState);
+		QFETCH(bool, sent);
+		requireTls();
+
+		TestVeyonServer server(serverPolicy(serverMode));
+		QVERIFY(server.listen());
+
+		setCaConfigured(caWhileConnecting);
+		Computer computer(DirectoryObject::Uid::createUuid(), QStringLiteral("pc01"), QStringLiteral("127.0.0.1"));
+		const auto computerController = ComputerController::Pointer::create(computer, server.port());
+		computerController->start({}, ComputerController::UpdateMode::FeatureControlOnly);
+		// 127.0.0.1 is verified by this computer's own host certificate, which the test has none of,
+		// so the target is handled like a remote one through the configured trust anchors
+		auto policy = TlsClientPolicy::fromConfiguration();
+		computerController->vncConnection()->setTlsClientPolicy(policy);
+		computerController->vncConnection()->restart();
+		QTRY_VERIFY_WITH_TIMEOUT(computerController->state() == ComputerController::State::Connected &&
+									 computerController->transportState() == transportState,
+								 Timeout);
+
+		setCaConfigured(caWhenSending);
+		m_logMessages.clear();
+		startUserLogin(computerController);
+
+		if (sent)
+		{
+			QTRY_VERIFY_WITH_TIMEOUT(server.receivedOnAllConnections().contains(PasswordMarker), Timeout);
+		}
+		else
+		{
+			QVERIFY2(log().contains(QLatin1String("not sending user login to \"pc01\"")), qPrintable(log()));
+			QTest::qWait(500);
+			QVERIFY(server.receivedOnAllConnections().contains(PasswordMarker) == false);
+		}
+		QVERIFY2(log().contains(QLatin1String(PasswordMarker)) == false, qPrintable(log()));
+
+		computerController->stop();
+		setCaConfigured(false);
+		QTest::qWait(100);
 	}
 };
 
