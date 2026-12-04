@@ -96,8 +96,9 @@ public:
 	}
 
 	// downgrade guard (05-tls.md §6b): the connection is plain although an administrator pinned the
-	// target (TLS/PinnedFingerprints entry for its address or directory DNS name), which therefore is
-	// expected to speak TLS; no credentials (KeyFile, Logon) must be sent then
+	// target (TLS/PinnedFingerprints entry for its address or directory DNS name; for a
+	// non-authoritative address: any host pin or a CA), which therefore is expected to speak TLS; no
+	// credentials (KeyFile, Logon) must be sent then
 	bool isDowngradeSuspected() const
 	{
 		const auto state = m_state.load();

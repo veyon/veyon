@@ -1126,18 +1126,32 @@ private Q_SLOTS:
 		// bare pins (demo, loopback) say nothing about the host
 		policy.pins = {TlsPin{{}, pin}};
 		QVERIFY(suspected(parameters(policy)) == false);
+
+		// non-authoritative address: any host pin or a CA means TLS is expected (05-tls.md §5.7)
+		policy.mode = VeyonCore::TlsClientMode::Prefer;
+		auto scanned = parameters(policy);
+		scanned.addressIsAuthoritative = false;
+		QVERIFY(suspected(scanned) == false);
+		scanned.policy.pins = {TlsPin{QStringLiteral("pc09.school.example"), pin}};
+		QVERIFY(suspected(scanned));
+		scanned.policy = caPolicy(VeyonCore::TlsClientMode::Prefer);
+		QVERIFY(suspected(scanned));
 	}
 
 	void downgradeGuard_data()
 	{
 		QTest::addColumn<int>("authType");
-		QTest::newRow("key file") << int(RfbVeyonAuth::KeyFile);
-		QTest::newRow("logon") << int(RfbVeyonAuth::Logon);
+		QTest::addColumn<bool>("addressIsAuthoritative");
+		QTest::newRow("key file") << int(RfbVeyonAuth::KeyFile) << true;
+		QTest::newRow("logon") << int(RfbVeyonAuth::Logon) << true;
+		QTest::newRow("key file, scanned address") << int(RfbVeyonAuth::KeyFile) << false;
+		QTest::newRow("logon, scanned address") << int(RfbVeyonAuth::Logon) << false;
 	}
 
 	void downgradeGuard()
 	{
 		QFETCH(int, authType);
+		QFETCH(bool, addressIsAuthoritative);
 		requireTls();
 
 		// plain Veyon server up to the offered authentication types
@@ -1163,7 +1177,9 @@ private Q_SLOTS:
 		}));
 
 		auto policy = this->policy(VeyonCore::TlsClientMode::Prefer);
-		policy.pins = {TlsPin{QStringLiteral("127.0.0.1"), m_hostCertificate.spkiSha256()}};
+		// a scanned address is pinned by certificate name only
+		policy.pins = {TlsPin{addressIsAuthoritative ? QStringLiteral("127.0.0.1") : QStringLiteral("pc09.school.example"),
+							  m_hostCertificate.spkiSha256()}};
 
 		auto connection = new ComputerConnection;
 		connection->setVeyonAuthType(RfbVeyonAuth::Type(authType));
@@ -1172,6 +1188,7 @@ private Q_SLOTS:
 		vncConnection->setPort(server.port());
 		vncConnection->setSkipHostPing(true);
 		vncConnection->setTlsClientPolicy(policy);
+		vncConnection->setAddressAuthoritative(addressIsAuthoritative);
 		vncConnection->start();
 
 		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->state(), VncConnection::State::TransportSecurityFailed, 10000);

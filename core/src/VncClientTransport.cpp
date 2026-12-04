@@ -264,10 +264,13 @@ VncClientTransport::EffectivePolicy VncClientTransport::effectivePolicy(const QS
 
 bool VncClientTransport::isTargetPinned(const QString& host) const
 {
-	// a scanned address names no computer, its pins are bound to certificate names (05-tls.md §5.7)
+	// a scanned address names no computer: with host pins (bound to certificate names, 05-tls.md §5.7)
+	// or a CA, every such host is expected to speak TLS
 	if (m_parameters.addressIsAuthoritative == false)
 	{
-		return false;
+		return m_parameters.policy.hasCaCertificates() ||
+			std::any_of(m_parameters.policy.pins.cbegin(), m_parameters.policy.pins.cend(),
+						[](const TlsPin& pin) { return pin.host.isEmpty() == false; });
 	}
 
 	const auto target = TlsPeerVerifier::normalizedHost(host);
