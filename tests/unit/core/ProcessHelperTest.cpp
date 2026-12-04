@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QElapsedTimer>
+#include <QStandardPaths>
 #include <QtTest>
 
 #include "ProcessHelper.h"
@@ -13,6 +14,15 @@ class ProcessHelperTest : public QObject
 	Q_OBJECT
 
 private Q_SLOTS:
+	void initTestCase()
+	{
+		// the cases run small sh scripts (Windows: only with MSYS2 or Git for Windows in PATH)
+		if (QStandardPaths::findExecutable(QStringLiteral("sh")).isEmpty())
+		{
+			QSKIP("sh is not available");
+		}
+	}
+
 	void existingInterfaceIsUnchanged();
 	void successSeparatesStandardOutputAndError();
 	void nonZeroExitCodeIsReported();
