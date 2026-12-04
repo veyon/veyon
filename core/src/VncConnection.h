@@ -110,6 +110,18 @@ public:
 		return m_transport.error();
 	}
 
+	// see VncClientTransport::isDowngradeSuspected(); for the authentication hook
+	bool isDowngradeSuspected() const
+	{
+		return m_transport.isDowngradeSuspected();
+	}
+
+	// a transport security failure found by the authentication hook (connection thread only)
+	void setTransportError(TlsError error)
+	{
+		m_transport.reportFailure(error);
+	}
+
 	void setQuality(VncConnectionConfiguration::Quality quality);
 
 	void setUseRemoteCursor(bool enabled);

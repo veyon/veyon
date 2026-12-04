@@ -11,6 +11,7 @@
 
 #include "VncClientTransport.h"
 
+#include <algorithm>
 #include <cerrno>
 #include <rfb/rfbclient.h>
 
@@ -261,6 +262,28 @@ VncClientTransport::EffectivePolicy VncClientTransport::effectivePolicy(const QS
 
 
 
+bool VncClientTransport::isTargetPinned(const QString& host) const
+{
+	// a scanned address names no computer, its pins are bound to certificate names (05-tls.md §5.7)
+	if (m_parameters.addressIsAuthoritative == false)
+	{
+		return false;
+	}
+
+	const auto target = TlsPeerVerifier::normalizedHost(host);
+	const auto isIpTarget = target.isEmpty() == false && QHostAddress(target).isNull() == false;
+	const auto directoryHostName = isIpTarget ? TlsPeerVerifier::normalizedHost(m_parameters.directoryHostName) : QString{};
+
+	// bare pins (demo, loopback) are per connection and say nothing about the host
+	return std::any_of(m_parameters.policy.pins.cbegin(), m_parameters.policy.pins.cend(), [&](const TlsPin& pin) {
+		return pin.host.isEmpty() == false &&
+			((target.isEmpty() == false && pin.host == target) ||
+			 (directoryHostName.isEmpty() == false && pin.host == directoryHostName));
+	});
+}
+
+
+
 qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostname, int port)
 {
 	close();
@@ -270,6 +293,7 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 	const auto host = isLocalHostName(QString::fromUtf8(hostname)) ? QHostAddress(QHostAddress::LocalHost).toString() : QString::fromUtf8(hostname);
 	const auto hostData = host.toUtf8();
 	hostname = hostData.constData();
+	m_targetIsPinned = isTargetPinned(host);
 	const auto effective = effectivePolicy(host);
 	const auto required = effective.policy.mode == VeyonCore::TlsClientMode::Required;
 
@@ -464,6 +488,14 @@ TlsPeerVerifier::Target VncClientTransport::verificationTarget(const QString& ho
 	}
 
 	return target;
+}
+
+
+
+void VncClientTransport::reportFailure(TlsError error)
+{
+	vWarning() << "tls:" << tlsErrorCode(error);
+	setState(State::Failed, error);
 }
 
 

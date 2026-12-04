@@ -247,6 +247,17 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, QIODevice&
 
 	vDebug() << QThread::currentThreadId() << "chose authentication type:" << chosenAuthType;
 
+	// downgrade guard (05-tls.md §6b): a pinned host speaking plain RFB may be an attacker in the
+	// middle, so no credentials go to it
+	if ((chosenAuthType == RfbVeyonAuth::KeyFile || chosenAuthType == RfbVeyonAuth::Logon) &&
+		connection->vncConnection()->isDowngradeSuspected())
+	{
+		vWarning() << QThread::currentThreadId() << "pinned host" << connection->vncConnection()->host()
+				   << "connected without TLS - not authenticating";
+		connection->vncConnection()->setTransportError(TlsError::DowngradeSuspected);
+		return false;
+	}
+
 	VariantArrayMessage authReplyMessage(&socketDevice, MaxMessageSize);
 
 	authReplyMessage.write(chosenAuthType);

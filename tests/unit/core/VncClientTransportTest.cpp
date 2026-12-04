@@ -8,8 +8,10 @@
 #include <QThread>
 #include <QtTest>
 
+#include "ComputerConnection.h"
 #include "TlsSniffingServer.h"
 #include "TlsTestHostCredentials.h"
+#include "VariantArrayMessage.h"
 #include "VeyonCore.h"
 #include "VncClientTransport.h"
 #include "VncConnection.h"
@@ -1027,6 +1029,107 @@ private Q_SLOTS:
 		QVERIFY2(openFileDescriptorCount() <= before + 2, QByteArray::number(openFileDescriptorCount() - before).constData());
 	}
 #endif
+
+	// downgrade guard (05-tls.md §6b): a pinned host that answers in plain RFB gets no credentials
+	void downgradeSuspected()
+	{
+		requireTls();
+		TestServer server;
+		QVERIFY(server.listenPlain(QHostAddress::LocalHost, sendBanner));
+		const auto port = server.port();
+
+		const auto suspected = [port](const VncClientTransport::Parameters& parameters) {
+			bool result = false;
+			runInThread([&]() {
+				Client client(parameters);
+				if (client.connect(QStringLiteral("127.0.0.1"), port))
+				{
+					result = client.transport.isDowngradeSuspected();
+				}
+			});
+			return result;
+		};
+
+		const auto pin = m_hostCertificate.spkiSha256();
+		auto policy = this->policy(VeyonCore::TlsClientMode::Prefer);
+
+		policy.pins = {TlsPin{QStringLiteral("192.0.2.1"), pin}};
+		QVERIFY(suspected(parameters(policy)) == false);
+
+		policy.pins = {TlsPin{QStringLiteral("127.0.0.1"), pin}};
+		QVERIFY(suspected(parameters(policy)));
+
+		// pinned by the directory's DNS name of the IP target
+		policy.pins = {TlsPin{QStringLiteral("pc01.school.example"), pin}};
+		auto pinnedByName = parameters(policy);
+		QVERIFY(suspected(pinnedByName) == false);
+		pinnedByName.directoryHostName = QStringLiteral("pc01.school.example");
+		QVERIFY(suspected(pinnedByName));
+
+		// also with TLS disabled on the master: the host is expected to speak TLS
+		policy.mode = VeyonCore::TlsClientMode::Disabled;
+		policy.pins = {TlsPin{QStringLiteral("127.0.0.1"), pin}};
+		QVERIFY(suspected(parameters(policy)));
+
+		// bare pins (demo, loopback) say nothing about the host
+		policy.pins = {TlsPin{{}, pin}};
+		QVERIFY(suspected(parameters(policy)) == false);
+	}
+
+	void downgradeGuard_data()
+	{
+		QTest::addColumn<int>("authType");
+		QTest::newRow("key file") << int(RfbVeyonAuth::KeyFile);
+		QTest::newRow("logon") << int(RfbVeyonAuth::Logon);
+	}
+
+	void downgradeGuard()
+	{
+		QFETCH(int, authType);
+		requireTls();
+
+		// plain Veyon server up to the offered authentication types
+		TestServer server;
+		QVERIFY(server.listenPlain(QHostAddress::LocalHost, [](QTcpSocket* socket) {
+			socket->write(RfbBanner);
+			auto stage = std::make_shared<int>(0);
+			auto received = std::make_shared<qsizetype>(0);
+			QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, stage, received]() {
+				*received += socket->bytesAvailable();
+				if (*stage == 0 && *received >= 12)
+				{
+					// security types: one, Veyon
+					socket->write(QByteArray::fromHex("01") + QByteArray(1, rfbSecTypeVeyon));
+					*stage = 1;
+				}
+				else if (*stage == 1 && *received >= 13)
+				{
+					VariantArrayMessage(socket).write(2).write(int(RfbVeyonAuth::KeyFile)).write(int(RfbVeyonAuth::Logon)).send();
+					*stage = 2;
+				}
+			});
+		}));
+
+		auto policy = this->policy(VeyonCore::TlsClientMode::Prefer);
+		policy.pins = {TlsPin{QStringLiteral("127.0.0.1"), m_hostCertificate.spkiSha256()}};
+
+		auto connection = new ComputerConnection;
+		connection->setVeyonAuthType(RfbVeyonAuth::Type(authType));
+		auto vncConnection = connection->vncConnection();
+		vncConnection->setHost(QStringLiteral("127.0.0.1"));
+		vncConnection->setPort(server.port());
+		vncConnection->setSkipHostPing(true);
+		vncConnection->setTlsClientPolicy(policy);
+		vncConnection->start();
+
+		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->state(), VncConnection::State::TransportSecurityFailed, 10000);
+		QCOMPARE(vncConnection->transportError(), TlsError::DowngradeSuspected);
+		QTest::qWait(200);
+		// TLS attempt, then plain: client version and security type, but no authentication reply
+		QCOMPARE(server.received(1).size(), 13);
+
+		connection->stopAndDeleteLater();
+	}
 
 	// a complete RFB session setup through libvncclient over TLS: the transport is really used
 	void rfbInitClientOverTls()

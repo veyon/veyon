@@ -95,6 +95,18 @@ public:
 		return m_error;
 	}
 
+	// downgrade guard (05-tls.md §6b): the connection is plain although an administrator pinned the
+	// target (TLS/PinnedFingerprints entry for its address or directory DNS name), which therefore is
+	// expected to speak TLS; no credentials (KeyFile, Logon) must be sent then
+	bool isDowngradeSuspected() const
+	{
+		const auto state = m_state.load();
+		return m_targetIsPinned && (state == State::Plain || state == State::PlainFallback);
+	}
+
+	// a failure found above the transport, e.g. by the authentication (DowngradeSuspected, CredentialsRefused)
+	void reportFailure(TlsError error);
+
 	// TlsVerified with a non-authoritative address: the computer name the certificate proved (to be
 	// shown instead of the address); empty otherwise
 	QString verifiedName() const;
@@ -131,6 +143,7 @@ private:
 	};
 
 	EffectivePolicy effectivePolicy(const QString& host) const;
+	bool isTargetPinned(const QString& host) const;
 
 	qintptr connectToHost(rfbClient* client, const char* hostname, int port);
 	qintptr connectPlain(rfbClient* client, const char* hostname, int port, State state);
@@ -155,6 +168,7 @@ private:
 
 	std::atomic<State> m_state{State::Unknown};
 	std::atomic<TlsError> m_error{TlsError::None};
+	std::atomic_bool m_targetIsPinned{false};
 	mutable QMutex m_verifiedNameMutex;
 	QString m_verifiedName;
 	std::function<void()> m_stateChangedHandler;
