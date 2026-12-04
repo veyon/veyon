@@ -26,12 +26,10 @@ private:
 	Veyon::Crypto::Certificate m_certificate;
 	std::optional<TlsHostCredentials> m_credentials;
 
-	static TlsPinCollector::Entry probe(const QString& host, quint16 port, bool addressIsAuthoritative = true)
+	static TlsPinCollector::Entry probe(const QString& host, quint16 port)
 	{
 		TlsPinCollector::Entry entry{};
-		std::unique_ptr<QThread> thread(QThread::create([&]() {
-			entry = TlsPinCollector::probe(host, port, addressIsAuthoritative, 5000);
-		}));
+		std::unique_ptr<QThread> thread(QThread::create([&]() { entry = TlsPinCollector::probe(host, port, 5000); }));
 		thread->start();
 		while (thread->isFinished() == false)
 		{
@@ -82,9 +80,27 @@ private Q_SLOTS:
 		QCOMPARE(entry.pinHost, QStringLiteral("127.0.0.1"));
 		QCOMPARE(entry.pinEntry(), QStringLiteral("127.0.0.1=sha256:") + QString::fromLatin1(m_certificate.spkiSha256().toHex()));
 
-		// scanned address: the pin is bound to the certificate's name (05-tls.md §5.7)
-		entry = probe(QStringLiteral("127.0.0.1"), tlsServer.serverPort(), false);
-		QCOMPARE(entry.pinHost, QStringLiteral("pc01.school.example"));
+		QCOMPARE(entry.peerAddress, QStringLiteral("127.0.0.1"));
+		QCOMPARE(entry.certificateNames, QStringList{QStringLiteral("pc01.school.example")});
+
+		// scanned address (05-tls.md §5.7): bound to the name the administrator gave, which the
+		// certificate has to contain
+		auto scanned = entry;
+		TlsPinCollector::bindToCertificateName(scanned, QStringLiteral("PC01.school.example"), QStringLiteral("dhcp-77"));
+		QCOMPARE(scanned.pinHost, QStringLiteral("pc01.school.example"));
+		QCOMPARE(scanned.directoryName, QStringLiteral("dhcp-77"));
+		QCOMPARE(scanned.state, State::New);
+		QVERIFY(scanned.acceptable);
+
+		scanned = entry;
+		TlsPinCollector::bindToCertificateName(scanned, QStringLiteral("pc02.school.example"), {});
+		QCOMPARE(scanned.state, State::Conflict);
+
+		// a member of a whole location: shown with the certificate's name, never pinned
+		scanned = entry;
+		TlsPinCollector::bindToCertificateName(scanned, {}, QStringLiteral("dhcp-77"));
+		QCOMPARE(scanned.pinHost, QStringLiteral("pc01.school.example"));
+		QVERIFY(scanned.acceptable == false);
 
 		// Veyon 4.11
 		QTcpServer plainServer;
@@ -102,6 +118,33 @@ private Q_SLOTS:
 		QCOMPARE(entry.state, State::Unreachable);
 	}
 
+	// certificates TlsPeerVerifier never accepts by pin are not offered for pinning
+	void probeUnusableCertificate()
+	{
+		if (VeyonCore::isTlsAvailable() == false)
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+
+		const auto caCertificate = PkiTestCertificates::createCa(m_key, QStringLiteral("pc01.school.example"), m_now);
+		const auto keyDer = m_key.toPkcs8Der();
+		QVERIFY(keyDer.has_value());
+		TlsServerPolicy policy;
+		policy.mode = VeyonCore::TlsServerMode::Optional;
+		policy.sniffTimeoutMs = 100;
+		policy.certificateChain = {caCertificate.toQSslCertificate()};
+		policy.privateKey = QSslKey(keyDer->toUnprotectedByteArray(), QSsl::Ec, QSsl::Der);
+		QVERIFY(policy.hasCredentials());
+		TlsSniffingServer tlsServer(policy, ConnectionLimiter::Config{64, 64, 1, 0}, 30000);
+		QVERIFY(tlsServer.listen(QHostAddress::LocalHost));
+
+		const auto entry = probe(QStringLiteral("127.0.0.1"), tlsServer.serverPort());
+		QCOMPARE(entry.state, State::Unusable);
+		QList<TlsPinCollector::Entry> entries{entry};
+		TlsPinCollector::classify(entries, {});
+		QCOMPARE(entries.first().state, State::Unusable);
+	}
+
 	void classify()
 	{
 		const auto keyA = QByteArray(32, 'a');
@@ -110,10 +153,14 @@ private Q_SLOTS:
 
 		QList<TlsPinCollector::Entry> entries{entry(QStringLiteral("pc01"), keyA), entry(QStringLiteral("pc02"), keyB),
 											  entry(QStringLiteral("pc03"), keyC)};
-		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("pc01"), keyA}, TlsPin{QStringLiteral("pc02"), keyC}});
+		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("pc01"), keyA}, TlsPin{QStringLiteral("pc02"), QByteArray(32, 'd')}});
 		QCOMPARE(entries.at(0).state, State::Matches);
 		QCOMPARE(entries.at(1).state, State::Differs);
 		QCOMPARE(entries.at(2).state, State::New);
+
+		// pc03 presents the key pinned for pc02
+		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("pc02"), keyC}});
+		QCOMPARE(entries.at(2).state, State::Conflict);
 
 		// cloned image: the same key on two computers
 		entries = {entry(QStringLiteral("pc01"), keyA), entry(QStringLiteral("pc02"), keyA), entry(QStringLiteral("pc03"), keyC)};
@@ -127,15 +174,40 @@ private Q_SLOTS:
 		TlsPinCollector::classify(entries, {});
 		QCOMPARE(entries.at(0).state, State::Conflict);
 		QCOMPARE(entries.at(1).state, State::Conflict);
+
+		// one computer given by address and by name is no conflict
+		auto byAddress = entry(QStringLiteral("192.0.2.10"), keyA);
+		byAddress.peerAddress = QStringLiteral("192.0.2.10");
+		auto byName = entry(QStringLiteral("pc01"), keyA);
+		byName.peerAddress = QStringLiteral("192.0.2.10");
+		entries = {byAddress, byName};
+		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("192.0.2.10"), keyA}});
+		QCOMPARE(entries.at(0).state, State::Matches);
+		QCOMPARE(entries.at(1).state, State::New);
+
+		// a cloned key that is already pinned for another computer
+		auto clone = entry(QStringLiteral("pc05"), keyA);
+		clone.peerAddress = QStringLiteral("192.0.2.15");
+		entries = {clone};
+		TlsPinCollector::classify(entries, {TlsPin{QStringLiteral("pc01"), keyA}});
+		QCOMPARE(entries.at(0).state, State::Conflict);
+
+		// unusable certificates stay so
+		auto unusable = entry(QStringLiteral("pc06"), keyC);
+		unusable.state = State::Unusable;
+		entries = {unusable};
+		TlsPinCollector::classify(entries, {});
+		QCOMPARE(entries.at(0).state, State::Unusable);
 	}
 
 	void updatedPinEntries()
 	{
 		const auto keyA = QByteArray(32, 'a');
 		const auto keyB = QByteArray(32, 'b');
+		// --accept-changed replaces every pin of the host
 		const auto oldEntry = entry(QStringLiteral("pc01"), keyB).pinEntry();
 		const QStringList configured{oldEntry, QStringLiteral("pc02=sha256:") + QString::fromLatin1(keyA.toHex()),
-									 QStringLiteral("garbage")};
+									 QStringLiteral("garbage"), QStringLiteral("PC01=sha256:") + QString::fromLatin1(QByteArray(32, 'c').toHex())};
 
 		const auto updated = TlsPinCollector::updatedPinEntries(
 			configured, {entry(QStringLiteral("pc01"), keyA), entry(QStringLiteral("pc09"), keyB)});

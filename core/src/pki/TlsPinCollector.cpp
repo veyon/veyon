@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QHash>
+#include <QHostAddress>
 #include <QSet>
 #include <QSslSocket>
 
@@ -25,7 +26,7 @@ QString TlsPinCollector::Entry::pinEntry() const
 
 
 
-TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, bool addressIsAuthoritative, int timeout)
+TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int timeout)
 {
 	Entry entry{host};
 
@@ -37,12 +38,15 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, boo
 	configuration.setCaCertificates({});
 	socket.setSslConfiguration(configuration);
 
-	socket.connectToHost(host, quint16(port));
+	// like VncClientTransport: "localhost" is not resolved
+	socket.connectToHost(VncClientTransport::isLocalHostName(host) ? QHostAddress(QHostAddress::LocalHost).toString() : host,
+						 quint16(port));
 	if (socket.waitForConnected(timeout) == false)
 	{
 		entry.message = socket.errorString();
 		return entry;
 	}
+	entry.peerAddress = TlsPeerVerifier::normalizedHost(socket.peerAddress().toString());
 
 	// a plain-only server sends its banner first (05-tls.md §4.6)
 	(void)socket.waitForReadyRead(0);
@@ -73,17 +77,22 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, boo
 	for (const auto& dnsName : certificate->dnsNames())
 	{
 		const auto name = TlsPeerVerifier::normalizedHost(dnsName);
-		if (name.isEmpty() == false && entry.certificateNames.contains(name) == false)
+		if (name.isEmpty() == false && QHostAddress(name).isNull() && entry.certificateNames.contains(name) == false)
 		{
 			entry.certificateNames.append(name);
 		}
 	}
 
-	// pins are bound to the connect target, or to the certificate's name where the address does not
-	// identify the computer (05-tls.md §5.7)
-	entry.pinHost = addressIsAuthoritative ? TlsPeerVerifier::normalizedHost(host) : entry.certificateNames.value(0);
+	entry.pinHost = TlsPeerVerifier::normalizedHost(host);
 	entry.state = State::New;
-	if (entry.pinHost.isEmpty())
+
+	// TlsPeerVerifier never accepts such a certificate by pin
+	if (certificate->isCa() || certificate->hasUnsupportedCriticalExtension())
+	{
+		entry.state = State::Unusable;
+		entry.message = certificate->isCa() ? QStringLiteral("CA certificate") : QStringLiteral("unsupported critical extension");
+	}
+	else if (entry.pinHost.isEmpty())
 	{
 		entry.state = State::Conflict;
 		entry.message = QStringLiteral("no name to bind the pin to");
@@ -94,22 +103,52 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, boo
 
 
 
+void TlsPinCollector::bindToCertificateName(Entry& entry, const QString& expectedName, const QString& directoryName)
+{
+	entry.directoryName = directoryName;
+	if (entry.spkiSha256.isEmpty() || entry.state == State::Unusable)
+	{
+		return;
+	}
+
+	const auto name = TlsPeerVerifier::normalizedHost(expectedName);
+	if (name.isEmpty() || QHostAddress(name).isNull() == false)
+	{
+		// pins for such hosts are bound to certificate names, never to scanned addresses
+		entry.pinHost = entry.certificateNames.value(0);
+		entry.acceptable = false;
+		entry.message = QStringLiteral("give the computer name explicitly to pin it");
+		return;
+	}
+
+	entry.pinHost = name;
+	if (entry.certificateNames.contains(name) == false)
+	{
+		entry.state = State::Conflict;
+		entry.message = QStringLiteral("certificate is not issued for %1").arg(name);
+	}
+}
+
+
+
 void TlsPinCollector::classify(QList<Entry>& entries, const QList<TlsPin>& configuredPins)
 {
 	QHash<QString, QSet<QByteArray>> keysByPinHost;
-	QHash<QByteArray, QSet<QString>> pinHostsByKey;
+	// one computer may be given by address and by name: the same key at the same address is no conflict
+	QHash<QByteArray, QSet<QString>> addressesByKey;
 	for (const auto& entry : std::as_const(entries))
 	{
 		if (entry.spkiSha256.isEmpty() == false && entry.pinHost.isEmpty() == false)
 		{
 			keysByPinHost[entry.pinHost].insert(entry.spkiSha256);
-			pinHostsByKey[entry.spkiSha256].insert(entry.pinHost);
+			addressesByKey[entry.spkiSha256].insert(entry.peerAddress.isEmpty() ? entry.pinHost : entry.peerAddress);
 		}
 	}
 
 	for (auto& entry : entries)
 	{
-		if (entry.spkiSha256.isEmpty() || entry.pinHost.isEmpty())
+		if (entry.spkiSha256.isEmpty() || entry.pinHost.isEmpty() ||
+			entry.state == State::Conflict || entry.state == State::Unusable)
 		{
 			continue;
 		}
@@ -120,7 +159,7 @@ void TlsPinCollector::classify(QList<Entry>& entries, const QList<TlsPin>& confi
 			entry.message = QStringLiteral("several keys for %1").arg(entry.pinHost);
 			continue;
 		}
-		if (pinHostsByKey.value(entry.spkiSha256).size() > 1)
+		if (addressesByKey.value(entry.spkiSha256).size() > 1)
 		{
 			entry.state = State::Conflict;
 			entry.message = QStringLiteral("the same key on several computers (cloned image?)");
@@ -138,6 +177,13 @@ void TlsPinCollector::classify(QList<Entry>& entries, const QList<TlsPin>& confi
 					break;
 				}
 				entry.state = State::Differs;
+			}
+			else if (pin.spkiSha256 == entry.spkiSha256 && pin.host.isEmpty() == false && pin.host != entry.peerAddress)
+			{
+				// e.g. a cloned key already pinned for another computer
+				entry.state = State::Conflict;
+				entry.message = QStringLiteral("the key is already pinned for %1").arg(pin.host);
+				break;
 			}
 		}
 	}
@@ -182,6 +228,7 @@ QString TlsPinCollector::stateName(State state)
 	case State::Matches: return QStringLiteral("matches pin");
 	case State::Differs: return QStringLiteral("differs from pin");
 	case State::Conflict: return QStringLiteral("conflict");
+	case State::Unusable: return QStringLiteral("unusable");
 	case State::NoTls: return QStringLiteral("no TLS");
 	case State::Unreachable: return QStringLiteral("unreachable");
 	}

@@ -69,6 +69,10 @@ private:
 	{
 		QString host;
 		bool addressIsAuthoritative = true;
+		// non-authoritative addresses: the name given on the command line (empty for location members)
+		QString expectedName = {};
+		// display only (e.g. the scan or PTR name of a discovered host)
+		QString directoryName = {};
 	};
 
 	CommandLinePluginInterface::RunResult collectPins(const QStringList& arguments);

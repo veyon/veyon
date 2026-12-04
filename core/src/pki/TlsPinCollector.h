@@ -20,7 +20,8 @@ public:
 		New,		 // no pin for the host yet
 		Matches,	 // the configured pin matches
 		Differs,	 // a pin exists, the key differs (reinstalled computer, or an attacker)
-		Conflict,	 // the same name or key appears for several hosts (e.g. cloned images), never accepted
+		Conflict,	 // name or key ambiguous (e.g. cloned images, key pinned for another host), never accepted
+		Unusable,	 // a certificate that never verifies by pin (CA certificate, unsupported critical extension)
 		NoTls,		 // reachable, but no TLS (Veyon 4.11 or TLS/ServerMode=Disabled)
 		Unreachable, // no connection or TLS handshake failure
 	};
@@ -35,14 +36,21 @@ public:
 	{
 		// connect target as given (DNS name or IP address)
 		QString host;
+		// the address the connection went to (normalised), to recognise one computer given by several names
+		QString peerAddress = {};
+		// the name the directory shows for a host with a non-authoritative address (e.g. a scan or PTR
+		// name), for display only
+		QString directoryName = {};
 		// host of the pin entry: the normalised target, or for addresses that don't identify the
-		// computer (05-tls.md §5.7) the certificate's first DNS name; empty if unusable
+		// computer (05-tls.md §5.7) the expected name, which the certificate must contain; empty if unusable
 		QString pinHost = {};
 		QByteArray spkiSha256 = {};
 		CertificateKind kind = CertificateKind::Unknown;
 		// normalised DNS names of the certificate
 		QStringList certificateNames = {};
 		State state = State::Unreachable;
+		// false: shown, but never written (e.g. non-authoritative hosts of a whole location)
+		bool acceptable = true;
 		QString message = {};
 
 		// "sha256:<hex>"
@@ -51,15 +59,21 @@ public:
 		QString pinEntry() const;
 	};
 
-	// connects to host:port with TLS (no verification) and returns the presented key
-	[[nodiscard]] static Entry probe(const QString& host, int port, bool addressIsAuthoritative = true,
-									 int timeout = DefaultTimeout);
+	// connects to host:port with TLS (no verification) and returns the presented key, bound to the
+	// normalised target
+	[[nodiscard]] static Entry probe(const QString& host, int port, int timeout = DefaultTimeout);
 
-	// sets state of every probed entry against the configured pins; entries of several hosts with the
-	// same pin host or the same key become Conflict
+	// for a non-authoritative address (05-tls.md §5.7): binds the pin to expectedName (the name the
+	// administrator gave), which the certificate must contain (else Conflict); without an expected
+	// name (e.g. hosts of a whole location) the entry is shown but not acceptable
+	static void bindToCertificateName(Entry& entry, const QString& expectedName, const QString& directoryName);
+
+	// sets the state of every probed entry against the configured pins; ambiguous names and keys
+	// (several keys for one pin host, one key at several addresses, a key pinned for another host)
+	// become Conflict
 	static void classify(QList<Entry>& entries, const QList<TlsPin>& configuredPins);
 
-	// configuredEntries with the pins of the accepted entries added, replacing those for the same host
+	// configuredEntries with the pins of the accepted entries added, replacing all others for the same host
 	[[nodiscard]] static QStringList updatedPinEntries(const QStringList& configuredEntries, const QList<Entry>& acceptedEntries);
 
 	[[nodiscard]] static QString stateName(State state);

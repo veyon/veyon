@@ -6,6 +6,9 @@
 #include "ObjectDirectoryManager.h"
 #include "PkiPlugin.h"
 #include "VeyonConfiguration.h"
+#include "pki/TlsPeerVerifier.h"
+
+#include <algorithm>
 
 
 PkiPlugin::PkiPlugin(QObject* parent) :
@@ -125,7 +128,13 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 	entries.reserve(targets.size());
 	for (const auto& target : targets)
 	{
-		entries.append(TlsPinCollector::probe(target.host, port, target.addressIsAuthoritative));
+		auto entry = TlsPinCollector::probe(target.host, port);
+		if (target.addressIsAuthoritative == false)
+		{
+			// pins of scanned hosts are bound to the name the administrator gave (05-tls.md §5.7)
+			TlsPinCollector::bindToCertificateName(entry, target.expectedName, target.directoryName);
+		}
+		entries.append(entry);
 	}
 
 	const auto policy = TlsClientPolicy::fromConfiguration();
@@ -135,8 +144,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 	QList<TlsPinCollector::Entry> acceptedEntries;
 	for (const auto& entry : std::as_const(entries))
 	{
-		if ((acceptNew && entry.state == TlsPinCollector::State::New) ||
-			(acceptChanged && entry.state == TlsPinCollector::State::Differs))
+		if (entry.acceptable && ((acceptNew && entry.state == TlsPinCollector::State::New) || (acceptChanged && entry.state == TlsPinCollector::State::Differs)))
 		{
 			acceptedEntries.append(entry);
 		}
@@ -192,7 +200,21 @@ CommandLinePluginInterface::RunResult PkiPlugin::listPins()
 QList<PkiPlugin::Target> PkiPlugin::resolveTargets(const QStringList& names)
 {
 	QList<Target> targets;
+	QStringList seenHosts;
+	const auto addTarget = [&](const Target& target) {
+		// the same computer listed twice (e.g. in two locations) is probed once
+		const auto key = TlsPeerVerifier::normalizedHost(target.host);
+		if (seenHosts.contains(key) == false)
+		{
+			seenHosts.append(key);
+			targets.append(target);
+		}
+	};
+
 	const auto directory = VeyonCore::objectDirectoryManager().configuredDirectory();
+	const auto isAuthoritative = [directory](const DirectoryObject& host) {
+		return directory->addressesAreAuthoritative() && host.isAddressAuthoritative();
+	};
 
 	for (const auto& name : names)
 	{
@@ -201,7 +223,24 @@ QList<PkiPlugin::Target> PkiPlugin::resolveTargets(const QStringList& names)
 										   DirectoryObjectList{};
 		if (locations.isEmpty())
 		{
-			targets.append({name});
+			// a computer given explicitly; if it is a scanned host of the directory, the given name is
+			// the one its certificate has to prove
+			auto scannedHosts = directory ? directory->queryObjects(DirectoryObject::Type::Host,
+																	DirectoryObject::Attribute::Name, name) :
+											DirectoryObjectList{};
+			scannedHosts.erase(std::remove_if(scannedHosts.begin(), scannedHosts.end(),
+											  [&](const DirectoryObject& host) {
+				return isAuthoritative(host) || host.hostAddress().isEmpty();
+			}),
+							   scannedHosts.end());
+			if (scannedHosts.size() == 1)
+			{
+				addTarget({scannedHosts.first().hostAddress(), false, name, scannedHosts.first().name()});
+			}
+			else
+			{
+				addTarget({name});
+			}
 			continue;
 		}
 
@@ -213,8 +252,8 @@ QList<PkiPlugin::Target> PkiPlugin::resolveTargets(const QStringList& names)
 			{
 				if (host.hostAddress().isEmpty() == false)
 				{
-					targets.append({host.hostAddress(),
-									directory->addressesAreAuthoritative() && host.isAddressAuthoritative()});
+					// scanned hosts of a whole location are shown, but never pinned
+					addTarget({host.hostAddress(), isAuthoritative(host), {}, host.name()});
 				}
 			}
 		}
@@ -231,10 +270,11 @@ void PkiPlugin::printEntries(const QList<TlsPinCollector::Entry>& entries)
 	rows.reserve(entries.size());
 	for (const auto& entry : entries)
 	{
-		rows.append({entry.host, entry.pinHost, entry.spkiSha256.isEmpty() ? QString{} : entry.fingerprint(),
+		rows.append({entry.host, entry.directoryName, entry.pinHost, entry.spkiSha256.isEmpty() ? QString{} : entry.fingerprint(),
 					 TlsPinCollector::kindName(entry.kind), TlsPinCollector::stateName(entry.state), entry.message});
 	}
 
-	printTable({{tr("Computer"), tr("Pin name"), tr("Key fingerprint"), tr("Certificate"), tr("State"), tr("Details")},
+	printTable({{tr("Computer"), tr("Directory name"), tr("Pin name"), tr("Key fingerprint"), tr("Certificate"),
+				 tr("State"), tr("Details")},
 				rows});
 }
