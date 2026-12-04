@@ -386,6 +386,7 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	// directly like libvncclient's own sockets: a system or application proxy (e.g. a school's web
 	// proxy, WPAD) would decide where the connection goes or refuse the port
 	m_socket->setProxy(QNetworkProxy::NoProxy);
+	m_socket->setReadBufferSize(ReadBufferSize);
 
 	auto configuration = m_socket->sslConfiguration();
 	configuration.setProtocol(QSsl::TlsV1_3OrLater);
