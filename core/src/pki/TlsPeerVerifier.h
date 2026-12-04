@@ -130,6 +130,10 @@ public:
 	// between Qt versions - use ASCII (A-label) names in pins and the directory for such hosts.
 	[[nodiscard]] static QString normalizedHost(const QString& host);
 
+	// SHA-256 over the DER SubjectPublicKeyInfo as contained in the certificate (the pin form,
+	// §5.1); empty for a null or unparsable certificate
+	[[nodiscard]] static QByteArray spkiSha256(const QSslCertificate& certificate);
+
 	// a directory's DNS name of a computer (Target::directoryHostName) in normalised form; empty if it
 	// can't name a computer: IP literals (e.g. from a CSV import with shifted columns, which would let
 	// the pin of one address verify another) and wildcards

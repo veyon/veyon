@@ -132,6 +132,11 @@ public:
 		return allowsLogonCredentials(m_state, m_parameters.policy);
 	}
 
+	// SHA-256 of the SPKI of the certificate the peer presented in the TLS handshake of the current
+	// connection (key file authentication bound to the server identity, 05-tls.md §6b); empty
+	// without TLS (connection thread only)
+	QByteArray peerSpkiSha256() const;
+
 	// TlsVerified with a non-authoritative address: the computer name the certificate proved (to be
 	// shown instead of the address); empty otherwise
 	QString verifiedName() const;

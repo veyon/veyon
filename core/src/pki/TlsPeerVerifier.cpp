@@ -662,3 +662,16 @@ TlsPeerVerifier::Result TlsPeerVerifier::rejected(TlsError error, const QString&
 {
 	return {Status::Rejected, error, 0, reason};
 }
+
+
+
+QByteArray TlsPeerVerifier::spkiSha256(const QSslCertificate& certificate)
+{
+	if (certificate.isNull())
+	{
+		return {};
+	}
+
+	const auto parsedCertificate = Veyon::Crypto::Certificate::fromDer(certificate.toDer());
+	return parsedCertificate.has_value() ? parsedCertificate->spkiSha256() : QByteArray{};
+}

@@ -518,6 +518,18 @@ bool VncClientTransport::allowsLogonCredentials(State state, const TlsClientPoli
 
 
 
+QByteArray VncClientTransport::peerSpkiSha256() const
+{
+	if (m_socket == nullptr || m_socket->isEncrypted() == false)
+	{
+		return {};
+	}
+
+	return TlsPeerVerifier::spkiSha256(m_socket->peerCertificate());
+}
+
+
+
 QString VncClientTransport::verifiedName() const
 {
 	QMutexLocker locker(&m_verifiedNameMutex);
