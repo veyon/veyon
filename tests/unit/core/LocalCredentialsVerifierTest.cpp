@@ -10,6 +10,8 @@
 
 #include "LocalCredentialsVerifier.h"
 #include "RfbVeyonAuth.h"
+#include "TlsSniffingServer.h"
+#include "TlsTestHostCredentials.h"
 #include "VariantArrayMessage.h"
 #include "VncServerClient.h"
 #include "VncServerProtocol.h"
@@ -95,6 +97,9 @@ private:
 
 	std::unique_ptr<QCA::Initializer> m_qcaInitializer;
 	CryptoCore::PrivateKey m_privateKey;
+	VeyonCore* m_core = nullptr;
+	Veyon::Crypto::Certificate m_hostCertificate;
+	std::optional<TlsHostCredentials> m_hostCredentials;
 
 	static bool waitForBytes(QTcpSocket& socket, qint64 count)
 	{
@@ -193,7 +198,8 @@ private:
 	}
 
 	LocalCredentialsVerifier::Result verifyWith(Peer peer, const QString& username, const QByteArray& password,
-												PeerResult* peerResult = nullptr, int timeout = LocalCredentialsVerifier::Timeout)
+												PeerResult* peerResult = nullptr, int timeout = LocalCredentialsVerifier::Timeout,
+												const std::optional<QByteArray>& serverSpkiSha256 = std::nullopt)
 	{
 		quint16 port = 0;
 		QSemaphore listening;
@@ -213,7 +219,7 @@ private:
 		listening.acquire();
 
 		const auto verification = LocalCredentialsVerifier::verify(username, Veyon::Crypto::SecureBuffer::fromByteArray(password),
-																   QStringLiteral("127.0.0.1"), port, timeout);
+																   QStringLiteral("127.0.0.1"), port, timeout, serverSpkiSha256);
 		thread->wait();
 		if (peerResult)
 		{
@@ -228,10 +234,19 @@ private Q_SLOTS:
 		m_qcaInitializer = std::make_unique<QCA::Initializer>();
 		m_privateKey = CryptoCore::KeyGenerator().createRSA(2048);
 		QVERIFY(m_privateKey.isNull() == false);
+
+		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::Master,
+							   QStringLiteral("LocalCredentialsVerifierTest"), VeyonCore::minimalInitialization());
+		const auto now = QDateTime::currentDateTimeUtc();
+		const auto hostKey = TlsTestHostCredentials::generateKey();
+		m_hostCertificate = TlsTestHostCredentials::createCertificate(hostKey, now);
+		m_hostCredentials = TlsHostCredentials::fromEncoded(TlsTestHostCredentials::encode(hostKey, {m_hostCertificate}), now);
 	}
 
 	void cleanupTestCase()
 	{
+		delete m_core;
+		m_core = nullptr;
 		m_privateKey = {};
 		m_qcaInitializer.reset();
 	}
@@ -289,6 +304,119 @@ private Q_SLOTS:
 
 		QCOMPARE(int(result), expected);
 		QCOMPARE(client.username(), username);
+	}
+
+	// the own server speaks TLS with the own certificate: verified by its pin; plain only without
+	// (05-tls.md §4, WP7 details)
+	void channel()
+	{
+		using Mode = VeyonCore::TlsServerMode;
+		const auto pin = QByteArray(32, 'p');
+
+		auto channel = LocalCredentialsVerifier::channel(pin, true, Mode::Required);
+		QVERIFY(channel.available);
+		QCOMPARE(channel.serverSpkiSha256, std::optional<QByteArray>(pin));
+		channel = LocalCredentialsVerifier::channel(pin, true, Mode::Optional);
+		QCOMPARE(channel.serverSpkiSha256, std::optional<QByteArray>(pin));
+
+		// no own certificate: plain, except with a server that accepts nothing but TLS
+		channel = LocalCredentialsVerifier::channel(std::nullopt, true, Mode::Optional);
+		QVERIFY(channel.available);
+		QVERIFY(channel.serverSpkiSha256.has_value() == false);
+		channel = LocalCredentialsVerifier::channel(std::nullopt, true, Mode::Required);
+		QVERIFY(channel.available == false);
+
+		// the own server without TLS (ServerMode=Disabled, host key withheld)
+		channel = LocalCredentialsVerifier::channel(pin, false, Mode::Disabled);
+		QVERIFY(channel.available);
+		QVERIFY(channel.serverSpkiSha256.has_value() == false);
+		channel = LocalCredentialsVerifier::channel(pin, false, Mode::Required);
+		QVERIFY(channel.available == false);
+	}
+
+	// the real server protocol behind a TLS listener with ServerMode=Required
+	void tlsWithRequiredServer_data()
+	{
+		QTest::addColumn<bool>("matchingPin");
+		QTest::addColumn<QString>("password");
+		QTest::addColumn<int>("expected");
+
+		QTest::newRow("valid") << true << QStringLiteral("correct") << int(LocalCredentialsVerifier::Result::Valid);
+		QTest::newRow("wrong password") << true << QStringLiteral("wrong") << int(LocalCredentialsVerifier::Result::Invalid);
+		QTest::newRow("other certificate") << false << QStringLiteral("correct")
+										   << int(LocalCredentialsVerifier::Result::ServerNotVerified);
+	}
+
+	void tlsWithRequiredServer()
+	{
+		QFETCH(bool, matchingPin);
+		QFETCH(QString, password);
+		QFETCH(int, expected);
+		if (VeyonCore::isTlsAvailable() == false || m_hostCredentials.has_value() == false)
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+
+		auto policy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Required, &*m_hostCredentials);
+		policy.sniffTimeoutMs = 100;
+		TlsSniffingServer server(policy, ConnectionLimiter::Config{64, 64, 1, 0}, 30000);
+		QVERIFY(server.listen(QHostAddress::LocalHost));
+		std::unique_ptr<QTcpSocket> socket;
+		VncServerClient client;
+		std::unique_ptr<LogonServerProtocol> protocol;
+		bool secureTransport = false;
+		connect(&server, &QTcpServer::newConnection, this, [&]() {
+			if (server.hasPendingConnections() == false)
+			{
+				return;
+			}
+			socket.reset(server.nextPendingConnection());
+			server.reportAuthenticationResult(socket.get(), true);
+			secureTransport = VeyonCore::isSecureTransport(socket.get());
+			protocol = std::make_unique<LogonServerProtocol>(socket.get(), &client, true);
+			connect(socket.get(), &QTcpSocket::readyRead, this, [&]() {
+				while (protocol->read())
+				{
+				}
+			});
+			protocol->start();
+		});
+
+		const auto pin = matchingPin ? m_hostCertificate.spkiSha256() : QByteArray(32, 'x');
+		auto result = LocalCredentialsVerifier::Result::Unavailable;
+		const auto port = server.serverPort();
+		std::unique_ptr<QThread> thread(QThread::create([&]() {
+			result = LocalCredentialsVerifier::verify(QStringLiteral("teacher"),
+													  Veyon::Crypto::SecureBuffer::fromByteArray(password.toUtf8()),
+													  QStringLiteral("127.0.0.1"), port, LocalCredentialsVerifier::Timeout, pin);
+		}));
+		thread->start();
+		QTRY_VERIFY_WITH_TIMEOUT(thread->isFinished(), LocalCredentialsVerifier::Timeout);
+		thread->wait();
+
+		QCOMPARE(int(result), expected);
+		if (matchingPin)
+		{
+			QVERIFY(secureTransport);
+			QCOMPARE(client.username(), QStringLiteral("teacher"));
+		}
+		else
+		{
+			// nothing of the Veyon protocol reached the server
+			QVERIFY(client.username().isEmpty());
+		}
+	}
+
+	// a local user squatting on the own port with a plain server gets nothing when the own server
+	// speaks TLS
+	void plainSquatterGetsNothing()
+	{
+		PeerResult peer;
+		QCOMPARE(verifyWith(Peer::CheckPassword, QStringLiteral("teacher"), "correct", &peer, LocalCredentialsVerifier::Timeout,
+							m_hostCertificate.spkiSha256()),
+				 LocalCredentialsVerifier::Result::ServerNotVerified);
+		QVERIFY(peer.username.isEmpty());
+		QVERIFY(peer.password.isEmpty());
 	}
 
 	void validCredentials()

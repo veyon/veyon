@@ -5,15 +5,18 @@
 #include <QDeadlineTimer>
 #include <QEventLoop>
 #include <QHostAddress>
-#include <QTcpSocket>
+#include <QNetworkProxy>
+#include <QSslSocket>
 #include <QThread>
 #include <QtEndian>
 
 #include "LegacyRsaPublicKey.h"
 #include "LocalCredentialsVerifier.h"
 #include "RfbVeyonAuth.h"
+#include "TlsHostCredentials.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
+#include "pki/TlsPeerVerifier.h"
 
 #include <memory>
 
@@ -55,7 +58,50 @@ bool receiveMessage(QTcpSocket& socket, VariantArrayMessage& message, const QDea
 		message.receive();
 }
 
+
+
+// TLS with the server verified by the given pin; nothing is read or written before the verification
+bool startVerifiedEncryption(QSslSocket& socket, const QString& host, const QByteArray& serverSpkiSha256,
+							 const QDeadlineTimer& deadline)
+{
+	TlsClientPolicy policy;
+	policy.mode = VeyonCore::TlsClientMode::Required;
+	policy.pins = {TlsPin{{}, serverSpkiSha256}};
+
+	auto result = std::make_shared<std::optional<TlsPeerVerifier::Result>>();
+	TlsPeerVerifier(policy).attach(&socket, TlsPeerVerifier::Target{host},
+								   [result](const TlsPeerVerifier::Result& verificationResult) {
+		*result = verificationResult;
+	});
+
+	socket.startClientEncryption();
+	const auto encrypted = socket.waitForEncrypted(int(qMax<qint64>(1, deadline.remainingTime())));
+	if (encrypted && result->has_value() && (*result)->isVerified())
+	{
+		return true;
+	}
+
+	vWarning() << "own Veyon Server at" << host << "not verified:"
+			   << (result->has_value() ? (*result)->reason : socket.errorString());
+	return false;
+}
+
 } // namespace
+
+
+
+LocalCredentialsVerifier::Channel LocalCredentialsVerifier::channel(const std::optional<QByteArray>& ownCertificateSpkiSha256,
+																	bool localServerTlsEnabled,
+																	VeyonCore::TlsServerMode serverMode)
+{
+	if (ownCertificateSpkiSha256.has_value() && localServerTlsEnabled)
+	{
+		return {true, ownCertificateSpkiSha256};
+	}
+
+	// the server accepts nothing but TLS, which it can't speak
+	return {serverMode != VeyonCore::TlsServerMode::Required, std::nullopt};
+}
 
 
 
@@ -63,10 +109,20 @@ LocalCredentialsVerifier::Result LocalCredentialsVerifier::verify(const QString&
 																  const Veyon::Crypto::SecureBuffer& password)
 {
 	const auto port = quint16(VeyonCore::config().veyonServerPort() + VeyonCore::sessionId());
+	// read for every check, like the own-certificate pin of master connections (05-tls.md §4.6a)
+	const auto localChannel = channel(
+		TlsHostCredentials::leafSpkiSha256(TlsHostCredentials::certificateFilePath(VeyonCore::config())),
+		TlsHostCredentials::isLocalServerTlsEnabled(VeyonCore::config()), VeyonCore::config().tlsServerMode());
+	if (localChannel.available == false)
+	{
+		vWarning() << "no own host certificate, but TLS/ServerMode is Required";
+		return Result::Unavailable;
+	}
 
 	auto result = Result::Unavailable;
 	std::unique_ptr<QThread> thread(QThread::create([&]() {
-		result = verify(username, password, QHostAddress(QHostAddress::LocalHost).toString(), port);
+		result = verify(username, password, QHostAddress(QHostAddress::LocalHost).toString(), port, Timeout,
+						localChannel.serverSpkiSha256);
 	}));
 
 	QEventLoop eventLoop;
@@ -82,16 +138,26 @@ LocalCredentialsVerifier::Result LocalCredentialsVerifier::verify(const QString&
 
 LocalCredentialsVerifier::Result LocalCredentialsVerifier::verify(const QString& username,
 																  const Veyon::Crypto::SecureBuffer& password,
-																  const QString& host, quint16 port, int timeout)
+																  const QString& host, quint16 port, int timeout,
+																  const std::optional<QByteArray>& serverSpkiSha256)
 {
 	const QDeadlineTimer deadline(timeout);
 
-	QTcpSocket socket;
+	QSslSocket socket;
+	socket.setProxy(QNetworkProxy::NoProxy);
+	auto configuration = socket.sslConfiguration();
+	configuration.setProtocol(QSsl::TlsV1_3OrLater);
+	socket.setSslConfiguration(configuration);
 	socket.connectToHost(host, port);
 	if (socket.waitForConnected(int(qMax<qint64>(1, deadline.remainingTime()))) == false)
 	{
 		vDebug() << "no Veyon Server at" << host << port;
 		return Result::Unavailable;
+	}
+
+	if (serverSpkiSha256.has_value() && startVerifiedEncryption(socket, host, *serverSpkiSha256, deadline) == false)
+	{
+		return Result::ServerNotVerified;
 	}
 
 	// protocol version and security types: only rfbSecTypeVeyon
