@@ -165,14 +165,22 @@ TlsPeerVerifier::Result TlsPeerVerifier::verify(const QList<QSslCertificate>& pe
 	const auto isIpTarget = normalizedTarget.isEmpty() == false && QHostAddress(normalizedTarget).isNull() == false;
 	const auto normalizedDirectoryHostName = isIpTarget ? normalizedHost(target.directoryHostName) : QString{};
 
+	// non-authoritative address: pins are bound to the names the certificate claims (and must still
+	// match its key), never to the address
+	const auto leafHostNames = leaf.has_value() && target.addressIsAuthoritative == false ? certificateHostNames(*leaf) : QStringList{};
+
 	QList<QByteArray> applicablePins;
+	QStringList applicablePinHosts;
 	for (const auto& pin : m_policy.pins)
 	{
-		if (pin.host.isEmpty() ||
-			(normalizedTarget.isEmpty() == false && pin.host == normalizedTarget) ||
-			(normalizedDirectoryHostName.isEmpty() == false && pin.host == normalizedDirectoryHostName))
+		const auto applies = target.addressIsAuthoritative ?
+			(pin.host.isEmpty() || (normalizedTarget.isEmpty() == false && pin.host == normalizedTarget) ||
+			 (normalizedDirectoryHostName.isEmpty() == false && pin.host == normalizedDirectoryHostName)) :
+			(pin.host.isEmpty() || leafHostNames.contains(pin.host));
+		if (applies)
 		{
 			applicablePins.append(pin.spkiSha256);
+			applicablePinHosts.append(pin.host);
 		}
 	}
 
@@ -180,10 +188,22 @@ TlsPeerVerifier::Result TlsPeerVerifier::verify(const QList<QSslCertificate>& pe
 	{
 		// pins replace all other checks, so certificates with critical extensions this
 		// verifier does not evaluate can never match (RFC 5280 §4.2)
-		if (leaf.has_value() && leaf->hasUnsupportedCriticalExtension() == false && leaf->isCa() == false &&
-			applicablePins.contains(leaf->spkiSha256()))
+		if (leaf.has_value() && leaf->hasUnsupportedCriticalExtension() == false && leaf->isCa() == false)
 		{
-			return {Status::Verified, TlsError::None, 0, QStringLiteral("pinned key %1").arg(leaf->spkiFingerprint())};
+			for (qsizetype index = 0; index < applicablePins.size(); ++index)
+			{
+				if (applicablePins.at(index) == leaf->spkiSha256())
+				{
+					Result result{Status::Verified, TlsError::None, 0,
+								  QStringLiteral("pinned key %1").arg(leaf->spkiFingerprint())};
+					if (target.addressIsAuthoritative == false)
+					{
+						// a bare pin (demo, loopback) proves the key, the certificate's first name is shown
+						result.verifiedName = applicablePinHosts.at(index).isEmpty() ? leafHostNames.value(0) : applicablePinHosts.at(index);
+					}
+					return result;
+				}
+			}
 		}
 
 		auto pinMismatchReason = QStringLiteral("invalid peer certificate");
@@ -406,14 +426,29 @@ TlsPeerVerifier::Result TlsPeerVerifier::verifyCaPath(const QList<Veyon::Crypto:
 		return rejected(TlsError::UntrustedCa, reason.arg(leaf.serialNumberHex()));
 	}
 
-	if (matchesName(leaf, target, normalizedTarget) == false)
+	QString verifiedName;
+	if (target.addressIsAuthoritative)
 	{
-		const auto reason = QStringLiteral("certificate %1 does not match the target");
-		return rejected(TlsError::NameMismatch, reason.arg(leaf.serialNumberHex()));
+		if (matchesName(leaf, target, normalizedTarget) == false)
+		{
+			const auto reason = QStringLiteral("certificate %1 does not match the target");
+			return rejected(TlsError::NameMismatch, reason.arg(leaf.serialNumberHex()));
+		}
+	}
+	else
+	{
+		// the identity is the name the CA certified (05-tls.md §5.7)
+		verifiedName = certificateHostNames(leaf).value(0);
+		if (verifiedName.isEmpty())
+		{
+			const auto reason = QStringLiteral("certificate %1 has no DNS name to identify the computer by");
+			return rejected(TlsError::NameMismatch, reason.arg(leaf.serialNumberHex()));
+		}
 	}
 
 	const auto reason = QStringLiteral("certificate %1 issued by configured CA %2");
-	return {Status::Verified, TlsError::None, 0, reason.arg(leaf.serialNumberHex(), path.last().spkiFingerprint())};
+	return {Status::Verified, TlsError::None, 0, reason.arg(leaf.serialNumberHex(), path.last().spkiFingerprint()),
+			verifiedName};
 }
 
 
@@ -485,6 +520,22 @@ QList<Veyon::Crypto::Certificate> TlsPeerVerifier::buildPath(const QList<Veyon::
 	}
 
 	return {};
+}
+
+
+
+QStringList TlsPeerVerifier::certificateHostNames(const Veyon::Crypto::Certificate& certificate)
+{
+	QStringList hostNames;
+	for (const auto& dnsName : certificate.dnsNames())
+	{
+		const auto hostName = normalizedHost(dnsName);
+		if (hostName.isEmpty() == false && QHostAddress(hostName).isNull() && hostNames.contains(hostName) == false)
+		{
+			hostNames.append(hostName);
+		}
+	}
+	return hostNames;
 }
 
 
