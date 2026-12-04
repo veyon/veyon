@@ -656,6 +656,8 @@ private Q_SLOTS:
 		QTest::addColumn<bool>("stopsDemoServer");
 
 		QTest::newRow("listen failed") << int(ServerError::ListenFailed) << true;
+		// another master's demo runs on that computer without TLS: it is not stopped
+		QTest::newRow("running without TLS") << int(ServerError::RunningWithoutTls) << false;
 	}
 
 	void masterFailedStart()

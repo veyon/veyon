@@ -849,13 +849,22 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 		});
 	});
 
-	connect(request, &DemoServerPinRequest::failed, this, [this, request, &master, feature](const QString& message) {
-		QTimer::singleShot(0, this, [this, request = QPointer<DemoServerPinRequest>(request), &master, feature, message]() {
+	connect(request, &DemoServerPinRequest::failed, this,
+			[this, request, &master, feature](const QString& message, bool stopDemoServer) {
+		QTimer::singleShot(0, this, [this, request = QPointer<DemoServerPinRequest>(request), &master, feature, message, stopDemoServer]() {
 			if (request.isNull() || m_demoServerPinRequest != request)
 			{
 				return;
 			}
 			vCritical() << "demo not started:" << message;
+
+			if (stopDemoServer == false)
+			{
+				// another master's demo server: leave it running
+				setDemoServerActive(false);
+				QMutexLocker locker(&m_demoServerMutex);
+				m_demoServerControlInterfaces.clear();
+			}
 
 			// stops the demo server, resets the mode of the computers and the master's mode (review F6)
 			VeyonCore::featureManager().stopFeature(master, feature, master.allComputerControllers());

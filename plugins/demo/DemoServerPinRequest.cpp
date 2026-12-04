@@ -76,7 +76,8 @@ void DemoServerPinRequest::handleServerStatus(const QString& requestId, const QS
 	if (error != DemoTls::ServerError::None)
 	{
 		vWarning() << "demo server reported error" << int(error);
-		fail(serverErrorMessage(error));
+		// RunningWithoutTls: the demo server was started by another master without TLS and keeps running
+		fail(serverErrorMessage(error), error != DemoTls::ServerError::RunningWithoutTls);
 	}
 	else if (TlsClientPolicy::parseFingerprint(pin).has_value())
 	{
@@ -155,11 +156,11 @@ void DemoServerPinRequest::finish(const QString& pin)
 
 
 
-void DemoServerPinRequest::fail(const QString& message)
+void DemoServerPinRequest::fail(const QString& message, bool stopDemoServer)
 {
 	m_state = State::Failed;
 	m_timeoutTimer.stop();
 	m_pendingDemoClientStarts.clear();
 
-	Q_EMIT failed(message);
+	Q_EMIT failed(message, stopDemoServer);
 }

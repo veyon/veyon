@@ -77,8 +77,9 @@ public:
 Q_SIGNALS:
 	// start these demo clients with this pin; an empty pin means a plain demo
 	void startDemoClients(const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin);
-	// the demo must not start (emitted once); message is user-visible
-	void failed(const QString& message);
+	// the demo must not start (emitted once); message is user-visible; stopDemoServer is false if the
+	// demo server belongs to someone else (another master's demo running without TLS)
+	void failed(const QString& message, bool stopDemoServer);
 
 private:
 	enum class State {
@@ -88,7 +89,7 @@ private:
 	};
 
 	void finish(const QString& pin);
-	void fail(const QString& message);
+	void fail(const QString& message, bool stopDemoServer = true);
 
 	const VeyonCore::TlsClientMode m_clientMode;
 	const QString m_requestId;

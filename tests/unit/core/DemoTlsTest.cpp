@@ -685,6 +685,8 @@ private Q_SLOTS:
 		QCOMPARE(readySpy.count(), 0);
 		QCOMPARE(failedSpy.count(), 1);
 		QVERIFY(failedSpy.first().first().toString().isEmpty() == false);
+		// only another master's demo server is left running
+		QCOMPARE(failedSpy.first().at(1).toBool(), error != DemoTls::ServerError::RunningWithoutTls);
 	}
 
 	void pinTimeoutFailsStart()
