@@ -731,8 +731,9 @@ private Q_SLOTS:
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 		QTest::newRow("delayed banner") << 300;
 #else
-		// Qt 5 has no alert signals for (b): it waits up to 300 ms for the banner before the ClientHello
-		QTest::newRow("delayed banner") << 100;
+		// Qt 5 has no alert signals for (b): it waits up to TlsServerPolicy::MaximumClientHelloDelay for
+		// the banner before the ClientHello
+		QTest::newRow("delayed banner") << TlsServerPolicy::MaximumClientHelloDelay / 2;
 #endif
 	}
 
@@ -848,6 +849,56 @@ private Q_SLOTS:
 		QVERIFY(connected);
 		QCOMPARE(received.size(), payload.size());
 		QVERIFY(received == payload);
+	}
+
+	// a 4.12 master may stay silent for TlsServerPolicy::MaximumClientHelloDelay before its ClientHello
+	// (Qt 5 banner wait): the real sniffing server must not take it for a plain client meanwhile, even
+	// with a smaller configured sniff timeout
+	void silentClientStillGetsTls()
+	{
+		requireTls();
+		TestServer server;
+		auto policy = serverPolicy();
+		policy.sniffTimeoutMs = 10;
+		QVERIFY(server.listenTls(QHostAddress::LocalHost, policy, sendBanner));
+
+		QByteArray receivedWhileSilent;
+		bool encrypted = false;
+		QByteArray banner;
+		const auto port = server.port();
+		runInThread([&]() {
+			QSslSocket socket;
+			auto configuration = socket.sslConfiguration();
+			configuration.setPeerVerifyMode(QSslSocket::VerifyNone);
+			socket.setSslConfiguration(configuration);
+			socket.connectToHost(QHostAddress(QHostAddress::LocalHost), port);
+			if (socket.waitForConnected(5000) == false)
+			{
+				return;
+			}
+			QElapsedTimer silence;
+			silence.start();
+			while (silence.elapsed() < TlsServerPolicy::MaximumClientHelloDelay)
+			{
+				(void)socket.waitForReadyRead(int(TlsServerPolicy::MaximumClientHelloDelay - silence.elapsed()));
+			}
+			receivedWhileSilent = socket.readAll();
+			if (socket.state() != QAbstractSocket::ConnectedState)
+			{
+				return;
+			}
+			socket.startClientEncryption();
+			encrypted = socket.waitForEncrypted(5000);
+			while (encrypted && banner.size() < RfbBanner.size() && socket.waitForReadyRead(5000))
+			{
+				banner += socket.readAll();
+			}
+		});
+
+		QCOMPARE(receivedWhileSilent, QByteArray{});
+		QVERIFY(encrypted);
+		QCOMPARE(banner, RfbBanner);
+		QCOMPARE(server.secureTransport(), QList<bool>{true});
 	}
 
 	void disabledIsPlain()

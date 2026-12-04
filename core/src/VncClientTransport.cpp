@@ -11,6 +11,7 @@
 #include <QNetworkProxy>
 #include <QSslSocket>
 
+#include "TlsServerPolicy.h"
 #include "VncClientTransport.h"
 
 #include <algorithm>
@@ -33,8 +34,9 @@ constexpr auto RfbBannerPrefix = "RFB ";
 constexpr int RfbBannerPrefixLength = 4;
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-// milliseconds a Qt 5 master waits for the banner of a plain-only server before the ClientHello
-constexpr int Qt5BannerTimeout = 300;
+// milliseconds a Qt 5 master waits for the banner of a plain-only server before the ClientHello; a
+// 4.12 server must not take the master for a plain client meanwhile (its sniff timeout is longer)
+constexpr int Qt5BannerTimeout = TlsServerPolicy::MaximumClientHelloDelay;
 #endif
 
 // libvncclient's connectTimeout default (DEFAULT_CONNECT_TIMEOUT), for clients without one

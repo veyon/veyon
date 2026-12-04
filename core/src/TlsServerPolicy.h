@@ -17,7 +17,13 @@ class VeyonConfiguration;
 struct VEYON_CORE_EXPORT TlsServerPolicy
 {
 	static constexpr int DefaultSniffTimeout = 200;
-	static constexpr int MinimumSniffTimeout = 50;
+	// longest time a 4.12 master stays silent after the TCP connect before its ClientHello (a Qt 5
+	// master waits that long for the banner of a 4.11 server, VncClientTransport)
+	static constexpr int MaximumClientHelloDelay = 100;
+	// a server treats a silent client as plain (4.11) only clearly after that delay, or it would
+	// serve such a master plain RFB (or close the connection with Required); the margin covers
+	// scheduling and network delays
+	static constexpr int MinimumSniffTimeout = MaximumClientHelloDelay + 50;
 	static constexpr int MaximumSniffTimeout = 2000;
 	static constexpr int DefaultHandshakeTimeout = 10000;
 
@@ -40,4 +46,10 @@ struct VEYON_CORE_EXPORT TlsServerPolicy
 	[[nodiscard]] static TlsServerPolicy fromConfiguration(const VeyonConfiguration& configuration);
 
 	[[nodiscard]] static int clampedSniffTimeout(int sniffTimeout);
+
+	// the sniff timeout in effect, also for policies set up in code: never below MinimumSniffTimeout
+	int effectiveSniffTimeout() const
+	{
+		return qMax(sniffTimeoutMs, MinimumSniffTimeout);
+	}
 };
