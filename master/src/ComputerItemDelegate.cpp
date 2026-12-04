@@ -74,68 +74,45 @@ void ComputerItemDelegate::initFeaturePixmaps()
 void ComputerItemDelegate::drawTransportStateIcon(QPainter* painter, const QRect& rect,
 												  ComputerController::Pointer controlInterface) const
 {
-	if (painter == nullptr || controlInterface.isNull() ||
-		controlInterface->transportState() == TransportState::Unknown ||
-		controlInterface->isPlainLoopbackTransport())
+	if (painter == nullptr || controlInterface.isNull())
 	{
 		return;
 	}
 
-	const auto pixmap = transportStatePixmap(controlInterface->transportState());
-	painter->drawPixmap(QPoint(rect.right() - OverlayIconsPadding - TransportIconSize, rect.top() + OverlayIconsPadding), pixmap);
+	const auto icon = TransportStateInfo::icon(controlInterface->transportState(), controlInterface->transportError(),
+											   controlInterface->isPlainLoopbackTransport());
+	if (icon == TransportStateInfo::Icon::None)
+	{
+		return;
+	}
+
+	// the same backdrop as for the feature icons, since tiles show arbitrary screens
+	const QRect iconRect(rect.right() - OverlayIconsPadding - OverlayIconSize, rect.top() + OverlayIconsPadding,
+						 OverlayIconSize, OverlayIconSize);
+
+	painter->save();
+	painter->setRenderHint(QPainter::Antialiasing);
+	painter->setRenderHint(QPainter::SmoothPixmapTransform);
+	painter->setBrush(QColor(255, 255, 255, 192));
+	painter->setPen(QColor(25, 140, 179));
+	painter->drawRoundedRect(iconRect, OverlayIconsRadius, OverlayIconsRadius);
+	painter->drawPixmap(iconRect.adjusted(2, 2, -2, -2), transportStatePixmap(icon));
+	painter->restore();
 }
 
 
 
-QPixmap ComputerItemDelegate::transportStatePixmap(TransportState state)
+QPixmap ComputerItemDelegate::transportStatePixmap(TransportStateInfo::Icon icon)
 {
-	const auto key = QStringLiteral("veyon-transport-state-%1").arg(int(state));
+	const auto key = QStringLiteral("veyon-transport-icon-%1").arg(int(icon));
 	QPixmap pixmap;
-	if (QPixmapCache::find(key, &pixmap))
+	if (QPixmapCache::find(key, &pixmap) == false)
 	{
-		return pixmap;
+		// light variant: it is drawn on a light backdrop
+		pixmap = QIcon(TransportStateInfo::iconResource(icon)).pixmap(QSize(OverlayIconSize, OverlayIconSize));
+		QPixmapCache::insert(key, pixmap);
 	}
 
-	// colour and symbol per state: verified, encrypted but unverified, unencrypted, failed
-	QColor color;
-	QString symbol;
-	switch (state)
-	{
-	case TransportState::Unknown: return {};
-	case TransportState::TlsVerified:
-		color = QColor(39, 174, 96);
-		symbol = QStringLiteral("\u2713");
-		break;
-	case TransportState::TlsUnverified:
-		color = QColor(41, 128, 185);
-		symbol = QStringLiteral("?");
-		break;
-	case TransportState::Plain:
-	case TransportState::PlainFallback:
-		color = QColor(243, 156, 18);
-		symbol = QStringLiteral("!");
-		break;
-	case TransportState::Failed:
-		color = QColor(218, 68, 83);
-		symbol = QStringLiteral("\u2715");
-		break;
-	}
-
-	pixmap = QPixmap(TransportIconSize, TransportIconSize);
-	pixmap.fill(Qt::transparent);
-	QPainter painter(&pixmap);
-	painter.setRenderHint(QPainter::Antialiasing);
-	painter.setPen(QPen(Qt::white, 1.5));
-	painter.setBrush(color);
-	painter.drawEllipse(QRectF(1, 1, TransportIconSize - 2, TransportIconSize - 2));
-	auto font = painter.font();
-	font.setBold(true);
-	font.setPixelSize(TransportIconSize * 2 / 3);
-	painter.setFont(font);
-	painter.drawText(QRect(0, 0, TransportIconSize, TransportIconSize), Qt::AlignCenter, symbol);
-	painter.end();
-
-	QPixmapCache::insert(key, pixmap);
 	return pixmap;
 }
 

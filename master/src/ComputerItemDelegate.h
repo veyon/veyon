@@ -7,6 +7,7 @@
 #include <QStyledItemDelegate>
 
 #include "ComputerController.h"
+#include "TransportStateInfo.h"
 
 class ComputerItemDelegate : public QStyledItemDelegate
 {
@@ -21,15 +22,14 @@ public:
 private:
 	void initFeaturePixmaps();
 	void drawFeatureIcons(QPainter* painter, const QPoint& pos, ComputerController::Pointer controlInterface) const;
-	// minimal connection security indicator (05-tls.md §4, WP7; icons follow in WP8, 09-ui.md §7)
+	// connection security indicator in the top-right corner of the tile (05-tls.md §4.7, 09-ui.md §7)
 	void drawTransportStateIcon(QPainter* painter, const QRect& rect, ComputerController::Pointer controlInterface) const;
-	static QPixmap transportStatePixmap(TransportState state);
+	static QPixmap transportStatePixmap(TransportStateInfo::Icon icon);
 
 	static constexpr int OverlayIconSize = 32;
 	static constexpr int OverlayIconSpacing = 4;
 	static constexpr int OverlayIconsPadding = 8;
 	static constexpr int OverlayIconsRadius = 6;
-	static constexpr int TransportIconSize = 20;
 
 	QMap<QUuid, QPixmap> m_featurePixmaps;
 	bool m_fullLengthLabels;

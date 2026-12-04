@@ -6,6 +6,7 @@
 #include "ComputerControllerListModel.h"
 #include "ComputerManager.h"
 #include "FeatureManager.h"
+#include "TransportStateInfo.h"
 #include "UserConfiguration.h"
 #include "VeyonMaster.h"
 #include "platform/SessionFunctions.h"
@@ -482,25 +483,7 @@ QString ComputerControllerListModel::computerToolTipRole(const ComputerControlle
 
 QString ComputerControllerListModel::transportInformation(const ComputerController::Pointer& controlInterface)
 {
-	QString text;
-	switch (controlInterface->transportState())
-	{
-	case TransportState::Unknown: return {};
-	case TransportState::TlsVerified: text = tr("encrypted, identity verified"); break;
-	case TransportState::TlsUnverified: text = tr("encrypted, identity not verified"); break;
-	case TransportState::Plain: text = tr("unencrypted"); break;
-	case TransportState::PlainFallback: text = tr("unencrypted (server does not support TLS)"); break;
-	case TransportState::Failed: text = tr("failed"); break;
-	}
-
-	const auto error = controlInterface->transportError();
-	if (error != TlsError::None)
-	{
-		// the code for the administrator, no details about the peer
-		text += QStringLiteral(" – %1 (%2)").arg(tlsErrorMessage(error).toHtmlEscaped(), tlsErrorCode(error));
-	}
-
-	return tr("Connection: %1").arg(text);
+	return TransportStateInfo::toolTip(controlInterface->transportState(), controlInterface->transportError()).toHtmlEscaped();
 }
 
 
@@ -605,8 +588,7 @@ QString ComputerControllerListModel::computerStateDescription(const ComputerCont
 		return controlInterface->accessControlDetails();
 
 	case ComputerController::State::TransportSecurityFailed:
-		// teachers make no trust decisions (05-tls.md §5.6), the error code is in the tooltip
-		return tr("Security problem – please contact your administrator");
+		return TransportStateInfo::failureText(controlInterface->transportError());
 
 	default:
 		break;
