@@ -19,6 +19,7 @@
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
+#include "VncEvents.h"
 
 #include <memory>
 
@@ -65,6 +66,30 @@ QList<QVariantList> parseMessages(const QByteArray& data)
 	}
 	return messages;
 }
+
+
+// reports its destruction
+class TrackedEvent : public VncEvent
+{
+public:
+	explicit TrackedEvent(bool* deleted) :
+		m_deleted(deleted)
+	{
+	}
+
+	~TrackedEvent() override
+	{
+		*m_deleted = true;
+	}
+
+	void fire(rfbClient* client) override
+	{
+		Q_UNUSED(client)
+	}
+
+private:
+	bool* const m_deleted;
+};
 
 
 class TestAuthenticationProxy : public AuthenticationProxy
@@ -872,6 +897,21 @@ private Q_SLOTS:
 		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->transportError(), TlsError::DowngradeSuspected, Timeout);
 		QTest::qWait(200);
 		QCOMPARE(plainServer.messages().size(), messageCount);
+
+		stopMaster(connection);
+	}
+
+	// an event for a connection that is not established is neither queued for a later one nor leaked
+	void eventNotQueuedWhileDisconnected()
+	{
+		auto connection = new ComputerConnection;
+		auto vncConnection = connection->vncConnection();
+		QCOMPARE(vncConnection->state(), VncConnection::State::Disconnected);
+
+		bool deleted = false;
+		vncConnection->enqueueEvent(new TrackedEvent(&deleted));
+		QVERIFY(deleted);
+		QVERIFY(vncConnection->isEventQueueEmpty());
 
 		stopMaster(connection);
 	}
