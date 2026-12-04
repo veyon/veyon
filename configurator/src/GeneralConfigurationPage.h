@@ -20,7 +20,12 @@ public:
 	void connectWidgetsToProperties() override;
 	void applyConfiguration() override;
 
+Q_SIGNALS:
+	void connectionSecurityPageRequested();
+
 private:
+	void updateLogonAuthenticationWarning();
+
 	void testAuthentication();
 	bool testLogonAuthentication();
 	bool testKeyFileAuthentication();
