@@ -143,6 +143,13 @@ public:
 	void enqueueEvent(VncEvent* event);
 	bool isEventQueueEmpty();
 
+	// messages with credentials dropped right before sending since the transport did not allow them
+	// (05-tls.md §7), counted over the lifetime of this object
+	int droppedCredentialEventCount() const
+	{
+		return m_droppedCredentialEventCount;
+	}
+
 	/** \brief Returns whether framebuffer data is valid, i.e. at least one full FB update received */
 	bool hasValidFramebuffer() const
 	{
@@ -319,6 +326,7 @@ private:
 
 	// queue for RFB and custom events
 	QQueue<VncEvent*> m_eventQueue;
+	std::atomic<int> m_droppedCredentialEventCount{0};
 
 	// framebuffer data and thread synchronization objects
 	QImage m_framebuffer{};					 // LibVNCClient's buffer, written by the connection thread only

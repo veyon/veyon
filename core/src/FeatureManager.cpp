@@ -151,17 +151,21 @@ QString FeatureManager::redactedArguments(Feature::Uid featureUid, const QVarian
 
 
 
-void FeatureManager::controlFeature(Feature::Uid featureUid,
+bool FeatureManager::controlFeature(Feature::Uid featureUid,
 									FeatureProviderInterface::Operation operation,
 									const QVariantMap& arguments,
 									const ComputerControllerList& computerControllers) const
 {
 	vDebug() << featureUid << operation << qUtf8Printable(redactedArguments(featureUid, arguments));
 
+	// plugins that don't provide the feature return false
+	bool handled = false;
 	for (auto featureInterface : std::as_const(m_featurePluginInterfaces))
 	{
-		featureInterface->controlFeature(featureUid, operation, arguments, computerControllers);
+		handled |= featureInterface->controlFeature(featureUid, operation, arguments, computerControllers);
 	}
+
+	return handled;
 }
 
 

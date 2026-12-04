@@ -258,9 +258,27 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 		return Failed;
 	}
 
-	featureManager.controlFeature(featureUid, operation,
-								  featureArgsJson.toVariant().toMap(),
-								  {computerController});
+	// a message with credentials can still be dropped by the connection right before sending
+	const auto vncConnection = computerController->vncConnection();
+	const auto droppedCredentialEventCount = vncConnection ? vncConnection->droppedCredentialEventCount() : 0;
+	const auto credentialsNotSent = [&]() {
+		return tr("Feature %1 was not applied to host %2: %3")
+			.arg(featureNameOrUid, host, computerController->credentialRefusalReason());
+	};
+
+	if (featureManager.controlFeature(featureUid, operation, featureArgsJson.toVariant().toMap(), {computerController}) == false)
+	{
+		if (featureManager.sensitiveArguments(featureUid).isEmpty() == false &&
+			computerController->credentialRefusalReason().isEmpty() == false)
+		{
+			error(credentialsNotSent());
+		}
+		else
+		{
+			error(tr("Failed to control feature %1 on host %2").arg(featureNameOrUid, host));
+		}
+		return Failed;
+	}
 
 	static constexpr auto MessageQueueWaitTimeout = 10 * 1000;
 	static constexpr auto MessageQueuePollInterval = 10;
@@ -277,6 +295,12 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 	if (messageQueueWaitTimer.elapsed() >= MessageQueueWaitTimeout)
 	{
 		error(tr("Failed to send feature control message to host %1").arg(host));
+		return Failed;
+	}
+
+	if (vncConnection && vncConnection->droppedCredentialEventCount() != droppedCredentialEventCount)
+	{
+		error(credentialsNotSent());
 		return Failed;
 	}
 

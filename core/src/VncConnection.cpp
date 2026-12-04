@@ -1046,12 +1046,19 @@ void VncConnection::sendEvents()
 	{
 		auto event = m_eventQueue.dequeue();
 
+		// credentials are checked again here, in the connection thread, against the transport the
+		// event would actually go out on (05-tls.md §7): the sender checked an earlier state; counted
+		// before the queue is seen empty
+		const auto dropCredentials = event->carriesCredentials() && m_transport.allowsCredentialArguments() == false;
+		if (dropCredentials)
+		{
+			++m_droppedCredentialEventCount;
+		}
+
 		// unlock the queue mutex during the runtime of ClientEvent::fire()
 		m_eventQueueMutex.unlock();
 
-		// credentials are checked again here, in the connection thread, against the transport the
-		// event would actually go out on (05-tls.md §7): the sender checked an earlier state
-		if (event->carriesCredentials() && m_transport.allowsCredentialArguments() == false)
+		if (dropCredentials)
 		{
 			vWarning() << "dropping message with credentials for" << QString::fromUtf8(m_client->serverHost)
 					   << "- not allowed on transport" << m_transport.state();

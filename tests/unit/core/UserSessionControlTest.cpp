@@ -150,12 +150,12 @@ private:
 		VeyonCore::config().setTlsCaCertificate(configured ? QString::fromLatin1(m_caCertificate.toPem()) : QString{});
 	}
 
-	static void startUserLogin(const ComputerController::Pointer& computerController)
+	static bool startUserLogin(const ComputerController::Pointer& computerController)
 	{
-		VeyonCore::featureManager().controlFeature(userLoginUid(), FeatureProviderInterface::Operation::Start,
-												   {{QStringLiteral("username"), QString::fromLatin1(UsernameMarker)},
-													{QStringLiteral("password"), QByteArray(PasswordMarker)}},
-												   {computerController});
+		return VeyonCore::featureManager().controlFeature(userLoginUid(), FeatureProviderInterface::Operation::Start,
+														  {{QStringLiteral("username"), QString::fromLatin1(UsernameMarker)},
+														   {QStringLiteral("password"), QByteArray(PasswordMarker)}},
+														  {computerController});
 	}
 
 	QString log() const
@@ -225,10 +225,10 @@ private Q_SLOTS:
 		const auto computerController = ComputerController::Pointer::create(computer);
 		QCOMPARE(computerController->transportState(), TransportState::Unknown);
 
-		VeyonCore::featureManager().controlFeature(userLoginUid(), FeatureProviderInterface::Operation::Start,
-												   {{QStringLiteral("username"), QString::fromLatin1(UsernameMarker)},
-													{QStringLiteral("password"), QByteArray(PasswordMarker)}},
-												   {computerController});
+		// reported to the caller (veyon-cli, WebAPI) with the reason
+		QVERIFY(startUserLogin(computerController) == false);
+		QVERIFY(computerController->credentialRefusalReason().startsWith(
+			QLatin1String("credentials not sent: server identity not verified")));
 
 		QVERIFY2(log().contains(QLatin1String("not sending user login to")), qPrintable(log()));
 		QVERIFY2(log().contains(QLatin1String("pc01")), qPrintable(log()));
@@ -302,7 +302,8 @@ private Q_SLOTS:
 
 		setCaConfigured(caWhenSending);
 		m_logMessages.clear();
-		startUserLogin(computerController);
+		QCOMPARE(startUserLogin(computerController), sent);
+		QCOMPARE(computerController->credentialRefusalReason().isEmpty(), sent);
 
 		if (sent)
 		{

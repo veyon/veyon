@@ -63,6 +63,7 @@ public:
 		FramebufferNotAvailable,
 		FramebufferEncodingError,
 		ProtocolMismatch,
+		FeatureNotApplied,
 	};
 
 	struct Request

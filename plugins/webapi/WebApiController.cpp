@@ -378,9 +378,19 @@ WebApiController::Response WebApiController::setFeatureStatus(const Request& req
 	const auto operation = request.data[k2s(Key::Active)].toBool() ? FeatureProviderInterface::Operation::Start : FeatureProviderInterface::Operation::Stop;
 	const auto arguments = request.data[k2s(Key::Arguments)].toMap();
 
-	runInWorkerThread([&] {
-		VeyonCore::featureManager().controlFeature(Feature::Uid{feature}, operation, arguments, {connection->controlInterface()});
+	const auto featureUid = Feature::Uid{feature};
+	const auto applied = runInWorkerThread<bool>([&] {
+		return VeyonCore::featureManager().controlFeature(featureUid, operation, arguments, {connection->controlInterface()});
 	});
+
+	if (applied == false)
+	{
+		// e.g. a UserLogin refused by the credential rule (05-tls.md §7)
+		const auto reason = VeyonCore::featureManager().sensitiveArguments(featureUid).isEmpty() ?
+			QString{} :
+			connection->controlInterface()->credentialRefusalReason();
+		return {Error::FeatureNotApplied, reason};
+	}
 
 	return {};
 }
@@ -556,6 +566,7 @@ QString WebApiController::errorString(WebApiController::Error error)
 	case Error::FramebufferNotAvailable: return QStringLiteral("Framebuffer not yet available");
 	case Error::FramebufferEncodingError: return QStringLiteral("Framebuffer encoding error");
 	case Error::ProtocolMismatch: return QStringLiteral("Protocol mismatch error");
+	case Error::FeatureNotApplied: return QStringLiteral("Feature could not be applied");
 	}
 
 	return {};

@@ -46,7 +46,9 @@ public:
 	QString redactedArguments(Feature::Uid featureUid, const QVariantMap& arguments) const;
 
 
-	void controlFeature(Feature::Uid featureUid,
+	// true if a feature plugin handled the operation; false e.g. for a UserLogin that was refused
+	// for some computer (credentials not sent: server identity not verified, 05-tls.md §7)
+	bool controlFeature(Feature::Uid featureUid,
 						FeatureProviderInterface::Operation operation,
 						const QVariantMap& arguments,
 						const ComputerControllerList& computerControllers) const;
