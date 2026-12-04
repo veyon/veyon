@@ -328,6 +328,20 @@ if(WITH_TESTS)
 	target_link_libraries(VeyonAuthenticationTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Network veyon-core)
 	add_test(NAME VeyonAuthenticationTest COMMAND VeyonAuthenticationTest)
 
+	# credential rule and key file authentication bound to the server identity end to end, with
+	# the master's TLS transport and the real server authentication (05-tls.md §6, §6b)
+	add_executable(VeyonAuthenticationTlsTest
+		VeyonAuthenticationTlsTest.cpp
+		TlsTestHostCredentials.h
+		PkiTestCertificates.h
+		${CMAKE_SOURCE_DIR}/server/src/ServerAuthenticationManager.cpp
+		)
+	set_default_target_properties(VeyonAuthenticationTlsTest)
+	target_include_directories(VeyonAuthenticationTlsTest PRIVATE ${CMAKE_SOURCE_DIR}/server/src)
+	target_compile_definitions(VeyonAuthenticationTlsTest PRIVATE OPENSSL_API_COMPAT=10101)
+	target_link_libraries(VeyonAuthenticationTlsTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Network veyon-core OpenSSL::Crypto)
+	add_test(NAME VeyonAuthenticationTlsTest COMMAND VeyonAuthenticationTlsTest)
+
 	# logon credentials in the service data blob (05-tls.md §7)
 	add_executable(PersistentLogonCredentialsTest
 		PersistentLogonCredentialsTest.cpp
