@@ -7,9 +7,9 @@
 #include <QList>
 #include <QString>
 
-#include "pki/TlsClientPolicy.h"
 #include "VncClientTransport.h"
 #include "VncConnection.h"
+#include "pki/TlsClientPolicy.h"
 
 // Presentation of the connection security of a computer in the master (05-tls.md §4.7, §5.4, §11;
 // 09-ui.md §7): icon, tooltip, tile state text and the summary of the status bar. No widgets, so
@@ -18,8 +18,7 @@ class TransportStateInfo
 {
 	Q_DECLARE_TR_FUNCTIONS(TransportStateInfo)
 public:
-	enum class Icon
-	{
+	enum class Icon {
 		None,
 		Verified,	// closed lock
 		Unverified, // lock with question mark
@@ -44,6 +43,10 @@ public:
 
 	// the connection state of the computer is TransportSecurityFailed
 	static bool isSecurityFailure(TlsError error);
+
+	// why the master can't use the Veyon Server of this computer (needed for the directory service and
+	// the demo), named once per start; empty while connecting or connected
+	static QString localServerProblem(VncConnection::State state, TlsError error);
 
 	// computers with a transport known to the master that is not a verified identity
 	struct Entry

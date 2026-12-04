@@ -3,6 +3,7 @@
 
 #include <QHostAddress>
 #include <QMessageBox>
+#include <QTimer>
 
 #include "BuiltinFeatures.h"
 #include "ComputerControllerListModel.h"
@@ -12,6 +13,7 @@
 #include "MainWindow.h"
 #include "MonitoringMode.h"
 #include "PluginManager.h"
+#include "TransportStateInfo.h"
 #include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
@@ -60,6 +62,14 @@ VeyonMaster::VeyonMaster(QObject* parent) :
 	m_computerMonitoringModel->sort(0);
 
 	m_mainWindow = new MainWindow(*this);
+
+	// the Veyon Server of the session may start a few seconds after the master (e.g. at logon)
+	m_localServerGraceTimer = new QTimer(this);
+	m_localServerGraceTimer->setSingleShot(true);
+	m_localServerGraceTimer->setInterval(LocalServerGracePeriod);
+	connect(m_localServerGraceTimer, &QTimer::timeout, this, &VeyonMaster::showLocalServerWarning);
+
+	connect(&m_localSessionControlInterface, &ComputerController::stateChanged, this, &VeyonMaster::checkLocalServer);
 }
 
 
@@ -74,6 +84,61 @@ VeyonMaster::~VeyonMaster()
 
 	m_userConfiguration->flushStore();
 	delete m_userConfiguration;
+}
+
+
+
+void VeyonMaster::checkLocalServer()
+{
+	if (m_localSessionControlInterface.state() == VncConnection::State::Connected)
+	{
+		m_localServerGraceTimer->stop();
+		if (m_localServerWarning)
+		{
+			m_localServerWarning->close();
+		}
+		return;
+	}
+
+	const auto problem = TransportStateInfo::localServerProblem(m_localSessionControlInterface.state(),
+																m_localSessionControlInterface.transportError());
+	if (problem.isEmpty() == false && m_localServerWarning.isNull() && m_localServerGraceTimer->isActive() == false)
+	{
+		m_localServerGraceTimer->start();
+	}
+}
+
+
+
+void VeyonMaster::showLocalServerWarning()
+{
+	// the connection is retried in between, so look at the latest result rather than the first one
+	const auto state = m_localSessionControlInterface.state();
+	auto problem = TransportStateInfo::localServerProblem(state, m_localSessionControlInterface.transportError());
+	if (problem.isEmpty())
+	{
+		if (state == VncConnection::State::Connected)
+		{
+			return;
+		}
+		// still (re)connecting after a failure: check again later
+		m_localServerGraceTimer->start();
+		return;
+	}
+
+	if (m_localServerWarning)
+	{
+		return;
+	}
+
+	vWarning() << "local Veyon Server not usable:" << problem;
+
+	m_localServerWarning = new QMessageBox(QMessageBox::Warning, tr("Veyon Server on this computer"), problem,
+										   QMessageBox::Ok, m_mainWindow);
+	m_localServerWarning->setTextFormat(Qt::PlainText);
+	m_localServerWarning->setAttribute(Qt::WA_DeleteOnClose);
+	m_localServerWarning->setWindowModality(Qt::NonModal);
+	m_localServerWarning->show();
 }
 
 

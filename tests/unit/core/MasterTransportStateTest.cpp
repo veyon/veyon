@@ -4,8 +4,8 @@
 #include <QFile>
 #include <QtTest>
 
-#include "pki/TlsError.h"
 #include "TransportStateInfo.h"
+#include "pki/TlsError.h"
 
 // Presentation of the connection security in the master (09-ui.md §7, 05-tls.md §5.4, §11): which
 // icon and which texts a transport state and error code map to, and the counts of the status bar.
@@ -122,13 +122,33 @@ private Q_SLOTS:
 		}
 	}
 
+	void localServerProblem()
+	{
+		using State = VncConnection::State;
+		for (const auto state : {State::None, State::Disconnected, State::Connecting, State::Connected})
+		{
+			QVERIFY(TransportStateInfo::localServerProblem(state, TlsError::None).isEmpty());
+		}
+
+		for (const auto state : {State::HostOffline, State::ServerNotRunning, State::ConnectionFailed})
+		{
+			QVERIFY(TransportStateInfo::localServerProblem(state, TlsError::None).contains(QLatin1String("not running")));
+		}
+		QVERIFY(TransportStateInfo::localServerProblem(State::AccessControlFailed, TlsError::None)
+					.contains(QLatin1String("access control")));
+		QVERIFY(TransportStateInfo::localServerProblem(State::AuthenticationFailed, TlsError::None)
+					.contains(QLatin1String("authentication")));
+		const auto tlsProblem = TransportStateInfo::localServerProblem(State::TransportSecurityFailed, TlsError::LocalServerWithoutTls);
+		QVERIFY2(tlsProblem.contains(QLatin1String("local-server-without-tls")), qPrintable(tlsProblem));
+	}
+
 	void summary()
 	{
 		using Entry = TransportStateInfo::Entry;
 		const QList<Entry> entries{{TransportState::TlsVerified, false},
 								   {TransportState::TlsVerified, false},
-								   {TransportState::Unknown, false},		// offline
-								   {TransportState::Plain, true},			// own computer
+								   {TransportState::Unknown, false}, // offline
+								   {TransportState::Plain, true},	 // own computer
 								   {TransportState::TlsUnverified, false},
 								   {TransportState::PlainFallback, false},
 								   {TransportState::Failed, false}};
