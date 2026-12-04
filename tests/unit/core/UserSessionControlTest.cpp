@@ -317,7 +317,13 @@ private Q_SLOTS:
 		}
 		QVERIFY2(log().contains(QLatin1String(PasswordMarker)) == false, qPrintable(log()));
 
+		// no stale badge or verified name after a restart, e.g. while the host is offline
+		QSignalSpy transportStateChanged(computerController.data(), &ComputerController::transportStateChanged);
 		computerController->stop();
+		QCOMPARE(computerController->transportState(), TransportState::Unknown);
+		QCOMPARE(computerController->transportError(), TlsError::None);
+		QVERIFY(computerController->verifiedHostName().isEmpty());
+		QCOMPARE(transportStateChanged.count(), 1);
 		setCaConfigured(false);
 		QTest::qWait(100);
 	}
