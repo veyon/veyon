@@ -618,6 +618,58 @@ private Q_SLOTS:
 		QCOMPARE(result.state, TransportState::TlsVerified);
 	}
 
+	// a reconnect from one verified peer to another (e.g. an address reassigned to another computer)
+	// reports the new name
+	void verifiedNameChangesOnReconnect()
+	{
+		requireTls();
+		QVERIFY(m_dnsOnlyCredentials.has_value());
+
+		PkiTestCertificates::Specification specification;
+		specification.commonName = QStringLiteral("pc07.school.example");
+		specification.subjectAltNames = QStringLiteral("DNS:pc07.school.example");
+		specification.serialNumber = 7;
+		const auto otherCertificate = PkiTestCertificates::create(m_hostKey, specification, m_caKey,
+																  m_caCertificate.subjectCommonName(), m_now);
+		const auto otherCredentials =
+			TlsHostCredentials::fromEncoded(TlsTestHostCredentials::encode(m_hostKey, {otherCertificate}), m_now);
+		QVERIFY(otherCredentials.has_value());
+
+		TestServer firstServer;
+		QVERIFY(firstServer.listenTls(QHostAddress::LocalHost, serverPolicy(&*m_dnsOnlyCredentials), sendBanner));
+		TestServer secondServer;
+		QVERIFY(secondServer.listenTls(QHostAddress::LocalHost, serverPolicy(&*otherCredentials), sendBanner));
+
+		auto parameters = this->parameters(caPolicy(VeyonCore::TlsClientMode::Required));
+		parameters.addressIsAuthoritative = false;
+		const QList<quint16> ports{firstServer.port(), secondServer.port()};
+		QStringList names;
+		QList<int> notifications;
+		runInThread([&]() {
+			VncClientTransport transport;
+			transport.setParameters(parameters);
+			int notificationCount = 0;
+			transport.setStateChangedHandler([&notificationCount]() { ++notificationCount; });
+			for (const auto port : ports)
+			{
+				const auto countBefore = notificationCount;
+				auto client = rfbGetClient(8, 3, 4);
+				transport.install(client);
+				if (ConnectToRFBServer(client, "127.0.0.1", port))
+				{
+					names.append(transport.verifiedName());
+				}
+				notifications.append(notificationCount - countBefore);
+				rfbClientCleanup(client);
+				transport.close();
+			}
+		});
+
+		QCOMPARE(names, (QStringList{QStringLiteral("pc02.school.example"), QStringLiteral("pc07.school.example")}));
+		// TlsVerified both times: the name change alone is reported
+		QVERIFY(notifications.value(1) > 0);
+	}
+
 	void plainPeer_data()
 	{
 		QTest::addColumn<int>("bannerDelay");

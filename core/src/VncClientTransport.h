@@ -150,8 +150,9 @@ private:
 	PeerKind connectTls(rfbClient* client, const QString& host, int port, const TlsClientPolicy& policy);
 	TlsPeerVerifier::Target verificationTarget(const QString& host, const TlsClientPolicy& policy) const;
 	qintptr fail(TlsError error, const QString& reason);
-	void setVerifiedName(const QString& verifiedName);
-	void setState(State state, TlsError error);
+	// the verified name belongs to the state: empty for everything but TlsVerified with a
+	// non-authoritative address
+	void setState(State state, TlsError error, const QString& verifiedName = {});
 
 	int receive(char* buffer, unsigned int size);
 	bool send(rfbClient* client, const char* buffer, unsigned int size);
