@@ -36,6 +36,7 @@ TlsClientPolicy TlsClientPolicy::fromConfiguration(const VeyonConfiguration& con
 	TlsClientPolicy policy;
 	policy.mode = TlsConfiguration::clientMode(configuration);
 	policy.ipTargetPolicy = TlsConfiguration::ipTargetPolicy(configuration);
+	policy.credentialPolicy = TlsConfiguration::credentialPolicy(configuration);
 
 	const auto caCertificatesPem = configuration.tlsCaCertificate().trimmed();
 	if (caCertificatesPem.isEmpty() == false)

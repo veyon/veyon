@@ -28,6 +28,7 @@ public:
 	[[nodiscard]] static VeyonCore::TlsServerMode serverMode(const VeyonConfiguration& configuration);
 	[[nodiscard]] static VeyonCore::TlsClientMode clientMode(const VeyonConfiguration& configuration);
 	[[nodiscard]] static VeyonCore::TlsIpTargetPolicy ipTargetPolicy(const VeyonConfiguration& configuration);
+	[[nodiscard]] static VeyonCore::TlsCredentialPolicy credentialPolicy(const VeyonConfiguration& configuration);
 
 	// exact enumerator name, integral number or numeric string of a defined enumerator; std::nullopt
 	// for anything else (other names, other case, booleans, fractions, out-of-range numbers)

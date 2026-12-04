@@ -39,3 +39,11 @@ VeyonCore::TlsIpTargetPolicy TlsConfiguration::ipTargetPolicy(const VeyonConfigu
 {
 	return failClosedTlsEnumValue(configuration.tlsIpTargetPolicyProperty(), VeyonCore::TlsIpTargetPolicy::RequireIpSan);
 }
+
+
+
+VeyonCore::TlsCredentialPolicy TlsConfiguration::credentialPolicy(const VeyonConfiguration& configuration)
+{
+	return failClosedTlsEnumValue(configuration.tlsAllowCredentialsOverUnverifiedChannelProperty(),
+								  VeyonCore::TlsCredentialPolicy::Never);
+}

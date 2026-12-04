@@ -141,6 +141,7 @@ private Q_SLOTS:
 	void enumValueForms();
 	void serverModeFailsClosed();
 	void invalidEnumValuesFailClosed();
+	void credentialPolicyFromConfiguration();
 	void policyDefaultsFromConfiguration();
 	void bareConfigurationPinIsIgnoredWithWarning();
 	void invalidCaConfigurationFailsClosed();
@@ -1447,6 +1448,43 @@ void TlsPeerVerifierTest::invalidEnumValuesFailClosed()
 
 
 
+void TlsPeerVerifierTest::credentialPolicyFromConfiguration()
+{
+	// names (configuration files, GPOs) and numbers (LocalStore, JsonStore); anything else is the
+	// strictest policy, never Always
+	const QList<QPair<QByteArray, int>> files{
+		{R"({"TLS":{"AllowCredentialsOverUnverifiedChannel":"Never"}})", int(VeyonCore::TlsCredentialPolicy::Never)},
+		{R"({"TLS":{"AllowCredentialsOverUnverifiedChannel":"Always"}})", int(VeyonCore::TlsCredentialPolicy::Always)},
+		{R"({"TLS":{"AllowCredentialsOverUnverifiedChannel":1}})", int(VeyonCore::TlsCredentialPolicy::Auto)},
+		{R"({"TLS":{"AllowCredentialsOverUnverifiedChannel":"2"}})", int(VeyonCore::TlsCredentialPolicy::Always)},
+		{R"({"TLS":{}})", int(VeyonCore::TlsCredentialPolicy::Auto)},
+		{R"({"TLS":{"AllowCredentialsOverUnverifiedChannel":"always"}})", -1},
+		{R"({"TLS":{"AllowCredentialsOverUnverifiedChannel":true}})", -1},
+		{R"({"TLS":{"AllowCredentialsOverUnverifiedChannel":3}})", -1},
+	};
+
+	for (const auto& file : files)
+	{
+		QTemporaryFile configurationFile;
+		QVERIFY(configurationFile.open());
+		configurationFile.write(file.first);
+		configurationFile.close();
+
+		VeyonConfiguration configuration(new Configuration::JsonStore(Configuration::Store::Scope::System, configurationFile.fileName()));
+		if (file.second < 0)
+		{
+			QTest::ignoreMessage(QtCriticalMsg, QRegularExpression(QStringLiteral("invalid value of .TLS/AllowCredentialsOverUnverifiedChannel. - using Never")));
+			QCOMPARE(TlsClientPolicy::fromConfiguration(configuration).credentialPolicy, VeyonCore::TlsCredentialPolicy::Never);
+		}
+		else
+		{
+			QCOMPARE(int(TlsClientPolicy::fromConfiguration(configuration).credentialPolicy), file.second);
+		}
+	}
+}
+
+
+
 void TlsPeerVerifierTest::policyDefaultsFromConfiguration()
 {
 	QTemporaryFile file;
@@ -1468,9 +1506,14 @@ void TlsPeerVerifierTest::policyDefaultsFromConfiguration()
 	QCOMPARE(configuration.tlsPinnedFingerprintsProperty().key(), QStringLiteral("PinnedFingerprints"));
 	QCOMPARE(configuration.tlsRevokedSerialsProperty().key(), QStringLiteral("RevokedSerials"));
 	QCOMPARE(configuration.tlsIpTargetPolicyProperty().key(), QStringLiteral("IpTargetPolicy"));
+	QCOMPARE(configuration.tlsAllowCredentialsOverUnverifiedChannel(), VeyonCore::TlsCredentialPolicy::Auto);
+	QCOMPARE(configuration.tlsAllowCredentialsOverUnverifiedChannelProperty().key(),
+			 QStringLiteral("AllowCredentialsOverUnverifiedChannel"));
+	QCOMPARE(configuration.tlsAllowCredentialsOverUnverifiedChannelProperty().parentKey(), QStringLiteral("TLS"));
 
 	const auto policy = TlsClientPolicy::fromConfiguration(configuration);
 	QCOMPARE(policy.mode, VeyonCore::TlsClientMode::Prefer);
+	QCOMPARE(policy.credentialPolicy, VeyonCore::TlsCredentialPolicy::Auto);
 	QVERIFY(policy.hasTrustAnchor() == false);
 }
 
