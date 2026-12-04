@@ -105,7 +105,7 @@ QVariantMap jobDescription(const QString& name, const QStringList& programArgume
 		{QStringLiteral("ProgramArguments"), programArguments},
 		{QStringLiteral("RunAtLoad"), startMode == StartMode::Auto},
 		{QStringLiteral("ProcessType"), QStringLiteral("Standard")},
-		{QStringLiteral("ExitTimeOut"), 30}, // time for booting out all server instances on SIGTERM
+		{QStringLiteral("ExitTimeOut"), 30}, // time for stopping all server instances on SIGTERM
 		{QStringLiteral("ThrottleInterval"), 10},
 		{QStringLiteral("AssociatedBundleIdentifiers"), QStringList{QStringLiteral("io.veyon.veyonconfigurator")}},
 	};
@@ -376,8 +376,8 @@ bool ServiceFunctions::runAsService(const QString& name, const ServiceEntryPoint
 {
 	Q_UNUSED(name)
 
-	// launchd stops the service with SIGTERM; quit the event loop so that the service core can boot out the
-	// server instances it started instead of being killed while they remain loaded
+	// launchd stops the service with SIGTERM; quit the event loop so that the service core can stop the server
+	// instances it started instead of being killed while they keep running
 	QList<dispatch_source_t> signalSources;
 	for (const auto signalNumber : {SIGTERM, SIGINT})
 	{
