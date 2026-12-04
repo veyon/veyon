@@ -11,6 +11,7 @@
 
 #include "AuthenticationCredentials.h"
 #include "ComputerConnection.h"
+#include "ConnectionLimiter.h"
 #include "DemoConfiguration.h"
 #include "DemoServer.h"
 #include "DemoServerPinRequest.h"
@@ -829,6 +830,61 @@ private Q_SLOTS:
 		// a framebuffer update queued by the demo server from the VNC server
 		QVERIFY(client.waitForBytes(4));
 		QCOMPARE(quint8(client.socket().peek(1).at(0)), quint8(0));
+
+		stopDemoServer(std::move(demoServer));
+	}
+
+	// the listener's limiter configuration (05-tls.md §8): 64 viewers from one address that is not
+	// loopback (a terminal server) start at once; the listener tests run on loopback, which the limiter
+	// exempts from the per-address bucket, so the configuration is checked here directly
+	void connectionLimitsAdmitAClassFromOneAddress()
+	{
+		qint64 now = 1000;
+		ConnectionLimiter limiter(
+			DemoServer::connectionLimits(), [&now]() { return now; }, [](const QHostAddress&) { return false; });
+		const QHostAddress terminalServer(QStringLiteral("192.0.2.10"));
+
+		for (int i = 0; i < ViewerCount; ++i)
+		{
+			QVERIFY2(limiter.admit(terminalServer), qPrintable(QStringLiteral("viewer %1").arg(i)));
+		}
+		QVERIFY(limiter.admit(terminalServer) == false);
+
+		// one more per second, and no backoff after failed authentications (the token is the gate)
+		limiter.closed(terminalServer, true);
+		now += 1000;
+		QVERIFY(limiter.admit(terminalServer));
+
+		// at most 256 unauthenticated viewers in total
+		for (int host = 1; host <= 4; ++host)
+		{
+			const QHostAddress other(QStringLiteral("198.51.100.%1").arg(host));
+			for (int i = 0; i < ViewerCount; ++i)
+			{
+				(void)limiter.admit(other);
+			}
+		}
+		QCOMPARE(limiter.preAuthCount(), DemoServer::ConnectionLimitPreAuthMax);
+	}
+
+	// the pre-auth timeout also applies once the socket was handed over to its connection thread
+	void preAuthTimeoutAfterHandover()
+	{
+		const auto preAuthTimeout = VeyonCore::config().connectionLimitPreAuthTimeoutSeconds();
+		VeyonCore::config().setConnectionLimitPreAuthTimeoutSeconds(1);
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), nullptr));
+		VeyonCore::config().setConnectionLimitPreAuthTimeoutSeconds(preAuthTimeout);
+		QVERIFY(demoServer);
+
+		// an authenticated client stays, a silent one is closed
+		RawDemoClient authenticatedClient(demoServer->serverPort());
+		QVERIFY(authenticatedClient.authenticate(m_demoAccessToken));
+		RawDemoClient silentClient(demoServer->serverPort());
+		// the banner comes from the connection thread
+		QVERIFY(silentClient.waitForBytes(12));
+
+		QTRY_COMPARE_WITH_TIMEOUT(silentClient.socket().state(), QAbstractSocket::UnconnectedState, 10000);
+		QCOMPARE(authenticatedClient.socket().state(), QAbstractSocket::ConnectedState);
 
 		stopDemoServer(std::move(demoServer));
 	}
