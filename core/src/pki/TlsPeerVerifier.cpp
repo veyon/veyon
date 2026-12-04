@@ -80,7 +80,7 @@ void TlsPeerVerifier::attach(QSslSocket* socket, const Target& target, const Res
 
 	const auto reject = [socket, report](const Result& result) {
 		// not inside the signal emission of the TLS backend; errors that are not ignored abort the
-		// handshake anyway, this also covers VerifyNone (pin-only) connections
+		// handshake anyway
 		QMetaObject::invokeMethod(socket, [socket]() { socket->abort(); }, Qt::QueuedConnection);
 		report(result);
 	};
@@ -103,7 +103,7 @@ void TlsPeerVerifier::attach(QSslSocket* socket, const Target& target, const Res
 		}
 	});
 
-	QObject::connect(socket, &QSslSocket::encrypted, socket, [socket, state, report, reject]() {
+	QObject::connect(socket, &QSslSocket::encrypted, socket, [socket, state, report]() {
 		if (state->result.has_value() == false)
 		{
 			state->result = state->verifier.verify(socket->peerCertificateChain(), {}, state->target,
@@ -111,7 +111,14 @@ void TlsPeerVerifier::attach(QSslSocket* socket, const Target& target, const Res
 		}
 		if (state->result->status == Status::Rejected)
 		{
-			reject(*state->result);
+			report(*state->result);
+			// right after this signal the backend decrypts what the peer sent along with its handshake
+			// and emits readyRead(), also for data arriving before the queued abort: deliver none of it
+			socket->blockSignals(true);
+			QMetaObject::invokeMethod(socket, [socket]() {
+				socket->blockSignals(false);
+				socket->abort();
+			}, Qt::QueuedConnection);
 		}
 		else
 		{
