@@ -75,7 +75,8 @@ void ComputerItemDelegate::drawTransportStateIcon(QPainter* painter, const QRect
 												  ComputerController::Pointer controlInterface) const
 {
 	if (painter == nullptr || controlInterface.isNull() ||
-		controlInterface->transportState() == TransportState::Unknown)
+		controlInterface->transportState() == TransportState::Unknown ||
+		controlInterface->isPlainLoopbackTransport())
 	{
 		return;
 	}

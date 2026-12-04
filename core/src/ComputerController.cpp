@@ -125,6 +125,15 @@ void ComputerController::stop()
 
 
 
+bool ComputerController::isPlainLoopbackTransport() const
+{
+	// the host without port as the connection uses it
+	const auto host = vncConnection() ? vncConnection()->host() : m_computer.hostName();
+	return m_transportState == TransportState::Plain && VncClientTransport::isLoopbackTarget(host);
+}
+
+
+
 QString ComputerController::tileName() const
 {
 	if (m_computer.isAddressAuthoritative() == false && m_verifiedHostName.isEmpty() == false)

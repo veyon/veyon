@@ -89,6 +89,10 @@ public:
 		return m_transportError;
 	}
 
+	// a plain connection to this computer's own server, e.g. without own host certificate: no warning
+	// (05-tls.md §4.6a)
+	bool isPlainLoopbackTransport() const;
+
 	// TlsVerified with a non-authoritative address: the name the certificate proved (05-tls.md §5.7)
 	const QString& verifiedHostName() const
 	{
