@@ -459,7 +459,7 @@ QImage ComputerControllerListModel::computerDecorationRole(const ComputerControl
 QString ComputerControllerListModel::computerToolTipRole(const ComputerController::Pointer& controlInterface) const
 {
 	const QString state(computerStateDescription(controlInterface));
-	const QString name(tr("Name: %1").arg(controlInterface->computerName()));
+	const QString name(tr("Name: %1").arg(controlInterface->tileName()));
 	const QString location(tr("Location: %1").arg(controlInterface->computer().location()));
 	const QString host =
 		controlInterface->computer().hostAddress().isNull() ?
@@ -524,15 +524,15 @@ QString ComputerControllerListModel::computerDisplayRole(const ComputerControlle
 
 		if (displayRoleContent() == DisplayRoleContent::ComputerAndUserName)
 		{
-			return QStringLiteral("%1 - %2").arg(controlInterface->computerName(), user);
+			return QStringLiteral("%1 - %2").arg(controlInterface->tileName(), user);
 		}
 
-		return QStringLiteral("%1 - %2").arg(user, controlInterface->computerName());
+		return QStringLiteral("%1 - %2").arg(user, controlInterface->tileName());
 	}
 
 	if (displayRoleContent() != DisplayRoleContent::UserName)
 	{
-		return controlInterface->computerName();
+		return controlInterface->tileName();
 	}
 
 	return tr("[no user]");

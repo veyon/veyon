@@ -63,6 +63,10 @@ public:
 
 	QString computerName() const;
 
+	// the name for the computer tile and its tooltip: computerName(), but for a host found by scanning
+	// the name its certificate proved (05-tls.md §5.7); features keep using computerName()
+	QString tileName() const;
+
 	Computer::NameSource computerNameSource() const
 	{
 		return m_computerNameSource;
