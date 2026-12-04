@@ -343,7 +343,7 @@ if(WITH_TESTS)
 	add_dependencies(DemoFeaturePluginTest demo)
 	# the demo plugin's worker state lasts for the process, so these test functions run on their own
 	add_test(NAME DemoFeaturePluginTest COMMAND DemoFeaturePluginTest)
-	foreach(DEMO_TEST_FUNCTION demoClientWithInvalidClientMode demoClientWithMalformedPin)
+	foreach(DEMO_TEST_FUNCTION demoClientWithInvalidClientMode demoClientWithMalformedPin workerErrors)
 		add_test(NAME DemoFeaturePluginTest_${DEMO_TEST_FUNCTION} COMMAND DemoFeaturePluginTest ${DEMO_TEST_FUNCTION})
 	endforeach()
 

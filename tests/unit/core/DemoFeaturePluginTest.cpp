@@ -21,6 +21,7 @@
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "FeatureWorkerManager.h"
+#include "Logger.h"
 #include "MessageContext.h"
 #include "TestVeyonServer.h"
 #include "TlsTestHostCredentials.h"
@@ -107,6 +108,48 @@ QList<FeatureMessage> parseFeatureMessages(const QByteArray& data)
 	}
 	return messages;
 }
+
+// collects the log output while it exists
+class LogCapture
+{
+public:
+	LogCapture()
+	{
+		s_messages = &m_messages;
+		m_previousHandler = qInstallMessageHandler(capture);
+	}
+
+	~LogCapture()
+	{
+		qInstallMessageHandler(m_previousHandler);
+		s_messages = nullptr;
+	}
+
+	QString text() const
+	{
+		return m_messages.join(QLatin1Char('\n'));
+	}
+
+	void clear()
+	{
+		m_messages.clear();
+	}
+
+private:
+	static void capture(QtMsgType type, const QMessageLogContext& context, const QString& message)
+	{
+		Q_UNUSED(type)
+		Q_UNUSED(context)
+		if (s_messages)
+		{
+			s_messages->append(message);
+		}
+	}
+
+	static inline QStringList* s_messages = nullptr;
+	QStringList m_messages;
+	QtMessageHandler m_previousHandler = nullptr;
+};
 
 quint16 unusedPort()
 {
@@ -396,6 +439,8 @@ private Q_SLOTS:
 		// never read or write a real configuration
 		QSettings::setPath(QSettings::NativeFormat, QSettings::SystemScope, m_temporaryDirectory.filePath(QStringLiteral("system")));
 		QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, m_temporaryDirectory.filePath(QStringLiteral("user")));
+
+		qputenv(Logger::logLevelEnvironmentVariable(), "debug");
 
 		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::CLI, QStringLiteral("DemoFeaturePluginTest"),
 							   VeyonCore::InitializationFlags(VeyonCore::InitializationFlag::Plugins) |
@@ -729,6 +774,127 @@ private Q_SLOTS:
 			computerController->stop();
 		}
 		QTest::qWait(100);
+	}
+
+	// the server decides about the key from its own transport and overwrites what a master sends
+	// (05-tls.md §8a.1)
+	void serverDecidesKeyRequest()
+	{
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+
+		TestServer server;
+		LogCapture log;
+
+		// plain connection, the master asks for a key anyway
+		QBuffer plainMaster;
+		QVERIFY(plainMaster.open(QIODevice::ReadWrite));
+		FeatureMessage startDemoServer{m_demoServerFeatureUid, Command::StartDemoServer};
+		startDemoServer.addArgument(Argument::DemoServerCertificateRequested, true);
+		VeyonCore::featureManager().handleFeatureMessage(server, MessageContext{&plainMaster}, startDemoServer);
+		QVERIFY2(log.text().contains(QLatin1String("demo server key requested: false")), qPrintable(log.text()));
+
+		// TLS connection, the master says no
+		TlsSniffingServer tlsServer(serverPolicy(), TestVeyonServer::connectionLimits(), TestVeyonServer::PreAuthTimeout);
+		QVERIFY(tlsServer.listen(QHostAddress::LocalHost));
+		QSslSocket tlsMaster;
+		tlsMaster.setPeerVerifyMode(QSslSocket::VerifyNone);
+		tlsMaster.connectToHostEncrypted(QStringLiteral("127.0.0.1"), tlsServer.serverPort());
+		QTRY_VERIFY_WITH_TIMEOUT(tlsServer.hasPendingConnections(), Timeout);
+		const auto serverSocket = tlsServer.nextPendingConnection();
+		QVERIFY(VeyonCore::isSecureTransport(serverSocket));
+
+		log.clear();
+		startDemoServer.addArgument(Argument::DemoServerCertificateRequested, false);
+		VeyonCore::featureManager().handleFeatureMessage(server, MessageContext{serverSocket}, startDemoServer);
+		QVERIFY2(log.text().contains(QLatin1String("demo server key requested: true")), qPrintable(log.text()));
+	}
+
+	// a status sent by a master is not passed to the demo server worker
+	void serverIgnoresStatusFromMaster()
+	{
+		TestServer server;
+		LogCapture log;
+		QBuffer master;
+		QVERIFY(master.open(QIODevice::ReadWrite));
+
+		FeatureMessage status{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
+		status.addArgument(Argument::DemoServerCertificatePin, QStringLiteral("sha256:%1").arg(QString(64, QLatin1Char('d'))));
+		VeyonCore::featureManager().handleFeatureMessage(server, MessageContext{&master}, status);
+		// the test server refuses to start workers, which is logged for every message to a worker
+		QVERIFY2(log.text().contains(QLatin1String("could not start managed system worker")) == false, qPrintable(log.text()));
+
+		FeatureMessage startDemoServer{m_demoServerFeatureUid, Command::StartDemoServer};
+		VeyonCore::featureManager().handleFeatureMessage(server, MessageContext{&master}, startDemoServer);
+		QVERIFY2(log.text().contains(QLatin1String("could not start managed system worker")), qPrintable(log.text()));
+	}
+
+	// at most 64 masters wait for the status of one demo server, the oldest is dropped
+	void serverCapsStatusReceivers()
+	{
+		TestServer server;
+		std::vector<std::unique_ptr<QBuffer>> masters;
+		FeatureMessage startDemoServer{m_demoServerFeatureUid, Command::StartDemoServer};
+		for (int i = 0; i < 65; ++i)
+		{
+			masters.push_back(std::make_unique<QBuffer>());
+			QVERIFY(masters.back()->open(QIODevice::ReadWrite));
+			VeyonCore::featureManager().handleFeatureMessage(server, MessageContext{masters.back().get()}, startDemoServer);
+		}
+
+		FeatureMessage status{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
+		status.addArgument(Argument::DemoServerError, int(ServerError::ListenFailed));
+		VeyonCore::featureManager().handleFeatureMessageFromWorker(server, status);
+
+		QCOMPARE(server.replies.size(), 64);
+		QVERIFY(server.replyDevices.contains(masters.front().get()) == false);
+		for (size_t i = 1; i < masters.size(); ++i)
+		{
+			QVERIFY(server.replyDevices.contains(masters[i].get()));
+		}
+	}
+
+	// what the demo server worker reports when it does not start (05-tls.md §8a.3)
+	void workerErrors()
+	{
+		if (claimFreshWorker(WorkerState::DemoServer) == false)
+		{
+			QSKIP("needs a demo plugin with unused worker state - run this test function on its own");
+		}
+
+		const auto replyError = [](const TestWorker& worker) {
+			return worker.replies.isEmpty() ? -1 : worker.replies.constLast().argument(Argument::DemoServerError).toInt();
+		};
+
+		// TLS/ServerMode=Required and no key requested (plain connection)
+		TestWorker worker;
+		VeyonCore::config().setTlsServerMode(VeyonCore::TlsServerMode::Required);
+		sendStartDemoServer(worker, unusedPort(), false);
+		VeyonCore::config().setTlsServerMode(VeyonCore::TlsServerMode::Optional);
+		QCOMPARE(worker.replies.size(), 1);
+		QCOMPARE(replyError(worker), int(ServerError::TlsRequiredWithoutKey));
+		QVERIFY(worker.replies.constLast().hasArgument(Argument::DemoServerCertificatePin) == false);
+
+		// the port is taken
+		QTcpServer portUser;
+		QVERIFY(portUser.listen(QHostAddress::Any));
+		sendStartDemoServer(worker, portUser.serverPort(), true);
+		QCOMPARE(worker.replies.size(), 2);
+		QCOMPARE(replyError(worker), int(ServerError::ListenFailed));
+		QVERIFY(worker.replies.constLast().hasArgument(Argument::DemoServerCertificatePin) == false);
+
+		// started without a key (plain request): nobody waits for a pin
+		const auto demoServerPort = unusedPort();
+		sendStartDemoServer(worker, demoServerPort, false);
+		QCOMPARE(worker.replies.size(), 2);
+
+		// then asked for a key over TLS: the running demo server has none
+		sendStartDemoServer(worker, demoServerPort, true);
+		QCOMPARE(worker.replies.size(), 3);
+		QCOMPARE(replyError(worker), int(ServerError::RunningWithoutTls));
+		QVERIFY(worker.replies.constLast().hasArgument(Argument::DemoServerCertificatePin) == false);
 	}
 
 private:

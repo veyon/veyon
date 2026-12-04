@@ -362,12 +362,15 @@ bool DemoFeaturePlugin::handleFeatureMessage(VeyonServerInterface& server,
 			// veyon-capture-helper (02-ipc.md §1a.5) belongs to this server's session only; the demo
 			// server gets a key whenever the master is connected with TLS (05-tls.md §8a.1), which
 			// is decided here and never taken from the message
-			server.featureWorkerManager().sendMessageToManagedSystemWorker(
-				FeatureMessage{message}
-					.addArgument(Argument::VncServerPassword, VeyonCore::authenticationCredentials().internalVncServerPassword().toByteArray())
-					.addArgument(Argument::VncServerPort, server.vncServerBasePort() + message.argument(Argument::VncServerPortOffset).toInt())
-					.addArgument(Argument::VncServerLocalSocketPath, server.vncServerLocalSocketPath())
-					.addArgument(Argument::DemoServerCertificateRequested, messageContext.isSecureTransport()));
+			FeatureMessage workerMessage{message};
+			workerMessage.addArgument(Argument::VncServerPassword, VeyonCore::authenticationCredentials().internalVncServerPassword().toByteArray())
+				.addArgument(Argument::VncServerPort, server.vncServerBasePort() + message.argument(Argument::VncServerPortOffset).toInt())
+				.addArgument(Argument::VncServerLocalSocketPath, server.vncServerLocalSocketPath())
+				.addArgument(Argument::DemoServerCertificateRequested, messageContext.isSecureTransport());
+
+			vDebug() << "demo server key requested:" << workerMessage.argument(Argument::DemoServerCertificateRequested).toBool();
+
+			server.featureWorkerManager().sendMessageToManagedSystemWorker(workerMessage);
 		}
 		else if (message.command<FeatureCommand>() == FeatureCommand::StopDemoServer)
 		{
