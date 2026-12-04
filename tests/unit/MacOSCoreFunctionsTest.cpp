@@ -28,6 +28,7 @@
 #include <netinet/in.h>
 #include <pwd.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 class MacOSCoreFunctionsTest : public QObject
@@ -487,7 +488,26 @@ private Q_SLOTS:
 		qInfo() << "Safari" << canonicalSafari << "(strict) ->" << safari << reason;
 		if (canonicalSafari.startsWith(QStringLiteral("/System/Volumes/Preboot/Cryptexes/")))
 		{
-			QVERIFY2(safari == canonicalSafari, qPrintable(reason));
+			// independently of the implementation: a directory on the way which others can write to (e.g.
+			// /System/Volumes/Preboot/Cryptexes on the GitHub runner images) makes it untrusted
+			QString writableByOthers;
+			for (auto directory = QFileInfo(canonicalSafari).path(); directory != QDir::rootPath();
+				 directory = QFileInfo(directory).path())
+			{
+				struct stat status{};
+				if (lstat(QFile::encodeName(directory).constData(), &status) == 0 && (status.st_mode & S_IWOTH))
+				{
+					writableByOthers = directory;
+				}
+			}
+			if (writableByOthers.isEmpty())
+			{
+				QVERIFY2(safari == canonicalSafari, qPrintable(reason));
+			}
+			else
+			{
+				QVERIFY2(safari.isEmpty() && reason.contains(QLatin1String("writable by others")), qPrintable(reason));
+			}
 		}
 		else if (canonicalSafari.startsWith(QStringLiteral("/Applications/")))
 		{
