@@ -41,7 +41,10 @@ private:
 	void switchToAdvancedView();
 
 	void loadConfigurationPages();
-	void addConfigurationPage(ConfigurationPage* page);
+	void addConfigurationPage(ConfigurationPage* page, int index = -1);
+
+	// the page "Connection security" of the PKI plugin (09-ui.md §2) with the given tab (0: status)
+	void showConnectionSecurityPage(int tab);
 
 	void closeEvent(QCloseEvent* closeEvent) override;
 

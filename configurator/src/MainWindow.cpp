@@ -32,6 +32,11 @@
 #include "ui_MainWindow.h"
 
 
+// object name of the page "Connection security" of the PKI plugin
+static constexpr auto ConnectionSecurityPageName = QLatin1String("ConnectionSecurityPage");
+
+
+
 MainWindow::MainWindow(QWidget* parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow),
@@ -84,6 +89,10 @@ MainWindow::MainWindow(QWidget* parent) :
 	connect(&VeyonCore::config(), &VeyonConfiguration::configurationChanged, this, &MainWindow::configurationChanged);
 
 	connect(ui->configPages, &QStackedWidget::currentChanged, this, &MainWindow::updateSizes);
+
+	// 09-ui.md §6: the warning about Logon authentication leads to the "Connection security" page
+	connect(ui->generalConfigurationPage, &GeneralConfigurationPage::connectionSecurityPageRequested, this,
+			[this]() { showConnectionSecurityPage(0); });
 
 	resize(ui->pageSelector->width() + ui->generalConfigurationPage->minimumSizeHint().width(),
 		   ui->generalConfigurationPage->minimumSizeHint().height());
@@ -463,7 +472,12 @@ void MainWindow::loadConfigurationPages()
 
 		if (pluginInterface && configurationPagePluginInterface)
 		{
-			addConfigurationPage(configurationPagePluginInterface->createConfigurationPage());
+			auto page = configurationPagePluginInterface->createConfigurationPage();
+			// 09-ui.md §2: "Connection security" follows "Service"
+			const auto index = page && page->objectName() == ConnectionSecurityPageName ?
+				ui->configPages->indexOf(ui->serviceConfigurationPage) + 1 :
+				-1;
+			addConfigurationPage(page, index);
 		}
 	}
 
@@ -474,16 +488,36 @@ void MainWindow::loadConfigurationPages()
 
 
 
-void MainWindow::addConfigurationPage(ConfigurationPage* page)
+void MainWindow::addConfigurationPage(ConfigurationPage* page, int index)
 {
 	if (page)
 	{
-		ui->configPages->addWidget(page);
+		if (index < 0 || index > ui->configPages->count())
+		{
+			index = ui->configPages->count();
+		}
+		ui->configPages->insertWidget(index, page);
 
 		auto item = new QListWidgetItem(page->windowIcon(), page->windowTitle());
 		item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
 		item->setData(Qt::UserRole, QVariant::fromValue(page));
-		ui->pageSelector->addItem(item);
+		ui->pageSelector->insertItem(index, item);
+	}
+}
+
+
+
+void MainWindow::showConnectionSecurityPage(int tab)
+{
+	for (int i = 0; i < ui->configPages->count(); ++i)
+	{
+		auto page = ui->configPages->widget(i);
+		if (page->objectName() == ConnectionSecurityPageName)
+		{
+			ui->pageSelector->setCurrentRow(i);
+			QMetaObject::invokeMethod(page, "showTab", Q_ARG(int, tab));
+			return;
+		}
 	}
 }
 
