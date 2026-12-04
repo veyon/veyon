@@ -69,6 +69,11 @@ public:
 							  const MessageContext& messageContext,
 							  const FeatureMessage& message) override;
 
+	// the computers UserLogin may send the password to (credential rule, 05-tls.md §7); the others are
+	// appended to refusedComputerControllers if given
+	static ComputerControllerList userLoginComputerControllers(const ComputerControllerList& computerControllers,
+															   ComputerControllerList* refusedComputerControllers = nullptr);
+
 private:
 	bool confirmFeatureExecution(const Feature& feature, bool all, QWidget* parent);
 
