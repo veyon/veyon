@@ -291,6 +291,16 @@ if(WITH_TESTS)
 		endif()
 	endif()
 
+	# DNS name per computer of the builtin directory (TLS verification of IP targets, WP7)
+	add_executable(BuiltinDirectoryDnsNameTest
+		BuiltinDirectoryDnsNameTest.cpp
+		${CMAKE_SOURCE_DIR}/plugins/builtindirectory/BuiltinDirectory.cpp
+		)
+	set_default_target_properties(BuiltinDirectoryDnsNameTest)
+	target_include_directories(BuiltinDirectoryDnsNameTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/builtindirectory)
+	target_link_libraries(BuiltinDirectoryDnsNameTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	add_test(NAME BuiltinDirectoryDnsNameTest COMMAND BuiltinDirectoryDnsNameTest)
+
 	# redaction of sensitive feature arguments in logs (05-tls.md §7a), with the plugins of the build tree
 	add_executable(FeatureMessageRedactionTest FeatureMessageRedactionTest.cpp)
 	set_default_target_properties(FeatureMessageRedactionTest)
