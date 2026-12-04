@@ -1,0 +1,414 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QComboBox>
+#include <QLabel>
+#include <QTableWidget>
+#include <QtTest>
+
+#include "ConnectionSecurityInfoBar.h"
+#include "ConnectionSecurityPage.h"
+#include "PinCollectModel.h"
+#include "PinCollectTargets.h"
+#include "PinEntryDialog.h"
+#include "PkiPlugin.h"
+#include "VeyonConfiguration.h"
+#include "pki/TlsPeerVerifier.h"
+
+// The configurator and CLI part of the connection security UI (09-ui.md §2, §5, §8, WP8a): the
+// settings tab writes and shows the configuration, the collect dialog's model, `veyon-cli tls pins
+// remove` and `pins collect --expect` with their exit codes, and the first-start info bar. Works on
+// the in-memory configuration only (cleared, never saved).
+class ConnectionSecurityUiTest : public QObject
+{
+	Q_OBJECT
+private:
+	using State = TlsPinCollector::State;
+	using Run = CommandLinePluginInterface::RunResult;
+
+	static QByteArray key(char value)
+	{
+		return QByteArray(32, value);
+	}
+
+	static QString fingerprint(char value)
+	{
+		return QStringLiteral("sha256:") + QString::fromLatin1(key(value).toHex());
+	}
+
+	static TlsPinCollector::Entry probedEntry(const QString& host, const QByteArray& spkiSha256, State state = State::New)
+	{
+		TlsPinCollector::Entry entry{host};
+		entry.peerAddress = host;
+		entry.pinHost = TlsPeerVerifier::normalizedHost(host);
+		entry.spkiSha256 = spkiSha256;
+		entry.kind = TlsPinCollector::CertificateKind::SelfSigned;
+		entry.state = state;
+		return entry;
+	}
+
+	static TlsPinCollector::Entry unreachableEntry(const QString& host)
+	{
+		TlsPinCollector::Entry entry{host};
+		entry.message = QStringLiteral("Connection refused");
+		return entry;
+	}
+
+	// a PkiPlugin probing the given keys instead of the network, writing the configuration nowhere
+	struct CliFixture
+	{
+		PkiPlugin plugin;
+		QMap<QString, QByteArray> keys;
+		int writes = 0;
+		PkiPlugin::WriteResult writeResult = PkiPlugin::WriteResult::Written;
+
+		CliFixture()
+		{
+			plugin.setDirectoryProvider([]() { return nullptr; });
+			plugin.setProbe([this](const QString& host, int) {
+				return keys.contains(host) ? probedEntry(host, keys.value(host)) : unreachableEntry(host);
+			});
+			plugin.setConfigurationWriter([this](QString& errorString) {
+				++writes;
+				if (writeResult == PkiPlugin::WriteResult::InsufficientPrivileges)
+				{
+					errorString = QStringLiteral("no privileges");
+				}
+				return writeResult;
+			});
+		}
+
+		Run pins(const QStringList& arguments)
+		{
+			return plugin.handle_pins(arguments);
+		}
+	};
+
+private Q_SLOTS:
+	void initTestCase()
+	{
+		new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::Configurator,
+					  QStringLiteral("ConnectionSecurityUiTest"), VeyonCore::minimalInitialization());
+	}
+
+	void init()
+	{
+		// defaults only, never saved
+		VeyonCore::config().clear();
+	}
+
+	void settingsRoundTrip()
+	{
+		ConnectionSecurityPage page;
+		page.setPrivileged(true);
+		page.resetWidgets();
+		page.connectWidgetsToProperties();
+
+		auto serverMode = page.findChild<QComboBox*>(QStringLiteral("tlsServerMode"));
+		auto clientMode = page.findChild<QComboBox*>(QStringLiteral("tlsClientMode"));
+		auto credentialPolicy = page.findChild<QComboBox*>(QStringLiteral("tlsAllowCredentialsOverUnverifiedChannel"));
+		auto ipTargetPolicy = page.findChild<QComboBox*>(QStringLiteral("tlsIpTargetPolicy"));
+		QVERIFY(serverMode && clientMode && credentialPolicy && ipTargetPolicy);
+
+		// defaults (03-secretstore-config.md §5)
+		QCOMPARE(serverMode->currentData().toInt(), int(VeyonCore::TlsServerMode::Optional));
+		QCOMPARE(clientMode->currentData().toInt(), int(VeyonCore::TlsClientMode::Prefer));
+		QCOMPARE(credentialPolicy->currentData().toInt(), int(VeyonCore::TlsCredentialPolicy::Auto));
+		QCOMPARE(credentialPolicy->currentIndex(), 0);
+		QCOMPARE(ipTargetPolicy->currentData().toInt(), int(VeyonCore::TlsIpTargetPolicy::AcceptCaSignedWithHostname));
+
+		// widgets → configuration
+		serverMode->setCurrentIndex(serverMode->findData(int(VeyonCore::TlsServerMode::Required)));
+		clientMode->setCurrentIndex(clientMode->findData(int(VeyonCore::TlsClientMode::Disabled)));
+		credentialPolicy->setCurrentIndex(credentialPolicy->findData(int(VeyonCore::TlsCredentialPolicy::Never)));
+		ipTargetPolicy->setCurrentIndex(ipTargetPolicy->findData(int(VeyonCore::TlsIpTargetPolicy::RequireIpSan)));
+		QCOMPARE(VeyonCore::config().tlsServerMode(), VeyonCore::TlsServerMode::Required);
+		QCOMPARE(VeyonCore::config().tlsClientMode(), VeyonCore::TlsClientMode::Disabled);
+		QCOMPARE(VeyonCore::config().tlsAllowCredentialsOverUnverifiedChannel(), VeyonCore::TlsCredentialPolicy::Never);
+		QCOMPARE(VeyonCore::config().tlsIpTargetPolicy(), VeyonCore::TlsIpTargetPolicy::RequireIpSan);
+
+		// configuration → widgets
+		VeyonCore::config().setTlsServerMode(VeyonCore::TlsServerMode::Disabled);
+		VeyonCore::config().setTlsAllowCredentialsOverUnverifiedChannel(VeyonCore::TlsCredentialPolicy::Always);
+		page.resetWidgets();
+		QCOMPARE(serverMode->currentData().toInt(), int(VeyonCore::TlsServerMode::Disabled));
+		QCOMPARE(credentialPolicy->currentData().toInt(), int(VeyonCore::TlsCredentialPolicy::Always));
+
+		// an invalid value is shown as what it is handled as, and not written back by the reset
+		VeyonCore::config().tlsServerModeProperty().setVariantValue(QStringLiteral("Requierd"));
+		page.resetWidgets();
+		QCOMPARE(serverMode->currentData().toInt(), int(VeyonCore::TlsServerMode::Required));
+		QCOMPARE(VeyonCore::config().tlsServerModeProperty().variantValue().toString(), QStringLiteral("Requierd"));
+	}
+
+	void credentialsWarning()
+	{
+		ConnectionSecurityPage page;
+		page.setPrivileged(true);
+		page.resetWidgets();
+		page.connectWidgetsToProperties();
+
+		auto credentialPolicy = page.findChild<QComboBox*>(QStringLiteral("tlsAllowCredentialsOverUnverifiedChannel"));
+		auto warning = page.findChild<QLabel*>(QStringLiteral("credentialsWarningLabel"));
+		QVERIFY(credentialPolicy && warning);
+
+		// Auto without trust anchor
+		QVERIFY(warning->isHidden() == false);
+
+		credentialPolicy->setCurrentIndex(credentialPolicy->findData(int(VeyonCore::TlsCredentialPolicy::Never)));
+		QVERIFY(warning->isHidden());
+
+		credentialPolicy->setCurrentIndex(credentialPolicy->findData(int(VeyonCore::TlsCredentialPolicy::Auto)));
+		page.addPinEntries({QStringLiteral("pc01.school.example=") + fingerprint('a')});
+		QVERIFY(warning->isHidden());
+
+		credentialPolicy->setCurrentIndex(credentialPolicy->findData(int(VeyonCore::TlsCredentialPolicy::Always)));
+		QVERIFY(warning->isHidden() == false);
+	}
+
+	void pinnedKeysTable()
+	{
+		VeyonCore::config().setTlsPinnedFingerprints({QStringLiteral("pc01.school.example=") + fingerprint('a'),
+													  fingerprint('b'), QStringLiteral("pc02=bogus")});
+
+		ConnectionSecurityPage page;
+		page.setPrivileged(true);
+		page.resetWidgets();
+
+		auto table = page.findChild<QTableWidget*>(QStringLiteral("pinnedKeysTable"));
+		QVERIFY(table);
+		QCOMPARE(table->rowCount(), 3);
+		QCOMPARE(table->item(0, 0)->text(), QStringLiteral("pc01.school.example"));
+		QCOMPARE(table->item(0, 1)->text(), fingerprint('a'));
+		QCOMPARE(table->item(0, 2)->text(), QStringLiteral("valid"));
+		QCOMPARE(table->item(1, 2)->text(), QStringLiteral("ignored: no computer"));
+		QCOMPARE(table->item(2, 2)->text(), QStringLiteral("ignored: invalid entry"));
+
+		// a new key for the same computer replaces the old one, the rest stays as it is
+		page.addPinEntries({QStringLiteral("pc01.school.example=") + fingerprint('c')});
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(),
+				 QStringList({fingerprint('b'), QStringLiteral("pc02=bogus"), QStringLiteral("pc01.school.example=") + fingerprint('c')}));
+		QCOMPARE(table->rowCount(), 3);
+	}
+
+	void privilegeHandling()
+	{
+		ConnectionSecurityPage page;
+		page.setPrivileged(false);
+
+		QVERIFY(page.findChild<QLabel*>(QStringLiteral("privilegeInfoLabel"))->isHidden() == false);
+		QVERIFY(page.findChild<QComboBox*>(QStringLiteral("tlsServerMode"))->isEnabled() == false);
+		QVERIFY(page.findChild<QWidget*>(QStringLiteral("collectPinsButton"))->isEnabled() == false);
+		QVERIFY(page.findChild<QWidget*>(QStringLiteral("importTrustBundleButton"))->isEnabled() == false);
+		// the status tab stays functional
+		QVERIFY(page.findChild<QWidget*>(QStringLiteral("checkButton"))->isEnabled());
+
+		page.setPrivileged(true);
+		QVERIFY(page.findChild<QLabel*>(QStringLiteral("privilegeInfoLabel"))->isHidden());
+		QVERIFY(page.findChild<QComboBox*>(QStringLiteral("tlsServerMode"))->isEnabled());
+	}
+
+	void pinEntryValidation()
+	{
+		QCOMPARE(PinEntryDialog::pinEntry(QStringLiteral(" PC01.School.Example. "), fingerprint('a').toUpper().replace(QStringLiteral("SHA256"), QStringLiteral("sha256"))),
+				 QStringLiteral("pc01.school.example=") + fingerprint('a'));
+		QCOMPARE(PinEntryDialog::pinEntry(QStringLiteral("10.1.2.3"), fingerprint('a')), QStringLiteral("10.1.2.3=") + fingerprint('a'));
+
+		QString errorMessage;
+		QVERIFY(PinEntryDialog::pinEntry({}, fingerprint('a'), &errorMessage).has_value() == false);
+		QVERIFY(errorMessage.isEmpty() == false);
+		QVERIFY(PinEntryDialog::pinEntry(QStringLiteral("pc01"), QStringLiteral("sha256:abcd")).has_value() == false);
+		QVERIFY(PinEntryDialog::pinEntry(QStringLiteral("pc01"), QString::fromLatin1(key('a').toHex())).has_value() == false);
+	}
+
+	void networkRanges()
+	{
+		QCOMPARE(PinCollectTargets::networkRangeAddresses(QStringLiteral("192.168.1.0/30")),
+				 QStringList({QStringLiteral("192.168.1.1"), QStringLiteral("192.168.1.2")}));
+		QCOMPARE(PinCollectTargets::networkRangeAddresses(QStringLiteral("10.0.0.254-10.0.1.1")),
+				 QStringList({QStringLiteral("10.0.0.254"), QStringLiteral("10.0.0.255"), QStringLiteral("10.0.1.0"),
+							  QStringLiteral("10.0.1.1")}));
+		QCOMPARE(PinCollectTargets::networkRangeAddresses(QStringLiteral("10.0.0.7/32")), QStringList({QStringLiteral("10.0.0.7")}));
+		QCOMPARE(PinCollectTargets::networkRangeAddresses(QStringLiteral("10.0.0.0/24"))->size(), 254);
+		QCOMPARE(PinCollectTargets::networkRangesAddresses(QStringLiteral(" 10.0.0.1, 10.0.0.1-10.0.0.2 ")),
+				 QStringList({QStringLiteral("10.0.0.1"), QStringLiteral("10.0.0.2")}));
+		QCOMPARE(PinCollectTargets::networkRangesAddresses({}), QStringList());
+
+		for (const auto& invalid : {QStringLiteral("10.0.0.0/8"), QStringLiteral("10.0.0.2-10.0.0.1"), QStringLiteral("10.1"),
+									QStringLiteral("0x7f.0.0.1"), QStringLiteral("10.0.0.0/33"), QStringLiteral("fe80::1/64"),
+									QStringLiteral("pc01")})
+		{
+			QString errorMessage;
+			QVERIFY2(PinCollectTargets::networkRangeAddresses(invalid, &errorMessage).has_value() == false, qPrintable(invalid));
+			QVERIFY(errorMessage.isEmpty() == false);
+		}
+	}
+
+	void collectModel()
+	{
+		auto differs = probedEntry(QStringLiteral("pc02"), key('b'), State::Differs);
+		auto scanned = probedEntry(QStringLiteral("10.0.0.9"), key('d'));
+		scanned.acceptable = false;
+
+		PinCollectModel model;
+		model.setEntries({probedEntry(QStringLiteral("pc01"), key('a')), differs,
+						  probedEntry(QStringLiteral("pc03"), key('c'), State::Matches),
+						  probedEntry(QStringLiteral("pc04"), key('e'), State::Conflict), scanned,
+						  unreachableEntry(QStringLiteral("pc05"))});
+
+		QCOMPARE(model.rowCount(), 6);
+		QCOMPARE(model.columnCount(), int(PinCollectModel::Column::Count));
+
+		const auto checkState = [&model](int row) { return model.data(model.index(row, 0), Qt::CheckStateRole); };
+		// new: checked; differs: unchecked, highlighted, with the warning
+		QCOMPARE(checkState(0).toInt(), int(Qt::Checked));
+		QCOMPARE(checkState(1).toInt(), int(Qt::Unchecked));
+		QVERIFY(model.data(model.index(1, 0), Qt::BackgroundRole).isValid());
+		QVERIFY(model.data(model.index(1, 3), Qt::ToolTipRole).toString().contains(PinCollectModel::changedKeyWarning()));
+		QVERIFY(model.data(model.index(0, 0), Qt::BackgroundRole).isValid() == false);
+		// matches, conflicts, unacceptable and unreachable rows can't be checked
+		for (int row = 2; row < 6; ++row)
+		{
+			QVERIFY(checkState(row).isValid() == false);
+			QVERIFY(model.flags(model.index(row, 0)).testFlag(Qt::ItemIsUserCheckable) == false);
+			QVERIFY(model.setData(model.index(row, 0), Qt::Checked, Qt::CheckStateRole) == false);
+		}
+
+		QCOMPARE(model.data(model.index(0, int(PinCollectModel::Column::Fingerprint))).toString(), fingerprint('a'));
+		QCOMPARE(model.data(model.index(0, int(PinCollectModel::Column::Certificate))).toString(), QStringLiteral("self-signed"));
+		QCOMPARE(model.data(model.index(1, int(PinCollectModel::Column::State))).toString(), QStringLiteral("differs"));
+		QCOMPARE(model.data(model.index(5, int(PinCollectModel::Column::State))).toString(), QStringLiteral("unreachable"));
+
+		QCOMPARE(model.checkedEntries().size(), 1);
+		QCOMPARE(model.checkedEntries().first().pinHost, QStringLiteral("pc01"));
+
+		// accepting a changed key is a deliberate step
+		QSignalSpy checkedEntriesChangedSpy(&model, &PinCollectModel::checkedEntriesChanged);
+		QVERIFY(model.setData(model.index(1, 0), Qt::Checked, Qt::CheckStateRole));
+		QCOMPARE(checkedEntriesChangedSpy.count(), 1);
+		QCOMPARE(model.checkedEntries().size(), 2);
+		QVERIFY(model.setData(model.index(0, 0), Qt::Unchecked, Qt::CheckStateRole));
+		QCOMPARE(model.checkedEntries().size(), 1);
+		QCOMPARE(model.checkedEntries().first().pinHost, QStringLiteral("pc02"));
+	}
+
+	void pinsRemove()
+	{
+		const auto pc01 = QStringLiteral("pc01.school.example=") + fingerprint('a');
+		const auto pc01Second = QStringLiteral("pc01.school.example=") + fingerprint('b');
+		const auto pc02 = QStringLiteral("pc02.school.example=") + fingerprint('c');
+		VeyonCore::config().setTlsPinnedFingerprints({pc01, pc02, pc01Second});
+
+		CliFixture cli;
+
+		// all pins of the computer, the name is normalised
+		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("PC01.School.Example.")}), Run::Successful);
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), QStringList({pc02}));
+		QCOMPARE(cli.writes, 1);
+		QCOMPARE(cli.plugin.exitCode(Run::Successful), 0);
+
+		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("pc01.school.example")}), Run::Failed);
+		QCOMPARE(cli.plugin.exitCode(Run::Failed), 1);
+		QCOMPARE(cli.pins({QStringLiteral("remove")}), Run::NotEnoughArguments);
+		QCOMPARE(cli.plugin.exitCode(Run::NotEnoughArguments), 2);
+		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("bad host name")}), Run::InvalidArguments);
+		QCOMPARE(cli.plugin.exitCode(Run::InvalidArguments), 2);
+		QCOMPARE(cli.writes, 1);
+
+		cli.writeResult = PkiPlugin::WriteResult::InsufficientPrivileges;
+		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("pc02.school.example")}), Run::InsufficientPrivileges);
+		QCOMPARE(cli.plugin.exitCode(Run::InsufficientPrivileges), 3);
+	}
+
+	void collectExpect()
+	{
+		const auto pc01Old = QStringLiteral("pc01=") + fingerprint('a');
+		VeyonCore::config().setTlsPinnedFingerprints({pc01Old});
+
+		CliFixture cli;
+		cli.keys[QStringLiteral("pc01")] = key('b');
+		cli.keys[QStringLiteral("pc02")] = key('c');
+
+		// a changed key is never replaced without having been reviewed
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-changed"), QStringLiteral("pc01")}), Run::Successful);
+		QCOMPARE(cli.writes, 0);
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), QStringList({pc01Old}));
+
+		// a different key than the reviewed one: nothing is written, not even the new computer
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-changed"), QStringLiteral("--accept-new"),
+						   QStringLiteral("--expect"), QStringLiteral("pc01=") + fingerprint('x'), QStringLiteral("pc01"),
+						   QStringLiteral("pc02")}),
+				 Run::Failed);
+		QCOMPARE(cli.writes, 0);
+
+		// --expect also applies to new computers
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-new"),
+						   QStringLiteral("--expect=pc02=") + fingerprint('x'), QStringLiteral("pc02")}),
+				 Run::Failed);
+		QCOMPARE(cli.writes, 0);
+
+		// the reviewed key
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-changed"), QStringLiteral("--expect"),
+						   QStringLiteral("PC01=") + fingerprint('b').toUpper().replace(QStringLiteral("SHA256"), QStringLiteral("sha256")),
+						   QStringLiteral("pc01"), QStringLiteral("pc02")}),
+				 Run::Successful);
+		QCOMPARE(cli.writes, 1);
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), QStringList({QStringLiteral("pc01=") + fingerprint('b')}));
+
+		// usage errors
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--expect"), QStringLiteral("pc01=sha256:12"), QStringLiteral("pc01")}),
+				 Run::InvalidArguments);
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--expect"), fingerprint('b'), QStringLiteral("pc01")}),
+				 Run::InvalidArguments);
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--expect"), QStringLiteral("pc03=") + fingerprint('b'),
+						   QStringLiteral("pc01")}),
+				 Run::InvalidArguments);
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--expect"), QStringLiteral("pc01=") + fingerprint('b'),
+						   QStringLiteral("--expect"), QStringLiteral("pc01=") + fingerprint('c'), QStringLiteral("pc01")}),
+				 Run::InvalidArguments);
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--expect")}), Run::InvalidArguments);
+
+		// unreachable computers (exit code 5)
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("pc09")}), Run::Unreachable);
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-new"), QStringLiteral("--expect"),
+						   QStringLiteral("pc09=") + fingerprint('b'), QStringLiteral("pc02"), QStringLiteral("pc09")}),
+				 Run::Unreachable);
+		QCOMPARE(cli.plugin.exitCode(Run::Unreachable), 5);
+		QCOMPARE(cli.writes, 1);
+	}
+
+	void infoBar()
+	{
+		auto& configuration = VeyonCore::config();
+		const auto now = QDateTime::currentDateTimeUtc();
+
+		// the defaults after an upgrade: TLS optional, no CA, no pins
+		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, {}, now));
+		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, now.addDays(-10), now) == false);
+		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, now.addDays(-ConnectionSecurityInfoBar::DismissDays), now));
+		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, now.addDays(5), now));
+
+		configuration.setTlsPinnedFingerprints({QStringLiteral("pc01=") + fingerprint('a')});
+		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, {}, now) == false);
+
+		configuration.setTlsPinnedFingerprints({});
+		configuration.setTlsServerMode(VeyonCore::TlsServerMode::Disabled);
+		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, {}, now) == false);
+
+		QVERIFY(ConnectionSecurityInfoBar::text(true).size() > ConnectionSecurityInfoBar::text(false).size());
+	}
+};
+
+
+int main(int argc, char** argv)
+{
+	if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+	{
+		qputenv("QT_QPA_PLATFORM", "offscreen");
+	}
+	QApplication app(argc, argv);
+	ConnectionSecurityUiTest test;
+	return QTest::qExec(&test, argc, argv);
+}
+
+#include "ConnectionSecurityUiTest.moc"
