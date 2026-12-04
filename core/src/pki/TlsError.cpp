@@ -22,6 +22,7 @@ QString tlsErrorCode(TlsError error)
 	case TlsError::TlsRequiredPeerPlain: return QStringLiteral("tls-required-peer-plain");
 	case TlsError::DowngradeSuspected: return QStringLiteral("downgrade-suspected");
 	case TlsError::CredentialsRefused: return QStringLiteral("credentials-refused");
+	case TlsError::LocalServerWithoutTls: return QStringLiteral("local-server-without-tls");
 	}
 
 	return {};
@@ -57,6 +58,12 @@ QString tlsErrorMessage(TlsError error, int clockSkewMinutes)
 		return QCoreApplication::translate("TlsError", "possible downgrade attack");
 	case TlsError::CredentialsRefused:
 		return QCoreApplication::translate("TlsError", "credentials not sent: server identity not verified");
+	case TlsError::LocalServerWithoutTls:
+		return QCoreApplication::translate("TlsError",
+										   "the Veyon Server on this computer answered without TLS although this computer "
+										   "has a host certificate - it did not get the host key (key missing or not "
+										   "matching, Veyon Service not reachable, or certificate enrolled while it was "
+										   "running; restart Veyon Service) or another program uses its port");
 	}
 
 	return {};

@@ -21,6 +21,8 @@
 #include "VeyonConfiguration.h"
 #include "VncConnection.h"
 #include "VncEvents.h"
+#include "platform/Platform.h"
+#include "platform/SessionFunctions.h"
 
 #include <memory>
 
@@ -1029,20 +1031,32 @@ private Q_SLOTS:
 		QTest::addColumn<int>("authType");
 		QTest::addColumn<bool>("ownCertificate");
 		QTest::addColumn<VeyonCore::TlsServerMode>("serverMode");
-		QTest::addColumn<bool>("credentialsSent");
+		QTest::addColumn<VeyonCore::TlsClientMode>("clientMode");
+		QTest::addColumn<int>("errorValue");
 
 		using Mode = VeyonCore::TlsServerMode;
+		const auto prefer = VeyonCore::TlsClientMode::Prefer;
+		const auto disabled = VeyonCore::TlsClientMode::Disabled;
 		const auto keyFile = int(AuthType::KeyFile);
 		const auto logon = int(AuthType::Logon);
+		const auto ownServer = int(TlsError::LocalServerWithoutTls);
+		const auto sent = int(TlsError::None);
 
 		// a local user squats on the own port, but the own server speaks TLS with the own certificate
-		QTest::newRow("squatter, key file") << keyFile << true << Mode::Optional << false;
-		QTest::newRow("squatter, logon") << logon << true << Mode::Optional << false;
-		QTest::newRow("squatter, logon, server mode required") << logon << true << Mode::Required << false;
+		QTest::newRow("squatter, key file") << keyFile << true << Mode::Optional << prefer << ownServer;
+		QTest::newRow("squatter, logon") << logon << true << Mode::Optional << prefer << ownServer;
+		QTest::newRow("squatter, logon, server mode required") << logon << true << Mode::Required << prefer << ownServer;
 		// plain is legitimate: Logon despite the trust anchor (the server side exempts loopback as well)
-		QTest::newRow("no own certificate, logon") << logon << false << Mode::Optional << true;
-		QTest::newRow("no own certificate, key file") << keyFile << false << Mode::Optional << true;
-		QTest::newRow("server without TLS, logon") << logon << true << Mode::Disabled << true;
+		QTest::newRow("no own certificate, logon") << logon << false << Mode::Optional << prefer << sent;
+		QTest::newRow("no own certificate, key file") << keyFile << false << Mode::Optional << prefer << sent;
+		QTest::newRow("server without TLS, logon") << logon << true << Mode::Disabled << prefer << sent;
+		// a master without TLS can only reach its own server in plain: no guard, but Logon only where
+		// plain is legitimate
+		QTest::newRow("client mode disabled, key file") << keyFile << true << Mode::Optional << disabled << sent;
+		QTest::newRow("client mode disabled, logon") << logon << true << Mode::Optional << disabled
+													 << int(TlsError::CredentialsRefused);
+		QTest::newRow("client mode disabled, no own certificate, logon") << logon << false << Mode::Optional << disabled
+																		 << sent;
 	}
 
 	void ownComputer()
@@ -1050,11 +1064,18 @@ private Q_SLOTS:
 		QFETCH(int, authType);
 		QFETCH(bool, ownCertificate);
 		QFETCH(VeyonCore::TlsServerMode, serverMode);
-		QFETCH(bool, credentialsSent);
+		QFETCH(VeyonCore::TlsClientMode, clientMode);
+		QFETCH(int, errorValue);
+		const auto error = TlsError(errorValue);
 		requireTls();
 
-		// the TLS host key is never withheld outside of Wayland sessions
-		qunsetenv("WAYLAND_DISPLAY");
+		// the guard needs to know that the own server got the host key, which is unsure e.g. on
+		// Linux in a Wayland or tty session without Yama (covered by VncClientTransportTest)
+		if (ownCertificate && serverMode != VeyonCore::TlsServerMode::Disabled &&
+			VeyonCore::platform().sessionFunctions().isServerTlsHostKeyPossiblyWithheld())
+		{
+			QSKIP("the host key may be withheld from servers of this session");
+		}
 
 		const auto certificateFile = m_temporaryDirectory.filePath(QStringLiteral("host-cert.pem"));
 		QFile::remove(certificateFile);
@@ -1066,11 +1087,13 @@ private Q_SLOTS:
 		}
 		VeyonCore::config().setTlsHostCertificateFile(certificateFile);
 		VeyonCore::config().setTlsServerMode(serverMode);
+		VeyonCore::config().setTlsClientMode(clientMode);
 		// a trust anchor: Logon is refused on plain connections to other computers
 		VeyonCore::config().setTlsCaCertificate(QString::fromLatin1(m_caCertificate.toPem()));
 		const auto restoreConfiguration = qScopeGuard([]() {
 			VeyonCore::config().setTlsHostCertificateFile({});
 			VeyonCore::config().setTlsServerMode(VeyonCore::TlsServerMode::Optional);
+			VeyonCore::config().setTlsClientMode(VeyonCore::TlsClientMode::Prefer);
 			VeyonCore::config().setTlsCaCertificate({});
 		});
 
@@ -1088,24 +1111,20 @@ private Q_SLOTS:
 		vncConnection->setSkipHostPing(true);
 		vncConnection->start();
 
-		if (credentialsSent)
+		if (error == TlsError::None)
 		{
 			QTRY_VERIFY_WITH_TIMEOUT(server.messages().size() >= 2, Timeout);
 			QCOMPARE(server.messages().constFirst().value(0).toInt(), authType);
 		}
 		else
 		{
-			QTRY_VERIFY_WITH_TIMEOUT(vncConnection->transportError() == TlsError::DowngradeSuspected ||
-										 vncConnection->transportError() == TlsError::TlsRequiredPeerPlain,
-									 Timeout);
+			QTRY_COMPARE_WITH_TIMEOUT(vncConnection->transportError(), error, Timeout);
 			QTest::qWait(200);
 			QCOMPARE(server.messages(), QList<QVariantList>{});
 		}
 
 		stopMaster(connection);
 	}
-
-	// ----- authentication types offered by the server (05-tls.md §7, real loopback determination)
 
 	// Logon on plain connections with a trust anchor: offered to loopback peers only (they verify
 	// credentials through LocalCredentialsVerifier), and a client choosing it anyway is rejected

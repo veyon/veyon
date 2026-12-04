@@ -21,6 +21,9 @@ enum class TlsError {
 	TlsRequiredPeerPlain,
 	DowngradeSuspected,
 	CredentialsRefused, // 05-tls.md §6: credential rule refused to send the logon password
+	// downgrade guard for this computer's own server: plain answer although it has a host certificate
+	// and TLS enabled (server without key, or another program on its port)
+	LocalServerWithoutTls,
 };
 
 // e.g. "pin-mismatch"; empty for TlsError::None

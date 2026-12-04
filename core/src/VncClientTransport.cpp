@@ -271,17 +271,25 @@ VncClientTransport::EffectivePolicy VncClientTransport::effectivePolicy(const QS
 
 
 
+bool VncClientTransport::isOwnServerPlainLegitimate() const
+{
+	return m_parameters.ownCertificateSpkiSha256.has_value() == false || m_parameters.localServerTlsEnabled == false;
+}
+
+
+
+bool VncClientTransport::isOwnServerExpectedToSpeakTls(const QString& host) const
+{
+	// not for a master with TLS disabled, which could never reach its own server then (unlike the
+	// guard for pinned hosts, this guard does not apply with ClientMode=Disabled)
+	return m_parameters.verifyLoopbackByOwnCertificate && isLoopbackTarget(host) &&
+		m_parameters.policy.mode != VeyonCore::TlsClientMode::Disabled && isOwnServerPlainLegitimate() == false;
+}
+
+
+
 bool VncClientTransport::isTargetPinned(const QString& host) const
 {
-	// this computer's server with own certificate speaks TLS (05-tls.md §4, WP7 details); not for a
-	// master with TLS disabled, which could never reach it then
-	if (m_parameters.verifyLoopbackByOwnCertificate && isLoopbackTarget(host) &&
-		m_parameters.policy.mode != VeyonCore::TlsClientMode::Disabled &&
-		m_parameters.ownCertificateSpkiSha256.has_value() && m_parameters.localServerTlsEnabled)
-	{
-		return true;
-	}
-
 	// a scanned address names no computer: with host pins (bound to certificate names, 05-tls.md §5.7)
 	// or a CA, every such host is expected to speak TLS
 	if (m_parameters.addressIsAuthoritative == false)
@@ -313,7 +321,8 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 	const auto host = isLocalHostName(QString::fromUtf8(hostname)) ? QHostAddress(QHostAddress::LocalHost).toString() : QString::fromUtf8(hostname);
 	const auto hostData = host.toUtf8();
 	hostname = hostData.constData();
-	m_targetIsPinned = m_wasTlsVerified || isTargetPinned(host);
+	m_ownServerExpectsTls = isOwnServerExpectedToSpeakTls(host);
+	m_targetIsPinned = m_wasTlsVerified || m_ownServerExpectsTls || isTargetPinned(host);
 	m_isOwnComputerTarget = m_parameters.verifyLoopbackByOwnCertificate && isLoopbackTarget(host);
 	const auto effective = effectivePolicy(host);
 	const auto required = effective.policy.mode == VeyonCore::TlsClientMode::Required;
@@ -555,7 +564,10 @@ bool VncClientTransport::allowsLogonCredentials(State state, const TlsClientPoli
 bool VncClientTransport::allowsLogonCredentials() const
 {
 	const auto state = m_state.load();
-	if (m_isOwnComputerTarget && (state == State::Plain || state == State::PlainFallback) && isDowngradeSuspected() == false)
+	// only where plain is legitimate: with ClientMode=Disabled the guard is off, but an own server with
+	// TLS is not a reason to send the password over plain
+	if (m_isOwnComputerTarget && (state == State::Plain || state == State::PlainFallback) &&
+		isDowngradeSuspected() == false && isOwnServerPlainLegitimate())
 	{
 		return true;
 	}
