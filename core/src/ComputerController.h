@@ -89,6 +89,10 @@ public:
 		return m_transportError;
 	}
 
+	// why credential arguments (UserLogin, 05-tls.md §7) are not sent to this computer under the
+	// current transport and configuration; empty if they are allowed
+	QString credentialRefusalReason() const;
+
 	// a plain connection to this computer's own server, e.g. without own host certificate: no warning
 	// (05-tls.md §4.6a)
 	bool isPlainLoopbackTransport() const;

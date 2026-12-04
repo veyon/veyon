@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QHostAddress>
+#include <QMetaEnum>
 
 #include "AccessControlProvider.h"
 #include "BuiltinFeatures.h"
@@ -121,6 +122,19 @@ void ComputerController::stop()
 	m_connectionWatchdogTimer.stop();
 
 	m_state = State::Disconnected;
+}
+
+
+
+QString ComputerController::credentialRefusalReason() const
+{
+	if (VncClientTransport::allowsCredentialArguments(m_transportState, TlsClientPolicy::fromConfiguration()))
+	{
+		return {};
+	}
+
+	return QStringLiteral("credentials not sent: server identity not verified (transport %1)")
+		.arg(QString::fromLatin1(QMetaEnum::fromType<TransportState>().valueToKey(int(m_transportState))));
 }
 
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "ComputerController.h"
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "FeatureWorkerManager.h"
@@ -9,6 +10,8 @@
 #include "PluginManager.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServerInterface.h"
+
+#include <algorithm>
 
 Q_DECLARE_METATYPE(Feature)
 Q_DECLARE_METATYPE(FeatureMessage)
@@ -158,18 +161,23 @@ bool FeatureManager::controlFeature(Feature::Uid featureUid,
 {
 	vDebug() << featureUid << operation << qUtf8Printable(redactedArguments(featureUid, arguments));
 
+	// plugins that don't provide the feature return false
 	bool handled = false;
-
 	for (auto featureInterface : std::as_const(m_featurePluginInterfaces))
 	{
-		// plugins not providing the feature return false
-		if (featureInterface->controlFeature(featureUid, operation, arguments, computerControllers))
-		{
-			handled = true;
-		}
+		handled |= featureInterface->controlFeature(featureUid, operation, arguments, computerControllers);
 	}
 
-	return handled;
+	// only starting a feature sends credentials (e.g. stopping UserLogin sends none)
+	if (handled || operation != FeatureProviderInterface::Operation::Start || sensitiveArguments(featureUid).isEmpty())
+	{
+		return true;
+	}
+
+	return std::none_of(computerControllers.cbegin(), computerControllers.cend(),
+						[](const ComputerController::Pointer& computerController) {
+		return computerController->credentialRefusalReason().isEmpty() == false;
+	});
 }
 
 

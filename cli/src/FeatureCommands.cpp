@@ -242,7 +242,7 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 
 	QEventLoop eventLoop;
 	connect(&timeoutTimer, &QTimer::timeout, &eventLoop, &QEventLoop::quit);
-	const auto stateChangedConnection = connect(computerController.data(), &ComputerController::stateChanged, this,
+	connect(computerController.data(), &ComputerController::stateChanged, this,
 			[&]() {
 		if (computerController->state() == ComputerController::State::Connected)
 		{
@@ -252,17 +252,27 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 
 	eventLoop.exec();
 
-	disconnect(stateChangedConnection);
-
 	if (computerController->state() != ComputerController::State::Connected)
 	{
 		error(tr("Could not establish a connection to host %1").arg(host));
 		return Failed;
 	}
 
-	const auto featureControlled = featureManager.controlFeature(featureUid, operation,
-																 featureArgsJson.toVariant().toMap(),
-																 {computerController});
+	// a message with credentials can still be dropped by the connection right before sending
+	const auto vncConnection = computerController->vncConnection();
+	const auto droppedCredentialEventCount = vncConnection ? vncConnection->droppedCredentialEventCount() : 0;
+	const auto credentialsNotSent = [&]() {
+		return tr("Feature %1 was not applied to host %2: %3")
+			.arg(featureNameOrUid, host, computerController->credentialRefusalReason());
+	};
+
+	// only a refusal of credentials is an error (other operations a feature does not handle, e.g. Stop,
+	// succeed as before)
+	if (featureManager.controlFeature(featureUid, operation, featureArgsJson.toVariant().toMap(), {computerController}) == false)
+	{
+		error(credentialsNotSent());
+		return Failed;
+	}
 
 	static constexpr auto MessageQueueWaitTimeout = 10 * 1000;
 	static constexpr auto MessageQueuePollInterval = 10;
@@ -282,9 +292,9 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 		return Failed;
 	}
 
-	if (featureControlled == false)
+	if (vncConnection && vncConnection->droppedCredentialEventCount() != droppedCredentialEventCount)
 	{
-		error(tr("Failed to control feature on host %1").arg(host));
+		error(credentialsNotSent());
 		return Failed;
 	}
 

@@ -784,6 +784,8 @@ private Q_SLOTS:
 		// a plain-only server sees the master's TLS attempt first
 		QTRY_VERIFY_WITH_TIMEOUT(server.receivedOnAllConnections().contains(OtherMarker), Timeout);
 		QCOMPARE(server.receivedOnAllConnections().contains(CredentialMarker), sent);
+		// reported (veyon-cli feature start)
+		QCOMPARE(vncConnection->droppedCredentialEventCount(), sent ? 0 : 1);
 
 		stopMaster(connection);
 	}
