@@ -60,4 +60,5 @@ private:
 	QRect m_scaledImageSource{};
 	bool m_scaledImageOutdated{true};
 	bool m_forceOpaqueFramebuffer{false};
+	bool m_isXcbPlatform{false};
 };
