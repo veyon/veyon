@@ -387,6 +387,7 @@ if(WITH_TESTS)
 	# presentation of the connection security in the master (09-ui.md §7)
 	add_executable(MasterTransportStateTest
 		MasterTransportStateTest.cpp
+		${CMAKE_SOURCE_DIR}/master/src/LocalServerWatch.cpp
 		${CMAKE_SOURCE_DIR}/master/src/TransportStateInfo.cpp
 		${CMAKE_SOURCE_DIR}/master/resources/master.qrc
 		)

@@ -26,6 +26,8 @@ set(master_SOURCES
 	src/FlexibleListView.h
 	src/KExtraColumnsProxyModel.cpp
 	src/KExtraColumnsProxyModel.h
+	src/LocalServerWatch.cpp
+	src/LocalServerWatch.h
 	src/LocationDialog.cpp
 	src/LocationDialog.h
 	src/LocationDialog.ui
