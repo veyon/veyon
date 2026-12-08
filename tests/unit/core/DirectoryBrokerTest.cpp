@@ -55,6 +55,7 @@ public:
 	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler) override
 	{
 		const auto requestId = m_nextRequestId++;
+		++sentRequestCount;
 
 		if (m_service == nullptr || available == false)
 		{
@@ -75,7 +76,10 @@ public:
 	}
 
 	bool available = true;
+	// synchronous requests
 	int requestCount = 0;
+	// all requests sent, asynchronous ones included
+	int sentRequestCount = 0;
 
 private:
 	DirectoryBrokerService* m_service;
@@ -1215,6 +1219,18 @@ private Q_SLOTS:
 		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Connecting);
 		QVERIFY(directory.errorString().isEmpty());
 		QVERIFY(directory.objects(directory.rootObject()).first().name().contains(QLatin1String("Connecting to directory service")));
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
+
+		// retry while an update (timer, F5) is already pending: busy item too, but no second request (B9)
+		const auto requestsBeforeUpdate = client->sentRequestCount;
+		directory.update();
+		QCOMPARE(client->sentRequestCount, requestsBeforeUpdate + 1);
+		const auto requestsBeforeRetry = client->sentRequestCount;
+		directory.retry();
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Connecting);
+		QVERIFY(directory.errorString().isEmpty());
+		QVERIFY(directory.objects(directory.rootObject()).first().name().contains(QLatin1String("Connecting to directory service")));
+		QCOMPARE(client->sentRequestCount, requestsBeforeRetry);
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
 
 		// and recovers

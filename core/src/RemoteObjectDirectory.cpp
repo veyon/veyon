@@ -84,10 +84,11 @@ std::optional<DirectoryObjectList> RemoteObjectDirectory::tryQueryParents(const 
 
 void RemoteObjectDirectory::retry()
 {
-	if (m_status == Status::Failed && m_updatePending == false)
+	if (m_status == Status::Failed)
 	{
+		// the busy label replaces the error label until the broker answers, also if an update (timer,
+		// F5) is already pending: its answer is the one awaited, update() sends no second request
 		clearError();
-		// the error label stays until the broker answers
 		setStatus(Status::Connecting);
 		replaceObjects({DirectoryObject(DirectoryObject::Type::Label, tr("Connecting to directory service…"))}, rootObject());
 		setObjectPopulated(rootObject());
