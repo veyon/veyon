@@ -270,7 +270,7 @@ private Q_SLOTS:
 		QCOMPARE(PinCollectTargets::networkRangesAddresses({}), QStringList());
 
 		for (const auto& invalid : {QStringLiteral("10.0.0.0/8"), QStringLiteral("10.0.0.2-10.0.0.1"), QStringLiteral("10.1"),
-									QStringLiteral("0x7f.0.0.1"), QStringLiteral("10.0.0.0/33"), QStringLiteral("fe80::1/64"),
+									QStringLiteral("0x7f.0.0.1"), QStringLiteral("010.1.1.1"), QStringLiteral("10.0.0.0/33"), QStringLiteral("fe80::1/64"),
 									QStringLiteral("pc01")})
 		{
 			QString errorMessage;

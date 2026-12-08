@@ -419,7 +419,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::removePins(const QStringList& a
 
 	for (const auto& entry : std::as_const(removedEntries))
 	{
-		print(tr("removing %1").arg(entry));
+		print(tr("removing %1").arg(TlsPinCollector::printable(entry)));
 	}
 
 	VeyonCore::config().setTlsPinnedFingerprints(remainingEntries);

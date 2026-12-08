@@ -69,11 +69,13 @@ void PinCollectDialog::showResults(const QList<TlsPinCollector::Entry>& entries,
 										   PinCollectModel::changedKeyWarning().toHtmlEscaped()));
 	ui->changedKeysLabel->setVisible(changedKeys > 0);
 
-	ui->progressLabel->setText(unansweredAddresses > 0 ?
-								   tr("%n computer(s) found, %1 address(es) of the network ranges did not answer.", "",
-									  int(classifiedEntries.size()))
-									   .arg(unansweredAddresses) :
-								   tr("%n computer(s) found.", "", int(classifiedEntries.size())));
+	auto progressText = tr("%n computer(s) found.", "", int(classifiedEntries.size()));
+	if (unansweredAddresses > 0)
+	{
+		progressText += QLatin1Char(' ') +
+			tr("%n address(es) of the network ranges did not answer.", "", unansweredAddresses);
+	}
+	ui->progressLabel->setText(progressText);
 	ui->progressLabel->setVisible(true);
 
 	updateAcceptButton();

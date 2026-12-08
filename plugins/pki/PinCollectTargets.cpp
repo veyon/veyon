@@ -144,8 +144,10 @@ std::optional<QStringList> PinCollectTargets::networkRangeAddresses(const QStrin
 	};
 
 	const auto parseAddress = [](const QString& text, quint32& address) {
-		// canonical dotted quads only (no "10.1", no hex or octal forms)
-		static const QRegularExpression dottedQuad(QStringLiteral("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$"));
+		// canonical dotted quads only (no "10.1", no hex forms, no leading zeros, which older Qt versions
+		// read as octal)
+		static const QRegularExpression dottedQuad(
+			QStringLiteral("^(0|[1-9]\\d{0,2})\\.(0|[1-9]\\d{0,2})\\.(0|[1-9]\\d{0,2})\\.(0|[1-9]\\d{0,2})$"));
 		const auto match = dottedQuad.match(text.trimmed());
 		if (match.hasMatch() == false)
 		{
@@ -206,7 +208,7 @@ std::optional<QStringList> PinCollectTargets::networkRangeAddresses(const QStrin
 	{
 		if (errorMessage)
 		{
-			*errorMessage = tr("The network range \"%1\" contains more than %2 addresses.").arg(range).arg(MaximumNetworkRangeSize);
+			*errorMessage = tr("The network range \"%1\" contains more than %2 addresses.").arg(range, QString::number(MaximumNetworkRangeSize));
 		}
 		return std::nullopt;
 	}
