@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QDir>
+#include <QLocalServer>
 #include <QRandomGenerator>
 #include <QSslSocket>
 #include <QTcpServer>
+#include <QTemporaryDir>
 #include <QThread>
 #include <QtTest>
 
@@ -1147,6 +1149,29 @@ private Q_SLOTS:
 		QCOMPARE(result.state, TransportState::Unknown);
 		// on Windows a refused loopback connect is only reported after retries (about 2 s)
 		QVERIFY2(result.elapsed < 5000, QByteArray::number(result.elapsed).constData());
+	}
+
+	// a host string never opens a UNIX socket, and an empty host is no implicit "localhost"
+	void plainConnectRefusesPathsAndEmptyHost()
+	{
+#ifdef Q_OS_WIN
+		QSKIP("libvncclient's functions are used on Windows");
+#else
+		QTemporaryDir directory;
+		QVERIFY(directory.isValid());
+		QLocalServer localServer;
+		const auto socketPath = directory.filePath(QStringLiteral("vnc"));
+		QVERIFY(localServer.listen(socketPath));
+
+		auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Disabled)), socketPath, 0, false, 10);
+		QVERIFY(result.connected == false);
+		QVERIFY(localServer.waitForNewConnection(100) == false);
+
+		TestServer server;
+		QVERIFY(server.listenPlain(QHostAddress::LocalHost, sendBanner));
+		result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Disabled)), QString{}, server.port(), false, 10);
+		QVERIFY(result.connected == false);
+#endif
 	}
 
 	void disabledIsPlain()

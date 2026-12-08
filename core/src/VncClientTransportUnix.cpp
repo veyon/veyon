@@ -72,11 +72,19 @@ bool waitForPlainConnect(int socket, const QDeadlineTimer& deadline)
 
 qintptr VncClientTransport::plainConnect(rfbClient* client, const char* hostname, int port)
 {
-	// a UNIX socket (path) as with libvncclient
-	if (hostname[0] == '/')
+	// no UNIX socket paths (Veyon connects to local sockets through VncServerSocket, and a host from a
+	// directory must not open one) and no implicit "localhost" for an empty host (not treated as loopback)
+	if (hostname == nullptr || hostname[0] == '\0' || hostname[0] == '/')
 	{
-		const auto socket = rfbDefaultSocketConnect(client, hostname, port);
-		return socket == RFB_INVALID_SOCKET ? InvalidSocket : qintptr(socket);
+		vDebug() << "refusing host" << hostname;
+		return InvalidSocket;
+	}
+
+	// "[::1]" as with connectTls()
+	QByteArray host(hostname);
+	if (host.startsWith('[') && host.endsWith(']'))
+	{
+		host = host.mid(1, host.size() - 2);
 	}
 
 	const auto timeout = client->connectTimeout > 0 ? std::min<qint64>(qint64(client->connectTimeout) * 1000, INT_MAX) :
@@ -87,7 +95,7 @@ qintptr VncClientTransport::plainConnect(rfbClient* client, const char* hostname
 	hints.ai_socktype = SOCK_STREAM;
 	addrinfo* addresses = nullptr;
 	const auto portString = QByteArray::number(port);
-	const auto error = getaddrinfo(hostname[0] ? hostname : "localhost", portString.constData(), &hints, &addresses);
+	const auto error = getaddrinfo(host.constData(), portString.constData(), &hints, &addresses);
 	if (error != 0)
 	{
 		vDebug() << "could not resolve" << hostname << gai_strerror(error);
@@ -102,6 +110,9 @@ qintptr VncClientTransport::plainConnect(rfbClient* client, const char* hostname
 		{
 			continue;
 		}
+
+		// not inherited by child processes, like Qt's own sockets (SOCK_CLOEXEC is not available on macOS)
+		fcntl(socket, F_SETFD, FD_CLOEXEC);
 
 		// the timeout applies to each address, as with libvncclient
 		if (setPlainSocketNonBlocking(socket) &&
