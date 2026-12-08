@@ -187,11 +187,15 @@ QString TransportStateInfo::summaryText(const Summary& summary)
 		return {};
 	}
 
-	auto text = tr("%n computer(s) without verified identity", nullptr, summary.withoutVerifiedIdentity);
-	if (summary.refusingPasswords > 0)
+	const auto withoutVerifiedIdentity =
+		tr("%n computer(s) without verified identity", nullptr, summary.withoutVerifiedIdentity);
+	if (summary.refusingPasswords <= 0)
 	{
-		text += tr(", %n refuse logon passwords", nullptr, summary.refusingPasswords);
+		return withoutVerifiedIdentity;
 	}
 
-	return text;
+	// two counts can't be pluralised in one string: two phrases, joined by a pattern translators may reorder
+	return tr("%1, %2", "status bar: computers without verified identity, of them refusing logon passwords")
+		.arg(withoutVerifiedIdentity,
+			 tr("%n refuse logon passwords", nullptr, summary.refusingPasswords));
 }
