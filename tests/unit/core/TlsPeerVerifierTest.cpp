@@ -249,6 +249,9 @@ void TlsPeerVerifierTest::errorCodes()
 	QCOMPARE(tlsErrorCode(TlsError::LocalServerWithoutTls), QStringLiteral("local-server-without-tls"));
 
 	QCOMPARE(tlsErrorMessage(TlsError::ClockSkew, 7), QStringLiteral("system clock differs by 7 min from peer"));
+	QCOMPARE(tlsErrorMessage(TlsError::ClockSkew, 0), QStringLiteral("system clock differs by 0 min from peer"));
+	// not known, e.g. in the master's transport state: no number (review WP8b B3)
+	QCOMPARE(tlsErrorMessage(TlsError::ClockSkew), QStringLiteral("system clock differs from the clock of the peer"));
 }
 
 

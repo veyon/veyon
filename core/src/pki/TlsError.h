@@ -30,5 +30,5 @@ enum class TlsError {
 [[nodiscard]] VEYON_CORE_EXPORT QString tlsErrorCode(TlsError error);
 
 // translated, user-visible message; clockSkewMinutes is used for TlsError::ClockSkew only
-// ("system clock differs by N min from peer")
-[[nodiscard]] VEYON_CORE_EXPORT QString tlsErrorMessage(TlsError error, int clockSkewMinutes = 0);
+// ("system clock differs by N min from peer"), < 0 where it is not known (e.g. the master's transport state)
+[[nodiscard]] VEYON_CORE_EXPORT QString tlsErrorMessage(TlsError error, int clockSkewMinutes = -1);

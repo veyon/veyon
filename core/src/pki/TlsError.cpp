@@ -41,6 +41,10 @@ QString tlsErrorMessage(TlsError error, int clockSkewMinutes)
 	case TlsError::NotYetValid:
 		return QCoreApplication::translate("TlsError", "certificate not yet valid");
 	case TlsError::ClockSkew:
+		if (clockSkewMinutes < 0)
+		{
+			return QCoreApplication::translate("TlsError", "system clock differs from the clock of the peer");
+		}
 		return QCoreApplication::translate("TlsError", "system clock differs by %1 min from peer").arg(clockSkewMinutes);
 	case TlsError::NameMismatch:
 		return QCoreApplication::translate("TlsError", "certificate does not match the computer name or address");
