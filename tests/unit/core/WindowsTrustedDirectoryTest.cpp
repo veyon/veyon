@@ -222,14 +222,14 @@ private Q_SLOTS:
 		QCOMPARE(TlsDefaultHostCertificate::provision(configuration, identity), TlsDefaultHostCertificate::Result::Failed);
 
 		// directory users may write to
-		const auto userWritable = parent + QStringLiteral("\\user-writable");
+		const QString userWritable = parent + QStringLiteral("\\user-writable");
 		QVERIFY(WindowsTrustedDirectory::create(userWritable, L"O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;BU)"));
 		configuration.setTlsHostCertificateFile(userWritable + QStringLiteral("\\host-cert.pem"));
 		QCOMPARE(TlsDefaultHostCertificate::provision(configuration, identity), TlsDefaultHostCertificate::Result::Failed);
 		QVERIFY(QFileInfo::exists(userWritable + QStringLiteral("\\host-cert.pem")) == false);
 
 		// prepared directory
-		const auto prepared = parent + QStringLiteral("\\tls");
+		const QString prepared = parent + QStringLiteral("\\tls");
 		QVERIFY(WindowsTrustedDirectory::create(prepared, TrustedDescriptor));
 		configuration.setTlsHostCertificateFile(prepared + QStringLiteral("\\host-cert.pem"));
 		QCOMPARE(TlsDefaultHostCertificate::provision(configuration, identity), TlsDefaultHostCertificate::Result::Created);

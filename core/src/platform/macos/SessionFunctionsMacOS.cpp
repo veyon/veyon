@@ -371,7 +371,7 @@ bool SessionFunctions::isServerTlsHostKeyPossiblyWithheld() const
 
 	const auto serverFilePath = VeyonCore::paths().serverFilePath();
 	const QFileInfo serverFileInfo(serverFilePath);
-	const auto key = serverFilePath + QLatin1Char('@') + QString::number(serverFileInfo.lastModified().toMSecsSinceEpoch());
+	const QString key = serverFilePath + QLatin1Char('@') + QString::number(serverFileInfo.lastModified().toMSecsSinceEpoch());
 
 	std::lock_guard<std::mutex> lock(cacheMutex);
 	if (key != cachedKey)

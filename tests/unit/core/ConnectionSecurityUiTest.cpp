@@ -294,9 +294,9 @@ private Q_SLOTS:
 
 	void pinsRemove()
 	{
-		const auto pc01 = QStringLiteral("pc01.school.example=") + fingerprint('a');
-		const auto pc01Second = QStringLiteral("pc01.school.example=") + fingerprint('b');
-		const auto pc02 = QStringLiteral("pc02.school.example=") + fingerprint('c');
+		const QString pc01 = QStringLiteral("pc01.school.example=") + fingerprint('a');
+		const QString pc01Second = QStringLiteral("pc01.school.example=") + fingerprint('b');
+		const QString pc02 = QStringLiteral("pc02.school.example=") + fingerprint('c');
 		VeyonCore::config().setTlsPinnedFingerprints({pc01, pc02, pc01Second});
 
 		CliFixture cli;
@@ -322,7 +322,7 @@ private Q_SLOTS:
 
 	void collectExpect()
 	{
-		const auto pc01Old = QStringLiteral("pc01=") + fingerprint('a');
+		const QString pc01Old = QStringLiteral("pc01=") + fingerprint('a');
 		VeyonCore::config().setTlsPinnedFingerprints({pc01Old});
 
 		CliFixture cli;
