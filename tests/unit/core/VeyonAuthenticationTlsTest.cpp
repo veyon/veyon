@@ -1071,7 +1071,7 @@ private Q_SLOTS:
 
 		// the guard needs to know that the own server got the host key, which is unsure e.g. on
 		// Linux in a Wayland or tty session without Yama (covered by VncClientTransportTest)
-		if (ownCertificate && serverMode != VeyonCore::TlsServerMode::Disabled &&
+		if (ownCertificate && serverMode == VeyonCore::TlsServerMode::Optional &&
 			VeyonCore::platform().sessionFunctions().isServerTlsHostKeyPossiblyWithheld())
 		{
 			QSKIP("the host key may be withheld from servers of this session");

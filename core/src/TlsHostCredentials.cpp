@@ -296,8 +296,27 @@ std::optional<QByteArray> TlsHostCredentials::leafSpkiSha256(const QString& cert
 
 bool TlsHostCredentials::isLocalServerTlsEnabled(const VeyonConfiguration& configuration)
 {
-	return configuration.tlsServerMode() != VeyonCore::TlsServerMode::Disabled &&
-		VeyonCore::platform().sessionFunctions().isServerTlsHostKeyPossiblyWithheld() == false;
+	return isLocalServerTlsEnabled(configuration.tlsServerMode(),
+								   VeyonCore::platform().sessionFunctions().isServerTlsHostKeyPossiblyWithheld());
+}
+
+
+
+bool TlsHostCredentials::isLocalServerTlsEnabled(VeyonCore::TlsServerMode serverMode, bool hostKeyPossiblyWithheld)
+{
+	switch (serverMode)
+	{
+	case VeyonCore::TlsServerMode::Disabled:
+		return false;
+	case VeyonCore::TlsServerMode::Required:
+		// speaks TLS or accepts nothing, so a plain answer is never the own server, whatever the (unsure)
+		// guess about the host key says
+		return true;
+	case VeyonCore::TlsServerMode::Optional:
+		break;
+	}
+
+	return hostKeyPossiblyWithheld == false;
 }
 
 
