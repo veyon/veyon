@@ -6,6 +6,7 @@
 
 #include "ObjectDirectory.h"
 #include "PinCollectTargets.h"
+#include "pki/TlsPeerVerifier.h"
 
 #include <algorithm>
 
@@ -62,6 +63,72 @@ QList<TlsPinCollector::Target> PinCollectTargets::resolve(ObjectDirectory* direc
 	}
 
 	return TlsPinCollector::uniqueTargets(targets);
+}
+
+
+
+void PinCollectTargets::bindNetworkRangeEntry(ObjectDirectory* directory, TlsPinCollector::Entry& entry,
+											  const QString& reverseName)
+{
+	if (entry.spkiSha256.isEmpty() || entry.state == TlsPinCollector::State::Unusable)
+	{
+		return;
+	}
+
+	const auto hostsWithAddress = [directory](const QString& address) {
+		auto hosts = directory ? directory->queryObjects(DirectoryObject::Type::Host,
+														 DirectoryObject::Attribute::HostAddress, address) :
+								 DirectoryObjectList{};
+		// queries may match by pattern, compare exactly (names case-insensitive)
+		hosts.erase(std::remove_if(hosts.begin(), hosts.end(), [&](const DirectoryObject& host) {
+			return TlsPeerVerifier::normalizedHost(host.hostAddress()) != TlsPeerVerifier::normalizedHost(address);
+		}),
+					hosts.end());
+		return hosts;
+	};
+
+	const auto isAuthoritative = [directory](const DirectoryObject& host) {
+		return directory->addressesAreAuthoritative() && host.isAddressAuthoritative();
+	};
+
+	// the directory lists the computer by this address: the master connects to the address
+	const auto byAddress = hostsWithAddress(entry.host);
+	if (byAddress.isEmpty() == false)
+	{
+		if (isAuthoritative(byAddress.first()) == false)
+		{
+			TlsPinCollector::bindToCertificateName(entry, {}, byAddress.first().name());
+			return;
+		}
+		entry.directoryName = byAddress.first().name();
+		return;
+	}
+
+	const auto name = TlsPeerVerifier::normalizedHost(reverseName);
+	if (name.isEmpty() || QHostAddress(name).isNull() == false)
+	{
+		entry.checkedByDefault = false;
+		entry.message = QStringLiteral("no name for this address, the pin applies only if Veyon Master connects "
+									   "to the address");
+		return;
+	}
+
+	// the directory may list the computer by its short name instead of the reverse DNS name
+	auto byName = hostsWithAddress(name);
+	const auto shortName = name.section(QLatin1Char('.'), 0, 0);
+	if (byName.isEmpty() && shortName != name)
+	{
+		byName = hostsWithAddress(shortName);
+	}
+
+	if (byName.isEmpty() == false && isAuthoritative(byName.first()) == false)
+	{
+		TlsPinCollector::bindToCertificateName(entry, {}, byName.first().name());
+		return;
+	}
+
+	entry.pinHost = byName.isEmpty() ? name : TlsPeerVerifier::normalizedHost(byName.first().hostAddress());
+	entry.directoryName = byName.isEmpty() ? QString{} : byName.first().name();
 }
 
 

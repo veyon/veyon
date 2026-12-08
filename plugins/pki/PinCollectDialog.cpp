@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QHeaderView>
+#include <QHostInfo>
 #include <QMessageBox>
 #include <QPushButton>
 
@@ -155,7 +156,7 @@ void PinCollectDialog::scan()
 	QList<TlsPinCollector::Target> rangeTargets;
 	for (const auto& address : *rangeAddresses)
 	{
-		// an address of a range is pinned like an address given explicitly
+		// bound to a name after the probe (bindNetworkRangeEntry())
 		rangeTargets.append({address});
 	}
 	targets.append(rangeTargets);
@@ -201,10 +202,23 @@ void PinCollectDialog::scan()
 				// pins of scanned hosts are bound to the name the administrator gave (05-tls.md §5.7)
 				TlsPinCollector::bindToCertificateName(entry, target.expectedName, target.directoryName);
 			}
+			QString reverseName;
+			if (fromNetworkRange && entry.spkiSha256.isEmpty() == false && *cancelled == false)
+			{
+				// the master connects by name, not by the address found in the range (05-tls.md §5.5)
+				const auto hostName = QHostInfo::fromName(target.host).hostName();
+				if (hostName != target.host)
+				{
+					reverseName = hostName;
+				}
+			}
 			if (*cancelled == false)
 			{
 				QMetaObject::invokeMethod(
-					this, [this, generation, entry, fromNetworkRange]() { addResult(generation, entry, fromNetworkRange); },
+					this,
+					[this, generation, entry, fromNetworkRange, reverseName]() {
+						addResult(generation, entry, fromNetworkRange, reverseName);
+					},
 					Qt::QueuedConnection);
 			}
 		});
@@ -213,11 +227,18 @@ void PinCollectDialog::scan()
 
 
 
-void PinCollectDialog::addResult(int generation, const TlsPinCollector::Entry& entry, bool fromNetworkRange)
+void PinCollectDialog::addResult(int generation, TlsPinCollector::Entry entry, bool fromNetworkRange,
+								 const QString& reverseName)
 {
 	if (generation != m_generation)
 	{
 		return;
+	}
+
+	if (fromNetworkRange)
+	{
+		// the directory is used in the GUI thread only
+		PinCollectTargets::bindNetworkRangeEntry(m_directory, entry, reverseName);
 	}
 
 	// addresses of network ranges without a Veyon Server are not listed

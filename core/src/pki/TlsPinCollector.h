@@ -51,6 +51,9 @@ public:
 		State state = State::Unreachable;
 		// false: shown, but never written (e.g. non-authoritative hosts of a whole location)
 		bool acceptable = true;
+		// false: may be accepted, but the administrator has to check it (e.g. a pin for an address of
+		// a network range without a name)
+		bool checkedByDefault = true;
 		QString message = {};
 
 		// "sha256:<hex>"

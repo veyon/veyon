@@ -27,6 +27,13 @@ public:
 	// whole location are shown, but never pinned
 	[[nodiscard]] static QList<TlsPinCollector::Target> resolve(ObjectDirectory* directory, const QStringList& names);
 
+	// binds the key found at an address of a network range to the host Veyon Master connects to
+	// (05-tls.md §5.5): a host of the directory with that address keeps the address (scanned hosts
+	// are never pinned, §5.7); otherwise the reverse DNS name of the address, as the directory gives
+	// it if a host of the directory has that name as address; without a name the address is pinned,
+	// but not checked by default, because it applies only if Veyon Master connects by address
+	static void bindNetworkRangeEntry(ObjectDirectory* directory, TlsPinCollector::Entry& entry, const QString& reverseName);
+
 	// "a.b.c.d/nn" (without network and broadcast address for prefixes up to /30) or
 	// "a.b.c.d-e.f.g.h"; IPv4 only, at most MaximumNetworkRangeSize addresses; std::nullopt and an
 	// error message for anything else

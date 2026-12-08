@@ -55,7 +55,7 @@ bool PinCollectModel::isCheckable(const TlsPinCollector::Entry& entry)
 
 bool PinCollectModel::isCheckedByDefault(const TlsPinCollector::Entry& entry)
 {
-	return isCheckable(entry) && entry.state == TlsPinCollector::State::New;
+	return isCheckable(entry) && entry.checkedByDefault && entry.state == TlsPinCollector::State::New;
 }
 
 
