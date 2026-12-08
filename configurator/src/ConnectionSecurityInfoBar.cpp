@@ -55,7 +55,9 @@ ConnectionSecurityInfoBar::~ConnectionSecurityInfoBar()
 
 void ConnectionSecurityInfoBar::update(const VeyonConfiguration& configuration)
 {
-	ui->textLabel->setText(text(configuration.authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication));
+	// with the policy Never no password is sent (Logon fails instead)
+	ui->textLabel->setText(text(configuration.authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication &&
+								TlsConfiguration::credentialPolicy(configuration) != VeyonCore::TlsCredentialPolicy::Never));
 	setVisible(shouldShow(configuration, dismissedAt()));
 }
 
