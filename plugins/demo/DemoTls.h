@@ -31,7 +31,7 @@ public:
 	enum class StartAction {
 		WaitForTransport, // no transport decision for the demo server host yet
 		RequestPin,		  // TLS: start the demo clients once the demo server reported its pin
-		StartPlain,		  // plain connection (e.g. 4.11 demo server host): plain demo
+		StartPlain,		  // plain connection (TLS disabled on purpose): plain demo
 		Refuse,			  // plain connection and TLS/ClientMode=Required
 	};
 
@@ -46,8 +46,8 @@ public:
 	// currentTime + 24 h), kept in memory only; currentTime invalid: now
 	[[nodiscard]] static std::optional<ServerCredentials> generateServerCredentials(const QDateTime& currentTime = {});
 
-	// the policy of the demo server's listener: with credentials Optional (4.11 demo clients connect
-	// plain), Required if configuredPolicy requires TLS; without credentials plain, unset if
+	// the policy of the demo server's listener: with credentials Optional (demo clients without pin,
+	// e.g. through the WebAPI, connect plain), Required if configuredPolicy requires TLS; without credentials plain, unset if
 	// configuredPolicy requires TLS (the demo server must not start)
 	[[nodiscard]] static std::optional<TlsServerPolicy> serverPolicy(const TlsServerPolicy& configuredPolicy,
 																	 const ServerCredentials* credentials);

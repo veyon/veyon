@@ -849,6 +849,54 @@ private Q_SLOTS:
 		QTest::qWait(100);
 	}
 
+	// a demo server host without encrypted connections (Veyon 4.11, ServerMode=Disabled): the demo fails at
+	// once with the reason, no demo client is started
+	void masterFailsForUnsupportedHost()
+	{
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+
+		auto plainPolicy = serverPolicy();
+		plainPolicy.mode = VeyonCore::TlsServerMode::Disabled;
+		TestVeyonServer demoServerHost(plainPolicy);
+		TestVeyonServer computers(serverPolicy());
+		QVERIFY(demoServerHost.listen());
+		QVERIFY(computers.listen());
+
+		const auto localSession = startComputerController(QStringLiteral("local"), demoServerHost.port());
+		const auto computerA = startComputerController(QStringLiteral("a"), computers.port());
+		QTRY_VERIFY_WITH_TIMEOUT(localSession->transportState() == TransportState::Failed &&
+									 localSession->transportError() == TlsError::TlsRequiredPeerPlain,
+								 Timeout);
+		QTRY_VERIFY_WITH_TIMEOUT(computerA->state() == ComputerController::State::Connected, Timeout);
+
+		TestMaster master(localSession, {computerA});
+		const auto& feature = VeyonCore::featureManager().feature(featureUid(QStringLiteral("ShareOwnScreenFullScreen")));
+		QVERIFY(feature.isValid());
+
+		QElapsedTimer timer;
+		timer.start();
+		VeyonCore::featureManager().startFeature(master, feature, {computerA});
+		QTRY_VERIFY_WITH_TIMEOUT(visibleMessageBox() != nullptr, Timeout);
+		// not after the timeout of the pin request (10 s)
+		QVERIFY(timer.elapsed() < 5000);
+		auto messageBox = visibleMessageBox();
+		QVERIFY2(messageBox->text().contains(QLatin1String("does not support encrypted connections")),
+				 qPrintable(messageBox->text()));
+		messageBox->close();
+		QTRY_COMPARE_WITH_TIMEOUT(master.resetModes, QList<Feature::Uid>{feature.uid()}, Timeout);
+		QTest::qWait(200);
+		QVERIFY(receivedFeatureMessages(computers, Command::StartDemoClient).isEmpty());
+
+		for (const auto& computerController : ComputerControllerList{localSession, computerA})
+		{
+			computerController->stop();
+		}
+		QTest::qWait(100);
+	}
+
 	// the server decides about the key from its own transport and overwrites what a master sends
 	// (05-tls.md §8a.1)
 	void serverDecidesKeyRequest()
