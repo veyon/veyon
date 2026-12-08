@@ -56,7 +56,6 @@ DemoTls::StartAction DemoTls::startAction(TransportState demoServerTransportStat
 		return StartAction::RequestPin;
 
 	case TransportState::Plain:
-	case TransportState::PlainFallback:
 		return clientMode == VeyonCore::TlsClientMode::Required ? StartAction::Refuse : StartAction::StartPlain;
 
 	case TransportState::Unknown:

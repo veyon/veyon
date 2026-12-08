@@ -24,12 +24,13 @@ using rfbClient = struct _rfbClient;
 // transport of an rfbClient (rfbClientSetSocketOps()), it connects to the target with TLS,
 // verifies the peer with TlsPeerVerifier and only then hands the connection to libvncclient. It
 // decides between TLS and plain RFB per TlsClientPolicy::mode (§4.6):
-// - Disabled: plain, libvncclient's default socket functions.
-// - Prefer: TLS; a plain-only peer (4.11 server or ServerMode=Disabled) is detected before or by
-//   the handshake and gets one new plain TCP connection (PlainFallback). Any other handshake or
-//   verification failure fails the connection, there is never a fallback after it.
+// - Disabled: plain, with the plain socket functions below.
+// - Prefer: TLS, verified as configured; a server without host key is accepted with its ephemeral
+//   key (TlsEphemeral) where no identity is expected. A plain-only peer (Veyon 4.11, ServerMode=
+//   Disabled) fails the connection (tls-required-peer-plain), there is never a plain fallback.
 // - Required: TLS with an accepted verification result only; nothing reaches libvncclient otherwise.
-// Loopback targets are verified by the pin of this computer's own host certificate (§4.6a).
+// Loopback targets are verified by the pin of this computer's own host certificate (§4.6a); this
+// computer's server with ServerMode=Disabled is connected in plain.
 //
 // One instance per VncConnection, used in its thread only, except for state() and error(), which
 // may be read from any thread. The QSslSocket is used with its blocking API (libvncclient I/O is
@@ -40,10 +41,9 @@ class VEYON_CORE_EXPORT VncClientTransport
 public:
 	enum class State {
 		Unknown, // no transport decision yet, e.g. before the first connect or when the host is unreachable
-		Plain,
+		Plain,	 // ClientMode=Disabled, or this computer's server with ServerMode=Disabled
 		TlsUnverified,
 		TlsVerified,
-		PlainFallback,
 		// TLS with the ephemeral key of a server without host key (TlsEphemeralCredentials): encrypted,
 		// but the identity can never be verified
 		TlsEphemeral,
@@ -71,11 +71,12 @@ public:
 		// (TlsHostCredentials::isLocalServerTlsEnabled()), so a loopback target answering in plain RFB
 		// is not that server (downgrade guard); otherwise plain loopback is legitimate
 		bool localServerTlsEnabled = false;
-		// this computer's Veyon Server has TLS/ServerMode=Disabled, so a loopback target without own
-		// certificate is connected in plain right away
+		// this computer's Veyon Server has TLS/ServerMode=Disabled, so a loopback target is connected in
+		// plain right away with ClientMode=Prefer
 		bool localServerTlsDisabled = false;
 		// a server without host key may answer with its ephemeral key (TlsEphemeral) where no pin
-		// applies, with ClientMode=Prefer only; false for per-connection policies (e.g. the demo pin)
+		// applies, with ClientMode=Prefer only; false for per-connection policies with pins (the demo
+		// pin), whose bare pins would not prevent it
 		bool acceptEphemeralHostKey = true;
 		// IP targets: the host name the directory associates with the address (05-tls.md §5.1/§5.2)
 		QString directoryHostName = {};
@@ -119,16 +120,13 @@ public:
 		return {State(value >> 32), TlsError(value & 0xffffffff)};
 	}
 
-	// downgrade guard (05-tls.md §6b): the connection is plain although an administrator pinned the
-	// target (TLS/PinnedFingerprints entry for its address or directory DNS name; for a
-	// non-authoritative address: any host pin or a CA), which therefore is expected to speak TLS, or
-	// although the target is this computer's server with TLS (Parameters::localServerTlsEnabled), or
-	// although this transport was TlsVerified before (sticky for its lifetime: a host does not stop
-	// speaking TLS within a session, 05-tls.md §6b); no credentials (KeyFile, Logon) must be sent then
+	// downgrade guard (05-tls.md §6b): the connection is plain (ClientMode=Disabled) although an
+	// administrator pinned the target (TLS/PinnedFingerprints entry for its address or directory DNS
+	// name; for a non-authoritative address: any host pin or a CA), which therefore is expected to speak
+	// TLS; no credentials (KeyFile, Logon) must be sent then
 	bool isDowngradeSuspected() const
 	{
-		const auto state = this->state();
-		return m_targetIsPinned && (state == State::Plain || state == State::PlainFallback);
+		return m_targetIsPinned && state() == State::Plain;
 	}
 
 	// the error for isDowngradeSuspected(): LocalServerWithoutTls for this computer's own server,
@@ -205,10 +203,8 @@ private:
 	struct EffectivePolicy
 	{
 		TlsClientPolicy policy;
-		// plain without trying TLS (Disabled, or Prefer for a loopback target without own certificate
-		// whose server has TLS disabled)
+		// plain without trying TLS (Disabled, or Prefer for a loopback target whose server has TLS disabled)
 		bool plainOnly = false;
-		State plainState = State::Plain;
 		TlsError error = TlsError::None;
 	};
 
@@ -220,7 +216,7 @@ private:
 	bool isOwnServerPlainLegitimate() const;
 
 	qintptr connectToHost(rfbClient* client, const char* hostname, int port);
-	qintptr connectPlain(rfbClient* client, const char* hostname, int port, State state);
+	qintptr connectPlain(rfbClient* client, const char* hostname, int port);
 	PeerKind connectTls(rfbClient* client, const QString& host, int port, const TlsClientPolicy& policy);
 	TlsPeerVerifier::Target verificationTarget(const QString& host, const TlsClientPolicy& policy) const;
 	qintptr fail(TlsError error, const QString& reason);
@@ -259,8 +255,6 @@ private:
 
 	std::atomic<quint64> m_stateAndError{packedStateAndError(State::Unknown, TlsError::None)};
 	std::atomic_bool m_targetIsPinned{false};
-	// a connection of this transport was TlsVerified (in memory only)
-	std::atomic_bool m_wasTlsVerified{false};
 	// loopback target verified by the own certificate (configured policy)
 	std::atomic_bool m_isOwnComputerTarget{false};
 	std::atomic_bool m_ownServerExpectsTls{false};

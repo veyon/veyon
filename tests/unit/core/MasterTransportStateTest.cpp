@@ -41,9 +41,7 @@ private Q_SLOTS:
 		QTest::newRow("verified") << TransportState::TlsVerified << TlsError::None << false << Icon::Verified;
 		QTest::newRow("unverified") << TransportState::TlsUnverified << TlsError::None << false << Icon::Unverified;
 		QTest::newRow("plain") << TransportState::Plain << TlsError::None << false << Icon::Plain;
-		QTest::newRow("fallback") << TransportState::PlainFallback << TlsError::None << false << Icon::Plain;
 		QTest::newRow("plain loopback") << TransportState::Plain << TlsError::None << true << Icon::None;
-		QTest::newRow("fallback loopback") << TransportState::PlainFallback << TlsError::None << true << Icon::None;
 		QTest::newRow("verified loopback") << TransportState::TlsVerified << TlsError::None << true << Icon::Verified;
 		QTest::newRow("ephemeral") << TransportState::TlsEphemeral << TlsError::None << false << Icon::Unverified;
 		QTest::newRow("ephemeral loopback") << TransportState::TlsEphemeral << TlsError::None << true << Icon::None;
@@ -95,8 +93,6 @@ private Q_SLOTS:
 				 QStringLiteral("Connection: encrypted with a temporary key, identity not verifiable"));
 		QCOMPARE(TransportStateInfo::toolTip(TransportState::Plain, TlsError::None),
 				 QStringLiteral("Connection: unencrypted"));
-		QVERIFY(TransportStateInfo::toolTip(TransportState::PlainFallback, TlsError::None)
-					.contains(QLatin1String("server does not support TLS")));
 
 		// failed: the error text and the code, for every error
 		for (const auto error : {TlsError::Expired, TlsError::NotYetValid, TlsError::ClockSkew, TlsError::NameMismatch,
@@ -117,7 +113,7 @@ private Q_SLOTS:
 		QCOMPARE(TransportStateInfo::failureText(TlsError::CredentialsRefused),
 				 QStringLiteral("Password not sent: identity of this computer not verified"));
 		QCOMPARE(TransportStateInfo::failureText(TlsError::TlsRequiredPeerPlain),
-				 QStringLiteral("Connection refused: verified TLS required"));
+				 QStringLiteral("No encrypted connection – update Veyon on this computer to 4.12"));
 		QVERIFY(TransportStateInfo::isSecurityFailure(TlsError::CredentialsRefused) == false);
 
 		// identity failures give no details, the code is only in the tooltip
@@ -205,7 +201,7 @@ private Q_SLOTS:
 		using State = VncConnection::State;
 		// the transport of a closed connection is not shown (no lock on an offline tile)
 		for (const auto transport : {TransportState::TlsVerified, TransportState::TlsUnverified, TransportState::Plain,
-									 TransportState::PlainFallback})
+									 TransportState::TlsEphemeral})
 		{
 			QCOMPARE(TransportStateInfo::shownState(transport, State::Connected), transport);
 			for (const auto state : {State::Disconnected, State::Connecting, State::HostOffline, State::ServerNotRunning})
@@ -226,32 +222,31 @@ private Q_SLOTS:
 								   {TransportState::Unknown, false}, // offline
 								   {TransportState::Plain, true},	 // own computer
 								   {TransportState::TlsUnverified, false},
-								   {TransportState::PlainFallback, false},
 								   {TransportState::TlsEphemeral, false},
 								   {TransportState::TlsEphemeral, true}, // own computer without its host key
 								   {TransportState::Failed, false}};
 
-		// default: no trust anchor, Auto: unverified and plain connections get the logon password; the
+		// default: no trust anchor, Auto: unverified connections get the logon password; the
 		// failed one is not connected and so refuses nothing
 		auto summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, false));
-		QCOMPARE(summary.withoutVerifiedIdentity, 4);
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
 		QCOMPARE(summary.refusingPasswords, 0);
 
 		// a trust anchor: all connected ones refuse
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, true));
-		QCOMPARE(summary.withoutVerifiedIdentity, 4);
-		QCOMPARE(summary.refusingPasswords, 3);
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.refusingPasswords, 2);
 
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Never, false));
-		QCOMPARE(summary.refusingPasswords, 3);
+		QCOMPARE(summary.refusingPasswords, 2);
 
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Always, true));
-		QCOMPARE(summary.withoutVerifiedIdentity, 4);
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
 		QCOMPARE(summary.refusingPasswords, 0);
 
 		// key file authentication: no logon password is ever sent, so none is refused
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Never, true), false);
-		QCOMPARE(summary.withoutVerifiedIdentity, 4);
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
 		QCOMPARE(summary.refusingPasswords, 0);
 
 		// all verified (or not known): nothing to show

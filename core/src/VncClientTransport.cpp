@@ -6,13 +6,11 @@
 #endif
 
 #include <QCoreApplication>
-#include <QDeadlineTimer>
 #include <QHostAddress>
 #include <QHostInfo>
 #include <QNetworkProxy>
 #include <QSslSocket>
 
-#include "TlsServerPolicy.h"
 #include "VncClientTransport.h"
 
 #include <algorithm>
@@ -30,15 +28,10 @@
 
 namespace {
 
-// first bytes of the banner of an RFB server, which speaks first (05-tls.md §4.6 a)
+// first bytes of the banner of an RFB server, which speaks first (05-tls.md §4.6 a): only to name the
+// failure of a plain-only peer
 constexpr auto RfbBannerPrefix = "RFB ";
 constexpr int RfbBannerPrefixLength = 4;
-
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-// milliseconds a Qt 5 master waits for the banner of a plain-only server before the ClientHello; a
-// 4.12 server must not take the master for a plain client meanwhile (its sniff timeout is longer)
-constexpr int Qt5BannerTimeout = TlsServerPolicy::MaximumClientHelloDelay;
-#endif
 
 // libvncclient's connectTimeout default (DEFAULT_CONNECT_TIMEOUT), for clients without one
 constexpr int DefaultConnectTimeout = 60000;
@@ -249,7 +242,12 @@ VncClientTransport::EffectivePolicy VncClientTransport::effectivePolicy(const QS
 
 	if (m_parameters.verifyLoopbackByOwnCertificate && isLoopbackTarget(host))
 	{
-		if (m_parameters.ownCertificateSpkiSha256.has_value())
+		if (mode == VeyonCore::TlsClientMode::Prefer && m_parameters.localServerTlsDisabled)
+		{
+			// the own server with ServerMode=Disabled can only be reached in plain
+			effectivePolicy.plainOnly = true;
+		}
+		else if (m_parameters.ownCertificateSpkiSha256.has_value())
 		{
 			// the own certificate's key is the only identity a loopback peer can prove (05-tls.md §4.6a)
 			TlsClientPolicy loopbackPolicy;
@@ -259,20 +257,13 @@ VncClientTransport::EffectivePolicy VncClientTransport::effectivePolicy(const QS
 		}
 		else if (mode == VeyonCore::TlsClientMode::Prefer)
 		{
-			if (m_parameters.localServerTlsDisabled)
-			{
-				effectivePolicy.plainOnly = true;
-			}
-			else
-			{
-				// without own certificate the own server has no host key: it answers with its ephemeral key
-				// or without TLS, any other key is not this computer's server (a bare pin that matches no
-				// key, so that only the ephemeral key is accepted)
-				TlsClientPolicy loopbackPolicy;
-				loopbackPolicy.mode = mode;
-				loopbackPolicy.pins = {TlsPin{{}, QByteArray{}}};
-				effectivePolicy.policy = loopbackPolicy;
-			}
+			// without own certificate the own server has no host key: it answers with its ephemeral key,
+			// any other key is not this computer's server (a bare pin that matches no key, so that only
+			// the ephemeral key is accepted)
+			TlsClientPolicy loopbackPolicy;
+			loopbackPolicy.mode = mode;
+			loopbackPolicy.pins = {TlsPin{{}, QByteArray{}}};
+			effectivePolicy.policy = loopbackPolicy;
 		}
 		else
 		{
@@ -343,7 +334,7 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 	const auto hostData = host.toUtf8();
 	hostname = hostData.constData();
 	m_ownServerExpectsTls = isOwnServerExpectedToSpeakTls(host);
-	m_targetIsPinned = m_wasTlsVerified || m_ownServerExpectsTls || isTargetPinned(host);
+	m_targetIsPinned = m_ownServerExpectsTls || isTargetPinned(host);
 	m_isOwnComputerTarget = m_parameters.verifyLoopbackByOwnCertificate && isLoopbackTarget(host);
 	const auto effective = effectivePolicy(host);
 	const auto required = effective.policy.mode == VeyonCore::TlsClientMode::Required;
@@ -355,7 +346,7 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 
 	if (effective.plainOnly)
 	{
-		return connectPlain(client, hostname, port, effective.plainState);
+		return connectPlain(client, hostname, port);
 	}
 
 	// Required accepts verified peers only (05-tls.md §4.6), which needs a CA or pins
@@ -364,14 +355,10 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 		return fail(TlsError::UntrustedCa, QStringLiteral("TLS/ClientMode=Required without CA or pins"));
 	}
 
+	// fail closed: without TLS only with ClientMode=Disabled
 	if (VeyonCore::isTlsAvailable() == false)
 	{
-		if (required)
-		{
-			return fail(TlsError::HandshakeFailed, QStringLiteral("TLS backend not available"));
-		}
-		vWarning() << "tls: backend not available, connecting to" << host << "without TLS";
-		return connectPlain(client, hostname, port, State::PlainFallback);
+		return fail(TlsError::HandshakeFailed, QStringLiteral("TLS backend not available"));
 	}
 
 	// an ephemeral key proves nothing, so it is accepted only where nothing else is expected: not for a
@@ -386,12 +373,10 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 	case PeerKind::Tls:
 		return m_socket->socketDescriptor();
 	case PeerKind::Plain:
-		if (required)
-		{
-			return fail(TlsError::TlsRequiredPeerPlain, QStringLiteral("peer speaks plain RFB only"));
-		}
-		vDebug() << "tls:" << host << "speaks plain RFB only, reconnecting without TLS";
-		return connectPlain(client, hostname, port, State::PlainFallback);
+		// never a plain connection with TLS enabled (Veyon 4.11 hosts are not supported): for a target
+		// expected to speak TLS this is a downgrade, otherwise the computer needs an update or TLS
+		return fail(m_targetIsPinned ? downgradeError() : TlsError::TlsRequiredPeerPlain,
+					QStringLiteral("peer speaks plain RFB only"));
 	case PeerKind::Failed:
 		break;
 	}
@@ -401,7 +386,7 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 
 
 
-qintptr VncClientTransport::connectPlain(rfbClient* client, const char* hostname, int port, State state)
+qintptr VncClientTransport::connectPlain(rfbClient* client, const char* hostname, int port)
 {
 	const auto socket = plainConnect(client, hostname, port);
 	if (socket == InvalidSocket)
@@ -411,7 +396,7 @@ qintptr VncClientTransport::connectPlain(rfbClient* client, const char* hostname
 	}
 
 	m_plainSocket = socket;
-	setState(state, TlsError::None);
+	setState(State::Plain, TlsError::None);
 
 	return m_plainSocket;
 }
@@ -446,20 +431,10 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 		return PeerKind::Failed;
 	}
 
-	// (a) a plain-only server sends its banner right after the TCP connect; a TLS server waits for the
-	// ClientHello
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-	// only what has already arrived is looked at, (b) covers a later banner
+	// (a) a plain-only server sends its banner right after the TCP connect, a TLS server waits for the
+	// ClientHello; only what has already arrived is looked at, (b) covers a later banner. Both only
+	// name the failure, a plain peer never gets a plain connection
 	(void)m_socket->waitForReadyRead(0);
-#else
-	// (b) needs the alert signals of Qt 6, so wait for the banner of a 4.11 server for a moment (costs
-	// this delay per TLS connect)
-	QDeadlineTimer bannerDeadline(Qt5BannerTimeout);
-	while (m_socket->bytesAvailable() < RfbBannerPrefixLength && bannerDeadline.hasExpired() == false &&
-		   m_socket->waitForReadyRead(int(bannerDeadline.remainingTime())))
-	{
-	}
-#endif
 	const auto firstBytes = m_socket->peek(RfbBannerPrefixLength);
 	const auto firstBytesArePlainRfb = QByteArray(RfbBannerPrefix).startsWith(firstBytes);
 	if (firstBytes.size() == RfbBannerPrefixLength && firstBytesArePlainRfb)
@@ -475,19 +450,6 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 								   [result](const TlsPeerVerifier::Result& verificationResult) {
 		*result = verificationResult;
 	});
-
-	// (b) below needs to know whether TLS records were exchanged: OpenSSL reports "wrong version number"
-	// also for a non-TLS record after a TLS one, but sends a protocol_version alert then (none for the
-	// first record)
-	auto alertExchanged = std::make_shared<bool>(false);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-	QObject::connect(m_socket.get(), &QSslSocket::alertSent, m_socket.get(), [alertExchanged]() { *alertExchanged = true; });
-	QObject::connect(m_socket.get(), &QSslSocket::alertReceived, m_socket.get(), [alertExchanged]() { *alertExchanged = true; });
-	const auto canDetectTlsRecords = true;
-#else
-	// no alert signals: only fall back if the peer's first bytes were seen before the handshake
-	const auto canDetectTlsRecords = firstBytes.isEmpty() == false;
-#endif
 
 	m_socket->startClientEncryption();
 	const auto encrypted = m_socket->waitForEncrypted(m_parameters.handshakeTimeout);
@@ -527,10 +489,10 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	// no verification of a received certificate took place
 	const auto noCertificateVerified = result->has_value() == false || (rejected && error == TlsError::HandshakeFailed);
 
-	// (b) the handshake failed on the peer's first record, which was not TLS: a plain-only server whose
-	// banner arrived after the check above (never after a TLS record, alert or certificate)
+	// (b) the handshake failed on a record that was not TLS: most likely a plain-only server whose banner
+	// arrived after the check above (a wrong guess only changes the error)
 	if (encrypted == false && error == TlsError::HandshakeFailed && noCertificateVerified && firstBytesArePlainRfb &&
-		canDetectTlsRecords && *alertExchanged == false && isNonTlsPeerError(handshakeError))
+		isNonTlsPeerError(handshakeError))
 	{
 		return PeerKind::Plain;
 	}
@@ -602,7 +564,7 @@ bool VncClientTransport::allowsLogonCredentials() const
 	const auto state = this->state();
 	// only where plain is legitimate: with ClientMode=Disabled the guard is off, but an own server with
 	// TLS is not a reason to send the password over plain
-	if (m_isOwnComputerTarget && (state == State::Plain || state == State::PlainFallback || state == State::TlsEphemeral) &&
+	if (m_isOwnComputerTarget && (state == State::Plain || state == State::TlsEphemeral) &&
 		isDowngradeSuspected() == false && isOwnServerPlainLegitimate())
 	{
 		return true;
@@ -649,10 +611,6 @@ void VncClientTransport::setState(State state, TlsError error, const QString& ve
 		QMutexLocker locker(&m_verifiedNameMutex);
 		verifiedNameChanged = m_verifiedName != verifiedName;
 		m_verifiedName = verifiedName;
-	}
-	if (state == State::TlsVerified)
-	{
-		m_wasTlsVerified = true;
 	}
 	const auto previous = m_stateAndError.exchange(packedStateAndError(state, error));
 	// also for a reconnect from one verified peer to another (e.g. a reassigned address)

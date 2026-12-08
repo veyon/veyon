@@ -820,7 +820,8 @@ VncClientTransport::Parameters VncConnection::transportParameters()
 	{
 		parameters.policy = *m_tlsClientPolicy;
 		parameters.verifyLoopbackByOwnCertificate = false;
-		parameters.acceptEphemeralHostKey = false;
+		// a per-connection policy with pins (the demo pin) identifies its peer by them
+		parameters.acceptEphemeralHostKey = parameters.policy.pins.isEmpty();
 	}
 	else
 	{

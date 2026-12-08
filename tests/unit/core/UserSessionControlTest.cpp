@@ -360,7 +360,8 @@ private Q_SLOTS:
 
 		using Mode = VeyonCore::TlsServerMode;
 		QTest::newRow("TlsVerified") << Mode::Optional << true << true << TransportState::TlsVerified << true;
-		QTest::newRow("PlainFallback") << Mode::Disabled << true << true << TransportState::PlainFallback << false;
+		// a server without host key: never credential arguments
+		QTest::newRow("TlsEphemeral, no anchor") << Mode::Optional << false << false << TransportState::TlsEphemeral << false;
 		// a CA configured after the connection was established unverified
 		QTest::newRow("TlsUnverified, CA") << Mode::Optional << false << true << TransportState::TlsUnverified << false;
 		QTest::newRow("TlsUnverified, no anchor") << Mode::Optional << false << false << TransportState::TlsUnverified << true;
@@ -375,7 +376,14 @@ private Q_SLOTS:
 		QFETCH(bool, sent);
 		requireTls();
 
-		TestVeyonServer server(serverPolicy(serverMode));
+		auto policy = serverPolicy(serverMode);
+		if (transportState == TransportState::TlsEphemeral)
+		{
+			policy.certificateChain.clear();
+			policy.privateKey = {};
+			QVERIFY(policy.useEphemeralHostKeyIfMissing());
+		}
+		TestVeyonServer server(policy);
 		QVERIFY(server.listen());
 
 		setCaConfigured(caWhileConnecting);
@@ -384,8 +392,7 @@ private Q_SLOTS:
 		computerController->start({}, ComputerController::UpdateMode::FeatureControlOnly);
 		// 127.0.0.1 is verified by this computer's own host certificate, which the test has none of,
 		// so the target is handled like a remote one through the configured trust anchors
-		auto policy = TlsClientPolicy::fromConfiguration();
-		computerController->vncConnection()->setTlsClientPolicy(policy);
+		computerController->vncConnection()->setTlsClientPolicy(TlsClientPolicy::fromConfiguration());
 		computerController->vncConnection()->restart();
 		QTRY_VERIFY_WITH_TIMEOUT(computerController->state() == ComputerController::State::Connected &&
 									 computerController->transportState() == transportState,

@@ -53,7 +53,7 @@ private:
 			{QStringLiteral("pc01"), TransportState::TlsVerified, TlsError::None, false},
 			{QStringLiteral("pc02"), TransportState::TlsUnverified, TlsError::None, false},
 			{QStringLiteral("pc03"), TransportState::Plain, TlsError::None, false},
-			{QStringLiteral("pc04"), TransportState::PlainFallback, TlsError::None, false},
+			{QStringLiteral("pc04"), TransportState::TlsEphemeral, TlsError::None, false},
 			{QStringLiteral("pc05"), TransportState::Failed, TlsError::TlsRequiredPeerPlain, false},
 			{QStringLiteral("pc06"), TransportState::Failed, TlsError::CredentialsRefused, false},
 			{QStringLiteral("pc07"), TransportState::Failed, TlsError::PinMismatch, false},
@@ -283,8 +283,8 @@ private Q_SLOTS:
 		auto palette = view->palette();
 		palette.setColor(QPalette::Base, dark ? QColor(35, 38, 41) : QColor(255, 255, 255));
 		view->setPalette(palette);
-		layout->addWidget(new QLabel(tr("pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 unencrypted fallback, "
-										"pc05 verified TLS required, pc06 password not sent, pc07 pin mismatch, pc08 expired, "
+		layout->addWidget(new QLabel(tr("pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 temporary key, "
+										"pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, "
 										"pc09 plain own computer (no icon), pc10 not connected (no icon)")));
 		layout->addWidget(view);
 		save(&window, QStringLiteral("tiles"), dark);

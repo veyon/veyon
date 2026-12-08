@@ -201,67 +201,6 @@ void runMinimalRfbServer(QTcpSocket* socket)
 }
 
 
-// forwards the client's bytes to a TLS server and only the first record of its answer (ServerHello)
-// back, then resets the connection, or sends trailer and closes it
-class ServerHelloResetProxy : public QObject
-{
-	Q_OBJECT
-public:
-	explicit ServerHelloResetProxy(quint16 upstreamPort, const QByteArray& trailer = {}) :
-		m_upstreamPort(upstreamPort)
-	{
-		connect(&m_server, &QTcpServer::newConnection, this, [this, trailer]() {
-			auto client = m_server.nextPendingConnection();
-			client->setParent(this);
-			++m_connectionCount;
-			auto upstream = new QTcpSocket(this);
-			auto answer = std::make_shared<QByteArray>();
-			upstream->connectToHost(QHostAddress::LocalHost, m_upstreamPort);
-			connect(client, &QTcpSocket::readyRead, upstream, [client, upstream]() {
-				upstream->write(client->readAll());
-			});
-			connect(upstream, &QTcpSocket::readyRead, client, [client, upstream, answer, trailer]() {
-				*answer += upstream->readAll();
-				if (answer->size() >= 5)
-				{
-					const auto recordSize = 5 + ((quint8(answer->at(3)) << 8) | quint8(answer->at(4)));
-					if (answer->size() >= recordSize)
-					{
-						upstream->abort();
-						client->write(answer->left(recordSize));
-						if (trailer.isEmpty())
-						{
-							client->flush();
-							client->abort();
-						}
-						else
-						{
-							client->write(trailer);
-							client->disconnectFromHost();
-						}
-					}
-				}
-			});
-		});
-		(void)m_server.listen(QHostAddress::LocalHost);
-	}
-
-	quint16 port() const
-	{
-		return m_server.serverPort();
-	}
-
-	int connectionCount() const
-	{
-		return m_connectionCount;
-	}
-
-private:
-	QTcpServer m_server;
-	const quint16 m_upstreamPort;
-	int m_connectionCount = 0;
-};
-
 // forwards a TLS connection, but passes the server's bytes on in small pieces at a fixed rate, so
 // that TLS records arrive in parts (TCP-level fragmentation)
 class FragmentingProxy : public QObject
@@ -540,12 +479,11 @@ private Q_SLOTS:
 		QTest::addColumn<bool>("argumentsAllowed");
 
 		using Policy = VeyonCore::TlsCredentialPolicy;
-		const QList<TransportState> unencryptedStates{TransportState::Plain, TransportState::PlainFallback,
-													  TransportState::Failed, TransportState::Unknown};
+		const QList<TransportState> unencryptedStates{TransportState::Plain, TransportState::Failed, TransportState::Unknown};
 		for (const auto state : unencryptedStates)
 		{
 			const auto name = QByteArray(QMetaEnum::fromType<TransportState>().valueToKey(int(state)));
-			// Logon keeps its RSA exchange, so it works with 4.11 servers until a trust anchor exists
+			// Logon keeps its RSA exchange, so it works over plain connections until a trust anchor exists
 			QTest::newRow(QByteArray(name + ", auto, no anchor").constData()) << state << 0 << Policy::Auto << true << false;
 			QTest::newRow(QByteArray(name + ", auto, CA").constData()) << state << 1 << Policy::Auto << false << false;
 			QTest::newRow(QByteArray(name + ", auto, pins").constData()) << state << 2 << Policy::Auto << false << false;
@@ -558,6 +496,9 @@ private Q_SLOTS:
 		QTest::newRow("TlsUnverified, auto, pins") << TransportState::TlsUnverified << 2 << Policy::Auto << false << false;
 		QTest::newRow("TlsUnverified, never") << TransportState::TlsUnverified << 0 << Policy::Never << false << false;
 		QTest::newRow("TlsUnverified, always") << TransportState::TlsUnverified << 1 << Policy::Always << true << true;
+		QTest::newRow("TlsEphemeral, auto, no anchor") << TransportState::TlsEphemeral << 0 << Policy::Auto << true << false;
+		QTest::newRow("TlsEphemeral, auto, CA") << TransportState::TlsEphemeral << 1 << Policy::Auto << false << false;
+		QTest::newRow("TlsEphemeral, always") << TransportState::TlsEphemeral << 1 << Policy::Always << true << false;
 		QTest::newRow("TlsVerified, auto, CA") << TransportState::TlsVerified << 1 << Policy::Auto << true << true;
 		QTest::newRow("TlsVerified, never") << TransportState::TlsVerified << 2 << Policy::Never << true << true;
 	}
@@ -799,15 +740,10 @@ private Q_SLOTS:
 		QTest::addColumn<int>("bannerDelay");
 		// (a) banner possibly already there when the client looks, (b) banner after the ClientHello
 		QTest::newRow("immediate banner") << 0;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 		QTest::newRow("delayed banner") << 300;
-#else
-		// Qt 5 has no alert signals for (b): it waits up to TlsServerPolicy::MaximumClientHelloDelay for
-		// the banner before the ClientHello
-		QTest::newRow("delayed banner") << TlsServerPolicy::MaximumClientHelloDelay / 2;
-#endif
 	}
 
+	// a plain-only peer (Veyon 4.11, ServerMode=Disabled) never gets a plain connection with TLS enabled
 	void plainPeer()
 	{
 		QFETCH(int, bannerDelay);
@@ -825,29 +761,30 @@ private Q_SLOTS:
 			}
 		}));
 
-		// Prefer: exactly one new plain connection
-		const auto preferResult = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)),
-												QStringLiteral("127.0.0.1"), server.port());
-		QVERIFY(preferResult.connected);
-		QCOMPARE(preferResult.state, TransportState::PlainFallback);
-		QCOMPARE(preferResult.banner, RfbBanner);
-		QCOMPARE(server.connectionCount(), 2);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-		if (bannerDelay > 0)
+		// Prefer and Required: one connection, nothing of libvncclient forwarded
+		int connectionCount = 0;
+		for (const auto& clientPolicy : {policy(VeyonCore::TlsClientMode::Prefer), caPolicy(VeyonCore::TlsClientMode::Required)})
 		{
-			// (b): the ClientHello was sent and failed on the banner
-			QVERIFY(server.received(0).startsWith(char(0x16)));
+			const auto result = connectClient(parameters(clientPolicy), QStringLiteral("127.0.0.1"), server.port());
+			QVERIFY(result.connected == false);
+			QCOMPARE(result.state, TransportState::Failed);
+			QCOMPARE(result.error, TlsError::TlsRequiredPeerPlain);
+			QCOMPARE(server.connectionCount(), ++connectionCount);
+			QVERIFY(server.received(connectionCount - 1).contains("RFB ") == false);
+			if (bannerDelay > 0)
+			{
+				// (b): the ClientHello was sent and failed on the banner
+				QVERIFY(server.received(connectionCount - 1).startsWith(char(0x16)));
+			}
 		}
-#endif
 
-		// Required: fails without a second connection and without forwarding a byte of libvncclient
-		const auto requiredResult = connectClient(parameters(caPolicy(VeyonCore::TlsClientMode::Required)),
-												  QStringLiteral("127.0.0.1"), server.port());
-		QVERIFY(requiredResult.connected == false);
-		QCOMPARE(requiredResult.state, TransportState::Failed);
-		QCOMPARE(requiredResult.error, TlsError::TlsRequiredPeerPlain);
-		QCOMPARE(server.connectionCount(), 3);
-		QVERIFY(server.received(2).contains("RFB ") == false);
+		// a pinned target is expected to speak TLS
+		auto pinned = policy(VeyonCore::TlsClientMode::Prefer);
+		pinned.pins = {TlsPin{QStringLiteral("127.0.0.1"), m_hostCertificate.spkiSha256()}};
+		const auto result = connectClient(parameters(pinned), QStringLiteral("127.0.0.1"), server.port());
+		QCOMPARE(result.state, TransportState::Failed);
+		QCOMPARE(result.error, TlsError::DowngradeSuspected);
+		QCOMPARE(server.connectionCount(), connectionCount + 1);
 	}
 
 	// connections to computers never use a system or application proxy (05-tls.md §4)
@@ -862,8 +799,6 @@ private Q_SLOTS:
 
 		TestServer tlsServer;
 		QVERIFY(listenTls(tlsServer, sendBanner, address));
-		TestServer plainServer;
-		QVERIFY(plainServer.listenPlain(address, sendBanner));
 
 		const TestNetworkProxy::DeadApplicationProxy deadProxy;
 
@@ -872,12 +807,6 @@ private Q_SLOTS:
 		QCOMPARE(result.state, TransportState::TlsUnverified);
 		QCOMPARE(result.banner, RfbBanner);
 		QCOMPARE(tlsServer.secureTransport(), QList<bool>{true});
-
-		// the TLS attempt and the plain fallback take the same (direct) path
-		result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)), address.toString(), plainServer.port());
-		QVERIFY(result.connected);
-		QCOMPARE(result.state, TransportState::PlainFallback);
-		QCOMPARE(plainServer.connectionCount(), 2);
 	}
 
 	// more data than the TLS socket buffers (ReadBufferSize, e.g. a large framebuffer update) arrives
@@ -922,9 +851,9 @@ private Q_SLOTS:
 		QVERIFY(received == payload);
 	}
 
-	// a 4.12 master may stay silent for TlsServerPolicy::MaximumClientHelloDelay before its ClientHello
-	// (Qt 5 banner wait): the real sniffing server must not take it for a plain client meanwhile, even
-	// with a smaller configured sniff timeout
+	// a 4.12 master whose ClientHello is delayed (scheduling, network): the real sniffing server must not
+	// take it for a plain client within TlsServerPolicy::MinimumSniffTimeout, even with a smaller
+	// configured sniff timeout
 	void silentClientStillGetsTls()
 	{
 		requireTls();
@@ -949,9 +878,10 @@ private Q_SLOTS:
 			}
 			QElapsedTimer silence;
 			silence.start();
-			while (silence.elapsed() < TlsServerPolicy::MaximumClientHelloDelay)
+			static constexpr int Silence = TlsServerPolicy::MinimumSniffTimeout - 50;
+			while (silence.elapsed() < Silence)
 			{
-				(void)socket.waitForReadyRead(int(TlsServerPolicy::MaximumClientHelloDelay - silence.elapsed()));
+				(void)socket.waitForReadyRead(int(Silence - silence.elapsed()));
 			}
 			receivedWhileSilent = socket.readAll();
 			if (socket.state() != QAbstractSocket::ConnectedState)
@@ -1186,31 +1116,8 @@ private Q_SLOTS:
 		QTRY_COMPARE(server.received(0), QByteArray{});
 	}
 
-	void failureAfterServerHelloIsNeverPlain_data()
-	{
-		QTest::addColumn<QByteArray>("trailer");
-		QTest::newRow("reset") << QByteArray{};
-		// a non-TLS record after a TLS one also makes OpenSSL report "wrong version number"
-		QTest::newRow("RFB banner") << RfbBanner;
-	}
-
-	void failureAfterServerHelloIsNeverPlain()
-	{
-		QFETCH(QByteArray, trailer);
-		requireTls();
-		TestServer server;
-		QVERIFY(listenTls(server));
-		ServerHelloResetProxy proxy(server.port(), trailer);
-
-		const auto result = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)),
-										  QStringLiteral("127.0.0.1"), proxy.port());
-		QVERIFY(result.connected == false);
-		QCOMPARE(result.state, TransportState::Failed);
-		QCOMPARE(result.error, TlsError::HandshakeFailed);
-		QCOMPARE(proxy.connectionCount(), 1);
-	}
-
-	void alertIsNeverPlain()
+	// a handshake failure fails the connection, with one TCP connection only
+	void handshakeFailure()
 	{
 		requireTls();
 		TestServer server;
@@ -1278,15 +1185,15 @@ private Q_SLOTS:
 		QCOMPARE(result.error, TlsError::PinMismatch);
 		QCOMPARE(server.connectionCount(), 1);
 
-		// otherwise the own server is expected to answer with its ephemeral key, TLS is tried first
+		// otherwise the own server is expected to answer with its ephemeral key: a plain answer is refused
 		if (VeyonCore::isTlsAvailable())
 		{
 			parameters.policy.mode = VeyonCore::TlsClientMode::Prefer;
 			parameters.localServerTlsDisabled = false;
 			result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
-			QVERIFY(result.connected);
-			QCOMPARE(result.state, TransportState::PlainFallback);
-			QCOMPARE(result.banner, RfbBanner);
+			QVERIFY(result.connected == false);
+			QCOMPARE(result.error, TlsError::TlsRequiredPeerPlain);
+			QCOMPARE(server.connectionCount(), 2);
 		}
 	}
 
@@ -1618,10 +1525,10 @@ private Q_SLOTS:
 												 QStringLiteral("127.0.0.1"), tlsPort);
 			const auto plainResult = connectClient(parameters(policy(VeyonCore::TlsClientMode::Disabled)),
 												   QStringLiteral("127.0.0.1"), plainPort);
-			const auto fallbackResult = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)),
-													  QStringLiteral("127.0.0.1"), plainPort);
+			const auto refusedResult = connectClient(parameters(policy(VeyonCore::TlsClientMode::Prefer)),
+													 QStringLiteral("127.0.0.1"), plainPort);
 			return tlsResult.state == TransportState::TlsUnverified && plainResult.state == TransportState::Plain &&
-				fallbackResult.state == TransportState::PlainFallback;
+				refusedResult.error == TlsError::TlsRequiredPeerPlain;
 		};
 
 		// warm-up (thread pools, caches)
@@ -1638,7 +1545,9 @@ private Q_SLOTS:
 	}
 #endif
 
-	// downgrade guard (05-tls.md §6b): a pinned host that answers in plain RFB gets no credentials
+	// downgrade guard (05-tls.md §6b): a pinned host that answers in plain RFB gets no credentials; with
+	// TLS enabled the connection fails with the downgrade error, with ClientMode=Disabled it is plain,
+	// but suspected
 	void downgradeSuspected()
 	{
 		requireTls();
@@ -1653,6 +1562,11 @@ private Q_SLOTS:
 				if (client.connect(QStringLiteral("127.0.0.1"), port))
 				{
 					result = client.transport.isDowngradeSuspected();
+				}
+				else
+				{
+					const auto error = client.transport.error();
+					result = error == TlsError::DowngradeSuspected || error == TlsError::LocalServerWithoutTls;
 				}
 			});
 			return result;
@@ -1706,10 +1620,11 @@ private Q_SLOTS:
 		ownComputer.ownCertificateSpkiSha256 = pin;
 		ownComputer.localServerTlsEnabled = true;
 		QVERIFY(suspected(ownComputer));
-		// plain is legitimate: the own server without TLS (ServerMode=Disabled, host key withheld) …
+		// the own server may lack its host key (ephemeral key expected, a plain answer is a peer without
+		// TLS) …
 		ownComputer.localServerTlsEnabled = false;
 		QVERIFY(suspected(ownComputer) == false);
-		// … or without certificate
+		// … or has no certificate
 		ownComputer.localServerTlsEnabled = true;
 		ownComputer.ownCertificateSpkiSha256.reset();
 		QVERIFY(suspected(ownComputer) == false);
@@ -1743,11 +1658,14 @@ private Q_SLOTS:
 		auto parameters = this->parameters(caPolicy(VeyonCore::TlsClientMode::Prefer));
 		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")) == false);
 
+		// the own server with ServerMode=Disabled
 		parameters.verifyLoopbackByOwnCertificate = true;
+		parameters.localServerTlsDisabled = true;
 		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")));
 		QVERIFY(allowsLogon(parameters, QStringLiteral("localhost")));
 
 		// not for a squatter on the port of an own server with TLS
+		parameters.localServerTlsDisabled = false;
 		parameters.ownCertificateSpkiSha256 = m_hostCertificate.spkiSha256();
 		parameters.localServerTlsEnabled = true;
 		QVERIFY(allowsLogon(parameters, QStringLiteral("127.0.0.1")) == false);
@@ -1800,7 +1718,9 @@ private Q_SLOTS:
 			});
 		}));
 
-		auto policy = this->policy(VeyonCore::TlsClientMode::Prefer);
+		// with TLS enabled the plain peer is refused before any authentication (plainPeer()), so the guard
+		// of the authentication only matters with ClientMode=Disabled
+		auto policy = this->policy(VeyonCore::TlsClientMode::Disabled);
 		// a scanned address is pinned by certificate name only
 		policy.pins = {TlsPin{addressIsAuthoritative ? QStringLiteral("127.0.0.1") : QStringLiteral("pc09.school.example"),
 							  m_hostCertificate.spkiSha256()}};
@@ -1818,8 +1738,8 @@ private Q_SLOTS:
 		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->state(), VncConnection::State::TransportSecurityFailed, 10000);
 		QCOMPARE(vncConnection->transportError(), TlsError::DowngradeSuspected);
 		QTest::qWait(200);
-		// TLS attempt, then plain: client version and security type, but no authentication reply
-		QCOMPARE(server.received(1).size(), 13);
+		// client version and security type, but no authentication reply
+		QCOMPARE(server.received(0).size(), 13);
 
 		connection->stopAndDeleteLater();
 	}
