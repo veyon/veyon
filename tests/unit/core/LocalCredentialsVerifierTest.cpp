@@ -10,6 +10,7 @@
 
 #include "LocalCredentialsVerifier.h"
 #include "RfbVeyonAuth.h"
+#include "TlsHostCredentials.h"
 #include "TlsSniffingServer.h"
 #include "TlsTestHostCredentials.h"
 #include "VariantArrayMessage.h"
@@ -304,6 +305,19 @@ private Q_SLOTS:
 
 		QCOMPARE(int(result), expected);
 		QCOMPARE(client.username(), username);
+	}
+
+	// a plain answer from the own port is a downgrade unless the own server may speak plain
+	void localServerTlsEnabled()
+	{
+		using Mode = VeyonCore::TlsServerMode;
+		QCOMPARE(TlsHostCredentials::isLocalServerTlsEnabled(Mode::Disabled, false), false);
+		QCOMPARE(TlsHostCredentials::isLocalServerTlsEnabled(Mode::Disabled, true), false);
+		QCOMPARE(TlsHostCredentials::isLocalServerTlsEnabled(Mode::Optional, false), true);
+		QCOMPARE(TlsHostCredentials::isLocalServerTlsEnabled(Mode::Optional, true), false);
+		// Required never speaks plain, even without the host key
+		QCOMPARE(TlsHostCredentials::isLocalServerTlsEnabled(Mode::Required, false), true);
+		QCOMPARE(TlsHostCredentials::isLocalServerTlsEnabled(Mode::Required, true), true);
 	}
 
 	// the own server speaks TLS with the own certificate: verified by its pin; plain only without
