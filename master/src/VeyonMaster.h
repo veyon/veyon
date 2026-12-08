@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <QPointer>
+
 #include "Computer.h"
 #include "ComputerController.h"
 #include "Feature.h"
@@ -16,6 +18,9 @@ class ComputerManager;
 class ComputerMonitoringModel;
 class MainWindow;
 class UserConfiguration;
+
+class QMessageBox;
+class QTimer;
 
 class VeyonMaster : public VeyonMasterInterface
 {
@@ -81,10 +86,13 @@ public Q_SLOTS:
 	void stopAllFeatures(const ComputerControllerList& computerControllers);
 
 private:
+	static constexpr int LocalServerGracePeriod = 8000;
+
 	void shutdown();
 
-	// non-modal warning if the Veyon Server of this computer can't be used, once per start
+	// non-modal warning if the Veyon Server of this computer still can't be used after a grace period
 	void checkLocalServer();
+	void showLocalServerWarning();
 
 	FeatureList featureList() const;
 
@@ -97,7 +105,8 @@ private:
 	ComputerController m_localSessionControlInterface;
 
 	MainWindow* m_mainWindow;
-	bool m_localServerWarningShown{false};
+	QTimer* m_localServerGraceTimer{nullptr};
+	QPointer<QMessageBox> m_localServerWarning;
 
 	Feature::Uid m_currentMode;
 };
