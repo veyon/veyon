@@ -320,6 +320,13 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 
 	// "localhost" is never resolved: whatever it resolves to is not necessarily this computer
 	const auto host = isLocalHostName(QString::fromUtf8(hostname)) ? QHostAddress(QHostAddress::LocalHost).toString() : QString::fromUtf8(hostname);
+	if (host.isEmpty())
+	{
+		// no implicit "localhost" (e.g. getaddrinfo() of libvncclient on Windows)
+		vDebug() << "no host to connect to";
+		setState(State::Unknown, TlsError::None);
+		return InvalidSocket;
+	}
 	const auto hostData = host.toUtf8();
 	hostname = hostData.constData();
 	m_ownServerExpectsTls = isOwnServerExpectedToSpeakTls(host);
