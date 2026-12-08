@@ -34,9 +34,10 @@ public:
 	// the transport is only taken into account while connected, since a disconnected or reconnecting
 	// connection still reports the transport of its last attempt (review F4); a changed connection serial
 	// (ComputerController::connectionSerial(), 0: unknown) is a reconnect, also if the state was read as
-	// Connected each time
+	// Connected each time; a transport error of a failed connection (e.g. tls-required-peer-plain) ends
+	// the request at once where waiting can't help
 	void setConnectionState(VncConnection::State connectionState, TransportState transportState,
-							quint64 connectionSerial = 0);
+							quint64 connectionSerial = 0, TlsError transportError = TlsError::None);
 
 	// the computer that shares its screen, named in the messages
 	void setHostName(const QString& hostName)
@@ -86,8 +87,8 @@ public:
 
 	// the demo must not start without TLS (TLS/ClientMode=Required, 05-tls.md §8a.5)
 	static QString refusedWithoutTlsMessage(const QString& hostName);
-	// the demo runs without TLS since the connection to the demo server host is not encrypted
-	static QString plainDemoWarning(const QString& hostName);
+	// the demo server host can't be connected since it does not support encrypted connections
+	static QString unsupportedHostMessage(const QString& hostName);
 
 Q_SIGNALS:
 	// start these demo clients with this pin; an empty pin means a plain demo
@@ -97,9 +98,6 @@ Q_SIGNALS:
 	// with this request id; until the reply, demo clients are held back, and without a reply in time
 	// the known pin stays in use
 	void statusRequested(const QString& requestId);
-	// the demo starts without TLS although TLS is not disabled (4.11 demo server host, plain connection),
-	// a warning for the user (emitted once per request)
-	void startedWithoutTls(const QString& message);
 	// the demo must not start (emitted once); message is user-visible; stopDemoServer is false if the
 	// demo server belongs to someone else (another master's demo running without TLS)
 	void failed(const QString& message, bool stopDemoServer);

@@ -21,7 +21,8 @@ class VncClientProtocol;
 struct TlsServerPolicy;
 
 // Listens for demo clients through a TlsSniffingServer (05-tls.md §8a.3): TLS with the ephemeral
-// key of this demo and plain for 4.11 demo clients, as the given policy allows.
+// key of this demo and plain for demo clients without pin (demos of 4.11 masters, WebAPI), as the given
+// policy allows.
 class DemoServer : public QObject
 {
 	Q_OBJECT

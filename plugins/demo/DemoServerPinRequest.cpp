@@ -32,7 +32,7 @@ DemoServerPinRequest::DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, 
 
 
 void DemoServerPinRequest::setConnectionState(VncConnection::State connectionState, TransportState transportState,
-											  quint64 connectionSerial)
+											  quint64 connectionSerial, TlsError transportError)
 {
 	auto reconnected = false;
 	if (connectionSerial != 0)
@@ -56,13 +56,25 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 		refresh();
 	}
 
-	// over a plain connection the worker never reports a pin, so don't hold late joiners back until the
-	// timeout (review D3); a worker restarted meanwhile runs without key and its clients fail closed
-	if (m_state == State::Refreshing && connectionState == VncConnection::State::Connected &&
-		transportState == TransportState::Plain)
+	// a reconnect without TLS (only with ClientMode=Disabled) or a failed one never brings a pin, so don't
+	// hold late joiners back until the timeout (review D3); a worker restarted meanwhile runs without key
+	// and its clients fail closed
+	if (m_state == State::Refreshing &&
+		((connectionState == VncConnection::State::Connected && transportState == TransportState::Plain) ||
+		 transportState == TransportState::Failed))
 	{
-		vWarning() << "reconnected to the demo server host without TLS - keeping the known demo server pin";
+		vWarning() << "reconnect to the demo server host without TLS or failed - keeping the known demo server pin";
 		finish(m_pin);
+		return;
+	}
+
+	// a computer without encrypted connections (Veyon 4.11, encryption disabled on it) can't share its
+	// screen, waiting for the timeout doesn't change that
+	if (m_state == State::Waiting && transportState == TransportState::Failed &&
+		transportError == TlsError::TlsRequiredPeerPlain)
+	{
+		vWarning() << "demo server host does not support encrypted connections";
+		fail(unsupportedHostMessage(m_hostName));
 		return;
 	}
 
@@ -83,14 +95,11 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 		break;
 
 	case DemoTls::StartAction::StartPlain:
+		// plain only where TLS was disabled on purpose (ClientMode=Disabled, or this computer's server
+		// with ServerMode=Disabled), so no warning
 		if (m_pinRequested == false)
 		{
-			vWarning() << "running demo without TLS since the connection to the demo server host is not encrypted";
-			// not if TLS was disabled on purpose
-			if (m_clientMode != VeyonCore::TlsClientMode::Disabled)
-			{
-				Q_EMIT startedWithoutTls(plainDemoWarning(m_hostName));
-			}
+			vDebug() << "running demo without TLS since the connection to the demo server host is not encrypted";
 			finish({});
 		}
 		break;
@@ -169,14 +178,17 @@ QString DemoServerPinRequest::refusedWithoutTlsMessage(const QString& hostName)
 
 
 
-QString DemoServerPinRequest::plainDemoWarning(const QString& hostName)
+QString DemoServerPinRequest::unsupportedHostMessage(const QString& hostName)
 {
 	if (hostName.isEmpty())
 	{
-		return tr("The demo is not encrypted since the computer that shares its screen does not support TLS.");
+		return tr("Demo not possible: the computer that shares its screen does not support encrypted connections. "
+				  "Please update Veyon on that computer to 4.12.");
 	}
 
-	return tr("The demo is not encrypted since %1 does not support TLS.").arg(hostName);
+	return tr("Demo not possible: %1 does not support encrypted connections. Please update Veyon on that computer "
+			  "to 4.12.")
+		.arg(hostName);
 }
 
 

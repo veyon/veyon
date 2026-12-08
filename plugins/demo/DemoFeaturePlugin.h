@@ -6,13 +6,11 @@
 #include <QGuiApplication>
 #include <QMutex>
 #include <QPointer>
-#include <QSet>
 
 #include "ConfigurationPagePluginInterface.h"
 #include "DemoConfiguration.h"
 #include "FeatureProviderInterface.h"
 
-class QMessageBox;
 class QScreen;
 
 class DemoServer;
@@ -187,9 +185,6 @@ private:
 	// master: start of the demo clients waiting for the demo server
 	QPointer<DemoServerPinRequest> m_demoServerPinRequest;
 	QPointer<ComputerController> m_demoServerController;
-	// warnings about demos without TLS already shown (one per demo server host), and the open warning box
-	QSet<QString> m_plainDemoWarnings;
-	QPointer<QMessageBox> m_plainDemoWarning;
 
 	QMutex m_demoServerMutex;
 	ComputerControllerList m_demoServerControlInterfaces{};

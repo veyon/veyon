@@ -610,36 +610,53 @@ private Q_SLOTS:
 		QVERIFY(stoppedRequest.hasPendingDemoClientStarts() == false);
 	}
 
-	// a plain demo is visible to the user (09-ui.md §7), a refused one names the computer
-	void pinRequestWarnsAboutPlainDemo()
+	// a plain demo (TLS disabled on purpose) starts without a warning, a refused one names the computer
+	void pinRequestPlainOrRefused()
 	{
-		// 4.11 demo server host: plain demo with a warning
-		DemoServerPinRequest preferRequest(VeyonCore::TlsClientMode::Prefer);
-		preferRequest.setHostName(QStringLiteral("pc42"));
-		ClientStartRecorder recorder(preferRequest);
-		QSignalSpy warningSpy(&preferRequest, &DemoServerPinRequest::startedWithoutTls);
-		preferRequest.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
-		QCOMPARE(recorder.count(), 1);
-		QCOMPARE(warningSpy.count(), 1);
-		QVERIFY(warningSpy.first().first().toString().contains(QLatin1String("pc42")));
-		QVERIFY(warningSpy.first().first().toString().contains(QLatin1String("not encrypted")));
-
-		// TLS disabled on purpose: no warning
 		DemoServerPinRequest disabledRequest(VeyonCore::TlsClientMode::Disabled);
-		QSignalSpy disabledWarningSpy(&disabledRequest, &DemoServerPinRequest::startedWithoutTls);
+		ClientStartRecorder recorder(disabledRequest);
 		disabledRequest.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
-		QCOMPARE(disabledWarningSpy.count(), 0);
 		QVERIFY(disabledRequest.isReady());
+		QCOMPARE(recorder.count(), 1);
+		QVERIFY(recorder.calls.first().second.isEmpty());
 
 		// TLS/ClientMode=Required: refused, "Demo not possible without TLS on <host>"
 		DemoServerPinRequest requiredRequest(VeyonCore::TlsClientMode::Required);
 		requiredRequest.setHostName(QStringLiteral("pc42"));
 		QSignalSpy failedSpy(&requiredRequest, &DemoServerPinRequest::failed);
-		QSignalSpy requiredWarningSpy(&requiredRequest, &DemoServerPinRequest::startedWithoutTls);
 		requiredRequest.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
 		QCOMPARE(failedSpy.count(), 1);
-		QCOMPARE(requiredWarningSpy.count(), 0);
 		QVERIFY(failedSpy.first().first().toString().startsWith(QLatin1String("Demo not possible without TLS on pc42")));
+	}
+
+	// a demo server host without encrypted connections (Veyon 4.11, encryption disabled) fails the demo
+	// at once instead of after the timeout (05-tls.md §8a.2)
+	void pinRequestFailsForUnsupportedHost()
+	{
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
+		request.setHostName(QStringLiteral("pc42"));
+		ClientStartRecorder recorder(request);
+		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
+
+		// other failures may pass with the retries of the connection
+		request.setConnectionState(VncConnection::State::TransportSecurityFailed, TransportState::Failed, 1,
+								   TlsError::PinMismatch);
+		QCOMPARE(failedSpy.count(), 0);
+
+		request.setConnectionState(VncConnection::State::TransportSecurityFailed, TransportState::Failed, 2,
+								   TlsError::TlsRequiredPeerPlain);
+		QCOMPARE(failedSpy.count(), 1);
+		QCOMPARE(failedSpy.first().first().toString(),
+				 QStringLiteral("Demo not possible: pc42 does not support encrypted connections. Please update Veyon "
+								"on that computer to 4.12."));
+		QVERIFY(failedSpy.first().at(1).toBool());
+		QCOMPARE(recorder.count(), 0);
+		QVERIFY(request.isFailed());
+
+		// once only
+		request.setConnectionState(VncConnection::State::TransportSecurityFailed, TransportState::Failed, 3,
+								   TlsError::TlsRequiredPeerPlain);
+		QCOMPARE(failedSpy.count(), 1);
 	}
 
 	// a disconnected or reconnecting connection reports the transport of its last attempt (review F4)
@@ -744,6 +761,17 @@ private Q_SLOTS:
 		QVERIFY(request.isReady());
 		QCOMPARE(recorder.count(), startsBefore + 1);
 		QCOMPARE(recorder.calls.last().second, newCredentials->pin);
+		QCOMPARE(failedSpy.count(), 0);
+
+		// a failed reconnect neither (review F8), whatever the reason: the demo keeps running
+		request.setConnectionState(VncConnection::State::Disconnected, TransportState::Unknown);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
+		QCOMPARE(statusRequestedSpy.count(), 4);
+		QVERIFY(request.isReady() == false);
+		request.setConnectionState(VncConnection::State::TransportSecurityFailed, TransportState::Failed, 0,
+								   TlsError::TlsRequiredPeerPlain);
+		QVERIFY(request.isReady());
+		QCOMPARE(request.pin(), newCredentials->pin);
 		QCOMPARE(failedSpy.count(), 0);
 	}
 

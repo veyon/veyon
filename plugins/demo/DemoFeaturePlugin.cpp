@@ -779,7 +779,8 @@ bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation ope
 			.addArgument(Argument::DemoServerPort, demoServerPort)
 			.addArgument(Argument::Viewport, viewport);
 
-		// without a pin the demo client connects plain (4.11 demo server, 05-tls.md §8a.2)
+		// without a pin the demo client connects plain (demo server of a 4.11 master, or TLS disabled,
+		// 05-tls.md §8a.2)
 		const auto demoServerCertificatePin = arguments.value(argToString(Argument::DemoServerCertificatePin)).toString();
 		if (demoServerCertificatePin.isEmpty() == false)
 		{
@@ -863,31 +864,6 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 		});
 	});
 
-	// visible state instead of a log line only: a non-modal warning, once per demo server host while the
-	// master runs and in one box, so that repeated demo starts don't pile up boxes
-	connect(request, &DemoServerPinRequest::startedWithoutTls, this, [this, &master](const QString& message) {
-		QTimer::singleShot(0, this, [this, &master, message]() {
-			if (m_plainDemoWarnings.contains(message))
-			{
-				return;
-			}
-			m_plainDemoWarnings.insert(message);
-
-			if (m_plainDemoWarning.isNull())
-			{
-				m_plainDemoWarning = new QMessageBox(QMessageBox::Warning, tr("Demo without encryption"), {},
-													 QMessageBox::Ok, master.mainWindow());
-				m_plainDemoWarning->setAttribute(Qt::WA_DeleteOnClose);
-				// the message names a computer
-				m_plainDemoWarning->setTextFormat(Qt::PlainText);
-				m_plainDemoWarning->setWindowModality(Qt::NonModal);
-			}
-			m_plainDemoWarning->setText(message);
-			m_plainDemoWarning->show();
-			m_plainDemoWarning->raise();
-		});
-	});
-
 	connect(request, &DemoServerPinRequest::failed, this,
 			[this, request, &master, feature](const QString& message, bool stopDemoServer) {
 		QTimer::singleShot(0, this, [this, request = QPointer<DemoServerPinRequest>(request), &master, feature, message, stopDemoServer]() {
@@ -938,7 +914,7 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 			if (controller)
 			{
 				request->setConnectionState(controller->state(), controller->transportState(),
-											controller->connectionSerial());
+											controller->connectionSerial(), controller->transportError());
 			}
 		};
 		connect(controller, &ComputerController::stateChanged, request, updateConnectionState);
