@@ -4,6 +4,7 @@
 #include <QApplication>
 #include <QBuffer>
 #include <QDir>
+#include <QMutex>
 #include <QSettings>
 #include <QSslSocket>
 #include <QTcpSocket>
@@ -43,6 +44,8 @@ private:
 	static constexpr int Timeout = 15000;
 
 	static inline QStringList* s_logMessages = nullptr;
+	// messages also come from connection threads
+	static inline QMutex s_logMutex;
 
 	// handles nothing itself; the UserLogin path must not need any of it
 	class TestServer : public VeyonServerInterface
@@ -103,7 +106,14 @@ private:
 	{
 		Q_UNUSED(type)
 		Q_UNUSED(context)
+		QMutexLocker locker(&s_logMutex);
 		s_logMessages->append(message);
+	}
+
+	void clearLog()
+	{
+		QMutexLocker locker(&s_logMutex);
+		m_logMessages.clear();
 	}
 
 	static Feature::Uid userLoginUid()
@@ -173,6 +183,7 @@ private:
 
 	QString log() const
 	{
+		QMutexLocker locker(&s_logMutex);
 		return m_logMessages.join(QLatin1Char('\n'));
 	}
 
@@ -231,7 +242,7 @@ private Q_SLOTS:
 
 	void init()
 	{
-		m_logMessages.clear();
+		clearLog();
 	}
 
 	// only a refused credential-bearing feature is an error for controlFeature() callers (veyon-cli,
@@ -340,7 +351,7 @@ private Q_SLOTS:
 
 		for (const auto& context : {MessageContext{}, MessageContext{&buffer}, MessageContext{&plainSocket}})
 		{
-			m_logMessages.clear();
+			clearLog();
 			QVERIFY(context.isSecureTransport() == false);
 			// directly: other plugins need a FeatureWorkerManager for every message
 			QVERIFY(userSessionControlPlugin()->handleFeatureMessage(server, context, message));
@@ -399,7 +410,7 @@ private Q_SLOTS:
 								 Timeout);
 
 		setCaConfigured(caWhenSending);
-		m_logMessages.clear();
+		clearLog();
 		QCOMPARE(startUserLogin(computerController), sent);
 		QCOMPARE(computerController->credentialRefusalReason().isEmpty(), sent);
 		// the master disables the action for computers the rule refuses, with the reason as tooltip
@@ -432,6 +443,29 @@ private Q_SLOTS:
 		QTest::qWait(100);
 	}
 
+	// a computer without encrypted connections (Veyon 4.11, encryption disabled): the reason says so
+	// instead of "not connected" (review F10)
+	void unavailableReasonForUnsupportedHost()
+	{
+		requireTls();
+		TestVeyonServer server(serverPolicy(VeyonCore::TlsServerMode::Disabled));
+		QVERIFY(server.listen());
+
+		Computer computer(DirectoryObject::Uid::createUuid(), QStringLiteral("pc01"), QStringLiteral("127.0.0.1"));
+		const auto computerController = ComputerController::Pointer::create(computer, server.port());
+		TlsClientPolicy policy;
+		policy.mode = VeyonCore::TlsClientMode::Prefer;
+		computerController->setTlsClientPolicy(policy);
+		computerController->start({}, ComputerController::UpdateMode::FeatureControlOnly);
+		QTRY_VERIFY_WITH_TIMEOUT(computerController->transportState() == TransportState::Failed &&
+									 computerController->transportError() == TlsError::TlsRequiredPeerPlain,
+								 Timeout);
+		QCOMPARE(VeyonCore::featureManager().unavailableReason(userLoginUid(), {computerController}),
+				 QStringLiteral("Computer does not support encrypted connections"));
+		computerController->stop();
+		QTest::qWait(100);
+	}
+
 	// over TLS the server takes the password and prepares the logon (LogonHelper: skipped while a
 	// user is logged on, otherwise it fails here without the service connection)
 	void serverAcceptsOverTls()
@@ -457,7 +491,7 @@ private Q_SLOTS:
 		message.addArgument(UserLoginArgument::Username, QString::fromLatin1(UsernameMarker))
 			.addArgument(UserLoginArgument::Password, QByteArray(PasswordMarker));
 
-		m_logMessages.clear();
+		clearLog();
 		QVERIFY(userSessionControlPlugin()->handleFeatureMessage(server, MessageContext{socket}, message));
 		QVERIFY2(log().contains(QLatin1String("rejecting user login")) == false, qPrintable(log()));
 		// reached the platform's logon (which can't log on anyone in tests): Linux/Windows report an

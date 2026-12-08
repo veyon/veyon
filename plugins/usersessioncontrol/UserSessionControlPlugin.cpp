@@ -74,9 +74,19 @@ QString UserSessionControlPlugin::unavailableReason(Feature::Uid featureUid,
 
 		if (firstReason.isEmpty())
 		{
-			firstReason = connected == false || computerController->transportState() == TransportState::Unknown ?
-				tr("Computer not connected") :
-				tr("Requires verified connection security");
+			const auto transportState = computerController->transportState();
+			if (transportState == TransportState::Failed &&
+				computerController->transportError() == TlsError::TlsRequiredPeerPlain)
+			{
+				// Veyon 4.11 or encryption disabled on it (review F10)
+				firstReason = tr("Computer does not support encrypted connections");
+			}
+			else
+			{
+				firstReason = connected == false || transportState == TransportState::Unknown ?
+					tr("Computer not connected") :
+					tr("Requires verified connection security");
+			}
 		}
 	}
 

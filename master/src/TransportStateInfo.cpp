@@ -168,6 +168,11 @@ TransportStateInfo::Summary TransportStateInfo::summarize(const QList<Entry>& en
 
 		++summary.withoutVerifiedIdentity;
 
+		if (entry.state == TransportState::Failed && entry.error == TlsError::TlsRequiredPeerPlain)
+		{
+			++summary.withoutEncryptionSupport;
+		}
+
 		// a failed computer is not connected, so nothing is sent to it anyway
 		if (logonAuthentication && entry.state != TransportState::Failed &&
 			VncClientTransport::allowsLogonCredentials(entry.state, policy) == false)
@@ -188,15 +193,29 @@ QString TransportStateInfo::summaryText(const Summary& summary)
 		return {};
 	}
 
-	const auto withoutVerifiedIdentity =
-		tr("%n computer(s) without verified identity", nullptr, summary.withoutVerifiedIdentity);
-	if (summary.refusingPasswords <= 0)
+	auto text = tr("%n computer(s) without verified identity", nullptr, summary.withoutVerifiedIdentity);
+	// several counts can't be pluralised in one string: phrases, joined by a pattern translators may reorder
+	const auto append = [&text](const QString& phrase) {
+		text = tr("%1, %2", "status bar: computers without verified identity, of them refusing logon passwords")
+				   .arg(text, phrase);
+	};
+	if (summary.refusingPasswords > 0)
 	{
-		return withoutVerifiedIdentity;
+		append(tr("%n refuse logon passwords", nullptr, summary.refusingPasswords));
+	}
+	if (summary.withoutEncryptionSupport > 0)
+	{
+		// Veyon 4.11 or encryption disabled on the computer: no "update" here, that is not always the remedy
+		append(tr("%n without encryption support", nullptr, summary.withoutEncryptionSupport));
 	}
 
-	// two counts can't be pluralised in one string: two phrases, joined by a pattern translators may reorder
-	return tr("%1, %2", "status bar: computers without verified identity, of them refusing logon passwords")
-		.arg(withoutVerifiedIdentity,
-			 tr("%n refuse logon passwords", nullptr, summary.refusingPasswords));
+	return text;
+}
+
+
+
+QString TransportStateInfo::tlsBackendProblem()
+{
+	return tr("The TLS (OpenSSL) libraries are not available, so Veyon Master can't connect to any computer. "
+			  "Please check the installation of Veyon or set TLS/ClientMode to \"Disabled\" (not recommended).");
 }

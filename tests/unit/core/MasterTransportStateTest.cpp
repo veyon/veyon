@@ -108,6 +108,11 @@ private Q_SLOTS:
 					.contains(QLatin1String("certificate expired")));
 	}
 
+	void tlsBackendProblem()
+	{
+		QVERIFY(TransportStateInfo::tlsBackendProblem().contains(QLatin1String("can't connect to any computer")));
+	}
+
 	void failureTexts()
 	{
 		QCOMPARE(TransportStateInfo::failureText(TlsError::CredentialsRefused),
@@ -249,6 +254,15 @@ private Q_SLOTS:
 		QCOMPARE(summary.withoutVerifiedIdentity, 3);
 		QCOMPARE(summary.refusingPasswords, 0);
 
+		// computers without encryption support (failed with tls-required-peer-plain) are counted extra
+		const QList<Entry> unsupported{{TransportState::Failed, false, TlsError::TlsRequiredPeerPlain},
+									   {TransportState::Failed, false, TlsError::PinMismatch},
+									   {TransportState::TlsUnverified, false, TlsError::None}};
+		summary = TransportStateInfo::summarize(unsupported, policy(VeyonCore::TlsCredentialPolicy::Auto, false));
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.withoutEncryptionSupport, 1);
+		QCOMPARE(TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, false)).withoutEncryptionSupport, 0);
+
 		// all verified (or not known): nothing to show
 		summary = TransportStateInfo::summarize({{TransportState::TlsVerified, false}, {TransportState::Unknown, false}},
 												policy(VeyonCore::TlsCredentialPolicy::Never, true));
@@ -263,6 +277,11 @@ private Q_SLOTS:
 		QCOMPARE(TransportStateInfo::summaryText({3, 0}), QStringLiteral("3 computer(s) without verified identity"));
 		QCOMPARE(TransportStateInfo::summaryText({3, 2}),
 				 QStringLiteral("3 computer(s) without verified identity, 2 refuse logon passwords"));
+		QCOMPARE(TransportStateInfo::summaryText({3, 0, 1}),
+				 QStringLiteral("3 computer(s) without verified identity, 1 without encryption support"));
+		QCOMPARE(TransportStateInfo::summaryText({3, 2, 1}),
+				 QStringLiteral("3 computer(s) without verified identity, 2 refuse logon passwords, 1 without encryption "
+								"support"));
 		QVERIFY(TransportStateInfo::summaryText({0, 0}).isEmpty());
 	}
 };
