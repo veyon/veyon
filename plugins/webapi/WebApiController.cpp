@@ -12,6 +12,7 @@
 #include "WebApiAuthenticationProxy.h"
 #include "WebApiConfiguration.h"
 #include "WebApiController.h"
+#include "pki/TlsError.h"
 #include "platform/NetworkFunctions.h"
 #include "platform/Platform.h"
 
@@ -88,6 +89,11 @@ WebApiController::Response WebApiController::getAuthenticationMethods(const Requ
 		{
 			return Error::ProtocolMismatch;
 		}
+		if (const auto error = proxy->transportFailure(); error != TlsError::None)
+		{
+			vWarning() << "connection failed:" << tlsErrorMessage(error) << tlsErrorCode(error);
+			return Error::AuthenticationFailed;
+		}
 
 		vWarning() << "waiting for authentication methods timed out";
 		return Error::ConnectionTimedOut;
@@ -153,13 +159,18 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 	const auto authTimeout = m_configuration.connectionAuthenticationTimeout() * MillisecondsPerSecond;
 	if (proxy->waitForAuthenticationMethods(authTimeout) == false)
 	{
+		if (proxy->protocolErrorOccurred())
+		{
+			return Error::ProtocolMismatch;
+		}
+		// e.g. a computer without encrypted connections: no need to wait for the timeout
+		if (const auto error = proxy->transportFailure(); error != TlsError::None)
+		{
+			vWarning() << "connection failed:" << tlsErrorMessage(error) << tlsErrorCode(error);
+			return Error::AuthenticationFailed;
+		}
 		vWarning() << "waiting for authentication methods timed out";
 		return Error::ConnectionTimedOut;
-	}
-
-	if (proxy->protocolErrorOccurred())
-	{
-		return Error::ProtocolMismatch;
 	}
 
 	if (proxy->authenticationMethods().contains(methodUuid) == false)
@@ -181,19 +192,33 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 
 	connect(&authenticationTimeoutTimer, &QTimer::timeout, &eventLoop,
 			[&eventLoop]() { eventLoop.exit(ResultAuthTimedOut); });
-	connect(connection->controlInterface().data(), &ComputerController::stateChanged, &eventLoop,
-			[&connection, &eventLoop]() { // clazy:exclude=lambda-in-connect
+	const auto checkState = [&connection, &eventLoop]() {
 		switch (connection->controlInterface()->state())
 		{
 		case ComputerController::State::AuthenticationFailed:
 			eventLoop.exit(ResultAuthFailed);
+			break;
+		case ComputerController::State::TransportSecurityFailed:
+			// e.g. a computer without encrypted connections: the retries of the connection don't change
+			// that, unlike a failed handshake (e.g. a network problem)
+			// (a successful retry clears the error before the state changes)
+			if (connection->controlInterface()->transportError() != TlsError::HandshakeFailed &&
+				connection->controlInterface()->transportError() != TlsError::None)
+			{
+				eventLoop.exit(ResultAuthFailed);
+			}
 			break;
 		case ComputerController::State::Connected:
 			eventLoop.exit(ResultAuthSucceeded);
 		default:
 			break;
 		}
-	});
+	};
+	// a lasting error after handshake-failed only changes the transport state
+	connect(connection->controlInterface().data(), &ComputerController::stateChanged, &eventLoop,
+			checkState); // clazy:exclude=lambda-in-connect
+	connect(connection->controlInterface().data(), &ComputerController::transportStateChanged, &eventLoop,
+			checkState); // clazy:exclude=lambda-in-connect
 
 	authenticationTimeoutTimer.start(authTimeout);
 

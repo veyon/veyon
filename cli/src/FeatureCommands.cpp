@@ -11,6 +11,8 @@
 #include "FeatureCommands.h"
 #include "FeatureManager.h"
 #include "PluginManager.h"
+#include "pki/TlsConfiguration.h"
+#include "pki/TlsError.h"
 
 
 FeatureCommands::FeatureCommands(QObject* parent) :
@@ -230,6 +232,15 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 		return Failed;
 	}
 
+	// without a TLS backend no connection is possible unless TLS is disabled (review H9)
+	if (TlsConfiguration::clientMode(VeyonCore::config()) != VeyonCore::TlsClientMode::Disabled &&
+		VeyonCore::isTlsAvailable() == false)
+	{
+		error(tr("The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. "
+				 "Please check the installation of Veyon."));
+		return Failed;
+	}
+
 	Computer computer;
 	computer.setHostAddress(host);
 
@@ -242,19 +253,36 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 
 	QEventLoop eventLoop;
 	connect(&timeoutTimer, &QTimer::timeout, &eventLoop, &QEventLoop::quit);
-	connect(computerController.data(), &ComputerController::stateChanged, this,
-			[&]() {
-		if (computerController->state() == ComputerController::State::Connected)
+	const auto checkState = [&]() {
+		// a transport security failure (e.g. a computer without encrypted connections) does not go away
+		// with the retries of the connection, unlike a failed handshake (e.g. a network problem)
+		if (computerController->state() == ComputerController::State::Connected ||
+			(computerController->state() == ComputerController::State::TransportSecurityFailed &&
+			 computerController->transportError() != TlsError::HandshakeFailed &&
+			 // a successful retry clears the error before the state changes
+			 computerController->transportError() != TlsError::None))
 		{
 			eventLoop.quit();
 		}
-	});
+	};
+	// a lasting error after handshake-failed only changes the transport state
+	connect(computerController.data(), &ComputerController::stateChanged, this, checkState);
+	connect(computerController.data(), &ComputerController::transportStateChanged, this, checkState);
 
 	eventLoop.exec();
 
 	if (computerController->state() != ComputerController::State::Connected)
 	{
-		error(tr("Could not establish a connection to host %1").arg(host));
+		const auto transportError = computerController->transportError();
+		if (transportError != TlsError::None)
+		{
+			error(tr("Could not establish a connection to host %1: %2 (%3)")
+					  .arg(host, tlsErrorMessage(transportError), tlsErrorCode(transportError)));
+		}
+		else
+		{
+			error(tr("Could not establish a connection to host %1").arg(host));
+		}
 		return Failed;
 	}
 

@@ -334,8 +334,11 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 	const auto hostData = host.toUtf8();
 	hostname = hostData.constData();
 	m_ownServerExpectsTls = isOwnServerExpectedToSpeakTls(host);
-	m_targetIsPinned = m_wasTlsVerified || m_ownServerExpectsTls || isTargetPinned(host);
 	m_isOwnComputerTarget = m_parameters.verifyLoopbackByOwnCertificate && isLoopbackTarget(host);
+	// not for this computer's server, whose host key may be withheld later (handled by the own-certificate
+	// pin and m_ownServerExpectsTls)
+	m_targetIsPinned = (m_wasTlsVerified && m_isOwnComputerTarget == false) || m_ownServerExpectsTls ||
+		isTargetPinned(host);
 	const auto effective = effectivePolicy(host);
 	const auto required = effective.policy.mode == VeyonCore::TlsClientMode::Required;
 

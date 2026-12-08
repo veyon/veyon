@@ -59,6 +59,24 @@ ComputerConnection::ComputerConnection() :
 	}
 
 	connect(m_vncConnection, &VncConnection::connectionPrepared, this, &ComputerConnection::registerConnection, Qt::DirectConnection);
+	// in the connection's thread, like the authentication that would otherwise report to the proxy: a
+	// transport failure that retrying doesn't change (unlike a failed handshake, e.g. a network problem,
+	// unless there is no TLS backend at all) ends a wait for the authentication methods at once (e.g. a
+	// computer without encrypted connections)
+	// (the emitter outlives its signal, m_vncConnection is reset in the main thread)
+	const auto notifyTransportFailure = [this, vncConnection = m_vncConnection]() {
+		if (m_authenticationProxy &&
+			vncConnection->state() == VncConnection::State::TransportSecurityFailed &&
+			vncConnection->transportError() != TlsError::None &&
+			(vncConnection->transportError() != TlsError::HandshakeFailed || VeyonCore::isTlsAvailable() == false))
+		{
+			m_authenticationProxy->notifyTransportFailure(vncConnection->transportError());
+		}
+	};
+	// the state stays TransportSecurityFailed over retries, a lasting error after handshake-failed only
+	// changes the transport state
+	connect(m_vncConnection, &VncConnection::stateChanged, this, notifyTransportFailure, Qt::DirectConnection);
+	connect(m_vncConnection, &VncConnection::transportStateChanged, this, notifyTransportFailure, Qt::DirectConnection);
 	// VncConnection is deleted in the thread both objects have been created in (see
 	// VncConnection::deleteLaterInOwnerThread()) so do not rely on the main thread running an event loop
 	connect(m_vncConnection, &VncConnection::destroyed, this, &ComputerConnection::deleteLater);
