@@ -3,6 +3,7 @@
 
 #include <QDBusReply>
 #include <QDateTime>
+#include <QDeadlineTimer>
 #include <QMutex>
 #include <QProcessEnvironment>
 
@@ -286,6 +287,14 @@ QString LinuxLogind::currentSessionPath(bool ignoreErrors)
 		return sessionPathFromXdgSessionId;
 	}
 
+	// a process without a session (e.g. the WebAPI in the service) doesn't repeat the failing D-Bus calls
+	// on every connect; not for ever, in case logind was not reachable yet (e.g. at boot)
+	static QDeadlineTimer noSessionUntil;
+	if (noSessionUntil.isForever() == false && noSessionUntil.hasExpired() == false)
+	{
+		return {};
+	}
+
 	if (getSessionId(sessionAuto, false).isNull() == false)
 	{
 		hasSessionAuto = true;
@@ -310,6 +319,8 @@ QString LinuxLogind::currentSessionPath(bool ignoreErrors)
 			return sessionPathFromXdgSessionId;
 		}
 	}
+
+	noSessionUntil.setRemainingTime(NoSessionRetryInterval);
 
 	if (ignoreErrors == false)
 	{
