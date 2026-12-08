@@ -356,7 +356,13 @@ void MainWindow::initTransportInformation()
 	m_transportInformationTimer->setInterval(TransportInformationUpdateInterval);
 	connect(m_transportInformationTimer, &QTimer::timeout, this, &MainWindow::updateTransportInformation);
 
-	const auto scheduleUpdate = [this]() { m_transportInformationTimer->start(); };
+	// a running timer is not restarted, so a steady stream of changes does not delay the update forever
+	const auto scheduleUpdate = [this]() {
+		if (m_transportInformationTimer->isActive() == false)
+		{
+			m_transportInformationTimer->start();
+		}
+	};
 	const auto* listModel = &m_master.computerControllerListModel();
 	connect(listModel, &QAbstractItemModel::dataChanged, this,
 			[scheduleUpdate](const QModelIndex&, const QModelIndex&, const QVector<int>& roles) {
