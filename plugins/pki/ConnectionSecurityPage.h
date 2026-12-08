@@ -68,6 +68,8 @@ private:
 	void collectPins();
 	void addPinFromCertificateFile();
 	void addPin();
+	// asks before a pin replaces a different one of the same computer; false if refused or invalid
+	bool confirmReplacingPin(const QString& entry);
 	void removePins();
 	void importRevokedSerials();
 
