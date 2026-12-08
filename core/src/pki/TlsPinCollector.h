@@ -35,6 +35,7 @@ public:
 		Unknown,
 		SelfSigned,
 		CaIssued,
+		Ephemeral, // the ephemeral key of a server without host key (TlsEphemeralCredentials)
 	};
 
 	struct VEYON_CORE_EXPORT Entry

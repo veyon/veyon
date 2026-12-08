@@ -161,6 +161,7 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 	// changes with every start of the server and proves nothing (05-tls.md §5.5)
 	if (TlsEphemeralCredentials::isEphemeralHostCertificate(*certificate))
 	{
+		entry.kind = CertificateKind::Ephemeral;
 		entry.state = State::Unusable;
 		entry.message = tr("temporary key (the computer has no host key)");
 	}
@@ -363,6 +364,7 @@ QString TlsPinCollector::kindName(CertificateKind kind)
 	case CertificateKind::Unknown: return {};
 	case CertificateKind::SelfSigned: return QStringLiteral("self-signed");
 	case CertificateKind::CaIssued: return QStringLiteral("CA-issued");
+	case CertificateKind::Ephemeral: return QStringLiteral("ephemeral");
 	}
 	return {};
 }

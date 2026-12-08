@@ -27,12 +27,13 @@ public:
 		Problem,	// red lock with exclamation mark: security problem
 	};
 
-	// plainLoopback: plain connection to this computer's own server, which is legitimate (no badge)
+	// ownServerLoopback: connection to this computer's own server without identity where that is
+	// legitimate (plain, or its ephemeral key; no badge)
 	// the transport state to show for a computer: the transport of a closed connection says nothing
 	// about the next one, so only a failure is shown while the computer is not connected
 	static TransportState shownState(TransportState state, VncConnection::State connectionState);
 
-	static Icon icon(TransportState state, TlsError error, bool plainLoopback = false);
+	static Icon icon(TransportState state, TlsError error, bool ownServerLoopback = false);
 
 	// resource path of the icon, e.g. ":/master/transport-verified-dark.png"; empty for Icon::None
 	static QString iconResource(Icon icon, bool dark = false);
@@ -56,7 +57,7 @@ public:
 	struct Entry
 	{
 		TransportState state = TransportState::Unknown;
-		bool plainLoopback = false;
+		bool ownServerLoopback = false;
 	};
 
 	struct Summary
@@ -66,8 +67,8 @@ public:
 	};
 
 	// the transport is known and does not prove the computer's identity (status bar, filter); a
-	// plain connection to this computer's own server is legitimate and does not count
-	static bool lacksVerifiedIdentity(TransportState state, bool plainLoopback);
+	// connection to this computer's own server without identity is legitimate and does not count
+	static bool lacksVerifiedIdentity(TransportState state, bool ownServerLoopback);
 
 	// Unknown (offline, connecting) and plain loopback do not count; "refusing" are the counted
 	// connected computers the logon rule (05-tls.md §6) sends no password to, only counted with logon

@@ -476,6 +476,7 @@ private Q_SLOTS:
 		using Mode = VeyonCore::TlsClientMode;
 		QTest::newRow("verified") << TransportState::TlsVerified << Mode::Prefer << Action::RequestPin;
 		QTest::newRow("unverified") << TransportState::TlsUnverified << Mode::Prefer << Action::RequestPin;
+		QTest::newRow("ephemeral") << TransportState::TlsEphemeral << Mode::Prefer << Action::RequestPin;
 		QTest::newRow("verified, Required") << TransportState::TlsVerified << Mode::Required << Action::RequestPin;
 		QTest::newRow("plain") << TransportState::Plain << Mode::Prefer << Action::StartPlain;
 		QTest::newRow("plain, Disabled") << TransportState::Plain << Mode::Disabled << Action::StartPlain;

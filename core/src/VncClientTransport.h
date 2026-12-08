@@ -44,6 +44,9 @@ public:
 		TlsUnverified,
 		TlsVerified,
 		PlainFallback,
+		// TLS with the ephemeral key of a server without host key (TlsEphemeralCredentials): encrypted,
+		// but the identity can never be verified
+		TlsEphemeral,
 		Failed,
 	};
 	Q_ENUM(State)
@@ -68,6 +71,12 @@ public:
 		// (TlsHostCredentials::isLocalServerTlsEnabled()), so a loopback target answering in plain RFB
 		// is not that server (downgrade guard); otherwise plain loopback is legitimate
 		bool localServerTlsEnabled = false;
+		// this computer's Veyon Server has TLS/ServerMode=Disabled, so a loopback target without own
+		// certificate is connected in plain right away
+		bool localServerTlsDisabled = false;
+		// a server without host key may answer with its ephemeral key (TlsEphemeral) where no pin
+		// applies, with ClientMode=Prefer only; false for per-connection policies (e.g. the demo pin)
+		bool acceptEphemeralHostKey = true;
 		// IP targets: the host name the directory associates with the address (05-tls.md §5.1/§5.2)
 		QString directoryHostName = {};
 		// false for addresses of a directory that found the host by scanning (05-tls.md §5.7): the
@@ -135,7 +144,7 @@ public:
 	// TLS, verified or not
 	[[nodiscard]] static bool isEncrypted(State state)
 	{
-		return state == State::TlsVerified || state == State::TlsUnverified;
+		return state == State::TlsVerified || state == State::TlsUnverified || state == State::TlsEphemeral;
 	}
 
 	// credential rule (05-tls.md §6) for the logon password of the Logon authentication: always on
@@ -144,10 +153,11 @@ public:
 	[[nodiscard]] static bool allowsLogonCredentials(State state, const TlsClientPolicy& policy);
 
 	// credentials sent as arguments inside an established connection (UserLogin, 05-tls.md §7): the
-	// same rule, but never without TLS, since they are not encrypted otherwise
+	// same rule, but never without TLS, since they are not encrypted otherwise, and never to a server
+	// with an ephemeral key, whose identity can't ever be verified
 	[[nodiscard]] static bool allowsCredentialArguments(State state, const TlsClientPolicy& policy)
 	{
-		return isEncrypted(state) && allowsLogonCredentials(state, policy);
+		return isEncrypted(state) && state != State::TlsEphemeral && allowsLogonCredentials(state, policy);
 	}
 
 	// the credential rule for the current connection with the configured policy; a plain connection
@@ -195,7 +205,8 @@ private:
 	struct EffectivePolicy
 	{
 		TlsClientPolicy policy;
-		// plain without trying TLS (Disabled, or Prefer for a loopback target without own certificate)
+		// plain without trying TLS (Disabled, or Prefer for a loopback target without own certificate
+		// whose server has TLS disabled)
 		bool plainOnly = false;
 		State plainState = State::Plain;
 		TlsError error = TlsError::None;

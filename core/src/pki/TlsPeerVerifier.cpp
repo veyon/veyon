@@ -171,6 +171,15 @@ TlsPeerVerifier::Result TlsPeerVerifier::verify(const QList<QSslCertificate>& pe
 	// match its key), never to the address
 	const auto leafHostNames = leaf.has_value() && target.addressIsAuthoritative == false ? certificateHostNames(*leaf) : QStringList{};
 
+	const auto leafIsEphemeral = leaf.has_value() && TlsEphemeralCredentials::isEphemeralHostCertificate(*leaf);
+	// no validity check for an ephemeral key: it proves nothing, and the clock of the server may have
+	// been wrong when it was created
+	const auto acceptsEphemeral = m_policy.acceptEphemeralHostKey && m_policy.mode != VeyonCore::TlsClientMode::Required;
+	const auto ephemeralResult = [&]() {
+		return Result{Status::Ephemeral, TlsError::None, 0,
+					  QStringLiteral("ephemeral key %1 of a server without host key").arg(leaf->spkiFingerprint())};
+	};
+
 	QList<QByteArray> applicablePins;
 	QStringList applicablePinHosts;
 	for (const auto& pin : m_policy.pins)
@@ -222,23 +231,31 @@ TlsPeerVerifier::Result TlsPeerVerifier::verify(const QList<QSslCertificate>& pe
 		{
 			pinMismatchReason = QStringLiteral("key %1 does not match the pins for the target").arg(leaf->spkiFingerprint());
 		}
+
+		// bare pins only (this computer's certificate for a loopback target, where the transport accepts
+		// ephemeral keys only if its server may lack its host key): they don't pin the target itself
+		if (acceptsEphemeral && leafIsEphemeral &&
+			std::all_of(applicablePinHosts.cbegin(), applicablePinHosts.cend(), [](const QString& host) { return host.isEmpty(); }))
+		{
+			return ephemeralResult();
+		}
+
 		if (m_policy.hasCaCertificates() == false)
 		{
-			return rejected(TlsError::PinMismatch, pinMismatchReason);
+			auto result = rejected(TlsError::PinMismatch, pinMismatchReason);
+			result.peerKeyIsEphemeral = leafIsEphemeral;
+			return result;
 		}
 
 		auto result = verifyCaPath(chain, sslErrors, target, normalizedTarget, currentTime);
 		result.reason = pinMismatchReason + QStringLiteral(", ") + result.reason;
+		result.peerKeyIsEphemeral = result.status == Status::Rejected && leafIsEphemeral;
 		return result;
 	}
 
-	// no validity check: the key proves nothing, and the clock of the server may have been wrong when it
-	// was created
-	if (m_policy.acceptEphemeralHostKey && m_policy.mode != VeyonCore::TlsClientMode::Required && leaf.has_value() &&
-		TlsEphemeralCredentials::isEphemeralHostCertificate(*leaf))
+	if (acceptsEphemeral && leafIsEphemeral)
 	{
-		return {Status::Ephemeral, TlsError::None, 0,
-				QStringLiteral("ephemeral key %1 of a server without host key").arg(leaf->spkiFingerprint())};
+		return ephemeralResult();
 	}
 
 	if (m_policy.hasCaCertificates())

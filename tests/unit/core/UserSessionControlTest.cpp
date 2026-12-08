@@ -301,7 +301,8 @@ private Q_SLOTS:
 		QCOMPARE(commands.handle_stop({QStringLiteral("127.0.0.1"), QStringLiteral("TextMessage")}),
 				 CommandLinePluginInterface::Successful);
 
-		// without own certificate the own computer is plain: refused, the command fails
+		// without own certificate the own computer's server can't have a host key of its own: another key
+		// is refused, the command fails
 		VeyonCore::config().setTlsHostCertificateFile(m_configurationDirectory.filePath(QStringLiteral("missing.pem")));
 		QCOMPARE(commands.handle_start(userLogin), CommandLinePluginInterface::Failed);
 	}
