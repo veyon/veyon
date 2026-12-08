@@ -112,7 +112,7 @@ void PinCollectTargets::bindNetworkRangeEntry(const NetworkRangeHosts& hosts, Tl
 
 	if (hosts.available == false)
 	{
-		offerUnchecked(QStringLiteral("the directory could not be queried, check the computer name"));
+		offerUnchecked(tr("the directory could not be queried, check the computer name"));
 		return;
 	}
 
@@ -145,8 +145,8 @@ void PinCollectTargets::bindNetworkRangeEntry(const NetworkRangeHosts& hosts, Tl
 	const auto name = TlsPeerVerifier::normalizedHost(reverseName);
 	if (name.isEmpty() || isAddress(name))
 	{
-		offerUnchecked(QStringLiteral("no name for this address, the pin applies only if Veyon Master connects "
-									  "to the address"));
+		offerUnchecked(tr("no name for this address, the pin applies only if Veyon Master connects "
+					   "to the address"));
 		return;
 	}
 
@@ -175,7 +175,7 @@ void PinCollectTargets::bindNetworkRangeEntry(const NetworkRangeHosts& hosts, Tl
 	if (matches.size() > 1)
 	{
 		entry.pinHost = name;
-		offerUnchecked(QStringLiteral("several computers of the directory have this name"));
+		offerUnchecked(tr("several computers of the directory have this name"));
 		return;
 	}
 
@@ -190,7 +190,7 @@ void PinCollectTargets::bindNetworkRangeEntry(const NetworkRangeHosts& hosts, Tl
 
 	if (matches.isEmpty() && hosts.byAddress.isEmpty() == false)
 	{
-		offerUnchecked(QStringLiteral("the directory does not list this name"));
+		offerUnchecked(tr("the directory does not list this name"));
 		return;
 	}
 
@@ -203,7 +203,7 @@ void PinCollectTargets::bindNetworkRangeEntry(const NetworkRangeHosts& hosts, Tl
 	});
 	if (certificateNamesIt == entry.certificateNames.cend())
 	{
-		offerUnchecked(QStringLiteral("the certificate is not issued for %1").arg(entry.pinHost));
+		offerUnchecked(tr("the certificate is not issued for %1").arg(entry.pinHost));
 	}
 }
 
