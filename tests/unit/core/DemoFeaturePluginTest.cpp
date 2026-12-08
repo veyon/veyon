@@ -393,7 +393,7 @@ private:
 		{
 			return false;
 		}
-		m_usedWorkerStates.insert(state);
+		m_usedWorkerStates.append(state);
 		return true;
 	}
 
@@ -943,7 +943,7 @@ private:
 	Feature::Uid m_demoServerFeatureUid;
 	Feature::Uid m_demoClientWindowFeatureUid;
 	Feature::Uid m_demoClientFullScreenFeatureUid;
-	QSet<WorkerState> m_usedWorkerStates;
+	QList<WorkerState> m_usedWorkerStates;
 	std::optional<TlsHostCredentials> m_hostCredentials;
 };
 

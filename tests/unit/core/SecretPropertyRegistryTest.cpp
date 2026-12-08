@@ -251,9 +251,15 @@ private Q_SLOTS:
 		// no static data of the plugin's QStringLiterals
 		for (const auto& secretProperty : SecretPropertyRegistry::properties())
 		{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 			QVERIFY(secretProperty.parentKey.data_ptr().isMutable());
 			QVERIFY(secretProperty.key.data_ptr().isMutable());
 			QVERIFY(secretProperty.secretKey.data_ptr().isMutable());
+#else
+			QVERIFY(const_cast<QString&>(secretProperty.parentKey).data_ptr()->ref.isStatic() == false);
+			QVERIFY(const_cast<QString&>(secretProperty.key).data_ptr()->ref.isStatic() == false);
+			QVERIFY(const_cast<QString&>(secretProperty.secretKey).data_ptr()->ref.isStatic() == false);
+#endif
 		}
 	}
 

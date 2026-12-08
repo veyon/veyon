@@ -22,6 +22,11 @@
 
 #include <memory>
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+Q_DECLARE_METATYPE(DemoTls::ServerError)
+Q_DECLARE_METATYPE(DemoTls::StartAction)
+#endif
+
 // Demo over TLS with an ephemeral key pinned through the Veyon connection (05-tls.md §8a, §10): the
 // key and the transport decisions (DemoTls), the master's wait for the pin (DemoServerPinRequest)
 // and the real DemoServer behind its TlsSniffingServer with real demo client connections
