@@ -168,7 +168,8 @@ bool FeatureManager::controlFeature(Feature::Uid featureUid,
 		handled |= featureInterface->controlFeature(featureUid, operation, arguments, computerControllers);
 	}
 
-	if (handled || sensitiveArguments(featureUid).isEmpty())
+	// only starting a feature sends credentials (e.g. stopping UserLogin sends none)
+	if (handled || operation != FeatureProviderInterface::Operation::Start || sensitiveArguments(featureUid).isEmpty())
 	{
 		return true;
 	}
