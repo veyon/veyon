@@ -11,7 +11,6 @@
 #include "pki/TlsClientPolicy.h"
 #include "pki/TlsConfiguration.h"
 
-#include <algorithm>
 
 
 // the short format of many locales has a two-digit year, which is ambiguous for validity dates
@@ -264,13 +263,7 @@ ConnectionSecurityStatus::Row ConnectionSecurityStatus::pins(const VeyonConfigur
 
 bool ConnectionSecurityStatus::hasTrustAnchor(const VeyonConfiguration& configuration)
 {
-	if (configuration.tlsCaCertificate().trimmed().isEmpty() == false)
-	{
-		return true;
-	}
-
-	const auto pinEntries = configuration.tlsPinnedFingerprints();
-	return std::any_of(pinEntries.cbegin(), pinEntries.cend(), [](const QString& entry) { return entry.trimmed().isEmpty() == false; });
+	return TlsConfiguration::hasTrustAnchor(configuration);
 }
 
 

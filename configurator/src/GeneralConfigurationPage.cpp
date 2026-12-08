@@ -148,13 +148,10 @@ void GeneralConfigurationPage::applyConfiguration()
 void GeneralConfigurationPage::updateLogonAuthenticationWarning()
 {
 	const auto& configuration = VeyonCore::config();
-	// a CA or pins (TlsClientPolicy::hasTrustAnchor()), without parsing them on every change
-	const auto pinEntries = configuration.tlsPinnedFingerprints();
 	const auto showWarning =
 		configuration.authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication &&
 		TlsConfiguration::clientMode(configuration) != VeyonCore::TlsClientMode::Required &&
-		configuration.tlsCaCertificate().trimmed().isEmpty() &&
-		std::all_of(pinEntries.cbegin(), pinEntries.cend(), [](const QString& entry) { return entry.trimmed().isEmpty(); });
+		TlsConfiguration::hasTrustAnchor(configuration) == false;
 
 	ui->logonAuthenticationWarningLabel->setVisible(showWarning);
 }

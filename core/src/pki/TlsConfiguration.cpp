@@ -4,6 +4,8 @@
 #include "TlsConfiguration.h"
 #include "VeyonConfiguration.h"
 
+#include <algorithm>
+
 
 template<typename T>
 static T failClosedTlsEnumValue(const Configuration::TypedProperty<T>& property, T failClosedValue)
@@ -46,4 +48,18 @@ VeyonCore::TlsCredentialPolicy TlsConfiguration::credentialPolicy(const VeyonCon
 {
 	return failClosedTlsEnumValue(configuration.tlsAllowCredentialsOverUnverifiedChannelProperty(),
 								  VeyonCore::TlsCredentialPolicy::Never);
+}
+
+
+
+bool TlsConfiguration::hasTrustAnchor(const VeyonConfiguration& configuration)
+{
+	if (configuration.tlsCaCertificate().trimmed().isEmpty() == false)
+	{
+		return true;
+	}
+
+	const auto pinEntries = configuration.tlsPinnedFingerprints();
+	return std::any_of(pinEntries.cbegin(), pinEntries.cend(),
+					   [](const QString& entry) { return entry.trimmed().isEmpty() == false; });
 }
