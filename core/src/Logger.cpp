@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QLoggingCategory>
 
 #include "Logger.h"
 #include "Paths.h"
@@ -51,6 +52,13 @@ Logger::Logger(const QString& appName) :
 	if (m_logLevel > LogLevel::Nothing)
 	{
 		initLogFile();
+	}
+
+	if (m_logLevel >= LogLevel::Debug)
+	{
+		// some distributions (e.g. Fedora, RHEL) disable debug messages in qtlogging.ini, so that vDebug() never
+		// reaches qtMsgHandler(); rules set here override that file, QT_LOGGING_RULES still overrides them
+		QLoggingCategory::setFilterRules(QStringLiteral("default.debug=true"));
 	}
 
 	qInstallMessageHandler(qtMsgHandler);
