@@ -255,6 +255,9 @@ private:
 
 	std::atomic<quint64> m_stateAndError{packedStateAndError(State::Unknown, TlsError::None)};
 	std::atomic_bool m_targetIsPinned{false};
+	// a connection of this transport was TlsVerified (in memory only): a reconnect then never accepts an
+	// ephemeral key and treats a plain answer as a downgrade
+	std::atomic_bool m_wasTlsVerified{false};
 	// loopback target verified by the own certificate (configured policy)
 	std::atomic_bool m_isOwnComputerTarget{false};
 	std::atomic_bool m_ownServerExpectsTls{false};

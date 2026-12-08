@@ -1286,6 +1286,60 @@ private Q_SLOTS:
 		own.localServerTlsEnabled = false;
 		own.policy.mode = VeyonCore::TlsClientMode::Required;
 		expect(own, TransportState::Failed, TlsError::PinMismatch);
+
+		// a scanned address (05-tls.md §5.7): the certificate has no names, so isTargetPinned() alone
+		// keeps it out once host pins or a CA exist
+		auto scanned = parameters(caPolicy(VeyonCore::TlsClientMode::Prefer));
+		scanned.addressIsAuthoritative = false;
+		expect(scanned, TransportState::Failed, TlsError::UntrustedCa);
+		scanned.policy = otherHostPin;
+		expect(scanned, TransportState::Failed, TlsError::PinMismatch);
+		scanned.policy = policy(VeyonCore::TlsClientMode::Prefer);
+		expect(scanned, TransportState::TlsEphemeral, TlsError::None);
+	}
+
+	// a host verified before is not replaced by an ephemeral key on reconnect (e.g. an attacker who
+	// resets the connection and answers the reconnect), while a new transport accepts it
+	void ephemeralHostKeyAfterVerified()
+	{
+		requireTls();
+		QVERIFY(m_dnsOnlyCredentials.has_value());
+		const auto ephemeral = TlsEphemeralCredentials::generateHostKey();
+		QVERIFY(ephemeral.has_value());
+		TestServer verifiedServer;
+		QVERIFY(verifiedServer.listenTls(QHostAddress::LocalHost, serverPolicy(&*m_dnsOnlyCredentials), sendBanner));
+		TestServer ephemeralServer;
+		QVERIFY(ephemeralServer.listenTls(QHostAddress::LocalHost, serverPolicy(&ephemeral->credentials), sendBanner));
+		TestServer plainServer;
+		QVERIFY(plainServer.listenPlain(QHostAddress::LocalHost, sendBanner));
+
+		auto parameters = this->parameters(caPolicy(VeyonCore::TlsClientMode::Prefer));
+		parameters.directoryHostName = QStringLiteral("pc02.school.example");
+
+		const auto connectInSequence = [&](const QList<quint16>& ports) {
+			QList<QPair<TransportState, TlsError>> results;
+			runInThread([&]() {
+				VncClientTransport transport;
+				transport.setParameters(parameters);
+				for (const auto port : ports)
+				{
+					auto client = rfbGetClient(8, 3, 4);
+					transport.install(client);
+					ConnectToRFBServer(client, "127.0.0.1", port);
+					results.append({transport.state(), transport.error()});
+					rfbClientCleanup(client);
+					transport.close();
+				}
+			});
+			return results;
+		};
+
+		QCOMPARE(connectInSequence({ephemeralServer.port()}),
+				 (QList<QPair<TransportState, TlsError>>{{TransportState::TlsEphemeral, TlsError::None}}));
+		QCOMPARE(connectInSequence({verifiedServer.port(), ephemeralServer.port(), plainServer.port()}),
+				 (QList<QPair<TransportState, TlsError>>{{TransportState::TlsVerified, TlsError::None},
+														 {TransportState::Failed, TlsError::UntrustedCa},
+														 {TransportState::Failed, TlsError::DowngradeSuspected}}));
 	}
 
 	void ipv6()

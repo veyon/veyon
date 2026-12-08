@@ -334,7 +334,7 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 	const auto hostData = host.toUtf8();
 	hostname = hostData.constData();
 	m_ownServerExpectsTls = isOwnServerExpectedToSpeakTls(host);
-	m_targetIsPinned = m_ownServerExpectsTls || isTargetPinned(host);
+	m_targetIsPinned = m_wasTlsVerified || m_ownServerExpectsTls || isTargetPinned(host);
 	m_isOwnComputerTarget = m_parameters.verifyLoopbackByOwnCertificate && isLoopbackTarget(host);
 	const auto effective = effectivePolicy(host);
 	const auto required = effective.policy.mode == VeyonCore::TlsClientMode::Required;
@@ -611,6 +611,10 @@ void VncClientTransport::setState(State state, TlsError error, const QString& ve
 		QMutexLocker locker(&m_verifiedNameMutex);
 		verifiedNameChanged = m_verifiedName != verifiedName;
 		m_verifiedName = verifiedName;
+	}
+	if (state == State::TlsVerified)
+	{
+		m_wasTlsVerified = true;
 	}
 	const auto previous = m_stateAndError.exchange(packedStateAndError(state, error));
 	// also for a reconnect from one verified peer to another (e.g. a reassigned address)
