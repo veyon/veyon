@@ -268,7 +268,11 @@ QStringList TlsPinCollector::updatedPinEntries(const QStringList& configuredEntr
 
 	for (const auto& entry : acceptedEntries)
 	{
-		result.append(entry.pinEntry());
+		// one computer may be accepted twice, e.g. as a location member and by a network range
+		if (result.contains(entry.pinEntry()) == false)
+		{
+			result.append(entry.pinEntry());
+		}
 	}
 
 	return result;
