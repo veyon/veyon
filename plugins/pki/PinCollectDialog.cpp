@@ -46,8 +46,10 @@ PinCollectDialog::PinCollectDialog(ObjectDirectory* directory, const QList<TlsPi
 
 PinCollectDialog::~PinCollectDialog()
 {
-	// running probes end with their timeout; their results are dropped
+	// queued probes are dropped, running ones end within TlsPinCollector::CancelCheckInterval (a reverse
+	// DNS lookup that is already running still completes); their results are dropped
 	*m_cancelled = true;
+	m_threadPool.clear();
 	m_threadPool.waitForDone();
 
 	delete ui;
@@ -202,7 +204,7 @@ void PinCollectDialog::scan()
 			{
 				return;
 			}
-			auto entry = TlsPinCollector::probe(target.host, port, timeout);
+			auto entry = TlsPinCollector::probe(target.host, port, timeout, cancelled.get());
 			if (target.addressIsAuthoritative == false)
 			{
 				// pins of scanned hosts are bound to the name the administrator gave (05-tls.md §5.7)

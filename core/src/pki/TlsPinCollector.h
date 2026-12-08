@@ -7,6 +7,8 @@
 
 #include "TlsClientPolicy.h"
 
+#include <atomic>
+
 // Collecting pins for TLS/PinnedFingerprints (05-tls.md §5.5, 06-pki.md §12, `veyon-cli tls pins
 // collect`): connects to computers, records the key of the certificate each one presents and
 // compares it with the configured pins. This is the administrator's deliberate trust-on-first-use;
@@ -15,6 +17,7 @@ class VEYON_CORE_EXPORT TlsPinCollector
 {
 public:
 	static constexpr int DefaultTimeout = 10000;
+	static constexpr int CancelCheckInterval = 50;
 
 	enum class State {
 		New,		 // no pin for the host yet
@@ -81,8 +84,9 @@ public:
 	[[nodiscard]] static QList<Target> uniqueTargets(const QList<Target>& targets);
 
 	// connects to host:port with TLS (no verification) and returns the presented key, bound to the
-	// normalised target
-	[[nodiscard]] static Entry probe(const QString& host, int port, int timeout = DefaultTimeout);
+	// normalised target; a set cancel flag ends the waits within CancelCheckInterval
+	[[nodiscard]] static Entry probe(const QString& host, int port, int timeout = DefaultTimeout,
+									 const std::atomic_bool* cancelled = nullptr);
 
 	// for a non-authoritative address (05-tls.md §5.7): binds the pin to expectedName (the name the
 	// administrator gave), which the certificate must contain (else Conflict); without an expected
