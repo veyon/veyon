@@ -337,8 +337,9 @@ private Q_SLOTS:
 		cli.keys[QStringLiteral("pc01")] = key('b');
 		cli.keys[QStringLiteral("pc02")] = key('c');
 
-		// a changed key is never replaced without having been reviewed
-		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-changed"), QStringLiteral("pc01")}), Run::Successful);
+		// a changed key is never replaced without having been reviewed, which a script must not take for
+		// success
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-changed"), QStringLiteral("pc01")}), Run::Failed);
 		QCOMPARE(cli.writes, 0);
 		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), QStringList({pc01Old}));
 

@@ -121,8 +121,10 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_help(const QStringList& 
 						"configured pins, \"pins remove\" removes all pins of a computer (this revokes its key). "
 						"Note: as soon as a CA or pins are configured, computers found by network "
 						"discovery that do not speak TLS (e.g. Veyon 4.11) no longer receive credentials (downgrade "
-						"guard). Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, "
-						"5 no computer reachable."));
+						"guard). Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was "
+						"not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, "
+						"3 insufficient privileges, 5 no computer reachable. Computers that can't be reached while "
+						"others can don't change the exit code; they are listed as unreachable."));
 	printExamples(commandLineModuleName(), QStringLiteral("pins"),
 				  {{tr("Show the keys of all computers of a location"), {QStringLiteral("collect"), QStringLiteral("\"Room 1\"")}},
 				   {tr("Pin all new computers"), {QStringLiteral("collect"), QStringLiteral("--accept-new"), QStringLiteral("\"Room 1\"")}},
@@ -290,18 +292,28 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 		return result;
 	}
 
+	// computers an --accept-* option was meant for but whose key is not pinned: a script must not take
+	// that for success (review A4)
+	int skippedCount = 0;
 	QList<TlsPinCollector::Entry> acceptedEntries;
 	for (const auto& entry : std::as_const(entries))
 	{
-		if (entry.acceptable == false)
+		const auto meantForNew = acceptNew && entry.state == TlsPinCollector::State::New;
+		const auto meantForChanged = acceptChanged && entry.state == TlsPinCollector::State::Differs;
+		if (entry.state == TlsPinCollector::State::Conflict || entry.acceptable == false)
 		{
+			if (meantForNew || meantForChanged ||
+				((acceptNew || acceptChanged) && entry.state == TlsPinCollector::State::Conflict))
+			{
+				++skippedCount;
+			}
 			continue;
 		}
-		if (acceptNew && entry.state == TlsPinCollector::State::New)
+		if (meantForNew)
 		{
 			acceptedEntries.append(entry);
 		}
-		else if (acceptChanged && entry.state == TlsPinCollector::State::Differs)
+		else if (meantForChanged)
 		{
 			if (expectedKeys.contains(entry.pinHost))
 			{
@@ -311,6 +323,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 			{
 				info(tr("Not replacing the pin of %1: review the new key and confirm it with --expect %2.")
 						 .arg(entry.pinHost, entry.pinEntry()));
+				++skippedCount;
 			}
 		}
 	}
@@ -321,10 +334,19 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 		return Successful;
 	}
 
+	const auto withSkipped = [this, skippedCount](RunResult result) {
+		if (result == Successful && skippedCount > 0)
+		{
+			error(tr("%n computer(s) not pinned although requested, see above.", "", skippedCount));
+			return Failed;
+		}
+		return result;
+	};
+
 	if (acceptedEntries.isEmpty())
 	{
 		info(tr("No pins to write."));
-		return Successful;
+		return withSkipped(Successful);
 	}
 
 	const auto updatedEntries = TlsPinCollector::updatedPinEntries(VeyonCore::config().tlsPinnedFingerprints(), acceptedEntries);
@@ -334,12 +356,12 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 	}
 	if (dryRun)
 	{
-		return Successful;
+		return withSkipped(Successful);
 	}
 
 	VeyonCore::config().setTlsPinnedFingerprints(updatedEntries);
 
-	return writeConfiguration();
+	return withSkipped(writeConfiguration());
 }
 
 
