@@ -49,7 +49,8 @@ public:
 
 	[[nodiscard]] static Row serverMode(const VeyonConfiguration& configuration);
 	[[nodiscard]] static Row clientMode(const VeyonConfiguration& configuration);
-	[[nodiscard]] static Row trustAnchors(const VeyonConfiguration& configuration);
+	[[nodiscard]] static Row trustAnchors(const VeyonConfiguration& configuration,
+										  const QDateTime& now = QDateTime::currentDateTimeUtc());
 	[[nodiscard]] static Row pins(const VeyonConfiguration& configuration);
 
 	// like TlsClientPolicy::hasTrustAnchor() (a CA or pins, also invalid ones), without parsing and
