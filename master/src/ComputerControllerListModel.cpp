@@ -463,15 +463,19 @@ QImage ComputerControllerListModel::computerDecorationRole(const ComputerControl
 
 QString ComputerControllerListModel::computerToolTipRole(const ComputerController::Pointer& controlInterface) const
 {
-	const QString state(computerStateDescription(controlInterface));
-	const QString name(tr("Name: %1").arg(controlInterface->tileName()));
-	const QString location(tr("Location: %1").arg(controlInterface->computer().location()));
-	const QString host =
-		controlInterface->computer().hostAddress().isNull() ?
-		tr("Hostname: %1").arg(controlInterface->computer().hostName().isEmpty() ? QStringLiteral("&lt;%1&gt;").arg(tr("unknown")) : controlInterface->computer().hostName()) :
-		tr("IP address: %1").arg(controlInterface->computer().hostAddress().toString());
-	const QString user(userInformation(controlInterface));
-	const QString features = activeFeaturesInformation(controlInterface);
+	// rich text: every part is escaped, as names, user names and access control details come from the
+	// computers, the directory or their users
+	const auto state = computerStateDescription(controlInterface).toHtmlEscaped();
+	const auto name = tr("Name: %1").arg(controlInterface->tileName()).toHtmlEscaped();
+	const auto location = tr("Location: %1").arg(controlInterface->computer().location()).toHtmlEscaped();
+	const auto host =
+		(controlInterface->computer().hostAddress().isNull() ?
+			 tr("Hostname: %1")
+				 .arg(controlInterface->computer().hostName().isEmpty() ? QStringLiteral("<%1>").arg(tr("unknown")) : controlInterface->computer().hostName()) :
+			 tr("IP address: %1").arg(controlInterface->computer().hostAddress().toString()))
+			.toHtmlEscaped();
+	const auto user = userInformation(controlInterface).toHtmlEscaped();
+	const auto features = activeFeaturesInformation(controlInterface).toHtmlEscaped();
 	const auto connection = transportInformation(controlInterface);
 	const auto hostAndConnection = connection.isEmpty() ? host : host + QStringLiteral("<br>") + connection;
 

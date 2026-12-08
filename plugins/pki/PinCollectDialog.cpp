@@ -144,7 +144,10 @@ void PinCollectDialog::scan()
 	const auto rangeAddresses = PinCollectTargets::networkRangesAddresses(ui->networkRangesEdit->text(), &errorMessage);
 	if (rangeAddresses.has_value() == false)
 	{
-		QMessageBox::critical(this, windowTitle(), errorMessage);
+		// quotes the entered ranges
+		QMessageBox messageBox(QMessageBox::Critical, windowTitle(), errorMessage, QMessageBox::Ok, this);
+		messageBox.setTextFormat(Qt::PlainText);
+		messageBox.exec();
 		return;
 	}
 

@@ -29,6 +29,17 @@
 
 namespace {
 
+// message boxes of this page name files, computers and certificate subjects: never as rich text
+QMessageBox::StandardButton showPlainTextMessage(QWidget* parent, QMessageBox::Icon icon, const QString& title,
+												 const QString& text,
+												 QMessageBox::StandardButtons buttons = QMessageBox::Ok)
+{
+	QMessageBox messageBox(icon, title, text, buttons, parent);
+	messageBox.setTextFormat(Qt::PlainText);
+	return QMessageBox::StandardButton(messageBox.exec());
+}
+
+
 enum class PinnedKeysColumn {
 	Computer,
 	Fingerprint,
@@ -509,7 +520,7 @@ void ConnectionSecurityPage::importTrustBundle()
 	auto json = readFile(fileName, TrustBundle::MaximumSize, &errorMessage);
 	if (json.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Import trust bundle"), tr("Could not read the file %1: %2").arg(fileName, errorMessage));
+		showPlainTextMessage(this, QMessageBox::Critical, tr("Import trust bundle"), tr("Could not read the file %1: %2").arg(fileName, errorMessage));
 		return;
 	}
 
@@ -518,7 +529,7 @@ void ConnectionSecurityPage::importTrustBundle()
 	json.fill(0);
 	if (bundle.has_value() == false)
 	{
-		QMessageBox::critical(this, tr("Import trust bundle"), tr("The file %1 is not a valid trust bundle.").arg(fileName));
+		showPlainTextMessage(this, QMessageBox::Critical, tr("Import trust bundle"), tr("The file %1 is not a valid trust bundle.").arg(fileName));
 		return;
 	}
 
@@ -542,7 +553,7 @@ void ConnectionSecurityPage::importTrustBundle()
 		text += QStringLiteral("\n\n") + tr("The enrollment information of the bundle is not used by this version.");
 	}
 
-	if (QMessageBox::question(this, tr("Import trust bundle"), text) != QMessageBox::Yes)
+	if (showPlainTextMessage(this, QMessageBox::Question, tr("Import trust bundle"), text, QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
 	{
 		return;
 	}
@@ -562,8 +573,8 @@ void ConnectionSecurityPage::importTrustBundle()
 	resetWidgets();
 	updateStatus(true);
 
-	QMessageBox::information(this, tr("Import trust bundle"),
-							 tr("The trust bundle has been imported. Apply the configuration to save it."));
+	showPlainTextMessage(this, QMessageBox::Information, tr("Import trust bundle"),
+						 tr("The trust bundle has been imported. Apply the configuration to save it."));
 }
 
 
@@ -599,7 +610,7 @@ void ConnectionSecurityPage::addPinFromCertificateFile()
 	const auto data = readFile(fileName, Veyon::Crypto::Certificate::MaximumPemSize, &errorMessage);
 	if (data.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Add from certificate file"), tr("Could not read the file %1: %2").arg(fileName, errorMessage));
+		showPlainTextMessage(this, QMessageBox::Critical, tr("Add from certificate file"), tr("Could not read the file %1: %2").arg(fileName, errorMessage));
 		return;
 	}
 
@@ -615,17 +626,17 @@ void ConnectionSecurityPage::addPinFromCertificateFile()
 
 	if (certificate.has_value() == false)
 	{
-		QMessageBox::critical(this, tr("Add from certificate file"), tr("The file %1 does not contain a valid certificate.").arg(fileName));
+		showPlainTextMessage(this, QMessageBox::Critical, tr("Add from certificate file"), tr("The file %1 does not contain a valid certificate.").arg(fileName));
 		return;
 	}
 
 	// TlsPeerVerifier never accepts such a certificate by pin
 	if (certificate->isCa() || certificate->hasUnsupportedCriticalExtension())
 	{
-		QMessageBox::critical(this, tr("Add from certificate file"),
-							  tr("The certificate in the file %1 cannot be pinned (CA certificate or unsupported "
-								 "critical extension).")
-								  .arg(fileName));
+		showPlainTextMessage(this, QMessageBox::Critical, tr("Add from certificate file"),
+							 tr("The certificate in the file %1 cannot be pinned (CA certificate or unsupported "
+								"critical extension).")
+								 .arg(fileName));
 		return;
 	}
 
@@ -665,8 +676,8 @@ void ConnectionSecurityPage::addPin()
 		const auto configuredPin = TlsClientPolicy::parsePinEntry(configuredEntry);
 		if (configuredPin.has_value() && configuredPin->host == pin->host && configuredPin->spkiSha256 != pin->spkiSha256)
 		{
-			if (QMessageBox::question(this, tr("Add pinned server key"),
-									  tr("A different key is pinned for %1. Do you want to replace it?").arg(pin->host)) !=
+			if (showPlainTextMessage(this, QMessageBox::Question, tr("Add pinned server key"),
+									 tr("A different key is pinned for %1. Do you want to replace it?").arg(pin->host), QMessageBox::Yes | QMessageBox::No) !=
 				QMessageBox::Yes)
 			{
 				return;
@@ -726,7 +737,7 @@ void ConnectionSecurityPage::importRevokedSerials()
 	const auto data = readFile(fileName, Veyon::Crypto::Certificate::MaximumPemSize, &errorMessage);
 	if (data.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Import revoked certificates"), tr("Could not read the file %1: %2").arg(fileName, errorMessage));
+		showPlainTextMessage(this, QMessageBox::Critical, tr("Import revoked certificates"), tr("Could not read the file %1: %2").arg(fileName, errorMessage));
 		return;
 	}
 
@@ -736,7 +747,7 @@ void ConnectionSecurityPage::importRevokedSerials()
 		const auto certificates = Veyon::Crypto::Certificate::chainFromPem(data);
 		if (certificates.has_value() == false)
 		{
-			QMessageBox::critical(this, tr("Import revoked certificates"), tr("The file %1 contains invalid certificates.").arg(fileName));
+			showPlainTextMessage(this, QMessageBox::Critical, tr("Import revoked certificates"), tr("The file %1 contains invalid certificates.").arg(fileName));
 			return;
 		}
 		for (const auto& certificate : *certificates)
@@ -758,8 +769,8 @@ void ConnectionSecurityPage::importRevokedSerials()
 			const auto serial = TlsClientPolicy::normalizedSerialNumber(line);
 			if (serial.isEmpty())
 			{
-				QMessageBox::critical(this, tr("Import revoked certificates"),
-									  tr("Line %1 of the file %2 is not a valid serial number.").arg(lineNumber + 1).arg(fileName));
+				showPlainTextMessage(this, QMessageBox::Critical, tr("Import revoked certificates"),
+									 tr("Line %1 of the file %2 is not a valid serial number.").arg(lineNumber + 1).arg(fileName));
 				return;
 			}
 			serials.append(serial);
@@ -786,13 +797,14 @@ void ConnectionSecurityPage::importRevokedSerials()
 
 	if (newSerials.isEmpty())
 	{
-		QMessageBox::information(this, tr("Import revoked certificates"), tr("The file contains no new serial numbers."));
+		showPlainTextMessage(this, QMessageBox::Information, tr("Import revoked certificates"), tr("The file contains no new serial numbers."));
 		return;
 	}
 
-	if (QMessageBox::question(this, tr("Import revoked certificates"),
-							  tr("Add %n serial number(s) to the revoked certificates?", "", int(newSerials.size())) +
-								  QStringLiteral("\n\n") + newSerials.join(QLatin1Char('\n'))) != QMessageBox::Yes)
+	if (showPlainTextMessage(this, QMessageBox::Question, tr("Import revoked certificates"),
+							 tr("Add %n serial number(s) to the revoked certificates?", "", int(newSerials.size())) +
+								 QStringLiteral("\n\n") + newSerials.join(QLatin1Char('\n')),
+							 QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
 	{
 		return;
 	}
