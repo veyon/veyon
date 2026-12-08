@@ -69,7 +69,8 @@ QString TransportStateInfo::toolTip(TransportState state, TlsError error)
 	{
 		// until the computer is updated (review F5)
 		return tr("Connection: %1").arg(text) + QLatin1Char('\n') +
-			tr("Workaround until the update: TLS/ClientMode \"Disabled\" on this computer (unencrypted connections)");
+			tr("Workaround until the update: TLS/ClientMode \"Disabled\" in the configuration of Veyon Master "
+			   "(unencrypted connections to all computers)");
 	}
 
 	return tr("Connection: %1").arg(text);
@@ -203,7 +204,8 @@ QString TransportStateInfo::summaryText(const Summary& summary)
 	auto text = tr("%n computer(s) without verified identity", nullptr, summary.withoutVerifiedIdentity);
 	// several counts can't be pluralised in one string: phrases, joined by a pattern translators may reorder
 	const auto append = [&text](const QString& phrase) {
-		text = tr("%1, %2", "status bar: computers without verified identity, of them refusing logon passwords")
+		text = tr("%1, %2", "status bar: joins the counts of computers (without verified identity, refusing logon passwords, "
+							"without encryption support)")
 				   .arg(text, phrase);
 	};
 	if (summary.refusingPasswords > 0)

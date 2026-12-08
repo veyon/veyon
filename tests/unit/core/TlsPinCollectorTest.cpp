@@ -123,6 +123,10 @@ private Q_SLOTS:
 		auto ephemeralEntries = QList<TlsPinCollector::Entry>{entry};
 		TlsPinCollector::classify(ephemeralEntries, {});
 		QCOMPARE(ephemeralEntries.constFirst().state, State::Unusable);
+		// a key is pinned for it: still never pinned, but the admin learns that the master refuses it
+		TlsPinCollector::classify(ephemeralEntries, {TlsPin{QStringLiteral("127.0.0.1"), QByteArray(32, 'k')}});
+		QCOMPARE(ephemeralEntries.constFirst().state, State::Unusable);
+		QVERIFY(ephemeralEntries.constFirst().message.contains(QLatin1String("a key is pinned for 127.0.0.1")));
 
 		// Veyon 4.11
 		QTcpServer plainServer;

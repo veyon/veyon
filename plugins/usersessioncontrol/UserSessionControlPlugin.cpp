@@ -81,6 +81,11 @@ QString UserSessionControlPlugin::unavailableReason(Feature::Uid featureUid,
 				// Veyon 4.11 or encryption disabled on it (review F10)
 				firstReason = tr("Computer does not support encrypted connections");
 			}
+			else if (transportState == TransportState::TlsEphemeral)
+			{
+				// nothing to verify: the computer has no host key (review H8)
+				firstReason = tr("Computer has no host key (temporary key)");
+			}
 			else
 			{
 				firstReason = connected == false || transportState == TransportState::Unknown ?

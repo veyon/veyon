@@ -430,6 +430,12 @@ private Q_SLOTS:
 		QCOMPARE(computerController->credentialRefusalReason().isEmpty(), sent);
 		// the master disables the action for computers the rule refuses, with the reason as tooltip
 		QCOMPARE(VeyonCore::featureManager().unavailableReason(userLoginUid(), {computerController}).isEmpty(), sent);
+		if (transportState == TransportState::TlsEphemeral)
+		{
+			// nothing to verify there (review H8)
+			QCOMPARE(VeyonCore::featureManager().unavailableReason(userLoginUid(), {computerController}),
+					 QStringLiteral("Computer has no host key (temporary key)"));
+		}
 		QVERIFY(VeyonCore::featureManager().unavailableReason(userLoginUid(), {}).isEmpty());
 		QVERIFY(VeyonCore::featureManager().unavailableReason(featureByName(QStringLiteral("UserLogoff")).uid(), {computerController}).isEmpty());
 
