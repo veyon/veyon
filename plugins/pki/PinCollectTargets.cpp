@@ -67,7 +67,37 @@ QList<TlsPinCollector::Target> PinCollectTargets::resolve(ObjectDirectory* direc
 
 
 
-void PinCollectTargets::bindNetworkRangeEntry(ObjectDirectory* directory, TlsPinCollector::Entry& entry,
+PinCollectTargets::NetworkRangeHosts PinCollectTargets::networkRangeHosts(ObjectDirectory* directory)
+{
+	NetworkRangeHosts hosts;
+	if (directory == nullptr)
+	{
+		return hosts;
+	}
+
+	hosts.addressesAreAuthoritative = directory->addressesAreAuthoritative();
+	const auto objects = directory->tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::None, {});
+	if (objects.has_value() == false)
+	{
+		hosts.available = false;
+		return hosts;
+	}
+
+	for (const auto& host : *objects)
+	{
+		const auto address = TlsPeerVerifier::normalizedHost(host.hostAddress());
+		if (address.isEmpty() == false)
+		{
+			hosts.byAddress.insert(address, host);
+		}
+	}
+
+	return hosts;
+}
+
+
+
+void PinCollectTargets::bindNetworkRangeEntry(const NetworkRangeHosts& hosts, TlsPinCollector::Entry& entry,
 											  const QString& reverseName)
 {
 	if (entry.spkiSha256.isEmpty() || entry.state == TlsPinCollector::State::Unusable)
@@ -75,60 +105,106 @@ void PinCollectTargets::bindNetworkRangeEntry(ObjectDirectory* directory, TlsPin
 		return;
 	}
 
-	const auto hostsWithAddress = [directory](const QString& address) {
-		auto hosts = directory ? directory->queryObjects(DirectoryObject::Type::Host,
-														 DirectoryObject::Attribute::HostAddress, address) :
-								 DirectoryObjectList{};
-		// queries may match by pattern, compare exactly (names case-insensitive)
-		hosts.erase(std::remove_if(hosts.begin(), hosts.end(), [&](const DirectoryObject& host) {
-			return TlsPeerVerifier::normalizedHost(host.hostAddress()) != TlsPeerVerifier::normalizedHost(address);
-		}),
-					hosts.end());
-		return hosts;
+	const auto offerUnchecked = [&entry](const QString& message) {
+		entry.checkedByDefault = false;
+		entry.message = message;
 	};
 
-	const auto isAuthoritative = [directory](const DirectoryObject& host) {
-		return directory->addressesAreAuthoritative() && host.isAddressAuthoritative();
+	if (hosts.available == false)
+	{
+		offerUnchecked(QStringLiteral("the directory could not be queried, check the computer name"));
+		return;
+	}
+
+	const auto isAuthoritative = [&hosts](const DirectoryObject& host) {
+		return hosts.addressesAreAuthoritative && host.isAddressAuthoritative();
 	};
+	const auto shortName = [](const QString& name) { return name.section(QLatin1Char('.'), 0, 0); };
+	const auto isAddress = [](const QString& name) { return QHostAddress(name).isNull() == false; };
 
 	// the directory lists the computer by this address: the master connects to the address
-	const auto byAddress = hostsWithAddress(entry.host);
-	if (byAddress.isEmpty() == false)
+	const auto address = TlsPeerVerifier::normalizedHost(entry.host);
+	if (const auto host = hosts.byAddress.constFind(address); host != hosts.byAddress.constEnd())
 	{
-		if (isAuthoritative(byAddress.first()) == false)
+		if (isAuthoritative(*host) == false)
 		{
-			TlsPinCollector::bindToCertificateName(entry, {}, byAddress.first().name());
+			TlsPinCollector::bindToCertificateName(entry, {}, host->name());
 			return;
 		}
-		entry.directoryName = byAddress.first().name();
+		entry.directoryName = host->name();
+		return;
+	}
+
+	// a directory that finds its hosts itself (e.g. by scanning): its addresses never get pins (§5.7)
+	if (hosts.addressesAreAuthoritative == false)
+	{
+		TlsPinCollector::bindToCertificateName(entry, {}, {});
 		return;
 	}
 
 	const auto name = TlsPeerVerifier::normalizedHost(reverseName);
-	if (name.isEmpty() || QHostAddress(name).isNull() == false)
+	if (name.isEmpty() || isAddress(name))
 	{
-		entry.checkedByDefault = false;
-		entry.message = QStringLiteral("no name for this address, the pin applies only if Veyon Master connects "
-									   "to the address");
+		offerUnchecked(QStringLiteral("no name for this address, the pin applies only if Veyon Master connects "
+									  "to the address"));
 		return;
 	}
 
-	// the directory may list the computer by its short name instead of the reverse DNS name
-	auto byName = hostsWithAddress(name);
-	const auto shortName = name.section(QLatin1Char('.'), 0, 0);
-	if (byName.isEmpty() && shortName != name)
+	// the directory may list the computer by the reverse DNS name, by its short form, or by a full name
+	// whose short form the reverse DNS name is
+	QList<DirectoryObject> matches;
+	if (const auto host = hosts.byAddress.constFind(name); host != hosts.byAddress.constEnd())
 	{
-		byName = hostsWithAddress(shortName);
+		matches.append(*host);
+	}
+	else if (const auto shortHost = hosts.byAddress.constFind(shortName(name)); shortHost != hosts.byAddress.constEnd())
+	{
+		matches.append(*shortHost);
+	}
+	else
+	{
+		for (auto it = hosts.byAddress.constBegin(); it != hosts.byAddress.constEnd(); ++it)
+		{
+			if (isAddress(it.key()) == false && it.key() != name && shortName(it.key()) == name)
+			{
+				matches.append(it.value());
+			}
+		}
 	}
 
-	if (byName.isEmpty() == false && isAuthoritative(byName.first()) == false)
+	if (matches.size() > 1)
 	{
-		TlsPinCollector::bindToCertificateName(entry, {}, byName.first().name());
+		entry.pinHost = name;
+		offerUnchecked(QStringLiteral("several computers of the directory have this name"));
 		return;
 	}
 
-	entry.pinHost = byName.isEmpty() ? name : TlsPeerVerifier::normalizedHost(byName.first().hostAddress());
-	entry.directoryName = byName.isEmpty() ? QString{} : byName.first().name();
+	if (matches.isEmpty() == false && isAuthoritative(matches.first()) == false)
+	{
+		TlsPinCollector::bindToCertificateName(entry, {}, matches.first().name());
+		return;
+	}
+
+	entry.pinHost = matches.isEmpty() ? name : TlsPeerVerifier::normalizedHost(matches.first().hostAddress());
+	entry.directoryName = matches.isEmpty() ? QString{} : matches.first().name();
+
+	if (matches.isEmpty() && hosts.byAddress.isEmpty() == false)
+	{
+		offerUnchecked(QStringLiteral("the directory does not list this name"));
+		return;
+	}
+
+	// the certificate has to name the computer, too (a stale or forged reverse DNS name otherwise binds
+	// the key to another computer)
+	const auto pinHostShortName = shortName(entry.pinHost);
+	const auto certificateNamesIt = std::find_if(entry.certificateNames.cbegin(), entry.certificateNames.cend(),
+												 [&](const QString& certificateName) {
+		return certificateName == entry.pinHost || shortName(certificateName) == pinHostShortName;
+	});
+	if (certificateNamesIt == entry.certificateNames.cend())
+	{
+		offerUnchecked(QStringLiteral("the certificate is not issued for %1").arg(entry.pinHost));
+	}
 }
 
 

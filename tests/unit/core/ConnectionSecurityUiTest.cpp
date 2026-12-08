@@ -281,17 +281,24 @@ private Q_SLOTS:
 
 	void networkRangePinHost()
 	{
-		const auto bound = [](ObjectDirectory* directory, const QString& reverseName) {
+		const auto bound = [](ObjectDirectory* directory, const QString& reverseName,
+							  const QStringList& certificateNames = {QStringLiteral("pc09.example.org")}) {
 			auto entry = probedEntry(QStringLiteral("10.0.0.9"), key('d'));
-			entry.certificateNames = QStringList{QStringLiteral("pc09.example.org")};
-			PinCollectTargets::bindNetworkRangeEntry(directory, entry, reverseName);
+			entry.certificateNames = certificateNames;
+			PinCollectTargets::bindNetworkRangeEntry(PinCollectTargets::networkRangeHosts(directory), entry, reverseName);
 			return entry;
 		};
 
-		// no directory host: the reverse DNS name, as the master would connect by name
+		// no directory: the (forward-confirmed) reverse DNS name, as the master would connect by name
 		auto entry = bound(nullptr, QStringLiteral("PC09.example.org"));
 		QCOMPARE(entry.pinHost, QStringLiteral("pc09.example.org"));
 		QVERIFY(PinCollectModel::isCheckedByDefault(entry));
+
+		// a name the certificate does not contain (stale or forged reverse DNS): offered, not checked
+		entry = bound(nullptr, QStringLiteral("pc05.example.org"));
+		QCOMPARE(entry.pinHost, QStringLiteral("pc05.example.org"));
+		QVERIFY(PinCollectModel::isCheckable(entry));
+		QVERIFY(PinCollectModel::isCheckedByDefault(entry) == false);
 
 		// no name: pinned for the address, but the administrator has to check it
 		entry = bound(nullptr, {});
@@ -315,10 +322,24 @@ private Q_SLOTS:
 		QCOMPARE(entry.directoryName, QStringLiteral("PC 09"));
 		QVERIFY(PinCollectModel::isCheckedByDefault(entry));
 
-		// scanned hosts are never pinned (05-tls.md §5.7)
+		// the directory lists the full name, the reverse DNS name is the short one
+		FixedObjectDirectory byFullName(true);
+		byFullName.addHost(QStringLiteral("PC 09"), QStringLiteral("pc09.example.org"));
+		entry = bound(&byFullName, QStringLiteral("pc09"));
+		QCOMPARE(entry.pinHost, QStringLiteral("pc09.example.org"));
+		QVERIFY(PinCollectModel::isCheckedByDefault(entry));
+
+		// a name the directory does not list: the pin would apply to no connection
+		entry = bound(&byFullName, QStringLiteral("pc10.example.org"), {QStringLiteral("pc10.example.org")});
+		QVERIFY(PinCollectModel::isCheckedByDefault(entry) == false);
+
+		// scanned hosts are never pinned (05-tls.md §5.7), listed or not
 		FixedObjectDirectory scanned(false);
 		scanned.addHost(QStringLiteral("pc09"), QStringLiteral("10.0.0.9"));
 		entry = bound(&scanned, QStringLiteral("pc09.example.org"));
+		QVERIFY(PinCollectModel::isCheckable(entry) == false);
+		FixedObjectDirectory emptyScanned(false);
+		entry = bound(&emptyScanned, QStringLiteral("pc09.example.org"));
 		QVERIFY(PinCollectModel::isCheckable(entry) == false);
 	}
 

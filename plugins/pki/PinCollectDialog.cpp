@@ -155,6 +155,10 @@ void PinCollectDialog::scan()
 	}
 
 	auto targets = PinCollectTargets::resolve(m_directory, names);
+	if (rangeAddresses->isEmpty() == false)
+	{
+		m_networkRangeHosts = PinCollectTargets::networkRangeHosts(m_directory);
+	}
 	QList<TlsPinCollector::Target> rangeTargets;
 	for (const auto& address : *rangeAddresses)
 	{
@@ -209,7 +213,9 @@ void PinCollectDialog::scan()
 			{
 				// the master connects by name, not by the address found in the range (05-tls.md §5.5)
 				const auto hostName = QHostInfo::fromName(target.host).hostName();
-				if (hostName != target.host)
+				// forward-confirmed only: a reverse DNS answer alone may be stale or forged
+				if (hostName != target.host &&
+					QHostInfo::fromName(hostName).addresses().contains(QHostAddress(target.host)))
 				{
 					reverseName = hostName;
 				}
@@ -240,7 +246,7 @@ void PinCollectDialog::addResult(int generation, TlsPinCollector::Entry entry, b
 	if (fromNetworkRange)
 	{
 		// the directory is used in the GUI thread only
-		PinCollectTargets::bindNetworkRangeEntry(m_directory, entry, reverseName);
+		PinCollectTargets::bindNetworkRangeEntry(m_networkRangeHosts, entry, reverseName);
 	}
 
 	// addresses of network ranges without a Veyon Server are not listed

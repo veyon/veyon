@@ -7,6 +7,7 @@
 #include <QThreadPool>
 
 #include "PinCollectModel.h"
+#include "PinCollectTargets.h"
 
 #include <atomic>
 #include <memory>
@@ -57,6 +58,7 @@ private:
 	ObjectDirectory* m_directory;
 	QList<TlsPin> m_configuredPins;
 	PinCollectModel m_model;
+	PinCollectTargets::NetworkRangeHosts m_networkRangeHosts;
 	QPushButton* m_acceptButton;
 
 	QThreadPool m_threadPool;

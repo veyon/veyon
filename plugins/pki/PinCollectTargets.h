@@ -4,7 +4,9 @@
 #pragma once
 
 #include <QCoreApplication>
+#include <QHash>
 
+#include "DirectoryObject.h"
 #include "pki/TlsPinCollector.h"
 
 #include <optional>
@@ -27,12 +29,25 @@ public:
 	// whole location are shown, but never pinned
 	[[nodiscard]] static QList<TlsPinCollector::Target> resolve(ObjectDirectory* directory, const QStringList& names);
 
+	// the hosts of the directory by normalised address, queried once per scan in the GUI thread, so that
+	// binding a range address needs no directory query (and no DNS lookup) per entry
+	struct NetworkRangeHosts
+	{
+		// false: the directory could not be queried
+		bool available = true;
+		bool addressesAreAuthoritative = true;
+		QHash<QString, DirectoryObject> byAddress = {};
+	};
+	[[nodiscard]] static NetworkRangeHosts networkRangeHosts(ObjectDirectory* directory);
+
 	// binds the key found at an address of a network range to the host Veyon Master connects to
-	// (05-tls.md §5.5): a host of the directory with that address keeps the address (scanned hosts
-	// are never pinned, §5.7); otherwise the reverse DNS name of the address, as the directory gives
-	// it if a host of the directory has that name as address; without a name the address is pinned,
-	// but not checked by default, because it applies only if Veyon Master connects by address
-	static void bindNetworkRangeEntry(ObjectDirectory* directory, TlsPinCollector::Entry& entry, const QString& reverseName);
+	// (05-tls.md §5.5): a host of the directory with that address keeps the address; otherwise the
+	// reverse DNS name of the address (forward-confirmed by the caller), as the directory lists it,
+	// including its short form; scanned hosts and directories with non-authoritative addresses are
+	// never pinned (§5.7); without a name, with a name the directory does not list or that the
+	// certificate does not contain, the row is offered but not checked by default
+	static void bindNetworkRangeEntry(const NetworkRangeHosts& hosts, TlsPinCollector::Entry& entry,
+									  const QString& reverseName);
 
 	// "a.b.c.d/nn" (without network and broadcast address for prefixes up to /30) or
 	// "a.b.c.d-e.f.g.h"; IPv4 only, at most MaximumNetworkRangeSize addresses; std::nullopt and an
