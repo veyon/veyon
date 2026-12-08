@@ -3,6 +3,7 @@
 
 #include <QDBusReply>
 #include <QDateTime>
+#include <QMutex>
 #include <QProcessEnvironment>
 
 #include "LinuxDBusInterfaces.h"
@@ -260,6 +261,11 @@ QString LinuxLogind::currentSessionPath(bool ignoreErrors)
 
 	const auto sessionAuto = QStringLiteral("/org/freedesktop/login1/session/auto");
 	const auto sessionSelf = QStringLiteral("/org/freedesktop/login1/session/self"); // systemd < 243
+
+	// called from connection threads, too (isServerTlsHostKeyPossiblyWithheld())
+	static QMutex cacheMutex;
+	QMutexLocker cacheLocker(&cacheMutex);
+
 	static QString sessionPathFromXdgSessionId;
 
 	static bool hasSessionAuto = false;
