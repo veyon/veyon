@@ -83,6 +83,13 @@ public:
 		return m_state;
 	}
 
+	// VncConnection::connectionSerial() of the current connection, 0 without one
+	quint64 connectionSerial() const
+	{
+		const auto connection = vncConnection();
+		return connection ? connection->connectionSerial() : 0;
+	}
+
 	// transport of the current or last connection attempt (05-tls.md §4.7); a failed connection
 	// with a transport error has the state TransportSecurityFailed
 	TransportState transportState() const

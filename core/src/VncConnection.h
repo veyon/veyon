@@ -78,6 +78,13 @@ public:
 		return state() == State::Connected && isRunning();
 	}
 
+	// unique for every established connection of any VncConnection (0: never connected), so that a
+	// reconnect is noticed even if the state is read only after it (Connected → … → Connected)
+	quint64 connectionSerial() const
+	{
+		return m_connectionSerial;
+	}
+
 	const QString& host() const
 	{
 		return m_host;
@@ -303,6 +310,7 @@ private:
 
 	// states and flags
 	std::atomic<State> m_state;
+	std::atomic<quint64> m_connectionSerial{0};
 	std::atomic<FramebufferState> m_framebufferState;
 	QAtomicInt m_controlFlags;
 

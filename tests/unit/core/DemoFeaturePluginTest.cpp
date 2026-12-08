@@ -567,6 +567,39 @@ private Q_SLOTS:
 		QCOMPARE(worker.replies.size(), 2);
 	}
 
+	// a worker started by a repeated StartDemoServer (the previous one crashed or was killed) reports
+	// its new key unasked, without request id, so that the master asks again (review D1)
+	void workerReportsNewKeyUnasked()
+	{
+		if (claimFreshWorker(WorkerState::DemoServer) == false)
+		{
+			QSKIP("needs a demo plugin with unused worker state - run this test function on its own");
+		}
+
+		if (VeyonCore::isTlsAvailable() == false)
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+
+		const auto demoServerPort = unusedPort();
+		QVERIFY(demoServerPort > 0);
+
+		TestWorker worker;
+		sendStartDemoServer(worker, demoServerPort, true, {});
+
+		QCOMPARE(worker.replies.size(), 1);
+		const FeatureMessage reply{worker.replies.constFirst()};
+		QCOMPARE(reply.command<Command>(), Command::ReportDemoServerStatus);
+		QCOMPARE(reply.arguments().keys(), QStringList({argumentKey(Argument::DemoServerCertificatePin)}));
+		const auto pin = reply.argument(Argument::DemoServerCertificatePin).toString();
+		QVERIFY(TlsClientPolicy::parseFingerprint(pin).has_value());
+		QCOMPARE(presentedPin(demoServerPort), pin);
+
+		// the same worker repeated without request id: nothing new to report
+		sendStartDemoServer(worker, demoServerPort, true, {});
+		QCOMPARE(worker.replies.size(), 1);
+	}
+
 	void serverPassesOnOnlyPinOrError()
 	{
 		TestServer server;

@@ -32,8 +32,11 @@ public:
 
 	// the connection to the demo server host, at the start and whenever its state or transport changes;
 	// the transport is only taken into account while connected, since a disconnected or reconnecting
-	// connection still reports the transport of its last attempt (review F4)
-	void setConnectionState(VncConnection::State connectionState, TransportState transportState);
+	// connection still reports the transport of its last attempt (review F4); a changed connection serial
+	// (ComputerController::connectionSerial(), 0: unknown) is a reconnect, also if the state was read as
+	// Connected each time
+	void setConnectionState(VncConnection::State connectionState, TransportState transportState,
+							quint64 connectionSerial = 0);
 
 	// the computer that shares its screen, named in the messages
 	void setHostName(const QString& hostName)
@@ -120,6 +123,7 @@ private:
 	State m_state{State::Waiting};
 	const int m_timeout;
 	VncConnection::State m_connectionState{VncConnection::State::Disconnected};
+	quint64 m_connectionSerial{0};
 	bool m_pinRequested{false};
 	QString m_hostName;
 	QString m_pin;
