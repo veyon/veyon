@@ -392,7 +392,9 @@ void MainWindow::updateTransportInformation()
 						computerController->isPlainLoopbackTransport()});
 	}
 
-	m_securityStatusButton->setSummary(TransportStateInfo::summarize(entries, policy));
+	const auto logonAuthentication =
+		VeyonCore::config().authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication;
+	m_securityStatusButton->setSummary(TransportStateInfo::summarize(entries, policy, logonAuthentication));
 
 	// actions that need verified connection security
 	const auto targetComputerControllers = m_master.filteredComputerControllers();

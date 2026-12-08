@@ -153,7 +153,8 @@ bool TransportStateInfo::lacksVerifiedIdentity(TransportState state, bool plainL
 
 
 
-TransportStateInfo::Summary TransportStateInfo::summarize(const QList<Entry>& entries, const TlsClientPolicy& policy)
+TransportStateInfo::Summary TransportStateInfo::summarize(const QList<Entry>& entries, const TlsClientPolicy& policy,
+														  bool logonAuthentication)
 {
 	Summary summary;
 
@@ -166,7 +167,9 @@ TransportStateInfo::Summary TransportStateInfo::summarize(const QList<Entry>& en
 
 		++summary.withoutVerifiedIdentity;
 
-		if (entry.state == TransportState::Failed || VncClientTransport::allowsLogonCredentials(entry.state, policy) == false)
+		// a failed computer is not connected, so nothing is sent to it anyway
+		if (logonAuthentication && entry.state != TransportState::Failed &&
+			VncClientTransport::allowsLogonCredentials(entry.state, policy) == false)
 		{
 			++summary.refusingPasswords;
 		}

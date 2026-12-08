@@ -176,23 +176,28 @@ private Q_SLOTS:
 								   {TransportState::PlainFallback, false},
 								   {TransportState::Failed, false}};
 
-		// default: no trust anchor, Auto: unverified and plain connections get the logon password;
-		// only the failed one does not
+		// default: no trust anchor, Auto: unverified and plain connections get the logon password; the
+		// failed one is not connected and so refuses nothing
 		auto summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, false));
 		QCOMPARE(summary.withoutVerifiedIdentity, 3);
-		QCOMPARE(summary.refusingPasswords, 1);
+		QCOMPARE(summary.refusingPasswords, 0);
 
-		// a trust anchor: all of them refuse
+		// a trust anchor: all connected ones refuse
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, true));
 		QCOMPARE(summary.withoutVerifiedIdentity, 3);
-		QCOMPARE(summary.refusingPasswords, 3);
+		QCOMPARE(summary.refusingPasswords, 2);
 
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Never, false));
-		QCOMPARE(summary.refusingPasswords, 3);
+		QCOMPARE(summary.refusingPasswords, 2);
 
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Always, true));
 		QCOMPARE(summary.withoutVerifiedIdentity, 3);
-		QCOMPARE(summary.refusingPasswords, 1);
+		QCOMPARE(summary.refusingPasswords, 0);
+
+		// key file authentication: no logon password is ever sent, so none is refused
+		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Never, true), false);
+		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.refusingPasswords, 0);
 
 		// all verified (or not known): nothing to show
 		summary = TransportStateInfo::summarize({{TransportState::TlsVerified, false}, {TransportState::Unknown, false}},

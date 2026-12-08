@@ -70,8 +70,9 @@ public:
 	static bool lacksVerifiedIdentity(TransportState state, bool plainLoopback);
 
 	// Unknown (offline, connecting) and plain loopback do not count; "refusing" are the counted
-	// computers the logon rule (05-tls.md §6) sends no password to
-	static Summary summarize(const QList<Entry>& entries, const TlsClientPolicy& policy);
+	// connected computers the logon rule (05-tls.md §6) sends no password to, only counted with logon
+	// authentication (with key files nothing is refused)
+	static Summary summarize(const QList<Entry>& entries, const TlsClientPolicy& policy, bool logonAuthentication = true);
 
 	// "N computers without verified identity[, M refuse logon passwords]"; empty without computers
 	static QString summaryText(const Summary& summary);
