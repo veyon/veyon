@@ -636,6 +636,10 @@ void VncClientTransport::resumeDecryption()
 	// read; this thread has no event loop, and waitForReadyRead() only waits for new network data
 	if (m_socket->bytesAvailable() <= 0 && m_socket->encryptedBytesAvailable() > 0)
 	{
+		// the queued call is posted only by a read that the buffer could not satisfy completely, which the
+		// last read need not have been; peeking at the empty buffer makes sure it is posted
+		char byte = 0;
+		m_socket->peek(&byte, 1);
 		QCoreApplication::sendPostedEvents(m_socket.get(), QEvent::MetaCall);
 	}
 }
