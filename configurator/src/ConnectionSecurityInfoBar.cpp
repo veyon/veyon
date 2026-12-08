@@ -53,7 +53,7 @@ ConnectionSecurityInfoBar::~ConnectionSecurityInfoBar()
 
 
 
-void ConnectionSecurityInfoBar::update(const VeyonConfiguration& configuration)
+void ConnectionSecurityInfoBar::updateFromConfiguration(const VeyonConfiguration& configuration)
 {
 	// with the policy Never no password is sent (Logon fails instead)
 	ui->textLabel->setText(text(configuration.authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication &&
