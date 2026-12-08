@@ -117,6 +117,12 @@ public:
 		return m_transport.error();
 	}
 
+	// see VncClientTransport::stateAndError()
+	std::pair<TransportState, TlsError> transportStateAndError() const
+	{
+		return m_transport.stateAndError();
+	}
+
 	// see VncClientTransport::isDowngradeSuspected(); for the authentication hook
 	bool isDowngradeSuspected() const
 	{
