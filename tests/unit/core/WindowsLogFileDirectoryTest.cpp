@@ -218,7 +218,7 @@ private Q_SLOTS:
 		// %ProgramData%\Veyon\logs as a junction
 		const auto parent = canonicalPath(directory, QStringLiteral("Veyon"));
 		QVERIFY(createDirectory(parent, QStringLiteral("O:BA")));
-		const auto systemLink = parent + QStringLiteral("/logs");
+		const QString systemLink = parent + QStringLiteral("/logs");
 		QVERIFY(createJunction(systemLink, target));
 
 		const auto systemResult = WindowsLogFileDirectory::prepareSystemDirectory(systemLink);
@@ -292,7 +292,7 @@ private Q_SLOTS:
 		QVERIFY(directory.isValid());
 		const auto parent = canonicalPath(directory, QStringLiteral("Veyon"));
 		QVERIFY(createDirectory(parent, QStringLiteral("O:BA")));
-		const auto path = parent + QStringLiteral("/logs");
+		const QString path = parent + QStringLiteral("/logs");
 		QVERIFY(createDirectory(path, QStringLiteral("O:%1").arg(userSid)));
 		QCOMPARE(ownerOf(path), userSid);
 

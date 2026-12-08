@@ -556,12 +556,12 @@ private Q_SLOTS:
 		}
 
 		// a self-signed leaf followed by garbage counts as CA-issued as well (can't tell)
-		const auto selfSignedWithGarbage = selfSigned.toPem() + QByteArrayLiteral("-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n");
+		const QByteArray selfSignedWithGarbage = selfSigned.toPem() + QByteArrayLiteral("-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n");
 		writeCertificateFile(selfSignedWithGarbage);
 		QCOMPARE(TlsDefaultHostCertificate::provision(*m_configuration, m_hostIdentity, m_now), Result::KeptCaIssued);
 
 		// oversized: not read at all
-		const auto huge = leaf.toPem() + QByteArray(Certificate::MaximumPemSize, ' ');
+		const QByteArray huge = leaf.toPem() + QByteArray(Certificate::MaximumPemSize, ' ');
 		writeCertificateFile(huge);
 		QCOMPARE(TlsHostCredentials::status(*m_configuration, m_now).fileState, TlsHostCredentials::FileState::Oversized);
 		QCOMPARE(TlsDefaultHostCertificate::provision(*m_configuration, m_hostIdentity, m_now), Result::Failed);

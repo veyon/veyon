@@ -85,8 +85,8 @@ void PathsSafeJoinTest::safeJoinRejectsSymlinkEscape()
 	QTemporaryDir temporaryDir;
 	QVERIFY(temporaryDir.isValid());
 
-	const auto baseDir = temporaryDir.path() + QStringLiteral("/base");
-	const auto outsideDir = temporaryDir.path() + QStringLiteral("/outside");
+	const QString baseDir = temporaryDir.path() + QStringLiteral("/base");
+	const QString outsideDir = temporaryDir.path() + QStringLiteral("/outside");
 	QVERIFY(QDir().mkpath(baseDir));
 	QVERIFY(QDir().mkpath(outsideDir));
 	QVERIFY(QFile::link(outsideDir, baseDir + QStringLiteral("/link")));
