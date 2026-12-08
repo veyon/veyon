@@ -323,6 +323,14 @@ private Q_SLOTS:
 		QCOMPARE(cli.plugin.exitCode(Run::InvalidArguments), 2);
 		QCOMPARE(cli.writes, 1);
 
+		// entries that can't be parsed have no host: --invalid removes them, and only them
+		const QString bare = fingerprint('d');
+		const QString malformed = QStringLiteral("pc03=sha256:1234");
+		VeyonCore::config().setTlsPinnedFingerprints({pc02, bare, malformed});
+		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("--invalid")}), Run::Successful);
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), QStringList({pc02}));
+		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("--invalid")}), Run::Failed);
+
 		cli.writeResult = PkiPlugin::WriteResult::InsufficientPrivileges;
 		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("pc02.school.example")}), Run::InsufficientPrivileges);
 		QCOMPARE(cli.plugin.exitCode(Run::InsufficientPrivileges), 3);
@@ -337,8 +345,9 @@ private Q_SLOTS:
 		cli.keys[QStringLiteral("pc01")] = key('b');
 		cli.keys[QStringLiteral("pc02")] = key('c');
 
-		// a changed key is never replaced without having been reviewed
-		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-changed"), QStringLiteral("pc01")}), Run::Successful);
+		// a changed key is never replaced without having been reviewed, which a script must not take for
+		// success
+		QCOMPARE(cli.pins({QStringLiteral("collect"), QStringLiteral("--accept-changed"), QStringLiteral("pc01")}), Run::Failed);
 		QCOMPARE(cli.writes, 0);
 		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), QStringList({pc01Old}));
 
