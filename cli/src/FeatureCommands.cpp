@@ -253,8 +253,7 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 
 	QEventLoop eventLoop;
 	connect(&timeoutTimer, &QTimer::timeout, &eventLoop, &QEventLoop::quit);
-	connect(computerController.data(), &ComputerController::stateChanged, this,
-			[&]() {
+	const auto checkState = [&]() {
 		// a transport security failure (e.g. a computer without encrypted connections) does not go away
 		// with the retries of the connection, unlike a failed handshake (e.g. a network problem)
 		if (computerController->state() == ComputerController::State::Connected ||
@@ -263,7 +262,10 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 		{
 			eventLoop.quit();
 		}
-	});
+	};
+	// a lasting error after handshake-failed only changes the transport state
+	connect(computerController.data(), &ComputerController::stateChanged, this, checkState);
+	connect(computerController.data(), &ComputerController::transportStateChanged, this, checkState);
 
 	eventLoop.exec();
 

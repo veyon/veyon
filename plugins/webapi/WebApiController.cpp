@@ -192,8 +192,7 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 
 	connect(&authenticationTimeoutTimer, &QTimer::timeout, &eventLoop,
 			[&eventLoop]() { eventLoop.exit(ResultAuthTimedOut); });
-	connect(connection->controlInterface().data(), &ComputerController::stateChanged, &eventLoop,
-			[&connection, &eventLoop]() { // clazy:exclude=lambda-in-connect
+	const auto checkState = [&connection, &eventLoop]() {
 		switch (connection->controlInterface()->state())
 		{
 		case ComputerController::State::AuthenticationFailed:
@@ -212,7 +211,12 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 		default:
 			break;
 		}
-	});
+	};
+	// a lasting error after handshake-failed only changes the transport state
+	connect(connection->controlInterface().data(), &ComputerController::stateChanged, &eventLoop,
+			checkState); // clazy:exclude=lambda-in-connect
+	connect(connection->controlInterface().data(), &ComputerController::transportStateChanged, &eventLoop,
+			checkState); // clazy:exclude=lambda-in-connect
 
 	authenticationTimeoutTimer.start(authTimeout);
 
