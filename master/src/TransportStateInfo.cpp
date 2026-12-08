@@ -65,6 +65,13 @@ QString TransportStateInfo::toolTip(TransportState state, TlsError error)
 		text += QStringLiteral(" – %1 (%2)").arg(tlsErrorMessage(error), tlsErrorCode(error));
 	}
 
+	if (state == TransportState::Failed && error == TlsError::TlsRequiredPeerPlain)
+	{
+		// until the computer is updated (review F5)
+		return tr("Connection: %1").arg(text) + QLatin1Char('\n') +
+			tr("Workaround until the update: TLS/ClientMode \"Disabled\" on this computer (unencrypted connections)");
+	}
+
 	return tr("Connection: %1").arg(text);
 }
 

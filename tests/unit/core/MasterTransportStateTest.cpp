@@ -106,6 +106,10 @@ private Q_SLOTS:
 		}
 		QVERIFY(TransportStateInfo::toolTip(TransportState::Failed, TlsError::Expired)
 					.contains(QLatin1String("certificate expired")));
+		// the workaround for computers without encrypted connections
+		QVERIFY(TransportStateInfo::toolTip(TransportState::Failed, TlsError::TlsRequiredPeerPlain)
+					.contains(QLatin1String("TLS/ClientMode \"Disabled\"")));
+		QVERIFY(TransportStateInfo::toolTip(TransportState::Failed, TlsError::PinMismatch).contains(QLatin1String("ClientMode")) == false);
 	}
 
 	void tlsBackendProblem()
