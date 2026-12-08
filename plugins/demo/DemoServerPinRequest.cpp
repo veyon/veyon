@@ -31,14 +31,25 @@ DemoServerPinRequest::DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, 
 
 
 
-void DemoServerPinRequest::setConnectionState(VncConnection::State connectionState, TransportState transportState)
+void DemoServerPinRequest::setConnectionState(VncConnection::State connectionState, TransportState transportState,
+											  quint64 connectionSerial)
 {
-	const auto reconnected = m_connectionState != VncConnection::State::Connected &&
-		connectionState == VncConnection::State::Connected;
+	auto reconnected = false;
+	if (connectionSerial != 0)
+	{
+		reconnected = m_connectionSerial != 0 && connectionSerial != m_connectionSerial;
+		m_connectionSerial = connectionSerial;
+	}
+	else
+	{
+		reconnected = m_connectionState != VncConnection::State::Connected &&
+			connectionState == VncConnection::State::Connected;
+	}
 	m_connectionState = connectionState;
 
-	// a restarted demo server worker has a new key (follow-up N1)
-	if (m_state == State::Ready && reconnected && m_pin.isEmpty() == false)
+	// a restarted demo server worker has a new key (follow-up N1); a reconnect during a refresh asks
+	// the new connection again, before the timeout of the first one keeps the old pin (review D2)
+	if ((m_state == State::Ready || m_state == State::Refreshing) && reconnected && m_pin.isEmpty() == false)
 	{
 		refresh();
 		return;
@@ -86,6 +97,19 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 
 void DemoServerPinRequest::handleServerStatus(const QString& requestId, const QString& pin, DemoTls::ServerError error)
 {
+	// a demo server worker that was restarted without a reconnect (e.g. after a crash) reports its new key
+	// unasked: a reason to ask for the pin, never the pin itself (review D1)
+	if (requestId.isEmpty())
+	{
+		if (m_state == State::Ready && m_pin.isEmpty() == false && error == DemoTls::ServerError::None &&
+			pin != m_pin)
+		{
+			vDebug() << "demo server reported a new key";
+			refresh();
+		}
+		return;
+	}
+
 	if (m_state != State::Waiting && m_state != State::Refreshing)
 	{
 		return;

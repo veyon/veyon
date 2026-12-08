@@ -798,6 +798,13 @@ void VncConnection::closeConnection()
 
 void VncConnection::setState(State state)
 {
+	static std::atomic<quint64> lastConnectionSerial{0};
+
+	if (state == State::Connected && m_state != State::Connected)
+	{
+		m_connectionSerial = ++lastConnectionSerial;
+	}
+
 	if (m_state.exchange(state) != state)
 	{
 		Q_EMIT stateChanged();

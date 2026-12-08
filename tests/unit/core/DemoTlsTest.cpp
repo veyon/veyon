@@ -734,6 +734,57 @@ private Q_SLOTS:
 		QCOMPARE(failedSpy.count(), 0);
 	}
 
+	// a reconnect is told by the connection serial, also if the state was read as Connected each time, and
+	// one during a refresh asks the new connection (review D2); a new key reported unasked makes the
+	// request ask again (review D1)
+	void pinRequestNoticesEveryReconnectAndNewKey()
+	{
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+
+		const auto newCredentials = DemoTls::generateServerCredentials();
+		QVERIFY(newCredentials.has_value());
+
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer, 300);
+		QSignalSpy statusRequestedSpy(&request, &DemoServerPinRequest::statusRequested);
+
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified, 7);
+		request.handleServerStatus(request.requestId(), m_credentials->pin, DemoTls::ServerError::None);
+		QVERIFY(request.isReady());
+
+		// the same connection asks for nothing
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified, 7);
+		QCOMPARE(statusRequestedSpy.count(), 0);
+
+		// Connected → Disconnected → Connected before the state was read again
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified, 8);
+		QCOMPARE(statusRequestedSpy.count(), 1);
+		const auto firstRefreshId = request.requestId();
+
+		// another reconnect while refreshing: asked again with a new id and a new timeout
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified, 9);
+		QCOMPARE(statusRequestedSpy.count(), 2);
+		QVERIFY(request.requestId() != firstRefreshId);
+		request.handleServerStatus(firstRefreshId, newCredentials->pin, DemoTls::ServerError::None);
+		QVERIFY(request.isReady() == false);
+		request.handleServerStatus(request.requestId(), m_credentials->pin, DemoTls::ServerError::None);
+		QVERIFY(request.isReady());
+
+		// the same key reported unasked changes nothing, a new one makes the request ask again
+		request.handleServerStatus({}, m_credentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(statusRequestedSpy.count(), 2);
+		QVERIFY(request.isReady());
+		request.handleServerStatus({}, newCredentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(statusRequestedSpy.count(), 3);
+		QVERIFY(request.isReady() == false);
+		// the unasked pin is never taken
+		QCOMPARE(request.pin(), m_credentials->pin);
+		request.handleServerStatus(request.requestId(), newCredentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(request.pin(), newCredentials->pin);
+	}
+
 	void pinRequestPlain()
 	{
 		// 4.11 demo server host (plain connection): plain demo

@@ -925,7 +925,8 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 		const auto updateConnectionState = [request, controller]() {
 			if (controller)
 			{
-				request->setConnectionState(controller->state(), controller->transportState());
+				request->setConnectionState(controller->state(), controller->transportState(),
+											controller->connectionSerial());
 			}
 		};
 		connect(controller, &ComputerController::stateChanged, request, updateConnectionState);
@@ -996,6 +997,7 @@ bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const Feat
 	const auto certificateRequested = message.argument(Argument::DemoServerCertificateRequested).toBool();
 
 	auto error = DemoTls::ServerError::None;
+	const auto newDemoServer = m_demoServer == nullptr;
 
 	if (m_demoServer == nullptr)
 	{
@@ -1053,6 +1055,16 @@ bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const Feat
 	const auto requestId = message.argument(Argument::DemoServerRequestId).toString();
 	if (requestId.isEmpty())
 	{
+		// a new worker (the previous one crashed or was killed) has a new key: tell masters that already
+		// know the old one, without a request id, so that they ask again (review D1); only over TLS,
+		// which 4.11 masters never use
+		if (newDemoServer && certificateRequested && error == DemoTls::ServerError::None &&
+			m_demoServerCertificatePin.isEmpty() == false)
+		{
+			FeatureMessage newKey{m_demoServerFeature.uid(), FeatureCommand::ReportDemoServerStatus};
+			newKey.addArgument(Argument::DemoServerCertificatePin, m_demoServerCertificatePin);
+			return worker.sendFeatureMessageReply(newKey);
+		}
 		return true;
 	}
 
