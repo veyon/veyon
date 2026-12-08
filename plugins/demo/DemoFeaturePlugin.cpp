@@ -863,16 +863,28 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 		});
 	});
 
-	// visible state instead of a log line only: a non-modal warning
-	connect(request, &DemoServerPinRequest::startedWithoutTls, this, [&master](const QString& message) {
-		QTimer::singleShot(0, &master, [&master, message]() {
-			auto messageBox = new QMessageBox(QMessageBox::Warning, tr("Demo without encryption"), message, QMessageBox::Ok,
-											  master.mainWindow());
-			messageBox->setAttribute(Qt::WA_DeleteOnClose);
-			// the message names a computer
-			messageBox->setTextFormat(Qt::PlainText);
-			messageBox->setWindowModality(Qt::NonModal);
-			messageBox->show();
+	// visible state instead of a log line only: a non-modal warning, once per demo server host while the
+	// master runs and in one box, so that repeated demo starts don't pile up boxes
+	connect(request, &DemoServerPinRequest::startedWithoutTls, this, [this, &master](const QString& message) {
+		QTimer::singleShot(0, this, [this, &master, message]() {
+			if (m_plainDemoWarnings.contains(message))
+			{
+				return;
+			}
+			m_plainDemoWarnings.insert(message);
+
+			if (m_plainDemoWarning.isNull())
+			{
+				m_plainDemoWarning = new QMessageBox(QMessageBox::Warning, tr("Demo without encryption"), {},
+													 QMessageBox::Ok, master.mainWindow());
+				m_plainDemoWarning->setAttribute(Qt::WA_DeleteOnClose);
+				// the message names a computer
+				m_plainDemoWarning->setTextFormat(Qt::PlainText);
+				m_plainDemoWarning->setWindowModality(Qt::NonModal);
+			}
+			m_plainDemoWarning->setText(message);
+			m_plainDemoWarning->show();
+			m_plainDemoWarning->raise();
 		});
 	});
 
