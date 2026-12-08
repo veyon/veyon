@@ -274,6 +274,27 @@ if(WITH_TESTS)
 				ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:kldap-light>")
 		endif()
 
+		# the test buttons don't test a changed bind password before it is stored (review A1)
+		add_executable(LdapConfigurationPageTest
+			LdapConfigurationPageTest.cpp
+			ModalDriver.h
+			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapBrowseDialog.cpp
+			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapBrowseModel.cpp
+			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapClient.cpp
+			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapConfiguration.cpp
+			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapConfigurationPage.cpp
+			${CMAKE_SOURCE_DIR}/plugins/ldap/LdapDirectory.cpp
+			)
+		set_default_target_properties(LdapConfigurationPageTest)
+		target_include_directories(LdapConfigurationPageTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/ldap
+			${CMAKE_SOURCE_DIR}/plugins/vncserver/external ${Ldap_INCLUDE_DIRS})
+		target_link_libraries(LdapConfigurationPageTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core kldap-light)
+		add_test(NAME LdapConfigurationPageTest COMMAND LdapConfigurationPageTest)
+		if(VEYON_BUILD_WINDOWS)
+			set_tests_properties(LdapConfigurationPageTest PROPERTIES
+				ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:kldap-light>")
+		endif()
+
 		# search status: result codes, timeouts, lost connections (fail-closed queries)
 		add_executable(LdapClientQueryTest
 			LdapClientQueryTest.cpp
