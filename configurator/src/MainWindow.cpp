@@ -156,8 +156,9 @@ void MainWindow::apply()
 		if (secretField->applyPendingChange() == false)
 		{
 			QMessageBox::critical(this, tr("Veyon Configurator"),
-								  tr("Could not save a secret in the secure secret storage. Please check "
-									 "the log file for details."));
+								  tr("Could not save a secret in the secure secret storage. Secrets changed "
+									 "before it may already have been saved, the configuration was not saved. "
+									 "Please check the log file for details."));
 			return;
 		}
 	}

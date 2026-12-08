@@ -74,7 +74,17 @@ private:
 			return true;
 		}
 
+		std::optional<bool> secretExists(const QString& key) override
+		{
+			if (m_existsUnknown)
+			{
+				return {};
+			}
+			return m_secrets.find(key) != m_secrets.end();
+		}
+
 		bool m_failWrites = false;
+		bool m_existsUnknown = false;
 		std::map<QString, SecureBuffer> m_secrets;
 	};
 
@@ -122,6 +132,7 @@ private Q_SLOTS:
 	{
 		m_secrets.m_secrets.clear();
 		m_secrets.m_failWrites = false;
+		m_secrets.m_existsUnknown = false;
 		m_configuration.removeValue(QStringLiteral("Password"), QStringLiteral("SecretFieldTest"));
 		setPrivileged(true);
 	}
@@ -151,6 +162,19 @@ private Q_SLOTS:
 
 		QCOMPARE(field.state(), SecretField::State::StoredSecurely);
 		QCOMPARE(field.stateText(), QStringLiteral("stored securely"));
+		QVERIFY(field.removeButton()->isEnabled());
+	}
+
+	void unreadable()
+	{
+		m_secrets.m_existsUnknown = true;
+
+		SecretField field;
+		Configuration::UiMapping::initWidgetFromProperty(*m_property, &field);
+
+		// not shown as "not set": it may be stored, and removing it stays possible
+		QCOMPARE(field.state(), SecretField::State::Unreadable);
+		QVERIFY(field.changeButton()->isEnabled());
 		QVERIFY(field.removeButton()->isEnabled());
 	}
 

@@ -67,6 +67,7 @@ QString SecretField::stateText() const
 	case State::StoredSecurely: return tr("stored securely");
 	case State::LegacyValue: return tr("legacy value, will be migrated");
 	case State::Unknown: return tr("requires administrator privileges");
+	case State::Unreadable: return tr("stored, but not readable");
 	case State::NotRegistered: return tr("not available");
 	}
 
@@ -219,7 +220,8 @@ void SecretField::updateState()
 	else
 	{
 		const auto reference = SecretPropertyRegistry::ownReference(*m_property);
-		m_state = SecretStore::exists(reference.key()).value_or(false) ? State::StoredSecurely : State::NotSet;
+		const auto exists = SecretStore::exists(reference.key());
+		m_state = exists.has_value() ? (*exists ? State::StoredSecurely : State::NotSet) : State::Unreadable;
 	}
 }
 
@@ -239,7 +241,7 @@ void SecretField::updateWidgets()
 	m_changeButton->setEnabled(editable);
 	m_removeButton->setEnabled(editable && m_pendingChange != PendingChange::Remove &&
 							   (m_pendingChange == PendingChange::Store || m_state == State::StoredSecurely ||
-								m_state == State::LegacyValue));
+								m_state == State::LegacyValue || m_state == State::Unreadable));
 
 	if (SecretStore::isAvailable() == false)
 	{

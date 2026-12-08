@@ -19,7 +19,9 @@ class Property;
 // stored, never displays or reads back the secret itself. Change… asks for the new value twice,
 // Remove deletes it; both only take effect when the configuration is applied
 // (applyPendingChange(), called by the configurator before it saves the configuration). Without
-// access to the SecretStore (configurator not elevated) the widget is disabled.
+// access to the SecretStore (configurator not elevated) the widget is disabled. The entered value
+// is wiped from the UTF-8 copy handed to the SecretStore, not from QLineEdit's internal buffers
+// (QLineEdit offers no way to do that).
 class VEYON_CORE_EXPORT SecretField : public QWidget
 {
 	Q_OBJECT
@@ -32,6 +34,9 @@ public:
 		LegacyValue,
 		// unprivileged: whether the secret is stored can't be told
 		Unknown,
+		// privileged, but the SecretStore could not tell whether the secret is stored (e.g. an
+		// unreadable entry); removing it stays possible
+		Unreadable,
 		// the property is not registered with its secret key (03-secretstore-config.md §3a)
 		NotRegistered,
 	};
