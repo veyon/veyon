@@ -28,6 +28,8 @@
 #include "platform/Platform.h"
 #include "platform/SessionFunctions.h"
 
+#include <algorithm>
+
 
 DemoFeaturePlugin::DemoFeaturePlugin(QObject* parent) :
 	QObject(parent),
@@ -948,9 +950,13 @@ void DemoFeaturePlugin::addDemoServerStatusReceiver(const MessageContext& messag
 		return;
 	}
 
-	m_demoServerStatusReceivers.removeIf([&messageContext](const MessageContext& receiver) {
+	const auto isStaleOrSameReceiver = [&messageContext](const MessageContext& receiver) {
 		return receiver.ioDevice() == nullptr || receiver.ioDevice() == messageContext.ioDevice();
-	});
+	};
+	// QList::removeIf() needs Qt 6.1
+	m_demoServerStatusReceivers.erase(std::remove_if(m_demoServerStatusReceivers.begin(),
+													 m_demoServerStatusReceivers.end(), isStaleOrSameReceiver),
+									  m_demoServerStatusReceivers.end());
 
 	if (m_demoServerStatusReceivers.size() >= MaximumDemoServerStatusReceivers)
 	{

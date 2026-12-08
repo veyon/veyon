@@ -5,6 +5,8 @@
 
 #include "DemoServerPinRequest.h"
 
+#include <algorithm>
+
 
 DemoServerPinRequest::DemoServerPinRequest(VeyonCore::TlsClientMode clientMode, int timeout, QObject* parent) :
 	QObject(parent),
@@ -186,9 +188,13 @@ void DemoServerPinRequest::removeComputerControllers(const ComputerControllerLis
 		}
 	}
 
-	m_pendingDemoClientStarts.removeIf([](const DemoClientStart& demoClientStart) {
+	const auto hasNoComputers = [](const DemoClientStart& demoClientStart) {
 		return demoClientStart.computerControllers.isEmpty();
-	});
+	};
+	// QList::removeIf() needs Qt 6.1
+	m_pendingDemoClientStarts.erase(
+		std::remove_if(m_pendingDemoClientStarts.begin(), m_pendingDemoClientStarts.end(), hasNoComputers),
+		m_pendingDemoClientStarts.end());
 }
 
 
