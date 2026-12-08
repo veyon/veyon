@@ -157,7 +157,7 @@ int main(int argc, char** argv)
 				CommandLineIO::error(VeyonCore::tr("Plugin not licensed"));
 				break;
 			case CommandLinePluginInterface::InsufficientPrivileges:
-				CommandLineIO::error(VeyonCore::tr("Insufficient privileges"));
+				// the plugin has printed the details, a second, general line would only repeat it
 				break;
 			case CommandLinePluginInterface::Unknown:
 			default:

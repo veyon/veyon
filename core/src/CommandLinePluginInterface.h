@@ -21,6 +21,7 @@ public:
 		InvalidCommand,
 		NotLicensed,
 		NoResult,
+		// the plugin has printed what needs which privileges
 		InsufficientPrivileges,
 		Unreachable,
 		RunResultCount
