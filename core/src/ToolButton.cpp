@@ -63,7 +63,41 @@ void ToolButton::setUnavailableReason(const QString& reason)
 {
 	m_unavailableReason = reason;
 	setEnabled(reason.isEmpty());
-	setToolTip(reason);
+}
+
+
+
+bool ToolButton::event(QEvent* event)
+{
+	// tooltips are shown by enterEvent(), also for a disabled button with its reason; the standard
+	// tooltip would show the text a second time (or although tooltips are disabled)
+	if (event->type() == QEvent::ToolTip)
+	{
+		if (s_toolTipsDisabled == false && isEnabled() == false && m_unavailableReason.isEmpty() == false &&
+			QToolTip::isVisible() == false)
+		{
+			// a disabled button may get no enter event, depending on the platform
+			QToolTip::showText(mapToGlobal(QPoint(width() / 2, height())), toolTipText(), this);
+		}
+		return true;
+	}
+
+	return QToolButton::event(event);
+}
+
+
+
+QString ToolButton::toolTipText() const
+{
+	if (m_unavailableReason.isEmpty() == false)
+	{
+		return s_iconOnlyMode ? QStringLiteral("%1\n%2").arg(text(), m_unavailableReason) : m_unavailableReason;
+	}
+	if (s_iconOnlyMode || m_descr.isEmpty())
+	{
+		return text();
+	}
+	return m_descr;
 }
 
 
@@ -76,19 +110,7 @@ void ToolButton::enterEvent(QEvent* event)
 {
 	if (!s_toolTipsDisabled)
 	{
-		const auto pos = mapToGlobal(QPoint(width() / 2, height()));
-		if (m_unavailableReason.isEmpty() == false)
-		{
-			QToolTip::showText(pos, s_iconOnlyMode ? QStringLiteral("%1\n%2").arg(text(), m_unavailableReason) : m_unavailableReason, this);
-		}
-		else if (s_iconOnlyMode || m_descr.isEmpty())
-		{
-			QToolTip::showText(pos, text(), this);
-		}
-		else
-		{
-			QToolTip::showText(pos, m_descr, this);
-		}
+		QToolTip::showText(mapToGlobal(QPoint(width() / 2, height())), toolTipText(), this);
 	}
 
 	QToolButton::enterEvent(event);
