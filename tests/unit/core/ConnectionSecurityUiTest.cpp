@@ -422,6 +422,14 @@ private Q_SLOTS:
 		QCOMPARE(cli.plugin.exitCode(Run::InvalidArguments), 2);
 		QCOMPARE(cli.writes, 1);
 
+		// entries that can't be parsed have no host: --invalid removes them, and only them
+		const QString bare = fingerprint('d');
+		const QString malformed = QStringLiteral("pc03=sha256:1234");
+		VeyonCore::config().setTlsPinnedFingerprints({pc02, bare, malformed});
+		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("--invalid")}), Run::Successful);
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), QStringList({pc02}));
+		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("--invalid")}), Run::Failed);
+
 		cli.writeResult = PkiPlugin::WriteResult::InsufficientPrivileges;
 		QCOMPARE(cli.pins({QStringLiteral("remove"), QStringLiteral("pc02.school.example")}), Run::InsufficientPrivileges);
 		QCOMPARE(cli.plugin.exitCode(Run::InsufficientPrivileges), 3);

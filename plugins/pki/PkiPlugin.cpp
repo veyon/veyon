@@ -118,7 +118,8 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_help(const QStringList& 
 						"written if a key differs from its expectation. Collect pins at a "
 						"trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers "
 						"sharing a name or a key are reported as conflict and never pinned. \"pins list\" shows the "
-						"configured pins, \"pins remove\" removes all pins of a computer (this revokes its key). "
+						"configured pins, \"pins remove\" removes all pins of a computer (this revokes its key), \"pins remove --invalid\" "
+						"removes the entries that can't be parsed. "
 						"Note: as soon as a CA or pins are configured, computers found by network "
 						"discovery that do not speak TLS (e.g. Veyon 4.11) no longer receive credentials (downgrade "
 						"guard). Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was "
@@ -389,8 +390,10 @@ CommandLinePluginInterface::RunResult PkiPlugin::removePins(const QStringList& a
 		return InvalidArguments;
 	}
 
-	const auto host = TlsPeerVerifier::normalizedHost(arguments.first());
-	if (host.isEmpty())
+	// entries that can't be parsed (the Status tab reports them as ignored) have no host to name
+	const auto removeInvalid = arguments.first() == QLatin1String("--invalid");
+	const auto host = removeInvalid ? QString{} : TlsPeerVerifier::normalizedHost(arguments.first());
+	if (removeInvalid == false && host.isEmpty())
 	{
 		error(tr("Invalid computer name or address \"%1\".").arg(TlsPinCollector::printable(arguments.first())));
 		return InvalidArguments;
@@ -401,7 +404,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::removePins(const QStringList& a
 	for (const auto& entry : VeyonCore::config().tlsPinnedFingerprints())
 	{
 		const auto pin = TlsClientPolicy::parsePinEntry(entry);
-		if (pin.has_value() && pin->host == host)
+		if (removeInvalid ? pin.has_value() == false : (pin.has_value() && pin->host == host))
 		{
 			removedEntries.append(entry);
 		}
@@ -413,7 +416,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::removePins(const QStringList& a
 
 	if (removedEntries.isEmpty())
 	{
-		error(tr("There is no pin for %1.").arg(host));
+		error(removeInvalid ? tr("There are no invalid pin entries.") : tr("There is no pin for %1.").arg(host));
 		return Failed;
 	}
 
