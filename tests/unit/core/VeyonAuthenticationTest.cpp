@@ -21,12 +21,25 @@
 #include "VncServerProtocol.h"
 #include "rfb/rfbproto.h"
 
+#include <cstring>
+
 // Pre-auth hardening of the Veyon authentication (05-tls.md §6): every message of the
 // authentication phase is capped at 64 KiB on both sides, and the master only uses the
 // authentication type of its configured method. The wire format is unchanged, so the scripted
 // peers below speak exactly what 4.11 servers and masters send.
 
 using AuthType = RfbVeyonAuth::Type;
+
+// QList<int>(count, value) needs Qt 6
+static QList<int> repeatedAuthType(int count, AuthType authType)
+{
+	QList<int> authTypes;
+	for (int i = 0; i < count; ++i)
+	{
+		authTypes.append(authType);
+	}
+	return authTypes;
+}
 
 // the server side of a master connection: reads come from a script, writes are recorded
 class ScriptedServerDevice : public QIODevice
@@ -463,27 +476,27 @@ private Q_SLOTS:
 		QTest::addColumn<VeyonCore::AuthenticationMethod>("method");
 		QTest::addColumn<VeyonCore::TlsCredentialPolicy>("credentialPolicy");
 		QTest::addColumn<bool>("trustAnchor");
-		QTest::addColumn<QList<AuthType>>("plain");
-		QTest::addColumn<QList<AuthType>>("tls");
+		QTest::addColumn<QVector<AuthType>>("plain");
+		QTest::addColumn<QVector<AuthType>>("tls");
 
 		using Method = VeyonCore::AuthenticationMethod;
 		using Policy = VeyonCore::TlsCredentialPolicy;
-		const QList<AuthType> none{};
+		const QVector<AuthType> none{};
 
 		// the server never offers KeyFile on TLS, and KeyFileBound only there
 		QTest::newRow("key file") << Method::KeyFileAuthentication << Policy::Auto << false
-								  << QList<AuthType>{AuthType::KeyFile} << QList<AuthType>{AuthType::KeyFileBound};
+								  << QVector<AuthType>{AuthType::KeyFile} << QVector<AuthType>{AuthType::KeyFileBound};
 		QTest::newRow("key file, never") << Method::KeyFileAuthentication << Policy::Never << true
-										 << QList<AuthType>{AuthType::KeyFile} << QList<AuthType>{AuthType::KeyFileBound};
+										 << QVector<AuthType>{AuthType::KeyFile} << QVector<AuthType>{AuthType::KeyFileBound};
 		// Logon without TLS only where the master's rule may send the password (05-tls.md §7)
 		QTest::newRow("logon, auto") << Method::LogonAuthentication << Policy::Auto << false
-									 << QList<AuthType>{AuthType::Logon} << QList<AuthType>{AuthType::Logon};
+									 << QVector<AuthType>{AuthType::Logon} << QVector<AuthType>{AuthType::Logon};
 		QTest::newRow("logon, auto, trust anchor") << Method::LogonAuthentication << Policy::Auto << true
-												   << none << QList<AuthType>{AuthType::Logon};
+												   << none << QVector<AuthType>{AuthType::Logon};
 		QTest::newRow("logon, never") << Method::LogonAuthentication << Policy::Never << false
-									  << none << QList<AuthType>{AuthType::Logon};
+									  << none << QVector<AuthType>{AuthType::Logon};
 		QTest::newRow("logon, always") << Method::LogonAuthentication << Policy::Always << true
-									   << QList<AuthType>{AuthType::Logon} << QList<AuthType>{AuthType::Logon};
+									   << QVector<AuthType>{AuthType::Logon} << QVector<AuthType>{AuthType::Logon};
 	}
 
 	void serverAuthTypes()
@@ -491,8 +504,8 @@ private Q_SLOTS:
 		QFETCH(VeyonCore::AuthenticationMethod, method);
 		QFETCH(VeyonCore::TlsCredentialPolicy, credentialPolicy);
 		QFETCH(bool, trustAnchor);
-		QFETCH(QList<AuthType>, plain);
-		QFETCH(QList<AuthType>, tls);
+		QFETCH(QVector<AuthType>, plain);
+		QFETCH(QVector<AuthType>, tls);
 
 		VeyonCore::config().setAuthenticationMethod(method);
 		VeyonCore::config().setTlsAllowCredentialsOverUnverifiedChannel(credentialPolicy);
@@ -592,7 +605,7 @@ private Q_SLOTS:
 		QTest::newRow("last") << QList<int>{AuthType::KeyFile, AuthType::Token, AuthType::Logon};
 		// types of a newer server and KeyFileBound (not configured, and only on TLS) are ignored
 		QTest::newRow("unknown types") << QList<int>{AuthType::KeyFileBound, 99, AuthType::Logon};
-		QTest::newRow("maximum count") << QList<int>(ComputerConnection::MaxAuthTypeCount, AuthType::Logon);
+		QTest::newRow("maximum count") << repeatedAuthType(ComputerConnection::MaxAuthTypeCount, AuthType::Logon);
 	}
 
 	void masterChoosesConfiguredType()
@@ -638,7 +651,7 @@ private Q_SLOTS:
 		QTest::newRow("truncated message") << authTypesMessage({AuthType::Logon}).chopped(1);
 		QTest::newRow("no auth types") << authTypesMessage({});
 		QTest::newRow("negative count") << serverMessage({-1, int(AuthType::Logon)});
-		QTest::newRow("too many auth types") << authTypesMessage(QList<int>(ComputerConnection::MaxAuthTypeCount + 1, AuthType::Logon));
+		QTest::newRow("too many auth types") << authTypesMessage(repeatedAuthType(ComputerConnection::MaxAuthTypeCount + 1, AuthType::Logon));
 		QTest::newRow("count not a number") << serverMessage({QStringLiteral("one"), int(AuthType::Logon)});
 		QTest::newRow("count without types") << serverMessage({2, int(AuthType::Logon)});
 		QTest::newRow("invalid type") << authTypesMessage({AuthType::Invalid, AuthType::Logon});

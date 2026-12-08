@@ -894,7 +894,7 @@ void TlsPeerVerifierTest::nonAuthoritativeAddressCaPath()
 	QCOMPARE(result.error, TlsError::UntrustedCa);
 
 	auto revokedPolicy = caPolicy();
-	revokedPolicy.revokedSerials = {certificate.serialNumberHex()};
+	revokedPolicy.revokedSerials = QStringList{certificate.serialNumberHex()};
 	result = verify(revokedPolicy, {certificate}, nonAuthoritativeTarget);
 	QCOMPARE(result.error, TlsError::Revoked);
 

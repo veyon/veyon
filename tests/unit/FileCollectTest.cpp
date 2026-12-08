@@ -64,7 +64,7 @@ private Q_SLOTS:
 	void failedFilesAreRecordedByIndex()
 	{
 		FileCollection collection;
-		collection.files = {QStringLiteral("a.txt"), QStringLiteral("Task 1: draft.odt"), QStringLiteral("c.txt")};
+		collection.files = QStringList{QStringLiteral("a.txt"), QStringLiteral("Task 1: draft.odt"), QStringLiteral("c.txt")};
 
 		collection.processedFilesCount = 1;
 		collection.markCurrentFileFailed(QStringLiteral("not supported"));
@@ -82,7 +82,7 @@ private Q_SLOTS:
 	void failedFilesAreBoundedByFileCount()
 	{
 		FileCollection collection;
-		collection.files = {QStringLiteral("a.txt"), QStringLiteral("b.txt")};
+		collection.files = QStringList{QStringLiteral("a.txt"), QStringLiteral("b.txt")};
 
 		// a misbehaving computer keeps answering with invalid transfers after the last file
 		for (int i = 0; i < 10; ++i)
@@ -104,7 +104,7 @@ private Q_SLOTS:
 		const auto filePath = dir.filePath(QStringLiteral("partial.txt"));
 
 		FileCollection collection;
-		collection.files = {QStringLiteral("a.txt"), QStringLiteral("partial.txt"), QStringLiteral("c.txt")};
+		collection.files = QStringList{QStringLiteral("a.txt"), QStringLiteral("partial.txt"), QStringLiteral("c.txt")};
 		collection.processedFilesCount = 1;
 		collection.state = FileCollection::State::FileTransferRunning;
 		QVERIFY(openOutputFile(collection, filePath));
@@ -135,7 +135,7 @@ private Q_SLOTS:
 	void cancelWithoutFileInTransferMarksNothing()
 	{
 		FileCollection collection;
-		collection.files = {QStringLiteral("a.txt"), QStringLiteral("b.txt")};
+		collection.files = QStringList{QStringLiteral("a.txt"), QStringLiteral("b.txt")};
 		collection.processedFilesCount = 1;
 		collection.state = FileCollection::State::ReadyForNextFileTransfer;
 
@@ -174,7 +174,7 @@ private Q_SLOTS:
 	void cancelAfterLastFileCountsOnlyFailedFiles()
 	{
 		FileCollection collection;
-		collection.files = {QStringLiteral("a.txt"), QStringLiteral("b.txt")};
+		collection.files = QStringList{QStringLiteral("a.txt"), QStringLiteral("b.txt")};
 		collection.processedFilesCount = 1;
 		collection.markCurrentFileFailed(QStringLiteral("not supported"));
 		collection.processedFilesCount = 2;

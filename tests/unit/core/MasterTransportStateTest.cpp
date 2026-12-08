@@ -7,6 +7,11 @@
 #include "TransportStateInfo.h"
 #include "pki/TlsError.h"
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+Q_DECLARE_METATYPE(TlsError)
+Q_DECLARE_METATYPE(TransportStateInfo::Icon)
+#endif
+
 // Presentation of the connection security in the master (09-ui.md §7, 05-tls.md §5.4, §11): which
 // icon and which texts a transport state and error code map to, and the counts of the status bar.
 class MasterTransportStateTest : public QObject
