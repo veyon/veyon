@@ -56,8 +56,10 @@ bool WindowsServiceCore::runAsService()
 	static const std::array<SERVICE_TABLE_ENTRY, 2> dispatchTable = {{{m_name.get(), serviceMainStatic},
 																	  {nullptr, nullptr}}};
 
-	WindowsInterception::checkInstallation();
-
+	// do not perform any potentially long-running tasks here (e.g. checking the interception
+	// driver installation) as the service control manager kills the service if it does not call
+	// StartServiceCtrlDispatcher() within ServicesPipeTimeout (30 s by default) - the
+	// interception driver check is therefore deferred to manageServerInstances()
 	if (!StartServiceCtrlDispatcher(dispatchTable.data()))
 	{
 		vCritical() << "StartServiceCtrlDispatcher failed.";
@@ -71,6 +73,10 @@ bool WindowsServiceCore::runAsService()
 
 void WindowsServiceCore::manageServerInstances()
 {
+	// the service is fully up and running at this point so we can perform potentially
+	// long-running tasks such as checking and (re)installing the interception driver
+	WindowsInterception::checkInstallation();
+
 	m_serverShutdownEvent = CreateEvent(nullptr, false, false, L"Global\\SessionEventVeyon");
 	ResetEvent(m_serverShutdownEvent);
 
