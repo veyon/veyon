@@ -183,32 +183,16 @@ bool FeatureManager::controlFeature(Feature::Uid featureUid,
 
 QString FeatureManager::unavailableReason(Feature::Uid featureUid, const ComputerControllerList& computerControllers) const
 {
-	QString firstReason;
-
-	for (const auto& computerController : computerControllers)
+	for (auto featureInterface : std::as_const(m_featurePluginInterfaces))
 	{
-		QString reason;
-		for (auto featureInterface : std::as_const(m_featurePluginInterfaces))
+		const auto reason = featureInterface->unavailableReason(featureUid, computerControllers);
+		if (reason.isEmpty() == false)
 		{
-			reason = featureInterface->unavailableReason(featureUid, computerController);
-			if (reason.isEmpty() == false)
-			{
-				break;
-			}
-		}
-
-		if (reason.isEmpty())
-		{
-			return {};
-		}
-
-		if (firstReason.isEmpty())
-		{
-			firstReason = reason;
+			return reason;
 		}
 	}
 
-	return firstReason;
+	return {};
 }
 
 
