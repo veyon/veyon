@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QtTest>
 
+#include "LocalServerWatch.h"
 #include "TransportStateInfo.h"
 #include "pki/TlsError.h"
 
@@ -145,6 +146,54 @@ private Q_SLOTS:
 					.contains(QLatin1String("authentication")));
 		const auto tlsProblem = TransportStateInfo::localServerProblem(State::TransportSecurityFailed, TlsError::LocalServerWithoutTls);
 		QVERIFY2(tlsProblem.contains(QLatin1String("local-server-without-tls")), qPrintable(tlsProblem));
+	}
+
+	// the master warns about its local Veyon Server only if it still fails after the grace period, and
+	// takes the warning back once connected (review B4)
+	void localServerWatch()
+	{
+		using State = VncConnection::State;
+		static constexpr int GracePeriod = 100;
+
+		LocalServerWatch::Status status{State::Connecting, TlsError::None};
+		LocalServerWatch watch([&status]() { return status; }, GracePeriod);
+		QSignalSpy requestedSpy(&watch, &LocalServerWatch::warningRequested);
+		QSignalSpy obsoleteSpy(&watch, &LocalServerWatch::warningObsolete);
+
+		// connecting is no problem
+		watch.check();
+		QVERIFY(watch.isWaiting() == false);
+
+		// the server starts a moment after the master: no warning
+		status.state = State::ServerNotRunning;
+		watch.check();
+		QVERIFY(watch.isWaiting());
+		status.state = State::Connected;
+		watch.check();
+		QVERIFY(watch.isWaiting() == false);
+		QTest::qWait(2 * GracePeriod);
+		QCOMPARE(requestedSpy.count(), 0);
+		QCOMPARE(obsoleteSpy.count(), 0);
+
+		// retrying when the period ends: checked again later, the latest failure is reported
+		status.state = State::ServerNotRunning;
+		watch.check();
+		status.state = State::Connecting;
+		QTest::qWait(GracePeriod + GracePeriod / 2);
+		QCOMPARE(requestedSpy.count(), 0);
+		QVERIFY(watch.isWaiting());
+		status.state = State::AccessControlFailed;
+		QTRY_COMPARE_WITH_TIMEOUT(requestedSpy.count(), 1, 10 * GracePeriod);
+		QVERIFY(requestedSpy.constFirst().constFirst().toString().contains(QLatin1String("access control")));
+
+		// shown: no further request while it is shown, closed once connected
+		watch.setWarningShown(true);
+		watch.check();
+		QVERIFY(watch.isWaiting() == false);
+		status.state = State::Connected;
+		watch.check();
+		QCOMPARE(obsoleteSpy.count(), 1);
+		QCOMPARE(requestedSpy.count(), 1);
 	}
 
 	void shownState()

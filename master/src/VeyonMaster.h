@@ -20,7 +20,7 @@ class MainWindow;
 class UserConfiguration;
 
 class QMessageBox;
-class QTimer;
+class LocalServerWatch;
 
 class VeyonMaster : public VeyonMasterInterface
 {
@@ -86,13 +86,10 @@ public Q_SLOTS:
 	void stopAllFeatures(const ComputerControllerList& computerControllers);
 
 private:
-	static constexpr int LocalServerGracePeriod = 8000;
-
 	void shutdown();
 
 	// non-modal warning if the Veyon Server of this computer still can't be used after a grace period
-	void checkLocalServer();
-	void showLocalServerWarning();
+	void showLocalServerWarning(const QString& problem);
 
 	FeatureList featureList() const;
 
@@ -105,7 +102,7 @@ private:
 	ComputerController m_localSessionControlInterface;
 
 	MainWindow* m_mainWindow;
-	QTimer* m_localServerGraceTimer{nullptr};
+	LocalServerWatch* m_localServerWatch{nullptr};
 	QPointer<QMessageBox> m_localServerWarning;
 
 	Feature::Uid m_currentMode;

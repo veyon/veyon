@@ -3,13 +3,13 @@
 
 #include <QHostAddress>
 #include <QMessageBox>
-#include <QTimer>
 
 #include "BuiltinFeatures.h"
 #include "ComputerControllerListModel.h"
 #include "ComputerManager.h"
 #include "ComputerMonitoringModel.h"
 #include "FeatureManager.h"
+#include "LocalServerWatch.h"
 #include "MainWindow.h"
 #include "MonitoringMode.h"
 #include "PluginManager.h"
@@ -64,12 +64,18 @@ VeyonMaster::VeyonMaster(QObject* parent) :
 	m_mainWindow = new MainWindow(*this);
 
 	// the Veyon Server of the session may start a few seconds after the master (e.g. at logon)
-	m_localServerGraceTimer = new QTimer(this);
-	m_localServerGraceTimer->setSingleShot(true);
-	m_localServerGraceTimer->setInterval(LocalServerGracePeriod);
-	connect(m_localServerGraceTimer, &QTimer::timeout, this, &VeyonMaster::showLocalServerWarning);
+	m_localServerWatch = new LocalServerWatch([this]() {
+		return LocalServerWatch::Status{m_localSessionControlInterface.state(), m_localSessionControlInterface.transportError()};
+	}, LocalServerWatch::DefaultGracePeriod, this);
+	connect(m_localServerWatch, &LocalServerWatch::warningRequested, this, &VeyonMaster::showLocalServerWarning);
+	connect(m_localServerWatch, &LocalServerWatch::warningObsolete, this, [this]() {
+		if (m_localServerWarning)
+		{
+			m_localServerWarning->close();
+		}
+	});
 
-	connect(&m_localSessionControlInterface, &ComputerController::stateChanged, this, &VeyonMaster::checkLocalServer);
+	connect(&m_localSessionControlInterface, &ComputerController::stateChanged, m_localServerWatch, &LocalServerWatch::check);
 }
 
 
@@ -88,44 +94,8 @@ VeyonMaster::~VeyonMaster()
 
 
 
-void VeyonMaster::checkLocalServer()
+void VeyonMaster::showLocalServerWarning(const QString& problem)
 {
-	if (m_localSessionControlInterface.state() == VncConnection::State::Connected)
-	{
-		m_localServerGraceTimer->stop();
-		if (m_localServerWarning)
-		{
-			m_localServerWarning->close();
-		}
-		return;
-	}
-
-	const auto problem = TransportStateInfo::localServerProblem(m_localSessionControlInterface.state(),
-																m_localSessionControlInterface.transportError());
-	if (problem.isEmpty() == false && m_localServerWarning.isNull() && m_localServerGraceTimer->isActive() == false)
-	{
-		m_localServerGraceTimer->start();
-	}
-}
-
-
-
-void VeyonMaster::showLocalServerWarning()
-{
-	// the connection is retried in between, so look at the latest result rather than the first one
-	const auto state = m_localSessionControlInterface.state();
-	auto problem = TransportStateInfo::localServerProblem(state, m_localSessionControlInterface.transportError());
-	if (problem.isEmpty())
-	{
-		if (state == VncConnection::State::Connected)
-		{
-			return;
-		}
-		// still (re)connecting after a failure: check again later
-		m_localServerGraceTimer->start();
-		return;
-	}
-
 	if (m_localServerWarning)
 	{
 		return;
@@ -138,6 +108,9 @@ void VeyonMaster::showLocalServerWarning()
 	m_localServerWarning->setTextFormat(Qt::PlainText);
 	m_localServerWarning->setAttribute(Qt::WA_DeleteOnClose);
 	m_localServerWarning->setWindowModality(Qt::NonModal);
+	// closed by the user or because the server became usable: warn again after the next grace period
+	connect(m_localServerWarning, &QObject::destroyed, m_localServerWatch, [this]() { m_localServerWatch->setWarningShown(false); });
+	m_localServerWatch->setWarningShown(true);
 	m_localServerWarning->show();
 }
 
