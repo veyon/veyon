@@ -58,12 +58,15 @@ public:
 	{
 		TransportState state = TransportState::Unknown;
 		bool ownServerLoopback = false;
+		TlsError error = TlsError::None;
 	};
 
 	struct Summary
 	{
 		int withoutVerifiedIdentity = 0;
 		int refusingPasswords = 0;
+		// failed with tls-required-peer-plain: Veyon 4.11, or encryption disabled on the computer
+		int withoutEncryptionSupport = 0;
 	};
 
 	// the transport is known and does not prove the computer's identity (status bar, filter); a
@@ -75,6 +78,11 @@ public:
 	// authentication (with key files nothing is refused)
 	static Summary summarize(const QList<Entry>& entries, const TlsClientPolicy& policy, bool logonAuthentication = true);
 
-	// "N computers without verified identity[, M refuse logon passwords]"; empty without computers
+	// "N computers without verified identity[, M refuse logon passwords][, K without encryption support]";
+	// empty without computers
 	static QString summaryText(const Summary& summary);
+
+	// the master can't connect to any computer without a TLS backend (ClientMode Prefer or Required), named
+	// once at the start
+	static QString tlsBackendProblem();
 };

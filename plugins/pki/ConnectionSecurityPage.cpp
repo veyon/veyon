@@ -300,7 +300,8 @@ void ConnectionSecurityPage::populateComboBoxes()
 	ui->tlsServerMode->addItem(tr("Required – TLS only"), int(VeyonCore::TlsServerMode::Required));
 
 	ui->tlsClientMode->addItem(tr("Disabled"), int(VeyonCore::TlsClientMode::Disabled));
-	ui->tlsClientMode->addItem(tr("Prefer TLS"), int(VeyonCore::TlsClientMode::Prefer));
+	// the stored value stays "Prefer" (configurations, trust bundles), only the label changes
+	ui->tlsClientMode->addItem(tr("TLS (default)"), int(VeyonCore::TlsClientMode::Prefer));
 	ui->tlsClientMode->addItem(tr("Required – verified TLS only"), int(VeyonCore::TlsClientMode::Required));
 
 	ui->tlsAllowCredentialsOverUnverifiedChannel->addItem(tr("Automatic – until connection security is set up"),

@@ -120,9 +120,9 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_help(const QStringList& 
 						"sharing a name or a key are reported as conflict and never pinned. \"pins list\" shows the "
 						"configured pins, \"pins remove\" removes all pins of a computer (this revokes its key), \"pins remove --invalid\" "
 						"removes the entries that can't be parsed. "
-						"Note: as soon as a CA or pins are configured, computers found by network "
-						"discovery that do not speak TLS (e.g. Veyon 4.11) no longer receive credentials (downgrade "
-						"guard). Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was "
+						"Computers without TLS (Veyon 4.11, or TLS disabled on them) are listed as \"no TLS\"; Veyon "
+						"Master doesn't connect to them unless TLS/ClientMode is \"Disabled\". Computers without host "
+						"key answer with a temporary key, which is never pinned. Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was "
 						"not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, "
 						"3 insufficient privileges, 5 no computer reachable. Computers that can't be reached while "
 						"others can don't change the exit code; they are listed as unreachable."));

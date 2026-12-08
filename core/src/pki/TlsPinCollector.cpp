@@ -16,6 +16,8 @@
 #include "TlsPinCollector.h"
 #include "VncClientTransport.h"
 
+#include <algorithm>
+
 
 QString TlsPinCollector::Entry::fingerprint() const
 {
@@ -236,6 +238,16 @@ void TlsPinCollector::classify(QList<Entry>& entries, const QList<TlsPin>& confi
 
 	for (auto& entry : entries)
 	{
+		// a temporary key where a key is pinned: Veyon Master refuses it, which matters more (review H6)
+		if (entry.kind == CertificateKind::Ephemeral && entry.pinHost.isEmpty() == false &&
+			std::any_of(configuredPins.cbegin(), configuredPins.cend(),
+						[&entry](const TlsPin& pin) { return pin.host == entry.pinHost; }))
+		{
+			entry.message = tr("temporary key, but a key is pinned for %1 (host key lost, or another computer "
+							   "answers) - refused by Veyon Master")
+								.arg(entry.pinHost);
+		}
+
 		if (entry.spkiSha256.isEmpty() || entry.pinHost.isEmpty() ||
 			entry.state == State::Conflict || entry.state == State::Unusable)
 		{

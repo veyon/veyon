@@ -17,6 +17,7 @@
 #include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "VeyonMaster.h"
+#include "pki/TlsConfiguration.h"
 
 
 VeyonMaster::VeyonMaster(QObject* parent) :
@@ -62,6 +63,19 @@ VeyonMaster::VeyonMaster(QObject* parent) :
 	m_computerMonitoringModel->sort(0);
 
 	m_mainWindow = new MainWindow(*this);
+
+	// fail closed without TLS backend: every connection fails, say why once (review F6)
+	if (TlsConfiguration::clientMode(VeyonCore::config()) != VeyonCore::TlsClientMode::Disabled &&
+		VeyonCore::isTlsAvailable() == false)
+	{
+		const auto problem = TransportStateInfo::tlsBackendProblem();
+		vCritical() << "tls: backend not available, no computer can be connected";
+		auto messageBox = new QMessageBox(QMessageBox::Critical, tr("Connection security"), problem, QMessageBox::Ok,
+										  m_mainWindow);
+		messageBox->setAttribute(Qt::WA_DeleteOnClose);
+		messageBox->setWindowModality(Qt::NonModal);
+		messageBox->show();
+	}
 
 	// the Veyon Server of the session may start a few seconds after the master (e.g. at logon)
 	m_localServerWatch = new LocalServerWatch([this]() {

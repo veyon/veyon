@@ -395,7 +395,7 @@ void MainWindow::updateTransportInformation()
 	for (const auto& computerController : computerControllers)
 	{
 		entries.append({TransportStateInfo::shownState(computerController->transportState(), computerController->state()),
-						computerController->isOwnServerLoopbackTransport()});
+						computerController->isOwnServerLoopbackTransport(), computerController->transportError()});
 	}
 
 	const auto logonAuthentication =

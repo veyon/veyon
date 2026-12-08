@@ -188,7 +188,7 @@ ConnectionSecurityStatus::Row ConnectionSecurityStatus::clientMode(const VeyonCo
 		row = {tr("Disabled – Veyon Master connects without encryption"), Level::Warning};
 		break;
 	case VeyonCore::TlsClientMode::Prefer:
-		row = {tr("Prefer TLS – Veyon Master connects with encryption only; identity is verified where possible")};
+		row = {tr("TLS – Veyon Master connects with encryption only; identity is verified where possible")};
 		break;
 	case VeyonCore::TlsClientMode::Required:
 		row = trustAnchorConfigured ?
