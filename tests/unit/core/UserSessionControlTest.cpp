@@ -316,6 +316,17 @@ private Q_SLOTS:
 		// is refused, the command fails
 		VeyonCore::config().setTlsHostCertificateFile(m_configurationDirectory.filePath(QStringLiteral("missing.pem")));
 		QCOMPARE(commands.handle_start(userLogin), CommandLinePluginInterface::Failed);
+
+		// a computer without encrypted connections: fails at once with the reason, not after the connect
+		// timeout (30 s)
+		TestVeyonServer plainServer(serverPolicy(VeyonCore::TlsServerMode::Disabled));
+		QVERIFY(plainServer.listen());
+		VeyonCore::config().setVeyonServerPort(plainServer.port());
+		QElapsedTimer timer;
+		timer.start();
+		QCOMPARE(commands.handle_start(userLogin), CommandLinePluginInterface::Failed);
+		QVERIFY(timer.elapsed() < 10000);
+		QVERIFY(plainServer.receivedOnAllConnections().contains(PasswordMarker) == false);
 	}
 
 	// computers without an established TLS connection (here: none at all) get no password

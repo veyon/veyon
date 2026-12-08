@@ -12,6 +12,7 @@
 #include "WebApiAuthenticationProxy.h"
 #include "WebApiConfiguration.h"
 #include "WebApiController.h"
+#include "pki/TlsError.h"
 #include "platform/NetworkFunctions.h"
 #include "platform/Platform.h"
 
@@ -187,6 +188,14 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 		{
 		case ComputerController::State::AuthenticationFailed:
 			eventLoop.exit(ResultAuthFailed);
+			break;
+		case ComputerController::State::TransportSecurityFailed:
+			// e.g. a computer without encrypted connections: the retries of the connection don't change
+			// that, unlike a failed handshake (e.g. a network problem)
+			if (connection->controlInterface()->transportError() != TlsError::HandshakeFailed)
+			{
+				eventLoop.exit(ResultAuthFailed);
+			}
 			break;
 		case ComputerController::State::Connected:
 			eventLoop.exit(ResultAuthSucceeded);
