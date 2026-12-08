@@ -62,7 +62,7 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 
 	if (TlsPeerVerifier::normalizedHost(host).isEmpty())
 	{
-		entry.message = QStringLiteral("invalid host name");
+		entry.message = tr("invalid host name");
 		return entry;
 	}
 
@@ -104,9 +104,9 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 	const auto failureMessage = [&]() {
 		if (cancelled && *cancelled)
 		{
-			return QStringLiteral("cancelled");
+			return tr("cancelled");
 		}
-		return socket.error() == QAbstractSocket::UnknownSocketError ? QStringLiteral("Socket operation timed out")
+		return socket.error() == QAbstractSocket::UnknownSocketError ? tr("Socket operation timed out")
 																	  : socket.errorString();
 	};
 
@@ -139,7 +139,7 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 	socket.abort();
 	if (certificate.has_value() == false)
 	{
-		entry.message = QStringLiteral("invalid peer certificate");
+		entry.message = tr("invalid peer certificate");
 		return entry;
 	}
 
@@ -161,12 +161,12 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 	if (certificate->isCa() || certificate->hasUnsupportedCriticalExtension())
 	{
 		entry.state = State::Unusable;
-		entry.message = certificate->isCa() ? QStringLiteral("CA certificate") : QStringLiteral("unsupported critical extension");
+		entry.message = certificate->isCa() ? tr("CA certificate") : tr("unsupported critical extension");
 	}
 	else if (entry.pinHost.isEmpty())
 	{
 		entry.state = State::Conflict;
-		entry.message = QStringLiteral("no name to bind the pin to");
+		entry.message = tr("no name to bind the pin to");
 	}
 
 	return entry;
@@ -188,7 +188,7 @@ void TlsPinCollector::bindToCertificateName(Entry& entry, const QString& expecte
 		// pins for such hosts are bound to certificate names, never to scanned addresses
 		entry.pinHost = entry.certificateNames.value(0);
 		entry.acceptable = false;
-		entry.message = QStringLiteral("give the computer name explicitly to pin it");
+		entry.message = tr("give the computer name explicitly to pin it");
 		return;
 	}
 
@@ -196,7 +196,7 @@ void TlsPinCollector::bindToCertificateName(Entry& entry, const QString& expecte
 	if (entry.certificateNames.contains(name) == false)
 	{
 		entry.state = State::Conflict;
-		entry.message = QStringLiteral("certificate is not issued for %1").arg(name);
+		entry.message = tr("certificate is not issued for %1").arg(name);
 	}
 }
 
@@ -237,13 +237,13 @@ void TlsPinCollector::classify(QList<Entry>& entries, const QList<TlsPin>& confi
 		if (keysByPinHost.value(entry.pinHost).size() > 1)
 		{
 			entry.state = State::Conflict;
-			entry.message = QStringLiteral("several keys for %1").arg(entry.pinHost);
+			entry.message = tr("several keys for %1").arg(entry.pinHost);
 			continue;
 		}
 		if (addressesByKey.value(entry.spkiSha256).size() > 1)
 		{
 			entry.state = State::Conflict;
-			entry.message = QStringLiteral("the same key on several computers (cloned image?)");
+			entry.message = tr("the same key on several computers (cloned image?)");
 			continue;
 		}
 
@@ -275,7 +275,7 @@ void TlsPinCollector::classify(QList<Entry>& entries, const QList<TlsPin>& confi
 				(otherAddresses.isEmpty() == false && otherAddresses.contains(entry.peerAddress) == false))
 			{
 				entry.state = State::Conflict;
-				entry.message = QStringLiteral("the key is already pinned for %1").arg(pin.host);
+				entry.message = tr("the key is already pinned for %1").arg(pin.host);
 				break;
 			}
 		}

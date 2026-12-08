@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QCoreApplication>
 #include <QStringList>
 
 #include "TlsClientPolicy.h"
@@ -15,6 +16,7 @@
 // nothing here accepts or writes a pin, the caller does after explicit confirmation.
 class VEYON_CORE_EXPORT TlsPinCollector
 {
+	Q_DECLARE_TR_FUNCTIONS(TlsPinCollector)
 public:
 	static constexpr int DefaultTimeout = 10000;
 	static constexpr int CancelCheckInterval = 50;
