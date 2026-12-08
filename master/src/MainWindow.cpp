@@ -359,7 +359,7 @@ void MainWindow::initTransportInformation()
 	const auto scheduleUpdate = [this]() { m_transportInformationTimer->start(); };
 	const auto* listModel = &m_master.computerControllerListModel();
 	connect(listModel, &QAbstractItemModel::dataChanged, this,
-			[scheduleUpdate](const QModelIndex&, const QModelIndex&, const QList<int>& roles) {
+			[scheduleUpdate](const QModelIndex&, const QModelIndex&, const QVector<int>& roles) {
 		if (roles.isEmpty() || roles.contains(ComputerControllerListModel::TransportStateRole))
 		{
 			scheduleUpdate();
