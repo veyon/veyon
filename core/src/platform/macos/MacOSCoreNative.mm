@@ -3,6 +3,7 @@
 
 #include <QDebug>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QWidget>
 
 #import <AppKit/AppKit.h>
@@ -142,6 +143,10 @@ void writeLog(const QString& message, Logger::LogLevel logLevel)
 
 
 
+NSWindow* nativeWindow(QWidget* widget);
+
+
+
 void raiseWindow(QWidget* widget, bool stayOnTop)
 {
 	if (widget == nullptr)
@@ -157,8 +162,7 @@ void raiseWindow(QWidget* widget, bool stayOnTop)
 		return;
 	}
 
-	NSView* view = (__bridge NSView*) reinterpret_cast<void*>(widget->window()->winId());
-	NSWindow* window = view.window;
+	NSWindow* window = nativeWindow(widget);
 	if (window == nil)
 	{
 		return;
@@ -202,7 +206,9 @@ void raiseWindow(QWidget* widget, bool stayOnTop)
 
 NSWindow* nativeWindow(QWidget* widget)
 {
-	if (widget == nullptr || widget->window()->testAttribute(Qt::WA_WState_Created) == false)
+	// winId() is an NSView only with the cocoa platform (not e.g. with QT_QPA_PLATFORM=offscreen in tests)
+	if (widget == nullptr || widget->window()->testAttribute(Qt::WA_WState_Created) == false ||
+		QGuiApplication::platformName() != QLatin1String("cocoa"))
 	{
 		return nil;
 	}
