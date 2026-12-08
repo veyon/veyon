@@ -28,6 +28,10 @@ public:
 	};
 
 	// plainLoopback: plain connection to this computer's own server, which is legitimate (no badge)
+	// the transport state to show for a computer: the transport of a closed connection says nothing
+	// about the next one, so only a failure is shown while the computer is not connected
+	static TransportState shownState(TransportState state, VncConnection::State connectionState);
+
 	static Icon icon(TransportState state, TlsError error, bool plainLoopback = false);
 
 	// resource path of the icon, e.g. ":/master/transport-verified-dark.png"; empty for Icon::None

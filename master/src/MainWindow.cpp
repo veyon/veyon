@@ -388,7 +388,8 @@ void MainWindow::updateTransportInformation()
 	entries.reserve(computerControllers.size());
 	for (const auto& computerController : computerControllers)
 	{
-		entries.append({computerController->transportState(), computerController->isPlainLoopbackTransport()});
+		entries.append({TransportStateInfo::shownState(computerController->transportState(), computerController->state()),
+						computerController->isPlainLoopbackTransport()});
 	}
 
 	m_securityStatusButton->setSummary(TransportStateInfo::summarize(entries, policy));

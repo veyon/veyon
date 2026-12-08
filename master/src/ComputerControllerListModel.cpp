@@ -91,10 +91,11 @@ QVariant ComputerControllerListModel::data(const QModelIndex& index, int role) c
 		return QVariant::fromValue(computerControl->state());
 
 	case TransportStateRole:
-		return QVariant::fromValue(computerControl->transportState());
+		return QVariant::fromValue(TransportStateInfo::shownState(computerControl->transportState(), computerControl->state()));
 
 	case TransportIconRole:
-		return int(TransportStateInfo::icon(computerControl->transportState(), computerControl->transportError(),
+		return int(TransportStateInfo::icon(TransportStateInfo::shownState(computerControl->transportState(), computerControl->state()),
+											computerControl->transportError(),
 											computerControl->isPlainLoopbackTransport()));
 
 	case UserLoginNameRole:
@@ -270,7 +271,9 @@ QVariant ComputerControllerListModel::uidRoleData(const ComputerController::Poin
 void ComputerControllerListModel::updateState(const QModelIndex& index)
 {
 	Q_EMIT stateChanged(index);
-	Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::DecorationRole, Qt::SizeHintRole, Qt::ToolTipRole, FramebufferRole});
+	// the shown transport state depends on the connection state
+	Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::DecorationRole, Qt::SizeHintRole, Qt::ToolTipRole, FramebufferRole,
+									  TransportStateRole, TransportIconRole});
 }
 
 
@@ -491,7 +494,9 @@ QString ComputerControllerListModel::computerToolTipRole(const ComputerControlle
 
 QString ComputerControllerListModel::transportInformation(const ComputerController::Pointer& controlInterface)
 {
-	return TransportStateInfo::toolTip(controlInterface->transportState(), controlInterface->transportError()).toHtmlEscaped();
+	return TransportStateInfo::toolTip(TransportStateInfo::shownState(controlInterface->transportState(), controlInterface->state()),
+									   controlInterface->transportError())
+		.toHtmlEscaped();
 }
 
 
