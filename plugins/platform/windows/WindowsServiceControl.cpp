@@ -4,6 +4,8 @@
 #include "WindowsCoreFunctions.h"
 #include "WindowsServiceControl.h"
 
+#include <array>
+
 
 WindowsServiceControl::WindowsServiceControl(const QString& name) :
 	m_name(name),
@@ -211,13 +213,19 @@ bool WindowsServiceControl::install(const QString& filePath, const QString& disp
 		return false;
 	}
 
-	SC_ACTION serviceActions;
-	serviceActions.Delay = ServiceActionDelay;
-	serviceActions.Type = SC_ACTION_RESTART;
+	// restart the service up to three times in case it fails (e.g. crashes or gets killed during
+	// system startup) and reset the failure counter once per day so transient boot-time issues
+	// do not leave the service permanently stopped
+	std::array<SC_ACTION, 3> serviceActions{{
+		{SC_ACTION_RESTART, ServiceActionDelay},
+		{SC_ACTION_RESTART, ServiceActionDelay * 3},
+		{SC_ACTION_RESTART, ServiceActionDelay * 6},
+	}};
 
 	SERVICE_FAILURE_ACTIONS serviceFailureActions{};
-	serviceFailureActions.lpsaActions = &serviceActions;
-	serviceFailureActions.cActions = 1;
+	serviceFailureActions.dwResetPeriod = 60 * 60 * 24;
+	serviceFailureActions.lpsaActions = serviceActions.data();
+	serviceFailureActions.cActions = static_cast<DWORD>(serviceActions.size());
 	if (ChangeServiceConfig2(m_serviceHandle, SERVICE_CONFIG_FAILURE_ACTIONS, &serviceFailureActions) == false)
 	{
 		const auto error = GetLastError();
