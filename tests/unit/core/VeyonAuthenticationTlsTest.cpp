@@ -473,11 +473,20 @@ private:
 		return policy;
 	}
 
-	// a plain-only server (like 4.11): the master falls back to plain (PlainFallback)
+	// a plain-only server (like 4.11 or ServerMode=Disabled)
 	static TlsServerPolicy plainServerPolicy()
 	{
 		auto policy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Disabled, nullptr);
 		policy.sniffTimeoutMs = 100;
+		return policy;
+	}
+
+	// a server without host key: TLS with an ephemeral key (TlsEphemeral)
+	static TlsServerPolicy ephemeralServerPolicy()
+	{
+		auto policy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Optional, nullptr);
+		policy.sniffTimeoutMs = 100;
+		(void)policy.useEphemeralHostKeyIfMissing();
 		return policy;
 	}
 
@@ -597,7 +606,7 @@ private Q_SLOTS:
 
 	void logonCredentialRule_data()
 	{
-		QTest::addColumn<bool>("tlsServer");
+		QTest::addColumn<int>("serverKind"); // 0: plain (ClientMode=Disabled), 1: TLS, 2: ephemeral key
 		QTest::addColumn<int>("trustAnchor");
 		QTest::addColumn<VeyonCore::TlsCredentialPolicy>("credentialPolicy");
 		QTest::addColumn<bool>("passwordSent");
@@ -607,32 +616,38 @@ private Q_SLOTS:
 		const auto ca = int(TrustAnchor::Ca);
 		const auto otherPin = int(TrustAnchor::PinOfOtherHost);
 
-		// 4.11 servers (plain) keep working until a trust anchor is configured (03 §4.5)
-		QTest::newRow("plain, auto, no trust anchor") << false << none << Policy::Auto << true;
-		QTest::newRow("plain, auto, CA") << false << ca << Policy::Auto << false;
-		QTest::newRow("plain, auto, pin of another host") << false << otherPin << Policy::Auto << false;
-		QTest::newRow("plain, never") << false << none << Policy::Never << false;
-		QTest::newRow("plain, always, CA") << false << ca << Policy::Always << true;
-		QTest::newRow("TLS unverified, auto") << true << none << Policy::Auto << true;
-		QTest::newRow("TLS unverified, never") << true << none << Policy::Never << false;
-		QTest::newRow("TLS unverified, always") << true << none << Policy::Always << true;
-		QTest::newRow("TLS verified, never") << true << ca << Policy::Never << true;
+		// plain connections (ClientMode=Disabled) until a trust anchor is configured (03 §4.5)
+		QTest::newRow("plain, auto, no trust anchor") << 0 << none << Policy::Auto << true;
+		QTest::newRow("plain, auto, CA") << 0 << ca << Policy::Auto << false;
+		QTest::newRow("plain, auto, pin of another host") << 0 << otherPin << Policy::Auto << false;
+		QTest::newRow("plain, never") << 0 << none << Policy::Never << false;
+		QTest::newRow("plain, always, CA") << 0 << ca << Policy::Always << true;
+		QTest::newRow("TLS unverified, auto") << 1 << none << Policy::Auto << true;
+		QTest::newRow("TLS unverified, never") << 1 << none << Policy::Never << false;
+		QTest::newRow("TLS unverified, always") << 1 << none << Policy::Always << true;
+		QTest::newRow("TLS verified, never") << 1 << ca << Policy::Never << true;
+		// a server without host key is treated like an unverified one
+		QTest::newRow("TLS ephemeral, auto") << 2 << none << Policy::Auto << true;
+		QTest::newRow("TLS ephemeral, auto, CA") << 2 << ca << Policy::Auto << false;
+		QTest::newRow("TLS ephemeral, never") << 2 << none << Policy::Never << false;
+		QTest::newRow("TLS ephemeral, always, CA") << 2 << ca << Policy::Always << true;
 	}
 
 	// a rogue listener with its own RSA key in the Logon exchange gets the password only if the rule allows it
 	void logonCredentialRule()
 	{
-		QFETCH(bool, tlsServer);
+		QFETCH(int, serverKind);
 		QFETCH(int, trustAnchor);
 		QFETCH(VeyonCore::TlsCredentialPolicy, credentialPolicy);
 		QFETCH(bool, passwordSent);
 		requireTls();
 
 		RogueServer server({AuthType::Logon}, m_rogueLogonKey.toPublicKey(), {});
-		QVERIFY(tlsServer ? server.listenTls(serverPolicy(*m_credentialsB)) : server.listenPlain());
+		QVERIFY(serverKind == 0 ? server.listenPlain() :
+								  server.listenTls(serverKind == 1 ? serverPolicy(*m_credentialsB) : ephemeralServerPolicy()));
 
-		auto connection = startMaster(server.port(),
-									  policy(VeyonCore::TlsClientMode::Prefer, TrustAnchor(trustAnchor), credentialPolicy),
+		const auto clientMode = serverKind == 0 ? VeyonCore::TlsClientMode::Disabled : VeyonCore::TlsClientMode::Prefer;
+		auto connection = startMaster(server.port(), policy(clientMode, TrustAnchor(trustAnchor), credentialPolicy),
 									  new TestAuthenticationProxy(AuthType::Logon, logonCredentials()));
 		auto vncConnection = connection->vncConnection();
 
@@ -837,7 +852,7 @@ private Q_SLOTS:
 	// transport they actually go out on (05-tls.md §7)
 	void credentialMessageAtSendTime_data()
 	{
-		QTest::addColumn<bool>("tlsServer");
+		QTest::addColumn<bool>("tlsServer"); // false: a server without host key
 		QTest::addColumn<int>("clientMode");
 		QTest::addColumn<int>("trustAnchor");
 		QTest::addColumn<VeyonCore::TlsCredentialPolicy>("credentialPolicy");
@@ -846,8 +861,8 @@ private Q_SLOTS:
 
 		using Policy = VeyonCore::TlsCredentialPolicy;
 		const auto prefer = int(VeyonCore::TlsClientMode::Prefer);
-		QTest::newRow("PlainFallback") << false << prefer << int(TrustAnchor::None) << Policy::Always
-									   << TransportState::PlainFallback << false;
+		QTest::newRow("TlsEphemeral") << false << prefer << int(TrustAnchor::None) << Policy::Always
+									  << TransportState::TlsEphemeral << false;
 		QTest::newRow("Plain") << true << int(VeyonCore::TlsClientMode::Disabled) << int(TrustAnchor::None) << Policy::Always
 							   << TransportState::Plain << false;
 		QTest::newRow("TlsUnverified, never") << true << prefer << int(TrustAnchor::None) << Policy::Never
@@ -868,7 +883,7 @@ private Q_SLOTS:
 		QFETCH(bool, sent);
 		requireTls();
 
-		TestVeyonServer server(tlsServer ? serverPolicy(*m_credentialsA) : plainServerPolicy());
+		TestVeyonServer server(tlsServer ? serverPolicy(*m_credentialsA) : ephemeralServerPolicy());
 		QVERIFY(server.listen());
 
 		auto connection = startMaster(server.port(),
@@ -882,7 +897,6 @@ private Q_SLOTS:
 		sendMarkerMessage(connection, CredentialMarker, true);
 		sendMarkerMessage(connection, OtherMarker, false);
 
-		// a plain-only server sees the master's TLS attempt first
 		QTRY_VERIFY_WITH_TIMEOUT(server.receivedOnAllConnections().contains(OtherMarker), Timeout);
 		QCOMPARE(server.receivedOnAllConnections().contains(CredentialMarker), sent);
 		// reported (veyon-cli feature start)
@@ -891,16 +905,16 @@ private Q_SLOTS:
 		stopMaster(connection);
 	}
 
-	// a message with credentials queued for a TLS connection is not sent on the next connection,
-	// which an attacker forced to plain by resetting the first one
+	// a message with credentials queued for a TLS connection is not sent on the next connection, which
+	// an attacker forced to a weaker peer (an ephemeral key) by resetting the first one
 	void queuedCredentialMessageNotSentAfterReconnect()
 	{
 		requireTls();
 		TestVeyonServer tlsServer(serverPolicy(*m_credentialsA));
 		QVERIFY(tlsServer.listen());
-		TestVeyonServer plainServer(plainServerPolicy());
-		QVERIFY(plainServer.listen());
-		SwitchingProxy proxy({tlsServer.port(), plainServer.port()});
+		TestVeyonServer weakerServer(ephemeralServerPolicy());
+		QVERIFY(weakerServer.listen());
+		SwitchingProxy proxy({tlsServer.port(), weakerServer.port()});
 		QVERIFY(proxy.listen());
 
 		auto connection = startMaster(proxy.port(),
@@ -918,61 +932,16 @@ private Q_SLOTS:
 
 		proxy.reset(0);
 
-		QTRY_VERIFY_WITH_TIMEOUT(plainServer.connectionCount() >= 1 &&
+		QTRY_VERIFY_WITH_TIMEOUT(weakerServer.connectionCount() >= 1 &&
 									 vncConnection->state() == VncConnection::State::Connected &&
-									 vncConnection->transportState() == TransportState::PlainFallback,
+									 vncConnection->transportState() == TransportState::TlsEphemeral,
 								 Timeout);
 		QTest::qWait(500);
 		QVERIFY(vncConnection->isEventQueueEmpty());
 		QVERIFY(tlsServer.receivedOnAllConnections().contains(CredentialMarker) == false);
-		QVERIFY(plainServer.receivedOnAllConnections().contains(CredentialMarker) == false);
+		QVERIFY(weakerServer.receivedOnAllConnections().contains(CredentialMarker) == false);
 		// queued events of the old connection are discarded altogether
-		QVERIFY(plainServer.receivedOnAllConnections().contains(OtherMarker) == false);
-
-		stopMaster(connection);
-	}
-
-	// downgrade guard after a TlsVerified connection (05-tls.md §6b): an attacker resets the verified
-	// connection and answers the reconnect in plain RFB; the connection object gets no credentials
-	void downgradeGuardAfterTlsVerified_data()
-	{
-		QTest::addColumn<int>("authType");
-		QTest::newRow("key file") << int(AuthType::KeyFile);
-		QTest::newRow("logon") << int(AuthType::Logon);
-	}
-
-	void downgradeGuardAfterTlsVerified()
-	{
-		QFETCH(int, authType);
-		requireTls();
-
-		TestVeyonServer tlsServer(serverPolicy(*m_credentialsA));
-		QVERIFY(tlsServer.listen());
-		RogueServer plainServer({AuthType::KeyFile, AuthType::Logon}, m_rogueLogonKey.toPublicKey(),
-								CryptoCore::generateChallenge());
-		QVERIFY(plainServer.listenPlain());
-
-		// Always: the credential rule alone would let the credentials go to the plain server, as it does
-		// for a connection object without a verified history
-		const auto masterPolicy = policy(VeyonCore::TlsClientMode::Prefer, TrustAnchor::Ca, VeyonCore::TlsCredentialPolicy::Always);
-		const auto credentials = authType == AuthType::Logon ? logonCredentials() : keyFileCredentials();
-		auto connection = startMaster(plainServer.port(), masterPolicy, new TestAuthenticationProxy(AuthType(authType), credentials));
-		QTRY_VERIFY_WITH_TIMEOUT(plainServer.messages().size() >= 2, Timeout);
-		stopMaster(connection);
-		const auto messageCount = plainServer.messages().size();
-
-		// TLS first, plain after the reset
-		SwitchingProxy proxy({tlsServer.port(), plainServer.port()});
-		QVERIFY(proxy.listen());
-		connection = startMaster(proxy.port(), masterPolicy, new TestAuthenticationProxy(AuthType(authType), credentials));
-		auto vncConnection = connection->vncConnection();
-		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->transportState(), TransportState::TlsVerified, Timeout);
-
-		proxy.reset(0);
-
-		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->transportError(), TlsError::DowngradeSuspected, Timeout);
-		QTest::qWait(200);
-		QCOMPARE(plainServer.messages().size(), messageCount);
+		QVERIFY(weakerServer.receivedOnAllConnections().contains(OtherMarker) == false);
 
 		stopMaster(connection);
 	}
@@ -992,7 +961,8 @@ private Q_SLOTS:
 		stopMaster(connection);
 	}
 
-	// 4.12 master and 4.11 server (plain): the unbound KeyFile, in every credential rule mode (review D-1)
+	// 4.12 master and a plain server (4.11, ServerMode=Disabled): nothing is sent with TLS enabled; with
+	// ClientMode=Disabled the unbound KeyFile, in every credential rule mode (review D-1)
 	void keyFileOnPlainServer_data()
 	{
 		QTest::addColumn<VeyonCore::TlsCredentialPolicy>("credentialPolicy");
@@ -1013,9 +983,16 @@ private Q_SLOTS:
 									  policy(VeyonCore::TlsClientMode::Prefer, TrustAnchor::Ca, credentialPolicy),
 									  new TestAuthenticationProxy(AuthType::KeyFile, keyFileCredentials()));
 		auto vncConnection = connection->vncConnection();
+		QTRY_COMPARE_WITH_TIMEOUT(vncConnection->transportError(), TlsError::TlsRequiredPeerPlain, Timeout);
+		QTest::qWait(200);
+		QCOMPARE(server.messages(), QList<QVariantList>{});
+		stopMaster(connection);
 
+		connection = startMaster(server.port(), policy(VeyonCore::TlsClientMode::Disabled, TrustAnchor::Ca, credentialPolicy),
+								 new TestAuthenticationProxy(AuthType::KeyFile, keyFileCredentials()));
+		vncConnection = connection->vncConnection();
 		QTRY_VERIFY_WITH_TIMEOUT(server.messages().size() >= 2, Timeout);
-		QCOMPARE(vncConnection->transportState(), TransportState::PlainFallback);
+		QCOMPARE(vncConnection->transportState(), TransportState::Plain);
 		const auto messages = server.messages();
 		QCOMPARE(messages[0].value(0).toInt(), int(AuthType::KeyFile));
 		QVERIFY(m_masterKey.toPublicKey().verifyMessage(challenge, messages[1].value(1).toByteArray(),
@@ -1046,10 +1023,13 @@ private Q_SLOTS:
 		QTest::newRow("squatter, key file") << keyFile << true << Mode::Optional << prefer << ownServer;
 		QTest::newRow("squatter, logon") << logon << true << Mode::Optional << prefer << ownServer;
 		QTest::newRow("squatter, logon, server mode required") << logon << true << Mode::Required << prefer << ownServer;
+		// without own certificate the own server has no host key, but answers with an ephemeral key, never plain
+		QTest::newRow("no own certificate, plain, logon") << logon << false << Mode::Optional << prefer
+														  << int(TlsError::TlsRequiredPeerPlain);
 		// plain is legitimate: Logon despite the trust anchor (the server side exempts loopback as well)
-		QTest::newRow("no own certificate, logon") << logon << false << Mode::Optional << prefer << sent;
-		QTest::newRow("no own certificate, key file") << keyFile << false << Mode::Optional << prefer << sent;
 		QTest::newRow("server without TLS, logon") << logon << true << Mode::Disabled << prefer << sent;
+		QTest::newRow("server without TLS, no own certificate, key file") << keyFile << false << Mode::Disabled << prefer
+																		  << sent;
 		// a master without TLS can only reach its own server in plain: no guard, but Logon only where
 		// plain is legitimate
 		QTest::newRow("client mode disabled, key file") << keyFile << true << Mode::Optional << disabled << sent;

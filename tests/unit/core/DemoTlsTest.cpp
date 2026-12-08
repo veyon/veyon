@@ -480,9 +480,7 @@ private Q_SLOTS:
 		QTest::newRow("verified, Required") << TransportState::TlsVerified << Mode::Required << Action::RequestPin;
 		QTest::newRow("plain") << TransportState::Plain << Mode::Prefer << Action::StartPlain;
 		QTest::newRow("plain, Disabled") << TransportState::Plain << Mode::Disabled << Action::StartPlain;
-		QTest::newRow("plain fallback") << TransportState::PlainFallback << Mode::Prefer << Action::StartPlain;
 		QTest::newRow("plain, Required") << TransportState::Plain << Mode::Required << Action::Refuse;
-		QTest::newRow("plain fallback, Required") << TransportState::PlainFallback << Mode::Required << Action::Refuse;
 		QTest::newRow("unknown") << TransportState::Unknown << Mode::Prefer << Action::WaitForTransport;
 		QTest::newRow("failed") << TransportState::Failed << Mode::Required << Action::WaitForTransport;
 	}
@@ -620,7 +618,7 @@ private Q_SLOTS:
 		preferRequest.setHostName(QStringLiteral("pc42"));
 		ClientStartRecorder recorder(preferRequest);
 		QSignalSpy warningSpy(&preferRequest, &DemoServerPinRequest::startedWithoutTls);
-		preferRequest.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
+		preferRequest.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
 		QCOMPARE(recorder.count(), 1);
 		QCOMPARE(warningSpy.count(), 1);
 		QVERIFY(warningSpy.first().first().toString().contains(QLatin1String("pc42")));
@@ -638,7 +636,7 @@ private Q_SLOTS:
 		requiredRequest.setHostName(QStringLiteral("pc42"));
 		QSignalSpy failedSpy(&requiredRequest, &DemoServerPinRequest::failed);
 		QSignalSpy requiredWarningSpy(&requiredRequest, &DemoServerPinRequest::startedWithoutTls);
-		requiredRequest.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
+		requiredRequest.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
 		QCOMPARE(failedSpy.count(), 1);
 		QCOMPARE(requiredWarningSpy.count(), 0);
 		QVERIFY(failedSpy.first().first().toString().startsWith(QLatin1String("Demo not possible without TLS on pc42")));
@@ -657,7 +655,7 @@ private Q_SLOTS:
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
 		// was plain, has just dropped
-		request.setConnectionState(VncConnection::State::Disconnected, TransportState::PlainFallback);
+		request.setConnectionState(VncConnection::State::Disconnected, TransportState::Plain);
 		request.setConnectionState(VncConnection::State::Connecting, TransportState::Plain);
 		request.setConnectionState(VncConnection::State::HostOffline, TransportState::Plain);
 		QCOMPARE(recorder.count(), 0);
@@ -742,7 +740,7 @@ private Q_SLOTS:
 		const auto startsBefore = recorder.count();
 		request.addDemoClientStarts({{featureUid, {}, {computer}}});
 		QCOMPARE(recorder.count(), startsBefore);
-		request.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
 		QVERIFY(request.isReady());
 		QCOMPARE(recorder.count(), startsBefore + 1);
 		QCOMPARE(recorder.calls.last().second, newCredentials->pin);
@@ -805,7 +803,7 @@ private Q_SLOTS:
 		// 4.11 demo server host (plain connection): plain demo
 		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer);
 		ClientStartRecorder readySpy(request);
-		request.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
 		QCOMPARE(readySpy.count(), 1);
 		QVERIFY(readySpy.calls.first().second.isEmpty());
 
@@ -858,8 +856,8 @@ private Q_SLOTS:
 		QSignalSpy failedSpy(&request, &DemoServerPinRequest::failed);
 
 		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified);
-		// a fallback after the pin was requested does not start a plain demo
-		request.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
+		// a plain reconnect after the pin was requested does not start a plain demo
+		request.setConnectionState(VncConnection::State::Connected, TransportState::Plain);
 
 		QVERIFY(failedSpy.wait(5000));
 		QCOMPARE(failedSpy.count(), 1);

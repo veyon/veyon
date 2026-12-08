@@ -588,8 +588,8 @@ private Q_SLOTS:
 		configuration.setValue(QStringLiteral("ServerMode"), QStringLiteral("Optionall"), QStringLiteral("TLS"));
 		QCOMPARE(TlsServerPolicy::fromConfiguration(configuration).mode, VeyonCore::TlsServerMode::Required);
 
-		// sniff timeout clamped to 150..2000 ms (above the longest ClientHello delay of a master)
-		QVERIFY(TlsServerPolicy::MinimumSniffTimeout > TlsServerPolicy::MaximumClientHelloDelay);
+		// sniff timeout clamped to 150..2000 ms
+		QCOMPARE(TlsServerPolicy::MinimumSniffTimeout, 150);
 		configuration.setTlsSniffTimeoutMs(10);
 		QCOMPARE(TlsServerPolicy::fromConfiguration(configuration).sniffTimeoutMs, TlsServerPolicy::MinimumSniffTimeout);
 		configuration.setTlsSniffTimeoutMs(-1);

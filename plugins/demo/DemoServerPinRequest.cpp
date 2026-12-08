@@ -59,7 +59,7 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 	// over a plain connection the worker never reports a pin, so don't hold late joiners back until the
 	// timeout (review D3); a worker restarted meanwhile runs without key and its clients fail closed
 	if (m_state == State::Refreshing && connectionState == VncConnection::State::Connected &&
-		(transportState == TransportState::Plain || transportState == TransportState::PlainFallback))
+		transportState == TransportState::Plain)
 	{
 		vWarning() << "reconnected to the demo server host without TLS - keeping the known demo server pin";
 		finish(m_pin);

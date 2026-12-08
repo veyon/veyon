@@ -18,7 +18,6 @@ TransportStateInfo::Icon TransportStateInfo::icon(TransportState state, TlsError
 	case TransportState::TlsEphemeral:
 		return ownServerLoopback ? Icon::None : Icon::Unverified;
 	case TransportState::Plain:
-	case TransportState::PlainFallback:
 		return ownServerLoopback ? Icon::None : Icon::Plain;
 	case TransportState::Failed:
 		break;
@@ -57,7 +56,6 @@ QString TransportStateInfo::toolTip(TransportState state, TlsError error)
 	case TransportState::TlsUnverified: text = tr("encrypted, identity not verified"); break;
 	case TransportState::TlsEphemeral: text = tr("encrypted with a temporary key, identity not verifiable"); break;
 	case TransportState::Plain: text = tr("unencrypted"); break;
-	case TransportState::PlainFallback: text = tr("unencrypted (server does not support TLS)"); break;
 	case TransportState::Failed: text = tr("failed"); break;
 	}
 
@@ -96,7 +94,7 @@ QString TransportStateInfo::failureText(TlsError error)
 	case TlsError::CredentialsRefused:
 		return tr("Password not sent: identity of this computer not verified");
 	case TlsError::TlsRequiredPeerPlain:
-		return tr("Connection refused: verified TLS required");
+		return tr("No encrypted connection – update Veyon on this computer to 4.12");
 	default:
 		break;
 	}
