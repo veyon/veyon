@@ -571,7 +571,7 @@ bool VncClientTransport::allowsLogonCredentials(State state, const TlsClientPoli
 
 bool VncClientTransport::allowsLogonCredentials() const
 {
-	const auto state = m_state.load();
+	const auto state = this->state();
 	// only where plain is legitimate: with ClientMode=Disabled the guard is off, but an own server with
 	// TLS is not a reason to send the password over plain
 	if (m_isOwnComputerTarget && (state == State::Plain || state == State::PlainFallback) &&
@@ -626,10 +626,9 @@ void VncClientTransport::setState(State state, TlsError error, const QString& ve
 	{
 		m_wasTlsVerified = true;
 	}
-	const auto previousState = m_state.exchange(state);
-	const auto previousError = m_error.exchange(error);
+	const auto previous = m_stateAndError.exchange(packedStateAndError(state, error));
 	// also for a reconnect from one verified peer to another (e.g. a reassigned address)
-	if ((previousState != state || previousError != error || verifiedNameChanged) && m_stateChangedHandler)
+	if ((previous != packedStateAndError(state, error) || verifiedNameChanged) && m_stateChangedHandler)
 	{
 		m_stateChangedHandler();
 	}

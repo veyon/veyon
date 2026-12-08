@@ -14,6 +14,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 
 class QSslSocket;
 
@@ -94,12 +95,19 @@ public:
 
 	State state() const
 	{
-		return m_state;
+		return stateAndError().first;
 	}
 
 	TlsError error() const
 	{
-		return m_error;
+		return stateAndError().second;
+	}
+
+	// both from one write, so that a reader never pairs a new state with the previous error
+	std::pair<State, TlsError> stateAndError() const
+	{
+		const auto value = m_stateAndError.load();
+		return {State(value >> 32), TlsError(value & 0xffffffff)};
 	}
 
 	// downgrade guard (05-tls.md §6b): the connection is plain although an administrator pinned the
@@ -110,7 +118,7 @@ public:
 	// speaking TLS within a session, 05-tls.md §6b); no credentials (KeyFile, Logon) must be sent then
 	bool isDowngradeSuspected() const
 	{
-		const auto state = m_state.load();
+		const auto state = this->state();
 		return m_targetIsPinned && (state == State::Plain || state == State::PlainFallback);
 	}
 
@@ -150,7 +158,7 @@ public:
 	// credential arguments on the current connection with the configured policy (connection thread only)
 	bool allowsCredentialArguments() const
 	{
-		return allowsCredentialArguments(m_state, m_parameters.policy);
+		return allowsCredentialArguments(state(), m_parameters.policy);
 	}
 
 	// SHA-256 of the SPKI of the certificate the peer presented in the TLS handshake of the current
@@ -233,8 +241,12 @@ private:
 	std::unique_ptr<QSslSocket> m_socket;
 	qintptr m_plainSocket = InvalidSocket;
 
-	std::atomic<State> m_state{State::Unknown};
-	std::atomic<TlsError> m_error{TlsError::None};
+	static quint64 packedStateAndError(State state, TlsError error)
+	{
+		return (quint64(quint32(state)) << 32) | quint32(error);
+	}
+
+	std::atomic<quint64> m_stateAndError{packedStateAndError(State::Unknown, TlsError::None)};
 	std::atomic_bool m_targetIsPinned{false};
 	// a connection of this transport was TlsVerified (in memory only)
 	std::atomic_bool m_wasTlsVerified{false};

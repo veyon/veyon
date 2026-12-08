@@ -563,13 +563,16 @@ void ComputerController::updateTransportState()
 {
 	lock();
 
+	// state and error as one pair: the tooltip never combines a new state with the previous error
+	const auto transport = vncConnection() ? vncConnection()->transportStateAndError()
+										   : std::pair<TransportState, TlsError>{m_transportState, m_transportError};
 	const auto changed = vncConnection() &&
-		(m_transportState != vncConnection()->transportState() || m_transportError != vncConnection()->transportError() ||
+		(m_transportState != transport.first || m_transportError != transport.second ||
 		 m_verifiedHostName != vncConnection()->verifiedHostName());
 	if (changed)
 	{
-		m_transportState = vncConnection()->transportState();
-		m_transportError = vncConnection()->transportError();
+		m_transportState = transport.first;
+		m_transportError = transport.second;
 		m_verifiedHostName = vncConnection()->verifiedHostName();
 	}
 
