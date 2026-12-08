@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QComboBox>
+#include <QDialogButtonBox>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QLabel>
+#include <QLineEdit>
 #include <QTableWidget>
 #include <QtTest>
 
@@ -17,6 +22,7 @@
 #include "PkiTestCertificates.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsPeerVerifier.h"
+#include "pki/TrustBundle.h"
 
 // The configurator and CLI part of the connection security UI (09-ui.md §2, §5, §8, WP8a): the
 // settings tab writes and shows the configuration, the collect dialog's model, `veyon-cli tls pins
@@ -52,6 +58,98 @@ public:
 
 private:
 	const bool m_addressesAreAuthoritative;
+};
+
+// answers the modal dialogs the page opens (file dialogs, PinEntryDialog, message boxes), one step
+// per dialog in the given order
+class ModalDriver : public QObject
+{
+	Q_OBJECT
+public:
+	using Step = std::function<void(QWidget*)>;
+
+	explicit ModalDriver(const QList<Step>& steps) :
+		m_steps(steps)
+	{
+		connect(&m_timer, &QTimer::timeout, this, [this]() {
+			const auto widget = QApplication::activeModalWidget();
+			if (widget == nullptr)
+			{
+				return;
+			}
+			if (widget != m_current && m_steps.isEmpty() == false)
+			{
+				m_current = widget;
+				m_stalledTicks = 0;
+				m_steps.takeFirst()(widget);
+			}
+			// a failed step or an unexpected dialog: close it instead of blocking the test
+			else if (++m_stalledTicks > MaximumStalledTicks)
+			{
+				m_failed = true;
+				m_stalledTicks = 0;
+				if (auto dialog = qobject_cast<QDialog*>(widget))
+				{
+					dialog->reject();
+				}
+				else
+				{
+					widget->close();
+				}
+			}
+		});
+		m_timer.start(10);
+	}
+
+	bool isDone() const
+	{
+		return m_steps.isEmpty() && m_failed == false;
+	}
+
+	static Step chooseFile(const QString& fileName)
+	{
+		return [fileName](QWidget* widget) {
+			auto dialog = qobject_cast<QFileDialog*>(widget);
+			QVERIFY(dialog);
+			// selectFile() depends on the file system model being populated
+			auto fileNameEdit = dialog->findChild<QLineEdit*>(QStringLiteral("fileNameEdit"));
+			QVERIFY(fileNameEdit);
+			fileNameEdit->setText(fileName);
+			static_cast<QDialog*>(dialog)->accept();
+		};
+	}
+
+	static Step acceptDialog()
+	{
+		return [](QWidget* widget) {
+			auto buttonBox = widget->findChild<QDialogButtonBox*>();
+			QVERIFY(buttonBox);
+			QVERIFY(buttonBox->button(QDialogButtonBox::Ok)->isEnabled());
+			buttonBox->button(QDialogButtonBox::Ok)->click();
+		};
+	}
+
+	static Step answer(QMessageBox::StandardButton button, QString* text = nullptr)
+	{
+		return [button, text](QWidget* widget) {
+			auto messageBox = qobject_cast<QMessageBox*>(widget);
+			QVERIFY(messageBox);
+			if (text)
+			{
+				*text = messageBox->text();
+			}
+			messageBox->button(button)->click();
+		};
+	}
+
+private:
+	static constexpr int MaximumStalledTicks = 300;
+
+	QList<Step> m_steps;
+	QTimer m_timer;
+	QPointer<QWidget> m_current;
+	int m_stalledTicks = 0;
+	bool m_failed = false;
 };
 
 }
@@ -226,6 +324,114 @@ private Q_SLOTS:
 		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(),
 				 QStringList({fingerprint('b'), QStringLiteral("pc02=bogus"), QStringLiteral("pc01.school.example=") + fingerprint('c')}));
 		QCOMPARE(table->rowCount(), 3);
+	}
+
+	// adding a pin from a certificate file asks before it replaces the computer's pin (review A6)
+	void certificateFilePinAsksBeforeReplacing()
+	{
+		const auto now = QDateTime::currentDateTimeUtc();
+		const auto hostKey = PkiTestCertificates::generateKey();
+		PkiTestCertificates::Specification specification;
+		specification.subjectAltNames = QStringLiteral("DNS:pc01.school.example");
+		const auto certificate = PkiTestCertificates::create(hostKey, specification, hostKey, {}, now);
+		QTemporaryDir directory;
+		QVERIFY(directory.isValid());
+		const auto fileName = directory.filePath(QStringLiteral("pc01.pem"));
+		QFile file(fileName);
+		QVERIFY(file.open(QFile::WriteOnly));
+		file.write(certificate.toPem());
+		file.close();
+
+		const QStringList previousPins{QStringLiteral("pc01.school.example=") + fingerprint('a')};
+		VeyonCore::config().setTlsPinnedFingerprints(previousPins);
+
+		ConnectionSecurityPage page;
+		page.setPrivileged(true);
+		page.resetWidgets();
+		const auto addButton = page.findChild<QPushButton*>(QStringLiteral("addPinFromCertificateButton"));
+		QVERIFY(addButton);
+
+		QString question;
+		{
+			ModalDriver driver({ModalDriver::chooseFile(fileName), ModalDriver::acceptDialog(),
+								ModalDriver::answer(QMessageBox::No, &question)});
+			addButton->click();
+			QVERIFY(driver.isDone());
+		}
+		QVERIFY2(question.contains(QStringLiteral("pc01.school.example")), qPrintable(question));
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), previousPins);
+
+		{
+			ModalDriver driver({ModalDriver::chooseFile(fileName), ModalDriver::acceptDialog(),
+								ModalDriver::answer(QMessageBox::Yes)});
+			addButton->click();
+			QVERIFY(driver.isDone());
+		}
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(),
+				 QStringList{QStringLiteral("pc01.school.example=") + certificate.spkiFingerprint()});
+	}
+
+	// the import confirmation names the TLS modes a bundle sets and marks lowered ones (review A7)
+	void trustBundleImportNamesModes()
+	{
+		const auto now = QDateTime::currentDateTimeUtc();
+		const auto caKey = PkiTestCertificates::generateKey();
+		TrustBundle bundle;
+		bundle.caCertificates = {PkiTestCertificates::createCa(caKey, QStringLiteral("Bundle CA"), now)};
+		bundle.serverMode = VeyonCore::TlsServerMode::Disabled;
+		bundle.clientMode = VeyonCore::TlsClientMode::Required;
+		const auto json = bundle.toJson();
+		QVERIFY(json.has_value());
+		QTemporaryDir directory;
+		QVERIFY(directory.isValid());
+		const auto fileName = directory.filePath(QStringLiteral("veyon-trust-bundle.json"));
+		QFile file(fileName);
+		QVERIFY(file.open(QFile::WriteOnly));
+		file.write(json->toUnprotectedByteArray());
+		file.close();
+
+		auto& configuration = VeyonCore::config();
+		configuration.setTlsServerMode(VeyonCore::TlsServerMode::Required);
+		configuration.setTlsClientMode(VeyonCore::TlsClientMode::Prefer);
+
+		ConnectionSecurityPage page;
+		page.setPrivileged(true);
+		page.resetWidgets();
+		const auto importButton = page.findChild<QPushButton*>(QStringLiteral("importTrustBundleButton"));
+		QVERIFY(importButton);
+		const auto serverModeComboBox = page.findChild<QComboBox*>(QStringLiteral("tlsServerMode"));
+		const auto clientModeComboBox = page.findChild<QComboBox*>(QStringLiteral("tlsClientMode"));
+		const auto modeText = [](const QComboBox* comboBox, int value) {
+			return comboBox->itemText(comboBox->findData(value));
+		};
+
+		QString question;
+		{
+			ModalDriver driver({ModalDriver::chooseFile(fileName), ModalDriver::answer(QMessageBox::No, &question)});
+			importButton->click();
+			QVERIFY(driver.isDone());
+		}
+		const auto questionLines = question.split(QLatin1Char('\n'));
+		const auto serverLine = QStringLiteral("Incoming connections: %1").arg(modeText(serverModeComboBox, int(VeyonCore::TlsServerMode::Disabled)));
+		const auto clientLine = QStringLiteral("Outgoing connections: %1").arg(modeText(clientModeComboBox, int(VeyonCore::TlsClientMode::Required)));
+		QVERIFY2(std::any_of(questionLines.cbegin(), questionLines.cend(), [&](const QString& line) {
+			return line.startsWith(serverLine) && line.contains(QStringLiteral("less secure"));
+		}), qPrintable(question));
+		QVERIFY2(questionLines.contains(clientLine), qPrintable(question));
+		QVERIFY(question.contains(QStringLiteral("Bundle CA")));
+		// refused: nothing changed
+		QVERIFY(configuration.tlsCaCertificate().isEmpty());
+		QCOMPARE(configuration.tlsServerMode(), VeyonCore::TlsServerMode::Required);
+
+		{
+			ModalDriver driver({ModalDriver::chooseFile(fileName), ModalDriver::answer(QMessageBox::Yes),
+								ModalDriver::answer(QMessageBox::Ok)});
+			importButton->click();
+			QVERIFY(driver.isDone());
+		}
+		QVERIFY(configuration.tlsCaCertificate().contains(QStringLiteral("BEGIN CERTIFICATE")));
+		QCOMPARE(configuration.tlsServerMode(), VeyonCore::TlsServerMode::Disabled);
+		QCOMPARE(configuration.tlsClientMode(), VeyonCore::TlsClientMode::Required);
 	}
 
 	void privilegeHandling()
@@ -518,6 +724,22 @@ private Q_SLOTS:
 		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, {}, now) == false);
 
 		QVERIFY(ConnectionSecurityInfoBar::text(true).size() > ConnectionSecurityInfoBar::text(false).size());
+
+		// the sentence about passwords sent over unverified connections only where they are sent (review A10)
+		ConnectionSecurityInfoBar infoBar;
+		const auto textLabel = infoBar.findChild<QLabel*>(QStringLiteral("textLabel"));
+		QVERIFY(textLabel);
+		configuration.setAuthenticationMethod(VeyonCore::AuthenticationMethod::LogonAuthentication);
+		configuration.setTlsAllowCredentialsOverUnverifiedChannel(VeyonCore::TlsCredentialPolicy::Always);
+		infoBar.updateFromConfiguration(configuration);
+		QCOMPARE(textLabel->text(), ConnectionSecurityInfoBar::text(true));
+		configuration.setTlsAllowCredentialsOverUnverifiedChannel(VeyonCore::TlsCredentialPolicy::Never);
+		infoBar.updateFromConfiguration(configuration);
+		QCOMPARE(textLabel->text(), ConnectionSecurityInfoBar::text(false));
+		configuration.setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
+		configuration.setTlsAllowCredentialsOverUnverifiedChannel(VeyonCore::TlsCredentialPolicy::Always);
+		infoBar.updateFromConfiguration(configuration);
+		QCOMPARE(textLabel->text(), ConnectionSecurityInfoBar::text(false));
 	}
 
 	void statusExpiry()

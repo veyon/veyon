@@ -244,6 +244,11 @@ private Q_SLOTS:
 
 		// UserLogin refused (no connection, so no TLS)
 		QVERIFY(startUserLogin(computerController) == false);
+		QVERIFY(computerController->credentialRefusalReason().isEmpty() == false);
+
+		// stopping it sends no credentials, so the refusal reason of the connection doesn't count (review R7)
+		QVERIFY(VeyonCore::featureManager().controlFeature(userLoginUid(), FeatureProviderInterface::Operation::Stop, {},
+														   {computerController}));
 
 		// unknown features and operations nobody handles
 		QVERIFY(VeyonCore::featureManager().controlFeature(Feature::Uid::createUuid(), FeatureProviderInterface::Operation::Stop,
