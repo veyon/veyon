@@ -399,6 +399,10 @@ private Q_SLOTS:
 		configuration.setTlsPinnedFingerprints({QStringLiteral("pc01=") + fingerprint('a')});
 		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, {}, now) == false);
 
+		// an empty list stored as [""] is no trust anchor
+		configuration.setTlsPinnedFingerprints({QString()});
+		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, {}, now));
+
 		configuration.setTlsPinnedFingerprints({});
 		configuration.setTlsServerMode(VeyonCore::TlsServerMode::Disabled);
 		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, {}, now) == false);

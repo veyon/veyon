@@ -63,7 +63,7 @@ void ConnectionSecurityInfoBar::update(const VeyonConfiguration& configuration)
 
 bool ConnectionSecurityInfoBar::isSetUpNeeded(const VeyonConfiguration& configuration)
 {
-	return configuration.tlsCaCertificate().trimmed().isEmpty() && configuration.tlsPinnedFingerprints().isEmpty() &&
+	return TlsConfiguration::hasTrustAnchor(configuration) == false &&
 		TlsConfiguration::serverMode(configuration) != VeyonCore::TlsServerMode::Disabled;
 }
 
