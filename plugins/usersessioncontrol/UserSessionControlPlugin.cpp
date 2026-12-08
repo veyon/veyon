@@ -62,17 +62,19 @@ QString UserSessionControlPlugin::unavailableReason(Feature::Uid featureUid,
 	QString firstReason;
 	for (const auto& computerController : computerControllers)
 	{
-		// the same rule as in userLoginComputerControllers()
+		// the same rule as in userLoginComputerControllers(), for connected computers only: the
+		// transport of a closed connection says nothing about the next one
+		const auto connected = computerController.isNull() == false &&
+			computerController->state() == ComputerController::State::Connected;
 		if (computerController.isNull() ||
-			VncClientTransport::allowsCredentialArguments(computerController->transportState(), policy))
+			(connected && VncClientTransport::allowsCredentialArguments(computerController->transportState(), policy)))
 		{
 			return {};
 		}
 
 		if (firstReason.isEmpty())
 		{
-			// not connected yet: the transport is not known
-			firstReason = computerController->transportState() == TransportState::Unknown ?
+			firstReason = connected == false || computerController->transportState() == TransportState::Unknown ?
 				tr("Computer not connected") :
 				tr("Requires verified connection security");
 		}
