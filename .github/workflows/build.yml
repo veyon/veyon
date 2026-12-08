@@ -74,16 +74,17 @@ jobs:
           count = 0
           compiler = re.compile(r'^(/[^:]+|[A-Za-z0-9_./-]+):(\d+):(?:\d+:)? (?:fatal )?error: (.*)$')
           test = re.compile(r'^\s*Loc: \[(.*)\((\d+)\)\]$')
-          # the last lines of a test that timed out tell where it hung (ctest prints its output right after)
-          timeout = re.compile(r'^\s*\d+/\d+ Test\s+#\d+: (\S+) .*\*\*\*Timeout')
+          # the last lines of a test that timed out, crashed or failed tell where (ctest prints its output right after)
+          broken = re.compile(r'^\s*\d+/\d+ Test\s+#\d+: (\S+) .*(\*\*\*\w+(?::\s*[A-Za-z]\w*)?|Subprocess aborted|Child aborted|Not Run)')
           for index, line in enumerate(lines):
-              match = timeout.match(line)
+              match = broken.match(line)
               if match:
                   end = index + 1
                   while end < len(lines) and not re.match(r'^\s*(Start \d+:|\d+/\d+ Test)', lines[end]):
                       end += 1
                   output = [l for l in lines[index + 1:end] if 'QDEBUG' not in l][-25:]
-                  print(f'::error title={match.group(1)} timed out::' + escape('\n'.join(output)))
+                  print(f'::error title={match.group(1)} {match.group(2).strip("* ")}::' +
+                        escape('\n'.join([line.strip()] + output)))
                   count += 1
           for index, line in enumerate(lines):
               if count >= 50:
