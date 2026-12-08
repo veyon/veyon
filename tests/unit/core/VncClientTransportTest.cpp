@@ -1071,6 +1071,56 @@ private Q_SLOTS:
 #endif
 	}
 
+	// a peer that stops reading must not block the connection thread for ever: sending gives up after
+	// the read timeout, like on TLS connections
+	void plainSendToPeerThatStopsReading()
+	{
+#ifdef Q_OS_UNIX
+		// not TestServer, which reads everything: this one takes the handshake (it only peeks), then reads
+		// nothing more, so that the client's send buffer fills up
+		QTcpServer server;
+		QVERIFY(server.listen(QHostAddress::LocalHost));
+		connect(&server, &QTcpServer::newConnection, &server, [&server]() {
+			auto socket = server.nextPendingConnection();
+			socket->setReadBufferSize(256);
+			runMinimalRfbServer(socket);
+		});
+
+		bool initialized = false;
+		bool sent = true;
+		qint64 elapsed = -1;
+		const auto port = server.serverPort();
+		runInThread([&]() {
+			auto client = rfbGetClient(8, 3, 4);
+			VncClientTransport transport;
+			transport.setParameters(parameters(policy(VeyonCore::TlsClientMode::Disabled)));
+			transport.install(client);
+			free(client->serverHost);
+			client->serverHost = strdup("127.0.0.1");
+			client->serverPort = port;
+			client->readTimeout = 1;
+			initialized = rfbInitClient(client, nullptr, nullptr);
+			if (initialized)
+			{
+				// far more than socket buffers hold
+				const QByteArray data(64 * 1024 * 1024, 'x');
+				QElapsedTimer timer;
+				timer.start();
+				sent = WriteToRFBServer(client, data.constData(), int(data.size()));
+				elapsed = timer.elapsed();
+				rfbClientCleanup(client);
+			}
+			transport.close();
+		});
+
+		QVERIFY(initialized);
+		QVERIFY(sent == false);
+		QVERIFY2(elapsed >= 900 && elapsed < 10000, QByteArray::number(elapsed).constData());
+#else
+		QSKIP("libvncclient's functions are used on Windows");
+#endif
+	}
+
 	// the plain connect waits for writability: a server that says nothing is connected at once
 	void plainConnectToSilentPeer()
 	{

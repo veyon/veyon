@@ -35,6 +35,14 @@ bool setPlainSocketNonBlocking(int socket)
 
 
 
+// remaining time for poll(): -1 (no limit) for a forever deadline, never more than INT_MAX ms
+int pollTimeout(const QDeadlineTimer& deadline)
+{
+	return deadline.isForever() ? -1 : int(std::min<qint64>(deadline.remainingTime(), INT_MAX));
+}
+
+
+
 // a non-blocking connect() is complete when the socket becomes writable (waiting for readability only
 // works with servers that speak first, not e.g. with RFB repeaters); SO_ERROR tells whether it succeeded
 bool waitForPlainConnect(int socket, const QDeadlineTimer& deadline)
@@ -43,7 +51,7 @@ bool waitForPlainConnect(int socket, const QDeadlineTimer& deadline)
 	int result = 0;
 	do
 	{
-		result = poll(&descriptor, 1, int(std::min<qint64>(deadline.remainingTime(), INT_MAX)));
+		result = poll(&descriptor, 1, pollTimeout(deadline));
 	} while (result < 0 && errno == EINTR);
 
 	// a failed connect() is reported with POLLERR and by SO_ERROR; POLLHUP alone is no failure (the peer
@@ -132,7 +140,13 @@ qintptr VncClientTransport::plainConnect(rfbClient* client, const char* hostname
 
 int VncClientTransport::plainReceive(rfbClient* client, char* buffer, unsigned int size)
 {
-	return int(::read(client->sock, buffer, size));
+	ssize_t result = 0;
+	do
+	{
+		result = ::read(client->sock, buffer, size);
+	} while (result < 0 && errno == EINTR);
+
+	return int(result);
 }
 
 
@@ -156,11 +170,14 @@ bool VncClientTransport::plainSend(rfbClient* client, const char* buffer, unsign
 
 		if (result < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
 		{
+			// a peer that stops reading must not block the connection thread for ever: like the TLS path,
+			// wait at most the read timeout
+			const QDeadlineTimer deadline(client->readTimeout > 0 ? qint64(client->readTimeout) * 1000 : -1);
 			pollfd descriptor{client->sock, POLLOUT, 0};
 			int ready = 0;
 			do
 			{
-				ready = poll(&descriptor, 1, -1);
+				ready = poll(&descriptor, 1, pollTimeout(deadline));
 			} while (ready < 0 && errno == EINTR);
 
 			if (ready <= 0 || (descriptor.revents & (POLLERR | POLLHUP | POLLNVAL)))
@@ -187,7 +204,13 @@ int VncClientTransport::plainWait(rfbClient* client, unsigned int microseconds)
 	// rounded up, so that a timeout below one millisecond still waits; at most 4294968 ms, no overflow
 	const auto timeout = int(microseconds / 1000 + (microseconds % 1000 ? 1 : 0));
 
-	auto result = poll(&descriptor, 1, timeout);
+	const QDeadlineTimer deadline(timeout);
+	int result = 0;
+	do
+	{
+		result = poll(&descriptor, 1, pollTimeout(deadline));
+	} while (result < 0 && errno == EINTR);
+
 	if (result > 0 && (descriptor.revents & POLLIN) == 0)
 	{
 		// POLLERR/POLLNVAL, or POLLHUP without data left to read (with data, the next read returns it
