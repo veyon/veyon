@@ -384,7 +384,7 @@ private Q_SLOTS:
 		layout->addWidget(logoff);
 		QVERIFY(login->isEnabled() == false);
 		QVERIFY(logoff->isEnabled());
-		QCOMPARE(login->toolTip(), reason);
+		QCOMPARE(login->unavailableReason(), reason);
 		save(&window, QStringLiteral("user-login-disabled"), dark);
 
 		saveToolTip(&window, reason, QStringLiteral("user-login-disabled-tooltip"), dark);
