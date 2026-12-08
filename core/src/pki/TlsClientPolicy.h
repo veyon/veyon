@@ -34,6 +34,11 @@ struct VEYON_CORE_EXPORT TlsClientPolicy
 	VeyonCore::TlsCredentialPolicy credentialPolicy = VeyonCore::TlsCredentialPolicy::Auto;
 	// hex serial numbers, compared in normalised form (normalizedSerialNumber())
 	QStringList revokedSerials;
+	// accept the ephemeral key of a Veyon Server without host key
+	// (TlsEphemeralCredentials::isEphemeralHostCertificate()) if no pin applies to the target, never
+	// with Required; set per connection by the transport for targets that are not expected to have a
+	// key of their own (05-tls.md §5.4), never from the configuration
+	bool acceptEphemeralHostKey = false;
 
 	// Fail-closed markers for configured trust anchors that could not be used: a TLS/CaCertificate
 	// value that is set but invalid still counts as configured CA (the CA path then always fails

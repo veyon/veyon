@@ -2,45 +2,19 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "DemoTls.h"
-#include "PrivateKey.h"
-#include "SelfSignedCertificate.h"
+#include "pki/TlsEphemeralCredentials.h"
 
 
 std::optional<DemoTls::ServerCredentials> DemoTls::generateServerCredentials(const QDateTime& currentTime)
 {
-	const auto now = currentTime.isValid() ? currentTime : QDateTime::currentDateTimeUtc();
-
-	auto key = Veyon::Crypto::PrivateKey::generate(Veyon::Crypto::KeyAlgorithm::EcP256);
-	if (key.has_value() == false)
+	auto generated = TlsEphemeralCredentials::generate(QStringLiteral("Veyon Demo Server"), CertificateValidityDays, currentTime);
+	if (generated.has_value() == false)
 	{
 		vCritical() << "failed to generate the demo server key";
 		return std::nullopt;
 	}
 
-	Veyon::Crypto::SelfSignedCertificate::Parameters parameters;
-	parameters.commonName = QStringLiteral("Veyon Demo Server");
-	parameters.validityDays = CertificateValidityDays;
-	parameters.currentTime = now;
-
-	const auto certificate = Veyon::Crypto::SelfSignedCertificate::create(*key, parameters);
-	auto privateKeyDer = key->toPkcs8Der();
-	if (certificate.has_value() == false || privateKeyDer.has_value() == false)
-	{
-		vCritical() << "failed to create the demo server certificate";
-		return std::nullopt;
-	}
-
-	TlsHostCredentials::Encoded encoded;
-	encoded.privateKeyDer = std::move(*privateKeyDer);
-	encoded.certificateChainPem = certificate->toPem();
-
-	auto credentials = TlsHostCredentials::fromEncoded(encoded, now);
-	if (credentials.has_value() == false)
-	{
-		return std::nullopt;
-	}
-
-	return ServerCredentials{std::move(*credentials), certificate->spkiFingerprint()};
+	return ServerCredentials{std::move(generated->credentials), generated->pin};
 }
 
 

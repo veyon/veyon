@@ -14,6 +14,7 @@
 #include "PkiTestCertificates.h"
 #include "VeyonConfiguration.h"
 #include "pki/PkiPublicApi.h"
+#include "pki/TlsEphemeralCredentials.h"
 
 #include <algorithm>
 #include <memory>
@@ -126,6 +127,7 @@ private Q_SLOTS:
 	void pinRejectsUnsupportedCriticalExtension();
 	void nonAuthoritativeAddressCaPath();
 	void nonAuthoritativeAddressPins();
+	void ephemeralHostKey();
 
 	void parsePinEntry_data();
 	void parsePinEntry();
@@ -907,6 +909,83 @@ void TlsPeerVerifierTest::nonAuthoritativeAddressCaPath()
 	noServerAuth.serialNumber = ++m_serialNumber;
 	result = verify(caPolicy(), {leaf(noServerAuth)}, nonAuthoritativeTarget);
 	QCOMPARE(result.error, TlsError::UntrustedCa);
+}
+
+
+
+void TlsPeerVerifierTest::ephemeralHostKey()
+{
+	using Status = TlsPeerVerifier::Status;
+
+	const auto generated = TlsEphemeralCredentials::generateHostKey(m_now);
+	QVERIFY(generated.has_value());
+	const auto ephemeral = Certificate::fromDer(generated->credentials.certificateChain().constFirst().toDer());
+	QVERIFY(ephemeral.has_value());
+	QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(*ephemeral));
+	QCOMPARE(generated->pin, ephemeral->spkiFingerprint());
+	// backdated for hosts whose clock was wrong at the server start
+	QVERIFY(ephemeral->notBefore() <= m_now.addSecs(-TlsEphemeralCredentials::HostKeyBackdateSeconds));
+
+	// recognition: self-signed end-entity certificate with the fixed name and nothing else
+	Specification marked;
+	marked.commonName = TlsEphemeralCredentials::HostKeyCommonName;
+	QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(PkiTestCertificates::create(m_leafKey, marked, m_leafKey, {}, m_now)));
+	// expired: the validity of an ephemeral key is never checked
+	auto expired = marked;
+	expired.notBeforeOffsetSeconds = -30LL * 24 * 60 * 60;
+	expired.notAfterOffsetSeconds = -24 * 60 * 60;
+	const auto expiredCertificate = PkiTestCertificates::create(m_leafKey, expired, m_leafKey, {}, m_now);
+	QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(expiredCertificate));
+	auto withName = marked;
+	withName.subjectAltNames = QStringLiteral("DNS:pc01.school.example");
+	QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(PkiTestCertificates::create(m_leafKey, withName, m_leafKey, {}, m_now)) == false);
+	const auto caIssued = PkiTestCertificates::create(m_leafKey, marked, m_caKey, m_caCertificate.subjectCommonName(), m_now);
+	QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(caIssued) == false);
+	QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(PkiTestCertificates::create(m_leafKey, Specification{}, m_leafKey, {}, m_now)) == false);
+	auto withCriticalExtension = marked;
+	withCriticalExtension.unsupportedCriticalExtension = true;
+	QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(PkiTestCertificates::create(m_leafKey, withCriticalExtension, m_leafKey, {}, m_now)) == false);
+	const auto demoKey = TlsEphemeralCredentials::generate(QStringLiteral("Veyon Demo Server"), 1, m_now);
+	QVERIFY(demoKey.has_value());
+	QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(
+				*Certificate::fromDer(demoKey->credentials.certificateChain().constFirst().toDer())) == false);
+
+	const auto host = target(QStringLiteral("pc01.school.example"));
+
+	// accepted only where the transport allows it
+	TlsClientPolicy policy;
+	QCOMPARE(verify(policy, {*ephemeral}, host).status, Status::Unverified);
+	policy.acceptEphemeralHostKey = true;
+	auto result = verify(policy, {*ephemeral}, host);
+	QCOMPARE(result.status, Status::Ephemeral);
+	QCOMPARE(result.error, TlsError::None);
+	QCOMPARE(verify(policy, {expiredCertificate}, host).status, Status::Ephemeral);
+
+	// with a CA, or pins of other hosts: still accepted for a target without pin
+	auto caAndPins = caPolicy();
+	caAndPins.pins = {pin(QStringLiteral("pc02.school.example"), leaf(QStringLiteral("DNS:pc02.school.example")))};
+	QCOMPARE(verify(caAndPins, {*ephemeral}, host).error, TlsError::UntrustedCa);
+	caAndPins.acceptEphemeralHostKey = true;
+	QCOMPARE(verify(caAndPins, {*ephemeral}, host).status, Status::Ephemeral);
+	// the CA's SSL errors for a self-signed peer are no reason to refuse it
+	QCOMPARE(verify(caAndPins, {*ephemeral}, host,
+					{QSslError(QSslError::SelfSignedCertificate, ephemeral->toQSslCertificate())}).status,
+			 Status::Ephemeral);
+
+	// a pin for the target: the key must match it (an attacker presents an ephemeral key)
+	caAndPins.pins.append(pin(QStringLiteral("pc01.school.example"), leaf(QStringLiteral("DNS:pc01.school.example"))));
+	QCOMPARE(verify(caAndPins, {*ephemeral}, host).status, Status::Rejected);
+
+	// never with Required
+	policy.mode = VeyonCore::TlsClientMode::Required;
+	QCOMPARE(verify(policy, {*ephemeral}, host).status, Status::Unverified);
+	caAndPins.mode = VeyonCore::TlsClientMode::Required;
+	QCOMPARE(verify(caAndPins, {*ephemeral}, target(QStringLiteral("pc03.school.example"))).status, Status::Rejected);
+
+	// a CA-issued certificate with the name is verified as such
+	auto caOnly = caPolicy();
+	caOnly.acceptEphemeralHostKey = true;
+	QCOMPARE(verify(caOnly, {caIssued}, host).error, TlsError::NameMismatch);
 }
 
 

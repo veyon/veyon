@@ -34,8 +34,10 @@
 //   for an IP target, the directory host name): a match verifies regardless of chain, validity,
 //   name and revocation (pin = identity); otherwise the CA path decides if a CA is configured,
 //   else pin-mismatch.
-// - No applicable pin: CA path if a CA is configured; else pin-mismatch if any pin exists (a pin of
-//   host B never verifies target A); else Status::Unverified.
+// - No applicable pin: an ephemeral host key (TlsEphemeralCredentials::isEphemeralHostCertificate())
+//   is Status::Ephemeral if the policy accepts it (TlsClientPolicy::acceptEphemeralHostKey, never
+//   with Required); else CA path if a CA is configured; else pin-mismatch if any pin exists (a pin
+//   of host B never verifies target A); else Status::Unverified.
 // - CA path: the chain must be accepted by Qt/OpenSSL (only certificate time and host name errors
 //   are left to this class) and is verified again independently: path to a configured CA with
 //   signature, CA and keyUsage, path length and critical extension checks; validity of every
@@ -52,6 +54,7 @@ public:
 	enum class Status {
 		Verified,
 		Unverified, // encrypted, but no trust anchor configured
+		Ephemeral,	// encrypted with the ephemeral key of a server without host key (no identity)
 		Rejected,
 	};
 

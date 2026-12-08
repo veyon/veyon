@@ -10,6 +10,7 @@
 #include "TlsSniffingServer.h"
 #include "TlsTestHostCredentials.h"
 #include "VeyonCore.h"
+#include "pki/TlsEphemeralCredentials.h"
 #include "pki/TlsPeerVerifier.h"
 #include "pki/TlsPinCollector.h"
 
@@ -107,6 +108,20 @@ private Q_SLOTS:
 		TlsPinCollector::bindToCertificateName(scanned, {}, QStringLiteral("dhcp-77"));
 		QCOMPARE(scanned.pinHost, QStringLiteral("pc01.school.example"));
 		QVERIFY(scanned.acceptable == false);
+
+		// a server without host key: its ephemeral key changes with every start and is never pinned
+		const auto ephemeral = TlsEphemeralCredentials::generateHostKey();
+		QVERIFY(ephemeral.has_value());
+		auto ephemeralPolicy = TlsTestHostCredentials::policy(VeyonCore::TlsServerMode::Optional, &ephemeral->credentials);
+		ephemeralPolicy.sniffTimeoutMs = 100;
+		TlsSniffingServer ephemeralServer(ephemeralPolicy, ConnectionLimiter::Config{64, 64, 1, 0}, 30000);
+		QVERIFY(ephemeralServer.listen(QHostAddress::LocalHost));
+		entry = probe(QStringLiteral("127.0.0.1"), ephemeralServer.serverPort());
+		QCOMPARE(entry.state, State::Unusable);
+		QCOMPARE(entry.message, QStringLiteral("temporary key (the computer has no host key)"));
+		auto ephemeralEntries = QList<TlsPinCollector::Entry>{entry};
+		TlsPinCollector::classify(ephemeralEntries, {});
+		QCOMPARE(ephemeralEntries.constFirst().state, State::Unusable);
 
 		// Veyon 4.11
 		QTcpServer plainServer;
