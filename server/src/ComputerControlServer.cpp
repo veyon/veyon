@@ -89,24 +89,26 @@ TlsServerPolicy ComputerControlServer::tlsServerPolicy()
 		if (serviceIpcClient == nullptr)
 		{
 			policy.missingCredentialsReason = QStringLiteral("no service connection to get the host key from");
-			return policy;
+		}
+		else
+		{
+			const auto response = serviceIpcClient->call(IpcProtocol::Command::GetTlsHostKey);
+			if (response.error == IpcProtocol::Error::HostKeyWithheldError)
+			{
+				policy.missingCredentialsReason = QStringLiteral("host key withheld by veyon-service since other processes "
+																 "may read the memory of this server - set "
+																 "kernel.yama.ptrace_scope >= 1 or install veyon-server "
+																 "with mode 0711");
+			}
+			else if (const auto credentials = TlsHostCredentials::fromServiceResponse(response); credentials.has_value())
+			{
+				policy.certificateChain = credentials->certificateChain();
+				policy.privateKey = credentials->privateKey();
+			}
 		}
 
-		const auto response = serviceIpcClient->call(IpcProtocol::Command::GetTlsHostKey);
-		if (response.error == IpcProtocol::Error::HostKeyWithheldError)
-		{
-			policy.missingCredentialsReason = QStringLiteral("host key withheld by veyon-service since other processes may "
-															 "read the memory of this server - set kernel.yama.ptrace_scope >= 1 "
-															 "or install veyon-server with mode 0711");
-			return policy;
-		}
-
-		const auto credentials = TlsHostCredentials::fromServiceResponse(response);
-		if (credentials.has_value())
-		{
-			policy.certificateChain = credentials->certificateChain();
-			policy.privateKey = credentials->privateKey();
-		}
+		// masters connect with TLS nevertheless, Required stays fail closed
+		policy.useEphemeralHostKeyIfMissing();
 	}
 
 	return policy;

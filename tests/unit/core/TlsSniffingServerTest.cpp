@@ -12,6 +12,7 @@
 #include "MessageContext.h"
 #include "TlsSniffingServer.h"
 #include "TlsTestHostCredentials.h"
+#include "pki/TlsEphemeralCredentials.h"
 
 #include <memory>
 
@@ -525,6 +526,58 @@ private Q_SLOTS:
 		QSignalSpy errorSpy(client.get(), &QAbstractSocket::errorOccurred);
 		QTRY_VERIFY(errorSpy.isEmpty() == false);
 		QCOMPARE(client->error(), QAbstractSocket::SslHandshakeFailedError);
+	}
+
+	// a Veyon Server without host key (05-tls.md §2): Optional speaks TLS with an ephemeral key, which
+	// masters can't verify, and still serves 4.11 masters plain RFB
+	void optionalWithEphemeralHostKey()
+	{
+		auto ephemeralPolicy = policy(VeyonCore::TlsServerMode::Optional, TlsServerPolicy::MaximumSniffTimeout, false);
+		ephemeralPolicy.missingCredentialsReason = QStringLiteral("host key withheld");
+		QVERIFY(ephemeralPolicy.useEphemeralHostKeyIfMissing());
+		QVERIFY(ephemeralPolicy.hasCredentials());
+		QVERIFY2(m_logMessages.join(QLatin1Char('\n'))
+					 .contains(QLatin1String("tls: host key withheld - using a temporary key, masters cannot verify this computer")),
+				 qPrintable(m_logMessages.join(QLatin1Char('\n'))));
+		const auto certificate = ephemeralPolicy.certificateChain.constFirst();
+		const auto parsed = Veyon::Crypto::Certificate::fromDer(certificate.toDer());
+		QVERIFY(parsed.has_value());
+		QVERIFY(TlsEphemeralCredentials::isEphemeralHostCertificate(*parsed));
+
+		// kept once set, and only for Optional without credentials
+		QVERIFY(ephemeralPolicy.useEphemeralHostKeyIfMissing() == false);
+		QCOMPARE(ephemeralPolicy.certificateChain.constFirst(), certificate);
+		auto required = policy(VeyonCore::TlsServerMode::Required, TlsServerPolicy::DefaultSniffTimeout, false);
+		QVERIFY(required.useEphemeralHostKeyIfMissing() == false);
+		QVERIFY(required.hasCredentials() == false);
+		auto disabled = policy(VeyonCore::TlsServerMode::Disabled, TlsServerPolicy::DefaultSniffTimeout, false);
+		QVERIFY(disabled.useEphemeralHostKeyIfMissing() == false);
+		QVERIFY(disabled.hasCredentials() == false);
+		auto withCredentials = policy(VeyonCore::TlsServerMode::Optional);
+		QVERIFY(withCredentials.useEphemeralHostKeyIfMissing() == false);
+		QCOMPARE(withCredentials.certificateChain.constFirst(), m_credentials->certificateChain().constFirst());
+
+		auto& server = startServer(ephemeralPolicy);
+		QVERIFY(server.isTlsEnabled());
+
+		// a 4.11 master
+		auto plainClient = connectPlainClient();
+		QTRY_COMPARE_WITH_TIMEOUT(m_accepted.size(), size_t(1), TlsServerPolicy::MaximumSniffTimeout + 2000);
+		QVERIFY(receivedBanner(plainClient.get()));
+		QVERIFY(m_accepted.front()->encrypted == false);
+
+		// a 4.12 master: TLS with the ephemeral key
+		QSslSocket client;
+		auto configuration = client.sslConfiguration();
+		configuration.setProtocol(QSsl::TlsV1_3OrLater);
+		configuration.setPeerVerifyMode(QSslSocket::VerifyNone);
+		client.setSslConfiguration(configuration);
+		client.connectToHostEncrypted(QStringLiteral("127.0.0.1"), port());
+		QByteArray clientReceived;
+		connect(&client, &QSslSocket::readyRead, this, [&]() { clientReceived += client.readAll(); });
+		QTRY_COMPARE(clientReceived, QByteArray(Banner));
+		QVERIFY(client.isEncrypted());
+		QCOMPARE(client.peerCertificate(), certificate);
 	}
 
 	// Required without host certificate: fail closed
