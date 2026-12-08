@@ -12,6 +12,7 @@
 #include <QtTest>
 
 #include "AuthenticationCredentials.h"
+#include "AuthenticationProxy.h"
 #include "ComputerController.h"
 #include "FeatureCommands.h"
 #include "FeatureManager.h"
@@ -23,6 +24,9 @@
 #include "TlsTestHostCredentials.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServerInterface.h"
+
+#include <atomic>
+#include <thread>
 
 // UserLogin sends the password as a plain (redacted) argument (05-tls.md §7): the master sends it
 // only to computers the credential rule allows on an encrypted connection, the server rejects it
@@ -473,6 +477,47 @@ private Q_SLOTS:
 								 Timeout);
 		QCOMPARE(VeyonCore::featureManager().unavailableReason(userLoginUid(), {computerController}),
 				 QStringLiteral("Computer does not support encrypted connections"));
+		computerController->stop();
+		QTest::qWait(100);
+	}
+
+	// a wait for the authentication methods (WebAPI) ends with the transport failure, not after the
+	// timeout (review H2)
+	void authenticationProxyWokenByTransportFailure()
+	{
+		requireTls();
+		TestVeyonServer server(serverPolicy(VeyonCore::TlsServerMode::Disabled));
+		QVERIFY(server.listen());
+
+		class Proxy : public AuthenticationProxy
+		{
+		public:
+			RfbVeyonAuth::Type initCredentials() override
+			{
+				return RfbVeyonAuth::Invalid;
+			}
+		};
+
+		Computer computer(DirectoryObject::Uid::createUuid(), QStringLiteral("pc01"), QStringLiteral("127.0.0.1"));
+		const auto computerController = ComputerController::Pointer::create(computer, server.port());
+		TlsClientPolicy policy;
+		policy.mode = VeyonCore::TlsClientMode::Prefer;
+		computerController->setTlsClientPolicy(policy);
+		// owned by the connection
+		const auto proxy = new Proxy;
+		computerController->start({}, ComputerController::UpdateMode::Basic, proxy);
+		// waits outside the main thread like the WebAPI, the connection is started through its event loop
+		std::atomic_bool waitEnded{false};
+		std::atomic_bool methodsAvailable{true};
+		std::thread waiter([&]() {
+			methodsAvailable = proxy->waitForAuthenticationMethods(60000);
+			waitEnded = true;
+		});
+		const auto joinWaiter = qScopeGuard([&waiter]() { waiter.join(); });
+		QTRY_VERIFY_WITH_TIMEOUT(waitEnded, 30000);
+		QVERIFY(methodsAvailable == false);
+		QCOMPARE(proxy->transportFailure(), TlsError::TlsRequiredPeerPlain);
+		QVERIFY(proxy->protocolErrorOccurred() == false);
 		computerController->stop();
 		QTest::qWait(100);
 	}

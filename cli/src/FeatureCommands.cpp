@@ -11,6 +11,7 @@
 #include "FeatureCommands.h"
 #include "FeatureManager.h"
 #include "PluginManager.h"
+#include "pki/TlsConfiguration.h"
 #include "pki/TlsError.h"
 
 
@@ -228,6 +229,15 @@ CommandLinePluginInterface::RunResult FeatureCommands::controlComputer(FeaturePr
 	if (VeyonCore::instance()->initAuthentication() == false)
 	{
 		error(tr("Failed to initialize credentials"));
+		return Failed;
+	}
+
+	// without a TLS backend no connection is possible unless TLS is disabled (review H9)
+	if (TlsConfiguration::clientMode(VeyonCore::config()) != VeyonCore::TlsClientMode::Disabled &&
+		VeyonCore::isTlsAvailable() == false)
+	{
+		error(tr("The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. "
+				 "Please check the installation of Veyon."));
 		return Failed;
 	}
 

@@ -3,11 +3,15 @@
 
 #pragma once
 
+#include <QDeadlineTimer>
 #include <QMutexLocker>
 #include <QWaitCondition>
 
 #include "AuthenticationCredentials.h"
 #include "RfbVeyonAuth.h"
+#include "pki/TlsError.h"
+
+#include <atomic>
 
 class AuthenticationProxy
 {
@@ -31,6 +35,22 @@ public:
 		return m_protocolErrorOccurred;
 	}
 
+	// the connection failed in the transport with an error that retrying doesn't change (e.g. a
+	// computer without encrypted connections): no authentication methods will come
+	void notifyTransportFailure(TlsError error)
+	{
+		lock();
+		m_transportFailure = error;
+		unlock();
+
+		m_authenticationMethodsAvailable.wakeAll();
+	}
+
+	TlsError transportFailure() const
+	{
+		return m_transportFailure;
+	}
+
 	void setAuthenticationTypes(const AuthenticationMethods& authenticationTypes)
 	{
 		lock();
@@ -46,15 +66,21 @@ public:
 		return m_authenticationTypes;
 	}
 
+	// false after the timeout, a protocol error or a transport failure; the state is checked and the wait
+	// begun under the mutex the notifications change it with, so no notification is missed
 	bool waitForAuthenticationMethods(int timeout)
 	{
-		QMutex m;
-		QMutexLocker l(&m);
-		if (authenticationTypes().isEmpty() == false)
+		QDeadlineTimer deadline(timeout);
+		QMutexLocker l(&m_mutex);
+		while (m_authenticationTypes.isEmpty())
 		{
-			return true;
+			if (m_protocolErrorOccurred || m_transportFailure != TlsError::None ||
+				m_authenticationMethodsAvailable.wait(&m_mutex, deadline) == false)
+			{
+				return false;
+			}
 		}
-		return m_authenticationMethodsAvailable.wait(&m, timeout);
+		return true;
 	}
 
 	AuthenticationCredentials credentials()
@@ -90,6 +116,7 @@ protected:
 private:
 	QMutex m_mutex;
 	QAtomicInteger<bool> m_protocolErrorOccurred{false};
+	std::atomic<TlsError> m_transportFailure{TlsError::None};
 	AuthenticationCredentials m_credentials;
 	AuthenticationMethods m_authenticationTypes;
 	QWaitCondition m_authenticationMethodsAvailable;

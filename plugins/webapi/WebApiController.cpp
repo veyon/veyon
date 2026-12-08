@@ -89,6 +89,11 @@ WebApiController::Response WebApiController::getAuthenticationMethods(const Requ
 		{
 			return Error::ProtocolMismatch;
 		}
+		if (const auto error = proxy->transportFailure(); error != TlsError::None)
+		{
+			vWarning() << "connection failed:" << tlsErrorMessage(error) << tlsErrorCode(error);
+			return Error::AuthenticationFailed;
+		}
 
 		vWarning() << "waiting for authentication methods timed out";
 		return Error::ConnectionTimedOut;
@@ -154,13 +159,18 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 	const auto authTimeout = m_configuration.connectionAuthenticationTimeout() * MillisecondsPerSecond;
 	if (proxy->waitForAuthenticationMethods(authTimeout) == false)
 	{
+		if (proxy->protocolErrorOccurred())
+		{
+			return Error::ProtocolMismatch;
+		}
+		// e.g. a computer without encrypted connections: no need to wait for the timeout
+		if (const auto error = proxy->transportFailure(); error != TlsError::None)
+		{
+			vWarning() << "connection failed:" << tlsErrorMessage(error) << tlsErrorCode(error);
+			return Error::AuthenticationFailed;
+		}
 		vWarning() << "waiting for authentication methods timed out";
 		return Error::ConnectionTimedOut;
-	}
-
-	if (proxy->protocolErrorOccurred())
-	{
-		return Error::ProtocolMismatch;
 	}
 
 	if (proxy->authenticationMethods().contains(methodUuid) == false)
