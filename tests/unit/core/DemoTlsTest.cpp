@@ -732,6 +732,20 @@ private Q_SLOTS:
 		QTRY_VERIFY_WITH_TIMEOUT(request.isReady(), 5000);
 		QCOMPARE(request.pin(), newCredentials->pin);
 		QCOMPARE(failedSpy.count(), 0);
+
+		// reconnected without TLS: no answer can come, late joiners get the known pin at once (review D3)
+		request.setConnectionState(VncConnection::State::Disconnected, TransportState::Unknown);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::Unknown);
+		QCOMPARE(statusRequestedSpy.count(), 3);
+		QVERIFY(request.isReady() == false);
+		const auto startsBefore = recorder.count();
+		request.addDemoClientStarts({{featureUid, {}, {computer}}});
+		QCOMPARE(recorder.count(), startsBefore);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::PlainFallback);
+		QVERIFY(request.isReady());
+		QCOMPARE(recorder.count(), startsBefore + 1);
+		QCOMPARE(recorder.calls.last().second, newCredentials->pin);
+		QCOMPARE(failedSpy.count(), 0);
 	}
 
 	// a reconnect is told by the connection serial, also if the state was read as Connected each time, and

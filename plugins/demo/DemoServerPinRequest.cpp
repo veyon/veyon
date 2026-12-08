@@ -48,10 +48,21 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 	m_connectionState = connectionState;
 
 	// a restarted demo server worker has a new key (follow-up N1); a reconnect during a refresh asks
-	// the new connection again, before the timeout of the first one keeps the old pin (review D2)
+	// the new connection again, before the timeout of the first one keeps the old pin (review D2); a
+	// remembered plain result is not asked again after a reconnect with TLS: such a demo server runs
+	// with TLS Optional, so plain late joiners still work
 	if ((m_state == State::Ready || m_state == State::Refreshing) && reconnected && m_pin.isEmpty() == false)
 	{
 		refresh();
+	}
+
+	// over a plain connection the worker never reports a pin, so don't hold late joiners back until the
+	// timeout (review D3); a worker restarted meanwhile runs without key and its clients fail closed
+	if (m_state == State::Refreshing && connectionState == VncConnection::State::Connected &&
+		(transportState == TransportState::Plain || transportState == TransportState::PlainFallback))
+	{
+		vWarning() << "reconnected to the demo server host without TLS - keeping the known demo server pin";
+		finish(m_pin);
 		return;
 	}
 
@@ -129,6 +140,11 @@ void DemoServerPinRequest::handleServerStatus(const QString& requestId, const QS
 	}
 	else if (TlsClientPolicy::parseFingerprint(pin).has_value())
 	{
+		if (m_state == State::Refreshing && m_pin.isEmpty() == false && pin != m_pin)
+		{
+			// their workers ignore another StartDemoClient, so they keep failing (review D4)
+			vWarning() << "the demo server key changed - demo clients started before keep the previous pin";
+		}
 		finish(pin);
 	}
 	else
