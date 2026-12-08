@@ -45,6 +45,13 @@ struct VEYON_CORE_EXPORT TlsServerPolicy
 	// TLS/ServerMode (fail closed for invalid values) and TLS/SniffTimeoutMs (clamped), no credentials
 	[[nodiscard]] static TlsServerPolicy fromConfiguration(const VeyonConfiguration& configuration);
 
+	// Optional without credentials (withheld host key, no service connection, none provisioned, load
+	// error) and with a TLS backend: an ephemeral host key (TlsEphemeralCredentials), kept for the
+	// lifetime of the process, so that masters still connect with TLS, without being able to verify
+	// this computer (05-tls.md §2); Required (fail closed) and Disabled are left unchanged. Returns
+	// whether the key was set.
+	bool useEphemeralHostKeyIfMissing();
+
 	[[nodiscard]] static int clampedSniffTimeout(int sniffTimeout);
 
 	// the sniff timeout in effect, also for policies set up in code: never below MinimumSniffTimeout
