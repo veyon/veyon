@@ -165,7 +165,15 @@ QVariant PinCollectModel::data(const QModelIndex& index, int role) const
 		}
 		if (lines.isEmpty() == false)
 		{
-			return lines.join(QLatin1Char('\n'));
+			// QToolTip guesses the format from the first line, which may be a name from the network or
+			// the directory: always rich text with every line escaped
+			QStringList escapedLines;
+			escapedLines.reserve(lines.size());
+			for (const auto& line : std::as_const(lines))
+			{
+				escapedLines.append(line.toHtmlEscaped());
+			}
+			return QStringLiteral("<qt>%1</qt>").arg(escapedLines.join(QStringLiteral("<br>")));
 		}
 		break;
 	}

@@ -266,6 +266,14 @@ private Q_SLOTS:
 		QVERIFY(model.data(model.index(1, 0), Qt::BackgroundRole).isValid());
 		QVERIFY(model.data(model.index(1, 3), Qt::ToolTipRole).toString().contains(PinCollectModel::changedKeyWarning()));
 		QVERIFY(model.data(model.index(0, 0), Qt::BackgroundRole).isValid() == false);
+		// names from the network or the directory are never rich text
+		auto markup = probedEntry(QStringLiteral("pc06"), key('f'));
+		markup.directoryName = QStringLiteral("<img src=\"x.png\"><b>pc06</b>");
+		PinCollectModel markupModel;
+		markupModel.setEntries({markup});
+		const auto toolTip = markupModel.data(markupModel.index(0, 0), Qt::ToolTipRole).toString();
+		QVERIFY(toolTip.contains(QLatin1String("&lt;img")));
+		QVERIFY(toolTip.contains(QLatin1String("<img")) == false);
 		// matches, conflicts, unacceptable and unreachable rows can't be checked
 		for (int row = 2; row < 6; ++row)
 		{

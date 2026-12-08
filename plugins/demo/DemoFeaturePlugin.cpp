@@ -869,6 +869,8 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 			auto messageBox = new QMessageBox(QMessageBox::Warning, tr("Demo without encryption"), message, QMessageBox::Ok,
 											  master.mainWindow());
 			messageBox->setAttribute(Qt::WA_DeleteOnClose);
+			// the message names a computer
+			messageBox->setTextFormat(Qt::PlainText);
 			messageBox->setWindowModality(Qt::NonModal);
 			messageBox->show();
 		});
@@ -897,6 +899,7 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 
 			auto messageBox = new QMessageBox(QMessageBox::Critical, feature.name(), message, QMessageBox::Ok, master.mainWindow());
 			messageBox->setAttribute(Qt::WA_DeleteOnClose);
+			messageBox->setTextFormat(Qt::PlainText);
 			messageBox->open();
 		});
 	});
@@ -1109,6 +1112,7 @@ void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 
 		auto messageBox = new QMessageBox(QMessageBox::Critical, tr("Veyon Demo"), message);
 		messageBox->setAttribute(Qt::WA_DeleteOnClose);
+		messageBox->setTextFormat(Qt::PlainText);
 		messageBox->show();
 		VeyonCore::platform().coreFunctions().raiseWindow(messageBox, false);
 		return;
