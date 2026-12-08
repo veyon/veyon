@@ -18,6 +18,7 @@
 #include "VeyonCore.h"
 #include "VncClientTransport.h"
 #include "VncConnection.h"
+#include "pki/TlsEphemeralCredentials.h"
 
 #include <functional>
 #include <memory>
@@ -1261,8 +1262,9 @@ private Q_SLOTS:
 
 		VncClientTransport::Parameters parameters;
 		parameters.policy = policy(VeyonCore::TlsClientMode::Prefer);
+		parameters.localServerTlsDisabled = true;
 
-		// Prefer: plain without warning state
+		// Prefer with the own server's TLS disabled: plain without warning state
 		auto result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
 		QVERIFY(result.connected);
 		QCOMPARE(result.state, TransportState::Plain);
@@ -1275,6 +1277,108 @@ private Q_SLOTS:
 		QVERIFY(result.connected == false);
 		QCOMPARE(result.error, TlsError::PinMismatch);
 		QCOMPARE(server.connectionCount(), 1);
+
+		// otherwise the own server is expected to answer with its ephemeral key, TLS is tried first
+		if (VeyonCore::isTlsAvailable())
+		{
+			parameters.policy.mode = VeyonCore::TlsClientMode::Prefer;
+			parameters.localServerTlsDisabled = false;
+			result = connectClient(parameters, QStringLiteral("127.0.0.1"), server.port());
+			QVERIFY(result.connected);
+			QCOMPARE(result.state, TransportState::PlainFallback);
+			QCOMPARE(result.banner, RfbBanner);
+		}
+	}
+
+	// a server without host key answers with an ephemeral key (TlsEphemeralCredentials): accepted where
+	// no identity is expected, never with Required or for a pinned target
+	void ephemeralHostKey()
+	{
+		requireTls();
+		const auto ephemeral = TlsEphemeralCredentials::generateHostKey();
+		QVERIFY(ephemeral.has_value());
+		TestServer server;
+		QVERIFY(server.listenTls(QHostAddress(QHostAddress::LocalHost), serverPolicy(&ephemeral->credentials), sendBanner));
+		const auto target = QStringLiteral("127.0.0.1");
+		const auto port = server.port();
+		TestServer persistentServer;
+		QVERIFY(listenTls(persistentServer));
+
+		const auto expect = [&](const VncClientTransport::Parameters& parameters, TransportState state, TlsError error) {
+			const auto result = connectClient(parameters, target, port);
+			QCOMPARE(result.state, state);
+			QCOMPARE(result.error, error);
+			QCOMPARE(result.connected, state != TransportState::Failed);
+			if (result.connected)
+			{
+				QCOMPARE(result.banner, RfbBanner);
+			}
+		};
+
+		// no trust anchor, a CA, a pin of another host: today's keyless host stays reachable
+		expect(parameters(policy(VeyonCore::TlsClientMode::Prefer)), TransportState::TlsEphemeral, TlsError::None);
+		expect(parameters(caPolicy(VeyonCore::TlsClientMode::Prefer)), TransportState::TlsEphemeral, TlsError::None);
+		auto otherHostPin = policy(VeyonCore::TlsClientMode::Prefer);
+		otherHostPin.pins = {TlsPin{QStringLiteral("192.0.2.1"), m_hostCertificate.spkiSha256()}};
+		expect(parameters(otherHostPin), TransportState::TlsEphemeral, TlsError::None);
+
+		// the target is pinned: like any other wrong key
+		auto targetPin = policy(VeyonCore::TlsClientMode::Prefer);
+		targetPin.pins = {TlsPin{target, m_hostCertificate.spkiSha256()}};
+		expect(parameters(targetPin), TransportState::Failed, TlsError::PinMismatch);
+
+		// Required: never
+		expect(parameters(caPolicy(VeyonCore::TlsClientMode::Required)), TransportState::Failed, TlsError::UntrustedCa);
+
+		// per-connection policies (demo pin) don't accept it: an ordinary unverified or untrusted peer
+		auto noEphemeral = parameters(policy(VeyonCore::TlsClientMode::Prefer));
+		noEphemeral.acceptEphemeralHostKey = false;
+		expect(noEphemeral, TransportState::TlsUnverified, TlsError::None);
+		noEphemeral.policy = caPolicy(VeyonCore::TlsClientMode::Prefer);
+		expect(noEphemeral, TransportState::Failed, TlsError::UntrustedCa);
+
+		// credentials: the logon rule as for unverified peers, never credential arguments
+		const auto prefer = policy(VeyonCore::TlsClientMode::Prefer);
+		QVERIFY(VncClientTransport::isEncrypted(TransportState::TlsEphemeral));
+		QVERIFY(VncClientTransport::allowsLogonCredentials(TransportState::TlsEphemeral, prefer));
+		QVERIFY(VncClientTransport::allowsLogonCredentials(TransportState::TlsEphemeral,
+														   caPolicy(VeyonCore::TlsClientMode::Prefer)) == false);
+		QVERIFY(VncClientTransport::allowsCredentialArguments(TransportState::TlsUnverified, prefer));
+		QVERIFY(VncClientTransport::allowsCredentialArguments(TransportState::TlsEphemeral, prefer) == false);
+
+		// this computer's server, whose host key may be withheld: accepted besides the own certificate
+		// pin, and the Logon password goes to it even with a CA
+		VncClientTransport::Parameters own;
+		own.policy = caPolicy(VeyonCore::TlsClientMode::Prefer);
+		own.ownCertificateSpkiSha256 = m_hostCertificate.spkiSha256();
+		expect(own, TransportState::TlsEphemeral, TlsError::None);
+		bool allowsLogon = false;
+		runInThread([&]() {
+			Client client(own);
+			if (client.connect(target, port))
+			{
+				allowsLogon = client.transport.allowsLogonCredentials() && client.transport.allowsCredentialArguments() == false &&
+					client.transport.peerSpkiSha256().isEmpty() == false;
+			}
+		});
+		QVERIFY(allowsLogon);
+
+		// no own certificate: the same, but any other key is not this computer's server
+		own.ownCertificateSpkiSha256.reset();
+		expect(own, TransportState::TlsEphemeral, TlsError::None);
+		const auto otherKey = connectClient(own, target, persistentServer.port());
+		QCOMPARE(otherKey.state, TransportState::Failed);
+		QCOMPARE(otherKey.error, TlsError::PinMismatch);
+
+		// the own server is expected to have its host key
+		own.ownCertificateSpkiSha256 = m_hostCertificate.spkiSha256();
+		own.localServerTlsEnabled = true;
+		expect(own, TransportState::Failed, TlsError::LocalServerWithoutTls);
+
+		// Required: the own certificate only
+		own.localServerTlsEnabled = false;
+		own.policy.mode = VeyonCore::TlsClientMode::Required;
+		expect(own, TransportState::Failed, TlsError::PinMismatch);
 	}
 
 	void ipv6()

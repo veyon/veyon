@@ -43,7 +43,7 @@ private:
 		QString name;
 		TransportState state;
 		TlsError error;
-		bool plainLoopback;
+		bool ownServerLoopback;
 	};
 
 	// the tiles of the sample room
@@ -111,7 +111,7 @@ private:
 			case Qt::ToolTipRole: return tooltip(sample);
 			case ComputerControllerListModel::TransportStateRole: return QVariant::fromValue(sample.state);
 			case ComputerControllerListModel::TransportIconRole:
-				return int(TransportStateInfo::icon(sample.state, sample.error, sample.plainLoopback));
+				return int(TransportStateInfo::icon(sample.state, sample.error, sample.ownServerLoopback));
 			default: break;
 			}
 			return {};

@@ -96,7 +96,7 @@ QVariant ComputerControllerListModel::data(const QModelIndex& index, int role) c
 	case TransportIconRole:
 		return int(TransportStateInfo::icon(TransportStateInfo::shownState(computerControl->transportState(), computerControl->state()),
 											computerControl->transportError(),
-											computerControl->isPlainLoopbackTransport()));
+											computerControl->isOwnServerLoopbackTransport()));
 
 	case UserLoginNameRole:
 		return computerControl->userLoginName();

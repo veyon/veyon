@@ -34,7 +34,7 @@ private Q_SLOTS:
 	{
 		QTest::addColumn<TransportState>("state");
 		QTest::addColumn<TlsError>("error");
-		QTest::addColumn<bool>("plainLoopback");
+		QTest::addColumn<bool>("ownServerLoopback");
 		QTest::addColumn<Icon>("icon");
 
 		QTest::newRow("unknown") << TransportState::Unknown << TlsError::None << false << Icon::None;
@@ -45,6 +45,8 @@ private Q_SLOTS:
 		QTest::newRow("plain loopback") << TransportState::Plain << TlsError::None << true << Icon::None;
 		QTest::newRow("fallback loopback") << TransportState::PlainFallback << TlsError::None << true << Icon::None;
 		QTest::newRow("verified loopback") << TransportState::TlsVerified << TlsError::None << true << Icon::Verified;
+		QTest::newRow("ephemeral") << TransportState::TlsEphemeral << TlsError::None << false << Icon::Unverified;
+		QTest::newRow("ephemeral loopback") << TransportState::TlsEphemeral << TlsError::None << true << Icon::None;
 		QTest::newRow("failed without code") << TransportState::Failed << TlsError::None << false << Icon::Failed;
 		QTest::newRow("tls-required-peer-plain") << TransportState::Failed << TlsError::TlsRequiredPeerPlain << false << Icon::Failed;
 		QTest::newRow("credentials-refused") << TransportState::Failed << TlsError::CredentialsRefused << false << Icon::Failed;
@@ -61,10 +63,10 @@ private Q_SLOTS:
 	{
 		QFETCH(TransportState, state);
 		QFETCH(TlsError, error);
-		QFETCH(bool, plainLoopback);
+		QFETCH(bool, ownServerLoopback);
 		QFETCH(Icon, icon);
 
-		QCOMPARE(TransportStateInfo::icon(state, error, plainLoopback), icon);
+		QCOMPARE(TransportStateInfo::icon(state, error, ownServerLoopback), icon);
 	}
 
 	void iconResources()
@@ -89,6 +91,8 @@ private Q_SLOTS:
 				 QStringLiteral("Connection: encrypted, identity verified"));
 		QCOMPARE(TransportStateInfo::toolTip(TransportState::TlsUnverified, TlsError::None),
 				 QStringLiteral("Connection: encrypted, identity not verified"));
+		QCOMPARE(TransportStateInfo::toolTip(TransportState::TlsEphemeral, TlsError::None),
+				 QStringLiteral("Connection: encrypted with a temporary key, identity not verifiable"));
 		QCOMPARE(TransportStateInfo::toolTip(TransportState::Plain, TlsError::None),
 				 QStringLiteral("Connection: unencrypted"));
 		QVERIFY(TransportStateInfo::toolTip(TransportState::PlainFallback, TlsError::None)
@@ -223,29 +227,31 @@ private Q_SLOTS:
 								   {TransportState::Plain, true},	 // own computer
 								   {TransportState::TlsUnverified, false},
 								   {TransportState::PlainFallback, false},
+								   {TransportState::TlsEphemeral, false},
+								   {TransportState::TlsEphemeral, true}, // own computer without its host key
 								   {TransportState::Failed, false}};
 
 		// default: no trust anchor, Auto: unverified and plain connections get the logon password; the
 		// failed one is not connected and so refuses nothing
 		auto summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, false));
-		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.withoutVerifiedIdentity, 4);
 		QCOMPARE(summary.refusingPasswords, 0);
 
 		// a trust anchor: all connected ones refuse
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Auto, true));
-		QCOMPARE(summary.withoutVerifiedIdentity, 3);
-		QCOMPARE(summary.refusingPasswords, 2);
+		QCOMPARE(summary.withoutVerifiedIdentity, 4);
+		QCOMPARE(summary.refusingPasswords, 3);
 
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Never, false));
-		QCOMPARE(summary.refusingPasswords, 2);
+		QCOMPARE(summary.refusingPasswords, 3);
 
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Always, true));
-		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.withoutVerifiedIdentity, 4);
 		QCOMPARE(summary.refusingPasswords, 0);
 
 		// key file authentication: no logon password is ever sent, so none is refused
 		summary = TransportStateInfo::summarize(entries, policy(VeyonCore::TlsCredentialPolicy::Never, true), false);
-		QCOMPARE(summary.withoutVerifiedIdentity, 3);
+		QCOMPARE(summary.withoutVerifiedIdentity, 4);
 		QCOMPARE(summary.refusingPasswords, 0);
 
 		// all verified (or not known): nothing to show

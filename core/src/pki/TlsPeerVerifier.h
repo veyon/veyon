@@ -32,7 +32,8 @@
 // - The peer certificate must never be a CA certificate (basicConstraints cA), on both paths.
 // - Pins that apply to the target (bare pins, or host-bound pins whose host equals the target or,
 //   for an IP target, the directory host name): a match verifies regardless of chain, validity,
-//   name and revocation (pin = identity); otherwise the CA path decides if a CA is configured,
+//   name and revocation (pin = identity); otherwise an accepted ephemeral host key if only bare
+//   pins apply (loopback: the own certificate), else the CA path decides if a CA is configured,
 //   else pin-mismatch.
 // - No applicable pin: an ephemeral host key (TlsEphemeralCredentials::isEphemeralHostCertificate())
 //   is Status::Ephemeral if the policy accepts it (TlsClientPolicy::acceptEphemeralHostKey, never
@@ -86,6 +87,9 @@ public:
 		// Verified with a non-authoritative address: the computer name proven by the certificate
 		// (normalised DNS name), to be shown instead of the address
 		QString verifiedName = {};
+		// Rejected because of applicable pins, and the peer presented an ephemeral host key
+		// (TlsEphemeralCredentials): e.g. this computer's server without its host key
+		bool peerKeyIsEphemeral = false;
 
 		bool isVerified() const
 		{

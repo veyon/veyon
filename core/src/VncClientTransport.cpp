@@ -259,7 +259,20 @@ VncClientTransport::EffectivePolicy VncClientTransport::effectivePolicy(const QS
 		}
 		else if (mode == VeyonCore::TlsClientMode::Prefer)
 		{
-			effectivePolicy.plainOnly = true;
+			if (m_parameters.localServerTlsDisabled)
+			{
+				effectivePolicy.plainOnly = true;
+			}
+			else
+			{
+				// without own certificate the own server has no host key: it answers with its ephemeral key
+				// or without TLS, any other key is not this computer's server (a bare pin that matches no
+				// key, so that only the ephemeral key is accepted)
+				TlsClientPolicy loopbackPolicy;
+				loopbackPolicy.mode = mode;
+				loopbackPolicy.pins = {TlsPin{{}, QByteArray{}}};
+				effectivePolicy.policy = loopbackPolicy;
+			}
 		}
 		else
 		{
@@ -361,7 +374,14 @@ qintptr VncClientTransport::connectToHost(rfbClient* client, const char* hostnam
 		return connectPlain(client, hostname, port, State::PlainFallback);
 	}
 
-	switch (connectTls(client, host, port, effective.policy))
+	// an ephemeral key proves nothing, so it is accepted only where nothing else is expected: not for a
+	// pinned target, a scanned address with host pins or a CA, a host that was verified before or this
+	// computer's server with its host key (all in m_targetIsPinned)
+	auto policy = effective.policy;
+	policy.acceptEphemeralHostKey = m_parameters.acceptEphemeralHostKey &&
+		policy.mode == VeyonCore::TlsClientMode::Prefer && m_targetIsPinned == false;
+
+	switch (connectTls(client, host, port, policy))
 	{
 	case PeerKind::Tls:
 		return m_socket->socketDescriptor();
@@ -476,9 +496,12 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	if (encrypted && result->has_value() && (*result)->status != TlsPeerVerifier::Status::Rejected &&
 		((*result)->isVerified() || required == false))
 	{
-		const auto verified = (*result)->isVerified();
-		vDebug() << "tls: connected to" << host << (verified ? "(verified:" : "(unverified:") << (*result)->reason << ")";
-		setState(verified ? State::TlsVerified : State::TlsUnverified, TlsError::None, (*result)->verifiedName);
+		const auto status = (*result)->status;
+		const auto state = status == TlsPeerVerifier::Status::Verified ? State::TlsVerified :
+			status == TlsPeerVerifier::Status::Ephemeral			   ? State::TlsEphemeral :
+																		 State::TlsUnverified;
+		vDebug() << "tls: connected to" << host << state << (*result)->reason;
+		setState(state, TlsError::None, (*result)->verifiedName);
 		return PeerKind::Tls;
 	}
 
@@ -491,6 +514,11 @@ VncClientTransport::PeerKind VncClientTransport::connectTls(rfbClient* client, c
 	// a peer accepted in sslErrors() whose handshake fails afterwards is a handshake failure as well
 	const auto rejected = result->has_value() && (*result)->status == TlsPeerVerifier::Status::Rejected;
 	auto error = rejected ? (*result)->error : TlsError::HandshakeFailed;
+	if (rejected && (*result)->peerKeyIsEphemeral && m_ownServerExpectsTls)
+	{
+		// this computer's server without its host key
+		error = TlsError::LocalServerWithoutTls;
+	}
 	if (encrypted && result->has_value() && (*result)->status == TlsPeerVerifier::Status::Unverified)
 	{
 		// Required with an unverified peer (not reached with the check in connectToHost())
@@ -574,7 +602,7 @@ bool VncClientTransport::allowsLogonCredentials() const
 	const auto state = this->state();
 	// only where plain is legitimate: with ClientMode=Disabled the guard is off, but an own server with
 	// TLS is not a reason to send the password over plain
-	if (m_isOwnComputerTarget && (state == State::Plain || state == State::PlainFallback) &&
+	if (m_isOwnComputerTarget && (state == State::Plain || state == State::PlainFallback || state == State::TlsEphemeral) &&
 		isDowngradeSuspected() == false && isOwnServerPlainLegitimate())
 	{
 		return true;

@@ -106,9 +106,10 @@ public:
 	// current transport and configuration; empty if they are allowed
 	QString credentialRefusalReason() const;
 
-	// a plain connection to this computer's own server, e.g. without own host certificate: no warning
+	// a connection to this computer's own server without identity where that is legitimate (plain, e.g.
+	// without own host certificate, or the ephemeral key of a server without its host key): no warning
 	// (05-tls.md §4.6a)
-	bool isPlainLoopbackTransport() const;
+	bool isOwnServerLoopbackTransport() const;
 
 	// TlsVerified with a non-authoritative address: the name the certificate proved (05-tls.md §5.7)
 	const QString& verifiedHostName() const

@@ -102,7 +102,7 @@ bool ComputerMonitoringModel::filterAcceptsRow(int sourceRow, const QModelIndex&
 									.value<ComputerController::Pointer>();
 		if (controller.isNull() ||
 			TransportStateInfo::lacksVerifiedIdentity(TransportStateInfo::shownState(controller->transportState(), controller->state()),
-													  controller->isPlainLoopbackTransport()) == false)
+													  controller->isOwnServerLoopbackTransport()) == false)
 		{
 			return false;
 		}

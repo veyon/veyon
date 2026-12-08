@@ -119,6 +119,7 @@ private Q_SLOTS:
 		entry = probe(QStringLiteral("127.0.0.1"), ephemeralServer.serverPort());
 		QCOMPARE(entry.state, State::Unusable);
 		QCOMPARE(entry.message, QStringLiteral("temporary key (the computer has no host key)"));
+		QCOMPARE(entry.kind, TlsPinCollector::CertificateKind::Ephemeral);
 		auto ephemeralEntries = QList<TlsPinCollector::Entry>{entry};
 		TlsPinCollector::classify(ephemeralEntries, {});
 		QCOMPARE(ephemeralEntries.constFirst().state, State::Unusable);

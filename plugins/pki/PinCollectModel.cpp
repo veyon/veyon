@@ -84,6 +84,7 @@ QString PinCollectModel::kindText(TlsPinCollector::CertificateKind kind)
 	case TlsPinCollector::CertificateKind::Unknown: return {};
 	case TlsPinCollector::CertificateKind::SelfSigned: return tr("self-signed");
 	case TlsPinCollector::CertificateKind::CaIssued: return tr("CA-issued");
+	case TlsPinCollector::CertificateKind::Ephemeral: return tr("temporary");
 	}
 	return {};
 }

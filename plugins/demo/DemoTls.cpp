@@ -52,6 +52,7 @@ DemoTls::StartAction DemoTls::startAction(TransportState demoServerTransportStat
 	{
 	case TransportState::TlsVerified:
 	case TransportState::TlsUnverified:
+	case TransportState::TlsEphemeral:
 		return StartAction::RequestPin;
 
 	case TransportState::Plain:

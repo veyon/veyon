@@ -467,9 +467,18 @@ void ConnectionSecurityPage::runCheck()
 											   "whether the Veyon Service is running.")});
 			break;
 		case TlsPinCollector::State::NoTls:
-			results.append({Level::Warning, tr("The Veyon Server of this computer does not use TLS (no usable host "
-											   "certificate, or the host key is withheld from it – see the log file).")});
+			results.append({Level::Warning, tr("The Veyon Server of this computer does not use TLS (TLS disabled, "
+											   "or Veyon older than 4.12).")});
 			break;
+		case TlsPinCollector::State::Unusable:
+			if (entry.kind == TlsPinCollector::CertificateKind::Ephemeral)
+			{
+				results.append({Level::Warning, tr("The Veyon Server of this computer uses a temporary key (no usable "
+												   "host certificate, or the host key is withheld from it – see the log "
+												   "file). Masters can't verify this computer.")});
+				break;
+			}
+			[[fallthrough]];
 		default:
 			if (ownKey.has_value() && entry.spkiSha256 == *ownKey)
 			{

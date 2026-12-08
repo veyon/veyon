@@ -159,11 +159,12 @@ QString ComputerController::credentialRefusalReason() const
 
 
 
-bool ComputerController::isPlainLoopbackTransport() const
+bool ComputerController::isOwnServerLoopbackTransport() const
 {
 	// the host without port as the connection uses it
 	const auto host = vncConnection() ? vncConnection()->host() : m_computer.hostName();
-	return m_transportState == TransportState::Plain && VncClientTransport::isLoopbackTarget(host);
+	return (m_transportState == TransportState::Plain || m_transportState == TransportState::TlsEphemeral) &&
+		VncClientTransport::isLoopbackTarget(host);
 }
 
 

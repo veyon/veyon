@@ -5,7 +5,7 @@
 #include "pki/TlsError.h"
 
 
-TransportStateInfo::Icon TransportStateInfo::icon(TransportState state, TlsError error, bool plainLoopback)
+TransportStateInfo::Icon TransportStateInfo::icon(TransportState state, TlsError error, bool ownServerLoopback)
 {
 	switch (state)
 	{
@@ -15,9 +15,11 @@ TransportStateInfo::Icon TransportStateInfo::icon(TransportState state, TlsError
 		return Icon::Verified;
 	case TransportState::TlsUnverified:
 		return Icon::Unverified;
+	case TransportState::TlsEphemeral:
+		return ownServerLoopback ? Icon::None : Icon::Unverified;
 	case TransportState::Plain:
 	case TransportState::PlainFallback:
-		return plainLoopback ? Icon::None : Icon::Plain;
+		return ownServerLoopback ? Icon::None : Icon::Plain;
 	case TransportState::Failed:
 		break;
 	}
@@ -53,6 +55,7 @@ QString TransportStateInfo::toolTip(TransportState state, TlsError error)
 	case TransportState::Unknown: return {};
 	case TransportState::TlsVerified: text = tr("encrypted, identity verified"); break;
 	case TransportState::TlsUnverified: text = tr("encrypted, identity not verified"); break;
+	case TransportState::TlsEphemeral: text = tr("encrypted with a temporary key, identity not verifiable"); break;
 	case TransportState::Plain: text = tr("unencrypted"); break;
 	case TransportState::PlainFallback: text = tr("unencrypted (server does not support TLS)"); break;
 	case TransportState::Failed: text = tr("failed"); break;
@@ -146,9 +149,9 @@ TransportState TransportStateInfo::shownState(TransportState state, VncConnectio
 
 
 
-bool TransportStateInfo::lacksVerifiedIdentity(TransportState state, bool plainLoopback)
+bool TransportStateInfo::lacksVerifiedIdentity(TransportState state, bool ownServerLoopback)
 {
-	return state != TransportState::Unknown && state != TransportState::TlsVerified && plainLoopback == false;
+	return state != TransportState::Unknown && state != TransportState::TlsVerified && ownServerLoopback == false;
 }
 
 
@@ -160,7 +163,7 @@ TransportStateInfo::Summary TransportStateInfo::summarize(const QList<Entry>& en
 
 	for (const auto& entry : entries)
 	{
-		if (lacksVerifiedIdentity(entry.state, entry.plainLoopback) == false)
+		if (lacksVerifiedIdentity(entry.state, entry.ownServerLoopback) == false)
 		{
 			continue;
 		}

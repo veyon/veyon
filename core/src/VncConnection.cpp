@@ -820,6 +820,7 @@ VncClientTransport::Parameters VncConnection::transportParameters()
 	{
 		parameters.policy = *m_tlsClientPolicy;
 		parameters.verifyLoopbackByOwnCertificate = false;
+		parameters.acceptEphemeralHostKey = false;
 	}
 	else
 	{
@@ -829,6 +830,7 @@ VncClientTransport::Parameters VncConnection::transportParameters()
 		{
 			parameters.ownCertificateSpkiSha256 = TlsHostCredentials::leafSpkiSha256(m_ownCertificateFilePath);
 			parameters.localServerTlsEnabled = TlsHostCredentials::isLocalServerTlsEnabled(VeyonCore::config());
+			parameters.localServerTlsDisabled = VeyonCore::config().tlsServerMode() == VeyonCore::TlsServerMode::Disabled;
 		}
 	}
 	parameters.directoryHostName = m_directoryHostName;
