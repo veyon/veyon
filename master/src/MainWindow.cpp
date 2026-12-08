@@ -394,7 +394,8 @@ void MainWindow::updateTransportInformation()
 	entries.reserve(computerControllers.size());
 	for (const auto& computerController : computerControllers)
 	{
-		entries.append({computerController->transportState(), computerController->isPlainLoopbackTransport()});
+		entries.append({TransportStateInfo::shownState(computerController->transportState(), computerController->state()),
+						computerController->isPlainLoopbackTransport()});
 	}
 
 	const auto logonAuthentication =

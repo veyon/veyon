@@ -147,6 +147,24 @@ private Q_SLOTS:
 		QVERIFY2(tlsProblem.contains(QLatin1String("local-server-without-tls")), qPrintable(tlsProblem));
 	}
 
+	void shownState()
+	{
+		using State = VncConnection::State;
+		// the transport of a closed connection is not shown (no lock on an offline tile)
+		for (const auto transport : {TransportState::TlsVerified, TransportState::TlsUnverified, TransportState::Plain,
+									 TransportState::PlainFallback})
+		{
+			QCOMPARE(TransportStateInfo::shownState(transport, State::Connected), transport);
+			for (const auto state : {State::Disconnected, State::Connecting, State::HostOffline, State::ServerNotRunning})
+			{
+				QCOMPARE(TransportStateInfo::shownState(transport, state), TransportState::Unknown);
+			}
+		}
+		// a failure stays visible
+		QCOMPARE(TransportStateInfo::shownState(TransportState::Failed, State::TransportSecurityFailed), TransportState::Failed);
+		QCOMPARE(TransportStateInfo::shownState(TransportState::Failed, State::Connecting), TransportState::Failed);
+	}
+
 	void summary()
 	{
 		using Entry = TransportStateInfo::Entry;

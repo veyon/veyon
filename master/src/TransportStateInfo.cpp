@@ -135,6 +135,17 @@ QString TransportStateInfo::localServerProblem(VncConnection::State state, TlsEr
 
 
 
+TransportState TransportStateInfo::shownState(TransportState state, VncConnection::State connectionState)
+{
+	if (connectionState == VncConnection::State::Connected || state == TransportState::Failed)
+	{
+		return state;
+	}
+	return TransportState::Unknown;
+}
+
+
+
 bool TransportStateInfo::lacksVerifiedIdentity(TransportState state, bool plainLoopback)
 {
 	return state != TransportState::Unknown && state != TransportState::TlsVerified && plainLoopback == false;
