@@ -546,7 +546,32 @@ void ConnectionSecurityPage::importTrustBundle()
 		QStringLiteral("\n\n") + certificates.join(QStringLiteral("\n\n"));
 	if (bundle->serverMode.has_value() || bundle->clientMode.has_value())
 	{
-		text += QStringLiteral("\n\n") + tr("The bundle also changes the TLS modes of this computer.");
+		// the bundle has no signature and may also lower the modes (review A7)
+		const auto modeText = [](const QComboBox* comboBox, int value) {
+			return comboBox->itemText(comboBox->findData(value));
+		};
+		const auto& configuration = VeyonCore::config();
+		QStringList modes;
+		if (bundle->serverMode.has_value())
+		{
+			auto line = tr("Incoming connections: %1").arg(modeText(ui->tlsServerMode, int(*bundle->serverMode)));
+			if (*bundle->serverMode < TlsConfiguration::serverMode(configuration))
+			{
+				line += QStringLiteral(" – ") + tr("less secure than the current setting (%1)").arg(modeText(ui->tlsServerMode, int(TlsConfiguration::serverMode(configuration))));
+			}
+			modes.append(line);
+		}
+		if (bundle->clientMode.has_value())
+		{
+			auto line = tr("Outgoing connections: %1").arg(modeText(ui->tlsClientMode, int(*bundle->clientMode)));
+			if (*bundle->clientMode < TlsConfiguration::clientMode(configuration))
+			{
+				line += QStringLiteral(" – ") + tr("less secure than the current setting (%1)").arg(modeText(ui->tlsClientMode, int(TlsConfiguration::clientMode(configuration))));
+			}
+			modes.append(line);
+		}
+		text += QStringLiteral("\n\n") + tr("The bundle also changes the TLS modes of this computer:") +
+			QLatin1Char('\n') + modes.join(QLatin1Char('\n'));
 	}
 	if (bundle->enrollmentUrl.isEmpty() == false)
 	{
@@ -648,7 +673,7 @@ void ConnectionSecurityPage::addPinFromCertificateFile()
 	}
 
 	PinEntryDialog dialog(TlsPeerVerifier::normalizedHost(computer), certificate->spkiFingerprint(), this);
-	if (dialog.exec() == QDialog::Accepted)
+	if (dialog.exec() == QDialog::Accepted && confirmReplacingPin(dialog.pinEntry()))
 	{
 		addPinEntries({dialog.pinEntry()});
 	}
@@ -665,10 +690,20 @@ void ConnectionSecurityPage::addPin()
 	}
 
 	const auto entry = dialog.pinEntry();
+	if (confirmReplacingPin(entry))
+	{
+		addPinEntries({entry});
+	}
+}
+
+
+
+bool ConnectionSecurityPage::confirmReplacingPin(const QString& entry)
+{
 	const auto pin = TlsClientPolicy::parsePinEntry(entry);
 	if (pin.has_value() == false)
 	{
-		return;
+		return false;
 	}
 
 	for (const auto& configuredEntry : VeyonCore::config().tlsPinnedFingerprints())
@@ -676,17 +711,13 @@ void ConnectionSecurityPage::addPin()
 		const auto configuredPin = TlsClientPolicy::parsePinEntry(configuredEntry);
 		if (configuredPin.has_value() && configuredPin->host == pin->host && configuredPin->spkiSha256 != pin->spkiSha256)
 		{
-			if (showPlainTextMessage(this, QMessageBox::Question, tr("Add pinned server key"),
-									 tr("A different key is pinned for %1. Do you want to replace it?").arg(pin->host), QMessageBox::Yes | QMessageBox::No) !=
-				QMessageBox::Yes)
-			{
-				return;
-			}
-			break;
+			return showPlainTextMessage(this, QMessageBox::Question, tr("Add pinned server key"),
+										tr("A different key is pinned for %1. Do you want to replace it?").arg(pin->host),
+										QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes;
 		}
 	}
 
-	addPinEntries({entry});
+	return true;
 }
 
 
