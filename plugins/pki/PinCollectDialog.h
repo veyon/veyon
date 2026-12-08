@@ -7,6 +7,7 @@
 #include <QThreadPool>
 
 #include "PinCollectModel.h"
+#include "PinCollectTargets.h"
 
 #include <atomic>
 #include <memory>
@@ -22,8 +23,8 @@ class PinCollectDialog;
 // 05-tls.md §5.5): probes the computers of the selected locations, the given computers and the
 // addresses of network ranges with TLS and lets the administrator accept the collected keys as pins.
 // Like `veyon-cli tls pins collect`: scanned hosts of the directory (non-authoritative addresses)
-// are pinned only when given by name; addresses of network ranges are pinned like addresses given
-// explicitly.
+// are pinned only when given by name; keys found at addresses of network ranges are pinned for the
+// host the master connects to, found by reverse DNS (PinCollectTargets::bindNetworkRangeEntry()).
 class PinCollectDialog : public QDialog
 {
 	Q_OBJECT
@@ -50,13 +51,14 @@ public:
 private:
 	void populateLocations();
 	void scan();
-	void addResult(int generation, const TlsPinCollector::Entry& entry, bool fromNetworkRange);
+	void addResult(int generation, TlsPinCollector::Entry entry, bool fromNetworkRange, const QString& reverseName);
 	void updateAcceptButton();
 
 	Ui::PinCollectDialog* ui;
 	ObjectDirectory* m_directory;
 	QList<TlsPin> m_configuredPins;
 	PinCollectModel m_model;
+	PinCollectTargets::NetworkRangeHosts m_networkRangeHosts;
 	QPushButton* m_acceptButton;
 
 	QThreadPool m_threadPool;
