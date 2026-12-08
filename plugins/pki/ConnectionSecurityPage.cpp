@@ -433,7 +433,12 @@ void ConnectionSecurityPage::runCheck()
 	addRow(tr("Trust anchors:"), ConnectionSecurityStatus::trustAnchors(configuration));
 	addRow(tr("Pinned server keys:"), ConnectionSecurityStatus::pins(configuration));
 
-	if (TlsConfiguration::credentialPolicy(configuration) == VeyonCore::TlsCredentialPolicy::Always)
+	// the same condition as the warning of the Settings tab, and only where Logon passwords are sent at all
+	const auto credentialPolicy = TlsConfiguration::credentialPolicy(configuration);
+	if (configuration.authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication &&
+		(credentialPolicy == VeyonCore::TlsCredentialPolicy::Always ||
+		 (credentialPolicy == VeyonCore::TlsCredentialPolicy::Auto &&
+		  ConnectionSecurityStatus::hasTrustAnchor(configuration) == false)))
 	{
 		results.append({Level::Warning, tr("Logon passwords are sent to computers without verified identity.")});
 	}
