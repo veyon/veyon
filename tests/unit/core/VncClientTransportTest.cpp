@@ -1077,7 +1077,6 @@ private Q_SLOTS:
 	// the read timeout, like on TLS connections
 	void plainSendToPeerThatStopsReading()
 	{
-#ifdef Q_OS_UNIX
 		// not TestServer, which reads everything: this one takes the handshake (it only peeks), then reads
 		// nothing more, so that the client's send buffer fills up
 		QTcpServer server;
@@ -1118,9 +1117,6 @@ private Q_SLOTS:
 		QVERIFY(initialized);
 		QVERIFY(sent == false);
 		QVERIFY2(elapsed >= 900 && elapsed < 10000, QByteArray::number(elapsed).constData());
-#else
-		QSKIP("libvncclient's functions are used on Windows");
-#endif
 	}
 
 	// the plain connect waits for writability: a server that says nothing is connected at once
