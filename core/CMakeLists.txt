@@ -226,6 +226,8 @@ set(veyoncore_SOURCES
 	src/pki/TlsConfiguration.cpp
 	src/pki/TlsConfiguration.h
 	src/pki/TlsError.cpp
+	src/pki/TlsEphemeralCredentials.cpp
+	src/pki/TlsEphemeralCredentials.h
 	src/pki/TlsError.h
 	src/pki/TlsPeerVerifier.cpp
 	src/pki/TlsPeerVerifier.h

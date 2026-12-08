@@ -11,6 +11,7 @@
 #include <QTimer>
 
 #include "Certificate.h"
+#include "TlsEphemeralCredentials.h"
 #include "TlsPeerVerifier.h"
 #include "TlsPinCollector.h"
 #include "VncClientTransport.h"
@@ -157,8 +158,14 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 	entry.pinHost = TlsPeerVerifier::normalizedHost(host);
 	entry.state = State::New;
 
+	// changes with every start of the server and proves nothing (05-tls.md §5.5)
+	if (TlsEphemeralCredentials::isEphemeralHostCertificate(*certificate))
+	{
+		entry.state = State::Unusable;
+		entry.message = tr("temporary key (the computer has no host key)");
+	}
 	// TlsPeerVerifier never accepts such a certificate by pin
-	if (certificate->isCa() || certificate->hasUnsupportedCriticalExtension())
+	else if (certificate->isCa() || certificate->hasUnsupportedCriticalExtension())
 	{
 		entry.state = State::Unusable;
 		entry.message = certificate->isCa() ? tr("CA certificate") : tr("unsupported critical extension");

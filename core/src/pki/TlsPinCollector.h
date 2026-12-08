@@ -26,7 +26,7 @@ public:
 		Matches,	 // the configured pin matches
 		Differs,	 // a pin exists, the key differs (reinstalled computer, or an attacker)
 		Conflict,	 // name or key ambiguous (e.g. cloned images, key pinned for another host), never accepted
-		Unusable,	 // a certificate that never verifies by pin (CA certificate, unsupported critical extension)
+		Unusable,	 // a key that is never pinned (ephemeral key, CA certificate, unsupported critical extension)
 		NoTls,		 // reachable, but no TLS (Veyon 4.11 or TLS/ServerMode=Disabled)
 		Unreachable, // no connection or TLS handshake failure
 	};

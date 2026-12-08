@@ -4,6 +4,7 @@
 #include <QHostAddress>
 #include <QUrl>
 
+#include "TlsEphemeralCredentials.h"
 #include "TlsPeerVerifier.h"
 
 #include <algorithm>
@@ -93,7 +94,8 @@ void TlsPeerVerifier::attach(QSslSocket* socket, const Target& target, const Res
 		}
 		state->result = state->verifier.verify(socket->peerCertificateChain(), errors, state->target,
 											   QDateTime::currentDateTimeUtc());
-		if (state->result->status == Status::Verified)
+		// an ephemeral key fails the CA verification of the TLS backend (self-signed) when a CA is configured
+		if (state->result->status == Status::Verified || state->result->status == Status::Ephemeral)
 		{
 			socket->ignoreSslErrors(errors);
 		}
@@ -228,6 +230,15 @@ TlsPeerVerifier::Result TlsPeerVerifier::verify(const QList<QSslCertificate>& pe
 		auto result = verifyCaPath(chain, sslErrors, target, normalizedTarget, currentTime);
 		result.reason = pinMismatchReason + QStringLiteral(", ") + result.reason;
 		return result;
+	}
+
+	// no validity check: the key proves nothing, and the clock of the server may have been wrong when it
+	// was created
+	if (m_policy.acceptEphemeralHostKey && m_policy.mode != VeyonCore::TlsClientMode::Required && leaf.has_value() &&
+		TlsEphemeralCredentials::isEphemeralHostCertificate(*leaf))
+	{
+		return {Status::Ephemeral, TlsError::None, 0,
+				QStringLiteral("ephemeral key %1 of a server without host key").arg(leaf->spkiFingerprint())};
 	}
 
 	if (m_policy.hasCaCertificates())
