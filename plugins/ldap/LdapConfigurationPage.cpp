@@ -5,6 +5,7 @@
 #include <QInputDialog>
 #include <QMessageBox>
 
+#include "Configuration/SecretField.h"
 #include "Configuration/UiMapping.h"
 #include "LdapBrowseDialog.h"
 #include "LdapConfiguration.h"
@@ -722,6 +723,16 @@ void LdapConfigurationPage::browseCACertificateFile()
 bool LdapConfigurationPage::testBind(bool quiet)
 {
 	vDebug() << "[TEST][LDAP] Testing bind";
+
+	// the LDAP client reads the stored password, while a changed one is stored only when applying the
+	// configuration: a test would use the old one, or none (review A1)
+	if (ui->bindPassword->pendingChange() != Configuration::SecretField::PendingChange::None)
+	{
+		QMessageBox::information(this, tr("LDAP test"),
+								 tr("The bind password has been changed. Please apply the configuration first "
+									"to test with the new password."));
+		return false;
+	}
 
 	LdapClient ldapClient(m_configuration);
 
