@@ -25,7 +25,7 @@ public:
 	~ConnectionSecurityInfoBar() override;
 
 	// shows or hides the bar for the current configuration and the stored dismissal
-	void update(const VeyonConfiguration& configuration);
+	void updateFromConfiguration(const VeyonConfiguration& configuration);
 
 	[[nodiscard]] static bool isSetUpNeeded(const VeyonConfiguration& configuration);
 	[[nodiscard]] static bool shouldShow(const VeyonConfiguration& configuration, const QDateTime& dismissedAt,

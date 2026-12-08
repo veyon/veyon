@@ -246,7 +246,7 @@ void renderInfoBar(const FigureRenderer& renderer)
 	QWidget window;
 	auto layout = new QVBoxLayout(&window);
 	auto infoBar = new ConnectionSecurityInfoBar(&window);
-	infoBar->update(VeyonCore::config());
+	infoBar->updateFromConfiguration(VeyonCore::config());
 	infoBar->show();
 	layout->addWidget(infoBar);
 	layout->addStretch();

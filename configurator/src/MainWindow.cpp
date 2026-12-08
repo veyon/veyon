@@ -96,7 +96,7 @@ MainWindow::MainWindow(QWidget* parent) :
 			[this]() { showConnectionSecurityPage(0); });
 	connect(ui->generalConfigurationPage, &GeneralConfigurationPage::connectionSecurityPageRequested, this,
 			[this]() { showConnectionSecurityPage(0); });
-	ui->connectionSecurityInfoBar->update(VeyonCore::config());
+	ui->connectionSecurityInfoBar->updateFromConfiguration(VeyonCore::config());
 
 	resize(ui->pageSelector->width() + ui->generalConfigurationPage->minimumSizeHint().width(),
 		   ui->generalConfigurationPage->minimumSizeHint().height());
@@ -201,7 +201,7 @@ void MainWindow::configurationChanged()
 	ui->buttonBox->setEnabled(true);
 	m_configChanged = true;
 
-	ui->connectionSecurityInfoBar->update(VeyonCore::config());
+	ui->connectionSecurityInfoBar->updateFromConfiguration(VeyonCore::config());
 }
 
 
