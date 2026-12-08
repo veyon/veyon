@@ -54,6 +54,15 @@ ConnectionSecurityStatus::HostCertificate ConnectionSecurityStatus::hostCertific
 		{
 			result.state = {tr("not signed by a trusted CA"), Level::Error};
 		}
+		// the status is cached until the file changes, a page left open may pass the end of validity
+		else if (status.notAfter.isValid() && now >= status.notAfter)
+		{
+			result.state = {tr("expired"), Level::Error};
+		}
+		else if (daysLeft <= 0)
+		{
+			result.state = {tr("expires today"), Level::Warning};
+		}
 		else if (daysLeft < TlsHostCredentials::ExpiryWarningDays)
 		{
 			result.state = {tr("expires in %n day(s)", "", int(daysLeft)), Level::Warning};
@@ -200,7 +209,8 @@ ConnectionSecurityStatus::Row ConnectionSecurityStatus::clientMode(const VeyonCo
 
 
 
-ConnectionSecurityStatus::Row ConnectionSecurityStatus::trustAnchors(const VeyonConfiguration& configuration)
+ConnectionSecurityStatus::Row ConnectionSecurityStatus::trustAnchors(const VeyonConfiguration& configuration,
+															   const QDateTime& now)
 {
 	const auto pem = configuration.tlsCaCertificate().trimmed();
 	if (pem.isEmpty())
@@ -217,13 +227,26 @@ ConnectionSecurityStatus::Row ConnectionSecurityStatus::trustAnchors(const Veyon
 	}
 
 	QStringList lines{tr("%n CA certificate(s)", "", int(certificates->size()))};
+	auto level = Level::Normal;
 	for (const auto& certificate : std::as_const(*certificates))
 	{
 		const auto name = certificate.subjectCommonName().isEmpty() ? certificate.subject() : certificate.subjectCommonName();
-		lines.append(QStringLiteral("%1 (%2)").arg(name, fingerprintPrefix(certificate.spkiFingerprint())));
+		auto line = QStringLiteral("%1 (%2)").arg(name, fingerprintPrefix(certificate.spkiFingerprint()));
+		// certificates it issued don't verify outside its validity (all connections fail then)
+		if (certificate.notAfter().isValid() && now >= certificate.notAfter())
+		{
+			line += QLatin1String(" – ") + tr("expired");
+			level = Level::Error;
+		}
+		else if (certificate.notBefore().isValid() && now < certificate.notBefore())
+		{
+			line += QLatin1String(" – ") + tr("not yet valid");
+			level = Level::Error;
+		}
+		lines.append(line);
 	}
 
-	return {lines.join(QLatin1Char('\n'))};
+	return {lines.join(QLatin1Char('\n')), level};
 }
 
 

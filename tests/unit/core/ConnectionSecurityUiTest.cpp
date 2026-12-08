@@ -7,12 +7,14 @@
 #include <QtTest>
 
 #include "ConnectionSecurityInfoBar.h"
+#include "ConnectionSecurityStatus.h"
 #include "ObjectDirectory.h"
 #include "ConnectionSecurityPage.h"
 #include "PinCollectModel.h"
 #include "PinCollectTargets.h"
 #include "PinEntryDialog.h"
 #include "PkiPlugin.h"
+#include "PkiTestCertificates.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsPeerVerifier.h"
 
@@ -516,6 +518,56 @@ private Q_SLOTS:
 		QVERIFY(ConnectionSecurityInfoBar::shouldShow(configuration, {}, now) == false);
 
 		QVERIFY(ConnectionSecurityInfoBar::text(true).size() > ConnectionSecurityInfoBar::text(false).size());
+	}
+
+	void statusExpiry()
+	{
+		using Level = ConnectionSecurityStatus::Level;
+		const auto& configuration = VeyonCore::config();
+		const auto now = QDateTime::currentDateTimeUtc();
+
+		TlsHostCredentials::CredentialStatus status;
+		status.error = TlsHostCredentials::Error::None;
+		status.notBefore = now.addDays(-30);
+		status.notAfter = now.addDays(200);
+		QCOMPARE(ConnectionSecurityStatus::hostCertificate(configuration, status, now).state.level, Level::Normal);
+
+		status.notAfter = now.addDays(5);
+		QCOMPARE(ConnectionSecurityStatus::hostCertificate(configuration, status, now).state.level, Level::Warning);
+
+		// later today: no "0 days"
+		status.notAfter = now.addSecs(60);
+		const auto today = ConnectionSecurityStatus::hostCertificate(configuration, status, now).state;
+		QCOMPARE(today.level, Level::Warning);
+		QVERIFY(today.text.contains(QLatin1Char('0')) == false);
+
+		// the cached status (Error::None) went stale while the page stayed open
+		const auto expired = ConnectionSecurityStatus::hostCertificate(configuration, status, now.addSecs(120)).state;
+		QCOMPARE(expired.level, Level::Error);
+		QCOMPARE(expired.text, ConnectionSecurityStatus::tr("expired"));
+	}
+
+	void statusCaValidity()
+	{
+		using Level = ConnectionSecurityStatus::Level;
+		auto& configuration = VeyonCore::config();
+		const auto now = QDateTime::currentDateTimeUtc();
+
+		const auto caKey = PkiTestCertificates::generateKey();
+		const auto caCertificate = PkiTestCertificates::createCa(caKey, QStringLiteral("Test CA"), now);
+		configuration.setTlsCaCertificate(QString::fromUtf8(caCertificate.toPem()));
+
+		const auto valid = ConnectionSecurityStatus::trustAnchors(configuration, now);
+		QCOMPARE(valid.level, Level::Normal);
+		QVERIFY(valid.text.contains(QStringLiteral("Test CA")));
+
+		const auto expired = ConnectionSecurityStatus::trustAnchors(configuration, caCertificate.notAfter().addSecs(1));
+		QCOMPARE(expired.level, Level::Error);
+		QVERIFY(expired.text.contains(ConnectionSecurityStatus::tr("expired")));
+
+		const auto notYetValid = ConnectionSecurityStatus::trustAnchors(configuration, caCertificate.notBefore().addSecs(-1));
+		QCOMPARE(notYetValid.level, Level::Error);
+		QVERIFY(notYetValid.text.contains(ConnectionSecurityStatus::tr("not yet valid")));
 	}
 };
 
