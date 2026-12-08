@@ -283,7 +283,7 @@ private Q_SLOTS:
 	{
 		const auto bound = [](ObjectDirectory* directory, const QString& reverseName) {
 			auto entry = probedEntry(QStringLiteral("10.0.0.9"), key('d'));
-			entry.certificateNames = {QStringLiteral("pc09.example.org")};
+			entry.certificateNames = QStringList{QStringLiteral("pc09.example.org")};
 			PinCollectTargets::bindNetworkRangeEntry(directory, entry, reverseName);
 			return entry;
 		};
