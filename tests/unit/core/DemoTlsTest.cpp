@@ -824,6 +824,19 @@ private Q_SLOTS:
 		QCOMPARE(request.pin(), m_credentials->pin);
 		request.handleServerStatus(request.requestId(), newCredentials->pin, DemoTls::ServerError::None);
 		QCOMPARE(request.pin(), newCredentials->pin);
+
+		// a reconnect read together with the stale Failed transport of an earlier attempt (review H3):
+		// asked, not finished with the old pin, and the transport update that follows asks nothing more
+		request.setConnectionState(VncConnection::State::Connected, TransportState::Failed, 10,
+								   TlsError::HandshakeFailed);
+		QCOMPARE(statusRequestedSpy.count(), 4);
+		QVERIFY(request.isReady() == false);
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified, 10);
+		QCOMPARE(statusRequestedSpy.count(), 4);
+		QVERIFY(request.isReady() == false);
+		request.handleServerStatus(request.requestId(), m_credentials->pin, DemoTls::ServerError::None);
+		QVERIFY(request.isReady());
+		QCOMPARE(request.pin(), m_credentials->pin);
 	}
 
 	void pinRequestPlain()

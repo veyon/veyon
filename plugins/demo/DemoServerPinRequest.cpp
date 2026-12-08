@@ -58,10 +58,12 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 
 	// a reconnect without TLS (only with ClientMode=Disabled) or a failed one never brings a pin, so don't
 	// hold late joiners back until the timeout (review D3); a worker restarted meanwhile runs without key
-	// and its clients fail closed
+	// and its clients fail closed; a Failed transport seen with a Connected connection is the stale state
+	// of an earlier attempt (the transport state is updated by a queued signal), not a failed reconnect
+	const auto connected = connectionState == VncConnection::State::Connected;
 	if (m_state == State::Refreshing &&
-		((connectionState == VncConnection::State::Connected && transportState == TransportState::Plain) ||
-		 transportState == TransportState::Failed))
+		((connected && transportState == TransportState::Plain) ||
+		 (connected == false && transportState == TransportState::Failed)))
 	{
 		vWarning() << "reconnect to the demo server host without TLS or failed - keeping the known demo server pin";
 		finish(m_pin);
@@ -70,7 +72,7 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 
 	// a computer without encrypted connections (Veyon 4.11, encryption disabled on it) can't share its
 	// screen, waiting for the timeout doesn't change that
-	if (m_state == State::Waiting && transportState == TransportState::Failed &&
+	if (m_state == State::Waiting && connected == false && transportState == TransportState::Failed &&
 		transportError == TlsError::TlsRequiredPeerPlain)
 	{
 		vWarning() << "demo server host does not support encrypted connections";
@@ -83,8 +85,8 @@ void DemoServerPinRequest::setConnectionState(VncConnection::State connectionSta
 		return;
 	}
 
-	const auto action = connectionState == VncConnection::State::Connected ? DemoTls::startAction(transportState, m_clientMode) :
-																			 DemoTls::StartAction::WaitForTransport;
+	const auto action = connected ? DemoTls::startAction(transportState, m_clientMode) :
+									DemoTls::StartAction::WaitForTransport;
 	switch (action)
 	{
 	case DemoTls::StartAction::WaitForTransport:
