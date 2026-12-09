@@ -29,7 +29,7 @@ restarted after a short delay.
 | PipeWire ≥ 0.3 | `libpipewire-0.3-dev` |
 | xdg-desktop-portal | `xdg-desktop-portal` |
 | xdg-desktop-portal-kde (KDE) | `xdg-desktop-portal-kde` |
-| LibVNCServer ≥ 0.9.8 | `libvncserver-dev` |
+| LibVNCServer ≥ 0.9.8 | bundled (`3rdparty/libvncserver`), or `libvncserver-dev` with `-DWITH_BUNDLED_LIBVNC=OFF` |
 | Qt5 DBus | `qtbase5-dev` (included) |
 
 ## Application identifier

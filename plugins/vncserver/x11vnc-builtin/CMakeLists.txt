@@ -197,7 +197,8 @@ else()
 		)
 
 	if(WITH_BUNDLED_LIBVNC)
-		target_link_libraries(builtin-x11vnc-server PRIVATE vncserver)
+		# x11vnc's client parts (-reflect) don't come along with veyon-core, whose bundled libvncclient is private
+		target_link_libraries(builtin-x11vnc-server PRIVATE vncserver vncclient)
 	else()
 		target_link_libraries(builtin-x11vnc-server PRIVATE LibVNC::LibVNCServer)
 	endif()

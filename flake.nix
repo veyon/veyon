@@ -98,7 +98,11 @@
                 qtPkgs.qttranslations
                 openssl
                 openldap
-                libvncserver
+                # bundled LibVNCServer/LibVNCClient (3rdparty/libvncserver)
+                libjpeg
+                libpng
+                lzo
+                zlib
                 libx11
                 libxext
                 libxi
