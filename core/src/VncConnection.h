@@ -197,7 +197,7 @@ private:
 
 	void sendEvents();
 
-	void deleteLaterInMainThread();
+	void deleteLaterInOwnerThread();
 
 	// hooks for LibVNCClient
 	static int8_t hookInitFrameBuffer(rfbClient* client);

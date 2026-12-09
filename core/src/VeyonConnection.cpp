@@ -50,9 +50,9 @@ VeyonConnection::VeyonConnection() :
 	}
 
 	connect(m_vncConnection, &VncConnection::connectionPrepared, this, &VeyonConnection::registerConnection, Qt::DirectConnection);
-	connect(m_vncConnection, &VncConnection::destroyed, VeyonCore::instance(), [this]() {
-		delete this;
-	});
+	// VncConnection is deleted in the thread both objects have been created in (see
+	// VncConnection::deleteLaterInOwnerThread()) so do not rely on the main thread running an event loop
+	connect(m_vncConnection, &VncConnection::destroyed, this, &VeyonConnection::deleteLater);
 }
 
 

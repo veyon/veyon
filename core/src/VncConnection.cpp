@@ -263,7 +263,7 @@ void VncConnection::stopAndDeleteLater()
 	}
 	else
 	{
-		deleteLaterInMainThread();
+		deleteLaterInOwnerThread();
 	}
 }
 
@@ -482,7 +482,7 @@ void VncConnection::run()
 
 	if (isControlFlagSet(ControlFlag::DeleteAfterFinished))
 	{
-		deleteLaterInMainThread();
+		deleteLaterInOwnerThread();
 	}
 }
 
@@ -944,9 +944,13 @@ void VncConnection::sendEvents()
 
 
 
-void VncConnection::deleteLaterInMainThread()
+void VncConnection::deleteLaterInOwnerThread()
 {
-	QTimer::singleShot(0, VeyonCore::instance(), [this]() { delete this; });
+	// delete the connection in the thread it has been created in (e.g. the main thread in Veyon Master or
+	// the worker thread of the WebAPI controller) - the main thread is not guaranteed to run an event loop
+	// (e.g. it is blocked in StartServiceCtrlDispatcher() in veyon-service on Windows) so posting deletion
+	// to it would leak the connection including its framebuffer
+	deleteLater();
 }
 
 
