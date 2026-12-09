@@ -65,6 +65,7 @@ Requirements for Debian-based distributions:
 - X11: xorg-dev libxtst-dev libfakekey-dev
 - libjpeg: libjpeg-dev provided by libjpeg-turbo8-dev or libjpeg62-turbo-dev
 - zlib: zlib1g-dev
+- libpng: libpng-dev
 - OpenSSL: libssl-dev
 - PAM: libpam0g-dev
 - procps: libprocps-dev
@@ -77,7 +78,7 @@ As root you can run
 
 	apt install g++ libc6-dev make cmake qtbase5-dev qtbase5-private-dev \
 	            qtbase5-dev-tools qttools5-dev qttools5-dev-tools \
-	            xorg-dev libxtst-dev libfakekey-dev libjpeg-dev zlib1g-dev libssl-dev libpam0g-dev \
+	            xorg-dev libxtst-dev libfakekey-dev libjpeg-dev zlib1g-dev libpng-dev libssl-dev libpam0g-dev \
 	            libprocps-dev liblzo2-dev libqca-qt5-2-dev libldap2-dev \
 	            libsasl2-dev
 
@@ -90,6 +91,7 @@ Requirements for RedHat-based distributions:
 - X11: libXtst-devel libXrandr-devel libXinerama-devel libXcursor-devel libXrandr-devel libXdamage-devel libXcomposite-devel libXfixes-devel libfakekey-devel
 - libjpeg: libjpeg-turbo-devel
 - zlib: zlib-devel
+- libpng: libpng-devel
 - OpenSSL: openssl-devel
 - PAM: pam-devel
 - procps: procps-devel
@@ -101,7 +103,7 @@ Requirements for RedHat-based distributions:
 As root you can run
 
 	dnf install gcc-c++ make cmake rpm-build qt5-devel libXtst-devel libXrandr-devel libXinerama-devel libXcursor-devel \
-             libXrandr-devel libXdamage-devel libXcomposite-devel libXfixes-devel libjpeg-turbo-devel zlib-devel \
+             libXrandr-devel libXdamage-devel libXcomposite-devel libXfixes-devel libjpeg-turbo-devel zlib-devel libpng-devel \
              openssl-devel pam-devel procps-devel lzo-devel qca-devel qca-qt5-devel openldap-devel cyrus-sasl-devel
 
 
@@ -123,10 +125,12 @@ to install package files in /usr instead of /usr/local.
 If some requirements are not fullfilled, CMake will inform you about it and
 you will have to install the missing software before continuing.
 
-Veyon Master connects with TLS through the socket transport hooks of libvncclient
+LibVNCServer and LibVNCClient are built from `3rdparty/libvncserver` with only the features Veyon
+needs and linked statically by default. With `-DWITH_BUNDLED_LIBVNC=OFF` the libraries of the system
+are used instead. Veyon Master connects with TLS through the socket transport hooks of libvncclient
 (`rfbClientSetSocketOps()`, LibVNCServer after 0.9.15). If the system libvncclient does not
-provide them, the bundled libvncclient from `3rdparty/libvncserver` is built and used
-automatically (the system LibVNCServer is still used for the server part). Distributions that want
+provide them, the bundled libvncclient is built and used anyway (the system LibVNCServer is still
+used for the server part). Distributions that want
 to keep using the system library can apply `3rdparty/patches/libvncserver-0.9.15-socket-ops.patch`
 to their LibVNCServer package (see `3rdparty/patches/README.md`).
 

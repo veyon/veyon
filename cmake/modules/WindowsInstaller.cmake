@@ -16,6 +16,20 @@ if(WITH_ULTRAVNC)
 	set(VNCHOOKS_INSTALL_COMMAND COMMAND mv ${WINDOWS_INSTALL_FILES}/plugins/vnchooks.dll ${WINDOWS_INSTALL_FILES})
 endif()
 
+if(VEYON_BUNDLED_LIBVNCSERVER)
+	# the bundled LibVNCServer/LibVNCClient are linked statically; the TurboJPEG library is needed if it
+	# was found instead of using LibVNCServer's TurboJPEG shim on top of libjpeg
+	if(TURBOJPEG_LIBRARY)
+		set(LIBVNC_INSTALL_COMMANDS COMMAND cp ${DLLDIR}/libturbojpeg.dll ${WINDOWS_INSTALL_FILES})
+	endif()
+else()
+	set(LIBVNC_INSTALL_COMMANDS COMMAND cp ${DLLDIR}/libvncserver.dll ${WINDOWS_INSTALL_FILES})
+	if(NOT VEYON_BUNDLED_LIBVNCCLIENT)
+		# otherwise the bundled LibVNCClient is part of veyon-core
+		list(APPEND LIBVNC_INSTALL_COMMANDS COMMAND cp ${DLLDIR}/libvncclient.dll ${WINDOWS_INSTALL_FILES})
+	endif()
+endif()
+
 add_custom_target(windows-binaries
 	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --config $<CONFIGURATION>
 	COMMAND rm -rf ${WINDOWS_INSTALL_FILES}*
@@ -39,8 +53,7 @@ add_custom_target(windows-binaries
 	COMMAND cp ${DLLDIR}/libldap.dll ${DLLDIR}/liblber.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR}/interception.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR}/liblzo2-2.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/libvncclient.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLLDIR}/libvncserver.dll ${WINDOWS_INSTALL_FILES}
+	${LIBVNC_INSTALL_COMMANDS}
 	COMMAND cp ${DLLDIR_LIB}/zlib1.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR_LIB}/libwinpthread-1.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR_GCC}/libstdc++-6.dll ${WINDOWS_INSTALL_FILES}
