@@ -1,0 +1,16 @@
+#!/bin/sh
+# Debian maintainer script: apply the sysctl settings shipped by Veyon (ptrace scope)
+# without waiting for a reboot; settings of the administrator in /etc still win
+set -e
+
+if [ "$1" = "configure" ]; then
+	for SYSCTL in /usr/lib/systemd/systemd-sysctl /lib/systemd/systemd-sysctl; do
+		if [ -x "$SYSCTL" ]; then
+			"$SYSCTL" >/dev/null 2>&1 || true
+			exit 0
+		fi
+	done
+	sysctl --system >/dev/null 2>&1 || true
+fi
+
+exit 0

@@ -1,0 +1,7 @@
+# RPM scriptlet: apply the sysctl settings shipped by Veyon (ptrace scope) without
+# waiting for a reboot; settings of the administrator in /etc still win
+if [ -x /usr/lib/systemd/systemd-sysctl ]; then
+	/usr/lib/systemd/systemd-sysctl >/dev/null 2>&1 || :
+else
+	sysctl --system >/dev/null 2>&1 || :
+fi
