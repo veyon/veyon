@@ -69,6 +69,8 @@ private:
 	int m_sessionId;
 	const LinuxLogind::Type m_sessionType;
 	LinuxUserAccounts::UserId m_sessionUserId{LinuxUserAccounts::InvalidUserId};
+	// as determined by veyon-service, before LinuxSessionEnvironment::forServer()
+	QProcessEnvironment m_sessionEnvironment;
 	ServiceDataManager& m_dataManager;
 
 	QString m_ipcEndpointName;

@@ -199,6 +199,19 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	add_test(NAME LinuxServerHostKeyPolicyTest COMMAND LinuxServerHostKeyPolicyTest)
 
+	# LinuxSessionEnvironmentTest: no toolkit or XDG configuration of the session user in a root server
+	# (02-ipc.md §1a.8, security review S1)
+	add_executable(LinuxSessionEnvironmentTest
+		LinuxSessionEnvironmentTest.cpp
+	)
+	set_default_target_properties(LinuxSessionEnvironmentTest)
+	target_link_libraries(LinuxSessionEnvironmentTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		veyon-core
+	)
+	add_test(NAME LinuxSessionEnvironmentTest COMMAND LinuxSessionEnvironmentTest)
+
 	# TlsHostKeyIpcTest: GetTlsHostKey from the service's SecretStore and certificate file to the
 	# session server's TLS listener through a real endpoint (02-ipc.md §6, 05-tls.md §2)
 	add_executable(TlsHostKeyIpcTest
