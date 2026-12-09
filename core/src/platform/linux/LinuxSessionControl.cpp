@@ -404,7 +404,21 @@ LinuxSessionControl LinuxSessionControl::create()
 		if (lxSessionPid > 1 && sessionUserId != LinuxUserAccounts::InvalidUserId && sessionUserId != 0 &&
 			QFileInfo(QStringLiteral("/proc/%1").arg(lxSessionPid)).ownerId() == sessionUserId)
 		{
-			::kill(lxSessionPid, SIGTERM);
+			// with the session user's real and effective user ID, so that the kernel refuses a PID reused
+			// meanwhile by a process of another user or of root (the saved user ID allows switching back)
+			const auto asRoot = geteuid() == 0 && getuid() == 0;
+			if (asRoot == false)
+			{
+				::kill(lxSessionPid, SIGTERM);
+			}
+			else if (setresuid(sessionUserId, sessionUserId, 0) == 0)
+			{
+				::kill(lxSessionPid, SIGTERM);
+				if (setresuid(0, 0, 0) != 0)
+				{
+					vCritical() << "could not restore the user ID";
+				}
+			}
 		}
 	};
 
