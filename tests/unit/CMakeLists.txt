@@ -21,6 +21,20 @@ endif()
 
 if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
+	# LinuxSessionEnvironmentTest: no toolkit or XDG configuration of the session user in a root server
+	add_executable(LinuxSessionEnvironmentTest
+		LinuxSessionEnvironmentTest.cpp
+		${CMAKE_SOURCE_DIR}/plugins/platform/linux/LinuxSessionEnvironment.cpp
+	)
+	set_default_target_properties(LinuxSessionEnvironmentTest)
+	target_include_directories(LinuxSessionEnvironmentTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/linux)
+	target_link_libraries(LinuxSessionEnvironmentTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		veyon-core
+	)
+	add_test(NAME LinuxSessionEnvironmentTest COMMAND LinuxSessionEnvironmentTest)
+
 	find_package(X11 REQUIRED)
 
 	#

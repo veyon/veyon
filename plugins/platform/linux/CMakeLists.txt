@@ -31,10 +31,12 @@ build_veyon_plugin(linux-platform
 	LinuxServiceBusInterface.cpp
 	LinuxServiceCore.cpp
 	LinuxServiceFunctions.cpp
+	LinuxSessionEnvironment.cpp
 	LinuxSessionFunctions.cpp
 	LinuxUserFunctions.cpp
 	LinuxPlatformPlugin.h
 	LinuxPlatformConfiguration.h
+	LinuxSessionEnvironment.h
 	LinuxCoreFunctions.h
 	LinuxDBusInterfaces.h
 	LinuxDesktopIntegration.h

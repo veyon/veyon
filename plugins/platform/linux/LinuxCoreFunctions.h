@@ -31,6 +31,7 @@ public:
 	bool applyConfiguration() override;
 
 	bool prepareSessionBusAccess() override;
+	static void finishSessionBusAccess();
 
 	void initNativeLoggingSystem(const QString& appName) override;
 	void writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel) override;

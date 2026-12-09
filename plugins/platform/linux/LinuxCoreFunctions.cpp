@@ -8,6 +8,7 @@
 #include <QDBusPendingCall>
 #include <QElapsedTimer>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QScreen>
@@ -23,6 +24,7 @@
 
 #include "LinuxCoreFunctions.h"
 #include "LinuxDesktopIntegration.h"
+#include "LinuxSessionEnvironment.h"
 #include "LinuxUserFunctions.h"
 #include "PlatformUserFunctions.h"
 #include "ProcessHelper.h"
@@ -58,6 +60,17 @@ LinuxCoreFunctions::LinuxCoreFunctions() :
 
 
 
+// the X server of the session is only touched by a process displaying on it through Qt's xcb platform
+// (never e.g. by tests with the offscreen platform, which would otherwise disable the screen saver or
+// clear the key map of the developer's desktop, or by a Wayland client through XWayland)
+static bool usesX11Display()
+{
+	return qobject_cast<QGuiApplication*>(QCoreApplication::instance()) &&
+		QGuiApplication::platformName() == QLatin1String("xcb");
+}
+
+
+
 bool LinuxCoreFunctions::prepareSessionBusAccess()
 {
 	const auto currentUser = VeyonCore::platform().userFunctions().queryCurrentUserProperty(PlatformUserFunctions::UserProperty::LoginName);
@@ -77,6 +90,18 @@ bool LinuxCoreFunctions::prepareSessionBusAccess()
 	}
 
 	return false;
+}
+
+
+
+void LinuxCoreFunctions::finishSessionBusAccess()
+{
+	// a root server continues with its own identity (prepareSessionBusAccess() only changes the
+	// effective user ID; the session bus connection stays authenticated as the session user)
+	if (getuid() == 0 && geteuid() != 0 && seteuid(0) != 0)
+	{
+		vCritical() << "could not restore the effective user ID";
+	}
 }
 
 
@@ -132,6 +157,8 @@ void LinuxCoreFunctions::reboot()
 		gnomeSessionManager()->asyncCall(QStringLiteral("RequestReboot"));
 		mateSessionManager()->asyncCall(QStringLiteral("RequestReboot"));
 		xfcePowerManager()->asyncCall(QStringLiteral("Reboot"));
+
+		finishSessionBusAccess();
 	}
 }
 
@@ -153,6 +180,8 @@ void LinuxCoreFunctions::powerDown(bool installUpdates)
 		gnomeSessionManager()->asyncCall(QStringLiteral("RequestShutdown"));
 		mateSessionManager()->asyncCall(QStringLiteral("RequestShutdown"));
 		xfcePowerManager()->asyncCall(QStringLiteral("Shutdown"));
+
+		finishSessionBusAccess();
 	}
 }
 
@@ -188,6 +217,11 @@ void LinuxCoreFunctions::disableScreenSaver()
 	if (m_isWaylandSession)
 	{
 		disableScreenSaverWayland();
+		return;
+	}
+
+	if (usesX11Display() == false)
+	{
 		return;
 	}
 
@@ -240,6 +274,11 @@ void LinuxCoreFunctions::restoreScreenSaverSettings()
 	if (m_isWaylandSession)
 	{
 		restoreScreenSaverSettingsWayland();
+		return;
+	}
+
+	if (usesX11Display() == false)
+	{
 		return;
 	}
 
@@ -457,6 +496,8 @@ bool LinuxCoreFunctions::runProgramAsUser(const QString& program, const QStringL
 	// process exits, so later writes would kill such processes with SIGPIPE
 	process->setStandardOutputFile(QProcess::nullDevice());
 	process->setStandardErrorFile(QProcess::nullDevice());
+	// the environment of the session, which a root server doesn't run with
+	process->setProcessEnvironment(LinuxSessionEnvironment::sessionEnvironment());
 
 	if (stdInData.isEmpty() == false)
 	{

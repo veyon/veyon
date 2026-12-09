@@ -704,7 +704,10 @@ PortalPointerMappingMode PortalSession::detectPointerMappingMode() const
 	}
 
 	// the bus could not be asked
-	const auto desktops = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(QLatin1Char(':'));
+	// a server started by veyon-service keeps the session's value under this name (no desktop
+	// variables in the server's environment)
+	const auto desktops = qEnvironmentVariable("VEYON_SESSION_ENV_XDG_CURRENT_DESKTOP", qEnvironmentVariable("XDG_CURRENT_DESKTOP"))
+							  .split(QLatin1Char(':'));
 	if (desktops.contains(QStringLiteral("GNOME"), Qt::CaseInsensitive))
 	{
 		return PortalPointerMappingMode::ClampOnly;

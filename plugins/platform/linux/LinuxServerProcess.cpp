@@ -15,6 +15,7 @@
 #include "Filesystem.h"
 #include "LinuxCoreFunctions.h"
 #include "LinuxServerProcess.h"
+#include "LinuxSessionEnvironment.h"
 #include "LinuxUserFunctions.h"
 #include "VeyonConfiguration.h"
 
@@ -33,7 +34,8 @@ LinuxServerProcess::LinuxServerProcess(const QProcessEnvironment& processEnviron
 	m_sessionPath(sessionPath),
 	m_sessionId(sessionId),
 	m_sessionType(sessionType),
-	m_sessionUserId(sessionUserId)
+	m_sessionUserId(sessionUserId),
+	m_sessionEnvironment(processEnvironment)
 {
 	setProcessEnvironment(processEnvironment);
 }
@@ -55,6 +57,20 @@ void LinuxServerProcess::start()
 	}
 
 	const auto catchsegv{QStringLiteral("/usr/bin/catchsegv")};
+
+	// a root server never runs with the toolkit, desktop or XDG configuration of the session user,
+	// which would let the user load code into it (e.g. GTK modules via Qt's gtk3 platform theme);
+	// a server running as the session user (Wayland) gets no toolkit plugin chosen by the user
+	const auto runAsSessionUser = qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS") == false &&
+		(VeyonCore::isDebugging() && QFileInfo::exists(catchsegv)) == false &&
+		m_sessionType == LinuxSessionFunctions::Type::Wayland;
+	const auto* serviceAccount = getpwuid(geteuid());
+	setProcessEnvironment(LinuxSessionEnvironment::forServer(
+		m_sessionEnvironment,
+		runAsSessionUser ? LinuxSessionEnvironment::ServerUser::SessionUser : LinuxSessionEnvironment::ServerUser::Root,
+		m_sessionUserId,
+		serviceAccount && serviceAccount->pw_dir ? QString::fromLocal8Bit(serviceAccount->pw_dir) : QStringLiteral("/root"),
+		m_sessionType == LinuxSessionFunctions::Type::Wayland));
 	if (qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS"))
 	{
 		QProcess::start(QStringLiteral("/usr/bin/valgrind"),
