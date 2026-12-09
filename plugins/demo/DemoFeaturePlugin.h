@@ -176,8 +176,13 @@ private:
 	QString m_demoServerCertificatePin;
 	// a stopped worker answers no further StartDemoServer (it is about to quit)
 	bool m_demoServerStopped{false};
-	DemoClient* m_demoClient;
+	QPointer<DemoClient> m_demoClient;
 	bool m_demoClientRefused{false};
+	// what the running demo client was started with: a restarted demo server has a new key, and
+	// the master then sends its pin again (05-tls.md §8a.4)
+	QString m_demoClientHost;
+	int m_demoClientPort{0};
+	QString m_demoClientPin;
 
 	// server: the connections of the masters which asked for the demo server's status
 	QList<MessageContext> m_demoServerStatusReceivers;

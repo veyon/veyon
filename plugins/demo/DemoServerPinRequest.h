@@ -126,4 +126,6 @@ private:
 	QString m_hostName;
 	QString m_pin;
 	DemoClientStarts m_pendingDemoClientStarts;
+	// demo clients started with m_pin: started again when the demo server has a new key
+	DemoClientStarts m_startedDemoClientStarts;
 };

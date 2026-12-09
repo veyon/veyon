@@ -755,12 +755,22 @@ private Q_SLOTS:
 		newStatus.addArgument(Argument::DemoServerCertificatePin, newPin).addArgument(Argument::DemoServerRequestId, newRequestId);
 		QVERIFY(newStatus.sendAsRfbMessage(demoServerHost.socket(demoServerHost.connectionCount() - 1)));
 
+		// the running demo clients refuse the new key: they get the new pin
+		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 6, Timeout);
+		const auto countPin = [&](const QString& expectedPin) {
+			const auto messages = receivedFeatureMessages(computers, Command::StartDemoClient);
+			return std::count_if(messages.cbegin(), messages.cend(), [&](const FeatureMessage& message) {
+				return message.argument(Argument::DemoServerCertificatePin).toString() == expectedPin;
+			});
+		};
+		QCOMPARE(countPin(pin), 3);
+		QCOMPARE(countPin(newPin), 3);
+
 		const auto computerD = startComputerController(QStringLiteral("d"), computers.port());
 		QTRY_VERIFY_WITH_TIMEOUT(computerD->state() == ComputerController::State::Connected, Timeout);
 		VeyonCore::featureManager().startFeature(master, feature, {computerD});
-		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 4, Timeout);
-		QCOMPARE(receivedFeatureMessages(computers, Command::StartDemoClient).constLast().argument(Argument::DemoServerCertificatePin).toString(),
-				 newPin);
+		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 7, Timeout);
+		QCOMPARE(countPin(newPin), 4);
 
 		auto stopped = all;
 		stopped.append(computerD);
