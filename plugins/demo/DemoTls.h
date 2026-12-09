@@ -46,11 +46,13 @@ public:
 	// currentTime + 24 h), kept in memory only; currentTime invalid: now
 	[[nodiscard]] static std::optional<ServerCredentials> generateServerCredentials(const QDateTime& currentTime = {});
 
-	// the policy of the demo server's listener: with credentials Optional (demo clients without pin,
-	// e.g. through the WebAPI, connect plain), Required if configuredPolicy requires TLS; without credentials plain, unset if
-	// configuredPolicy requires TLS (the demo server must not start)
+	// the policy of the demo server's listener: with credentials Required if configuredPolicy requires
+	// TLS or all demo clients get the pin (pinnedClientsOnly: started by a 4.12 master or the WebAPI),
+	// otherwise Optional (demo clients without pin, e.g. started by veyon-cli, connect plain); without
+	// credentials plain, unset if configuredPolicy requires TLS (the demo server must not start)
 	[[nodiscard]] static std::optional<TlsServerPolicy> serverPolicy(const TlsServerPolicy& configuredPolicy,
-																	 const ServerCredentials* credentials);
+																	 const ServerCredentials* credentials,
+																	 bool pinnedClientsOnly = false);
 
 	[[nodiscard]] static StartAction startAction(TransportState demoServerTransportState, VeyonCore::TlsClientMode clientMode);
 

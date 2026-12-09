@@ -62,6 +62,9 @@ public:
 	// computers whose demo was stopped before the demo server reported its pin
 	void removeComputerControllers(const ComputerControllerList& computerControllers);
 
+	// whether a demo client started with the current pin was not removed meanwhile
+	bool hasStartedDemoClient(const ComputerController::Pointer& computerController) const;
+
 	bool hasPendingDemoClientStarts() const
 	{
 		return m_pendingDemoClientStarts.isEmpty() == false;
