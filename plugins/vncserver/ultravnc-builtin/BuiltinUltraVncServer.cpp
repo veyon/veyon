@@ -232,6 +232,13 @@ bool BuiltinUltraVncServer::runServer(int serverPort, const Password& password)
 		FreeLibrary(hSHCore);
 	}
 
+	// Never unload this DLL once the UltraVNC server has been started: UltraVNC runs lots of detached
+	// threads (clients, hooks, ...) which may still be executing their last instructions or accessing
+	// global objects after WinVNCAppMain() returned, i.e. when PluginManager unloads all plugins.
+	HMODULE pinnedModule = nullptr;
+	GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
+					   reinterpret_cast<LPCWSTR>(&WinVNCAppMain), &pinnedModule);
+
 	return WinVNCAppMain() == 1;
 }
 
