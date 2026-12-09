@@ -2,7 +2,7 @@
 
 set -e
 
-export CMAKE_FLAGS="$CMAKE_FLAGS -DCPACK_DIST=fedora.43 -DCMAKE_CXX_FLAGS=-Wno-template-id-cdtor"
+export CMAKE_FLAGS="$CMAKE_FLAGS -DCPACK_DIST=fedora.45 -DCMAKE_CXX_FLAGS=-Wno-sfinae-incomplete"
 
 $1/.ci/common/linux-build.sh $@
 $1/.ci/common/finalize-rpm.sh $1 $2
