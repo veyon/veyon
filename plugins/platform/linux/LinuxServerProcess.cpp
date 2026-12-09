@@ -144,6 +144,16 @@ void LinuxServerProcess::start()
 			return reply.value().contains(QStringLiteral("org.freedesktop.host.portal.Registry"));
 		};
 
+		// with D-Bus activation the server is started by the session's activation environment, not as
+		// our child, so a launcher running as the session user gets the unchanged session environment
+		// it needs for finding the desktop (never a launcher that stays root)
+		const auto setLauncherEnvironment = [this]() {
+			if (m_sessionUserId != LinuxUserFunctions::InvalidUserId)
+			{
+				setProcessEnvironment(m_sessionEnvironment);
+			}
+		};
+
 		if (desktopPortalHasRegistry())
 		{
 			vDebug() << "xdg-desktop-portal >= 1.20 detected, launching server directly";
@@ -158,9 +168,11 @@ void LinuxServerProcess::start()
 			switch (desktopEnvironment)
 			{
 			case LinuxSessionFunctions::DesktopEnvironment::KDE:
+				setLauncherEnvironment();
 				QProcess::start(QStringLiteral("kioclient"), {QStringLiteral("exec"), desktopFile});
 				break;
 			case LinuxSessionFunctions::DesktopEnvironment::GNOME:
+				setLauncherEnvironment();
 				QProcess::start(QStringLiteral("gio"), {QStringLiteral("launch"), desktopFile});
 				break;
 			default:
