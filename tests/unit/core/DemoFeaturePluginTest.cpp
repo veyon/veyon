@@ -420,13 +420,26 @@ private:
 		});
 	}
 
-	void startDemoClient(const QString& pin)
+	static QWidget* demoWindow()
+	{
+		const auto widgets = QApplication::topLevelWidgets();
+		for (auto widget : widgets)
+		{
+			if (qobject_cast<const QMessageBox*>(widget) == nullptr && widget->windowTitle() == QLatin1String("Veyon Demo"))
+			{
+				return widget;
+			}
+		}
+		return nullptr;
+	}
+
+	void startDemoClient(const QString& pin, int port = 0)
 	{
 		TestWorker worker;
 		FeatureMessage message{m_demoClientWindowFeatureUid, Command::StartDemoClient};
 		message.addArgument(Argument::DemoAccessToken, CryptoCore::generateChallenge())
 			.addArgument(Argument::DemoServerHost, QStringLiteral("127.0.0.1"))
-			.addArgument(Argument::DemoServerPort, unusedPort());
+			.addArgument(Argument::DemoServerPort, port > 0 ? port : unusedPort());
 		if (pin.isEmpty() == false)
 		{
 			message.addArgument(Argument::DemoServerCertificatePin, pin);
@@ -514,6 +527,45 @@ private Q_SLOTS:
 		QVERIFY2(messageBox->text().contains(QLatin1String("identity of the demo server")), qPrintable(messageBox->text()));
 		QVERIFY(hasDemoWindow() == false);
 		messageBox->close();
+	}
+
+	// a running demo client is replaced only by a valid, different pin of the same demo server, never
+	// by a start without pin (no way back to plain; reviews P3, P6)
+	void demoClientReplacedOnlyForNewPin()
+	{
+		if (claimFreshWorker(WorkerState::DemoClient) == false)
+		{
+			QSKIP("needs a demo plugin with unused worker state - run this test function on its own");
+		}
+
+		const auto port = unusedPort();
+		const auto pinA = QStringLiteral("sha256:%1").arg(QString(64, QLatin1Char('a')));
+		const auto pinB = QStringLiteral("sha256:%1").arg(QString(64, QLatin1Char('b')));
+
+		// plain client (started before the pin was known)
+		startDemoClient({}, port);
+		const QPointer<QWidget> plainWindow = demoWindow();
+		QVERIFY(plainWindow);
+
+		// the pin replaces it
+		startDemoClient(pinA, port);
+		QTRY_VERIFY_WITH_TIMEOUT(plainWindow.isNull(), Timeout);
+		const QPointer<QWidget> windowA = demoWindow();
+		QVERIFY(windowA);
+
+		// same pin, no pin, malformed pin, another port: unchanged
+		startDemoClient(pinA, port);
+		startDemoClient({}, port);
+		startDemoClient(QStringLiteral("sha256:1234"), port);
+		startDemoClient(pinB, port + 1);
+		QTest::qWait(200);
+		QCOMPARE(demoWindow(), windowA.data());
+		QVERIFY(visibleMessageBox() == nullptr);
+
+		// a new key of the same demo server
+		startDemoClient(pinB, port);
+		QTRY_VERIFY_WITH_TIMEOUT(windowA.isNull(), Timeout);
+		QVERIFY(demoWindow());
 	}
 
 	void workerReportsOnlyThePin()
@@ -829,30 +881,36 @@ private Q_SLOTS:
 				computerController->stop();
 			}
 		});
-		const auto runInCaller = [caller](const std::function<void()>& functor) {
-			QMetaObject::invokeMethod(caller, functor, Qt::BlockingQueuedConnection);
+		// checks outside the lambda: QVERIFY() only returns from the lambda
+		const auto runInCaller = [caller](const std::function<bool()>& functor) {
+			auto result = false;
+			QMetaObject::invokeMethod(caller, [&]() { result = functor(); }, Qt::BlockingQueuedConnection);
+			return result;
 		};
 
 		// controlFeature() takes the argument names (FeatureProviderInterface::argToString())
 		const auto demoAccessToken = CryptoCore::generateChallenge();
 		const auto demoServerPort = unusedPort();
+		// a request id chosen by the caller is ignored (review P5)
 		const QVariantMap demoServerArguments{{QStringLiteral("demoAccessToken"), demoAccessToken},
-											  {QStringLiteral("demoServerPort"), demoServerPort}};
+											  {QStringLiteral("demoServerPort"), demoServerPort},
+											  {QStringLiteral("demoServerRequestId"), QStringLiteral("caller-chosen")}};
 		const QVariantMap demoClientArguments{{QStringLiteral("demoAccessToken"), demoAccessToken},
 											  {QStringLiteral("demoServerHost"), QStringLiteral("127.0.0.1")},
 											  {QStringLiteral("demoServerPort"), demoServerPort}};
 
-		runInCaller([&]() {
-			QVERIFY(VeyonCore::featureManager().controlFeature(m_demoServerFeatureUid, FeatureProviderInterface::Operation::Start,
-															   demoServerArguments, {demoServerController}));
-			QVERIFY(VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
-															   demoClientArguments, {computerA}));
-		});
+		QVERIFY(runInCaller([&]() {
+			return VeyonCore::featureManager().controlFeature(m_demoServerFeatureUid, FeatureProviderInterface::Operation::Start,
+															  demoServerArguments, {demoServerController}) &&
+				VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
+														   demoClientArguments, {computerA});
+		}));
 
 		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StartDemoServer).isEmpty() == false, Timeout);
 		const FeatureMessage startDemoServer{receivedFeatureMessages(demoServerHost, Command::StartDemoServer).constFirst()};
 		const auto requestId = startDemoServer.argument(Argument::DemoServerRequestId).toString();
 		QVERIFY(requestId.isEmpty() == false);
+		QVERIFY(requestId != QLatin1String("caller-chosen"));
 		QVERIFY(startDemoServer.argument(Argument::DemoServerPinnedClientsOnly).toBool());
 
 		// the demo clients wait for the pin
@@ -866,10 +924,10 @@ private Q_SLOTS:
 		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 1, Timeout);
 
 		// computers added later start at once with the pin
-		runInCaller([&]() {
-			QVERIFY(VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
-															   demoClientArguments, {computerB}));
-		});
+		QVERIFY(runInCaller([&]() {
+			return VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
+															  demoClientArguments, {computerB});
+		}));
 		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 2, Timeout);
 		for (const auto& message : receivedFeatureMessages(computers, Command::StartDemoClient))
 		{
@@ -879,10 +937,10 @@ private Q_SLOTS:
 		// demo clients of another demo server are started as requested
 		auto otherDemoClientArguments = demoClientArguments;
 		otherDemoClientArguments[QStringLiteral("demoServerPort")] = demoServerPort + 1;
-		runInCaller([&]() {
-			QVERIFY(VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
-															   otherDemoClientArguments, {computerB}));
-		});
+		QVERIFY(runInCaller([&]() {
+			return VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
+															  otherDemoClientArguments, {computerB});
+		}));
 		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 3, Timeout);
 		const auto withoutPin = [&]() {
 			const auto messages = receivedFeatureMessages(computers, Command::StartDemoClient);
@@ -892,24 +950,48 @@ private Q_SLOTS:
 		};
 		QCOMPARE(withoutPin(), 1);
 
-		runInCaller([&]() {
-			VeyonCore::featureManager().controlFeature(m_demoServerFeatureUid, FeatureProviderInterface::Operation::Stop,
-													   {}, {demoServerController});
-		});
+		QVERIFY(runInCaller([&]() {
+			return VeyonCore::featureManager().controlFeature(m_demoServerFeatureUid, FeatureProviderInterface::Operation::Stop,
+															  {}, {demoServerController});
+		}));
 		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StopDemoServer).isEmpty() == false, Timeout);
 
 		// stopped: demo clients are started as requested again
-		runInCaller([&]() {
-			QVERIFY(VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
-															   demoClientArguments, {computerA}));
-		});
+		QVERIFY(runInCaller([&]() {
+			return VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
+															  demoClientArguments, {computerA});
+		}));
 		QTRY_COMPARE_WITH_TIMEOUT(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 4, Timeout);
 		QCOMPARE(withoutPin(), 2);
 
-		runInCaller([&]() {
-			VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Stop,
-													   {}, {computerA, computerB});
-		});
+		// stopped while demo clients wait for the pin: a late status starts none of them (review P2)
+		const auto startCount = receivedFeatureMessages(demoServerHost, Command::StartDemoServer).size();
+		QVERIFY(runInCaller([&]() {
+			return VeyonCore::featureManager().controlFeature(m_demoServerFeatureUid, FeatureProviderInterface::Operation::Start,
+															  demoServerArguments, {demoServerController}) &&
+				VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Start,
+														   demoClientArguments, {computerB});
+		}));
+		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StartDemoServer).size() > startCount, Timeout);
+		const FeatureMessage restart{receivedFeatureMessages(demoServerHost, Command::StartDemoServer).at(startCount)};
+		const auto restartRequestId = restart.argument(Argument::DemoServerRequestId).toString();
+		QVERIFY(restartRequestId.isEmpty() == false && restartRequestId != requestId);
+		const auto stopCount = receivedFeatureMessages(demoServerHost, Command::StopDemoServer).size();
+		QVERIFY(runInCaller([&]() {
+			return VeyonCore::featureManager().controlFeature(m_demoServerFeatureUid, FeatureProviderInterface::Operation::Stop,
+															  {}, {demoServerController});
+		}));
+		QTRY_VERIFY_WITH_TIMEOUT(receivedFeatureMessages(demoServerHost, Command::StopDemoServer).size() > stopCount, Timeout);
+		FeatureMessage lateStatus{m_demoServerFeatureUid, Command::ReportDemoServerStatus};
+		lateStatus.addArgument(Argument::DemoServerCertificatePin, pin).addArgument(Argument::DemoServerRequestId, restartRequestId);
+		QVERIFY(lateStatus.sendAsRfbMessage(demoServerHost.socket(0)));
+		QTest::qWait(500);
+		QCOMPARE(receivedFeatureMessages(computers, Command::StartDemoClient).size(), 4);
+
+		QVERIFY(runInCaller([&]() {
+			return VeyonCore::featureManager().controlFeature(m_demoClientWindowFeatureUid, FeatureProviderInterface::Operation::Stop,
+															  {}, {computerA, computerB});
+		}));
 	}
 
 	// veyon-cli starts demo server and demo clients in processes of their own: no pin request, the

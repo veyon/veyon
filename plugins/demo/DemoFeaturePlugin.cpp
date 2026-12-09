@@ -144,42 +144,7 @@ bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 {
 	if (featureUid == m_demoServerFeature.uid())
 	{
-		// controlFeature() may be called from a different thread (e.g. by the WebAPI plugin) than the
-		// one the control timer runs in, so the demo server state is protected by a mutex
-		if (operation == Operation::Start)
-		{
-			// a demo server started by another caller than the master UI (WebAPI): the pin is asked
-			// for here so that its demo clients connect with TLS (05-tls.md §8a.2, D-5)
-			const auto externalCaller = arguments.contains(argToString(Argument::DemoServerRequestId)) == false &&
-				isExternalCallerWithEventLoop();
-			const auto demoServerArguments = externalCaller ? startExternalPinRequest(arguments, computerControllers) : arguments;
-			{
-				QMutexLocker locker(&m_demoServerMutex);
-				m_demoServerArguments = demoServerArguments;
-				m_demoServerControlInterfaces = computerControllers;
-			}
-			setDemoServerActive(true);
-			// send the start command right away since the control timer only repeats it
-			controlDemoServer();
-		}
-		else if (operation == Operation::Stop)
-		{
-			stopExternalPinRequest();
-			setDemoServerActive(false);
-			{
-				QMutexLocker locker(&m_demoServerMutex);
-				m_demoServerControlInterfaces = computerControllers;
-			}
-			controlDemoServer();
-			QMutexLocker locker(&m_demoServerMutex);
-			m_demoServerControlInterfaces.clear();
-		}
-		else
-		{
-			return false;
-		}
-
-		return true;
+		return controlDemoServerFeature(operation, arguments, computerControllers, false);
 	}
 
 	if (featureUid == m_demoClientFullScreenFeature.uid() || featureUid == m_demoClientWindowFeature.uid())
@@ -188,6 +153,58 @@ bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 	}
 
 	return false;
+}
+
+
+
+bool DemoFeaturePlugin::controlDemoServerFeature(Operation operation, const QVariantMap& arguments,
+												 const ComputerControllerList& computerControllers, bool startedByMaster)
+{
+	// may be called from a different thread (e.g. by the WebAPI plugin) than the one the control
+	// timer runs in, so the demo server state is protected by a mutex
+	if (operation == Operation::Start)
+	{
+		auto demoServerArguments = arguments;
+		if (startedByMaster == false)
+		{
+			// the status request and the pinned clients are decided here, never by the caller (review P5)
+			demoServerArguments.remove(argToString(Argument::DemoServerRequestId));
+			demoServerArguments.remove(argToString(Argument::DemoServerPinnedClientsOnly));
+			// a demo server started by another caller than the master UI (WebAPI): the pin is asked
+			// for here so that its demo clients connect with TLS (05-tls.md §8a.2, D-5)
+			if (isExternalCallerWithEventLoop())
+			{
+				demoServerArguments = startExternalPinRequest(demoServerArguments, computerControllers);
+			}
+		}
+		{
+			QMutexLocker locker(&m_demoServerMutex);
+			m_demoServerArguments = demoServerArguments;
+			m_demoServerControlInterfaces = computerControllers;
+		}
+		setDemoServerActive(true);
+		// send the start command right away since the control timer only repeats it
+		controlDemoServer();
+	}
+	else if (operation == Operation::Stop)
+	{
+		// only the stop of its own demo server ends the pin request (review P4)
+		stopExternalPinRequest(computerControllers);
+		setDemoServerActive(false);
+		{
+			QMutexLocker locker(&m_demoServerMutex);
+			m_demoServerControlInterfaces = computerControllers;
+		}
+		controlDemoServer();
+		QMutexLocker locker(&m_demoServerMutex);
+		m_demoServerControlInterfaces.clear();
+	}
+	else
+	{
+		return false;
+	}
+
+	return true;
 }
 
 
@@ -201,7 +218,7 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 		auto request = demoServerPinRequest(master, feature, demoServerController);
 
 		// start demo server
-		controlFeature(m_demoServerFeature.uid(), Operation::Start, withStatusRequest({}, request), {demoServerController});
+		controlDemoServerFeature(Operation::Start, withStatusRequest({}, request), {demoServerController}, true);
 
 		// start demo clients once the demo server is ready
 		request->addDemoClientStarts({{feature == m_shareOwnScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
@@ -260,13 +277,13 @@ bool DemoFeaturePlugin::startFeature(VeyonMasterInterface& master, const Feature
 		auto request = demoServerPinRequest(master, feature, demoServerInterface);
 
 		// start demo server
-		controlFeature(m_demoServerFeature.uid(), Operation::Start,
-					   withStatusRequest({
-											 {argToString(Argument::VncServerPortOffset), vncServerPortOffset},
-											 {argToString(Argument::DemoServerPort), demoServerPort},
-										 },
-										 request),
-					   selectedComputerControllers);
+		controlDemoServerFeature(Operation::Start,
+								 withStatusRequest({
+													   {argToString(Argument::VncServerPortOffset), vncServerPortOffset},
+													   {argToString(Argument::DemoServerPort), demoServerPort},
+												   },
+												   request),
+								 selectedComputerControllers, true);
 
 		// start demo clients once the demo server is ready
 		request->addDemoClientStarts({{feature == m_shareUserScreenFullScreenFeature ? m_demoClientFullScreenFeature.uid() :
@@ -1008,13 +1025,26 @@ bool DemoFeaturePlugin::isExternalCallerWithEventLoop() const
 QVariantMap DemoFeaturePlugin::startExternalPinRequest(const QVariantMap& arguments,
 													   const ComputerControllerList& computerControllers)
 {
-	stopExternalPinRequest();
-
 	const auto demoServerController = computerControllers.value(0);
 	if (computerControllers.size() != 1 || demoServerController.isNull())
 	{
+		stopExternalPinRequest();
 		return arguments;
 	}
+
+	// a repeated start of the same demo server keeps its request, i.e. the waiting and started demo
+	// clients (review P1)
+	{
+		QMutexLocker locker(&m_externalPinRequestMutex);
+		if (m_externalPinRequest && m_externalPinRequest->thread() == QThread::currentThread() &&
+			m_externalDemoServerController.data() == demoServerController.data() &&
+			m_externalDemoServerPort == demoServerPort(arguments) && m_externalPinRequest->isFailed() == false)
+		{
+			return withStatusRequest(arguments, m_externalPinRequest);
+		}
+	}
+
+	stopExternalPinRequest();
 
 	// lives in the caller's thread, whose event loop runs its timeout and the deferred demo client starts
 	auto request = new DemoServerPinRequest(TlsConfiguration::clientMode(VeyonCore::config()));
@@ -1026,6 +1056,14 @@ QVariantMap DemoFeaturePlugin::startExternalPinRequest(const QVariantMap& argume
 			[this, requestPointer](const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin) {
 		// deferred: the request may finish while a feature message is handled with the computer controller locked
 		QTimer::singleShot(0, requestPointer, [this, requestPointer, demoClientStarts, pin]() {
+			// stopped meanwhile (review P2)
+			{
+				QMutexLocker locker(&m_externalPinRequestMutex);
+				if (m_externalPinRequest != requestPointer)
+				{
+					return;
+				}
+			}
 			{
 				QMutexLocker locker(&m_demoServerMutex);
 				m_demoServerArguments.remove(argToString(Argument::DemoServerRequestId));
@@ -1097,9 +1135,16 @@ QVariantMap DemoFeaturePlugin::startExternalPinRequest(const QVariantMap& argume
 
 
 
-void DemoFeaturePlugin::stopExternalPinRequest()
+void DemoFeaturePlugin::stopExternalPinRequest(const std::optional<ComputerControllerList>& computerControllers)
 {
 	QMutexLocker locker(&m_externalPinRequestMutex);
+	if (computerControllers.has_value() &&
+		std::none_of(computerControllers->cbegin(), computerControllers->cend(), [this](const ComputerController::Pointer& controller) {
+		return controller.data() == m_externalDemoServerController.data();
+	}))
+	{
+		return;
+	}
 	if (m_externalPinRequest)
 	{
 		m_externalPinRequest->deleteLater();
@@ -1309,11 +1354,18 @@ void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 	if (m_demoClient)
 	{
 		// a demo server that was restarted (e.g. after a crash) has a new key, which the running client
-		// refuses: the master sends the new pin of the same demo server, never a way back to plain
-		if (demoServerCertificatePin.isEmpty() || m_demoClientPin.isEmpty() ||
-			demoServerCertificatePin == m_demoClientPin ||
+		// refuses, or a plain client was started before the pin was known (review P3): the master sends
+		// the (new) pin of the same demo server - never a way back to plain
+		if (demoServerCertificatePin.isEmpty() || demoServerCertificatePin == m_demoClientPin ||
 			demoServerHost != m_demoClientHost || demoServerPort != m_demoClientPort)
 		{
+			return;
+		}
+
+		// a malformed pin leaves the running client alone (review P6)
+		if (DemoTls::clientPolicy(demoServerCertificatePin, TlsConfiguration::clientMode(VeyonCore::config())).has_value() == false)
+		{
+			vCritical() << "ignoring a malformed certificate pin for demo server" << demoServerHost;
 			return;
 		}
 

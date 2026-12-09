@@ -11,6 +11,8 @@
 #include "DemoConfiguration.h"
 #include "FeatureProviderInterface.h"
 
+#include <optional>
+
 class QScreen;
 
 class DemoServer;
@@ -145,8 +147,12 @@ private:
 
 	int demoServerPort(const QVariantMap& arguments) const;
 	bool isExternalCallerWithEventLoop() const;
+	// startedByMaster: the master UI's own pin request (startFeature()), otherwise controlFeature()
+	bool controlDemoServerFeature(Operation operation, const QVariantMap& arguments,
+								  const ComputerControllerList& computerControllers, bool startedByMaster);
 	QVariantMap startExternalPinRequest(const QVariantMap& arguments, const ComputerControllerList& computerControllers);
-	void stopExternalPinRequest();
+	// stopped by one of computerControllers (all if not given)
+	void stopExternalPinRequest(const std::optional<ComputerControllerList>& computerControllers = std::nullopt);
 	bool addExternalDemoClientStart(Feature::Uid featureUid, const QVariantMap& arguments,
 									const ComputerControllerList& computerControllers);
 

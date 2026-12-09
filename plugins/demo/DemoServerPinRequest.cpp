@@ -153,8 +153,8 @@ void DemoServerPinRequest::handleServerStatus(const QString& requestId, const QS
 	{
 		if (m_state == State::Refreshing && m_pin.isEmpty() == false && pin != m_pin)
 		{
-			// their workers ignore another StartDemoClient, so they keep failing (review D4)
-			vWarning() << "the demo server key changed - demo clients started before keep the previous pin";
+			// they refuse the new key and are started again with the new pin (finish())
+			vDebug() << "the demo server key changed - starting the demo clients again with the new pin";
 		}
 		finish(pin);
 	}
