@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <utility>
+
 #include <QTcpSocket>
 
 #include "TlsSniffingServer.h"
@@ -70,12 +72,10 @@ bool VncProxyServer::start(const VncServerEndpoint& vncServerEndpoint, const Pas
 
 void VncProxyServer::stop()
 {
-	for (auto connection : std::as_const(m_connections))
-	{
-		delete connection;
-	}
-
-	m_connections.clear();
+	// take the list before deleting the connections so that m_connections is never modified while
+	// iterating it and no connection can be closed or deleted a second time
+	const auto connections = std::exchange(m_connections, {});
+	qDeleteAll(connections);
 
 	// also closes all connections that have not been handed over yet
 	delete m_server;
