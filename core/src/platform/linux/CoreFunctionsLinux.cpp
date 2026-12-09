@@ -5,6 +5,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusObjectPath>
+#include <QGuiApplication>
 #include <QProcess>
 #include <QScreen>
 #include <QWidget>
@@ -42,6 +43,17 @@ public:
 	const bool m_isWaylandSession;
 	unsigned m_waylandInhibitCookie{0};
 };
+
+
+
+// the X server of the session is only touched by a process displaying on it through Qt's xcb platform
+// (never e.g. by tests with the offscreen platform, which would otherwise disable the screen saver or
+// clear the key map of the developer's desktop, or by a Wayland client through XWayland)
+static bool usesX11Display()
+{
+	return qobject_cast<QGuiApplication*>(QCoreApplication::instance()) &&
+		QGuiApplication::platformName() == QLatin1String("xcb");
+}
 
 
 
@@ -157,6 +169,11 @@ void CoreFunctions::disableScreenSaver()
 		return;
 	}
 
+	if (usesX11Display() == false)
+	{
+		return;
+	}
+
 	auto display = XOpenDisplay(nullptr);
 	if (display == nullptr)
 	{
@@ -206,6 +223,11 @@ void CoreFunctions::restoreScreenSaverSettings()
 	if (d->m_isWaylandSession)
 	{
 		d->restoreScreenSaverSettingsWayland();
+		return;
+	}
+
+	if (usesX11Display() == false)
+	{
 		return;
 	}
 

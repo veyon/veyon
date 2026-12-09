@@ -374,6 +374,9 @@ private:
 			},
 					[this]() {
 				callOrder.append(QStringLiteral("logout-commands"));
+			},
+					[this]() {
+				callOrder.append(QStringLiteral("finish"));
 			}};
 		}
 
@@ -513,6 +516,8 @@ private Q_SLOTS:
 			QLatin1String(ConsoleKit),
 			QStringLiteral("prepare"),
 			QLatin1String(KdeShutdown),
+			// the effective user ID is restored right after the session bus calls
+			QStringLiteral("finish"),
 		};
 		QCOMPARE(fixture.callOrder, expectedCallOrder);
 	}
@@ -869,7 +874,7 @@ private Q_SLOTS:
 
 		QCOMPARE(fixture.control.requestLogout(), Result::Accepted);
 		QVERIFY(fixture.systemBus.calls().isEmpty());
-		QCOMPARE(fixture.callOrder, QStringList({QStringLiteral("prepare"), QLatin1String(KdeShutdown)}));
+		QCOMPARE(fixture.callOrder, QStringList({QStringLiteral("prepare"), QLatin1String(KdeShutdown), QStringLiteral("finish")}));
 	}
 
 	void logoutFallbacks_data()
@@ -881,27 +886,29 @@ private Q_SLOTS:
 
 		const auto prepare = QStringLiteral("prepare");
 		const auto logoutCommands = QStringLiteral("logout-commands");
+		// the effective user ID is restored before the logout commands and the system bus calls
+		const auto finish = QStringLiteral("finish");
 
 		// no desktop session manager: Xfce/LXDE commands, then terminate the session
 		QTest::newRow("unavailable") << int(QDBusError::ServiceUnknown) << int(QDBusError::ServiceUnknown)
 									 << int(Result::Unavailable)
-									 << QStringList{prepare, QLatin1String(Gnome), QLatin1String(Mate), logoutCommands,
+									 << QStringList{prepare, QLatin1String(Gnome), QLatin1String(Mate), finish, logoutCommands,
 													QLatin1String(Logind), QLatin1String(ConsoleKit)};
 		// no session bus at all counts as unavailable
 		QTest::newRow("disconnected") << int(QDBusError::Disconnected) << int(QDBusError::Disconnected)
 									  << int(Result::Unavailable)
-									  << QStringList{prepare, QLatin1String(Gnome), QLatin1String(Mate), logoutCommands,
+									  << QStringList{prepare, QLatin1String(Gnome), QLatin1String(Mate), finish, logoutCommands,
 													 QLatin1String(Logind), QLatin1String(ConsoleKit)};
 		// a desktop session manager refused or did not answer: no other desktop's commands, but
 		// terminate the session
 		QTest::newRow("refused") << int(QDBusError::AccessDenied) << int(QDBusError::ServiceUnknown)
 								 << int(Result::Failed)
-								 << QStringList{prepare, QLatin1String(Gnome), QLatin1String(Logind), QLatin1String(ConsoleKit)};
+								 << QStringList{prepare, QLatin1String(Gnome), finish, QLatin1String(Logind), QLatin1String(ConsoleKit)};
 		QTest::newRow("timeout") << int(QDBusError::NoReply) << int(QDBusError::ServiceUnknown)
 								 << int(Result::Failed)
-								 << QStringList{prepare, QLatin1String(Gnome), QLatin1String(Logind), QLatin1String(ConsoleKit)};
+								 << QStringList{prepare, QLatin1String(Gnome), finish, QLatin1String(Logind), QLatin1String(ConsoleKit)};
 		QTest::newRow("accepted") << int(FakeBus::Accept) << int(QDBusError::ServiceUnknown)
-								  << int(Result::Accepted) << QStringList{prepare, QLatin1String(Gnome)};
+								  << int(Result::Accepted) << QStringList{prepare, QLatin1String(Gnome), finish};
 	}
 
 	void logoutFallbacks()

@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <QStandardPaths>
 
 #include "CoreFunctions.h"
 #include "LinuxDBusInterfaces.h"
@@ -20,6 +21,7 @@
 
 #include <algorithm>
 #include <csignal>
+#include <unistd.h>
 
 
 LinuxSessionControl::LinuxSessionControl(const Backend& backend, const QProcessEnvironment& environment) :
@@ -47,8 +49,8 @@ LinuxSessionControl::Result LinuxSessionControl::requestPowerOff() const
 LinuxSessionControl::Result LinuxSessionControl::requestLogout() const
 {
 	m_backend.prepareSessionBusAccess();
-
 	const auto result = requestFromDesktop(Action::Logout);
+	finishSessionBusAccess();
 	switch (result)
 	{
 	case Result::Accepted:
@@ -66,6 +68,16 @@ LinuxSessionControl::Result LinuxSessionControl::requestLogout() const
 	terminateSession();
 
 	return result;
+}
+
+
+
+void LinuxSessionControl::finishSessionBusAccess() const
+{
+	if (m_backend.finishSessionBusAccess)
+	{
+		m_backend.finishSessionBusAccess();
+	}
 }
 
 
@@ -185,8 +197,8 @@ LinuxSessionControl::Result LinuxSessionControl::requestPowerAction(Action actio
 	}
 
 	m_backend.prepareSessionBusAccess();
-
 	const auto result = requestFromDesktop(action);
+	finishSessionBusAccess();
 	if (result == Result::Unavailable)
 	{
 		vCritical() << "no login or desktop session manager accepted the" << logindMethod << "request";
@@ -365,15 +377,30 @@ LinuxSessionControl LinuxSessionControl::create()
 	const auto prepareSessionBusAccess = []() {
 		VeyonCore::platform().coreFunctions().prepareSessionBusAccess();
 	};
+	const auto finishSessionBusAccess = []() {
+		// a root server continues with its own identity (prepareSessionBusAccess() only changes the
+		// effective user ID; the session bus connection stays authenticated as the session user)
+		if (getuid() == 0 && geteuid() != 0 && seteuid(0) != 0)
+		{
+			vCritical() << "could not restore the effective user ID";
+		}
+	};
 	const auto runLogoutCommands = []() {
-		// Xfce logout
-		QProcess::startDetached(QStringLiteral("xfce4-session-logout --logout"), {});
+		const auto sessionUser =
+			VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName);
+
+		// Xfce logout, as the session user (a GTK program, never as root)
+		const auto xfceLogout = QStandardPaths::findExecutable(QStringLiteral("xfce4-session-logout"),
+															   {QStringLiteral("/usr/bin"), QStringLiteral("/usr/local/bin")});
+		if (xfceLogout.isEmpty() == false && sessionUser.isEmpty() == false)
+		{
+			VeyonCore::platform().coreFunctions().runProgramAsUser(xfceLogout, {QStringLiteral("--logout")}, sessionUser, {});
+		}
 
 		// LXDE logout: the session user controls the variable, so only a process of that user gets the
 		// signal (this may run as root)
 		const auto lxSessionPid = LinuxSessionEnvironment::sessionEnvironment().value(QStringLiteral("_LXSESSION_PID")).toInt();
-		const auto sessionUserId = LinuxUserAccounts::userIdFromName(
-			VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName));
+		const auto sessionUserId = LinuxUserAccounts::userIdFromName(sessionUser);
 		if (lxSessionPid > 1 && sessionUserId != LinuxUserAccounts::InvalidUserId && sessionUserId != 0 &&
 			QFileInfo(QStringLiteral("/proc/%1").arg(lxSessionPid)).ownerId() == sessionUserId)
 		{
@@ -396,5 +423,6 @@ LinuxSessionControl LinuxSessionControl::create()
 		environment.remove(cookieKey);
 	}
 
-	return LinuxSessionControl({callSystemBus, callSessionBus, prepareSessionBusAccess, runLogoutCommands}, environment);
+	return LinuxSessionControl({callSystemBus, callSessionBus, prepareSessionBusAccess, runLogoutCommands, finishSessionBusAccess},
+							   environment);
 }
