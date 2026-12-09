@@ -839,6 +839,56 @@ private Q_SLOTS:
 		QCOMPARE(request.pin(), m_credentials->pin);
 	}
 
+	// running demo clients refuse the new key of a restarted demo server: they are started again with
+	// the new pin, late joiners with the current one (WP12 follow-up)
+	void pinRequestRestartsRunningClientsWithNewKey()
+	{
+		if (isTlsUnavailable())
+		{
+			QSKIP("TLS (OpenSSL backend) not available");
+		}
+
+		const auto newCredentials = DemoTls::generateServerCredentials();
+		QVERIFY(newCredentials.has_value());
+
+		const auto firstClients = Feature::Uid{QUuid::createUuid()};
+		const auto lateClients = Feature::Uid{QUuid::createUuid()};
+
+		DemoServerPinRequest request(VeyonCore::TlsClientMode::Prefer, 300);
+		ClientStartRecorder recorder(request);
+
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified, 1);
+		request.addDemoClientStarts({{firstClients, {}, {}}});
+		request.handleServerStatus(request.requestId(), m_credentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(recorder.count(), 1);
+		request.addDemoClientStarts({{lateClients, {}, {}}});
+		QCOMPARE(recorder.count(), 2);
+		QCOMPARE(recorder.calls.last().first.size(), 1);
+		QCOMPARE(recorder.calls.last().first.constFirst().featureUid, lateClients);
+		QCOMPARE(recorder.calls.last().second, m_credentials->pin);
+
+		// a reconnect with the same key starts nobody again
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified, 2);
+		request.handleServerStatus(request.requestId(), m_credentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(recorder.count(), 3);
+		QVERIFY(recorder.calls.last().first.isEmpty());
+
+		// a new key: all running clients get the new pin
+		request.handleServerStatus({}, newCredentials->pin, DemoTls::ServerError::None);
+		request.handleServerStatus(request.requestId(), newCredentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(recorder.count(), 4);
+		QCOMPARE(recorder.calls.last().second, newCredentials->pin);
+		QCOMPARE(recorder.calls.last().first.size(), 2);
+		QCOMPARE(recorder.calls.last().first.at(0).featureUid, firstClients);
+		QCOMPARE(recorder.calls.last().first.at(1).featureUid, lateClients);
+
+		// and only once
+		request.setConnectionState(VncConnection::State::Connected, TransportState::TlsUnverified, 3);
+		request.handleServerStatus(request.requestId(), newCredentials->pin, DemoTls::ServerError::None);
+		QCOMPARE(recorder.count(), 5);
+		QVERIFY(recorder.calls.last().first.isEmpty());
+	}
+
 	void pinRequestPlain()
 	{
 		// 4.11 demo server host (plain connection): plain demo

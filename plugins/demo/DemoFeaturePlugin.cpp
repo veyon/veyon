@@ -1081,7 +1081,7 @@ void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 {
 	VeyonCore::authenticationCredentials().setToken(message.argument(Argument::DemoAccessToken).toByteArray());
 
-	if (m_demoClient || m_demoClientRefused)
+	if (m_demoClientRefused)
 	{
 		return;
 	}
@@ -1091,6 +1091,22 @@ void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 	const auto isFullscreenDemo = message.featureUid() == m_demoClientFullScreenFeature.uid();
 	const auto viewport = message.argument(Argument::Viewport).toRect();
 	const auto demoServerCertificatePin = message.argument(Argument::DemoServerCertificatePin).toString();
+
+	if (m_demoClient)
+	{
+		// a demo server that was restarted (e.g. after a crash) has a new key, which the running client
+		// refuses: the master sends the new pin of the same demo server, never a way back to plain
+		if (demoServerCertificatePin.isEmpty() || m_demoClientPin.isEmpty() ||
+			demoServerCertificatePin == m_demoClientPin ||
+			demoServerHost != m_demoClientHost || demoServerPort != m_demoClientPort)
+		{
+			return;
+		}
+
+		vDebug() << "demo server" << demoServerHost << "has a new key - reconnecting";
+		delete m_demoClient;
+		m_demoClient = nullptr;
+	}
 
 	const auto tlsClientPolicy = DemoTls::clientPolicy(demoServerCertificatePin, TlsConfiguration::clientMode(VeyonCore::config()));
 	if (tlsClientPolicy.has_value() == false)
@@ -1120,6 +1136,9 @@ void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 
 	vDebug() << "connecting with master" << demoServerHost << "TLS:" << (demoServerCertificatePin.isEmpty() == false);
 	m_demoClient = new DemoClient(demoServerHost, demoServerPort, isFullscreenDemo, viewport, *tlsClientPolicy);
+	m_demoClientHost = demoServerHost;
+	m_demoClientPort = demoServerPort;
+	m_demoClientPin = demoServerCertificatePin;
 }
 
 

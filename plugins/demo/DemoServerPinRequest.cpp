@@ -223,6 +223,7 @@ void DemoServerPinRequest::addDemoClientStarts(const DemoClientStarts& demoClien
 		m_pendingDemoClientStarts.append(demoClientStarts);
 		break;
 	case State::Ready:
+		m_startedDemoClientStarts.append(demoClientStarts);
 		Q_EMIT startDemoClients(demoClientStarts, m_pin);
 		break;
 	case State::Failed:
@@ -234,21 +235,24 @@ void DemoServerPinRequest::addDemoClientStarts(const DemoClientStarts& demoClien
 
 void DemoServerPinRequest::removeComputerControllers(const ComputerControllerList& computerControllers)
 {
-	for (auto& demoClientStart : m_pendingDemoClientStarts)
-	{
-		for (const auto& computerController : computerControllers)
-		{
-			demoClientStart.computerControllers.removeAll(computerController);
-		}
-	}
-
 	const auto hasNoComputers = [](const DemoClientStart& demoClientStart) {
 		return demoClientStart.computerControllers.isEmpty();
 	};
-	// QList::removeIf() needs Qt 6.1
-	m_pendingDemoClientStarts.erase(
-		std::remove_if(m_pendingDemoClientStarts.begin(), m_pendingDemoClientStarts.end(), hasNoComputers),
-		m_pendingDemoClientStarts.end());
+
+	for (auto* demoClientStarts : {&m_pendingDemoClientStarts, &m_startedDemoClientStarts})
+	{
+		for (auto& demoClientStart : *demoClientStarts)
+		{
+			for (const auto& computerController : computerControllers)
+			{
+				demoClientStart.computerControllers.removeAll(computerController);
+			}
+		}
+
+		// QList::removeIf() needs Qt 6.1
+		demoClientStarts->erase(std::remove_if(demoClientStarts->begin(), demoClientStarts->end(), hasNoComputers),
+								demoClientStarts->end());
+	}
 }
 
 
@@ -266,11 +270,23 @@ void DemoServerPinRequest::refresh()
 
 void DemoServerPinRequest::finish(const QString& pin)
 {
+	const auto pinChanged = m_pin.isEmpty() == false && pin != m_pin;
+
 	m_state = State::Ready;
 	m_pin = pin;
 	m_timeoutTimer.stop();
 
-	Q_EMIT startDemoClients(std::exchange(m_pendingDemoClientStarts, {}), m_pin);
+	auto demoClientStarts = std::exchange(m_pendingDemoClientStarts, {});
+	if (pinChanged)
+	{
+		// the running demo clients refuse the new key of a restarted demo server: they get the new pin
+		// (only with a pin; a demo server without key ends the demo instead, see setConnectionState())
+		demoClientStarts = m_startedDemoClientStarts + demoClientStarts;
+		m_startedDemoClientStarts.clear();
+	}
+	m_startedDemoClientStarts.append(demoClientStarts);
+
+	Q_EMIT startDemoClients(demoClientStarts, m_pin);
 }
 
 
