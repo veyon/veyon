@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <utility>
+
 #include <QTcpServer>
 #include <QTcpSocket>
 
@@ -68,12 +70,10 @@ void VncProxyServer::stop()
 		m_server->close();
 	}
 
-	for (auto connection : std::as_const(m_connections))
-	{
-		delete connection;
-	}
-
-	m_connections.clear();
+	// take the list before deleting the connections so that m_connections is never modified while
+	// iterating it and no connection can be closed or deleted a second time
+	const auto connections = std::exchange(m_connections, {});
+	qDeleteAll(connections);
 }
 
 

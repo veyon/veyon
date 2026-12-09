@@ -53,9 +53,10 @@ VncProxyConnection::VncProxyConnection(QTcpSocket* clientSocket,
 
 VncProxyConnection::~VncProxyConnection()
 {
-	// do not get notified about disconnects any longer
-	disconnect(m_vncServerSocket);
-	disconnect(m_proxyClientSocket);
+	// do not get notified about disconnects (or anything else) any longer: deleting a connected socket
+	// makes it emit disconnected(), which must not be forwarded by a partially destroyed connection
+	m_vncServerSocket->disconnect(this);
+	m_proxyClientSocket->disconnect(this);
 
 	delete m_vncServerSocket;
 	delete m_proxyClientSocket;
