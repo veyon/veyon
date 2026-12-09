@@ -451,9 +451,12 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 
 	target_include_directories(AuthenticationLimiterTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/platform/linux)
 
+	# std::thread: glibc < 2.34 (RHEL 8) has pthread in a library of its own
+	find_package(Threads REQUIRED)
 	target_link_libraries(AuthenticationLimiterTest PRIVATE
 		Qt${QT_MAJOR_VERSION}::Test
 		Qt${QT_MAJOR_VERSION}::Core
+		Threads::Threads
 	)
 
 	add_test(NAME AuthenticationLimiterTest COMMAND AuthenticationLimiterTest)
