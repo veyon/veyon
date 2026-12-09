@@ -18,6 +18,7 @@ jobs:
           - fedora.44
           - fedora.45
           - opensuse.leap.16.0
+          - opensuse.leap.16.1
           - opensuse.tumbleweed
           - rhel.8
           - rhel.9
