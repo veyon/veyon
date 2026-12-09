@@ -18,6 +18,10 @@
 
 #include <memory>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 
 class FileCollectTest : public QObject
 {
@@ -283,6 +287,16 @@ private Q_SLOTS:
 		const auto base = dir.path();
 		QVERIFY(QDir(base).mkpath(QStringLiteral("visible/sub")));
 		QVERIFY(QDir(base).mkpath(QStringLiteral(".hidden/sub")));
+#ifdef Q_OS_WIN
+		// hidden by attribute on Windows (e.g. AppData)
+		QVERIFY(SetFileAttributesW(reinterpret_cast<LPCWSTR>(QDir::toNativeSeparators(base + QStringLiteral("/.hidden")).utf16()),
+								   FILE_ATTRIBUTE_HIDDEN));
+		QVERIFY(QDir(base).mkpath(QStringLiteral("AppData/Roaming")));
+		QVERIFY(SetFileAttributesW(reinterpret_cast<LPCWSTR>(QDir::toNativeSeparators(base + QStringLiteral("/AppData")).utf16()),
+								   FILE_ATTRIBUTE_HIDDEN));
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/AppData/Roaming/Microsoft")), true);
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/appdata/roaming")), true);
+#endif
 
 		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base), false);
 		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/visible/sub")), false);
