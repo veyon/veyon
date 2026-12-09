@@ -1034,11 +1034,16 @@ private Q_SLOTS:
 			initialized = rfbInitClient(client, nullptr, nullptr);
 			if (initialized)
 			{
-				// far more than socket buffers hold
-				const QByteArray data(64 * 1024 * 1024, 'x');
+				// far more than socket buffers hold, in chunks: Winsock takes a whole send() of any size as
+				// long as its send buffer isn't full yet, only a later one has to wait; the time is that of
+				// the last (failing) call
+				const QByteArray data(1024 * 1024, 'x');
 				QElapsedTimer timer;
-				timer.start();
-				sent = WriteToRFBServer(client, data.constData(), int(data.size()));
+				for (int i = 0; i < 256 && sent; ++i)
+				{
+					timer.start();
+					sent = WriteToRFBServer(client, data.constData(), int(data.size()));
+				}
 				elapsed = timer.elapsed();
 				rfbClientCleanup(client);
 			}
