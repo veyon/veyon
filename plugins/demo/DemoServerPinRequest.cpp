@@ -257,6 +257,16 @@ void DemoServerPinRequest::removeComputerControllers(const ComputerControllerLis
 
 
 
+bool DemoServerPinRequest::hasStartedDemoClient(const ComputerController::Pointer& computerController) const
+{
+	return std::any_of(m_startedDemoClientStarts.cbegin(), m_startedDemoClientStarts.cend(),
+					   [&computerController](const DemoClientStart& demoClientStart) {
+		return demoClientStart.computerControllers.contains(computerController);
+	});
+}
+
+
+
 void DemoServerPinRequest::refresh()
 {
 	m_state = State::Refreshing;

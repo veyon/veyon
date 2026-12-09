@@ -1070,6 +1070,18 @@ QVariantMap DemoFeaturePlugin::startExternalPinRequest(const QVariantMap& argume
 			}
 			for (auto demoClientStart : demoClientStarts)
 			{
+				// demo clients stopped meanwhile are not started (follow-up F1)
+				auto& computerControllers = demoClientStart.computerControllers;
+				computerControllers.erase(std::remove_if(computerControllers.begin(), computerControllers.end(),
+														 [&requestPointer](const ComputerController::Pointer& computerController) {
+					return requestPointer->hasStartedDemoClient(computerController) == false;
+				}),
+										  computerControllers.end());
+				if (computerControllers.isEmpty())
+				{
+					continue;
+				}
+
 				// without a pin (plain connection to the demo server host, TLS disabled) a plain demo
 				if (pin.isEmpty() == false)
 				{
@@ -1138,7 +1150,8 @@ QVariantMap DemoFeaturePlugin::startExternalPinRequest(const QVariantMap& argume
 void DemoFeaturePlugin::stopExternalPinRequest(const std::optional<ComputerControllerList>& computerControllers)
 {
 	QMutexLocker locker(&m_externalPinRequestMutex);
-	if (computerControllers.has_value() &&
+	// a request whose demo server connection is gone ends with any stop (follow-up F2)
+	if (computerControllers.has_value() && m_externalDemoServerController &&
 		std::none_of(computerControllers->cbegin(), computerControllers->cend(), [this](const ComputerController::Pointer& controller) {
 		return controller.data() == m_externalDemoServerController.data();
 	}))
