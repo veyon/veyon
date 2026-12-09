@@ -5,6 +5,7 @@
 // opened via openFileSafely(), files that could not be collected
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -51,6 +52,10 @@ private Q_SLOTS:
 		QTest::newRow("trailing-dot-space") << QStringLiteral("name. ") << QStringLiteral("name");
 		QTest::newRow("parent") << QStringLiteral("..") << QStringLiteral("_");
 		QTest::newRow("empty") << QString{} << QStringLiteral("_");
+		// reported by the computer: never a hidden directory (security review S2)
+		QTest::newRow("hidden-ssh") << QStringLiteral(".ssh") << QStringLiteral("_.ssh");
+		QTest::newRow("hidden-config") << QStringLiteral(".config") << QStringLiteral("_.config");
+		QTest::newRow("domain-hidden") << QStringLiteral("SCHOOL\\.ssh") << QStringLiteral("SCHOOL_.ssh");
 	}
 
 	void safeGroupingValue()
@@ -244,6 +249,97 @@ private Q_SLOTS:
 
 		QVERIFY(collection.currentOutputFile == nullptr);
 		QVERIFY(QFile::exists(filePath));
+	}
+
+	// security review S2: names chosen by the computer never reach hidden files or directories
+	void withoutHiddenComponents_data()
+	{
+		QTest::addColumn<QString>("path");
+		QTest::addColumn<QString>("expected");
+
+		QTest::newRow("plain") << QStringLiteral("dir/file.txt") << QStringLiteral("dir/file.txt");
+		QTest::newRow("hidden-file") << QStringLiteral(".bashrc") << QStringLiteral("_.bashrc");
+		QTest::newRow("hidden-directory") << QStringLiteral(".config/autostart/x.desktop")
+										  << QStringLiteral("_.config/autostart/x.desktop");
+		QTest::newRow("nested") << QStringLiteral("a/.ssh/authorized_keys") << QStringLiteral("a/_.ssh/authorized_keys");
+		QTest::newRow("inner-dot") << QStringLiteral("a.b/c.d") << QStringLiteral("a.b/c.d");
+	}
+
+	void withoutHiddenComponents()
+	{
+		QFETCH(QString, path);
+		QFETCH(QString, expected);
+
+		QCOMPARE(FileCollectController::withoutHiddenComponents(path), expected);
+	}
+
+	void hiddenDirectoryRefused()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const auto base = dir.path();
+		QVERIFY(QDir(base).mkpath(QStringLiteral("visible/sub")));
+		QVERIFY(QDir(base).mkpath(QStringLiteral(".hidden/sub")));
+
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base), false);
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/visible/sub")), false);
+		// created by the collection
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/visible/new/dir")), false);
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/.hidden")), true);
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/.hidden/sub/new")), true);
+
+		// an existing file is no directory to write into
+		QFile file(base + QStringLiteral("/file"));
+		QVERIFY(file.open(QFile::WriteOnly));
+		file.close();
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/file/sub")), true);
+
+#ifndef Q_OS_WIN
+		QVERIFY(QFile::link(base + QStringLiteral("/.hidden"), base + QStringLiteral("/link")));
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/link/sub")), true);
+		QVERIFY(QFile::link(base + QStringLiteral("/missing"), base + QStringLiteral("/dangling")));
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/dangling")), true);
+#endif
+	}
+
+	void existingFileNotReplaced()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const auto filePath = dir.filePath(QStringLiteral("report.tar.gz"));
+		QCOMPARE(FileCollectController::unusedFilePath(filePath), filePath);
+
+		QFile existingFile(filePath);
+		QVERIFY(existingFile.open(QFile::WriteOnly));
+		existingFile.write("teacher");
+		existingFile.close();
+
+		const auto second = FileCollectController::unusedFilePath(filePath);
+		QCOMPARE(second, dir.filePath(QStringLiteral("report (2).tar.gz")));
+		QFile secondFile(second);
+		QVERIFY(secondFile.open(QFile::WriteOnly));
+		secondFile.close();
+		QCOMPARE(FileCollectController::unusedFilePath(filePath), dir.filePath(QStringLiteral("report (3).tar.gz")));
+
+		const auto noSuffix = dir.filePath(QStringLiteral(".profile"));
+		QFile noSuffixFile(noSuffix);
+		QVERIFY(noSuffixFile.open(QFile::WriteOnly));
+		noSuffixFile.close();
+		QCOMPARE(FileCollectController::unusedFilePath(noSuffix), dir.filePath(QStringLiteral(".profile (2)")));
+
+		// exclusive creation: an existing file is neither opened nor truncated
+		QFile again(filePath);
+		QCOMPARE(VeyonCore::platform().filesystemFunctions().openFileSafely(&again, QFile::WriteOnly | QFile::NewOnly,
+																			QFile::ReadOwner | QFile::WriteOwner),
+				 false);
+		QFile check(filePath);
+		QVERIFY(check.open(QFile::ReadOnly));
+		QCOMPARE(check.readAll(), QByteArray("teacher"));
+
+		QFile fresh(dir.filePath(QStringLiteral("fresh.txt")));
+		QVERIFY(VeyonCore::platform().filesystemFunctions().openFileSafely(&fresh, QFile::WriteOnly | QFile::NewOnly,
+																		   QFile::ReadOwner | QFile::WriteOwner));
+		fresh.close();
 	}
 
 private:
