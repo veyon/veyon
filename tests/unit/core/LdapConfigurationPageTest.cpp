@@ -56,7 +56,10 @@ private Q_SLOTS:
 				button->click();
 				QVERIFY(driver.isDone());
 			}
+#ifndef Q_OS_MACOS
+			// QMessageBox::setWindowTitle() does nothing on macOS (message boxes have no title there)
 			QCOMPARE(title, QStringLiteral("LDAP test"));
+#endif
 			QVERIFY2(text.contains(QStringLiteral("apply the configuration first")), qPrintable(text));
 		}
 	}
