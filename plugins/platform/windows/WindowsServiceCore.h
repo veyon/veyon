@@ -23,6 +23,7 @@ public:
 	void manageServerInstances();
 
 private:
+	void terminateOrphanedServers();
 	void manageServersForAllSessions();
 	void manageServerForConsoleSession();
 	void waitForSessionChangesToSettle();
