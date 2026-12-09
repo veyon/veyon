@@ -100,13 +100,24 @@ void LinuxInputDeviceFunctions::setEmptyKeyMapTable()
 
 void LinuxInputDeviceFunctions::restoreKeyMapTable()
 {
+	// nothing to restore if the key map was not changed (e.g. not an X11 display)
+	if (m_origKeyTable == nullptr)
+	{
+		return;
+	}
+
 	Display* display = XOpenDisplay(nullptr);
-
-	XChangeKeyboardMapping(display, m_keyCodeMin, m_keySymsPerKeyCode,
-						   static_cast<::KeySym*>(m_origKeyTable), m_keyCodeCount);
-
-	XFlush(display);
-	XCloseDisplay(display);
+	if (display == nullptr)
+	{
+		vCritical() << "cannot open X display";
+	}
+	else
+	{
+		XChangeKeyboardMapping(display, m_keyCodeMin, m_keySymsPerKeyCode,
+							   static_cast<::KeySym*>(m_origKeyTable), m_keyCodeCount);
+		XFlush(display);
+		XCloseDisplay(display);
+	}
 
 	XFree(m_origKeyTable);
 	m_origKeyTable = nullptr;
