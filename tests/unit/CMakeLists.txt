@@ -35,6 +35,31 @@ if(WITH_TESTS)
 
 	add_test(NAME TextMessageSanitizerTest COMMAND TextMessageSanitizerTest)
 
+	#
+	# FileCollectTest: grouping values and output files of FileCollect (hidden
+	# directories differ per platform)
+	#
+	if(TARGET filetransfer)
+		add_executable(FileCollectTest
+			FileCollectTest.cpp
+		)
+
+		target_include_directories(FileCollectTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/filetransfer)
+		if(VEYON_BUILD_WINDOWS)
+			# the plugin exports only its plugin instance otherwise (MinGW, test builds only)
+			set_property(TARGET filetransfer APPEND PROPERTY LINK_OPTIONS -Wl,--export-all-symbols)
+		endif()
+
+		target_link_libraries(FileCollectTest PRIVATE
+			Qt${QT_MAJOR_VERSION}::Test
+			Qt${QT_MAJOR_VERSION}::Core
+			veyon-core
+			filetransfer
+		)
+
+		add_test(NAME FileCollectTest COMMAND FileCollectTest)
+	endif()
+
 endif()
 
 if(WITH_TESTS AND VEYON_BUILD_LINUX)
@@ -148,26 +173,6 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 
 	add_test(NAME PathsSafeJoinTest COMMAND PathsSafeJoinTest)
-
-	#
-	# FileCollectTest: grouping values and output files of FileCollect
-	#
-	if(TARGET filetransfer)
-		add_executable(FileCollectTest
-			FileCollectTest.cpp
-		)
-
-		target_include_directories(FileCollectTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/filetransfer)
-
-		target_link_libraries(FileCollectTest PRIVATE
-			Qt${QT_MAJOR_VERSION}::Test
-			Qt${QT_MAJOR_VERSION}::Core
-			veyon-core
-			filetransfer
-		)
-
-		add_test(NAME FileCollectTest COMMAND FileCollectTest)
-	endif()
 
 	# IpcServerTest: local IPC endpoints with real Unix domain sockets (peer credentials,
 	# socket/directory modes, one connection per endpoint)

@@ -18,6 +18,10 @@
 
 #include <memory>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 
 class FileCollectTest : public QObject
 {
@@ -263,6 +267,9 @@ private Q_SLOTS:
 										  << QStringLiteral("_.config/autostart/x.desktop");
 		QTest::newRow("nested") << QStringLiteral("a/.ssh/authorized_keys") << QStringLiteral("a/_.ssh/authorized_keys");
 		QTest::newRow("inner-dot") << QStringLiteral("a.b/c.d") << QStringLiteral("a.b/c.d");
+		// Paths::safeJoin() treats a backslash as a separator
+		QTest::newRow("backslash") << QStringLiteral("proj\\.envrc") << QStringLiteral("proj/_.envrc");
+		QTest::newRow("backslash-nested") << QStringLiteral("sub\\.git\\hooks\\x") << QStringLiteral("sub/_.git/hooks/x");
 	}
 
 	void withoutHiddenComponents()
@@ -280,6 +287,16 @@ private Q_SLOTS:
 		const auto base = dir.path();
 		QVERIFY(QDir(base).mkpath(QStringLiteral("visible/sub")));
 		QVERIFY(QDir(base).mkpath(QStringLiteral(".hidden/sub")));
+#ifdef Q_OS_WIN
+		// hidden by attribute on Windows (e.g. AppData)
+		QVERIFY(SetFileAttributesW(reinterpret_cast<LPCWSTR>(QDir::toNativeSeparators(base + QStringLiteral("/.hidden")).utf16()),
+								   FILE_ATTRIBUTE_HIDDEN));
+		QVERIFY(QDir(base).mkpath(QStringLiteral("AppData/Roaming")));
+		QVERIFY(SetFileAttributesW(reinterpret_cast<LPCWSTR>(QDir::toNativeSeparators(base + QStringLiteral("/AppData")).utf16()),
+								   FILE_ATTRIBUTE_HIDDEN));
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/AppData/Roaming/Microsoft")), true);
+		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/appdata/roaming")), true);
+#endif
 
 		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base), false);
 		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/visible/sub")), false);
@@ -295,6 +312,13 @@ private Q_SLOTS:
 		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/file/sub")), true);
 
 #ifndef Q_OS_WIN
+		// a destination reached through a link is compared canonically
+		const auto linkedBase = dir.filePath(QStringLiteral("linked-base"));
+		QVERIFY(QFile::link(base + QStringLiteral("/visible"), linkedBase));
+		QCOMPARE(FileCollectController::hasHiddenDirectory(QDir(linkedBase).canonicalPath(),
+														   QDir(linkedBase).canonicalPath() + QStringLiteral("/sub/new")),
+				 false);
+
 		QVERIFY(QFile::link(base + QStringLiteral("/.hidden"), base + QStringLiteral("/link")));
 		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/link/sub")), true);
 		QVERIFY(QFile::link(base + QStringLiteral("/missing"), base + QStringLiteral("/dangling")));

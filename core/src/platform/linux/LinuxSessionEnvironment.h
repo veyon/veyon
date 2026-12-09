@@ -23,7 +23,11 @@ public:
 	};
 
 	static QProcessEnvironment forServer(const QProcessEnvironment& sessionEnvironment, ServerUser serverUser,
-										 uint sessionUid, const QString& rootHomeDirectory);
+										 uint sessionUid, const QString& rootHomeDirectory, bool waylandSession = false);
+
+	// "unix:path=<path>" for a session bus address with exactly one unix:path= entry (and an optional
+	// GUID), empty for anything else
+	static QString canonicalDBusSessionBusAddress(const QString& address);
 
 	// the session environment (as given to forServer()) from the environment of a server or of its workers
 	static QProcessEnvironment sessionEnvironment(const QProcessEnvironment& environment = QProcessEnvironment::systemEnvironment());
@@ -39,6 +43,7 @@ public:
 	}
 
 private:
-	static bool isKeptForRoot(const QString& key, const QString& value, uint sessionUid);
-	static bool isNumber(const QString& value);
+	static bool isKeptForRoot(const QString& key, const QString& value, uint sessionUid, bool waylandSession);
+	static bool isKeptForSessionUser(const QString& key);
+	static bool isStashVariable(const QString& key);
 };

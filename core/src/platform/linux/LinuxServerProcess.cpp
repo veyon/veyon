@@ -92,12 +92,20 @@ void LinuxServerProcess::start()
 	// a root server never runs with the toolkit, desktop or XDG configuration of the session user
 	// (02-ipc.md §1a.8, security review S1); a server running as that user gets no toolkit plugin
 	// chosen by the user
-	const auto* rootAccount = getpwuid(geteuid());
+	const auto* serviceAccount = getpwuid(geteuid());
 	setProcessEnvironment(LinuxSessionEnvironment::forServer(
 		m_sessionEnvironment,
 		runAsSessionUser ? LinuxSessionEnvironment::ServerUser::SessionUser : LinuxSessionEnvironment::ServerUser::Root,
 		m_sessionUserId,
-		rootAccount && rootAccount->pw_dir ? QString::fromLocal8Bit(rootAccount->pw_dir) : QStringLiteral("/root")));
+		serviceAccount && serviceAccount->pw_dir ? QString::fromLocal8Bit(serviceAccount->pw_dir) : QStringLiteral("/root"),
+		m_sessionType == LinuxLogind::Type::Wayland));
+
+	if (runAsSessionUser == false && m_sessionType != LinuxLogind::Type::Wayland &&
+		processEnvironment().contains(QStringLiteral("DISPLAY")) == false)
+	{
+		// only local X displays (":n[.m]") are passed to a root server
+		vWarning() << "no valid local X display for session" << m_sessionPath << "- the server will fail to start";
+	}
 
 	LinuxServerHostKeyPolicy::Conditions hostKeyConditions;
 	hostKeyConditions.runAsSessionUser = runAsSessionUser;

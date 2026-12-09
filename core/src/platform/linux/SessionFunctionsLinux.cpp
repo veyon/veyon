@@ -2,13 +2,25 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QProcessEnvironment>
 #include <QSettings>
+#include <QTemporaryFile>
 
 #include "LinuxLogind.h"
 #include "LinuxServerHostKeyPolicy.h"
+#include "Platform.h"
 #include "SessionFunctions.h"
 #include "SessionManager.h"
+#include "UserFunctions.h"
+#include "VeyonCore.h"
+
+#include <array>
+#include <fcntl.h>
+#include <pwd.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 namespace Veyon::Platform {
 
@@ -116,7 +128,61 @@ SessionFunctions::EnvironmentVariables SessionFunctions::currentSessionEnvironme
 
 QVariant SessionFunctions::querySettingsValueInCurrentSession(const QString& key) const
 {
-	return QSettings(QSettings::UserScope, QCoreApplication::organizationName(), QCoreApplication::applicationName()).value(key);
+	if (geteuid() != 0)
+	{
+		return QSettings(QSettings::UserScope, QCoreApplication::organizationName(), QCoreApplication::applicationName()).value(key);
+	}
+
+	// a root server runs with root's HOME (02-ipc.md §1a.8): the settings file of the session user
+	// in the home directory from the password database, only a regular file of that user (opened
+	// without following links, checked on the descriptor, size limited, parsed from a private copy)
+	static constexpr auto MaximumSettingsFileSize = 1024 * 1024;
+
+	const auto loginName = VeyonCore::platform().userFunctions().queryCurrentUserProperty(UserFunctions::UserProperty::LoginName);
+	if (loginName.isEmpty())
+	{
+		return {};
+	}
+
+	passwd account{};
+	passwd* result = nullptr;
+	std::array<char, 16384> buffer{};
+	if (getpwnam_r(loginName.toLocal8Bit().constData(), &account, buffer.data(), buffer.size(), &result) != 0 ||
+		result == nullptr || account.pw_uid == 0 || account.pw_dir == nullptr)
+	{
+		return {};
+	}
+
+	const auto settingsFilePath = QStringLiteral("%1/.config/%2/%3.conf")
+									  .arg(QString::fromLocal8Bit(account.pw_dir), QCoreApplication::organizationName(),
+										   QCoreApplication::applicationName());
+	const auto fd = open(settingsFilePath.toLocal8Bit().constData(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
+	if (fd < 0)
+	{
+		return {};
+	}
+
+	struct stat fileStatus{};
+	QFile settingsFile;
+	if (fstat(fd, &fileStatus) != 0 || S_ISREG(fileStatus.st_mode) == 0 || fileStatus.st_uid != account.pw_uid ||
+		fileStatus.st_size > MaximumSettingsFileSize ||
+		settingsFile.open(fd, QFile::ReadOnly, QFile::AutoCloseHandle) == false)
+	{
+		close(fd);
+		return {};
+	}
+
+	const auto data = settingsFile.read(MaximumSettingsFileSize);
+	settingsFile.close();
+
+	QTemporaryFile copy;
+	if (copy.open() == false || copy.write(data) != data.size() || copy.flush() == false)
+	{
+		return {};
+	}
+	copy.close();
+
+	return QSettings(copy.fileName(), QSettings::IniFormat).value(key);
 }
 
 } // namespace Veyon::Platform

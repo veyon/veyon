@@ -422,9 +422,9 @@ bool CoreFunctions::runProgramAsUser(const QString& program, const QStringList& 
 	// opened by a one-shot feature worker): output pipes are closed when the program or this
 	// process exits, so later writes would kill such processes with SIGPIPE
 	process->setStandardOutputFile(QProcess::nullDevice());
+	process->setStandardErrorFile(QProcess::nullDevice());
 	// the environment of the session, which a root server doesn't run with (security review S1)
 	process->setProcessEnvironment(LinuxSessionEnvironment::sessionEnvironment());
-	process->setStandardErrorFile(QProcess::nullDevice());
 
 	if (stdInData.isEmpty() == false)
 	{
