@@ -61,6 +61,8 @@ public:
 		std::function<void()> prepareSessionBusAccess;
 		// desktop logout commands without D-Bus interface (Xfce, LXDE)
 		std::function<void()> runLogoutCommands;
+		// back to the server's own identity after the session bus calls (optional)
+		std::function<void()> finishSessionBusAccess{};
 	};
 
 	// in milliseconds - desktop session managers answer quickly or not at all, logind and ConsoleKit
@@ -85,6 +87,7 @@ public:
 private:
 	Result requestPowerAction(Action action, const QString& logindMethod, const QString& consoleKitMethod) const;
 	Result requestFromDesktop(Action action) const;
+	void finishSessionBusAccess() const;
 	void terminateSession() const;
 	QList<QDBusMessage> desktopMethodCalls(Action action) const;
 	void appendKdeMethodCalls(QList<QDBusMessage>& methodCalls, const QString& shutdownMethod,

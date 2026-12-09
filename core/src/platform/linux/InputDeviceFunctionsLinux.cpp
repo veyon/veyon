@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QCoreApplication>
+#include <QGuiApplication>
+
 #include "InputBlockHelper.h"
 #include "InputDeviceFunctions.h"
 #include "LinuxKeyboardShortcutTrapper.h"
@@ -102,8 +105,24 @@ KeyboardShortcutTrapper* InputDeviceFunctions::createKeyboardShortcutTrapper(QOb
 
 
 
+// the X server of the session is only touched by a process displaying on it through Qt's xcb platform
+// (never e.g. by tests with the offscreen platform, which would otherwise disable the screen saver or
+// clear the key map of the developer's desktop, or by a Wayland client through XWayland)
+static bool usesX11Display()
+{
+	return qobject_cast<QGuiApplication*>(QCoreApplication::instance()) &&
+		QGuiApplication::platformName() == QLatin1String("xcb");
+}
+
+
+
 void InputDeviceFunctionsPrivate::setEmptyKeyMapTable()
 {
+	if (usesX11Display() == false)
+	{
+		return;
+	}
+
 	if (m_origKeyTable)
 		XFree(m_origKeyTable);
 
