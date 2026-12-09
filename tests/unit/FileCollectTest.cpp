@@ -267,7 +267,7 @@ private Q_SLOTS:
 										  << QStringLiteral("_.config/autostart/x.desktop");
 		QTest::newRow("nested") << QStringLiteral("a/.ssh/authorized_keys") << QStringLiteral("a/_.ssh/authorized_keys");
 		QTest::newRow("inner-dot") << QStringLiteral("a.b/c.d") << QStringLiteral("a.b/c.d");
-		// Paths::safeJoin() treats a backslash as a separator (Fable F3)
+		// Paths::safeJoin() treats a backslash as a separator
 		QTest::newRow("backslash") << QStringLiteral("proj\\.envrc") << QStringLiteral("proj/_.envrc");
 		QTest::newRow("backslash-nested") << QStringLiteral("sub\\.git\\hooks\\x") << QStringLiteral("sub/_.git/hooks/x");
 	}
@@ -312,7 +312,7 @@ private Q_SLOTS:
 		QCOMPARE(FileCollectController::hasHiddenDirectory(base, base + QStringLiteral("/file/sub")), true);
 
 #ifndef Q_OS_WIN
-		// a destination reached through a link is compared canonically (Fable F6)
+		// a destination reached through a link is compared canonically
 		const auto linkedBase = dir.filePath(QStringLiteral("linked-base"));
 		QVERIFY(QFile::link(base + QStringLiteral("/visible"), linkedBase));
 		QCOMPARE(FileCollectController::hasHiddenDirectory(QDir(linkedBase).canonicalPath(),

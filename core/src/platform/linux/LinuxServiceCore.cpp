@@ -457,7 +457,7 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 	serverEnvironment.insert(LinuxLogind::sessionPathEnvVarName(), sessionPath);
 
 	// always from logind: the session's value is set by the user, and a root server terminates the
-	// session of this ID on logoff (security review S1, Fable F7)
+	// session of this ID on logoff (security review S1)
 	const auto logindSessionId = LinuxLogind::getSessionId(sessionPath);
 	if (logindSessionId.isEmpty())
 	{

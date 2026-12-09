@@ -50,7 +50,7 @@ QProcessEnvironment LinuxSessionEnvironment::forServer(const QProcessEnvironment
 		setFixed(QStringLiteral("PATH"), QStringLiteral("/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"));
 
 		// only a single, checked socket path: libdbus starts the program of a unixexec: entry, also
-		// in a list after a valid unix:path= entry (security review S1, Fable F1)
+		// in a list after a valid unix:path= entry (security review S1)
 		const auto busAddress = canonicalDBusSessionBusAddress(sessionEnvironment.value(QStringLiteral("DBUS_SESSION_BUS_ADDRESS")));
 		if (busAddress.isEmpty())
 		{

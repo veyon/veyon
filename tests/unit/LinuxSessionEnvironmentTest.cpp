@@ -101,7 +101,7 @@ private Q_SLOTS:
 		const auto bus = QStringLiteral("unix:path=/run/user/1000/bus");
 		QTest::newRow("bus") << QStringLiteral("DBUS_SESSION_BUS_ADDRESS") << bus << bus;
 		QTest::newRow("bus-guid") << QStringLiteral("DBUS_SESSION_BUS_ADDRESS") << bus + QStringLiteral(",guid=0123456789abcdef0123456789abcdef") << bus;
-		// libdbus starts the program of a unixexec: entry (Fable F1)
+		// libdbus starts the program of a unixexec: entry
 		QTest::newRow("bus-unixexec") << QStringLiteral("DBUS_SESSION_BUS_ADDRESS")
 									  << QStringLiteral("unixexec:path=/home/student/x,unix:path=/run/user/1000/bus") << QString{};
 		QTest::newRow("bus-unixexec-after") << QStringLiteral("DBUS_SESSION_BUS_ADDRESS") << bus + QStringLiteral(",unixexec:path=/x") << QString{};
@@ -133,7 +133,7 @@ private Q_SLOTS:
 		QTest::newRow("lang-c") << QStringLiteral("LANG") << QStringLiteral("C.UTF-8") << QStringLiteral("C.UTF-8");
 		QTest::newRow("lang-modifier") << QStringLiteral("LC_MONETARY") << QStringLiteral("en_US.UTF-8@euro") << QStringLiteral("en_US.UTF-8@euro");
 		QTest::newRow("lang-script") << QStringLiteral("LANG") << QStringLiteral("sr_RS@latin") << QStringLiteral("sr_RS@latin");
-		// "$" would match before a trailing newline (Fable follow-up)
+		// "$" would match before a trailing newline
 		QTest::newRow("display-newline") << QStringLiteral("DISPLAY") << QStringLiteral(":0\n") << QString{};
 		QTest::newRow("lang-newline") << QStringLiteral("LANG") << QStringLiteral("C\n") << QString{};
 		QTest::newRow("scale-newline") << QStringLiteral("QT_SCALE_FACTOR") << QStringLiteral("1\n") << QString{};
@@ -196,7 +196,7 @@ private Q_SLOTS:
 		const auto server = LinuxSessionEnvironment::forServer(session, LinuxSessionEnvironment::ServerUser::SessionUser,
 															   SessionUid, QStringLiteral("/root"));
 		QCOMPARE(server.value(QStringLiteral("QT_QPA_PLATFORMTHEME")), QStringLiteral("generic"));
-		// Qt 5.15/6.2 derive a platform theme from the desktop variables, too (Fable F2)
+		// Qt 5.15/6.2 derive a platform theme from the desktop variables, too
 		for (const auto& key : {"QT_STYLE_OVERRIDE", "GTK_THEME", "GTK_MODULES", "GDK_BACKEND", "XDG_CURRENT_DESKTOP",
 								"DESKTOP_SESSION", "KDE_FULL_SESSION"})
 		{

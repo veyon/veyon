@@ -289,7 +289,7 @@ QString FileCollectController::outputFilePath(ComputerController::Pointer comput
 	}
 
 	// an empty value (e.g. no login name reported) still gets its own level, so the computer never
-	// names a file directly in the destination directory (Fable F5)
+	// names a file directly in the destination directory
 	const auto groupingValue = safeGroupingValue(groupingValues.join(QLatin1Char('_')));
 
 	switch (m_collectedFilesGroupingMode)
