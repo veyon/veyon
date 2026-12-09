@@ -63,7 +63,7 @@ void LinuxServerProcess::start()
 	// a server running as the session user (Wayland) gets no toolkit plugin chosen by the user
 	const auto runAsSessionUser = qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS") == false &&
 		(VeyonCore::isDebugging() && QFileInfo::exists(catchsegv)) == false &&
-		m_sessionType == LinuxSessionFunctions::Type::Wayland;
+		m_sessionType == LinuxSessionFunctions::Type::Wayland && m_sessionUserId != LinuxUserFunctions::InvalidUserId;
 	const auto* serviceAccount = getpwuid(geteuid());
 	setProcessEnvironment(LinuxSessionEnvironment::forServer(
 		m_sessionEnvironment,
