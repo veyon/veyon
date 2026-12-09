@@ -10,6 +10,9 @@
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
 
+#include <algorithm>
+#include <numeric>
+
 namespace {
 
 bool isPathWithinBase(const QString& path, const QString& base)
@@ -29,7 +32,8 @@ QString FileCollectController::withoutHiddenComponents(const QString& relativePa
 {
 	// names chosen by the computer never denote hidden files or directories such as .ssh, .config or
 	// .bashrc in the destination (security review S2)
-	auto components = relativePath.split(QLatin1Char('/'));
+	// Paths::safeJoin() treats a backslash as a separator, too
+	auto components = QString(relativePath).replace(QLatin1Char('\\'), QLatin1Char('/')).split(QLatin1Char('/'));
 	for (auto& component : components)
 	{
 		if (component.startsWith(QLatin1Char('.')) && component != QLatin1String(".") && component != QLatin1String(".."))
@@ -91,10 +95,12 @@ QString FileCollectController::unusedFilePath(const QString& filePath)
 
 	const QFileInfo info(filePath);
 	const auto suffix = info.completeSuffix();
-	const auto baseName = info.baseName().isEmpty() ? info.fileName() : info.baseName();
+	const auto baseName = info.baseName();
 	for (int number = 2; number <= MaximumNumber; ++number)
 	{
-		const auto candidate = info.dir().filePath(suffix.isEmpty() || info.baseName().isEmpty() ? QStringLiteral("%1 (%2)").arg(info.fileName()).arg(number) : QStringLiteral("%1 (%2).%3").arg(baseName).arg(number).arg(suffix));
+		// "name (2).tar.gz", or ".profile (2)" for a name without base name or suffix
+		const auto candidate = info.dir().filePath(
+			suffix.isEmpty() || baseName.isEmpty() ? QStringLiteral("%1 (%2)").arg(info.fileName()).arg(number) : QStringLiteral("%1 (%2).%3").arg(baseName).arg(number).arg(suffix));
 		if (isUnused(candidate))
 		{
 			return candidate;
@@ -276,12 +282,15 @@ QString FileCollectController::outputFilePath(ComputerController::Pointer comput
 		return attributes;
 	});
 
-	const auto rawGroupingValue = groupingValues.join(QLatin1Char('_'));
-	if (rawGroupingValue.isEmpty())
+	if (std::all_of(m_collectedFilesGroupingAttributes.cbegin(), m_collectedFilesGroupingAttributes.cend(),
+					[](CollectedFilesGroupingAttribute attribute) { return attribute == CollectedFilesGroupingAttribute::None; }))
 	{
 		return Paths::safeJoin(baseDirectory, fileName);
 	}
-	const auto groupingValue = safeGroupingValue(rawGroupingValue);
+
+	// an empty value (e.g. no login name reported) still gets its own level, so the computer never
+	// names a file directly in the destination directory (Fable F5)
+	const auto groupingValue = safeGroupingValue(groupingValues.join(QLatin1Char('_')));
 
 	switch (m_collectedFilesGroupingMode)
 	{
@@ -437,7 +446,7 @@ void FileCollectController::startFileTransfer(ComputerController::Pointer comput
 		}
 
 		const auto effectiveOutputPath = QFileInfo(outputFilePath).absolutePath();
-		if (hasHiddenDirectory(outputDirectory(), effectiveOutputPath))
+		if (hasHiddenDirectory(QDir(outputDirectory()).canonicalPath(), effectiveOutputPath))
 		{
 			vCritical() << "rejecting file transfer into a hidden directory" << outputFilePath;
 			skipFailedFile(computerController, collection, tr("The output path contains a hidden directory."));
@@ -481,7 +490,7 @@ void FileCollectController::startFileTransfer(ComputerController::Pointer comput
 				QFile::WriteOnly | QFile::NewOnly,
 				QFile::ReadOwner | QFile::WriteOwner) == false)
 		{
-			vCritical() << "failed to open" << outputFilePath << "for writing";
+			vCritical() << "failed to open" << unusedOutputFilePath << "for writing";
 			// not opened, so nothing to remove (the existing file may be a symlink or belong to another user)
 			collection.closeCurrentOutputFile();
 			skipFailedFile(computerController, collection,

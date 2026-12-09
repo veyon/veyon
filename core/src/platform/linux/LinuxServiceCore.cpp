@@ -12,6 +12,7 @@
 #include "LinuxPlatformConfiguration.h"
 #include "LinuxServerProcess.h"
 #include "LinuxServiceCore.h"
+#include "LinuxSessionEnvironment.h"
 #include "LinuxUserAccounts.h"
 #include "VeyonConfiguration.h"
 
@@ -229,39 +230,19 @@ static bool isPathOwnedBySessionUser(const QString& path, uint expectedUid)
 	return true;
 }
 
-// Validates a "unix:path=/run/user/<uid>/bus"-style DBUS address, ensuring the
-// socket path exists, belongs to expectedUid, and isn't a tcp:/abstract address
-// pointing somewhere unexpected.
+// Validates a "unix:path=/run/user/<uid>/bus"-style D-Bus address: exactly one unix:path= entry
+// (libdbus starts the program of a unixexec: entry also in a list after a valid entry, security
+// review S1), and the socket exists and belongs to expectedUid
 static bool isValidDBusSessionBusAddress(const QString& address, uint expectedUid)
 {
-	if (address.isEmpty())
-	{
-		return false;
-	}
-
-	// only accept the standard unix domain socket transport with a concrete path;
-	// reject tcp:, abstract sockets (unix:abstract=...), or anything else we can't
-	// verify via filesystem ownership checks
-	static const QString unixPathPrefix = QStringLiteral("unix:path=");
-
-	QString socketPath;
-	const auto parts = address.split(QLatin1Char(','));
-	for (const auto& part : parts)
-	{
-		if (part.startsWith(unixPathPrefix))
-		{
-			socketPath = part.mid(unixPathPrefix.length());
-			break;
-		}
-	}
-
-	if (socketPath.isEmpty())
+	const auto canonicalAddress = LinuxSessionEnvironment::canonicalDBusSessionBusAddress(address);
+	if (canonicalAddress.isEmpty())
 	{
 		vWarning() << "unsupported or unparsable D-Bus session bus address:" << address;
 		return false;
 	}
 
-	return isPathOwnedBySessionUser(socketPath, expectedUid);
+	return isPathOwnedBySessionUser(canonicalAddress.mid(QStringLiteral("unix:path=").size()), expectedUid);
 }
 
 
@@ -475,14 +456,16 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 	auto serverEnvironment = sessionToServerEnvironment(sessionEnvironment);
 	serverEnvironment.insert(LinuxLogind::sessionPathEnvVarName(), sessionPath);
 
-	// if pam-systemd is not in use, we have to set the XDG_SESSION_ID environment variable manually
-	if (serverEnvironment.contains(LinuxLogind::xdgSessionIdEnvVarName()) == false)
+	// always from logind: the session's value is set by the user, and a root server terminates the
+	// session of this ID on logoff (security review S1, Fable F7)
+	const auto logindSessionId = LinuxLogind::getSessionId(sessionPath);
+	if (logindSessionId.isEmpty())
 	{
-		const auto sessionId = LinuxLogind::getSessionId(sessionPath);
-		if (sessionId.isEmpty() == false)
-		{
-			serverEnvironment.insert(LinuxLogind::xdgSessionIdEnvVarName(), sessionId);
-		}
+		serverEnvironment.remove(LinuxLogind::xdgSessionIdEnvVarName());
+	}
+	else
+	{
+		serverEnvironment.insert(LinuxLogind::xdgSessionIdEnvVarName(), logindSessionId);
 	}
 
 	// resolve the session user's uid up front so path-valued environment variables

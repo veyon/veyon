@@ -386,6 +386,19 @@ WebApiController::Response WebApiController::setFeatureStatus(const Request& req
 		return checkResponse;
 	}
 
+	// features whose master side reads or writes local files (distributing and collecting files,
+	// screenshots) would do so with the privileges of the WebAPI process (root/SYSTEM in
+	// veyon-service) for any client (security review S3)
+	static const QStringList featuresWithLocalFileAccess{
+		QStringLiteral("DistributeFiles"),
+		QStringLiteral("FileCollect"),
+		QStringLiteral("Screenshot"),
+	};
+	if (featuresWithLocalFileAccess.contains(VeyonCore::featureManager().feature(Feature::Uid{feature}).name()))
+	{
+		return {Error::FeatureNotApplied, QStringLiteral("feature not available through the WebAPI")};
+	}
+
 	if (request.data.contains(k2s(Key::Active)) == false)
 	{
 		return Error::InvalidData;

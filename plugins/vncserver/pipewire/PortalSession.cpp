@@ -24,6 +24,7 @@
 
 #include "PortalSession.h"
 #include "VeyonCore.h"
+#include "platform/linux/LinuxSessionEnvironment.h"
 
 #include <cerrno>
 #include <cstring>
@@ -972,7 +973,9 @@ PortalPointerMappingMode PortalSession::detectPointerMappingMode() const
 	}
 
 	// the bus could not be asked
-	const auto desktops = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(QLatin1Char(':'));
+	// the server runs without the desktop variables (02-ipc.md §1a.8)
+	const auto desktops =
+		LinuxSessionEnvironment::sessionEnvironment().value(QStringLiteral("XDG_CURRENT_DESKTOP")).split(QLatin1Char(':'));
 	if (desktops.contains(QStringLiteral("GNOME"), Qt::CaseInsensitive))
 	{
 		return PortalPointerMappingMode::ClampOnly;

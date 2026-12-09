@@ -2,13 +2,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QProcessEnvironment>
 #include <QSettings>
 
 #include "LinuxLogind.h"
 #include "LinuxServerHostKeyPolicy.h"
+#include "Platform.h"
 #include "SessionFunctions.h"
 #include "SessionManager.h"
+#include "UserFunctions.h"
+#include "VeyonCore.h"
+
+#include <pwd.h>
+#include <unistd.h>
 
 namespace Veyon::Platform {
 
@@ -116,7 +124,31 @@ SessionFunctions::EnvironmentVariables SessionFunctions::currentSessionEnvironme
 
 QVariant SessionFunctions::querySettingsValueInCurrentSession(const QString& key) const
 {
-	return QSettings(QSettings::UserScope, QCoreApplication::organizationName(), QCoreApplication::applicationName()).value(key);
+	if (geteuid() != 0)
+	{
+		return QSettings(QSettings::UserScope, QCoreApplication::organizationName(), QCoreApplication::applicationName()).value(key);
+	}
+
+	// a root server runs with root's HOME (02-ipc.md §1a.8): the settings file of the session user
+	// in the home directory from the password database, only if it is a regular file of that user
+	const auto loginName = VeyonCore::platform().userFunctions().queryCurrentUserProperty(UserFunctions::UserProperty::LoginName);
+	const auto* account = loginName.isEmpty() ? nullptr : getpwnam(loginName.toLocal8Bit().constData());
+	if (account == nullptr || account->pw_uid == 0 || account->pw_dir == nullptr)
+	{
+		return {};
+	}
+
+	const auto homeDirectory = QDir(QString::fromLocal8Bit(account->pw_dir)).canonicalPath();
+	const QFileInfo settingsFile(QStringLiteral("%1/.config/%2/%3.conf")
+									 .arg(homeDirectory, QCoreApplication::organizationName(), QCoreApplication::applicationName()));
+	if (homeDirectory.isEmpty() || settingsFile.isSymLink() || settingsFile.isFile() == false ||
+		settingsFile.ownerId() != account->pw_uid ||
+		settingsFile.canonicalFilePath().startsWith(homeDirectory + QLatin1Char('/')) == false)
+	{
+		return {};
+	}
+
+	return QSettings(settingsFile.canonicalFilePath(), QSettings::IniFormat).value(key);
 }
 
 } // namespace Veyon::Platform
