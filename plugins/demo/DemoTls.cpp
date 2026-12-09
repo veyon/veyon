@@ -19,14 +19,15 @@ std::optional<DemoTls::ServerCredentials> DemoTls::generateServerCredentials(con
 
 
 
-std::optional<TlsServerPolicy> DemoTls::serverPolicy(const TlsServerPolicy& configuredPolicy, const ServerCredentials* credentials)
+std::optional<TlsServerPolicy> DemoTls::serverPolicy(const TlsServerPolicy& configuredPolicy, const ServerCredentials* credentials,
+													 bool pinnedClientsOnly)
 {
 	auto policy = configuredPolicy;
 	const auto tlsRequired = configuredPolicy.mode == VeyonCore::TlsServerMode::Required;
 
 	if (credentials)
 	{
-		policy.mode = tlsRequired ? VeyonCore::TlsServerMode::Required : VeyonCore::TlsServerMode::Optional;
+		policy.mode = tlsRequired || pinnedClientsOnly ? VeyonCore::TlsServerMode::Required : VeyonCore::TlsServerMode::Optional;
 		policy.certificateChain = credentials->credentials.certificateChain();
 		policy.privateKey = credentials->credentials.privateKey();
 		return policy;

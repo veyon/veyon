@@ -431,21 +431,29 @@ private Q_SLOTS:
 	{
 		QTest::addColumn<VeyonCore::TlsServerMode>("configuredMode");
 		QTest::addColumn<bool>("withKey");
+		QTest::addColumn<bool>("pinnedClientsOnly");
 		QTest::addColumn<bool>("starts");
 		QTest::addColumn<VeyonCore::TlsServerMode>("mode");
 
-		QTest::newRow("Optional, key") << VeyonCore::TlsServerMode::Optional << true << true << VeyonCore::TlsServerMode::Optional;
-		QTest::newRow("Required, key") << VeyonCore::TlsServerMode::Required << true << true << VeyonCore::TlsServerMode::Required;
-		QTest::newRow("Disabled, key") << VeyonCore::TlsServerMode::Disabled << true << true << VeyonCore::TlsServerMode::Optional;
-		QTest::newRow("Optional, no key") << VeyonCore::TlsServerMode::Optional << false << true << VeyonCore::TlsServerMode::Disabled;
-		QTest::newRow("Disabled, no key") << VeyonCore::TlsServerMode::Disabled << false << true << VeyonCore::TlsServerMode::Disabled;
-		QTest::newRow("Required, no key") << VeyonCore::TlsServerMode::Required << false << false << VeyonCore::TlsServerMode::Required;
+		using Mode = VeyonCore::TlsServerMode;
+		QTest::newRow("Optional, key") << Mode::Optional << true << false << true << Mode::Optional;
+		QTest::newRow("Required, key") << Mode::Required << true << false << true << Mode::Required;
+		QTest::newRow("Disabled, key") << Mode::Disabled << true << false << true << Mode::Optional;
+		QTest::newRow("Optional, no key") << Mode::Optional << false << false << true << Mode::Disabled;
+		QTest::newRow("Disabled, no key") << Mode::Disabled << false << false << true << Mode::Disabled;
+		QTest::newRow("Required, no key") << Mode::Required << false << false << false << Mode::Required;
+		// all demo clients get the pin (4.12 master, WebAPI): plain demo clients are refused
+		QTest::newRow("Optional, key, pinned clients") << Mode::Optional << true << true << true << Mode::Required;
+		QTest::newRow("Disabled, key, pinned clients") << Mode::Disabled << true << true << true << Mode::Required;
+		QTest::newRow("Optional, no key, pinned clients") << Mode::Optional << false << true << true << Mode::Disabled;
+		QTest::newRow("Required, no key, pinned clients") << Mode::Required << false << true << false << Mode::Required;
 	}
 
 	void serverPolicy()
 	{
 		QFETCH(VeyonCore::TlsServerMode, configuredMode);
 		QFETCH(bool, withKey);
+		QFETCH(bool, pinnedClientsOnly);
 		QFETCH(bool, starts);
 		QFETCH(VeyonCore::TlsServerMode, mode);
 
@@ -456,7 +464,7 @@ private Q_SLOTS:
 
 		auto configured = configuredPolicy(configuredMode);
 		configured.sniffTimeoutMs = 123;
-		const auto policy = DemoTls::serverPolicy(configured, withKey ? &*m_credentials : nullptr);
+		const auto policy = DemoTls::serverPolicy(configured, withKey ? &*m_credentials : nullptr, pinnedClientsOnly);
 		QCOMPARE(policy.has_value(), starts);
 		if (starts)
 		{

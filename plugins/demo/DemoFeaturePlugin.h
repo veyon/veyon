@@ -46,6 +46,9 @@ public:
 		DemoServerError,
 		// chosen by the master per demo start, echoed with the demo server's status (stale replies)
 		DemoServerRequestId,
+		// all demo clients of this demo server get its pin (4.12 master, WebAPI): a demo server with
+		// a key then refuses plain demo clients (05-tls.md §8a.3); only ever tightens the policy
+		DemoServerPinnedClientsOnly,
 	};
 	Q_ENUM(Argument)
 
@@ -130,14 +133,22 @@ private:
 
 	void setDemoServerActive(bool active);
 	void controlDemoServer();
+	// pinRequested: started by a pin request (with its pin, or plain after a plain connection)
 	bool controlDemoClient(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						   const ComputerControllerList& computerControllers);
+						   const ComputerControllerList& computerControllers, bool pinRequested = false);
 
 	// the request of the running or starting demo server, a new one for another demo server
 	DemoServerPinRequest* demoServerPinRequest(VeyonMasterInterface& master, const Feature& feature,
 											   const ComputerController::Pointer& demoServerController);
 	void cancelDemoServerPinRequest();
 	static QVariantMap withStatusRequest(QVariantMap demoServerArguments, const DemoServerPinRequest* request);
+
+	int demoServerPort(const QVariantMap& arguments) const;
+	bool isExternalCallerWithEventLoop() const;
+	QVariantMap startExternalPinRequest(const QVariantMap& arguments, const ComputerControllerList& computerControllers);
+	void stopExternalPinRequest();
+	bool addExternalDemoClientStart(Feature::Uid featureUid, const QVariantMap& arguments,
+									const ComputerControllerList& computerControllers);
 
 	void addDemoServerStatusReceiver(const MessageContext& messageContext);
 
@@ -190,6 +201,13 @@ private:
 	// master: start of the demo clients waiting for the demo server
 	QPointer<DemoServerPinRequest> m_demoServerPinRequest;
 	QPointer<ComputerController> m_demoServerController;
+
+	// demo started through controlFeature() by a caller with its own event loop (WebAPI): its pin
+	// request lives in the caller's thread (05-tls.md §8a.2, D-5)
+	QMutex m_externalPinRequestMutex;
+	QPointer<DemoServerPinRequest> m_externalPinRequest;
+	QPointer<ComputerController> m_externalDemoServerController;
+	int m_externalDemoServerPort{0};
 
 	QMutex m_demoServerMutex;
 	ComputerControllerList m_demoServerControlInterfaces{};

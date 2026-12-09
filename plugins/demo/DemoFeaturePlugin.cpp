@@ -148,9 +148,14 @@ bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 		// one the control timer runs in, so the demo server state is protected by a mutex
 		if (operation == Operation::Start)
 		{
+			// a demo server started by another caller than the master UI (WebAPI): the pin is asked
+			// for here so that its demo clients connect with TLS (05-tls.md §8a.2, D-5)
+			const auto externalCaller = arguments.contains(argToString(Argument::DemoServerRequestId)) == false &&
+				isExternalCallerWithEventLoop();
+			const auto demoServerArguments = externalCaller ? startExternalPinRequest(arguments, computerControllers) : arguments;
 			{
 				QMutexLocker locker(&m_demoServerMutex);
-				m_demoServerArguments = arguments;
+				m_demoServerArguments = demoServerArguments;
 				m_demoServerControlInterfaces = computerControllers;
 			}
 			setDemoServerActive(true);
@@ -159,6 +164,7 @@ bool DemoFeaturePlugin::controlFeature(Feature::Uid featureUid,
 		}
 		else if (operation == Operation::Stop)
 		{
+			stopExternalPinRequest();
 			setDemoServerActive(false);
 			{
 				QMutexLocker locker(&m_demoServerMutex);
@@ -343,6 +349,30 @@ bool DemoFeaturePlugin::handleFeatureMessage(ComputerController::Pointer compute
 		m_demoServerPinRequest->handleServerStatus(message.argument(Argument::DemoServerRequestId).toString(),
 												   message.argument(Argument::DemoServerCertificatePin).toString(),
 												   static_cast<DemoTls::ServerError>(message.argument(Argument::DemoServerError).toInt()));
+	}
+
+	// never call into the request with the mutex locked: a failing request clears it
+	QPointer<DemoServerPinRequest> externalPinRequest;
+	{
+		QMutexLocker locker(&m_externalPinRequestMutex);
+		if (computerController && computerController.data() == m_externalDemoServerController.data())
+		{
+			externalPinRequest = m_externalPinRequest.data();
+		}
+	}
+	if (externalPinRequest)
+	{
+		const auto requestId = message.argument(Argument::DemoServerRequestId).toString();
+		const auto pin = message.argument(Argument::DemoServerCertificatePin).toString();
+		const auto error = static_cast<DemoTls::ServerError>(message.argument(Argument::DemoServerError).toInt());
+		const auto request = externalPinRequest;
+		// in the request's thread (the caller's), queued if the controller lives elsewhere
+		QMetaObject::invokeMethod(request, [request, requestId, pin, error]() {
+			if (request)
+			{
+				request->handleServerStatus(requestId, pin, error);
+			}
+		});
 	}
 
 	return true;
@@ -725,6 +755,10 @@ void DemoFeaturePlugin::controlDemoServer()
 		{
 			startDemoServerMessage.addArgument(Argument::DemoServerRequestId, requestId);
 		}
+		if (demoServerArguments.value(argToString(Argument::DemoServerPinnedClientsOnly)).toBool())
+		{
+			startDemoServerMessage.addArgument(Argument::DemoServerPinnedClientsOnly, true);
+		}
 
 		sendFeatureMessage(startDemoServerMessage, demoServerControlInterfaces);
 	}
@@ -738,8 +772,34 @@ void DemoFeaturePlugin::controlDemoServer()
 
 
 bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-										  const ComputerControllerList& computerControllers)
+										  const ComputerControllerList& computerControllers, bool pinRequested)
 {
+	if (operation == Operation::Start && pinRequested == false &&
+		arguments.value(argToString(Argument::DemoServerCertificatePin)).toString().isEmpty() &&
+		addExternalDemoClientStart(featureUid, arguments, computerControllers))
+	{
+		// started once the pin of the demo server is known
+		return true;
+	}
+
+	if (operation == Operation::Stop)
+	{
+		QPointer<DemoServerPinRequest> request;
+		{
+			QMutexLocker locker(&m_externalPinRequestMutex);
+			request = m_externalPinRequest.data();
+		}
+		if (request)
+		{
+			QMetaObject::invokeMethod(request, [request, computerControllers]() {
+				if (request)
+				{
+					request->removeComputerControllers(computerControllers);
+				}
+			});
+		}
+	}
+
 	if (operation == Operation::Start)
 	{
 		const auto demoAccessToken = arguments.value(argToString(Argument::DemoAccessToken),
@@ -927,6 +987,156 @@ DemoServerPinRequest* DemoFeaturePlugin::demoServerPinRequest(VeyonMasterInterfa
 
 
 
+int DemoFeaturePlugin::demoServerPort(const QVariantMap& arguments) const
+{
+	return arguments.value(argToString(Argument::DemoServerPort), VeyonCore::config().demoServerPort() + VeyonCore::sessionId())
+		.toInt();
+}
+
+
+
+bool DemoFeaturePlugin::isExternalCallerWithEventLoop() const
+{
+	// the master UI has its own pin request (startFeature()); other callers keep a pin request only if
+	// their thread runs an event loop for its lifetime (WebAPI worker thread), unlike veyon-cli, whose
+	// demo clients are started by another process and therefore never get the pin
+	return VeyonCore::component() != VeyonCore::Component::Master && QThread::currentThread()->loopLevel() > 0;
+}
+
+
+
+QVariantMap DemoFeaturePlugin::startExternalPinRequest(const QVariantMap& arguments,
+													   const ComputerControllerList& computerControllers)
+{
+	stopExternalPinRequest();
+
+	const auto demoServerController = computerControllers.value(0);
+	if (computerControllers.size() != 1 || demoServerController.isNull())
+	{
+		return arguments;
+	}
+
+	// lives in the caller's thread, whose event loop runs its timeout and the deferred demo client starts
+	auto request = new DemoServerPinRequest(TlsConfiguration::clientMode(VeyonCore::config()));
+	request->setHostName(demoServerController->tileName());
+
+	const QPointer<DemoServerPinRequest> requestPointer{request};
+
+	connect(request, &DemoServerPinRequest::startDemoClients, request,
+			[this, requestPointer](const DemoServerPinRequest::DemoClientStarts& demoClientStarts, const QString& pin) {
+		// deferred: the request may finish while a feature message is handled with the computer controller locked
+		QTimer::singleShot(0, requestPointer, [this, requestPointer, demoClientStarts, pin]() {
+			{
+				QMutexLocker locker(&m_demoServerMutex);
+				m_demoServerArguments.remove(argToString(Argument::DemoServerRequestId));
+			}
+			for (auto demoClientStart : demoClientStarts)
+			{
+				// without a pin (plain connection to the demo server host, TLS disabled) a plain demo
+				if (pin.isEmpty() == false)
+				{
+					demoClientStart.arguments[argToString(Argument::DemoServerCertificatePin)] = pin;
+				}
+				controlDemoClient(demoClientStart.featureUid, Operation::Start, demoClientStart.arguments,
+								  demoClientStart.computerControllers, true);
+			}
+		});
+	});
+
+	connect(request, &DemoServerPinRequest::failed, request, [this, requestPointer](const QString& message, bool stopDemoServer) {
+		vCritical() << "demo not started:" << message;
+		{
+			QMutexLocker locker(&m_externalPinRequestMutex);
+			if (m_externalPinRequest != requestPointer)
+			{
+				return;
+			}
+		}
+		stopExternalPinRequest();
+		setDemoServerActive(false);
+		if (stopDemoServer)
+		{
+			controlDemoServer();
+		}
+		QMutexLocker locker(&m_demoServerMutex);
+		m_demoServerControlInterfaces.clear();
+	});
+
+	connect(request, &DemoServerPinRequest::statusRequested, request, [this](const QString& requestId) {
+		{
+			QMutexLocker locker(&m_demoServerMutex);
+			m_demoServerArguments[argToString(Argument::DemoServerRequestId)] = requestId;
+		}
+		controlDemoServer();
+	});
+
+	const QPointer<ComputerController> controller = demoServerController.data();
+	const auto updateConnectionState = [request, controller]() {
+		if (controller)
+		{
+			request->setConnectionState(controller->state(), controller->transportState(),
+										controller->connectionSerial(), controller->transportError());
+		}
+	};
+	connect(controller, &ComputerController::stateChanged, request, updateConnectionState);
+	connect(controller, &ComputerController::transportStateChanged, request, updateConnectionState);
+
+	{
+		QMutexLocker locker(&m_externalPinRequestMutex);
+		m_externalPinRequest = request;
+		m_externalDemoServerController = controller;
+		m_externalDemoServerPort = demoServerPort(arguments);
+	}
+
+	const auto demoServerArguments = withStatusRequest(arguments, request);
+	// may finish at once (plain connection) and only then the request id must be known by the server
+	QMetaObject::invokeMethod(request, updateConnectionState, Qt::QueuedConnection);
+
+	return demoServerArguments;
+}
+
+
+
+void DemoFeaturePlugin::stopExternalPinRequest()
+{
+	QMutexLocker locker(&m_externalPinRequestMutex);
+	if (m_externalPinRequest)
+	{
+		m_externalPinRequest->deleteLater();
+	}
+	m_externalPinRequest = nullptr;
+	m_externalDemoServerController = nullptr;
+	m_externalDemoServerPort = 0;
+}
+
+
+
+bool DemoFeaturePlugin::addExternalDemoClientStart(Feature::Uid featureUid, const QVariantMap& arguments,
+												   const ComputerControllerList& computerControllers)
+{
+	QPointer<DemoServerPinRequest> request;
+	{
+		QMutexLocker locker(&m_externalPinRequestMutex);
+		// demo clients of another demo server are started as requested
+		if (m_externalPinRequest.isNull() || demoServerPort(arguments) != m_externalDemoServerPort)
+		{
+			return false;
+		}
+		request = m_externalPinRequest.data();
+	}
+
+	QMetaObject::invokeMethod(request, [request, featureUid, arguments, computerControllers]() {
+		if (request)
+		{
+			request->addDemoClientStarts({{featureUid, arguments, computerControllers}});
+		}
+	});
+
+	return true;
+}
+
+
+
 void DemoFeaturePlugin::cancelDemoServerPinRequest()
 {
 	delete m_demoServerPinRequest;
@@ -962,6 +1172,9 @@ void DemoFeaturePlugin::addDemoServerStatusReceiver(const MessageContext& messag
 
 QVariantMap DemoFeaturePlugin::withStatusRequest(QVariantMap demoServerArguments, const DemoServerPinRequest* request)
 {
+	// every demo client of a demo started with a pin request gets the pin
+	demoServerArguments[argToString(Argument::DemoServerPinnedClientsOnly)] = true;
+
 	// only while waiting: the master repeats StartDemoServer every second for the whole demo
 	if (request->isReady() == false && request->isFailed() == false)
 	{
@@ -996,7 +1209,8 @@ bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const Feat
 		}
 
 		const auto tlsServerPolicy = DemoTls::serverPolicy(TlsServerPolicy::fromConfiguration(VeyonCore::config()),
-														   credentials ? &*credentials : nullptr);
+														   credentials ? &*credentials : nullptr,
+														   message.argument(Argument::DemoServerPinnedClientsOnly).toBool());
 
 		if (certificateRequested && credentials.has_value() == false)
 		{
