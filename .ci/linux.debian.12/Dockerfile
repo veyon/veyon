@@ -11,7 +11,6 @@ RUN \
 		xorg-dev \
 		libfakekey-dev \
 		libpng-dev libjpeg-dev zlib1g-dev liblzo2-dev \
-		libvncserver-dev \
 		libssl-dev \
 		libpam0g-dev \
 		libproc2-dev \

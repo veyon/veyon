@@ -11,7 +11,6 @@ RUN \
 		pipewire-devel \
 		libfakekey-devel \
 		libjpeg-turbo-devel zlib-devel libpng-devel lzo-devel \
-		libvncserver-devel \
 		openssl-devel \
 		pam-devel \
 		procps-devel \

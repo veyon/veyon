@@ -9,7 +9,7 @@ RUN \
 		qtbase5-dev qtbase5-private-dev qtbase5-dev-tools qttools5-dev qttools5-dev-tools qtdeclarative5-dev qtquickcontrols2-5-dev \
 		xorg-dev \
 		libfakekey-dev \
-		libvncserver-dev \
+		libpng-dev libjpeg-dev zlib1g-dev liblzo2-dev \
 		libssl-dev \
 		libpam0g-dev \
 		libprocps-dev \

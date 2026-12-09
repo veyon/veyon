@@ -9,7 +9,7 @@ RUN \
 		libXtst-devel libXrandr-devel libXinerama-devel libXcursor-devel libXrandr-devel libXdamage-devel libXcomposite-devel libXfixes-devel \
 		pipewire-devel \
 		libfakekey-devel \
-		libvncserver-devel \
+		libjpeg-turbo-devel zlib-devel libpng-devel lzo-devel \
 		openssl-devel \
 		pam-devel \
 		procps-devel \

@@ -10,7 +10,7 @@ RUN \
 		libpipewire-0.3-dev libspa-0.2-dev \
 		xorg-dev \
 		libfakekey-dev \
-		libvncserver-dev \
+		libpng-dev libjpeg-dev zlib1g-dev liblzo2-dev \
 		libssl-dev \
 		libpam0g-dev \
 		libproc2-dev \
