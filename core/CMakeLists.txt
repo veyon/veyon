@@ -384,6 +384,8 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/ServiceFunctionsLinux.cpp
 		src/platform/linux/LinuxSessionControl.cpp
 		src/platform/linux/LinuxSessionControl.h
+		src/platform/linux/LinuxSessionEnvironment.cpp
+		src/platform/linux/LinuxSessionEnvironment.h
 		src/platform/linux/LinuxSystemd.cpp
 		src/platform/linux/LinuxSystemd.h
 		src/platform/linux/LinuxLogind.cpp

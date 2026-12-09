@@ -12,6 +12,7 @@
 #include "LinuxProcesses.h"
 #include "LinuxServerHostKeyPolicy.h"
 #include "LinuxServerProcess.h"
+#include "LinuxSessionEnvironment.h"
 #include "LinuxUserAccounts.h"
 #include "Paths.h"
 #include "Random.h"
@@ -43,6 +44,7 @@ LinuxServerProcess::LinuxServerProcess(const QProcessEnvironment& processEnviron
 	m_dataManager(dataManager)
 {
 	setProcessEnvironment(processEnvironment);
+	m_sessionEnvironment = processEnvironment;
 
 	connect(this, &QProcess::started, this, &LinuxServerProcess::sendIpcCredentials);
 }
@@ -86,6 +88,16 @@ void LinuxServerProcess::start()
 		vWarning() << "xdg-desktop-portal < 1.20 and systemd-run not available - launching server directly;"
 				   << "the portal may not detect the app ID io.veyon.veyon-server and portal permissions may not work";
 	}
+
+	// a root server never runs with the toolkit, desktop or XDG configuration of the session user
+	// (02-ipc.md §1a.8, security review S1); a server running as that user gets no toolkit plugin
+	// chosen by the user
+	const auto* rootAccount = getpwuid(geteuid());
+	setProcessEnvironment(LinuxSessionEnvironment::forServer(
+		m_sessionEnvironment,
+		runAsSessionUser ? LinuxSessionEnvironment::ServerUser::SessionUser : LinuxSessionEnvironment::ServerUser::Root,
+		m_sessionUserId,
+		rootAccount && rootAccount->pw_dir ? QString::fromLocal8Bit(rootAccount->pw_dir) : QStringLiteral("/root")));
 
 	LinuxServerHostKeyPolicy::Conditions hostKeyConditions;
 	hostKeyConditions.runAsSessionUser = runAsSessionUser;

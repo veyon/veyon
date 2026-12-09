@@ -4,6 +4,7 @@
 
 #include <QDBusConnection>
 #include <QDBusError>
+#include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
 
@@ -11,10 +12,14 @@
 #include "LinuxDBusInterfaces.h"
 #include "LinuxDesktopIntegration.h"
 #include "LinuxSessionControl.h"
+#include "LinuxSessionEnvironment.h"
+#include "LinuxUserAccounts.h"
 #include "Platform.h"
+#include "UserFunctions.h"
 #include "VeyonCore.h"
 
 #include <algorithm>
+#include <csignal>
 
 
 LinuxSessionControl::LinuxSessionControl(const Backend& backend, const QProcessEnvironment& environment) :
@@ -364,11 +369,19 @@ LinuxSessionControl LinuxSessionControl::create()
 		// Xfce logout
 		QProcess::startDetached(QStringLiteral("xfce4-session-logout --logout"), {});
 
-		// LXDE logout
-		const auto lxSessionPid = QProcessEnvironment::systemEnvironment().value(QStringLiteral("_LXSESSION_PID")).toInt();
-		QProcess::startDetached(QStringLiteral("kill -TERM %1").arg(lxSessionPid), {});
+		// LXDE logout: the session user controls the variable, so only a process of that user gets the
+		// signal (this may run as root)
+		const auto lxSessionPid = LinuxSessionEnvironment::sessionEnvironment().value(QStringLiteral("_LXSESSION_PID")).toInt();
+		const auto sessionUserId = LinuxUserAccounts::userIdFromName(
+			VeyonCore::platform().userFunctions().queryCurrentUserProperty(Veyon::Platform::UserFunctions::UserProperty::LoginName));
+		if (lxSessionPid > 1 && sessionUserId != LinuxUserAccounts::InvalidUserId && sessionUserId != 0 &&
+			QFileInfo(QStringLiteral("/proc/%1").arg(lxSessionPid)).ownerId() == sessionUserId)
+		{
+			::kill(lxSessionPid, SIGTERM);
+		}
 	};
 
+	// the session's environment, also in a root server (security review S1)
 	return LinuxSessionControl({callSystemBus, callSessionBus, prepareSessionBusAccess, runLogoutCommands},
-							   QProcessEnvironment::systemEnvironment());
+							   LinuxSessionEnvironment::sessionEnvironment());
 }
