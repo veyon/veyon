@@ -127,6 +127,18 @@ private Q_SLOTS:
 		QTest::newRow("session-type") << QStringLiteral("XDG_SESSION_TYPE") << QStringLiteral("x11") << QStringLiteral("x11");
 		QTest::newRow("session-type-garbage") << QStringLiteral("XDG_SESSION_TYPE") << QStringLiteral("evil") << QString{};
 		QTest::newRow("seat-garbage") << QStringLiteral("XDG_SEAT") << QStringLiteral("../evil") << QString{};
+		QTest::newRow("bus-tmp-guid") << QStringLiteral("DBUS_SESSION_BUS_ADDRESS")
+									  << QStringLiteral("unix:path=/tmp/dbus-AbCdEf1234,guid=0123456789abcdef0123456789abcdef")
+									  << QStringLiteral("unix:path=/tmp/dbus-AbCdEf1234");
+		QTest::newRow("lang-c") << QStringLiteral("LANG") << QStringLiteral("C.UTF-8") << QStringLiteral("C.UTF-8");
+		QTest::newRow("lang-modifier") << QStringLiteral("LC_MONETARY") << QStringLiteral("en_US.UTF-8@euro") << QStringLiteral("en_US.UTF-8@euro");
+		QTest::newRow("lang-script") << QStringLiteral("LANG") << QStringLiteral("sr_RS@latin") << QStringLiteral("sr_RS@latin");
+		// "$" would match before a trailing newline (Fable follow-up)
+		QTest::newRow("display-newline") << QStringLiteral("DISPLAY") << QStringLiteral(":0\n") << QString{};
+		QTest::newRow("lang-newline") << QStringLiteral("LANG") << QStringLiteral("C\n") << QString{};
+		QTest::newRow("scale-newline") << QStringLiteral("QT_SCALE_FACTOR") << QStringLiteral("1\n") << QString{};
+		QTest::newRow("seat-newline") << QStringLiteral("XDG_SEAT") << QStringLiteral("seat0\n") << QString{};
+		QTest::newRow("bus-newline") << QStringLiteral("DBUS_SESSION_BUS_ADDRESS") << QStringLiteral("unix:path=/run/user/1000/bus\n") << QString{};
 		QTest::newRow("runtime-dir") << QStringLiteral("XDG_RUNTIME_DIR") << QStringLiteral("/run/user/1000") << QString{};
 	}
 

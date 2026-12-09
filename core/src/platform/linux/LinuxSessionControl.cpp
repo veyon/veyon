@@ -242,7 +242,8 @@ void LinuxSessionControl::terminateSession() const
 														  ConsoleKitManagerInterface::ObjectPath,
 														  ConsoleKitManagerInterface::InterfaceName,
 														  ConsoleKitManagerInterface::CloseSessionMethod)
-		<< m_environment.value(QStringLiteral("XDG_SESSION_COOKIE"));
+		// a root server doesn't run with the cookie the session user set (02-ipc.md §1a.8)
+		<< QProcessEnvironment::systemEnvironment().value(QStringLiteral("XDG_SESSION_COOKIE"));
 	const auto closeReply = m_backend.systemBusCall(closeCall);
 	if (isAccepted(closeReply) == false && isUnavailable(closeReply) == false)
 	{

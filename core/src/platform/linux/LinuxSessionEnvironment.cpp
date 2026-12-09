@@ -81,7 +81,7 @@ QProcessEnvironment LinuxSessionEnvironment::forServer(const QProcessEnvironment
 QString LinuxSessionEnvironment::canonicalDBusSessionBusAddress(const QString& address)
 {
 	// exactly one unix:path= entry with an absolute path and an optional GUID, nothing else
-	static const QRegularExpression pattern(QStringLiteral("^unix:path=(/[A-Za-z0-9_./-]{1,200})(,guid=[0-9a-fA-F]{32})?$"));
+	static const QRegularExpression pattern(QRegularExpression::anchoredPattern(QStringLiteral("unix:path=(/[A-Za-z0-9_./-]{1,200})(,guid=[0-9a-fA-F]{32})?")));
 	const auto match = pattern.match(address);
 	if (match.hasMatch() == false || match.captured(1).contains(QLatin1String("/../")) || match.captured(1).endsWith(QLatin1String("/..")))
 	{
@@ -163,27 +163,27 @@ bool LinuxSessionEnvironment::isKeptForRoot(const QString& key, const QString& v
 
 	if (key == QLatin1String("XDG_SEAT"))
 	{
-		static const QRegularExpression seatPattern(QStringLiteral("^seat[A-Za-z0-9_-]{1,32}$"));
+		static const QRegularExpression seatPattern(QRegularExpression::anchoredPattern(QStringLiteral("seat[A-Za-z0-9_-]{1,32}")));
 		return seatPattern.match(value).hasMatch();
 	}
 
 	if (key == QLatin1String("DISPLAY"))
 	{
 		// a local X server only
-		static const QRegularExpression displayPattern(QStringLiteral("^:[0-9]{1,4}(\\.[0-9]{1,2})?$"));
+		static const QRegularExpression displayPattern(QRegularExpression::anchoredPattern(QStringLiteral(":[0-9]{1,4}(\\.[0-9]{1,2})?")));
 		return displayPattern.match(value).hasMatch();
 	}
 
 	if (key == QLatin1String("LANG") || key == QLatin1String("LANGUAGE") || key.startsWith(QLatin1String("LC_")))
 	{
 		// a locale name, never a path (glibc loads locale data from a path given here)
-		static const QRegularExpression localePattern(QStringLiteral("^[A-Za-z0-9_.@-]{1,64}(:[A-Za-z0-9_.@-]{1,64}){0,15}$"));
+		static const QRegularExpression localePattern(QRegularExpression::anchoredPattern(QStringLiteral("[A-Za-z0-9_.@-]{1,64}(:[A-Za-z0-9_.@-]{1,64}){0,15}")));
 		return localePattern.match(value).hasMatch() && (key == QLatin1String("LANGUAGE") || value.contains(QLatin1Char(':')) == false);
 	}
 
 	if (key == QLatin1String("QT_SCALE_FACTOR"))
 	{
-		static const QRegularExpression scalePattern(QStringLiteral("^[0-9](\\.[0-9]{1,3})?$"));
+		static const QRegularExpression scalePattern(QRegularExpression::anchoredPattern(QStringLiteral("[0-9](\\.[0-9]{1,3})?")));
 		const auto scale = value.toDouble();
 		return scalePattern.match(value).hasMatch() && scale >= 0.5 && scale <= 4;
 	}
@@ -198,7 +198,7 @@ bool LinuxSessionEnvironment::isKeptForRoot(const QString& key, const QString& v
 	{
 		if (key == QLatin1String("WAYLAND_DISPLAY"))
 		{
-			static const QRegularExpression waylandDisplayPattern(QStringLiteral("^wayland-[0-9]{1,4}$"));
+			static const QRegularExpression waylandDisplayPattern(QRegularExpression::anchoredPattern(QStringLiteral("wayland-[0-9]{1,4}")));
 			return waylandDisplayPattern.match(value).hasMatch();
 		}
 		if (key == QLatin1String("XDG_RUNTIME_DIR"))

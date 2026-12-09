@@ -100,6 +100,13 @@ void LinuxServerProcess::start()
 		serviceAccount && serviceAccount->pw_dir ? QString::fromLocal8Bit(serviceAccount->pw_dir) : QStringLiteral("/root"),
 		m_sessionType == LinuxLogind::Type::Wayland));
 
+	if (runAsSessionUser == false && m_sessionType != LinuxLogind::Type::Wayland &&
+		processEnvironment().contains(QStringLiteral("DISPLAY")) == false)
+	{
+		// only local X displays (":n[.m]") are passed to a root server
+		vWarning() << "no valid local X display for session" << m_sessionPath << "- the server will fail to start";
+	}
+
 	LinuxServerHostKeyPolicy::Conditions hostKeyConditions;
 	hostKeyConditions.runAsSessionUser = runAsSessionUser;
 	hostKeyConditions.ptraceRestricted = LinuxServerHostKeyPolicy::isPtraceRestricted();
