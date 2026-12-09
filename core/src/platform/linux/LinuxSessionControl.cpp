@@ -242,8 +242,7 @@ void LinuxSessionControl::terminateSession() const
 														  ConsoleKitManagerInterface::ObjectPath,
 														  ConsoleKitManagerInterface::InterfaceName,
 														  ConsoleKitManagerInterface::CloseSessionMethod)
-		// a root server doesn't run with the cookie the session user set (02-ipc.md §1a.8)
-		<< QProcessEnvironment::systemEnvironment().value(QStringLiteral("XDG_SESSION_COOKIE"));
+		<< m_environment.value(QStringLiteral("XDG_SESSION_COOKIE"));
 	const auto closeReply = m_backend.systemBusCall(closeCall);
 	if (isAccepted(closeReply) == false && isUnavailable(closeReply) == false)
 	{
@@ -382,7 +381,20 @@ LinuxSessionControl LinuxSessionControl::create()
 		}
 	};
 
-	// the session's environment, also in a root server (security review S1)
-	return LinuxSessionControl({callSystemBus, callSessionBus, prepareSessionBusAccess, runLogoutCommands},
-							   LinuxSessionEnvironment::sessionEnvironment());
+	// the session's environment, also in a root server (security review S1), but the ConsoleKit
+	// cookie for closing the session as root is the one of the server's own environment, not the
+	// one the session user set (02-ipc.md §1a.8)
+	auto environment = LinuxSessionEnvironment::sessionEnvironment();
+	const auto cookieKey = QStringLiteral("XDG_SESSION_COOKIE");
+	const auto serverEnvironment = QProcessEnvironment::systemEnvironment();
+	if (serverEnvironment.contains(cookieKey))
+	{
+		environment.insert(cookieKey, serverEnvironment.value(cookieKey));
+	}
+	else
+	{
+		environment.remove(cookieKey);
+	}
+
+	return LinuxSessionControl({callSystemBus, callSessionBus, prepareSessionBusAccess, runLogoutCommands}, environment);
 }
