@@ -164,6 +164,12 @@ bool FilesystemFunctions::openFileSafely(QFile* file, QFile::OpenMode openMode, 
 		flags |= O_CREAT;
 	}
 
+	// never an existing file (with O_EXCL not even through a link)
+	if (openMode.testFlag(QFile::WriteOnly) && openMode.testFlag(QFile::NewOnly))
+	{
+		flags |= O_CREAT | O_EXCL;
+	}
+
 	if (openMode.testFlag(QFile::Append))
 	{
 		flags |= O_APPEND;
