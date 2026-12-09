@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QDateTime>
 #include <QFileInfo>
 #include <QRegularExpression>
 
@@ -311,6 +312,12 @@ void FileCollectController::start()
 {
 	if (isRunning() == false && m_collections.isEmpty() == false)
 	{
+		// also a collection not started through the dialog (e.g. veyon-cli) gets a directory of its own
+		if (m_collectionDirectory == CollectionDirectory::DateTimeSubdirectory && m_collectionName.isEmpty())
+		{
+			setCollectionName(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmm")));
+		}
+
 		for (auto it = m_collections.constBegin(), end = m_collections.constEnd(); it != end; ++it)
 		{
 			m_plugin->sendInitFileCollectionMessage(it.value(), it.key(),
