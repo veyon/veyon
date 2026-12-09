@@ -158,6 +158,11 @@ void CoreFunctions::disableScreenSaver()
 	}
 
 	auto display = XOpenDisplay(nullptr);
+	if (display == nullptr)
+	{
+		vWarning() << "cannot open X display";
+		return;
+	}
 
 	// query and disable screen saver
 	int interval;
@@ -205,6 +210,11 @@ void CoreFunctions::restoreScreenSaverSettings()
 	}
 
 	auto display = XOpenDisplay(nullptr);
+	if (display == nullptr)
+	{
+		vWarning() << "cannot open X display";
+		return;
+	}
 
 	// restore screensaver settings
 	int timeout;

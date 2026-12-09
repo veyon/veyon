@@ -135,15 +135,26 @@ void InputDeviceFunctionsPrivate::setEmptyKeyMapTable()
 void InputDeviceFunctionsPrivate::restoreKeyMapTable()
 {
 	Display* display = XOpenDisplay(nullptr);
+	if (display == nullptr)
+	{
+		vCritical() << "cannot open X display";
+	}
+	else
+	{
+		if (m_origKeyTable)
+		{
+			XChangeKeyboardMapping(display, m_keyCodeMin, m_keySymsPerKeyCode,
+								   static_cast<::KeySym*>(m_origKeyTable), m_keyCodeCount);
+			XFlush(display);
+		}
+		XCloseDisplay(display);
+	}
 
-	XChangeKeyboardMapping(display, m_keyCodeMin, m_keySymsPerKeyCode,
-						   static_cast<::KeySym*>(m_origKeyTable), m_keyCodeCount);
-
-	XFlush(display);
-	XCloseDisplay(display);
-
-	XFree(m_origKeyTable);
-	m_origKeyTable = nullptr;
+	if (m_origKeyTable)
+	{
+		XFree(m_origKeyTable);
+		m_origKeyTable = nullptr;
+	}
 }
 
 
