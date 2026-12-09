@@ -124,7 +124,10 @@ void InputDeviceFunctionsPrivate::setEmptyKeyMapTable()
 	}
 
 	if (m_origKeyTable)
+	{
 		XFree(m_origKeyTable);
+		m_origKeyTable = nullptr;
+	}
 
 	auto display = XOpenDisplay(nullptr);
 	if (display == nullptr)
