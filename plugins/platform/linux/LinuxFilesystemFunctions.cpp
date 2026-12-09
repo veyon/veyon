@@ -113,6 +113,12 @@ bool LinuxFilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode o
 		{
 			flags |= O_CREAT;
 		}
+
+		// never an existing file (with O_EXCL not even through a link)
+		if (openMode & QFile::NewOnly)
+		{
+			flags |= O_CREAT | O_EXCL;
+		}
 	}
 
 	if (openMode & QFile::Append)

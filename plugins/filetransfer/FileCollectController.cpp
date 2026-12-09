@@ -9,6 +9,9 @@
 #include "Filesystem.h"
 #include "PlatformFilesystemFunctions.h"
 
+#include <algorithm>
+#include <numeric>
+
 namespace {
 
 bool isPathWithinBase(const QString& path, const QString& base)
@@ -20,6 +23,90 @@ bool isPathWithinBase(const QString& path, const QString& base)
 #endif
 }
 
+}
+
+
+
+QString FileCollectController::withoutHiddenComponents(const QString& relativePath)
+{
+	// names chosen by the computer never denote hidden files or directories such as .ssh, .config or
+	// .bashrc in the destination (security review S2)
+	// Filesystem::safeJoin() treats a backslash as a separator, too
+	auto components = QString(relativePath).replace(QLatin1Char('\\'), QLatin1Char('/')).split(QLatin1Char('/'));
+	for (auto& component : components)
+	{
+		if (component.startsWith(QLatin1Char('.')) && component != QLatin1String(".") && component != QLatin1String(".."))
+		{
+			component.prepend(QLatin1Char('_'));
+		}
+	}
+	return components.join(QLatin1Char('/'));
+}
+
+
+
+bool FileCollectController::hasHiddenDirectory(const QString& baseDirectory, const QString& outputDirectory)
+{
+	// existing hidden directories below the destination (e.g. AppData on Windows, Library on macOS)
+	// are never written to, also not by creating new files or directories in them (security review S2)
+	const auto relativePath = QDir(baseDirectory).relativeFilePath(outputDirectory);
+	if (relativePath.isEmpty() || relativePath == QLatin1String("."))
+	{
+		return false;
+	}
+
+	auto path = baseDirectory;
+	const auto components = QDir::fromNativeSeparators(relativePath).split(QLatin1Char('/'), Qt::SkipEmptyParts);
+	for (const auto& component : components)
+	{
+		path += QLatin1Char('/') + component;
+		const QFileInfo info(path);
+		if (info.exists() == false && info.isSymLink() == false)
+		{
+			// created by this collection from here on
+			return false;
+		}
+		if (info.isHidden() || info.isSymLink() || info.isDir() == false)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
+
+QString FileCollectController::unusedFilePath(const QString& filePath)
+{
+	// never replace a file (security review S2): a file of the same name gets a number
+	static constexpr auto MaximumNumber = 1000;
+
+	const auto isUnused = [](const QString& path) {
+		const QFileInfo info(path);
+		return info.exists() == false && info.isSymLink() == false;
+	};
+
+	if (isUnused(filePath))
+	{
+		return filePath;
+	}
+
+	const QFileInfo info(filePath);
+	const auto suffix = info.completeSuffix();
+	const auto baseName = info.baseName();
+	for (int number = 2; number <= MaximumNumber; ++number)
+	{
+		// "name (2).tar.gz", or ".profile (2)" for a name without base name or suffix
+		const auto candidate = info.dir().filePath(
+			suffix.isEmpty() || baseName.isEmpty() ? QStringLiteral("%1 (%2)").arg(info.fileName()).arg(number) : QStringLiteral("%1 (%2).%3").arg(baseName).arg(number).arg(suffix));
+		if (isUnused(candidate))
+		{
+			return candidate;
+		}
+	}
+
+	return {};
 }
 
 FileCollectController::FileCollectController(FileTransferPlugin* plugin) :
@@ -138,14 +225,21 @@ QString FileCollectController::safeGroupingValue(QString value)
 		value.chop(1);
 	}
 
+	// reported by the computer: never a hidden directory such as .ssh or .config (security review S2)
+	if (value.startsWith(QLatin1Char('.')))
+	{
+		value.prepend(QLatin1Char('_'));
+	}
+
 	return Filesystem::isSafePathComponent(value) ? value : QStringLiteral("_");
 }
 
 
 
 QString FileCollectController::outputFilePath(ComputerControlInterface::Pointer computerControlInterface,
-											  const QString& fileName) const
+											  const QString& remoteFileName) const
 {
+	const auto fileName = withoutHiddenComponents(remoteFileName);
 	const auto baseDirectory = outputDirectory();
 	if (m_collectedFilesGroupingMode == CollectedFilesGroupingMode::None)
 	{
@@ -187,12 +281,15 @@ QString FileCollectController::outputFilePath(ComputerControlInterface::Pointer 
 		return attributes;
 	});
 
-	const auto rawGroupingValue = groupingValues.join(QLatin1Char('_'));
-	if (rawGroupingValue.isEmpty())
+	if (std::all_of(m_collectedFilesGroupingAttributes.cbegin(), m_collectedFilesGroupingAttributes.cend(),
+					[](CollectedFilesGroupingAttribute attribute) { return attribute == CollectedFilesGroupingAttribute::None; }))
 	{
 		return Filesystem::safeJoin(baseDirectory, fileName);
 	}
-	const auto groupingValue = safeGroupingValue(rawGroupingValue);
+
+	// an empty value (e.g. no login name reported) still gets its own level, so the computer never
+	// names a file directly in the destination directory
+	const auto groupingValue = safeGroupingValue(groupingValues.join(QLatin1Char('_')));
 
 	switch (m_collectedFilesGroupingMode)
 	{
@@ -347,8 +444,15 @@ void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer 
 			return;
 		}
 
+		const auto effectiveOutputPath = QFileInfo(outputFilePath).absolutePath();
+		if (hasHiddenDirectory(QDir(outputDirectory()).canonicalPath(), effectiveOutputPath))
+		{
+			vCritical() << "rejecting file transfer into a hidden directory" << outputFilePath;
+			skipFailedFile(computerControlInterface, collection, tr("The output path contains a hidden directory."));
+			return;
+		}
+
 		collection.currentOutputFile = new QFile(outputFilePath);
-		const auto effectiveOutputPath = QFileInfo(collection.currentOutputFile->fileName()).absolutePath();
 		if (VeyonCore::filesystem().ensurePathExists(effectiveOutputPath) == false)
 		{
 			vCritical() << "failed to create directory" << effectiveOutputPath;
@@ -369,14 +473,23 @@ void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer 
 			return;
 		}
 
+		// an existing file is never replaced (security review S2): another name, created exclusively;
 		// openFileSafely() rejects a symlink target. Replacing a checked parent directory
 		// afterwards still requires local write access to the collection tree.
+		const auto unusedOutputFilePath = unusedFilePath(outputFilePath);
+		if (unusedOutputFilePath.isEmpty())
+		{
+			collection.closeCurrentOutputFile();
+			skipFailedFile(computerControlInterface, collection, tr("The output file already exists."));
+			return;
+		}
+		collection.currentOutputFile->setFileName(unusedOutputFilePath);
 		if (VeyonCore::platform().filesystemFunctions().openFileSafely(
 				collection.currentOutputFile,
-				QFile::WriteOnly | QFile::Truncate,
+				QFile::WriteOnly | QFile::NewOnly,
 				QFile::ReadOwner | QFile::WriteOwner) == false)
 		{
-			vCritical() << "failed to open" << outputFilePath << "for writing";
+			vCritical() << "failed to open" << unusedOutputFilePath << "for writing";
 			// not opened, so nothing to remove (the existing file may be a symlink or belong to another user)
 			collection.closeCurrentOutputFile();
 			skipFailedFile(computerControlInterface, collection,
@@ -384,7 +497,7 @@ void FileCollectController::startFileTransfer(ComputerControlInterface::Pointer 
 			return;
 		}
 
-		collection.currentOutputFilePath = outputFilePath;
+		collection.currentOutputFilePath = unusedOutputFilePath;
 		collection.currentTransferId = transferId;
 		collection.currentFileSize = fileSize;
 		collection.state = FileCollection::State::FileTransferRunning;

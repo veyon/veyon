@@ -97,6 +97,16 @@ QStringList FileTransferPlugin::sensitiveArguments(Feature::Uid featureUid) cons
 bool FileTransferPlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 										const ComputerControlInterfaceList& computerControlInterfaces)
 {
+	// distributing and collecting files reads and writes local files of the calling process; never in
+	// veyon-service (WebAPI), which runs as root/SYSTEM and would read or write files there for any
+	// network client (security review S3)
+	if ((featureUid == m_distributeFilesFeature.uid() || featureUid == m_collectFilesFeature.uid()) &&
+		VeyonCore::component() != VeyonCore::Component::Master && VeyonCore::component() != VeyonCore::Component::CLI)
+	{
+		vWarning() << "file transfer features are not available in component" << VeyonCore::component();
+		return false;
+	}
+
 	if (featureUid == m_distributeFilesFeature.uid())
 	{
 		return controlDistributeFilesFeature(operation, arguments, computerControlInterfaces);
