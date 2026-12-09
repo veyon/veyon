@@ -1728,6 +1728,10 @@ Pobrinite se da su imena ključeva identična na svim računalima.</translation>
         <translation>Nije uspjelo poslati poruku o kontroli značajki hostu %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>CLI operacije povezane sa značajkama</translation>
     </message>
@@ -1755,11 +1759,19 @@ Pobrinite se da su imena ključeva identična na svim računalima.</translation>
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -4355,6 +4367,12 @@ Typically this is required to support terminal servers.</source>
 Obično je to potrebno za podršku terminalskim poslužiteljima.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Aktivni način sesije (instanca jednog poslužitelja za aktivnu lokalnu ili udaljenu sesiju)</translation>
     </message>
@@ -4441,14 +4459,6 @@ Obično je to potrebno za podršku terminalskim poslužiteljima.</translation>
     <message>
         <source>Value of a registry key</source>
         <translation>Vrijednost ključa registra</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Opcionalno unesite regularni izraz s hvatanjem kako biste izdvojili dio imena računala i koristili ga kao prikazni naziv za računalo.
-
-Primjer: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>

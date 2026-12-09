@@ -1728,6 +1728,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>向主機 %1 傳送功能控制訊息失敗</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>功能相關的 CLI 操作</translation>
     </message>
@@ -1755,11 +1759,19 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -1917,7 +1929,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Allow master to choose the destination directory</source>
-        <translation type="unfinished"/>
+        <translation>允許主控端選擇目標目錄</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -2633,7 +2645,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>從使用者屬性查詢使用者群組</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -3632,15 +3644,15 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>監視檢視</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>可見性模式</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>外觀比例</translation>
     </message>
     <message>
         <source>Normal</source>
@@ -3656,7 +3668,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>網格間距</translation>
     </message>
     <message>
         <source>Image quality</source>
@@ -3664,15 +3676,15 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>顯示標籤</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>重新整理速率</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>網格大小模式</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3759,7 +3771,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users</source>
-        <translation type="unfinished"/>
+        <translation>識別使用者</translation>
     </message>
     <message>
         <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
@@ -3851,7 +3863,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>在重新啟動後記住螢幕分享核准</translation>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -4355,6 +4367,12 @@ Typically this is required to support terminal servers.</source>
 通常，這是支援終端機伺服器所必需的。</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>使用中工作階段模式 (使用中本機或遠端工作階段的單ㄧ伺服器實例)</translation>
     </message>
@@ -4441,14 +4459,6 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>Value of a registry key</source>
         <translation>登錄檔機碼的值</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>(可選) 輸入含擷取的正規表示式，以擷取電腦名稱的一部分並將其用於電腦的顯示名稱。
-
-例如: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>

@@ -204,7 +204,7 @@ Ja esat ieinteresēti tulkot Veyon citā valodā vai uzlabot esošo tulkojumu, l
     </message>
     <message>
         <source>Accessing user has one or more groups in common with local (logged on) user</source>
-        <translation type="unfinished"/>
+        <translation>Piekļūstošajam lietotājam ir viena vai vairākas kopīgas grupas ar vietējo (pieteikušos) lietotāju</translation>
     </message>
     <message>
         <source>Accessing user is logged on user</source>
@@ -252,7 +252,7 @@ Ja esat ieinteresēti tulkot Veyon citā valodā vai uzlabot esošo tulkojumu, l
     </message>
     <message>
         <source>Local computer is already being accessed</source>
-        <translation type="unfinished"/>
+        <translation>Vietējam datoram jau tiek piekļūts</translation>
     </message>
 </context>
 <context>
@@ -604,7 +604,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
-        <translation type="unfinished"/>
+        <translation>Šī komanda dzēš autentifikācijas atslēgu &lt;ATSLĒGA&gt; no konfigurētās atslēgu direktorijas. Lūdzu, ņemiet vērā, ka pēc dzēšanas atslēgu nevar atjaunot.</translation>
     </message>
     <message>
         <source>FILE</source>
@@ -620,7 +620,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation type="unfinished"/>
+        <translation>Šī komanda importē autentifikācijas atslēgu &lt;ATSLĒGA&gt; no &lt;FAILS&gt;. Ja &lt;FAILS&gt; nav norādīts, nosaukums tiek izveidots no &lt;ATSLĒGA&gt; nosaukuma un tipa.</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
@@ -1156,7 +1156,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Location detection failed</source>
-        <translation type="unfinished"/>
+        <translation>Vietas noteikšana neizdevās</translation>
     </message>
     <message>
         <source>The location of this computer could not be determined. This indicates a problem with the system configuration. No locations and computers will be displayed in the &quot;Locations &amp; computers&quot; panel.</source>
@@ -1331,7 +1331,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Slow down thumbnail updates while demo is running</source>
-        <translation type="unfinished"/>
+        <translation>Palēnināt sīktēlu atjaunināšanu demonstrējuma laikā</translation>
     </message>
     <message>
         <source>Memory limit</source>
@@ -1339,7 +1339,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Key frame interval</source>
-        <translation type="unfinished"/>
+        <translation>Atslēgkadru intervāls</translation>
     </message>
     <message>
         <source>Bandwidth limit</source>
@@ -1390,7 +1390,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share selected user&apos;s screen in fullscreen mode</source>
-        <translation type="unfinished"/>
+        <translation>Kopīgot atlasītā lietotāja ekrānu pilnekrāna režīmā</translation>
     </message>
     <message>
         <source>In this mode the screen of the selected user is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
@@ -1398,7 +1398,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share selected user&apos;s screen in a window</source>
-        <translation type="unfinished"/>
+        <translation>Kopīgot atlasītā lietotāja ekrānu logā</translation>
     </message>
     <message>
         <source>In this mode the screen of the selected user being displayed in a window on all computers. The users are able to switch to other windows as needed.</source>
@@ -1452,7 +1452,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Predefined applications</source>
-        <translation type="unfinished"/>
+        <translation>Iepriekš definētas lietotnes</translation>
     </message>
     <message>
         <source>Name</source>
@@ -1627,11 +1627,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Displays a list with the names of all available features.</source>
-        <translation type="unfinished"/>
+        <translation>Parāda visu pieejamo funkciju nosaukumu sarakstu.</translation>
     </message>
     <message>
         <source>Displays a table with detailed information about all available features. This information include a description, the UID, the name of the plugin providing the respective feature and some other implementation-related details.</source>
-        <translation type="unfinished"/>
+        <translation>Parāda tabulu ar detalizētu informāciju par visām pieejamajām funkcijām. Šī informācija ietver aprakstu, UID, spraudņa nosaukumu, kas nodrošina attiecīgo funkciju, un dažas citas ar īstenošanu saistītas detaļas.</translation>
     </message>
     <message>
         <source>HOST ADDRESS</source>
@@ -1647,7 +1647,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation type="unfinished"/>
+        <translation>Palaiž norādīto funkciju norādītajā resursdatorā, izveidojot savienojumu ar attālināti darbojošos Veyon Server. Funkciju var norādīt ar nosaukumu vai UID. Izmantojiet komandu ``show``, lai redzētu visas pieejamās funkcijas. Atkarībā no funkcijas jānorāda papildu argumenti (piemēram, parādāmais teksta ziņojums), kas kodēti kā viena JSON virkne. Plašāku informāciju skatiet izstrādātāju dokumentācijā</translation>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -1667,7 +1667,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation type="unfinished"/>
+        <translation>Aptur norādīto funkciju norādītajā resursdatorā, izveidojot savienojumu ar attālināti darbojošos Veyon Server. Funkciju var norādīt ar nosaukumu vai UID. Izmantojiet komandu ``show``, lai redzētu visas pieejamās funkcijas.</translation>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -1726,6 +1726,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation type="unfinished"/>
     </message>
@@ -1753,11 +1757,19 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -1793,7 +1805,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation type="unfinished"/>
+        <translation>Apakšmapju apstrāde</translation>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
@@ -1801,11 +1813,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File pattern</source>
-        <translation type="unfinished"/>
+        <translation>Failu paraugs</translation>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Lokālais mērķa direktorijs</translation>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
@@ -1813,11 +1825,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation type="unfinished"/>
+        <translation>Avota direktorijs attālajos datoros</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"/>
+        <translation>Noklusējums</translation>
     </message>
     <message>
         <source>Files in source directory only</source>
@@ -1911,15 +1923,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation type="unfinished"/>
+        <translation>Failu izplatīšanas iestatījumi</translation>
     </message>
     <message>
         <source>Allow master to choose the destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Ļaut skolotājam izvēlēties mērķa mapi</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation type="unfinished"/>
+        <translation>Failu savākšanas iestatījumi</translation>
     </message>
     <message>
         <source>No</source>
@@ -2007,7 +2019,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation type="unfinished"/>
+        <translation>Savākt failus rekursīvi</translation>
     </message>
     <message>
         <source>Destination directory (remote):</source>
@@ -2035,11 +2047,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Remember last source directory</source>
-        <translation type="unfinished"/>
+        <translation>Atcerēties pēdējo avota mapi</translation>
     </message>
     <message>
         <source>Create destination directory if it does not exist</source>
-        <translation type="unfinished"/>
+        <translation>Izveidot mērķa mapi, ja tā neeksistē</translation>
     </message>
 </context>
 <context>
@@ -2077,11 +2089,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Transfer and open file(s) with associated program</source>
-        <translation type="unfinished"/>
+        <translation>Pārsūtīt un atvērt failu(-us) ar saistīto programmu</translation>
     </message>
     <message>
         <source>Transfer and open destination folder</source>
-        <translation type="unfinished"/>
+        <translation>Pārsūtīt un atvērt mērķa mapi</translation>
     </message>
     <message>
         <source>Files</source>
@@ -2199,11 +2211,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Logon authentication</source>
-        <translation type="unfinished"/>
+        <translation>Pieteikšanās autentifikācija</translation>
     </message>
     <message>
         <source>Key file authentication</source>
-        <translation type="unfinished"/>
+        <translation>Atslēgfaila autentifikācija</translation>
     </message>
     <message>
         <source>Test</source>
@@ -2211,7 +2223,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Network object directory</source>
-        <translation type="unfinished"/>
+        <translation>Tīkla objektu direktorijs</translation>
     </message>
     <message>
         <source>Backend:</source>
@@ -2235,7 +2247,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Log level</source>
-        <translation type="unfinished"/>
+        <translation>Žurnālēšanas līmenis</translation>
     </message>
     <message>
         <source>Nothing</source>
@@ -2267,7 +2279,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Rotate log files</source>
-        <translation type="unfinished"/>
+        <translation>Rotēt žurnālfailus</translation>
     </message>
     <message>
         <source> MB</source>
@@ -2279,11 +2291,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Log to standard error output</source>
-        <translation type="unfinished"/>
+        <translation>Žurnālēt standarta kļūdu izvadē</translation>
     </message>
     <message>
         <source>Write to logging system of operating system</source>
-        <translation type="unfinished"/>
+        <translation>Rakstīt operētājsistēmas žurnālēšanas sistēmā</translation>
     </message>
     <message>
         <source>Clear all log files</source>
@@ -2331,7 +2343,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Include user groups from domain</source>
-        <translation type="unfinished"/>
+        <translation>Iekļaut lietotāju grupas no domēna</translation>
     </message>
     <message>
         <source>Missing user groups backend</source>
@@ -2387,11 +2399,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Anonymous bind</source>
-        <translation type="unfinished"/>
+        <translation>Anonīmā piesaiste</translation>
     </message>
     <message>
         <source>Use bind credentials</source>
-        <translation type="unfinished"/>
+        <translation>Izmantot piesaistes akreditācijas datus</translation>
     </message>
     <message>
         <source>Query timeout</source>
@@ -2399,7 +2411,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Bind DN</source>
-        <translation type="unfinished"/>
+        <translation>Piesaistes DN</translation>
     </message>
     <message>
         <source> ms</source>
@@ -2407,19 +2419,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>LDAP server and port</source>
-        <translation type="unfinished"/>
+        <translation>LDAP serveris un ports</translation>
     </message>
     <message>
         <source>Bind password</source>
-        <translation type="unfinished"/>
+        <translation>Piesaistes parole</translation>
     </message>
     <message>
         <source>Connection security</source>
-        <translation type="unfinished"/>
+        <translation>Savienojuma drošība</translation>
     </message>
     <message>
         <source>TLS certificate verification</source>
-        <translation type="unfinished"/>
+        <translation>TLS sertifikāta pārbaude</translation>
     </message>
     <message>
         <source>Encryption protocol</source>
@@ -2435,7 +2447,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Custom CA certificate file</source>
-        <translation type="unfinished"/>
+        <translation>Pielāgots CA sertifikāta fails</translation>
     </message>
     <message>
         <source>None</source>
@@ -2451,7 +2463,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Base DN</source>
-        <translation type="unfinished"/>
+        <translation>Bāzes DN</translation>
     </message>
     <message>
         <source>Discover base DN by naming context</source>
@@ -2471,7 +2483,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Environment settings</source>
-        <translation type="unfinished"/>
+        <translation>Vides iestatījumi</translation>
     </message>
     <message>
         <source>Object trees</source>
@@ -2487,7 +2499,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Perform recursive search operations in object trees</source>
-        <translation type="unfinished"/>
+        <translation>Veikt rekursīvas meklēšanas darbības objektu kokos</translation>
     </message>
     <message>
         <source>User tree</source>
@@ -2515,7 +2527,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Object attributes</source>
-        <translation type="unfinished"/>
+        <translation>Objektu atribūti</translation>
     </message>
     <message>
         <source>e.g. name, ou or description</source>
@@ -2523,7 +2535,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
-        <translation type="unfinished"/>
+        <translation>Resursdatoru nosaukumi saglabāti kā pilnībā kvalificēti domēna nosaukumi (FQDN, piem., myhost.example.org)</translation>
     </message>
     <message>
         <source>e.g. room or computerLab</source>
@@ -2531,11 +2543,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User login name attribute</source>
-        <translation type="unfinished"/>
+        <translation>Lietotāja pieteikšanās vārda atribūts</translation>
     </message>
     <message>
         <source>Computer location attribute</source>
-        <translation type="unfinished"/>
+        <translation>Datora vietas atribūts</translation>
     </message>
     <message>
         <source>e.g. member or memberUid</source>
@@ -2543,7 +2555,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Group member attribute</source>
-        <translation type="unfinished"/>
+        <translation>Grupas dalībnieka atribūts</translation>
     </message>
     <message>
         <source>e.g. hwAddress</source>
@@ -2551,7 +2563,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer MAC address attribute</source>
-        <translation type="unfinished"/>
+        <translation>Datora MAC adreses atribūts</translation>
     </message>
     <message>
         <source>e.g. dNSHostName</source>
@@ -2563,15 +2575,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer display name attribute</source>
-        <translation type="unfinished"/>
+        <translation>Datora attēlojamā nosaukuma atribūts</translation>
     </message>
     <message>
         <source>Computer hostname attribute</source>
-        <translation type="unfinished"/>
+        <translation>Datora resursdatora nosaukuma atribūts</translation>
     </message>
     <message>
         <source>Location name attribute</source>
-        <translation type="unfinished"/>
+        <translation>Vietas nosaukuma atribūts</translation>
     </message>
     <message>
         <source>e.g. cn or displayName</source>
@@ -2583,11 +2595,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Optional object filters</source>
-        <translation type="unfinished"/>
+        <translation>Neobligāti objektu filtri</translation>
     </message>
     <message>
         <source>Filter for computer groups</source>
-        <translation type="unfinished"/>
+        <translation>Datoru grupu filtrs</translation>
     </message>
     <message>
         <source>e.g. (objectClass=computer)</source>
@@ -2607,11 +2619,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Filter for computers</source>
-        <translation type="unfinished"/>
+        <translation>Datoru filtrs</translation>
     </message>
     <message>
         <source>Filter for user groups</source>
-        <translation type="unfinished"/>
+        <translation>Lietotāju grupu filtrs</translation>
     </message>
     <message>
         <source>e.g. (objectClass=room) or (objectClass=computerLab)</source>
@@ -2619,7 +2631,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Filter for computer containers</source>
-        <translation type="unfinished"/>
+        <translation>Datoru konteineru filtrs</translation>
     </message>
     <message>
         <source>e.g. (objectClass=container) or (objectClass=organizationalUnit)</source>
@@ -2627,27 +2639,27 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query options</source>
-        <translation type="unfinished"/>
+        <translation>Vaicājuma opcijas</translation>
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>Vaicāt lietotāju grupas no lietotāja atribūta</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
-        <translation type="unfinished"/>
+        <translation>Vaicāt ligzdotas lietotāju grupas (atbalsta tikai AD)</translation>
     </message>
     <message>
         <source>Group member identification</source>
-        <translation type="unfinished"/>
+        <translation>Grupas dalībnieku identificēšana</translation>
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation type="unfinished"/>
+        <translation>Atšķirīgais nosaukums (Samba/AD/FreeIPA)</translation>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
-        <translation type="unfinished"/>
+        <translation>Konfigurētais atribūts lietotāja pieteikšanās vārdam vai datora resursdatora nosaukumam (OpenLDAP)</translation>
     </message>
     <message>
         <source>Computer locations identification</source>
@@ -2663,15 +2675,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer containers or OUs</source>
-        <translation type="unfinished"/>
+        <translation>Datoru konteineri vai OU</translation>
     </message>
     <message>
         <source>Location attribute in computer objects</source>
-        <translation type="unfinished"/>
+        <translation>Atrašanās vietas atribūts datoru objektos</translation>
     </message>
     <message>
         <source>Integration tests</source>
-        <translation type="unfinished"/>
+        <translation>Integrācijas testi</translation>
     </message>
     <message>
         <source>User groups</source>
@@ -3038,7 +3050,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation type="unfinished"/>
+        <translation>Konteineru/OU struktūru piesaistīt vietām 1:1</translation>
     </message>
 </context>
 <context>
@@ -3100,15 +3112,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Custom PAM service for user authentication</source>
-        <translation type="unfinished"/>
+        <translation>Pielāgots PAM pakalpojums lietotāja autentifikācijai</translation>
     </message>
     <message>
         <source>User sessions</source>
-        <translation type="unfinished"/>
+        <translation>Lietotāju sesijas</translation>
     </message>
     <message>
         <source>Minimum session lifetime before server start</source>
-        <translation type="unfinished"/>
+        <translation>Minimālais sesijas ilgums pirms servera palaišanas</translation>
     </message>
     <message>
         <source>User login</source>
@@ -3116,7 +3128,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Login key sequence</source>
-        <translation type="unfinished"/>
+        <translation>Pieteikšanās taustiņu secība</translation>
     </message>
     <message>
         <source>Input start delay</source>
@@ -3124,11 +3136,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation type="unfinished"/>
+        <translation>Taustiņu nospiešanas intervāls teksta ievadei</translation>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation type="unfinished"/>
+        <translation>Taustiņu nospiešanas intervāls ievades lauku vadībai</translation>
     </message>
 </context>
 <context>
@@ -3153,7 +3165,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>MainToolBar</name>
     <message>
         <source>Configuration</source>
-        <translation type="unfinished"/>
+        <translation>Konfigurācija</translation>
     </message>
     <message>
         <source>Disable tooltips</source>
@@ -3168,7 +3180,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>MainWindow</name>
     <message>
         <source>Veyon Configurator</source>
-        <translation type="unfinished"/>
+        <translation>Veyon Configurator</translation>
     </message>
     <message>
         <source>General</source>
@@ -3184,7 +3196,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Access control</source>
-        <translation type="unfinished"/>
+        <translation>Piekļuves kontrole</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -3236,7 +3248,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Reset configuration</source>
-        <translation type="unfinished"/>
+        <translation>Konfigurācijas atiestatīšana</translation>
     </message>
     <message>
         <source>&amp;Standard</source>
@@ -3280,7 +3292,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Slideshow</source>
-        <translation type="unfinished"/>
+        <translation>Slaidrāde</translation>
     </message>
     <message>
         <source>Spotlight</source>
@@ -3401,7 +3413,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>User configuration</source>
-        <translation type="unfinished"/>
+        <translation>Lietotāja konfigurācija</translation>
     </message>
     <message>
         <source>Screenshots</source>
@@ -3473,7 +3485,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"/>
+        <translation>Identificēt lietotājus viesu sesijās</translation>
     </message>
     <message>
         <source>Never</source>
@@ -3493,7 +3505,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"/>
+        <translation>Viesa lietotāja identitātes papildinājums</translation>
     </message>
     <message>
         <source>None</source>
@@ -3517,19 +3529,19 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Perform access control</source>
-        <translation type="unfinished"/>
+        <translation>Veikt piekļuves kontroli</translation>
     </message>
     <message>
         <source>Automatically select current location</source>
-        <translation type="unfinished"/>
+        <translation>Automātiski izvēlēties pašreizējo vietu</translation>
     </message>
     <message>
         <source>Automatically adjust computer icon size</source>
-        <translation type="unfinished"/>
+        <translation>Automātiski pielāgot datoru ikonu izmēru</translation>
     </message>
     <message>
         <source>Automatically open computer select panel</source>
-        <translation type="unfinished"/>
+        <translation>Automātiski atvērt datoru izvēles paneli</translation>
     </message>
     <message>
         <source>Computer locations</source>
@@ -3537,11 +3549,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Show current location only</source>
-        <translation type="unfinished"/>
+        <translation>Rādīt tikai pašreizējo vietu</translation>
     </message>
     <message>
         <source>Allow adding hidden locations manually</source>
-        <translation type="unfinished"/>
+        <translation>Atļaut manuāli pievienot paslēptas vietas</translation>
     </message>
     <message>
         <source>Hide local computer</source>
@@ -3549,15 +3561,15 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Hide local session</source>
-        <translation type="unfinished"/>
+        <translation>Slēpt lokālo sesiju</translation>
     </message>
     <message>
         <source>Hide empty locations</source>
-        <translation type="unfinished"/>
+        <translation>Slēpt tukšas vietas</translation>
     </message>
     <message>
         <source>Hide computer filter field</source>
-        <translation type="unfinished"/>
+        <translation>Slēpt datoru filtra lauku</translation>
     </message>
     <message>
         <source>Modes and features</source>
@@ -3565,7 +3577,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Enforce selected mode for client computers</source>
-        <translation type="unfinished"/>
+        <translation>Piespiedu kārtā uzturēt izvēlēto režīmu klientu datoros</translation>
     </message>
     <message>
         <source>Actions such as rebooting or powering down computers</source>
@@ -3573,7 +3585,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Show confirmation dialog for potentially unsafe actions</source>
-        <translation type="unfinished"/>
+        <translation>Rādīt apstiprinājuma dialoglodziņu potenciāli nedrošām darbībām</translation>
     </message>
     <message>
         <source>Feature on computer double click:</source>
@@ -3581,7 +3593,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Open feature windows on the same screen as the main window</source>
-        <translation type="unfinished"/>
+        <translation>Atvērt funkciju logus tajā pašā ekrānā, kurā atrodas galvenais logs</translation>
     </message>
     <message>
         <source>Features</source>
@@ -3601,23 +3613,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation type="unfinished"/>
+        <translation>Vienmēr izvērst visas vietas</translation>
     </message>
     <message>
         <source>Configuration templates</source>
-        <translation type="unfinished"/>
+        <translation>Konfigurācijas veidnes</translation>
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>Uzraudzības skats</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>Redzamības režīms</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>Malu attiecība</translation>
     </message>
     <message>
         <source>Normal</source>
@@ -3633,23 +3645,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>Režģa atstarpes</translation>
     </message>
     <message>
         <source>Image quality</source>
-        <translation type="unfinished"/>
+        <translation>Attēla kvalitāte</translation>
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>Attēlotā etiķete</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>Atsvaidzināšanas biežums</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>Režģa izmēra režīms</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3669,11 +3681,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer name source</source>
-        <translation type="unfinished"/>
+        <translation>Datora nosaukuma avots</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"/>
+        <translation>Noklusējums</translation>
     </message>
     <message>
         <source>Host address</source>
@@ -3693,7 +3705,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Session metadata</source>
-        <translation type="unfinished"/>
+        <translation>Sesijas metadati</translation>
     </message>
     <message>
         <source>Full name of user</source>
@@ -3705,7 +3717,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer UID role</source>
-        <translation type="unfinished"/>
+        <translation>Datora UID loma</translation>
     </message>
     <message>
         <source>Session meta data hash</source>
@@ -3736,7 +3748,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users</source>
-        <translation type="unfinished"/>
+        <translation>Identificēt lietotājus</translation>
     </message>
     <message>
         <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
@@ -3828,7 +3840,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>Atcerēties ekrāna koplietošanas apstiprinājumu pēc restartēšanas</translation>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -4279,15 +4291,15 @@ Lūdzu, saglabājiet savu darbu un aizveriet visas programmas.</translation>
     </message>
     <message>
         <source>Show notification when an unauthorized access is blocked</source>
-        <translation type="unfinished"/>
+        <translation>Rādīt paziņojumu, kad tiek bloķēta neatļauta piekļuve</translation>
     </message>
     <message>
         <source>Show notification on remote connection</source>
-        <translation type="unfinished"/>
+        <translation>Rādīt paziņojumu par attālo savienojumu</translation>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation type="unfinished"/>
+        <translation>Maksimālais vienlaicīgo servera savienojumu skaits</translation>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
@@ -4319,11 +4331,11 @@ Lūdzu, saglabājiet savu darbu un aizveriet visas programmas.</translation>
     </message>
     <message>
         <source>Session mode</source>
-        <translation type="unfinished"/>
+        <translation>Sesiju režīms</translation>
     </message>
     <message>
         <source>Local session mode (single server instance for primary local session)</source>
-        <translation type="unfinished"/>
+        <translation>Lokālās sesijas režīms (viena servera instance primārajai lokālajai sesijai)</translation>
     </message>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
@@ -4331,12 +4343,18 @@ Typically this is required to support terminal servers.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Active session mode (single server instance for active local or remote session)</source>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>Active session mode (single server instance for active local or remote session)</source>
+        <translation>Aktīvās sesijas režīms (viena servera instance aktīvajai lokālajai vai attālajai sesijai)</translation>
+    </message>
+    <message>
         <source>Multi session mode (distinct server instance for each local and remote desktop session)</source>
-        <translation type="unfinished"/>
+        <translation>Vairāku sesiju režīms (atsevišķa servera instance katrai lokālajai un attālās darbvirsmas sesijai)</translation>
     </message>
     <message>
         <source>Maximum session count</source>
@@ -4356,7 +4374,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Feature manager</source>
-        <translation type="unfinished"/>
+        <translation>Funkciju pārvaldnieks</translation>
     </message>
     <message>
         <source>Demo server</source>
@@ -4364,7 +4382,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Miscellaneous settings</source>
-        <translation type="unfinished"/>
+        <translation>Dažādi iestatījumi</translation>
     </message>
     <message>
         <source>Enable firewall exception</source>
@@ -4372,11 +4390,11 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Allow connections from localhost only</source>
-        <translation type="unfinished"/>
+        <translation>Atļaut savienojumus tikai no localhost</translation>
     </message>
     <message>
         <source>Disable clipboard synchronization</source>
-        <translation type="unfinished"/>
+        <translation>Izslēgt starpliktuves sinhronizāciju</translation>
     </message>
     <message>
         <source>VNC server</source>
@@ -4400,11 +4418,11 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation type="unfinished"/>
+        <translation>Sesijas metadati</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="unfinished"/>
+        <translation>Saturs</translation>
     </message>
     <message>
         <source>None</source>
@@ -4419,22 +4437,16 @@ Typically this is required to support terminal servers.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Environment variable name</source>
-        <translation type="unfinished"/>
+        <translation>Vides mainīgā nosaukums</translation>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation type="unfinished"/>
+        <translation>Reģistra atslēgas nosaukums</translation>
     </message>
 </context>
 <context>
@@ -4702,19 +4714,19 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Poll full screen (leave this enabled per default)</source>
-        <translation type="unfinished"/>
+        <translation>Aptaujāt visu ekrānu (pēc noklusējuma atstājiet ieslēgtu)</translation>
     </message>
     <message>
         <source>Enable Desktop Duplication Engine on Windows 8 and newer</source>
-        <translation type="unfinished"/>
+        <translation>Ieslēgt Desktop Duplication Engine operētājsistēmā Windows 8 un jaunākās</translation>
     </message>
     <message>
         <source>Enable multi monitor support</source>
-        <translation type="unfinished"/>
+        <translation>Ieslēgt vairāku monitoru atbalstu</translation>
     </message>
     <message>
         <source>Enable capturing of layered (semi-transparent) windows</source>
-        <translation type="unfinished"/>
+        <translation>Ieslēgt slāņoto (daļēji caurspīdīgo) logu uztveršanu</translation>
     </message>
 </context>
 <context>
@@ -4884,7 +4896,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Enable WebAPI server</source>
-        <translation type="unfinished"/>
+        <translation>Iespējot WebAPI serveri</translation>
     </message>
     <message>
         <source>Connection settings</source>
@@ -4912,7 +4924,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Maximum number of open connections</source>
-        <translation type="unfinished"/>
+        <translation>Maksimālais atvērto savienojumu skaits</translation>
     </message>
     <message>
         <source>Connection encryption</source>
@@ -4932,7 +4944,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Use HTTPS with TLS 1.3 instead of HTTP</source>
-        <translation type="unfinished"/>
+        <translation>Izmantot HTTPS ar TLS 1.3 HTTP vietā</translation>
     </message>
 </context>
 <context>
@@ -4985,7 +4997,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Enable SAS generation by software (Ctrl+Alt+Del)</source>
-        <translation type="unfinished"/>
+        <translation>Ieslēgt SAS ģenerēšanu ar programmatūru (Ctrl+Alt+Del)</translation>
     </message>
     <message>
         <source>User authentication</source>
@@ -4993,7 +5005,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Use alternative user authentication mechanism</source>
-        <translation type="unfinished"/>
+        <translation>Izmantot alternatīvu lietotāja autentifikācijas mehānismu</translation>
     </message>
     <message>
         <source>User login</source>
@@ -5005,11 +5017,11 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Simulated key presses interval</source>
-        <translation type="unfinished"/>
+        <translation>Simulēto taustiņu nospiešanas intervāls</translation>
     </message>
     <message>
         <source>Confirm legal notice (message displayed before user logs in)</source>
-        <translation type="unfinished"/>
+        <translation>Apstiprināt juridisko paziņojumu (ziņojums, kas tiek parādīts pirms lietotāja pieteikšanās)</translation>
     </message>
     <message>
         <source>Screen lock</source>
@@ -5029,27 +5041,27 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation type="unfinished"/>
+        <translation>Izmantot pielāgotu enerģijas shēmu ar atspējotām barošanas un miega pogām</translation>
     </message>
     <message>
         <source>Use input device interception driver</source>
-        <translation type="unfinished"/>
+        <translation>Izmantot ievadierīču pārtveršanas draiveri</translation>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation type="unfinished"/>
+        <translation>Atspējot skārienpaliktņus un skārienekrānus</translation>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation type="unfinished"/>
+        <translation>Atspējot tastatūras ierīces</translation>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation type="unfinished"/>
+        <translation>Atspējot peles ierīces</translation>
     </message>
     <message>
         <source>Handling of interfering windows</source>
-        <translation type="unfinished"/>
+        <translation>Traucējošo logu apstrāde</translation>
     </message>
     <message>
         <source>None</source>
@@ -5126,7 +5138,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Do not use X Damage extension</source>
-        <translation type="unfinished"/>
+        <translation>Neizmantot X Damage paplašinājumu</translation>
     </message>
 </context>
 </TS>

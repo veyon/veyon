@@ -48,11 +48,11 @@ If you&apos;re interested in translating Veyon into your local or another langua
     <name>AccessControlPage</name>
     <message>
         <source>Computer access control</source>
-        <translation type="unfinished"/>
+        <translation>การควบคุมการเข้าถึงคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Restrict access to members of specific user groups</source>
-        <translation type="unfinished"/>
+        <translation>จำกัดการเข้าถึงเฉพาะสมาชิกของกลุ่มผู้ใช้ที่ระบุ</translation>
     </message>
     <message>
         <source>Test</source>
@@ -60,7 +60,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Process access control rules</source>
-        <translation type="unfinished"/>
+        <translation>ประมวลผลกฎการควบคุมการเข้าถึง</translation>
     </message>
     <message>
         <source>Grant access to every authenticated user (default)</source>
@@ -68,7 +68,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>User groups authorized for computer access</source>
-        <translation type="unfinished"/>
+        <translation>กลุ่มผู้ใช้ที่ได้รับอนุญาตให้เข้าถึงคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Please add the groups whose members should be authorized to access computers in your Veyon network.</source>
@@ -84,7 +84,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Access control rules</source>
-        <translation type="unfinished"/>
+        <translation>กฏการควบคุมการเข้าถึง</translation>
     </message>
     <message>
         <source>Move selected rule up</source>
@@ -186,7 +186,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Accessing computer and local computer are at the same location</source>
-        <translation type="unfinished"/>
+        <translation>คอมพิวเตอร์ที่เข้าถึงและคอมพิวเตอร์ท้องที่อยู่ในสถานที่เดียวกัน</translation>
     </message>
     <message>
         <source>No user logged on</source>
@@ -198,19 +198,19 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Accessing computer is localhost</source>
-        <translation type="unfinished"/>
+        <translation>คอมพิวเตอร์ที่เข้าถึงคือ localhost</translation>
     </message>
     <message>
         <source>Accessing user has one or more groups in common with local (logged on) user</source>
-        <translation type="unfinished"/>
+        <translation>ผู้ใช้ที่เข้าถึงมีกลุ่มร่วมกันกับผู้ใช้ท้องที่ (ที่เข้าสู่ระบบอยู่) อย่างน้อยหนึ่งกลุ่ม</translation>
     </message>
     <message>
         <source>Accessing user is logged on user</source>
-        <translation type="unfinished"/>
+        <translation>ผู้ใช้ที่เข้าถึงคือผู้ใช้ที่เข้าสู่ระบบอยู่</translation>
     </message>
     <message>
         <source>Accessing user is already connected</source>
-        <translation type="unfinished"/>
+        <translation>ผู้ใช้ที่เข้าถึงเชื่อมต่ออยู่แล้ว</translation>
     </message>
     <message>
         <source>Action</source>
@@ -250,7 +250,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Local computer is already being accessed</source>
-        <translation type="unfinished"/>
+        <translation>คอมพิวเตอร์ท้องที่กำลังถูกเข้าถึงอยู่แล้ว</translation>
     </message>
 </context>
 <context>
@@ -308,11 +308,11 @@ If you&apos;re interested in translating Veyon into your local or another langua
     <name>AuthKeysConfigurationPage</name>
     <message>
         <source>Authentication keys</source>
-        <translation type="unfinished"/>
+        <translation>กุญแจสำหรับการยืนยันตัวตน</translation>
     </message>
     <message>
         <source>Introduction</source>
-        <translation type="unfinished"/>
+        <translation>บทนำ</translation>
     </message>
     <message>
         <source>Please perform the following steps to set up key file authentication:</source>
@@ -340,15 +340,15 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Public key file base directory</source>
-        <translation type="unfinished"/>
+        <translation>ไดเรกทอรีฐานของไฟล์กุญแจสาธารณะ</translation>
     </message>
     <message>
         <source>Private key file base directory</source>
-        <translation type="unfinished"/>
+        <translation>ไดเรกทอรีฐานของไฟล์กุญแจส่วนตัว</translation>
     </message>
     <message>
         <source>Available authentication keys</source>
-        <translation type="unfinished"/>
+        <translation>กุญแจสำหรับการยืนยันตัวตนที่มีอยู่</translation>
     </message>
     <message>
         <source>An authentication key pair consist of two coupled cryptographic keys, a private and a public key.
@@ -602,7 +602,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
-        <translation type="unfinished"/>
+        <translation>คำสั่งนี้ลบกุญแจยืนยันตัวตน &lt;KEY&gt; ออกจากไดเรกทอรีกุญแจที่ตั้งค่าไว้ โปรดทราบว่าเมื่อลบกุญแจไปแล้วจะไม่สามารถกู้คืนได้</translation>
     </message>
     <message>
         <source>FILE</source>
@@ -618,7 +618,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation type="unfinished"/>
+        <translation>คำสั่งนี้นำเข้ากุญแจยืนยันตัวตน &lt;KEY&gt; จาก &lt;FILE&gt; หากไม่ได้ระบุ &lt;FILE&gt; จะสร้างชื่อไฟล์จากชื่อและประเภทของ &lt;KEY&gt;</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
@@ -1154,7 +1154,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Location detection failed</source>
-        <translation type="unfinished"/>
+        <translation>การตรวจหาสถานที่ล้มเหลว</translation>
     </message>
     <message>
         <source>The location of this computer could not be determined. This indicates a problem with the system configuration. No locations and computers will be displayed in the &quot;Locations &amp; computers&quot; panel.</source>
@@ -1309,7 +1309,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Tunables</source>
-        <translation type="unfinished"/>
+        <translation>การปรับแต่ง</translation>
     </message>
     <message>
         <source> s</source>
@@ -1317,7 +1317,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Update interval</source>
-        <translation type="unfinished"/>
+        <translation>ช่วงเวลาการอัปเดต</translation>
     </message>
     <message>
         <source> MB</source>
@@ -1337,11 +1337,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Key frame interval</source>
-        <translation type="unfinished"/>
+        <translation>ช่วงเวลาของคีย์เฟรม</translation>
     </message>
     <message>
         <source>Bandwidth limit</source>
-        <translation type="unfinished"/>
+        <translation>จำกัดแบนด์วิดท์</translation>
     </message>
     <message>
         <source> MB/s</source>
@@ -1388,7 +1388,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share selected user&apos;s screen in fullscreen mode</source>
-        <translation type="unfinished"/>
+        <translation>แชร์หน้าจอของผู้ใช้ที่เลือกในโหมดเต็มจอ</translation>
     </message>
     <message>
         <source>In this mode the screen of the selected user is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
@@ -1396,7 +1396,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Share selected user&apos;s screen in a window</source>
-        <translation type="unfinished"/>
+        <translation>แชร์หน้าจอของผู้ใช้ที่เลือกในหน้าต่าง</translation>
     </message>
     <message>
         <source>In this mode the screen of the selected user being displayed in a window on all computers. The users are able to switch to other windows as needed.</source>
@@ -1446,11 +1446,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>DesktopServicesConfigurationPage</name>
     <message>
         <source>Applications &amp; websites</source>
-        <translation type="unfinished"/>
+        <translation>แอปพลิเคชันและเว็บไซต์</translation>
     </message>
     <message>
         <source>Predefined applications</source>
-        <translation type="unfinished"/>
+        <translation>แอปพลิเคชันที่กำหนดไว้ล่วงหน้า</translation>
     </message>
     <message>
         <source>Name</source>
@@ -1470,7 +1470,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Predefined websites</source>
-        <translation type="unfinished"/>
+        <translation>เว็บไซต์ที่กำหนดไว้ล่วงหน้า</translation>
     </message>
     <message>
         <source>Add new website</source>
@@ -1625,11 +1625,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Displays a list with the names of all available features.</source>
-        <translation type="unfinished"/>
+        <translation>แสดงรายการชื่อของฟีเจอร์ทั้งหมดที่มีให้ใช้งาน</translation>
     </message>
     <message>
         <source>Displays a table with detailed information about all available features. This information include a description, the UID, the name of the plugin providing the respective feature and some other implementation-related details.</source>
-        <translation type="unfinished"/>
+        <translation>แสดงตารางพร้อมข้อมูลโดยละเอียดเกี่ยวกับฟีเจอร์ทั้งหมดที่มีให้ใช้งาน ข้อมูลนี้ประกอบด้วยคำอธิบาย UID ชื่อของปลั๊กอินที่ให้ฟีเจอร์นั้น และรายละเอียดอื่น ๆ ที่เกี่ยวกับการใช้งานภายใน</translation>
     </message>
     <message>
         <source>HOST ADDRESS</source>
@@ -1645,7 +1645,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation type="unfinished"/>
+        <translation>เริ่มฟีเจอร์ที่ระบุบนโฮสต์ที่ระบุโดยเชื่อมต่อกับ Veyon Server ที่ทำงานอยู่บนเครื่องระยะไกล สามารถระบุฟีเจอร์ด้วยชื่อหรือ UID ใช้คำสั่ง ``show`` เพื่อดูฟีเจอร์ทั้งหมดที่มีให้ใช้งาน ขึ้นอยู่กับฟีเจอร์ อาจต้องระบุอาร์กิวเมนต์เพิ่มเติม (เช่น ข้อความที่จะแสดง) ซึ่งเข้ารหัสเป็นสตริง JSON เดียว โปรดดูข้อมูลเพิ่มเติมในเอกสารสำหรับนักพัฒนา</translation>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -1665,7 +1665,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation type="unfinished"/>
+        <translation>หยุดฟีเจอร์ที่ระบุบนโฮสต์ที่ระบุโดยเชื่อมต่อกับ Veyon Server ที่ทำงานอยู่บนเครื่องระยะไกล สามารถระบุฟีเจอร์ด้วยชื่อหรือ UID ใช้คำสั่ง ``show`` เพื่อดูฟีเจอร์ทั้งหมดที่มีให้ใช้งาน</translation>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -1681,15 +1681,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Description</source>
-        <translation type="unfinished"/>
+        <translation>คำอธิบาย</translation>
     </message>
     <message>
         <source>Master</source>
-        <translation type="unfinished"/>
+        <translation>Master</translation>
     </message>
     <message>
         <source>Service</source>
-        <translation type="unfinished"/>
+        <translation>บริการ</translation>
     </message>
     <message>
         <source>Worker</source>
@@ -1701,7 +1701,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Plugin</source>
-        <translation type="unfinished"/>
+        <translation>ปลั๊กอิน</translation>
     </message>
     <message>
         <source>Invalid feature name or UID specified</source>
@@ -1721,6 +1721,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Failed to control feature on host %1</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -1751,11 +1755,19 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -1791,7 +1803,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation type="unfinished"/>
+        <translation>การจัดการโฟลเดอร์ย่อย</translation>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
@@ -1799,11 +1811,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File pattern</source>
-        <translation type="unfinished"/>
+        <translation>รูปแบบไฟล์</translation>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation type="unfinished"/>
+        <translation>ไดเรกทอรีปลายทางในเครื่อง</translation>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
@@ -1811,11 +1823,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation type="unfinished"/>
+        <translation>ไดเรกทอรีต้นทางบนคอมพิวเตอร์ระยะไกล</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"/>
+        <translation>ค่าเริ่มต้น</translation>
     </message>
     <message>
         <source>Files in source directory only</source>
@@ -1909,15 +1921,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation type="unfinished"/>
+        <translation>การตั้งค่าสำหรับการแจกจ่ายไฟล์</translation>
     </message>
     <message>
         <source>Allow master to choose the destination directory</source>
-        <translation type="unfinished"/>
+        <translation>อนุญาตให้ Master เลือกไดเรกทอรีปลายทาง</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation type="unfinished"/>
+        <translation>การตั้งค่าสำหรับการเก็บรวบรวมไฟล์</translation>
     </message>
     <message>
         <source>No</source>
@@ -2005,7 +2017,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation type="unfinished"/>
+        <translation>เก็บรวบรวมไฟล์แบบเรียกซ้ำ</translation>
     </message>
     <message>
         <source>Destination directory (remote):</source>
@@ -2033,11 +2045,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Remember last source directory</source>
-        <translation type="unfinished"/>
+        <translation>จดจำไดเรกทอรีต้นทางล่าสุด</translation>
     </message>
     <message>
         <source>Create destination directory if it does not exist</source>
-        <translation type="unfinished"/>
+        <translation>สร้างไดเรกทอรีปลายทางหากยังไม่มี</translation>
     </message>
 </context>
 <context>
@@ -2209,7 +2221,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Network object directory</source>
-        <translation type="unfinished"/>
+        <translation>ไดเรกทอรีออบเจ็กต์เครือข่าย</translation>
     </message>
     <message>
         <source>Backend:</source>
@@ -2225,15 +2237,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Logging</source>
-        <translation type="unfinished"/>
+        <translation>การบันทึก</translation>
     </message>
     <message>
         <source>Log file directory</source>
-        <translation type="unfinished"/>
+        <translation>ไดเรกทอรีไฟล์บันทึก</translation>
     </message>
     <message>
         <source>Log level</source>
-        <translation type="unfinished"/>
+        <translation>ระดับการบันทึก</translation>
     </message>
     <message>
         <source>Nothing</source>
@@ -2265,7 +2277,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Rotate log files</source>
-        <translation type="unfinished"/>
+        <translation>หมุนเวียนไฟล์บันทึก</translation>
     </message>
     <message>
         <source> MB</source>
@@ -2273,15 +2285,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Limit log file size</source>
-        <translation type="unfinished"/>
+        <translation>จำกัดขนาดไฟล์บันทึก</translation>
     </message>
     <message>
         <source>Log to standard error output</source>
-        <translation type="unfinished"/>
+        <translation>บันทึกไปยังเอาต์พุตข้อผิดพลาดมาตรฐาน</translation>
     </message>
     <message>
         <source>Write to logging system of operating system</source>
-        <translation type="unfinished"/>
+        <translation>เขียนลงในระบบบันทึกของระบบปฏิบัติการ</translation>
     </message>
     <message>
         <source>Clear all log files</source>
@@ -2325,11 +2337,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User groups</source>
-        <translation type="unfinished"/>
+        <translation>กลุ่มผู้ใช้</translation>
     </message>
     <message>
         <source>Include user groups from domain</source>
-        <translation type="unfinished"/>
+        <translation>รวมกลุ่มผู้ใช้จากโดเมน</translation>
     </message>
     <message>
         <source>Missing user groups backend</source>
@@ -2385,19 +2397,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Anonymous bind</source>
-        <translation type="unfinished"/>
+        <translation>การ bind แบบไม่ระบุตัวตน</translation>
     </message>
     <message>
         <source>Use bind credentials</source>
-        <translation type="unfinished"/>
+        <translation>ใช้ข้อมูลประจำตัวสำหรับ bind</translation>
     </message>
     <message>
         <source>Query timeout</source>
-        <translation type="unfinished"/>
+        <translation>เวลาหมดอายุของการสืบค้น</translation>
     </message>
     <message>
         <source>Bind DN</source>
-        <translation type="unfinished"/>
+        <translation>Bind DN</translation>
     </message>
     <message>
         <source> ms</source>
@@ -2405,23 +2417,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>LDAP server and port</source>
-        <translation type="unfinished"/>
+        <translation>เซิร์ฟเวอร์และพอร์ต LDAP</translation>
     </message>
     <message>
         <source>Bind password</source>
-        <translation type="unfinished"/>
+        <translation>รหัสผ่านสำหรับ bind</translation>
     </message>
     <message>
         <source>Connection security</source>
-        <translation type="unfinished"/>
+        <translation>ความปลอดภัยของการเชื่อมต่อ</translation>
     </message>
     <message>
         <source>TLS certificate verification</source>
-        <translation type="unfinished"/>
+        <translation>การตรวจสอบใบรับรอง TLS</translation>
     </message>
     <message>
         <source>Encryption protocol</source>
-        <translation type="unfinished"/>
+        <translation>โพรโทคอลการเข้ารหัส</translation>
     </message>
     <message>
         <source>System defaults</source>
@@ -2433,7 +2445,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Custom CA certificate file</source>
-        <translation type="unfinished"/>
+        <translation>ไฟล์ใบรับรอง CA ที่กำหนดเอง</translation>
     </message>
     <message>
         <source>None</source>
@@ -2449,7 +2461,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Base DN</source>
-        <translation type="unfinished"/>
+        <translation>Base DN</translation>
     </message>
     <message>
         <source>Discover base DN by naming context</source>
@@ -2469,11 +2481,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Environment settings</source>
-        <translation type="unfinished"/>
+        <translation>การตั้งค่าสภาพแวดล้อม</translation>
     </message>
     <message>
         <source>Object trees</source>
-        <translation type="unfinished"/>
+        <translation>ทรีของออบเจกต์</translation>
     </message>
     <message>
         <source>(only if different from group tree)</source>
@@ -2481,15 +2493,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer tree</source>
-        <translation type="unfinished"/>
+        <translation>ทรีของคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Perform recursive search operations in object trees</source>
-        <translation type="unfinished"/>
+        <translation>ค้นหาแบบเรียกซ้ำในทรีของออบเจกต์</translation>
     </message>
     <message>
         <source>User tree</source>
-        <translation type="unfinished"/>
+        <translation>ทรีของผู้ใช้</translation>
     </message>
     <message>
         <source>e.g. OU=Computers</source>
@@ -2497,11 +2509,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Group tree</source>
-        <translation type="unfinished"/>
+        <translation>ทรีของกลุ่ม</translation>
     </message>
     <message>
         <source>Computer group tree</source>
-        <translation type="unfinished"/>
+        <translation>ทรีของกลุ่มคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>e.g. OU=Users</source>
@@ -2513,7 +2525,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Object attributes</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์ของออบเจกต์</translation>
     </message>
     <message>
         <source>e.g. name, ou or description</source>
@@ -2521,7 +2533,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
-        <translation type="unfinished"/>
+        <translation>ชื่อโฮสต์จัดเก็บเป็นชื่อโดเมนแบบเต็ม (FQDN เช่น myhost.example.org)</translation>
     </message>
     <message>
         <source>e.g. room or computerLab</source>
@@ -2529,11 +2541,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User login name attribute</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์ชื่อล็อกอินของผู้ใช้</translation>
     </message>
     <message>
         <source>Computer location attribute</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์สถานที่ของคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>e.g. member or memberUid</source>
@@ -2541,7 +2553,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Group member attribute</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์สมาชิกของกลุ่ม</translation>
     </message>
     <message>
         <source>e.g. hwAddress</source>
@@ -2549,7 +2561,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer MAC address attribute</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์ที่อยู่ MAC ของคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>e.g. dNSHostName</source>
@@ -2561,15 +2573,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer display name attribute</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์ชื่อที่แสดงของคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Computer hostname attribute</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์ชื่อโฮสต์ของคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Location name attribute</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์ชื่อสถานที่</translation>
     </message>
     <message>
         <source>e.g. cn or displayName</source>
@@ -2581,11 +2593,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Optional object filters</source>
-        <translation type="unfinished"/>
+        <translation>ตัวกรองออบเจกต์ที่ไม่บังคับ</translation>
     </message>
     <message>
         <source>Filter for computer groups</source>
-        <translation type="unfinished"/>
+        <translation>ตัวกรองสำหรับกลุ่มคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>e.g. (objectClass=computer)</source>
@@ -2601,15 +2613,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Filter for users</source>
-        <translation type="unfinished"/>
+        <translation>ตัวกรองสำหรับผู้ใช้</translation>
     </message>
     <message>
         <source>Filter for computers</source>
-        <translation type="unfinished"/>
+        <translation>ตัวกรองสำหรับคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Filter for user groups</source>
-        <translation type="unfinished"/>
+        <translation>ตัวกรองสำหรับกลุ่มผู้ใช้</translation>
     </message>
     <message>
         <source>e.g. (objectClass=room) or (objectClass=computerLab)</source>
@@ -2617,7 +2629,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Filter for computer containers</source>
-        <translation type="unfinished"/>
+        <translation>ตัวกรองสำหรับคอนเทนเนอร์คอมพิวเตอร์</translation>
     </message>
     <message>
         <source>e.g. (objectClass=container) or (objectClass=organizationalUnit)</source>
@@ -2625,27 +2637,27 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query options</source>
-        <translation type="unfinished"/>
+        <translation>ตัวเลือกการสืบค้น</translation>
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>สืบค้นกลุ่มผู้ใช้จากแอตทริบิวต์ของผู้ใช้</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
-        <translation type="unfinished"/>
+        <translation>สืบค้นกลุ่มผู้ใช้แบบซ้อน (รองรับเฉพาะ AD)</translation>
     </message>
     <message>
         <source>Group member identification</source>
-        <translation type="unfinished"/>
+        <translation>การระบุสมาชิกของกลุ่ม</translation>
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation type="unfinished"/>
+        <translation>Distinguished name (Samba/AD/FreeIPA)</translation>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์ที่กำหนดสำหรับชื่อล็อกอินของผู้ใช้หรือชื่อโฮสต์ของคอมพิวเตอร์ (OpenLDAP)</translation>
     </message>
     <message>
         <source>Computer locations identification</source>
@@ -2657,23 +2669,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer groups</source>
-        <translation type="unfinished"/>
+        <translation>กลุ่มคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Computer containers or OUs</source>
-        <translation type="unfinished"/>
+        <translation>คอนเทนเนอร์หรือ OU ของคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Location attribute in computer objects</source>
-        <translation type="unfinished"/>
+        <translation>แอตทริบิวต์สถานที่ในออบเจกต์คอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Integration tests</source>
-        <translation type="unfinished"/>
+        <translation>การทดสอบการผสานรวม</translation>
     </message>
     <message>
         <source>User groups</source>
-        <translation type="unfinished"/>
+        <translation>กลุ่มผู้ใช้</translation>
     </message>
     <message>
         <source>List all user groups</source>
@@ -3036,7 +3048,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation type="unfinished"/>
+        <translation>จับคู่โครงสร้างคอนเทนเนอร์/OU กับสถานที่แบบ 1:1</translation>
     </message>
 </context>
 <context>
@@ -3090,7 +3102,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>LinuxPlatformConfigurationPage</name>
     <message>
         <source>Linux</source>
-        <translation type="unfinished"/>
+        <translation>Linux</translation>
     </message>
     <message>
         <source>User authentication</source>
@@ -3098,35 +3110,35 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Custom PAM service for user authentication</source>
-        <translation type="unfinished"/>
+        <translation>บริการ PAM แบบกำหนดเองสำหรับการยืนยันตัวตนผู้ใช้</translation>
     </message>
     <message>
         <source>User sessions</source>
-        <translation type="unfinished"/>
+        <translation>เซสชันผู้ใช้</translation>
     </message>
     <message>
         <source>Minimum session lifetime before server start</source>
-        <translation type="unfinished"/>
+        <translation>อายุเซสชันขั้นต่ำก่อนเริ่มเซิร์ฟเวอร์</translation>
     </message>
     <message>
         <source>User login</source>
-        <translation type="unfinished"/>
+        <translation>การเข้าสู่ระบบของผู้ใช้</translation>
     </message>
     <message>
         <source>Login key sequence</source>
-        <translation type="unfinished"/>
+        <translation>ลำดับปุ่มสำหรับเข้าสู่ระบบ</translation>
     </message>
     <message>
         <source>Input start delay</source>
-        <translation type="unfinished"/>
+        <translation>ระยะหน่วงก่อนเริ่มป้อนข้อมูล</translation>
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation type="unfinished"/>
+        <translation>ช่วงเวลาระหว่างการกดปุ่มสำหรับการป้อนข้อความ</translation>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation type="unfinished"/>
+        <translation>ช่วงเวลาระหว่างการกดปุ่มสำหรับควบคุมช่องป้อนข้อมูล</translation>
     </message>
 </context>
 <context>
@@ -3151,7 +3163,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>MainToolBar</name>
     <message>
         <source>Configuration</source>
-        <translation type="unfinished"/>
+        <translation>การตั้งค่า</translation>
     </message>
     <message>
         <source>Disable tooltips</source>
@@ -3174,15 +3186,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Service</source>
-        <translation type="unfinished"/>
+        <translation>บริการ</translation>
     </message>
     <message>
         <source>Master</source>
-        <translation type="unfinished"/>
+        <translation>Master</translation>
     </message>
     <message>
         <source>Access control</source>
-        <translation type="unfinished"/>
+        <translation>การควบคุมการเข้าถึง</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -3234,7 +3246,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Reset configuration</source>
-        <translation type="unfinished"/>
+        <translation>การรีเซ็ตการตั้งค่า</translation>
     </message>
     <message>
         <source>&amp;Standard</source>
@@ -3399,7 +3411,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>User configuration</source>
-        <translation type="unfinished"/>
+        <translation>การกำหนดค่าของผู้ใช้</translation>
     </message>
     <message>
         <source>Screenshots</source>
@@ -3471,7 +3483,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"/>
+        <translation>ระบุตัวตนผู้ใช้ในเซสชันผู้เยี่ยมชม</translation>
     </message>
     <message>
         <source>Never</source>
@@ -3491,7 +3503,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"/>
+        <translation>ส่วนขยายตัวตนของผู้ใช้แบบผู้เยี่ยมชม</translation>
     </message>
     <message>
         <source>None</source>
@@ -3507,7 +3519,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Behaviour</source>
-        <translation type="unfinished"/>
+        <translation>ลักษณะการทำงาน</translation>
     </message>
     <message>
         <source>Program start</source>
@@ -3515,11 +3527,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Perform access control</source>
-        <translation type="unfinished"/>
+        <translation>ดำเนินการควบคุมการเข้าถึง</translation>
     </message>
     <message>
         <source>Automatically select current location</source>
-        <translation type="unfinished"/>
+        <translation>เลือกสถานที่ปัจจุบันโดยอัตโนมัติ</translation>
     </message>
     <message>
         <source>Automatically adjust computer icon size</source>
@@ -3527,7 +3539,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Automatically open computer select panel</source>
-        <translation type="unfinished"/>
+        <translation>เปิดแผงเลือกคอมพิวเตอร์โดยอัตโนมัติ</translation>
     </message>
     <message>
         <source>Computer locations</source>
@@ -3539,7 +3551,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Allow adding hidden locations manually</source>
-        <translation type="unfinished"/>
+        <translation>อนุญาตให้เพิ่มสถานที่ที่ซ่อนอยู่ด้วยตนเอง</translation>
     </message>
     <message>
         <source>Hide local computer</source>
@@ -3547,7 +3559,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Hide local session</source>
-        <translation type="unfinished"/>
+        <translation>ซ่อนเซสชันท้องที่</translation>
     </message>
     <message>
         <source>Hide empty locations</source>
@@ -3555,7 +3567,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Hide computer filter field</source>
-        <translation type="unfinished"/>
+        <translation>ซ่อนช่องตัวกรองคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Modes and features</source>
@@ -3563,7 +3575,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Enforce selected mode for client computers</source>
-        <translation type="unfinished"/>
+        <translation>บังคับใช้โหมดที่เลือกสำหรับคอมพิวเตอร์ลูกข่าย</translation>
     </message>
     <message>
         <source>Actions such as rebooting or powering down computers</source>
@@ -3571,7 +3583,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Show confirmation dialog for potentially unsafe actions</source>
-        <translation type="unfinished"/>
+        <translation>แสดงกล่องโต้ตอบยืนยันสำหรับการดำเนินการที่อาจไม่ปลอดภัย</translation>
     </message>
     <message>
         <source>Feature on computer double click:</source>
@@ -3579,11 +3591,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Open feature windows on the same screen as the main window</source>
-        <translation type="unfinished"/>
+        <translation>เปิดหน้าต่างฟีเจอร์บนหน้าจอเดียวกับหน้าต่างหลัก</translation>
     </message>
     <message>
         <source>Features</source>
-        <translation type="unfinished"/>
+        <translation>ฟีเจอร์</translation>
     </message>
     <message>
         <source>All features</source>
@@ -3599,23 +3611,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation type="unfinished"/>
+        <translation>ขยายสถานที่ทั้งหมดเสมอ</translation>
     </message>
     <message>
         <source>Configuration templates</source>
-        <translation type="unfinished"/>
+        <translation>เทมเพลตการกำหนดค่า</translation>
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>มุมมองการสังเกตการณ์</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>โหมดการมองเห็น</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>อัตราส่วนภาพ</translation>
     </message>
     <message>
         <source>Normal</source>
@@ -3631,23 +3643,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>ระยะห่างของตาราง</translation>
     </message>
     <message>
         <source>Image quality</source>
-        <translation type="unfinished"/>
+        <translation>คุณภาพของภาพ</translation>
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>ป้ายกำกับที่แสดง</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>อัตราการรีเฟรช</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>โหมดการปรับขนาดตาราง</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3667,11 +3679,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer name source</source>
-        <translation type="unfinished"/>
+        <translation>แหล่งที่มาของชื่อคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"/>
+        <translation>ค่าเริ่มต้น</translation>
     </message>
     <message>
         <source>Host address</source>
@@ -3691,7 +3703,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Session metadata</source>
-        <translation type="unfinished"/>
+        <translation>ข้อมูลเมตาของเซสชัน</translation>
     </message>
     <message>
         <source>Full name of user</source>
@@ -3703,7 +3715,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Computer UID role</source>
-        <translation type="unfinished"/>
+        <translation>บทบาท UID ของคอมพิวเตอร์</translation>
     </message>
     <message>
         <source>Session meta data hash</source>
@@ -3734,7 +3746,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Identify users</source>
-        <translation type="unfinished"/>
+        <translation>ระบุตัวผู้ใช้</translation>
     </message>
     <message>
         <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
@@ -3826,7 +3838,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>จดจำการอนุมัติการแชร์หน้าจอแม้รีสตาร์ท</translation>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -3856,7 +3868,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Description</source>
-        <translation type="unfinished"/>
+        <translation>คำอธิบาย</translation>
     </message>
     <message>
         <source>Version</source>
@@ -3927,7 +3939,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
-        <translation type="unfinished"/>
+        <translation>คำสั่งนี้กระจายแพ็กเก็ต Wake-on-LAN (WOL) ไปยังเครือข่ายเพื่อเปิดเครื่องคอมพิวเตอร์ที่มีหมายเลข MAC address ที่ระบุ</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -4141,7 +4153,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Lock input devices</source>
-        <translation type="unfinished"/>
+        <translation>ล็อกอุปกรณ์นำเข้า</translation>
     </message>
     <message>
         <source>Unlock input devices</source>
@@ -4284,7 +4296,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation type="unfinished"/>
+        <translation>จำนวนการเชื่อมต่อเซิร์ฟเวอร์พร้อมกันสูงสุด</translation>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
@@ -4292,7 +4304,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Hide tray icon</source>
-        <translation type="unfinished"/>
+        <translation>ซ่อนไอคอนถาดระบบ</translation>
     </message>
     <message>
         <source>Autostart</source>
@@ -4316,11 +4328,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Session mode</source>
-        <translation type="unfinished"/>
+        <translation>โหมดเซสชัน</translation>
     </message>
     <message>
         <source>Local session mode (single server instance for primary local session)</source>
-        <translation type="unfinished"/>
+        <translation>โหมดเซสชันท้องที่ (อินสแตนซ์เซิฟเวอร์เดียวสำหรับเซสชันท้องที่หลัก)</translation>
     </message>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
@@ -4328,32 +4340,38 @@ Typically this is required to support terminal servers.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Active session mode (single server instance for active local or remote session)</source>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Active session mode (single server instance for active local or remote session)</source>
+        <translation>โหมดเซสชันที่ใช้งานอยู่ (อินสแตนซ์เซิฟเวอร์เดียวสำหรับเซสชันท้องที่หรือเซสชันระยะไกลที่ใช้งานอยู่)</translation>
     </message>
     <message>
         <source>Multi session mode (distinct server instance for each local and remote desktop session)</source>
-        <translation type="unfinished"/>
+        <translation>โหมดหลายเซสชัน (อินสแตนซ์เซิฟเวอร์แยกกันสำหรับแต่ละเซสชันเดสก์ท็อปท้องที่และระยะไกล)</translation>
     </message>
     <message>
         <source>Maximum session count</source>
-        <translation type="unfinished"/>
+        <translation>จำนวนเซสชันสูงสุด</translation>
     </message>
     <message>
         <source>Network port numbers</source>
-        <translation type="unfinished"/>
+        <translation>หมายเลขพอร์ตเครือข่าย</translation>
     </message>
     <message>
         <source>Veyon server</source>
-        <translation type="unfinished"/>
+        <translation>Veyon Server</translation>
     </message>
     <message>
         <source>Internal VNC server</source>
-        <translation type="unfinished"/>
+        <translation>เซิฟเวอร์ VNC ภายใน</translation>
     </message>
     <message>
         <source>Feature manager</source>
-        <translation type="unfinished"/>
+        <translation>ตัวจัดการฟีเจอร์</translation>
     </message>
     <message>
         <source>Demo server</source>
@@ -4361,7 +4379,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Miscellaneous settings</source>
-        <translation type="unfinished"/>
+        <translation>การตั้งค่าเบ็ดเตล็ด</translation>
     </message>
     <message>
         <source>Enable firewall exception</source>
@@ -4373,7 +4391,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Disable clipboard synchronization</source>
-        <translation type="unfinished"/>
+        <translation>ปิดใช้การซิงโครไนซ์คลิปบอร์ด</translation>
     </message>
     <message>
         <source>VNC server</source>
@@ -4397,11 +4415,11 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation type="unfinished"/>
+        <translation>ข้อมูลเมตาของเซสชัน</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="unfinished"/>
+        <translation>เนื้อหา</translation>
     </message>
     <message>
         <source>None</source>
@@ -4416,22 +4434,16 @@ Typically this is required to support terminal servers.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>Environment variable name</source>
-        <translation type="unfinished"/>
+        <translation>ชื่อตัวแปรสภาพแวดล้อม</translation>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation type="unfinished"/>
+        <translation>ชื่อคีย์รีจิสทรี</translation>
     </message>
 </context>
 <context>
@@ -4691,7 +4703,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Maximum CPU usage</source>
-        <translation type="unfinished"/>
+        <translation>การใช้ CPU สูงสุด</translation>
     </message>
     <message>
         <source>Low accuracy (turbo mode)</source>
@@ -4699,11 +4711,11 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Poll full screen (leave this enabled per default)</source>
-        <translation type="unfinished"/>
+        <translation>โพลทั้งหน้าจอ (เปิดใช้งานไว้ตามค่าเริ่มต้น)</translation>
     </message>
     <message>
         <source>Enable Desktop Duplication Engine on Windows 8 and newer</source>
-        <translation type="unfinished"/>
+        <translation>เปิดใช้งาน Desktop Duplication Engine บน Windows 8 และใหม่กว่า</translation>
     </message>
     <message>
         <source>Enable multi monitor support</source>
@@ -4711,14 +4723,14 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Enable capturing of layered (semi-transparent) windows</source>
-        <translation type="unfinished"/>
+        <translation>เปิดใช้งานการจับภาพหน้าต่างแบบเลเยอร์ (กึ่งโปร่งใส)</translation>
     </message>
 </context>
 <context>
     <name>UserLoginDialog</name>
     <message>
         <source>User login</source>
-        <translation type="unfinished"/>
+        <translation>การเข้าสู่ระบบของผู้ใช้</translation>
     </message>
     <message>
         <source>Please enter a username and password for automatic login on all computers.</source>
@@ -4737,7 +4749,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>UserSessionControlPlugin</name>
     <message>
         <source>Log in</source>
-        <translation type="unfinished"/>
+        <translation>เข้าสู่ระบบ</translation>
     </message>
     <message>
         <source>Click this button to log in a specific user on all computers.</source>
@@ -4877,19 +4889,19 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Network port</source>
-        <translation type="unfinished"/>
+        <translation>พอร์ตเครือข่าย</translation>
     </message>
     <message>
         <source>Enable WebAPI server</source>
-        <translation type="unfinished"/>
+        <translation>เปิดใช้งานเซิร์ฟเวอร์ WebAPI</translation>
     </message>
     <message>
         <source>Connection settings</source>
-        <translation type="unfinished"/>
+        <translation>การตั้งค่าการเชื่อมต่อ</translation>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation type="unfinished"/>
+        <translation>อายุการใช้งาน</translation>
     </message>
     <message>
         <source> h</source>
@@ -4901,27 +4913,27 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Idle timeout</source>
-        <translation type="unfinished"/>
+        <translation>ระยะหมดเวลาเมื่อไม่มีการใช้งาน</translation>
     </message>
     <message>
         <source>Authentication timeout</source>
-        <translation type="unfinished"/>
+        <translation>ระยะหมดเวลาการยืนยันตัวตน</translation>
     </message>
     <message>
         <source>Maximum number of open connections</source>
-        <translation type="unfinished"/>
+        <translation>จำนวนการเชื่อมต่อที่เปิดอยู่สูงสุด</translation>
     </message>
     <message>
         <source>Connection encryption</source>
-        <translation type="unfinished"/>
+        <translation>การเข้ารหัสการเชื่อมต่อ</translation>
     </message>
     <message>
         <source>TLS certificate file</source>
-        <translation type="unfinished"/>
+        <translation>ไฟล์ใบรับรอง TLS</translation>
     </message>
     <message>
         <source>TLS private key file</source>
-        <translation type="unfinished"/>
+        <translation>ไฟล์คีย์ส่วนตัว TLS</translation>
     </message>
     <message>
         <source>...</source>
@@ -4929,7 +4941,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Use HTTPS with TLS 1.3 instead of HTTP</source>
-        <translation type="unfinished"/>
+        <translation>ใช้ HTTPS กับ TLS 1.3 แทน HTTP</translation>
     </message>
 </context>
 <context>
@@ -4974,7 +4986,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>WindowsPlatformConfigurationPage</name>
     <message>
         <source>Windows</source>
-        <translation type="unfinished"/>
+        <translation>Windows</translation>
     </message>
     <message>
         <source>General</source>
@@ -4982,7 +4994,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Enable SAS generation by software (Ctrl+Alt+Del)</source>
-        <translation type="unfinished"/>
+        <translation>เปิดใช้งานการสร้าง SAS ด้วยซอฟต์แวร์ (Ctrl+Alt+Del)</translation>
     </message>
     <message>
         <source>User authentication</source>
@@ -4990,23 +5002,23 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Use alternative user authentication mechanism</source>
-        <translation type="unfinished"/>
+        <translation>ใช้กลไกการยืนยันตัวตนผู้ใช้แบบอื่น</translation>
     </message>
     <message>
         <source>User login</source>
-        <translation type="unfinished"/>
+        <translation>การเข้าสู่ระบบของผู้ใช้</translation>
     </message>
     <message>
         <source>Input start delay</source>
-        <translation type="unfinished"/>
+        <translation>ระยะหน่วงก่อนเริ่มป้อนข้อมูล</translation>
     </message>
     <message>
         <source>Simulated key presses interval</source>
-        <translation type="unfinished"/>
+        <translation>ช่วงเวลาระหว่างการกดปุ่มจำลอง</translation>
     </message>
     <message>
         <source>Confirm legal notice (message displayed before user logs in)</source>
-        <translation type="unfinished"/>
+        <translation>ยืนยันประกาศทางกฎหมาย (ข้อความที่แสดงก่อนผู้ใช้เข้าสู่ระบบ)</translation>
     </message>
     <message>
         <source>Screen lock</source>
@@ -5014,11 +5026,11 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Hide taskbar</source>
-        <translation type="unfinished"/>
+        <translation>ซ่อนทาสก์บาร์</translation>
     </message>
     <message>
         <source>Hide start menu</source>
-        <translation type="unfinished"/>
+        <translation>ซ่อนเมนูเริ่ม</translation>
     </message>
     <message>
         <source>Hide desktop</source>
@@ -5026,27 +5038,27 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation type="unfinished"/>
+        <translation>ใช้แผนการใช้พลังงานแบบกำหนดเองที่ปิดใช้งานปุ่มเปิด/ปิดและปุ่มพักเครื่อง</translation>
     </message>
     <message>
         <source>Use input device interception driver</source>
-        <translation type="unfinished"/>
+        <translation>ใช้ไดรเวอร์ดักจับอุปกรณ์อินพุต</translation>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation type="unfinished"/>
+        <translation>ปิดใช้งานทัชแพดและหน้าจอสัมผัส</translation>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation type="unfinished"/>
+        <translation>ปิดใช้งานอุปกรณ์แป้นพิมพ์</translation>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation type="unfinished"/>
+        <translation>ปิดใช้งานอุปกรณ์เมาส์</translation>
     </message>
     <message>
         <source>Handling of interfering windows</source>
-        <translation type="unfinished"/>
+        <translation>การจัดการหน้าต่างที่รบกวน</translation>
     </message>
     <message>
         <source>None</source>

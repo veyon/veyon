@@ -1725,6 +1725,10 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Die Funktionskontrollnachricht konnte nicht an den Computer %1 gesendet werden.</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation>Steuern der Funktion auf Computer %1 fehlgeschlagen</translation>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Funktionsbezogene CLI-Operationen</translation>
     </message>
@@ -1752,12 +1756,20 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Der Dateiname wird auf diesem Computer nicht unterstützt.</translation>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>Der Ausgabepfad enthält ein verstecktes Verzeichnis.</translation>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation>Das Ausgabeverzeichnis konnte nicht erstellt werden.</translation>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
         <translation>Der Ausgabepfad liegt außerhalb des Sammlungsverzeichnisses.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Die Ausgabedatei ist bereits vorhanden.</translation>
     </message>
     <message>
         <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
@@ -4352,6 +4364,14 @@ Typically this is required to support terminal servers.</source>
 Normalerweise ist dies erforderlich, um Terminalserver zu unterstützen.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Geben Sie den vollständigen Pfad eines Registrywerts ein, der im Kontext des Sitzungsbenutzers gelesen werden soll.
+
+Beispiel: HKEY_CURRENT_USER\Software\Beispiel\Wertname</translation>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Aktiver Sitzungsmodus (einzelne Serverinstanz für aktive lokale oder entfernte Sitzung)</translation>
     </message>
@@ -4438,14 +4458,6 @@ Normalerweise ist dies erforderlich, um Terminalserver zu unterstützen.</transl
     <message>
         <source>Value of a registry key</source>
         <translation>Wert eines Registryschlüssels</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Geben Sie optional einen regulären Ausdruck mit einem Capture ein, um einen Teil des Computernamens zu extrahieren und ihn als Anzeigenamen für den Computer zu verwenden.
-
-Beispiel: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>

@@ -1728,6 +1728,10 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>%1 kiszolgálóhoz nem sikerült elküldeni a funkcióvezérlő üzenetet.</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Funkciókhoz kapcsolódó CLI műveletek</translation>
     </message>
@@ -1755,11 +1759,19 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -1917,7 +1929,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Allow master to choose the destination directory</source>
-        <translation type="unfinished"/>
+        <translation>A mester választhatja meg a célmappát</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -2633,7 +2645,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>Felhasználói csoportok lekérdezése felhasználói attribútumból</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -3632,15 +3644,15 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>Monitorozási nézet</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>Láthatósági mód</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>Méretarány</translation>
     </message>
     <message>
         <source>Normal</source>
@@ -3656,7 +3668,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>Rácstávolság</translation>
     </message>
     <message>
         <source>Image quality</source>
@@ -3664,15 +3676,15 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>Megjelenített felirat</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>Frissítési gyakoriság</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>Rácsméretezési mód</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3759,7 +3771,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Identify users</source>
-        <translation type="unfinished"/>
+        <translation>Felhasználók azonosítása</translation>
     </message>
     <message>
         <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
@@ -3851,7 +3863,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>Képernyőmegosztási jóváhagyás megjegyzése újraindítások után is</translation>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -4352,6 +4364,12 @@ Typically this is required to support terminal servers.</source>
         <translation>A funkció bekapcsolása esetén a szerver minden egyes számítógépen létrejövő interaktív munkamenethez külön szerverfolyamatot indít.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Aktív munkamenet mód (egyetlen kiszolgálópéldány az aktív hely vagy távoli munkamenethez)</translation>
     </message>
@@ -4438,14 +4456,6 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>Value of a registry key</source>
         <translation>Egy beállításkulcs értéke</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Opcionálisan írj egy reguláris kifejezést a számítógépnév egy részének kinyeréséhez, és használd ezt a számítógép megjelenített neveként.
-
-Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>

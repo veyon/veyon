@@ -1728,6 +1728,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Nepavyko išsiųsti funkcijos valdymo pranešimo kompiuteriui %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Su funkcijomis susijusios CLI operacijos</translation>
     </message>
@@ -1755,12 +1759,20 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Failo pavadinimas šiame kompiuteryje nepalaikomas.</translation>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation>Nepavyko sukurti išvesties katalogo.</translation>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
         <translation>Išvesties kelias yra už rinkinio katalogo ribų.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
@@ -4355,6 +4367,12 @@ Typically this is required to support terminal servers.</source>
 Paprastai to reikia terminalų serveriams palaikyti.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Aktyvios sesijos režimas (vienas serverio egzempliorius aktyviai vietinei arba nuotolinei sesijai)</translation>
     </message>
@@ -4441,14 +4459,6 @@ Paprastai to reikia terminalų serveriams palaikyti.</translation>
     <message>
         <source>Value of a registry key</source>
         <translation>Registro rakto reikšmė</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Pasirinktinai įveskite reguliarųjį reiškinį su fiksavimo grupe, kad išskirtumėte dalį kompiuterio vardo ir naudotumėte ją kaip rodomą kompiuterio pavadinimą.
-
-Pavyzdys: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>

@@ -1725,6 +1725,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Impossibile inviare il messaggio di controllo della funzionalità all&apos;host %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation>Impossibile controllare la funzionalità sull&apos;host %1</translation>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Operazioni CLI relative alle funzionalità</translation>
     </message>
@@ -1752,12 +1756,20 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Il nome del file non è supportato su questo computer.</translation>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>Il percorso di output contiene una cartella nascosta.</translation>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation>Impossibile creare la directory di output.</translation>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
         <translation>Il percorso di output si trova al di fuori della directory di raccolta.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Il file di output esiste già.</translation>
     </message>
     <message>
         <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
@@ -4341,6 +4353,14 @@ Typically this is required to support terminal servers.</source>
         <translation>Abilitando questa opzione, il servizio avvierà un processo server per ogni sessione interattiva su un computer. In genere ciò è necessario per supportare i server terminal.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Inserisci il percorso completo di un valore del Registro di sistema da leggere nel contesto dell&apos;utente della sessione.
+
+Esempio: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Modalità sessione attiva (istanza server singola per sessione attiva locale o remota)</translation>
     </message>
@@ -4427,14 +4447,6 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>Value of a registry key</source>
         <translation>Valore di una chiave di registro</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Facoltativamente, inserisci un&apos;espressione regolare con un&apos;acquisizione per estrarre una parte del nome del computer e utilizzarla come nome visualizzato per il computer.
-
-Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>

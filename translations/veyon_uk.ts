@@ -1725,6 +1725,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Не вдалося надіслати повідомлення керування можливістю на вузол %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Пов&apos;язані із можливістю дії командного рядка</translation>
     </message>
@@ -1752,12 +1756,20 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Назва файла не підтримується на цьому комп&apos;ютері.</translation>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>У каталозі виведення міститься прихований каталог.</translation>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation>Не вдалося створити каталог результатів.</translation>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
         <translation>Шлях до результатів перебуває поза каталогом збирання.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Файл результатів вже існує.</translation>
     </message>
     <message>
         <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
@@ -4354,6 +4366,14 @@ Typically this is required to support terminal servers.</source>
 Типово, таке налаштування потрібне для реалізації підтримки термінальних серверів.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Введіть повний шлях значення регістру для читання контексту користувача сеансу.
+
+Приклад: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Режим активного сеансу (один екземпляр сервера для активного локального або віддаленого сеансу)</translation>
     </message>
@@ -4440,14 +4460,6 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>Value of a registry key</source>
         <translation>Значення ключа реєстру</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Якщо хочете, введіть формальний вираз із використанням захоплення даних для видобування частини назви комп&apos;ютера і використання її як показану назву комп&apos;ютера.
-
-Приклад: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>

@@ -1728,6 +1728,10 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Funktsiooni juhtsõnumi saatmine hostile %1 ebaõnnestus</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Funktsioonidega seotud CLI toimingud</translation>
     </message>
@@ -1755,11 +1759,19 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation type="unfinished"/>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -1795,7 +1807,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation type="unfinished"/>
+        <translation>Alamkaustade käsitlemine</translation>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
@@ -1803,11 +1815,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>File pattern</source>
-        <translation type="unfinished"/>
+        <translation>Failimuster</translation>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Kohalik sihtkataloog</translation>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
@@ -1815,7 +1827,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation type="unfinished"/>
+        <translation>Lähtekataloog kaugarvutites</translation>
     </message>
     <message>
         <source>Default</source>
@@ -1913,15 +1925,15 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation type="unfinished"/>
+        <translation>Failide jagamise sätted</translation>
     </message>
     <message>
         <source>Allow master to choose the destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Luba Masteril sihtkataloog valida</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation type="unfinished"/>
+        <translation>Failide kogumise sätted</translation>
     </message>
     <message>
         <source>No</source>
@@ -2009,7 +2021,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation type="unfinished"/>
+        <translation>Kogu failid rekursiivselt</translation>
     </message>
     <message>
         <source>Destination directory (remote):</source>
@@ -2633,7 +2645,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>Päri kasutajagrupid kasutaja atribuudist</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -3145,11 +3157,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation type="unfinished"/>
+        <translation>Klahvivajutuste intervall teksti sisestamisel</translation>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation type="unfinished"/>
+        <translation>Klahvivajutuste intervall sisestusväljade juhtimisel</translation>
     </message>
 </context>
 <context>
@@ -3496,7 +3508,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"/>
+        <translation>Tuvasta kasutajad külalisseanssides</translation>
     </message>
     <message>
         <source>Never</source>
@@ -3516,7 +3528,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"/>
+        <translation>Külaliskasutaja identiteedi laiendus</translation>
     </message>
     <message>
         <source>None</source>
@@ -3632,15 +3644,15 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>Jälgimisvaade</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>Nähtavusrežiim</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>Kuvasuhe</translation>
     </message>
     <message>
         <source>Normal</source>
@@ -3656,7 +3668,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>Ruudustiku vahe</translation>
     </message>
     <message>
         <source>Image quality</source>
@@ -3664,15 +3676,15 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>Kuvatav silt</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>Värskendussagedus</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>Ruudustiku suuruse režiim</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
@@ -3759,7 +3771,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Identify users</source>
-        <translation type="unfinished"/>
+        <translation>Kasutajate tuvastamine</translation>
     </message>
     <message>
         <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
@@ -3851,7 +3863,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>Jäta ekraani jagamise luba taaskäivituste vahel meelde</translation>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
@@ -4310,7 +4322,7 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation type="unfinished"/>
+        <translation>Maksimaalne samaaegsete serveriühenduste arv</translation>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
@@ -4353,6 +4365,12 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
 Typically this is required to support terminal servers.</source>
         <translation>Selle suvandi lubamine käivitab teenuse serveriprotsessi iga arvuti interaktiivse seansi jaoks.
 Tavaliselt on see vajalik terminaliserverite toetamiseks.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4443,14 +4461,6 @@ Tavaliselt on see vajalik terminaliserverite toetamiseks.</translation>
         <translation type="unfinished"/>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Soovi korral sisestage fikseeritud regulaaravaldis, et eraldada osa arvuti nimest ja kasutada seda arvuti kuvanimena.
-
-Näide: [^-]*-(PC[0-9]*)</translation>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation type="unfinished"/>
     </message>
@@ -4460,7 +4470,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation type="unfinished"/>
+        <translation>Registrivõtme nimi</translation>
     </message>
 </context>
 <context>
@@ -5055,7 +5065,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation type="unfinished"/>
+        <translation>Kasuta kohandatud toiteskeemi keelatud toite- ja unerežiiminuppudega</translation>
     </message>
     <message>
         <source>Use input device interception driver</source>
@@ -5063,15 +5073,15 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation type="unfinished"/>
+        <translation>Keela puuteplaadid ja puuteekraanid</translation>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation type="unfinished"/>
+        <translation>Keela klaviatuuriseadmed</translation>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation type="unfinished"/>
+        <translation>Keela hiireseadmed</translation>
     </message>
     <message>
         <source>Handling of interfering windows</source>

@@ -1728,6 +1728,10 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Misslyckades med att skicka feature control-meddelande till host %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Funktionsrelaterade CLI-åtgärder</translation>
     </message>
@@ -1755,12 +1759,20 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Filnamnet stöds inte på den här datorn.</translation>
     </message>
     <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>The output directory could not be created.</source>
         <translation>Utdatakatalogen kunde inte skapas.</translation>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
         <translation>Utdatasökvägen ligger utanför insamlingskatalogen.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
@@ -4355,6 +4367,12 @@ Typically this is required to support terminal servers.</source>
 Detta krävs vanligtvis för att stödja terminalservrar.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Aktivt sessionsläge (en enda serverinstans för aktiv lokal session eller fjärrsession)</translation>
     </message>
@@ -4441,14 +4459,6 @@ Detta krävs vanligtvis för att stödja terminalservrar.</translation>
     <message>
         <source>Value of a registry key</source>
         <translation>Värde för en registernyckel</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Ange eventuellt ett reguljärt uttryck med en capture för att extrahera en del av datornamnet och använda det som datorns visningsnamn.
-
-Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
