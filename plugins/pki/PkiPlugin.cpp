@@ -335,7 +335,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 		return Successful;
 	}
 
-	const auto withSkipped = [this, skippedCount](RunResult result) {
+	const auto withSkipped = [skippedCount](RunResult result) {
 		if (result == Successful && skippedCount > 0)
 		{
 			error(tr("%n computer(s) not pinned although requested, see above.", "", skippedCount));
