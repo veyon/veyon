@@ -76,9 +76,9 @@ ComputerConnection::ComputerConnection() :
 	// changes the transport state
 	connect(m_vncConnection, &VncConnection::stateChanged, this, notifyTransportFailure, Qt::DirectConnection);
 	connect(m_vncConnection, &VncConnection::transportStateChanged, this, notifyTransportFailure, Qt::DirectConnection);
-	connect(m_vncConnection, &VncConnection::destroyed, VeyonCore::instance(), [this]() {
-		delete this;
-	});
+	// VncConnection is deleted in the thread both objects have been created in (see
+	// VncConnection::deleteLaterInOwnerThread()) so do not rely on the main thread running an event loop
+	connect(m_vncConnection, &VncConnection::destroyed, this, &ComputerConnection::deleteLater);
 }
 
 
