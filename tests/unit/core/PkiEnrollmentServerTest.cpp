@@ -1,0 +1,1353 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QSslSocket>
+#include <QtTest>
+
+#include "MemorySecretStorage.h"
+#include "PkiEnrollmentHandler.h"
+#include "PkiEnrollmentServer.h"
+#include "PkiEnrollmentToken.h"
+#include "PkiNameBinding.h"
+#include "PkiRequestStore.h"
+
+using Veyon::Crypto::Certificate;
+using Veyon::Crypto::CertificateRequest;
+using Veyon::Crypto::KeyAlgorithm;
+using Veyon::Crypto::PrivateKey;
+using Protocol = PkiEnrollmentProtocol;
+
+static constexpr qint64 Day = 24 * 60 * 60;
+
+
+// directory and DNS of the tests
+class FakeResolver : public PkiNameResolver
+{
+public:
+	std::optional<DirectoryObjectList> hosts() override
+	{
+		++directoryQueries;
+		if (delayMs > 0)
+		{
+			QThread::msleep(delayMs);
+		}
+		++completedQueries;
+		if (directoryAvailable == false)
+		{
+			return std::nullopt;
+		}
+		return objects;
+	}
+
+	std::optional<QList<QHostAddress>> lookupHost(const QString& name) override
+	{
+		const auto it = dns.constFind(name);
+		if (it == dns.constEnd())
+		{
+			return std::nullopt;
+		}
+		return *it;
+	}
+
+	QString lookupAddress(const QHostAddress& address) override
+	{
+		return ptr.value(address.toString());
+	}
+
+	DirectoryObject& addHost(const QString& name, const QString& hostAddress, bool authoritative = true)
+	{
+		DirectoryObject object(DirectoryObject::Type::Host, name, hostAddress, {}, {}, QUuid::createUuid());
+		object.setAddressAuthoritative(authoritative);
+		objects.append(object);
+		return objects.last();
+	}
+
+	DirectoryObjectList objects;
+	QHash<QString, QList<QHostAddress>> dns;
+	QHash<QString, QString> ptr;
+	bool directoryAvailable = true;
+	int directoryQueries = 0;
+	int completedQueries = 0;
+	int delayMs = 0;
+};
+
+
+
+class PkiEnrollmentServerTest : public QObject
+{
+	Q_OBJECT
+private:
+	MemorySecretStorage m_storage;
+	QDateTime m_now;
+	FakeResolver m_resolver;
+	PkiEnrollmentHandler::Settings m_settings;
+
+	PkiAuthority authority()
+	{
+		return PkiAuthority([this]() { return m_now; });
+	}
+
+	PkiEnrollmentHandler::Clock clock()
+	{
+		return [this]() { return m_now; };
+	}
+
+	static QHostAddress address(const char* text)
+	{
+		return QHostAddress(QString::fromLatin1(text));
+	}
+
+	static QByteArray vector(const QString& name)
+	{
+		QFile file(QStringLiteral(":/pki-enrollment/") + name);
+		return file.open(QFile::ReadOnly) ? file.readAll() : QByteArray{};
+	}
+
+	void setupCa(PkiState::Policy policy = PkiState::Policy::Auto, bool open = true)
+	{
+		auto pki = authority();
+		QVERIFY(pki.createCa({QStringLiteral("Test School"), QStringLiteral("Test Org")}).has_value());
+		QVERIFY(pki.updateState([&](PkiState& state) {
+			state.policy = policy;
+			state.openUntil = open ? m_now.toSecsSinceEpoch() + Day : 0;
+			return true;
+		}));
+	}
+
+	QByteArray token()
+	{
+		auto pki = authority();
+		return pki.createEnrollmentToken().value_or(QByteArray{});
+	}
+
+	struct Key
+	{
+		PrivateKey key;
+		CertificateRequest csr;
+	};
+
+	static Key newKey(KeyAlgorithm algorithm = KeyAlgorithm::EcP256, int rsaBits = PrivateKey::DefaultRsaBits)
+	{
+		auto key = PrivateKey::generate(algorithm, rsaBits);
+		if (key.has_value() == false)
+		{
+			return {};
+		}
+		auto csr = CertificateRequest::create(*key, QStringLiteral("ignored"));
+		return {std::move(*key), csr.value_or(CertificateRequest{})};
+	}
+
+	static QByteArray enrollBody(const QByteArray& token, const QString& hostname, const CertificateRequest& csr)
+	{
+		return Protocol::EnrollRequest{token, hostname, csr.toPem()}.toJson();
+	}
+
+	static std::optional<Protocol::IssuanceResponse> issuance(const PkiEnrollmentHandler::Response& response,
+															  Protocol::Endpoint endpoint)
+	{
+		if (response.status != 200)
+		{
+			return std::nullopt;
+		}
+		const auto object = Protocol::parseJsonObject(response.body, Protocol::MaximumResponseBodySize);
+		return object.has_value() ? Protocol::IssuanceResponse::fromJson(*object, endpoint) : std::nullopt;
+	}
+
+	static QString errorCode(const PkiEnrollmentHandler::Response& response)
+	{
+		const auto object = Protocol::parseJsonObject(response.body, Protocol::MaximumResponseBodySize);
+		const auto code = object.has_value() ? Protocol::parseErrorDocument(*object) : std::nullopt;
+		return code.has_value() ? Protocol::errorCodeName(*code) : QString{};
+	}
+
+	// a known host: pc01.school.example at 10.0.0.5 (static address in the directory)
+	void addKnownHost()
+	{
+		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("10.0.0.5")).setDnsHostName(QStringLiteral("pc01.school.example"));
+	}
+
+	PkiRequest storedRequest(int number)
+	{
+		auto pki = authority();
+		auto store = pki.requestStore();
+		const auto* request = store.has_value() ? store->requestByNumber(number) : nullptr;
+		return request ? *request : PkiRequest{};
+	}
+
+	std::optional<PkiRequestStore> store()
+	{
+		auto pki = authority();
+		return pki.requestStore();
+	}
+
+	// renewal request signed with the current key
+	static QByteArray renewBody(const QByteArray& nonce, const Certificate& certificate, const PrivateKey& currentKey,
+								const CertificateRequest& csr)
+	{
+		const auto message = Protocol::renewalSignatureMessage(nonce, csr.toDer(), certificate.toDer());
+		const auto signature = message.has_value() ? currentKey.sign(*message) : std::nullopt;
+		return Protocol::RenewRequest{certificate.toPem(), csr.toPem(), nonce, signature.value_or(QByteArray{})}.toJson();
+	}
+
+	static QByteArray nonce(PkiEnrollmentHandler& handler, const QHostAddress& source)
+	{
+		const auto response = handler.challenge(source);
+		const auto object = Protocol::parseJsonObject(response.body, Protocol::MaximumResponseBodySize);
+		const auto challenge = object.has_value() ? Protocol::ChallengeResponse::fromJson(*object) : std::nullopt;
+		return challenge.has_value() ? challenge->nonce : QByteArray{};
+	}
+
+	// certificate of the CA for pc01 with the given key
+	std::optional<PkiAuthority::IssueResult> issueFor(const PrivateKey& key, const QStringList& dnsNames,
+													  const QList<QHostAddress>& ipAddresses = {})
+	{
+		PkiAuthority::IssueRequest request;
+		request.kind = PkiAuthority::IssueKind::New;
+		request.request = CertificateRequest::create(key, QStringLiteral("x")).value_or(CertificateRequest{});
+		request.dnsNames = dnsNames;
+		request.ipAddresses = ipAddresses;
+		request.sourceAddress = address("10.0.0.5");
+		request.approver = QStringLiteral("admin");
+		auto pki = authority();
+		return pki.issue(request);
+	}
+
+private Q_SLOTS:
+	void init()
+	{
+		m_storage.m_secrets.clear();
+		m_storage.m_unreadable.clear();
+		m_storage.m_failWrites = false;
+		SecretStore::setTestBackend(&m_storage, VeyonCore::InitializationFlag::SecretStore);
+		m_now = QDateTime::fromSecsSinceEpoch(1798761600, QTimeZone::UTC);
+		m_resolver = FakeResolver{};
+		m_settings = {};
+	}
+
+	void cleanup()
+	{
+		SecretStore::setTestBackend(nullptr, VeyonCore::InitializationFlags());
+	}
+
+	// --- enrollment token (06-pki.md §5), vectors of data/pki-enrollment/tokens.json ---
+
+	void tokenVectors()
+	{
+		const auto document = QJsonDocument::fromJson(vector(QStringLiteral("tokens.json"))).object();
+		const auto tokenKey = PrivateKey::fromPkcs8Pem(vector(QStringLiteral("token-signing-key.pem")));
+		const auto caCertificate = Certificate::fromPem(vector(QStringLiteral("ca-certificate.pem")));
+		QVERIFY(tokenKey.has_value());
+		QVERIFY(caCertificate.has_value());
+		QCOMPARE(PkiEnrollmentToken::keyId(tokenKey->publicKey()), document[QStringLiteral("kid")].toString());
+		QCOMPARE(PkiEnrollmentToken::subject(*caCertificate), document[QStringLiteral("sub")].toString());
+
+		const auto generation = document[QStringLiteral("tokenGeneration")].toInteger();
+		const auto tokens = document[QStringLiteral("tokens")].toArray();
+		QVERIFY(tokens.size() >= 30);
+		for (const auto& value : tokens)
+		{
+			const auto testCase = value.toObject();
+			const auto name = testCase[QStringLiteral("name")].toString();
+			const auto claims = PkiEnrollmentToken::verify(testCase[QStringLiteral("token")].toString().toLatin1(),
+														   tokenKey->publicKey(), *caCertificate, generation,
+														   testCase[QStringLiteral("now")].toInteger());
+			const auto expected = testCase[QStringLiteral("expect")].toString() == QLatin1String("valid");
+			if (claims.has_value() != expected)
+			{
+				QFAIL(qPrintable(QStringLiteral("token vector %1").arg(name)));
+			}
+		}
+	}
+
+	void tokenRoundTrip()
+	{
+		const auto tokenKey = PrivateKey::generate(KeyAlgorithm::Ed25519);
+		const auto caCertificate = Certificate::fromPem(vector(QStringLiteral("ca-certificate.pem")));
+		QVERIFY(tokenKey.has_value() && caCertificate.has_value());
+
+		const qint64 now = 1798761600;
+		const auto token = PkiEnrollmentToken::create(*tokenKey, *caCertificate, 7, now, now + Day);
+		QVERIFY(token.has_value());
+		QVERIFY(Protocol::isTokenSyntaxValid(*token));
+
+		const auto claims = PkiEnrollmentToken::verify(*token, tokenKey->publicKey(), *caCertificate, 7, now);
+		QVERIFY(claims.has_value());
+		QCOMPARE(claims->generation, 7);
+		QCOMPARE(claims->expiresAt, now + Day);
+		QCOMPARE(claims->jti.size(), 32);
+
+		// generation, key, time
+		QVERIFY(PkiEnrollmentToken::verify(*token, tokenKey->publicKey(), *caCertificate, 8, now).has_value() == false);
+		const auto otherKey = PrivateKey::generate(KeyAlgorithm::Ed25519);
+		QVERIFY(PkiEnrollmentToken::verify(*token, otherKey->publicKey(), *caCertificate, 7, now).has_value() == false);
+		QVERIFY(PkiEnrollmentToken::verify(*token, tokenKey->publicKey(), *caCertificate, 7,
+										   now + Day + PkiEnrollmentToken::ClockLeewaySeconds)
+					.has_value() == false);
+
+		// only Ed25519 keys, exp after now
+		const auto ecKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		QVERIFY(PkiEnrollmentToken::create(*ecKey, *caCertificate, 7, now, now + Day).has_value() == false);
+		QVERIFY(PkiEnrollmentToken::create(*tokenKey, *caCertificate, 7, now, now).has_value() == false);
+	}
+
+	// --- request store (pki/requests) ---
+
+	void requestStoreRoundTrip()
+	{
+		PkiRequestStore store;
+		const auto spki = QString(64, QLatin1Char('a'));
+		const auto id = store.requestId(spki);
+		QCOMPARE(id.size(), Protocol::RequestIdSize);
+		QVERIFY(Protocol::isValidRequestId(id));
+		QCOMPARE(store.requestId(spki), id);
+		QVERIFY(store.requestId(QString(64, QLatin1Char('b'))) != id);
+
+		PkiRequest request;
+		request.idHash = PkiRequestStore::idHash(id);
+		request.hostname = QStringLiteral("pc01.school.example");
+		request.dnsNames = {request.hostname};
+		request.sourceAddress = QStringLiteral("10.0.0.5");
+		request.csr = newKey().csr.toPem();
+		request.spki = spki;
+		request.createdAt = 1798761600;
+		request.stateChangedAt = request.createdAt;
+		const auto number = store.addRequest(request);
+		QVERIFY(number.has_value());
+
+		QVERIFY(store.addPreApproval({QStringLiteral("pc02.school.example"), QStringLiteral("admin"), 1798761600,
+									  1798761600 + PkiRequestStore::PreApprovalLifetimeSeconds}));
+		store.addRenewal({{QStringLiteral("pc03.school.example")}, QStringLiteral("10.0.0.7"), 1798761600});
+
+		const auto json = store.toJson();
+		auto parsed = PkiRequestStore::parse(json);
+		QVERIFY(parsed.has_value());
+		QCOMPARE(parsed->toJson(), json);
+		QCOMPARE(parsed->requestId(spki), id);
+		QVERIFY(parsed->requestByIdHash(PkiRequestStore::idHash(id)) != nullptr);
+		QCOMPARE(parsed->requestByNumber(*number)->hostname, request.hostname);
+		QCOMPARE(parsed->preApprovals().size(), 1);
+		QCOMPARE(parsed->renewals().size(), 1);
+
+		// strict parser
+		QVERIFY(PkiRequestStore::parse(QByteArray("{}")).has_value() == false);
+		QVERIFY(PkiRequestStore::parse(QByteArray("[]")).has_value() == false);
+		auto document = QJsonDocument::fromJson(json).object();
+		document[QStringLiteral("v")] = 2;
+		QVERIFY(PkiRequestStore::parse(QJsonDocument(document).toJson()).has_value() == false);
+		document = QJsonDocument::fromJson(json).object();
+		document[QStringLiteral("extra")] = 1;
+		QVERIFY(PkiRequestStore::parse(QJsonDocument(document).toJson()).has_value() == false);
+	}
+
+	void requestStoreLimits()
+	{
+		PkiRequestStore store;
+		const auto csr = newKey().csr.toPem();
+		const auto add = [&](int index, const QString& source) {
+			PkiRequest request;
+			request.spki = QStringLiteral("%1").arg(index, 64, 16, QLatin1Char('0'));
+			request.idHash = PkiRequestStore::idHash(store.requestId(request.spki));
+			request.hostname = QStringLiteral("pc%1.school.example").arg(index);
+			request.dnsNames = {request.hostname};
+			request.sourceAddress = source;
+			request.csr = csr;
+			request.createdAt = 1798761600;
+			request.stateChangedAt = request.createdAt;
+			return store.addRequest(request);
+		};
+
+		for (int i = 0; i < PkiRequestStore::MaximumPendingRequestsPerSource; ++i)
+		{
+			QVERIFY(add(i, QStringLiteral("10.0.0.5")).has_value());
+		}
+		QVERIFY(add(100, QStringLiteral("10.0.0.5")).has_value() == false);
+		QVERIFY(add(101, QStringLiteral("10.0.0.6")).has_value());
+		QCOMPARE(store.pendingCountForSource(QStringLiteral("10.0.0.5")), PkiRequestStore::MaximumPendingRequestsPerSource);
+
+		// pending requests expire after 14 days, final ones are removed after 30 days
+		store.applyExpiry(1798761600 + PkiRequestStore::PendingLifetimeSeconds + 1);
+		QCOMPARE(store.pendingCount(), 0);
+		QCOMPARE(store.requests().constFirst().state, PkiRequest::State::Expired);
+		store.applyExpiry(1798761600 + PkiRequestStore::PendingLifetimeSeconds + PkiRequestStore::FinalRetentionSeconds + 2);
+		QCOMPARE(store.requests().size(), 0);
+	}
+
+	void requestStorePreApprovals()
+	{
+		PkiRequestStore store;
+		const qint64 now = 1798761600;
+		QVERIFY(store.addPreApproval({QStringLiteral("pc01.school.example"), QStringLiteral("admin"), now,
+									  now + PkiRequestStore::PreApprovalLifetimeSeconds}));
+		QVERIFY(store.takePreApproval({QStringLiteral("pc02.school.example")}, now).has_value() == false);
+		QVERIFY(store.takePreApproval({QStringLiteral("pc01.school.example")},
+									  now + PkiRequestStore::PreApprovalLifetimeSeconds + 1)
+					.has_value() == false);
+		QVERIFY(store.addPreApproval({QStringLiteral("pc01.school.example"), QStringLiteral("admin"), now,
+									  now + PkiRequestStore::PreApprovalLifetimeSeconds}));
+		const auto taken = store.takePreApproval({QStringLiteral("pc01.school.example"), QStringLiteral("10.0.0.5")}, now);
+		QVERIFY(taken.has_value());
+		QCOMPARE(taken->approver, QStringLiteral("admin"));
+		// one-time
+		QVERIFY(store.takePreApproval({QStringLiteral("pc01.school.example")}, now).has_value() == false);
+	}
+
+	// --- name binding (06-pki.md §7) ---
+
+	void nameBindingStaticAddress()
+	{
+		addKnownHost();
+		const auto result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {});
+		QVERIFY(result.known);
+		QCOMPARE(result.dnsNames, QStringList({QStringLiteral("pc01.school.example"), QStringLiteral("pc01")}));
+		QCOMPARE(result.ipAddresses, QList<QHostAddress>{address("10.0.0.5")});
+		QCOMPARE(result.nameSource, PkiIssueLogEntry::NameSource::Directory);
+
+		// IPv4-mapped source address
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("::ffff:10.0.0.5"), {}).known);
+
+		// the claimed name at another address
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.6"), {}).known == false);
+
+		// the static address identifies the host (directory entries often have display names): the
+		// names come from the directory, never from the claim
+		const auto other = PkiNameBinding::bind(m_resolver, QStringLiteral("pc02"), address("10.0.0.5"), {});
+		QVERIFY(other.known);
+		QCOMPARE(other.dnsNames, result.dnsNames);
+
+		// ... unless the claimed name belongs to another entry
+		m_resolver.addHost(QStringLiteral("pc02"), QStringLiteral("10.0.0.6"));
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc02"), address("10.0.0.5"), {}).known == false);
+	}
+
+	void nameBindingNotAuthoritative()
+	{
+		// network scan results don't identify a host
+		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("10.0.0.5"), false);
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {}).known == false);
+	}
+
+	void nameBindingDnsName()
+	{
+		m_resolver.addHost(QStringLiteral("Room 1 PC 1"), QStringLiteral("pc01.school.example"));
+		m_resolver.dns.insert(QStringLiteral("pc01.school.example"), {address("10.0.0.5")});
+
+		auto result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.5"), {});
+		QVERIFY(result.known);
+		QCOMPARE(result.dnsNames, QStringList{QStringLiteral("pc01.school.example")});
+		QVERIFY(result.ipAddresses.isEmpty());
+		QCOMPARE(result.nameSource, PkiIssueLogEntry::NameSource::Dns);
+
+		// DNS doesn't point to the source
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.9"), {}).known == false);
+
+		// DNS failure
+		m_resolver.dns.clear();
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.5"), {}).known == false);
+	}
+
+	void nameBindingMulticastDns()
+	{
+		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("pc01.local"));
+		m_resolver.dns.insert(QStringLiteral("pc01.local"), {address("10.0.0.5")});
+
+		QVERIFY(PkiNameBinding::normalizedHostname(QStringLiteral("pc01.local"), false).isEmpty());
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {}).known == false);
+
+		PkiNameBinding::Options options;
+		options.allowMulticastDns = true;
+		const auto result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.local"), address("10.0.0.5"), options);
+		QVERIFY(result.known);
+		QCOMPARE(result.nameSource, PkiIssueLogEntry::NameSource::MulticastDns);
+	}
+
+	void nameBindingReverseDns()
+	{
+		addKnownHost();
+		m_resolver.ptr.insert(QStringLiteral("10.0.0.5"), QStringLiteral("host-5.dhcp.school.example"));
+		m_resolver.dns.insert(QStringLiteral("host-5.dhcp.school.example"), {address("10.0.0.5")});
+
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {})
+					.dnsNames.contains(QStringLiteral("host-5.dhcp.school.example")) == false);
+
+		PkiNameBinding::Options options;
+		options.allowReverseDns = true;
+		auto result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), options);
+		QVERIFY(result.dnsNames.contains(QStringLiteral("host-5.dhcp.school.example")));
+		QCOMPARE(result.nameSource, PkiIssueLogEntry::NameSource::ReverseDns);
+
+		// not forward-confirmed
+		m_resolver.dns.insert(QStringLiteral("host-5.dhcp.school.example"), {address("10.0.0.99")});
+		result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), options);
+		QVERIFY(result.dnsNames.contains(QStringLiteral("host-5.dhcp.school.example")) == false);
+	}
+
+	void nameBindingAmbiguous()
+	{
+		// the claimed name belongs to another entry than the address
+		addKnownHost();
+		m_resolver.addHost(QStringLiteral("pc01.school.example"), QStringLiteral("10.0.0.6"));
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.5"), {}).known == false);
+
+		// two entries with the same address
+		m_resolver = FakeResolver{};
+		addKnownHost();
+		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("10.0.0.5"));
+		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {}).known == false);
+	}
+
+	void nameBindingDisplayNames()
+	{
+		// a display name repeated in another room is no DNS SAN (06-pki.md §7 step 4)
+		addKnownHost();
+		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("10.0.1.5")).setDnsHostName(QStringLiteral("pc01.room2.school.example"));
+		auto result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.5"), {});
+		QVERIFY(result.known);
+		QCOMPARE(result.dnsNames, QStringList{QStringLiteral("pc01.school.example")});
+
+		// ... and neither is a display name that is another host's DNS name
+		m_resolver = FakeResolver{};
+		m_resolver.addHost(QStringLiteral("server.school.example"), QStringLiteral("10.0.0.5"))
+			.setDnsHostName(QStringLiteral("pc01.school.example"));
+		m_resolver.addHost(QStringLiteral("Server"), QStringLiteral("server.school.example"));
+		result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.5"), {});
+		QVERIFY(result.known);
+		QCOMPARE(result.dnsNames, QStringList{QStringLiteral("pc01.school.example")});
+		QVERIFY(PkiNameBinding::isStaticAddress(m_resolver, {QStringLiteral("server.school.example")}, address("10.0.0.5"), {})
+					.value_or(true) == false);
+
+		// ... nor a single label that is the first label of another host's FQDN
+		m_resolver = FakeResolver{};
+		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("10.0.0.5"));
+		m_resolver.addHost(QStringLiteral("Other"), QStringLiteral("10.0.1.5")).setDnsHostName(QStringLiteral("pc01.school.example"));
+		result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc02"), address("10.0.0.5"), {});
+		QVERIFY(result.known);
+		QVERIFY(result.dnsNames.isEmpty());
+		QCOMPARE(result.ipAddresses, QList<QHostAddress>{address("10.0.0.5")});
+
+		// the first label of a declared DNS name matches the claimed hostname
+		m_resolver = FakeResolver{};
+		m_resolver.addHost(QStringLiteral("Room 1 PC 1"), QStringLiteral("pc01.school.example"));
+		m_resolver.dns.insert(QStringLiteral("pc01.school.example"), {address("10.0.0.5")});
+		result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {});
+		QVERIFY(result.known);
+		QCOMPARE(result.dnsNames, QStringList{QStringLiteral("pc01.school.example")});
+
+		// one directory query per binding
+		m_resolver.directoryQueries = 0;
+		(void)PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {});
+		QCOMPARE(m_resolver.directoryQueries, 1);
+	}
+
+	void nameBindingDirectoryUnavailable()
+	{
+		addKnownHost();
+		m_resolver.directoryAvailable = false;
+		const auto result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {});
+		QVERIFY(result.known == false);
+		QVERIFY(result.directoryUnavailable);
+		QCOMPARE(result.dnsNames, QStringList{QStringLiteral("pc01")});
+	}
+
+	void normalizedHostname_data()
+	{
+		QTest::addColumn<QString>("hostname");
+		QTest::addColumn<QString>("expected");
+		QTest::newRow("plain") << QStringLiteral("PC01.School.Example") << QStringLiteral("pc01.school.example");
+		QTest::newRow("trailing dot") << QStringLiteral("pc01.school.example.") << QStringLiteral("pc01.school.example");
+		QTest::newRow("idn") << QStringLiteral("bücherei.example") << QStringLiteral("xn--bcherei-n2a.example");
+		QTest::newRow("localhost") << QStringLiteral("localhost") << QString();
+		QTest::newRow("sub.localhost") << QStringLiteral("a.localhost") << QString();
+		QTest::newRow("ipv4") << QStringLiteral("10.0.0.5") << QString();
+		QTest::newRow("ipv6") << QStringLiteral("::1") << QString();
+		QTest::newRow("underscore") << QStringLiteral("pc_01") << QString();
+		QTest::newRow("empty") << QString() << QString();
+		QTest::newRow("too long") << QString(254, QLatin1Char('a')) << QString();
+		QTest::newRow("wildcard") << QStringLiteral("*.school.example") << QString();
+	}
+
+	void normalizedHostname()
+	{
+		QFETCH(QString, hostname);
+		QFETCH(QString, expected);
+		QCOMPARE(PkiNameBinding::normalizedHostname(hostname, false), expected);
+	}
+
+	// --- handler: POST /enroll and GET /requests/<id> ---
+
+	void status()
+	{
+		setupCa(PkiState::Policy::Approve);
+		auto pki = authority();
+		PkiEnrollmentHandler statusHandler(pki, m_resolver, m_settings, clock());
+		const auto response = statusHandler.status();
+		QCOMPARE(response.status, 200);
+		const auto object = Protocol::parseJsonObject(response.body, Protocol::MaximumResponseBodySize);
+		const auto status = object.has_value() ? Protocol::StatusResponse::fromJson(*object) : std::nullopt;
+		QVERIFY(status.has_value());
+		QCOMPARE(status->policy, QStringLiteral("Approve"));
+		QCOMPARE(Certificate::fromPem(status->caCertificates)->toDer(), pki.caCertificate()->toDer());
+	}
+
+	void enrollMalformed()
+	{
+		setupCa();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto source = address("10.0.0.5");
+		const auto validToken = token();
+
+		QCOMPARE(handler.enroll("{", source).status, 400);
+		QCOMPARE(handler.enroll("[]", source).status, 400);
+		QCOMPARE(handler.enroll(enrollBody(validToken, QStringLiteral("localhost"), newKey().csr), source).status, 400);
+		QCOMPARE(handler.enroll(enrollBody(validToken, QStringLiteral("10.0.0.5"), newKey().csr), source).status, 400);
+
+		// key policy: Ed25519 reserved, RSA below 3072 bits
+		QCOMPARE(handler.enroll(Protocol::EnrollRequest{validToken, QStringLiteral("pc01"), vector(QStringLiteral("csr-ed25519.pem"))}.toJson(),
+								source)
+					 .status,
+				 400);
+		QCOMPARE(handler.enroll(Protocol::EnrollRequest{validToken, QStringLiteral("pc01"), vector(QStringLiteral("csr-rsa2048.pem"))}.toJson(),
+								source)
+					 .status,
+				 400);
+		QVERIFY(store()->requests().isEmpty());
+	}
+
+	void enrollInvalidToken()
+	{
+		setupCa();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+
+		const auto response = handler.enroll(enrollBody("a.b.c", QStringLiteral("pc01"), newKey().csr), address("10.0.0.5"));
+		QCOMPARE(response.status, 401);
+		QCOMPARE(errorCode(response), QStringLiteral("invalid-token"));
+		QVERIFY(response.authFailed);
+		QVERIFY(response.authSucceeded == false);
+
+		// a token of an earlier generation (window reopened with "new token")
+		const auto oldToken = token();
+		QVERIFY(pki.updateState([](PkiState& state) {
+			++state.tokenGeneration;
+			return true;
+		}));
+		QCOMPARE(handler.enroll(enrollBody(oldToken, QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")).status, 401);
+	}
+
+	void enrollClosed()
+	{
+		setupCa(PkiState::Policy::Auto);
+		const auto validToken = token();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+
+		QVERIFY(pki.updateState([](PkiState& state) {
+			state.policy = PkiState::Policy::Closed;
+			return true;
+		}));
+		auto response = handler.enroll(enrollBody(validToken, QStringLiteral("pc01"), newKey().csr), address("10.0.0.5"));
+		QCOMPARE(response.status, 403);
+		QCOMPARE(errorCode(response), QStringLiteral("enrollment-closed"));
+		QVERIFY(response.authFailed == false);
+
+		// window closed, policy Auto
+		QVERIFY(pki.updateState([](PkiState& state) {
+			state.policy = PkiState::Policy::Auto;
+			state.openUntil = 0;
+			return true;
+		}));
+		response = handler.enroll(enrollBody(validToken, QStringLiteral("pc01"), newKey().csr), address("10.0.0.5"));
+		QCOMPARE(response.status, 403);
+	}
+
+	void enrollAutoKnownHost()
+	{
+		setupCa(PkiState::Policy::Auto);
+		addKnownHost();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto key = newKey();
+		const auto body = enrollBody(token(), QStringLiteral("pc01"), key.csr);
+
+		const auto response = issuance(handler.enroll(body, address("10.0.0.5")), Protocol::Endpoint::Enroll);
+		QVERIFY(response.has_value());
+		QCOMPARE(response->state, Protocol::State::Issued);
+		QVERIFY(handler.enroll(body, address("10.0.0.5")).authSucceeded);
+		const auto chain = Certificate::chainFromPem(response->certificateChain);
+		QVERIFY(chain.has_value() && chain->size() == 2);
+		QCOMPARE(chain->at(0).dnsNames(), QStringList({QStringLiteral("pc01.school.example"), QStringLiteral("pc01")}));
+		QCOMPARE(chain->at(0).ipAddresses(), QList<QHostAddress>{address("10.0.0.5")});
+		QVERIFY(chain->at(0).publicKey() == key.csr.publicKey());
+		QVERIFY(chain->at(0).isSignedBy(pki.caCertificate()->publicKey()));
+
+		const auto log = pki.issueLog();
+		QCOMPARE(log->entries().size(), 1);
+		QCOMPARE(log->entries().constFirst().approver, QStringLiteral("auto"));
+
+		// lost response: the same request gets the same chain (WP11c F14), also with the window closed
+		QVERIFY(pki.updateState([](PkiState& state) {
+			state.openUntil = 0;
+			return true;
+		}));
+		const auto repeated = issuance(handler.enroll(body, address("10.0.0.5")), Protocol::Endpoint::Enroll);
+		QVERIFY(repeated.has_value());
+		QCOMPARE(repeated->state, Protocol::State::Issued);
+		QCOMPARE(repeated->certificateChain, response->certificateChain);
+		QCOMPARE(pki.issueLog()->entries().size(), 1);
+
+		// after the chain retention, the requester starts over with a new key
+		m_now = m_now.addSecs(PkiRequestStore::ChainRetentionSeconds + 1);
+		QVERIFY(pki.updateState([this](PkiState& state) {
+			state.openUntil = m_now.toSecsSinceEpoch() + Day;
+			return true;
+		}));
+		const auto late = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), key.csr), address("10.0.0.5")),
+								   Protocol::Endpoint::Enroll);
+		QVERIFY(late.has_value());
+		QCOMPARE(late->state, Protocol::State::Denied);
+	}
+
+	void enrollUnknownHostPending()
+	{
+		setupCa(PkiState::Policy::Auto);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto key = newKey();
+		const auto body = enrollBody(token(), QStringLiteral("pc09.school.example"), key.csr);
+
+		const auto response = issuance(handler.enroll(body, address("10.0.0.9")), Protocol::Endpoint::Enroll);
+		QVERIFY(response.has_value());
+		QCOMPARE(response->state, Protocol::State::Pending);
+		QVERIFY(Protocol::isValidRequestId(response->id));
+		QVERIFY(pki.issueLog()->entries().isEmpty());
+
+		const auto request = storedRequest(1);
+		QCOMPARE(request.state, PkiRequest::State::Pending);
+		QCOMPARE(request.kind, PkiRequest::Kind::New);
+		QVERIFY(request.known == false);
+		QCOMPARE(request.dnsNames, QStringList{QStringLiteral("pc09.school.example")});
+		QVERIFY(request.ipAddresses.isEmpty());
+		QCOMPARE(request.sourceAddress, QStringLiteral("10.0.0.9"));
+		QVERIFY(request.idHash != response->id);
+
+		// polling and repeated requests get the same id
+		QCOMPARE(issuance(handler.request(response->id, address("10.0.0.9")), Protocol::Endpoint::Request)->state,
+				 Protocol::State::Pending);
+		QCOMPARE(issuance(handler.enroll(body, address("10.0.0.9")), Protocol::Endpoint::Enroll)->id, response->id);
+		QCOMPARE(store()->requests().size(), 1);
+
+		// unknown ids
+		QCOMPARE(handler.request(QString(32, QLatin1Char('0')), address("10.0.0.9")).status, 404);
+		QCOMPARE(handler.request(QStringLiteral("../status"), address("10.0.0.9")).status, 404);
+
+		// approved by the admin
+		const auto approved = pki.approveRequest(1, QStringLiteral("admin"));
+		QVERIFY(approved.has_value());
+		const auto polled = issuance(handler.request(response->id, address("10.0.0.9")), Protocol::Endpoint::Request);
+		QCOMPARE(polled->state, Protocol::State::Issued);
+		QCOMPARE(polled->certificateChain, approved->chainPem);
+		QCOMPARE(Certificate::chainFromPem(polled->certificateChain)->constFirst().dnsNames(),
+				 QStringList{QStringLiteral("pc09.school.example")});
+	}
+
+	void enrollUnknownHostSuggestedAddress()
+	{
+		setupCa(PkiState::Policy::Auto);
+		auto pki = authority();
+		auto settings = m_settings;
+		settings.suggestSourceAddressForUnknownHosts = true;
+		PkiEnrollmentHandler handler(pki, m_resolver, settings, clock());
+
+		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc09"), newKey().csr),
+													  address("::ffff:10.0.0.9")),
+									   Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Pending);
+		const auto request = storedRequest(1);
+		QVERIFY(request.known == false);
+		QCOMPARE(request.dnsNames, QStringList{QStringLiteral("pc09")});
+		QCOMPARE(request.ipAddresses, QStringList{QStringLiteral("10.0.0.9")});
+
+		const auto approved = pki.approveRequest(1, QStringLiteral("admin"));
+		QVERIFY(approved.has_value());
+		QCOMPARE(Certificate::chainFromPem(approved->chainPem)->constFirst().ipAddresses(),
+				 QList<QHostAddress>{address("10.0.0.9")});
+	}
+
+	void enrollApprovePolicy()
+	{
+		setupCa(PkiState::Policy::Approve);
+		addKnownHost();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+
+		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
+									   Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Pending);
+		const auto request = storedRequest(1);
+		QVERIFY(request.known);
+		QCOMPARE(request.ipAddresses, QStringList{QStringLiteral("10.0.0.5")});
+
+		QVERIFY(pki.denyRequest(1, QStringLiteral("admin")));
+		QCOMPARE(issuance(handler.request(response->id, address("10.0.0.5")), Protocol::Endpoint::Request)->state,
+				 Protocol::State::Denied);
+	}
+
+	void enrollPendingExpires()
+	{
+		setupCa(PkiState::Policy::Approve);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
+									   Protocol::Endpoint::Enroll);
+		m_now = m_now.addSecs(PkiRequestStore::PendingLifetimeSeconds + 1);
+		QCOMPARE(issuance(handler.request(response->id, address("10.0.0.5")), Protocol::Endpoint::Request)->state,
+				 Protocol::State::Expired);
+	}
+
+	void enrollReplace()
+	{
+		// the names have a certificate: never automatic (WP11c F5), the approval revokes the old one
+		setupCa(PkiState::Policy::Auto);
+		addKnownHost();
+		const auto oldKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto old = issueFor(*oldKey, {QStringLiteral("pc01.school.example")});
+		QVERIFY(old.has_value());
+
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
+									   Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Pending);
+		const auto request = storedRequest(1);
+		QCOMPARE(request.kind, PkiRequest::Kind::Replace);
+		QCOMPARE(request.affectedSerials, QStringList{old->entry.serial});
+
+		const auto approved = pki.approveRequest(1, QStringLiteral("admin"));
+		QVERIFY(approved.has_value());
+		QCOMPARE(approved->revokedSerials, QStringList{old->entry.serial});
+	}
+
+	void enrollPreApproval()
+	{
+		// "reset host": the next replacement request of the name is issued without a second approval
+		setupCa(PkiState::Policy::Approve);
+		addKnownHost();
+		const auto oldKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto old = issueFor(*oldKey, {QStringLiteral("pc01.school.example")});
+		auto pki = authority();
+		QVERIFY(pki.addPreApproval(QStringLiteral("pc01.school.example"), QStringLiteral("admin")));
+
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+
+		// not for an unknown host claiming the name
+		auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01.school.example"), newKey().csr),
+												address("10.0.0.66")),
+								 Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Pending);
+
+		response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
+							Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Issued);
+		const auto log = pki.issueLog();
+		QCOMPARE(log->entry(old->entry.serial)->state, PkiIssueLogEntry::State::Revoked);
+		QCOMPARE(log->entries().constLast().approver, QStringLiteral("admin"));
+
+		// used up
+		QVERIFY(store()->preApprovals().isEmpty());
+	}
+
+	void enrollCertifiedKey()
+	{
+		// a key with a certificate is refused at submission (WP11c N2)
+		setupCa(PkiState::Policy::Approve);
+		const auto key = PrivateKey::generate(KeyAlgorithm::EcP256);
+		QVERIFY(issueFor(*key, {QStringLiteral("pc01.school.example")}).has_value());
+
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto csr = CertificateRequest::create(*key, QStringLiteral("x"));
+		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc02"), *csr), address("10.0.0.6")),
+									   Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Denied);
+		QVERIFY(store()->requests().isEmpty());
+	}
+
+	void enrollRateLimits()
+	{
+		setupCa(PkiState::Policy::Approve);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto validToken = token();
+
+		// pending requests per source
+		for (int i = 0; i < PkiRequestStore::MaximumPendingRequestsPerSource; ++i)
+		{
+			QCOMPARE(handler.enroll(enrollBody(validToken, QStringLiteral("pc%1").arg(i), newKey().csr), address("10.0.0.5")).status,
+					 200);
+		}
+		auto response = handler.enroll(enrollBody(validToken, QStringLiteral("pcx"), newKey().csr), address("10.0.0.5"));
+		QCOMPARE(response.status, 429);
+		QVERIFY(response.retryAfter > 0);
+
+		// enrollments per source and hour
+		for (int i = PkiRequestStore::MaximumPendingRequestsPerSource + 1;
+			 i < PkiEnrollmentHandler::MaximumEnrollmentsPerSourcePerHour; ++i)
+		{
+			QCOMPARE(handler.enroll(enrollBody(validToken, QStringLiteral("pc%1").arg(i), newKey().csr), address("10.0.0.5")).status,
+					 429);
+		}
+		response = handler.enroll(enrollBody(validToken, QStringLiteral("pcy"), newKey().csr), address("10.0.0.5"));
+		QCOMPARE(response.status, 429);
+		QCOMPARE(errorCode(response), QStringLiteral("rate-limited"));
+
+		// other sources are not affected; the limit ends after an hour
+		QCOMPARE(handler.enroll(enrollBody(validToken, QStringLiteral("pcz"), newKey().csr), address("10.0.0.6")).status, 200);
+		m_now = m_now.addSecs(PkiEnrollmentHandler::HourSeconds + 1);
+		QVERIFY(pki.denyRequest(1, QStringLiteral("admin")));
+		QCOMPARE(handler.enroll(enrollBody(token(), QStringLiteral("pcw"), newKey().csr), address("10.0.0.5")).status, 200);
+	}
+
+	void enrollAutomaticIssuanceLimit()
+	{
+		setupCa(PkiState::Policy::Auto);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto validToken = token();
+
+		// several known hosts behind one address (NAT): only 4 automatic issuances per day
+		for (int i = 0; i < PkiEnrollmentHandler::MaximumAutomaticIssuancesPerSourcePerDay + 1; ++i)
+		{
+			const auto name = QStringLiteral("pc%1").arg(i);
+			m_resolver.addHost(name, QStringLiteral("%1.school.example").arg(name));
+			m_resolver.dns.insert(QStringLiteral("%1.school.example").arg(name), {address("10.0.0.1")});
+			const auto raw = handler.enroll(enrollBody(validToken, name, newKey().csr), address("10.0.0.1"));
+			const auto response = issuance(raw, Protocol::Endpoint::Enroll);
+			if (i < PkiEnrollmentHandler::MaximumAutomaticIssuancesPerSourcePerDay)
+			{
+				QVERIFY(response.has_value());
+				QCOMPARE(response->state, Protocol::State::Issued);
+			}
+			else
+			{
+				// no sticky pending request: retried when the limit has passed
+				QVERIFY(response.has_value() == false);
+				QCOMPARE(raw.status, 429);
+				QVERIFY(raw.retryAfter > 0);
+			}
+		}
+		QVERIFY(store()->pendingCount() == 0);
+	}
+
+	void enrollDirectoryUnavailable()
+	{
+		setupCa(PkiState::Policy::Auto);
+		addKnownHost();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto body = enrollBody(token(), QStringLiteral("pc01"), newKey().csr);
+
+		m_resolver.directoryAvailable = false;
+		const auto response = handler.enroll(body, address("10.0.0.5"));
+		QCOMPARE(response.status, 429);
+		QVERIFY(response.retryAfter > 0);
+		QVERIFY(store()->requests().isEmpty());
+
+		// the retry of the same key is issued once the directory is back
+		m_resolver.directoryAvailable = true;
+		QCOMPARE(issuance(handler.enroll(body, address("10.0.0.5")), Protocol::Endpoint::Enroll)->state, Protocol::State::Issued);
+	}
+
+	void enrollPreApprovalKeptOnFailure()
+	{
+		// a pre-approval is used up by an issued certificate only
+		setupCa(PkiState::Policy::Approve);
+		addKnownHost();
+		auto pki = authority();
+		QVERIFY(pki.addPreApproval(QStringLiteral("pc01.school.example"), QStringLiteral("admin")));
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+
+		m_storage.m_failWrites = true;
+		QVERIFY(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")).status != 200 ||
+				pki.issueLog()->entries().isEmpty());
+		m_storage.m_failWrites = false;
+
+		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
+									   Protocol::Endpoint::Enroll);
+		QVERIFY(response.has_value());
+		QCOMPARE(response->state, Protocol::State::Issued);
+	}
+
+	// --- handler: GET /challenge and POST /renew (06-pki.md §9) ---
+
+	void renew()
+	{
+		setupCa(PkiState::Policy::Closed, false);
+		addKnownHost();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")}, {address("10.0.0.5")});
+		QVERIFY(current.has_value());
+
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto next = newKey();
+		const auto body = renewBody(nonce(handler, address("10.0.0.5")), current->certificate, *currentKey, next.csr);
+
+		// renewal works while enrollment is closed
+		const auto response = issuance(handler.renew(body, address("10.0.0.5")), Protocol::Endpoint::Renew);
+		QVERIFY(response.has_value());
+		QCOMPARE(response->state, Protocol::State::Issued);
+		const auto renewed = Certificate::chainFromPem(response->certificateChain)->constFirst();
+		QVERIFY(renewed.publicKey() == next.csr.publicKey());
+		QCOMPARE(renewed.dnsNames(), QStringList{QStringLiteral("pc01.school.example")});
+		QCOMPARE(renewed.ipAddresses(), QList<QHostAddress>{address("10.0.0.5")});
+		QCOMPARE(pki.issueLog()->entry(current->entry.serial)->state, PkiIssueLogEntry::State::Superseded);
+
+		// the nonce is single-use
+		const auto replay = handler.renew(body, address("10.0.0.5"));
+		QCOMPARE(issuance(replay, Protocol::Endpoint::Renew)->state, Protocol::State::Denied);
+		// no backoff for failures anyone can cause before the proof
+		QVERIFY(replay.authFailed == false);
+
+		// a repeated renewal with the same new key (lost response) gets the stored chain
+		const auto repeated = issuance(
+			handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate, *currentKey, next.csr),
+						  address("10.0.0.5")),
+			Protocol::Endpoint::Renew);
+		QCOMPARE(repeated->state, Protocol::State::Issued);
+		QCOMPARE(repeated->certificateChain, response->certificateChain);
+
+		// another new key for the superseded certificate
+		QCOMPARE(issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate, *currentKey,
+												  newKey().csr),
+										address("10.0.0.5")),
+						  Protocol::Endpoint::Renew)
+					 ->state,
+				 Protocol::State::Denied);
+	}
+
+	void renewWithoutStaticAddress()
+	{
+		// the address is not in the directory (any more): no IP SAN
+		setupCa();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")}, {address("10.0.0.5")});
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate,
+															   *currentKey, newKey().csr),
+													 address("10.0.0.5")),
+									   Protocol::Endpoint::Renew);
+		QCOMPARE(response->state, Protocol::State::Issued);
+		QVERIFY(Certificate::chainFromPem(response->certificateChain)->constFirst().ipAddresses().isEmpty());
+	}
+
+	void renewRefused()
+	{
+		setupCa();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto source = address("10.0.0.5");
+		// backs off only for failed proofs (forged certificate, wrong key)
+		const auto denied = [&](const QByteArray& body, bool proofFailed = false) {
+			const auto response = handler.renew(body, source);
+			const auto result = issuance(response, Protocol::Endpoint::Renew);
+			return response.authFailed == proofFailed && response.authSucceeded == false && result.has_value() &&
+				result->state == Protocol::State::Denied;
+		};
+
+		// unknown nonce
+		QVERIFY(denied(renewBody(QByteArray(Protocol::NonceSize, 'x'), current->certificate, *currentKey, newKey().csr)));
+		// wrong key
+		const auto otherKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		QVERIFY(denied(renewBody(nonce(handler, source), current->certificate, *otherKey, newKey().csr), true));
+		// same key
+		QVERIFY(denied(renewBody(nonce(handler, source), current->certificate, *currentKey,
+								 *CertificateRequest::create(*currentKey, QStringLiteral("x")))));
+		// Ed25519 key
+		const auto ed25519Csr = CertificateRequest::fromPem(vector(QStringLiteral("csr-ed25519.pem")));
+		QVERIFY(ed25519Csr.has_value());
+		QVERIFY(denied(renewBody(nonce(handler, source), current->certificate, *currentKey, *ed25519Csr)));
+		// expired nonce
+		const auto oldNonce = nonce(handler, source);
+		m_now = m_now.addSecs(Protocol::NonceLifetimeSeconds + 1);
+		QVERIFY(denied(renewBody(oldNonce, current->certificate, *currentKey, newKey().csr)));
+		// certificate of another CA (test vectors)
+		const auto otherCaCertificate = Certificate::fromPem(vector(QStringLiteral("host-certificate-ec.pem")));
+		const auto otherCaKey = PrivateKey::fromPkcs8Pem(vector(QStringLiteral("host-key-ec.pem")));
+		QVERIFY(otherCaCertificate.has_value() && otherCaKey.has_value());
+		QVERIFY(denied(renewBody(nonce(handler, source), *otherCaCertificate, *otherCaKey, newKey().csr), true));
+
+		// revoked via TLS/RevokedSerials only (WP11c F9)
+		auto settings = m_settings;
+		settings.configuredRevokedSerials = {current->entry.serial.toUpper()};
+		handler.setSettings(settings);
+		QVERIFY(denied(renewBody(nonce(handler, source), current->certificate, *currentKey, newKey().csr)));
+		handler.setSettings(m_settings);
+
+		// revoked in the issue log
+		QVERIFY(pki.revokeSerial(current->entry.serial).has_value());
+		QVERIFY(denied(renewBody(nonce(handler, source), current->certificate, *currentKey, newKey().csr)));
+
+		// beyond the grace time after notAfter
+		m_now = current->certificate.notAfter().addSecs(PkiEnrollmentHandler::RenewalGraceSeconds + 60);
+		QVERIFY(denied(renewBody(nonce(handler, source), current->certificate, *currentKey, newKey().csr)));
+
+		QCOMPARE(pki.issueLog()->entries().size(), 1);
+	}
+
+	void renewIncompleteIssueLog()
+	{
+		// CA restored without its issue log: renewals of unknown serials are decided by the admin (Q5)
+		setupCa();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
+		auto pki = authority();
+		QVERIFY(m_storage.writeSecret(QLatin1String(PkiAuthority::IssueLogSecret),
+									  Veyon::Crypto::SecureBuffer::fromByteArray(PkiIssueLog{}.toJson())));
+
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		auto response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate,
+														 *currentKey, newKey().csr),
+											   address("10.0.0.5")),
+								 Protocol::Endpoint::Renew);
+		QCOMPARE(response->state, Protocol::State::Denied);
+
+		m_now = m_now.addSecs(Day);
+		QVERIFY(pki.updateState([this](PkiState& state) {
+			state.issueLogIncompleteSince = m_now.toSecsSinceEpoch();
+			return true;
+		}));
+		response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate, *currentKey,
+													newKey().csr),
+										  address("10.0.0.5")),
+							Protocol::Endpoint::Renew);
+		QCOMPARE(response->state, Protocol::State::Pending);
+		const auto request = storedRequest(1);
+		QCOMPARE(request.kind, PkiRequest::Kind::Renew);
+		QCOMPARE(request.renewedSerial, current->entry.serial);
+
+		// the certificate has no IP SAN and the directory no static address: no stale IP SAN
+		QVERIFY(request.ipAddresses.isEmpty());
+
+		// approved as a replacement: the renewed serial is revoked as well (decision Q5)
+		const auto approved = pki.approveRequest(1, QStringLiteral("admin"));
+		QVERIFY(approved.has_value());
+		QVERIFY(approved->revokedSerials.contains(current->entry.serial));
+		QCOMPARE(issuance(handler.request(response->id, address("10.0.0.5")), Protocol::Endpoint::Request)->state,
+				 Protocol::State::Issued);
+
+		// certificates issued after the restore are in the issue log
+		m_now = m_now.addSecs(Day);
+		const auto laterKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto later = issueFor(*laterKey, {QStringLiteral("pc02.school.example")});
+		QVERIFY(later.has_value());
+		QVERIFY(m_storage.writeSecret(QLatin1String(PkiAuthority::IssueLogSecret),
+									  Veyon::Crypto::SecureBuffer::fromByteArray(PkiIssueLog{}.toJson())));
+		response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), later->certificate, *laterKey,
+													newKey().csr),
+										  address("10.0.0.5")),
+							Protocol::Endpoint::Renew);
+		QCOMPARE(response->state, Protocol::State::Denied);
+	}
+
+	void approveExpiredRequest()
+	{
+		setupCa(PkiState::Policy::Approve);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		QCOMPARE(issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc09"), newKey().csr), address("10.0.0.9")),
+						  Protocol::Endpoint::Enroll)
+					 ->state,
+				 Protocol::State::Pending);
+
+		m_now = m_now.addSecs(PkiRequestStore::PendingLifetimeSeconds + 1);
+		QVERIFY(pki.approveRequest(1, QStringLiteral("admin")).has_value() == false);
+		QVERIFY(pki.issueLog()->entries().isEmpty());
+	}
+
+	void challengeLimits()
+	{
+		setupCa();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		QSet<QByteArray> nonces;
+		for (int i = 0; i < PkiEnrollmentHandler::MaximumNoncesPerSource; ++i)
+		{
+			const auto value = nonce(handler, address("10.0.0.5"));
+			QCOMPARE(value.size(), Protocol::NonceSize);
+			nonces.insert(value);
+		}
+		QCOMPARE(nonces.size(), PkiEnrollmentHandler::MaximumNoncesPerSource);
+		QCOMPARE(handler.challenge(address("10.0.0.5")).status, 429);
+		QCOMPARE(handler.challenge(address("10.0.0.6")).status, 200);
+
+		m_now = m_now.addSecs(Protocol::NonceLifetimeSeconds);
+		QCOMPARE(handler.challenge(address("10.0.0.5")).status, 200);
+
+		// a full table is not flushed by other addresses
+		const auto renewing = nonce(handler, address("10.0.0.6"));
+		for (int i = 0; handler.challenge(QHostAddress(quint32(0x0a010000 + i))).status == 200; ++i)
+		{
+			QVERIFY(i < PkiEnrollmentHandler::MaximumNonces);
+		}
+		QCOMPARE(handler.challenge(address("10.0.0.7")).status, 429);
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
+		QCOMPARE(issuance(handler.renew(renewBody(renewing, current->certificate, *currentKey, newKey().csr), address("10.0.0.6")),
+						  Protocol::Endpoint::Renew)
+					 ->state,
+				 Protocol::State::Issued);
+	}
+
+	// --- HTTPS server (loopback) ---
+
+	void server()
+	{
+		// the TLS peer checks the certificate against the real time
+		m_now = QDateTime::currentDateTimeUtc();
+		setupCa(PkiState::Policy::Approve);
+		auto pki = authority();
+		const auto serverKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto serverCertificate = issueFor(*serverKey, {QStringLiteral("localhost")}, {address("127.0.0.1")});
+		QVERIFY(serverCertificate.has_value());
+
+		const auto chain = QSslCertificate::fromData(serverCertificate->chainPem, QSsl::Pem);
+		const QSslKey sslKey(serverKey->toPkcs8Pem()->toUnprotectedByteArray(), QSsl::Ec, QSsl::Pem);
+		QVERIFY(sslKey.isNull() == false);
+
+		PkiEnrollmentServer server(m_resolver, m_settings, clock());
+		QVERIFY(server.start(QHostAddress::LocalHost, 0, chain, sslKey));
+		QVERIFY(server.serverPort() != 0);
+
+		QNetworkAccessManager network;
+		auto sslConfiguration = QSslConfiguration::defaultConfiguration();
+		sslConfiguration.setCaCertificates({chain.constLast()});
+		sslConfiguration.setProtocol(QSsl::TlsV1_3OrLater);
+
+		const auto url = [&server](const char* path) {
+			return QUrl(QStringLiteral("https://127.0.0.1:%1%2").arg(server.serverPort()).arg(QLatin1String(path)));
+		};
+		const auto send = [&](const QUrl& target, const QByteArray& body = {}, const QByteArray& contentType = {}) {
+			QNetworkRequest request(target);
+			request.setSslConfiguration(sslConfiguration);
+			if (contentType.isEmpty() == false)
+			{
+				request.setHeader(QNetworkRequest::ContentTypeHeader, contentType);
+			}
+			auto* reply = body.isEmpty() ? network.get(request) : network.post(request, body);
+			QSignalSpy finished(reply, &QNetworkReply::finished);
+			finished.wait(10000);
+			reply->deleteLater();
+			return reply;
+		};
+
+		auto* reply = send(url(Protocol::StatusPath));
+		QCOMPARE(reply->error(), QNetworkReply::NoError);
+		QCOMPARE(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 200);
+		QCOMPARE(reply->rawHeader("Cache-Control"), QByteArray("no-store"));
+		QVERIFY(reply->header(QNetworkRequest::ContentTypeHeader).toString().startsWith(QLatin1String("application/json")));
+		const auto status = Protocol::StatusResponse::fromJson(*Protocol::parseJsonObject(reply->readAll(), Protocol::MaximumResponseBodySize));
+		QVERIFY(status.has_value());
+		QCOMPARE(status->policy, QStringLiteral("Approve"));
+
+		reply = send(url("/api/v1/pki/unknown"));
+		QCOMPARE(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 404);
+
+		// POST /enroll needs application/json
+		const auto body = enrollBody(token(), QStringLiteral("pc01"), newKey().csr);
+		reply = send(url(Protocol::EnrollPath), body, "text/plain");
+		QCOMPARE(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 400);
+
+		reply = send(url(Protocol::EnrollPath), body, "application/json; charset=utf-8");
+		QCOMPARE(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 200);
+		const auto response = Protocol::IssuanceResponse::fromJson(
+			*Protocol::parseJsonObject(reply->readAll(), Protocol::MaximumResponseBodySize), Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Pending);
+
+		reply = send(QUrl(url(Protocol::RequestsPathPrefix).toString() + response->id));
+		QCOMPARE(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 200);
+
+		// oversized body
+		reply = send(url(Protocol::EnrollPath), QByteArray(Protocol::MaximumRequestBodySize + 1, ' '), "application/json");
+		QVERIFY(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 413 || reply->error() != QNetworkReply::NoError);
+
+		server.stop();
+	}
+
+	void serverAbortAndStop()
+	{
+		// the client goes away while its request is in the worker (WP11d review C1), and the server
+		// stops with a request in flight (I1)
+		m_now = QDateTime::currentDateTimeUtc();
+		setupCa(PkiState::Policy::Approve);
+		const auto serverKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto serverCertificate = issueFor(*serverKey, {QStringLiteral("localhost")}, {address("127.0.0.1")});
+		QVERIFY(serverCertificate.has_value());
+		const auto chain = QSslCertificate::fromData(serverCertificate->chainPem, QSsl::Pem);
+		const QSslKey sslKey(serverKey->toPkcs8Pem()->toUnprotectedByteArray(), QSsl::Ec, QSsl::Pem);
+
+		auto server = std::make_unique<PkiEnrollmentServer>(m_resolver, m_settings, clock());
+		QVERIFY(server->start(QHostAddress::LocalHost, 0, chain, sslKey));
+
+		const auto validToken = token();
+		const auto sendRequest = [&](QSslSocket& socket) {
+			// new keys: repeated keys get the stored answer without the name binding
+			const auto body = enrollBody(validToken, QStringLiteral("pc01"), newKey().csr);
+			const auto request = QByteArray("POST ") + QByteArray(Protocol::EnrollPath) + " HTTP/1.1\r\nHost: 127.0.0.1\r\n" +
+				"Content-Type: application/json\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body;
+
+			auto configuration = QSslConfiguration::defaultConfiguration();
+			configuration.setCaCertificates({chain.constLast()});
+			configuration.setProtocol(QSsl::TlsV1_3OrLater);
+			socket.setSslConfiguration(configuration);
+			socket.connectToHostEncrypted(QStringLiteral("127.0.0.1"), server->serverPort());
+			QSignalSpy encrypted(&socket, &QSslSocket::encrypted);
+			if (encrypted.wait(10000) == false)
+			{
+				return false;
+			}
+			socket.write(request);
+			return socket.waitForBytesWritten(5000);
+		};
+
+		// the name binding takes a while
+		m_resolver.delayMs = 300;
+
+		for (int i = 0; i < 3; ++i)
+		{
+			QSslSocket socket;
+			QVERIFY(sendRequest(socket));
+			// let the server read the request and hand it to the worker, then vanish
+			QTest::qWait(50);
+			socket.abort();
+		}
+		// the worker answers for connections that are gone
+		QTest::qWait(1500);
+
+		// the server still works
+		QSslSocket socket;
+		QVERIFY(sendRequest(socket));
+		QTRY_VERIFY_WITH_TIMEOUT(socket.bytesAvailable() > 0 && socket.peek(12).startsWith("HTTP/1.1 200"), 10000);
+
+		// stop and destroy with a request in the worker
+		QSslSocket pending;
+		QVERIFY(sendRequest(pending));
+		QTest::qWait(50);
+		QVERIFY(m_resolver.directoryQueries > m_resolver.completedQueries);
+		server.reset();
+		// waited for the worker (the handler and the CA are destroyed after the request)
+		QCOMPARE(m_resolver.completedQueries, m_resolver.directoryQueries);
+		QTest::qWait(100);
+		m_resolver.delayMs = 0;
+	}
+};
+
+
+QTEST_GUILESS_MAIN(PkiEnrollmentServerTest)
+#include "PkiEnrollmentServerTest.moc"

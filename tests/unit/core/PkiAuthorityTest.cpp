@@ -8,6 +8,7 @@
 #include <QtTest>
 
 #include "Aead.h"
+#include "MemorySecretStorage.h"
 #include "PasswordKdf.h"
 #include "PkiAuthority.h"
 #include "SecretExport.h"
@@ -32,85 +33,6 @@ using State = PkiIssueLogEntry::State;
 
 static constexpr auto Passphrase = "correct horse battery staple";
 static constexpr qint64 Day = 24 * 60 * 60;
-
-
-// in-memory SecretStore backend (the platform backends are tested separately)
-class MemorySecretStorage : public SecretStore::Backend
-{
-public:
-	std::optional<SecureBuffer> readSecret(const QString& key) override
-	{
-		const std::lock_guard<std::mutex> guard(m_mutex);
-		const auto it = m_secrets.find(key);
-		if (it == m_secrets.end() || m_unreadable.contains(key))
-		{
-			return {};
-		}
-		return it->second.clone();
-	}
-
-	bool writeSecret(const QString& key, const SecureBuffer& value) override
-	{
-		const std::lock_guard<std::mutex> guard(m_mutex);
-		if (m_failWrites)
-		{
-			return false;
-		}
-		m_secrets[key] = value.clone();
-		return true;
-	}
-
-	bool removeSecret(const QString& key) override
-	{
-		const std::lock_guard<std::mutex> guard(m_mutex);
-		m_secrets.erase(key);
-		return true;
-	}
-
-	QStringList secretKeys() override
-	{
-		const std::lock_guard<std::mutex> guard(m_mutex);
-		QStringList keys;
-		for (const auto& entry : m_secrets)
-		{
-			keys.append(entry.first);
-		}
-		return keys;
-	}
-
-	std::optional<bool> secretExists(const QString& key) override
-	{
-		const std::lock_guard<std::mutex> guard(m_mutex);
-		return m_secrets.find(key) != m_secrets.end();
-	}
-
-	bool isAvailable() override
-	{
-		return true;
-	}
-
-	bool prepareStorage() override
-	{
-		return true;
-	}
-
-	QByteArray value(const QString& key)
-	{
-		const auto secret = readSecret(key);
-		return secret.has_value() ? secret->toUnprotectedByteArray() : QByteArray{};
-	}
-
-	void setValue(const QString& key, const QByteArray& value)
-	{
-		QVERIFY(writeSecret(key, SecureBuffer::fromByteArray(value)));
-	}
-
-	std::mutex m_mutex;
-	std::map<QString, SecureBuffer> m_secrets;
-	QStringList m_unreadable;
-	bool m_failWrites = false;
-};
-
 
 
 class PkiAuthorityTest : public QObject
