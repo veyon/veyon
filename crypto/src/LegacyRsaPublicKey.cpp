@@ -246,6 +246,19 @@ std::optional<LegacyRsaPublicKey> LegacyRsaPublicKey::fromPem(ByteView pem)
 
 
 
+std::optional<LegacyRsaPublicKey> LegacyRsaPublicKey::fromPemFile(const QString& fileName)
+{
+	const auto pem = Internal::readKeyFile("LegacyRsaPublicKey::fromPemFile", fileName, MaximumPemSize);
+	if (pem.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	return fromPem(*pem);
+}
+
+
+
 bool LegacyRsaPublicKey::isNull() const
 {
 	return d == nullptr;

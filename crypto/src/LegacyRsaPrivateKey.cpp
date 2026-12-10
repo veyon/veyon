@@ -452,6 +452,19 @@ std::optional<LegacyRsaPrivateKey> LegacyRsaPrivateKey::fromNativeKey(const char
 
 
 
+std::optional<LegacyRsaPrivateKey> LegacyRsaPrivateKey::fromPemFile(const QString& fileName)
+{
+	const auto pem = Internal::readKeyFile("LegacyRsaPrivateKey::fromPemFile", fileName, MaximumPemSize);
+	if (pem.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	return fromPem(*pem);
+}
+
+
+
 bool LegacyRsaPrivateKey::isNull() const
 {
 	return d == nullptr;
