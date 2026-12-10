@@ -541,7 +541,15 @@ void DirectoryBrokerService::setBackendRetryInterval(int interval)
 
 void DirectoryBrokerService::handleRequest(const QString& clientId, const Request& request, const ReplyHandler& replyHandler)
 {
-	auto& client = m_clients[clientId];
+	auto [clientIt, inserted] = m_clients.try_emplace(clientId);
+	auto& client = clientIt->second;
+	if (inserted && clientId == QLatin1String(DirectoryBrokerLimits::PkiEnrollmentClient))
+	{
+		client.ownCursors.maximumCursors = DirectoryBrokerLimits::MaximumPkiEnrollmentCursors;
+		client.ownCursors.maximumMemory = DirectoryBrokerLimits::MaximumPkiEnrollmentCursorMemory;
+		client.ownLimiter = DirectoryBrokerRateLimiter(DirectoryBrokerLimits::MaximumPkiEnrollmentRequestsPerSecond,
+													   DirectoryBrokerLimits::MaximumOutstandingRequests);
+	}
 	const auto forwarded = DirectoryBrokerMessage::isForwarded(request);
 	auto& limiter = client.limiter(forwarded);
 

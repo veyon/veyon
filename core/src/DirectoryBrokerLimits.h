@@ -61,6 +61,14 @@ inline constexpr int MaximumReplyStringSize = 4096;
 inline constexpr int MaximumKnownOwnObjects = 1000;
 inline constexpr int MaximumKnownForwardedObjects = MaximumResultItems;
 
+// own client of the service for the PKI enrollment server (06-pki.md §7): it reads the complete host
+// list (up to MaximumResultItems objects, encoded a few hundred bytes each) in one paged query,
+// cached for 30 s; one cursor at a time, the memory is freed with the last page
+inline constexpr auto PkiEnrollmentClient = "pki-enrollment";
+inline constexpr int MaximumPkiEnrollmentCursors = 2;
+inline constexpr int MaximumPkiEnrollmentCursorMemory = 16 * 1024 * 1024;
+inline constexpr int MaximumPkiEnrollmentRequestsPerSecond = 100;
+
 // a backend that could not be created (e.g. missing configuration) is tried again after this time
 inline constexpr int BackendRetryInterval = 30 * 1000;
 
