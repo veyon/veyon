@@ -176,6 +176,12 @@ bool FileTransferPlugin::handleFeatureMessage(ComputerControlInterface::Pointer 
 {
 	if (message.featureUid() == m_collectFilesFeature.uid())
 	{
+		// replies of a computer without a collection having been started here
+		if (m_fileCollectController == nullptr)
+		{
+			return true;
+		}
+
 		const auto collectionId = message.argument(Argument::CollectionId).toUuid();
 		const auto transferId = message.argument(Argument::TransferId).toUuid();
 
