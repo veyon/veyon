@@ -24,6 +24,7 @@ struct PkiState
 	};
 
 	static constexpr qsizetype MaximumEncodedSize = 64 * 1024;
+	static constexpr qint64 MaximumTokenGeneration = qint64(1) << 52; // exact in a JSON double
 
 	Policy policy = Policy::Auto;
 	qint64 openUntil = 0; // enrollment window end, 0 = closed

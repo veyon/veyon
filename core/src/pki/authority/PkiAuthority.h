@@ -65,10 +65,13 @@ public:
 	static constexpr int MaximumCaNameLength = 55; // "Veyon CA " + name <= 64 characters
 	static constexpr int MaximumOrganizationLength = 64;
 	static constexpr qint64 ClockRollbackToleranceSeconds = 5 * 60;
+	// retention is skipped if the newest issuance is older than this (clock far ahead, 06-pki.md §3)
+	static constexpr qint64 MaximumRetentionClockJumpSeconds = 400LL * 24 * 60 * 60;
 	static constexpr int MaximumSerialAttempts = 4;
 
 	enum class IssueKind {
-		New,	 // no valid certificate is issued for any of the names yet
+		New,	 // no valid issued or revoked certificate for any of the names yet (a revoked host
+				 // comes back only through Replace)
 		Replace, // approved replacement: earlier certificates of the names are revoked (06-pki.md §8)
 		Renew,	 // renewal with proof of the current key (checked by the caller, 06-pki.md §9):
 				 // the renewed serial must still be the current certificate of its names
@@ -88,7 +91,8 @@ public:
 		CertificateRequest request;		 // only its public key is used
 		QStringList dnsNames;			 // derived by the caller (06-pki.md §7, §9), never from the request
 		QList<QHostAddress> ipAddresses; // without scope id
-		QString commonName;				 // empty: first DNS name, else first IP address
+		QString commonName;				 // empty: first name of at most 64 characters, else the first
+										 // label of the first DNS name
 		QHostAddress sourceAddress;		 // requester, null for local issuance
 		QString approver;				 // "auto", "renew", "local" or the admin's user name
 		NameSource nameSource = NameSource::Directory;
@@ -108,10 +112,12 @@ public:
 	explicit PkiAuthority(Clock clock = {});
 
 	// whether pki/caKey exists (06-pki.md §3); std::nullopt if the SecretStore is not available
+	// (callers must check has_value() and the value: `if (isCaHost())` is wrong)
 	[[nodiscard]] static std::optional<bool> isCaHost();
 
-	// 06-pki.md §11.1: EC P-256 CA key, self-signed CA certificate, Ed25519 token signing key;
-	// refuses if pki/caKey exists. Doesn't touch the configuration (TLS/CaCertificate) and doesn't
+	// 06-pki.md §11.1: EC P-256 CA key, self-signed CA certificate, Ed25519 token signing key,
+	// empty issue log and a fresh PKI state; refuses if pki/caKey exists or the issue log of an
+	// earlier CA is left (it has to be archived and removed first, 06-pki.md §11.4). Doesn't touch the configuration (TLS/CaCertificate) and doesn't
 	// issue the CA host's own certificate (issueLocalHostCertificate()).
 	[[nodiscard]] std::optional<Certificate> createCa(const CaParameters& parameters);
 
@@ -144,10 +150,12 @@ public:
 	[[nodiscard]] std::optional<PkiState> state();
 	// read-modify-write of the PKI state under the scope lock; modifier returns false to abort
 	[[nodiscard]] bool updateState(const std::function<bool(PkiState&)>& modifier);
-	// 06-pki.md §3: now earlier than the newest issue-log entry minus 5 minutes
-	[[nodiscard]] std::optional<bool> isClockRolledBack();
-	// 06-pki.md §3/§5: window open and no clock rollback; an expired window is persisted as 0
-	[[nodiscard]] std::optional<bool> isEnrollmentWindowOpen();
+	// 06-pki.md §3: now earlier than the newest issue-log entry minus 5 minutes; true (fail closed)
+	// if the issue log can't be read
+	[[nodiscard]] bool isClockRolledBack();
+	// 06-pki.md §3/§5: window open and no clock rollback; an expired window is persisted as 0;
+	// false (fail closed) on errors
+	[[nodiscard]] bool isEnrollmentWindowOpen();
 	// 06-pki.md §3 retention; returns the number of removed entries
 	[[nodiscard]] std::optional<int> applyRetention();
 
@@ -159,8 +167,9 @@ public:
 	// success records caBackupVerifiedAt in the PKI state
 	[[nodiscard]] bool verifyCaBackup(const QJsonObject& document, Veyon::Crypto::ByteView passphrase);
 	// restores a backup on a host without pki/caKey (never overwrites a CA): CA key and certificate,
-	// a new token signing key and the issue log of the backup unless one is stored already; without
-	// any issue log, PkiState::issueLogIncompleteSince is set
+	// a new token signing key (the token generation is incremented) and the issue log of the backup
+	// unless one of the same CA is stored already (one of another CA is refused); without any issue
+	// log, PkiState::issueLogIncompleteSince is set and an empty log is written
 	[[nodiscard]] bool importCaBackup(const QJsonObject& document, Veyon::Crypto::ByteView passphrase);
 
 	const QString& lastError() const
@@ -199,8 +208,12 @@ private:
 	std::optional<CaMaterial> loadCa();
 	// std::nullopt: error; inner std::nullopt: no such secret
 	std::optional<std::optional<Veyon::Crypto::SecureBuffer>> readOptionalSecret(const char* key);
+	// a missing issue log or state is empty/default only on hosts without CA key (06-pki.md §3)
 	std::optional<PkiIssueLog> loadIssueLog();
 	std::optional<PkiState> loadState();
+	std::optional<bool> isMissingAllowed(const char* key);
+	// PkiIssueLog::applyRetention() unless the clock jumped ahead (see .cpp)
+	int applyRetention(PkiIssueLog& log, qint64 currentSeconds);
 	bool writeIssueLog(const PkiIssueLog& log);
 	bool writeState(const PkiState& state);
 

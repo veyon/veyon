@@ -6,6 +6,8 @@
 #include "SecretStore.h"
 #include "TlsDefaultHostCertificate.h"
 
+#include <algorithm>
+
 using Veyon::Crypto::CertificateAuthority;
 using Veyon::Crypto::KeyAlgorithm;
 using Veyon::Crypto::SecureBuffer;
@@ -98,6 +100,22 @@ std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const CaParamete
 		return fail(QStringLiteral("a CA exists already"));
 	}
 
+	// never inherit the issue log of an earlier CA (name conflicts, revocations, clock rollback of
+	// another CA) - it is archived and removed by the admin (06-pki.md §11.4); a damaged one is kept
+	const auto storedLog = readOptionalSecret(IssueLogSecret);
+	if (storedLog.has_value() == false)
+	{
+		return std::nullopt;
+	}
+	if (storedLog->has_value())
+	{
+		const auto log = PkiIssueLog::parse(**storedLog);
+		if (log.has_value() == false || log->isEmpty() == false)
+		{
+			return fail(QStringLiteral("the issue log of an earlier CA exists, archive and remove it first"));
+		}
+	}
+
 	auto caKey = PrivateKey::generate(KeyAlgorithm::EcP256);
 	auto tokenSigningKey = PrivateKey::generate(KeyAlgorithm::Ed25519);
 	if (caKey.has_value() == false || tokenSigningKey.has_value() == false)
@@ -119,9 +137,28 @@ std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const CaParamete
 		return fail(QStringLiteral("CA creation failed: %1").arg(Veyon::Crypto::lastError()));
 	}
 
+	// a fresh state: nothing of an earlier CA (backup verification, window, policy) is inherited;
+	// the token generation stays monotonic, so tokens of an earlier CA never become valid again
+	const auto storedState = readOptionalSecret(StateSecret);
+	if (storedState.has_value() == false)
+	{
+		return std::nullopt;
+	}
+	PkiState state;
+	if (storedState->has_value())
+	{
+		const auto previousState = PkiState::parse(**storedState);
+		if (previousState.has_value() == false)
+		{
+			return fail(QStringLiteral("the PKI state of an earlier CA is damaged"));
+		}
+		state.tokenGeneration = qMin(previousState->tokenGeneration + 1, PkiState::MaximumTokenGeneration);
+	}
+
 	// pki/caKey last: its presence makes this host the CA host, so an interrupted creation leaves
 	// no half-created CA (the other secrets are overwritten by the next attempt)
-	if (SecretStore::write(QLatin1String(TokenSigningKeySecret), *tokenSigningKeyDer) == false ||
+	if (writeIssueLog(PkiIssueLog{}) == false || writeState(state) == false ||
+		SecretStore::write(QLatin1String(TokenSigningKeySecret), *tokenSigningKeyDer) == false ||
 		SecretStore::write(QLatin1String(CaCertificateSecret), toSecureBuffer(caCertificate->toPem())) == false ||
 		SecretStore::write(QLatin1String(CaKeySecret), *caKeyDer) == false)
 	{
@@ -186,7 +223,19 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 	auto commonName = request.commonName;
 	if (commonName.isEmpty())
 	{
-		commonName = dnsNames.isEmpty() ? ipAddressNames.constFirst() : dnsNames.constFirst();
+		// the SANs are authoritative; the CN is informational and limited to 64 characters
+		for (const auto& name : dnsNames + ipAddressNames)
+		{
+			if (name.size() <= CertificateRequest::MaximumCommonNameSize)
+			{
+				commonName = name;
+				break;
+			}
+		}
+		if (commonName.isEmpty())
+		{
+			commonName = dnsNames.constFirst().section(QLatin1Char('.'), 0, 0);
+		}
 	}
 	if (isDisplaySafe(commonName, CertificateRequest::MaximumCommonNameSize) == false)
 	{
@@ -247,14 +296,30 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 		return fail(QStringLiteral("refusing to issue a certificate for the CA key"));
 	}
 
+	// entries due for removal no longer block names or keys
+	applyRetention(*log, currentSeconds);
+
 	const auto subjectSpki = QString::fromLatin1(subjectKey.spkiSha256().toHex());
+	const auto issuer = QString::fromLatin1(ca->certificate.spkiSha256().toHex());
+
+	// a key is certified once (a revoked or superseded key never gets a new certificate); only the
+	// CA host's own certificate is renewed with the same key (tls/hostKey)
+	for (const auto& entry : log->entries())
+	{
+		if (entry.spki == subjectSpki &&
+			(request.kind != IssueKind::Local || entry.nameSource != PkiIssueLogEntry::NameSource::Local ||
+			 entry.state == PkiIssueLogEntry::State::Revoked))
+		{
+			return fail(QStringLiteral("the key has been certified already (serial %1)").arg(entry.serial));
+		}
+	}
 
 	// at most one valid "issued" certificate per name: everything else goes through Replace/Renew
 	PkiIssueLogEntry* renewedEntry = nullptr;
 	if (request.kind == IssueKind::Renew)
 	{
 		renewedEntry = log->entry(renewedSerial);
-		if (renewedEntry == nullptr || renewedEntry->state != PkiIssueLogEntry::State::Issued ||
+		if (renewedEntry == nullptr || renewedEntry->state != PkiIssueLogEntry::State::Issued || renewedEntry->issuer != issuer ||
 			log->latestEntryForNames(renewedEntry->dnsNames, renewedEntry->ipAddresses) != renewedEntry)
 		{
 			return fail(QStringLiteral("serial %1 is not the current certificate of its names").arg(renewedSerial));
@@ -282,6 +347,13 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 			if (entry != renewedEntry && entry->state == PkiIssueLogEntry::State::Issued && entry->notAfter > currentSeconds)
 			{
 				return fail(QStringLiteral("a valid certificate (serial %1) exists for these names").arg(entry->serial));
+			}
+			// a revoked host must not come back through an automatic enrollment
+			if (request.kind == IssueKind::New && entry->state == PkiIssueLogEntry::State::Revoked &&
+				entry->notAfter > currentSeconds)
+			{
+				return fail(QStringLiteral("a certificate (serial %1) of these names is revoked, only a replacement is possible")
+								.arg(entry->serial));
 			}
 		}
 	}
@@ -335,6 +407,10 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 	{
 		return fail(QStringLiteral("no unique serial number"));
 	}
+	if (certificate->publicKey() != subjectKey || certificate->isSignedBy(ca->certificate.publicKey()) == false)
+	{
+		return fail(QStringLiteral("the issued certificate doesn't match the request"));
+	}
 
 	IssueResult result;
 
@@ -367,7 +443,7 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 
 	PkiIssueLogEntry entry;
 	entry.serial = serial;
-	entry.issuer = QString::fromLatin1(ca->certificate.spkiSha256().toHex());
+	entry.issuer = issuer;
 	entry.commonName = commonName;
 	entry.dnsNames = dnsNames;
 	entry.ipAddresses = ipAddressNames;
@@ -381,7 +457,6 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 	entry.nameSource = request.nameSource;
 	entry.sourceAddress = sourceAddress;
 
-	log->applyRetention(currentSeconds);
 	if (log->append(entry) == false)
 	{
 		return fail(QStringLiteral("the issue log is full"));
@@ -511,7 +586,12 @@ std::optional<QStringList> PkiAuthority::revokeSerial(const QString& serial)
 
 std::optional<QStringList> PkiAuthority::revokeHost(const QString& name)
 {
-	const auto ipAddress = PkiIssueLog::normalizedIpAddress(name);
+	// IP addresses in canonical form only (QHostAddress also accepts "123" or "010.0.0.5")
+	auto ipAddress = PkiIssueLog::normalizedIpAddress(name);
+	if (ipAddress.isEmpty() == false && ipAddress != name.trimmed().toLower())
+	{
+		return fail(QStringLiteral("invalid host name or address"));
+	}
 	const auto dnsName = ipAddress.isEmpty() ? PkiIssueLog::normalizedDnsName(name) : QString{};
 	if (ipAddress.isEmpty() && dnsName.isEmpty())
 	{
@@ -627,12 +707,12 @@ bool PkiAuthority::updateState(const std::function<bool(PkiState&)>& modifier)
 
 
 
-std::optional<bool> PkiAuthority::isClockRolledBack()
+bool PkiAuthority::isClockRolledBack()
 {
 	const auto log = loadIssueLog();
 	if (log.has_value() == false)
 	{
-		return std::nullopt;
+		return true;
 	}
 
 	return now().toSecsSinceEpoch() < log->newestIssueTime() - ClockRollbackToleranceSeconds;
@@ -640,19 +720,20 @@ std::optional<bool> PkiAuthority::isClockRolledBack()
 
 
 
-std::optional<bool> PkiAuthority::isEnrollmentWindowOpen()
+bool PkiAuthority::isEnrollmentWindowOpen()
 {
 	const auto lock = SecretStore::lockScope(QLatin1String(Scope));
 	if (lock == nullptr)
 	{
-		return fail(QStringLiteral("can't lock the PKI state"));
+		fail(QStringLiteral("can't lock the PKI state"));
+		return false;
 	}
 
 	const auto state = loadState();
 	const auto log = loadIssueLog();
 	if (state.has_value() == false || log.has_value() == false)
 	{
-		return std::nullopt;
+		return false;
 	}
 
 	const auto currentSeconds = now().toSecsSinceEpoch();
@@ -674,7 +755,7 @@ std::optional<bool> PkiAuthority::isEnrollmentWindowOpen()
 		closedState.openUntil = 0;
 		if (writeState(closedState) == false)
 		{
-			return std::nullopt;
+			return false;
 		}
 		vInfo() << "pki: enrollment window expired";
 		return false;
@@ -699,7 +780,7 @@ std::optional<int> PkiAuthority::applyRetention()
 		return std::nullopt;
 	}
 
-	const auto removedEntries = log->applyRetention(now().toSecsSinceEpoch());
+	const auto removedEntries = applyRetention(*log, now().toSecsSinceEpoch());
 	if (removedEntries > 0 && writeIssueLog(*log) == false)
 	{
 		return std::nullopt;
@@ -718,8 +799,9 @@ std::optional<QJsonObject> PkiAuthority::exportCaBackup(Veyon::Crypto::ByteView 
 		return fail(QStringLiteral("the passphrase must have at least %1 characters").arg(SecretExport::MinimumPassphraseLength));
 	}
 
-	// a consistent snapshot of key, certificate and issue log
-	const auto lock = SecretStore::lockScope(QLatin1String(Scope));
+	// a consistent snapshot of key, certificate and issue log; encrypted after releasing the lock
+	// (the KDF takes seconds)
+	auto lock = SecretStore::lockScope(QLatin1String(Scope));
 	if (lock == nullptr)
 	{
 		return fail(QStringLiteral("can't lock the PKI state"));
@@ -750,6 +832,7 @@ std::optional<QJsonObject> PkiAuthority::exportCaBackup(Veyon::Crypto::ByteView 
 		}
 		secrets.emplace(QLatin1String(IssueLogSecret), toSecureBuffer(log->toJson()));
 	}
+	lock.reset();
 
 	auto document = SecretExport::encrypt(secrets, passphrase, kdf, SecretExport::Kind::CaKey);
 	if (document.has_value() == false)
@@ -836,14 +919,61 @@ bool PkiAuthority::importCaBackup(const QJsonObject& document, Veyon::Crypto::By
 		return false;
 	}
 
+	const auto issuer = QString::fromLatin1(content->certificate.spkiSha256().toHex());
+	const auto isLogOfThisCa = [&issuer](const PkiIssueLog& log) {
+		return std::all_of(log.entries().cbegin(), log.entries().cend(),
+						   [&issuer](const PkiIssueLogEntry& entry) { return entry.issuer == issuer; });
+	};
+
 	// an issue log left on this host (e.g. CA key removed by mistake) is kept: it is newer than the
-	// snapshot in any backup; it must be readable though
-	const auto storedLog = readOptionalSecret(IssueLogSecret);
-	auto state = loadState();
-	if (storedLog.has_value() == false || state.has_value() == false ||
-		(storedLog->has_value() && loadIssueLog().has_value() == false))
+	// snapshot in any backup; it must be readable and belong to this CA though
+	const auto storedLogJson = readOptionalSecret(IssueLogSecret);
+	const auto storedStateJson = readOptionalSecret(StateSecret);
+	if (storedLogJson.has_value() == false || storedStateJson.has_value() == false)
 	{
 		return false;
+	}
+	std::optional<PkiIssueLog> log;
+	if (storedLogJson->has_value())
+	{
+		log = PkiIssueLog::parse(**storedLogJson);
+		if (log.has_value() == false)
+		{
+			fail(QStringLiteral("the issue log is damaged"));
+			return false;
+		}
+		if (isLogOfThisCa(*log) == false)
+		{
+			fail(QStringLiteral("the issue log belongs to another CA, archive and remove it first"));
+			return false;
+		}
+	}
+	// an empty stored log (left by createCa()/importCaBackup()) carries no information: the log of
+	// the backup is used then
+	const auto keepStoredLog = log.has_value() && log->isEmpty() == false;
+	if (keepStoredLog == false && content->issueLog.has_value())
+	{
+		log = PkiIssueLog::parse(*content->issueLog);
+		if (log.has_value() == false || isLogOfThisCa(*log) == false)
+		{
+			fail(QStringLiteral("the issue log of the backup doesn't belong to its CA"));
+			return false;
+		}
+	}
+
+	// the policy of this host is kept if its state is readable; tokens signed with the previous
+	// token key are invalid anyway, the generation is still incremented
+	PkiState state;
+	if (storedStateJson->has_value())
+	{
+		const auto storedState = PkiState::parse(**storedStateJson);
+		if (storedState.has_value() == false)
+		{
+			fail(QStringLiteral("the PKI state is damaged"));
+			return false;
+		}
+		state.policy = storedState->policy;
+		state.tokenGeneration = qMin(storedState->tokenGeneration + 1, PkiState::MaximumTokenGeneration);
 	}
 
 	const auto tokenSigningKey = PrivateKey::generate(KeyAlgorithm::Ed25519);
@@ -855,15 +985,14 @@ bool PkiAuthority::importCaBackup(const QJsonObject& document, Veyon::Crypto::By
 		return false;
 	}
 
-	const auto hasIssueLog = storedLog->has_value() || content->issueLog.has_value();
+	const auto hasIssueLog = keepStoredLog || content->issueLog.has_value();
 	const auto currentSeconds = now().toSecsSinceEpoch();
-	state->issueLogIncompleteSince = hasIssueLog ? 0 : currentSeconds;
-	state->caBackupVerifiedAt = currentSeconds;
+	state.issueLogIncompleteSince = hasIssueLog ? 0 : currentSeconds;
+	state.caBackupVerifiedAt = currentSeconds;
 
 	// pki/caKey last (see createCa())
-	if ((storedLog->has_value() == false && content->issueLog.has_value() &&
-		 SecretStore::write(QLatin1String(IssueLogSecret), *content->issueLog) == false) ||
-		writeState(*state) == false ||
+	if ((keepStoredLog == false && writeIssueLog(log.value_or(PkiIssueLog{})) == false) ||
+		writeState(state) == false ||
 		SecretStore::write(QLatin1String(TokenSigningKeySecret), *tokenSigningKeyDer) == false ||
 		SecretStore::write(QLatin1String(CaCertificateSecret), toSecureBuffer(content->certificate.toPem())) == false ||
 		SecretStore::write(QLatin1String(CaKeySecret), *caKeyDer) == false)
@@ -943,6 +1072,43 @@ std::optional<std::optional<SecureBuffer>> PkiAuthority::readOptionalSecret(cons
 
 
 
+int PkiAuthority::applyRetention(PkiIssueLog& log, qint64 currentSeconds)
+{
+	// a clock far ahead (e.g. a wrong date after a CMOS reset) would remove most of the log at
+	// once: with no issuance for this long, retention waits until the clock is plausible again
+	const auto newestIssueTime = log.newestIssueTime();
+	if (newestIssueTime > 0 && currentSeconds > newestIssueTime + MaximumRetentionClockJumpSeconds)
+	{
+		vWarning() << "pki: no issuance for more than" << MaximumRetentionClockJumpSeconds / SecondsPerDay
+				   << "days - check the clock, retention skipped";
+		return 0;
+	}
+
+	return log.applyRetention(currentSeconds);
+}
+
+
+
+std::optional<bool> PkiAuthority::isMissingAllowed(const char* key)
+{
+	// createCa() and importCaBackup() write both before pki/caKey: on a CA host a missing issue log
+	// or state has been removed, and empty defaults would undo revocations, a closed policy or
+	// "revoke-all" (06-pki.md §3) - fail closed
+	const auto caKeyExists = SecretStore::exists(QLatin1String(CaKeySecret));
+	if (caKeyExists.has_value() == false)
+	{
+		return fail(QStringLiteral("the secret storage is not available"));
+	}
+	if (*caKeyExists)
+	{
+		fail(QStringLiteral("secret %1 of the CA is missing").arg(QLatin1String(key)));
+		return false;
+	}
+	return true;
+}
+
+
+
 std::optional<PkiIssueLog> PkiAuthority::loadIssueLog()
 {
 	const auto json = readOptionalSecret(IssueLogSecret);
@@ -953,6 +1119,11 @@ std::optional<PkiIssueLog> PkiAuthority::loadIssueLog()
 
 	if (json->has_value() == false)
 	{
+		const auto missingAllowed = isMissingAllowed(IssueLogSecret);
+		if (missingAllowed.value_or(false) == false)
+		{
+			return std::nullopt;
+		}
 		return PkiIssueLog{};
 	}
 
@@ -977,6 +1148,11 @@ std::optional<PkiState> PkiAuthority::loadState()
 
 	if (json->has_value() == false)
 	{
+		const auto missingAllowed = isMissingAllowed(StateSecret);
+		if (missingAllowed.value_or(false) == false)
+		{
+			return std::nullopt;
+		}
 		return PkiState{};
 	}
 
@@ -993,8 +1169,9 @@ std::optional<PkiState> PkiAuthority::loadState()
 
 bool PkiAuthority::writeIssueLog(const PkiIssueLog& log)
 {
+	// never store anything the parser would refuse (that would lock out all PKI operations)
 	const auto json = log.toJson();
-	if (json.size() > PkiIssueLog::MaximumEncodedSize ||
+	if (json.size() > PkiIssueLog::MaximumEncodedSize || PkiIssueLog::parse(json).has_value() == false ||
 		SecretStore::write(QLatin1String(IssueLogSecret), SecureBuffer::fromByteArray(json)) == false)
 	{
 		fail(QStringLiteral("can't write the issue log"));
@@ -1008,7 +1185,9 @@ bool PkiAuthority::writeIssueLog(const PkiIssueLog& log)
 
 bool PkiAuthority::writeState(const PkiState& state)
 {
-	if (SecretStore::write(QLatin1String(StateSecret), SecureBuffer::fromByteArray(state.toJson())) == false)
+	const auto json = state.toJson();
+	if (PkiState::parse(json) != state ||
+		SecretStore::write(QLatin1String(StateSecret), SecureBuffer::fromByteArray(json)) == false)
 	{
 		fail(QStringLiteral("can't write the PKI state"));
 		return false;

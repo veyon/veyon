@@ -104,8 +104,9 @@ public:
 	// appends the entry with the next sequence number; false if the log is full or the serial exists
 	bool append(PkiIssueLogEntry newEntry);
 
-	// removes superseded and revoked entries RetentionSeconds after their notAfter (06-pki.md §3);
-	// returns the number of removed entries
+	// removes entries RetentionSeconds after their notAfter (06-pki.md §3: superseded and revoked
+	// ones, and expired issued ones, which no longer block a name); returns the number of removed
+	// entries
 	int applyRetention(qint64 now);
 
 	// lower-case hex without leading zeros (TlsClientPolicy::normalizedSerialNumber() without

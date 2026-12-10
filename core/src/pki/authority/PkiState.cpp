@@ -18,7 +18,6 @@ inline constexpr auto IssueLogIncompleteSince = QLatin1String("issueLogIncomplet
 
 // 9999-12-31T23:59:59Z
 static constexpr qint64 MaximumStateTime = 253402300799LL;
-static constexpr qint64 MaximumStateTokenGeneration = qint64(1) << 52;
 
 
 
@@ -89,7 +88,7 @@ std::optional<PkiState> PkiState::parse(Veyon::Crypto::ByteView json)
 	}
 
 	if (readInteger(object, PkiStateKeys::OpenUntil, 0, MaximumStateTime, state.openUntil) == false ||
-		readInteger(object, PkiStateKeys::TokenGeneration, 1, MaximumStateTokenGeneration, state.tokenGeneration) == false ||
+		readInteger(object, PkiStateKeys::TokenGeneration, 1, PkiState::MaximumTokenGeneration, state.tokenGeneration) == false ||
 		readInteger(object, PkiStateKeys::CaBackupVerifiedAt, 0, MaximumStateTime, state.caBackupVerifiedAt) == false ||
 		readInteger(object, PkiStateKeys::IssueLogIncompleteSince, 0, MaximumStateTime, state.issueLogIncompleteSince) == false)
 	{

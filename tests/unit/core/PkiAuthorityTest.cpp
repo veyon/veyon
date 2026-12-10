@@ -673,6 +673,14 @@ private Q_SLOTS:
 		});
 		QVERIFY(pki.issue(issueRequest(IssueKind::New, {QStringLiteral("pc03.example")})).has_value() == false);
 		QCOMPARE(storedLog().entries().size(), qsizetype(2));
+
+		// a certificate for another key is never recorded or returned
+		pki.setCertificateIssuer([&](const Certificate& caCertificate, const PrivateKey& caKey, const CertificateRequest&,
+									 const Veyon::Crypto::CertificateAuthority::IssuanceProfile& profile) -> std::optional<Certificate> {
+			return Veyon::Crypto::CertificateAuthority::issue(caCertificate, caKey, request(), profile);
+		});
+		QVERIFY(pki.issue(issueRequest(IssueKind::New, {QStringLiteral("pc03.example")})).has_value() == false);
+		QCOMPARE(storedLog().entries().size(), qsizetype(2));
 	}
 
 	// the certificate is only handed out if it is recorded
@@ -712,8 +720,8 @@ private Q_SLOTS:
 		QVERIFY(pki.issue(issueRequest(IssueKind::New, {QStringLiteral("pc01.example")})).has_value() == false);
 		QVERIFY(pki.revokeHost(QStringLiteral("pc01.example")).has_value() == false);
 		QVERIFY(pki.effectiveRevokedSerials({}).has_value() == false);
-		QVERIFY(pki.isClockRolledBack().has_value() == false);
-		QVERIFY(pki.isEnrollmentWindowOpen().has_value() == false);
+		QVERIFY(pki.isClockRolledBack());
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
 		QVERIFY(pki.applyRetention().has_value() == false);
 		QVERIFY(pki.exportCaBackup(QByteArray(Passphrase), true).has_value() == false);
 		m_storage.m_unreadable.clear();
@@ -744,6 +752,9 @@ private Q_SLOTS:
 		QCOMPARE(pki.revokeHost(QStringLiteral("10.0.0.3"))->size(), qsizetype(1));
 		QVERIFY(pki.revokeHost(QStringLiteral("unknown.example")) == QStringList{});
 		QVERIFY(pki.revokeHost(QStringLiteral("not a name")).has_value() == false);
+		// IP addresses in canonical form only
+		QVERIFY(pki.revokeHost(QStringLiteral("010.0.0.3")).has_value() == false);
+		QVERIFY(pki.revokeHost(QStringLiteral("167772163")).has_value() == false);
 
 		const auto log = storedLog();
 		for (const auto& entry : log.entries())
@@ -953,7 +964,7 @@ private Q_SLOTS:
 		// damaged: fail closed
 		m_storage.setValue(QLatin1String(PkiAuthority::StateSecret), QByteArray(R"({"policy":"Open"})"));
 		QVERIFY(pki.state().has_value() == false);
-		QVERIFY(pki.isEnrollmentWindowOpen().has_value() == false);
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
 		QVERIFY(pki.updateState([](PkiState&) { return true; }) == false);
 	}
 
@@ -1036,30 +1047,236 @@ private Q_SLOTS:
 		QVERIFY(pki.isEnrollmentWindowOpen() == true);
 	}
 
-	// 06-pki.md §3: superseded/revoked entries 180 days after notAfter
+	// 06-pki.md §3: entries 180 days after notAfter (expired issued ones as well)
 	void retention()
 	{
 		setupCa();
-		const auto first = issueNew(QStringLiteral("pc01.example"));
-		const auto kept = issueNew(QStringLiteral("pc02.example"));
 		auto pki = authority();
+		const auto firstRequest = issueRequest(IssueKind::New, {QStringLiteral("pc01.example")});
+		const auto first = pki.issue(firstRequest);
+		QVERIFY(first.has_value());
 		auto renewal = issueRequest(IssueKind::Renew, {QStringLiteral("pc01.example")});
 		renewal.renewedSerial = first->entry.serial;
 		const auto second = pki.issue(renewal);
 		QVERIFY(second.has_value());
 
 		const auto notAfter = QDateTime::fromSecsSinceEpoch(first->entry.notAfter).toUTC();
+		m_now = m_now.addDays(700);
+		const auto kept = issueNew(QStringLiteral("pc02.example"));
+		QVERIFY(kept.has_value());
+
 		m_now = notAfter.addDays(180);
 		QVERIFY(pki.applyRetention() == 0);
 		m_now = m_now.addSecs(1);
-		QVERIFY(pki.applyRetention() == 1);
+		QVERIFY(pki.applyRetention() == 2);
 
 		const auto log = storedLog();
 		QVERIFY(log.entry(first->entry.serial) == nullptr);
-		// issued entries are kept
-		QVERIFY(log.entry(second->entry.serial) != nullptr);
+		QVERIFY(log.entry(second->entry.serial) == nullptr);
+		// not expired
 		QVERIFY(log.entry(kept->entry.serial) != nullptr);
 		QVERIFY(pki.applyRetention() == 0);
+
+		// entries due for removal don't block a key during issuance (review N2)
+		auto reuse = issueRequest(IssueKind::New, {QStringLiteral("pc01.example")});
+		reuse.request = firstRequest.request;
+		QVERIFY(pki.issue(reuse).has_value());
+	}
+
+	// a clock far ahead doesn't wipe the issue log (review N3)
+	void retentionClockJump()
+	{
+		setupCa();
+		const auto first = issueNew(QStringLiteral("pc01.example"));
+		QVERIFY(first.has_value());
+		auto pki = authority();
+		QVERIFY(pki.revokeSerial(first->entry.serial).has_value());
+
+		m_now = m_now.addDays(3 * 365);
+		QVERIFY(pki.applyRetention() == 0);
+		QVERIFY(issueNew(QStringLiteral("pc02.example")).has_value());
+		QVERIFY(storedLog().entry(first->entry.serial) != nullptr);
+	}
+
+	// an empty issue log left on the host doesn't hide the log of the backup (review N1)
+	void importOverEmptyIssueLog()
+	{
+		setupCa();
+		const auto issued = issueNew(QStringLiteral("pc01.example"));
+		QVERIFY(issued.has_value());
+		auto pki = authority();
+		const auto backup = pki.exportCaBackup(QByteArray(Passphrase), true);
+		QVERIFY(backup.has_value());
+
+		m_storage.m_secrets.clear();
+		setupCa();
+		QVERIFY(SecretStore::remove(QLatin1String(PkiAuthority::CaKeySecret)));
+		QVERIFY(storedLog().isEmpty());
+
+		QVERIFY(pki.importCaBackup(*backup, QByteArray(Passphrase)));
+		QVERIFY(storedLog().entry(issued->entry.serial) != nullptr);
+		QCOMPARE(pki.state()->issueLogIncompleteSince, qint64(0));
+		QVERIFY(issueNew(QStringLiteral("pc01.example")).has_value() == false);
+	}
+
+	// createCa() starts with an empty issue log and a fresh state (review F1)
+	void createCaWithLeftovers()
+	{
+		setupCa();
+		QVERIFY(issueNew(QStringLiteral("pc01.example")).has_value());
+		auto pki = authority();
+		QVERIFY(pki.updateState([this](PkiState& state) {
+			state.policy = PkiState::Policy::Closed;
+			state.openUntil = m_now.addDays(1).toSecsSinceEpoch();
+			state.caBackupVerifiedAt = m_now.toSecsSinceEpoch();
+			state.tokenGeneration = 5;
+			return true;
+		}));
+		QVERIFY(SecretStore::remove(QLatin1String(PkiAuthority::CaKeySecret)));
+
+		// the issue log of the earlier CA must be archived first
+		QVERIFY(pki.createCa({QStringLiteral("New"), {}}).has_value() == false);
+		QVERIFY(PkiAuthority::isCaHost() == false);
+
+		QVERIFY(SecretStore::remove(QLatin1String(PkiAuthority::IssueLogSecret)));
+		QVERIFY(pki.createCa({QStringLiteral("New"), {}}).has_value());
+		QVERIFY(storedLog().isEmpty());
+		const auto state = pki.state();
+		QVERIFY(state.has_value());
+		QVERIFY(state->policy == PkiState::Policy::Auto);
+		QCOMPARE(state->openUntil, qint64(0));
+		QCOMPARE(state->caBackupVerifiedAt, qint64(0));
+		QCOMPARE(state->tokenGeneration, qint64(6));
+	}
+
+	// a missing issue log or state of a CA host is never read as empty (review F3)
+	void missingStateOfCaHostFailsClosed_data()
+	{
+		QTest::addColumn<QString>("secret");
+		QTest::newRow("issue log") << QString::fromLatin1(PkiAuthority::IssueLogSecret);
+		QTest::newRow("state") << QString::fromLatin1(PkiAuthority::StateSecret);
+	}
+
+	void missingStateOfCaHostFailsClosed()
+	{
+		QFETCH(QString, secret);
+
+		setupCa();
+		QVERIFY(issueNew(QStringLiteral("pc01.example")).has_value());
+		auto pki = authority();
+		QVERIFY(pki.revokeHost(QStringLiteral("pc01.example")).has_value());
+		QVERIFY(SecretStore::remove(secret));
+
+		const auto issueLogMissing = secret == QLatin1String(PkiAuthority::IssueLogSecret);
+		QCOMPARE(pki.issueLog().has_value(), issueLogMissing == false);
+		QCOMPARE(pki.state().has_value(), issueLogMissing);
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+		if (issueLogMissing)
+		{
+			QVERIFY(pki.effectiveRevokedSerials({}).has_value() == false);
+			QVERIFY(issueNew(QStringLiteral("pc01.example")).has_value() == false);
+			QVERIFY(pki.isClockRolledBack());
+		}
+		else
+		{
+			QVERIFY(pki.updateState([](PkiState&) { return true; }) == false);
+		}
+		QVERIFY(m_storage.m_secrets.find(secret) == m_storage.m_secrets.end());
+	}
+
+	// a revoked host comes back only through Replace, a key is certified once (review F5)
+	void revokedHostAndKeyReuse()
+	{
+		setupCa();
+		auto pki = authority();
+		auto firstRequest = issueRequest(IssueKind::New, {QStringLiteral("pc01.example")});
+		const auto first = pki.issue(firstRequest);
+		QVERIFY(first.has_value());
+		QVERIFY(pki.revokeSerial(first->entry.serial).has_value());
+
+		QVERIFY(issueNew(QStringLiteral("pc01.example")).has_value() == false);
+		QVERIFY(issueNew(QStringLiteral("PC01.example")).has_value() == false);
+
+		// the revoked key, also for other names and as replacement
+		auto otherName = issueRequest(IssueKind::New, {QStringLiteral("pc02.example")});
+		otherName.request = firstRequest.request;
+		QVERIFY(pki.issue(otherName).has_value() == false);
+		auto replacement = issueRequest(IssueKind::Replace, {QStringLiteral("pc01.example")});
+		replacement.request = firstRequest.request;
+		QVERIFY(pki.issue(replacement).has_value() == false);
+
+		replacement.request = request();
+		QVERIFY(pki.issue(replacement).has_value());
+
+		// an issued key for a second name
+		auto secondName = issueRequest(IssueKind::New, {QStringLiteral("pc03.example")});
+		secondName.request = replacement.request;
+		QVERIFY(pki.issue(secondName).has_value() == false);
+
+		// expired revocations don't block
+		m_now = m_now.addDays(731);
+		QVERIFY(issueNew(QStringLiteral("pc01.example")).has_value());
+	}
+
+	// names longer than the 64 characters of a CN (review F6)
+	void longDnsName()
+	{
+		setupCa();
+		const auto longName = QString(60, QLatin1Char('a')) + QStringLiteral(".school.example");
+		auto pki = authority();
+		const auto result = pki.issue(issueRequest(IssueKind::New, {longName}));
+		QVERIFY(result.has_value());
+		QCOMPARE(result->certificate.subjectCommonName(), QString(60, QLatin1Char('a')));
+		QCOMPARE(result->certificate.dnsNames(), QStringList{longName});
+
+		const auto withShortName =
+			pki.issue(issueRequest(IssueKind::New, {QStringLiteral("b") + longName, QStringLiteral("pc02")}));
+		QVERIFY(withShortName.has_value());
+		QCOMPARE(withShortName->certificate.subjectCommonName(), QStringLiteral("pc02"));
+	}
+
+	// nothing the parser would refuse is stored (review F8)
+	void invalidStateNotWritten()
+	{
+		setupCa();
+		auto pki = authority();
+		QVERIFY(pki.updateState([](PkiState& state) {
+			state.tokenGeneration = 0;
+			return true;
+		}) == false);
+		QVERIFY(pki.updateState([](PkiState& state) {
+			state.openUntil = -1;
+			return true;
+		}) == false);
+		QVERIFY(pki.state().has_value());
+		QCOMPARE(pki.state()->tokenGeneration, qint64(1));
+	}
+
+	// a stored issue log of another CA is never combined with a restored CA (review F2)
+	void importWithIssueLogOfOtherCa()
+	{
+		setupCa();
+		auto pki = authority();
+		const auto backup = pki.exportCaBackup(QByteArray(Passphrase), true);
+		QVERIFY(backup.has_value());
+
+		m_storage.m_secrets.clear();
+		setupCa();
+		QVERIFY(issueNew(QStringLiteral("pc01.example")).has_value());
+		const auto otherLog = m_storage.value(QLatin1String(PkiAuthority::IssueLogSecret));
+		QVERIFY(SecretStore::remove(QLatin1String(PkiAuthority::CaKeySecret)));
+
+		QVERIFY(pki.importCaBackup(*backup, QByteArray(Passphrase)) == false);
+		QVERIFY(PkiAuthority::isCaHost() == false);
+		QCOMPARE(m_storage.value(QLatin1String(PkiAuthority::IssueLogSecret)), otherLog);
+
+		// restored from the backup's own log once the other one is archived
+		QVERIFY(SecretStore::remove(QLatin1String(PkiAuthority::IssueLogSecret)));
+		QVERIFY(pki.importCaBackup(*backup, QByteArray(Passphrase)));
+		QVERIFY(storedLog().isEmpty());
+		QCOMPARE(pki.state()->issueLogIncompleteSince, qint64(0));
+		// the state of the other CA left on this host: policy kept, token generation incremented
+		QCOMPARE(pki.state()->tokenGeneration, qint64(2));
 	}
 
 	// 06-pki.md §11.1 the CA host's own certificate
@@ -1418,6 +1635,9 @@ private Q_SLOTS:
 		{
 			auto lock = SecretStore::lockScope(QStringLiteral("pki"), 100);
 			QVERIFY(lock != nullptr);
+			// no nesting, also not with another scope
+			QVERIFY(SecretStore::lockScope(QStringLiteral("pki"), 100) == nullptr);
+			QVERIFY(SecretStore::lockScope(QStringLiteral("tls"), 100) == nullptr);
 			// held by this thread: other threads wait and time out
 			std::unique_ptr<SecretStore::ScopeLock> otherLock;
 			std::thread([&otherLock]() { otherLock = SecretStore::lockScope(QStringLiteral("pki"), 50); }).join();

@@ -447,7 +447,8 @@ int PkiIssueLog::applyRetention(qint64 now)
 	const auto previousSize = m_entries.size();
 
 	m_entries.erase(std::remove_if(m_entries.begin(), m_entries.end(), [now](const PkiIssueLogEntry& entry) {
-		return entry.state != PkiIssueLogEntry::State::Issued && entry.notAfter + RetentionSeconds < now;
+		// expired "issued" entries as well: they no longer block a name (no unbounded growth)
+		return entry.notAfter + RetentionSeconds < now;
 	}),
 					m_entries.end());
 
