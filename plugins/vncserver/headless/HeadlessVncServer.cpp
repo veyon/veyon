@@ -62,7 +62,8 @@ bool HeadlessVncServer::runServer(int serverPort, const Password& password)
 		return false;
 	}
 
-	while (true)
+	// interrupted when the server has to shut down (e.g. requested by veyon-service)
+	while (QThread::currentThread()->isInterruptionRequested() == false)
 	{
 		QThread::msleep(DefaultSleepTime);
 
