@@ -220,6 +220,8 @@ set(veyoncore_SOURCES
 	src/Configuration/Store.h
 	src/Configuration/UiMapping.cpp
 	src/Configuration/UiMapping.h
+	src/pki/PkiEnrollmentProtocol.cpp
+	src/pki/PkiEnrollmentProtocol.h
 	src/pki/PkiPublicApi.h
 	src/pki/TlsClientPolicy.cpp
 	src/pki/TlsClientPolicy.h

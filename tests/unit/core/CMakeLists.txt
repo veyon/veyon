@@ -37,6 +37,13 @@ if(WITH_TESTS)
 	target_link_libraries(PkiAuthorityTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-authority)
 	add_test(NAME PkiAuthorityTest COMMAND PkiAuthorityTest)
 
+	# wire format of the PKI enrollment API (06-pki.md §6, §9) against the vectors in
+	# data/pki-enrollment (shared with the enrollment client tests)
+	add_executable(PkiEnrollmentProtocolTest PkiEnrollmentProtocolTest.cpp PkiEnrollmentVectors.qrc)
+	set_default_target_properties(PkiEnrollmentProtocolTest)
+	target_link_libraries(PkiEnrollmentProtocolTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	add_test(NAME PkiEnrollmentProtocolTest COMMAND PkiEnrollmentProtocolTest)
+
 	add_executable(ProcessHelperTest ProcessHelperTest.cpp)
 	set_default_target_properties(ProcessHelperTest)
 	target_link_libraries(ProcessHelperTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
