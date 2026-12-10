@@ -21,16 +21,31 @@
 // The associated data does not cover the surrounding configuration of an export: anyone can
 // change the plain configuration part of an export file, which is unauthenticated anyway; only
 // the secrets (and their keys) are authenticated by the passphrase (accepted, WP4 review L5).
+//
+// The same format with "kind":"veyon-ca-key" is the encrypted backup of the CA key (06-pki.md
+// §11.1, PkiAuthority::exportCaBackup()). The kind is part of the associated data ("<kind> v1 <kdf> ..."; unchanged
+// for veyon-secrets), so a document is never accepted as the other kind.
 class VEYON_CORE_EXPORT SecretExport
 {
 public:
 	using Secrets = std::map<QString, Veyon::Crypto::SecureBuffer>;
 	using Kdf = Veyon::Crypto::PasswordKdf::Algorithm;
 
+	enum class Kind {
+		Secrets, // "veyon-secrets": configuration export
+		CaKey,	 // "veyon-ca-key": CA key backup (may contain the PKI issue log)
+	};
+
 	static constexpr int Version = 1;
 	static constexpr int MinimumPassphraseLength = 12;
 	static constexpr int MaximumSecretCount = 256;
 	static constexpr qsizetype MaximumPlaintextSize = 1024 * 1024;
+	static constexpr qsizetype MaximumCaKeyPlaintextSize = 12 * 1024 * 1024;
+
+	static constexpr qsizetype maximumPlaintextSize(Kind kind)
+	{
+		return kind == Kind::CaKey ? MaximumCaKeyPlaintextSize : MaximumPlaintextSize;
+	}
 
 	// reader limits (well above the defaults, far below what Veyon::Crypto::PasswordKdf accepts)
 	static constexpr quint64 MaximumScryptCost = 1 << 18;
@@ -60,16 +75,21 @@ public:
 	[[nodiscard]] static bool isAcceptablePassphrase(Veyon::Crypto::ByteView passphrase);
 
 	[[nodiscard]] static std::optional<QJsonObject> encrypt(const Secrets& secrets, Veyon::Crypto::ByteView passphrase,
-															Kdf kdf = Kdf::Scrypt);
-	// nullopt for malformed documents, a wrong passphrase and modified documents alike
-	[[nodiscard]] static std::optional<Secrets> decrypt(const QJsonObject& document, Veyon::Crypto::ByteView passphrase);
+															Kdf kdf = Kdf::Scrypt, Kind kind = Kind::Secrets);
+	// nullopt for malformed documents, documents of another kind, a wrong passphrase and modified
+	// documents alike
+	[[nodiscard]] static std::optional<Secrets> decrypt(const QJsonObject& document, Veyon::Crypto::ByteView passphrase,
+														Kind kind = Kind::Secrets);
 
 	// the parsers of decrypt(), separately for tests and fuzzing
-	[[nodiscard]] static std::optional<EncryptedDocument> parseDocument(const QJsonObject& document);
-	[[nodiscard]] static std::optional<Secrets> parsePlaintext(Veyon::Crypto::ByteView plaintext);
+	[[nodiscard]] static std::optional<EncryptedDocument> parseDocument(const QJsonObject& document,
+																		Kind kind = Kind::Secrets);
+	[[nodiscard]] static std::optional<Secrets> parsePlaintext(Veyon::Crypto::ByteView plaintext,
+															   Kind kind = Kind::Secrets);
 
 private:
-	static QByteArray associatedData(const EncryptedDocument& document);
+	static QLatin1String kindName(Kind kind);
+	static QByteArray associatedData(const EncryptedDocument& document, Kind kind);
 	static std::optional<Veyon::Crypto::SecureBuffer> deriveKey(const EncryptedDocument& document,
 																Veyon::Crypto::ByteView passphrase);
 };
