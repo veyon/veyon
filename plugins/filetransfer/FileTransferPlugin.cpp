@@ -92,14 +92,14 @@ static void waitForUserInformationInCli(const ComputerControllerList& computerCo
 
 
 // in veyon-cli keep processing events until a file transfer or collection has finished, the
-// connection to a computer has been lost or nothing has happened for a while
+// connection to a computer has been lost or nothing has happened for a while; returns false if aborted
 template<class Controller, typename... ActivitySignals>
-static void waitUntilFinishedInCli(Controller* controller, const ComputerControllerList& computerControllers,
+static bool waitUntilFinishedInCli(Controller* controller, const ComputerControllerList& computerControllers,
 								   ActivitySignals... activitySignals)
 {
 	if (VeyonCore::component() != VeyonCore::Component::CLI || controller == nullptr || controller->isRunning() == false)
 	{
-		return;
+		return true;
 	}
 
 	// generous since a user may have to close an application still having a file to collect open
@@ -107,9 +107,15 @@ static void waitUntilFinishedInCli(Controller* controller, const ComputerControl
 
 	QPointer<Controller> guard(controller);
 	QEventLoop eventLoop;
+	bool aborted = false;
 
 	const auto abort = [&](const QString& reason) {
+		if (aborted)
+		{
+			return;
+		}
 		CommandLineIO::error(reason);
+		aborted = true;
 		if (guard && guard->isRunning())
 		{
 			guard->stop();
@@ -137,6 +143,8 @@ static void waitUntilFinishedInCli(Controller* controller, const ComputerControl
 
 	inactivityTimer.start(InactivityTimeout);
 	eventLoop.exec();
+
+	return aborted == false;
 }
 
 
@@ -912,9 +920,24 @@ bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, cons
 
 		if (m_fileTransferController)
 		{
+			bool errorOccurred = false;
+			const auto errorConnection = connect(m_fileTransferController, &FileTransferController::errorOccurred,
+												 this, [&errorOccurred]() { errorOccurred = true; });
+
 			m_fileTransferController->start();
-			waitUntilFinishedInCli(m_fileTransferController, computerControllers,
-								   &FileTransferController::progressChanged);
+			// progressChanged() is emitted periodically, even without progress
+			const auto finished = waitUntilFinishedInCli(m_fileTransferController, computerControllers,
+														 &FileTransferController::dataChunkSent);
+
+			disconnect(errorConnection);
+
+			return finished && errorOccurred == false;
+		}
+
+		if (VeyonCore::component() == VeyonCore::Component::CLI)
+		{
+			CommandLineIO::error(QStringLiteral("No files to distribute specified"));
+			return false;
 		}
 
 		return true;
@@ -973,15 +996,21 @@ bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const Q
 		}
 
 		m_fileCollectController->start();
-		waitUntilFinishedInCli(m_fileCollectController, computerControllers,
-							   &FileCollectController::overallProgressChanged, &FileCollectController::collectionChanged);
+		auto success = waitUntilFinishedInCli(m_fileCollectController, computerControllers,
+											  &FileCollectController::overallProgressChanged,
+											  &FileCollectController::collectionChanged);
 
 		if (VeyonCore::component() == VeyonCore::Component::CLI && m_fileCollectController)
 		{
 			for (const auto& collection : m_fileCollectController->collections())
 			{
+				if (collection.failedFiles.isEmpty() == false)
+				{
+					success = false;
+				}
 				if (collection.isCancelled())
 				{
+					success = false;
 					CommandLineIO::error(QStringLiteral("Collecting files from %1 cancelled: %2").arg(collection.name, collection.cancelReason));
 				}
 				for (auto it = collection.failedFiles.constBegin(), end = collection.failedFiles.constEnd(); it != end; ++it)
@@ -991,7 +1020,7 @@ bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const Q
 			}
 		}
 
-		return true;
+		return success;
 	}
 
 	if (operation == Operation::Stop)
