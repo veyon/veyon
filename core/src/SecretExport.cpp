@@ -20,7 +20,8 @@ inline constexpr auto Salt = QLatin1String("salt");
 inline constexpr auto Nonce = QLatin1String("nonce");
 inline constexpr auto Ciphertext = QLatin1String("ct");
 inline constexpr auto Secrets = QLatin1String("secrets");
-inline constexpr auto KindValue = QLatin1String("veyon-secrets");
+inline constexpr auto SecretsKind = QLatin1String("veyon-secrets");
+inline constexpr auto CaKeyKind = QLatin1String("veyon-ca-key");
 inline constexpr auto Scrypt = QLatin1String("scrypt");
 inline constexpr auto Argon2id = QLatin1String("argon2id");
 inline constexpr auto ScryptCost = QLatin1String("N");
@@ -88,7 +89,8 @@ bool SecretExport::isAcceptablePassphrase(Veyon::Crypto::ByteView passphrase)
 
 
 
-std::optional<QJsonObject> SecretExport::encrypt(const Secrets& secrets, Veyon::Crypto::ByteView passphrase, Kdf kdf)
+std::optional<QJsonObject> SecretExport::encrypt(const Secrets& secrets, Veyon::Crypto::ByteView passphrase, Kdf kdf,
+												 Kind kind)
 {
 	if (isAcceptablePassphrase(passphrase) == false)
 	{
@@ -116,11 +118,17 @@ std::optional<QJsonObject> SecretExport::encrypt(const Secrets& secrets, Veyon::
 	}
 
 	auto plaintextJson = QJsonDocument(QJsonObject{{SecretExportKeys::Secrets, encodedSecrets}}).toJson(QJsonDocument::Compact);
+	// checked before the conversion: a SecureBuffer stays empty for sizes beyond its maximum
+	if (plaintextJson.size() > maximumPlaintextSize(kind))
+	{
+		plaintextJson.fill(0);
+		vWarning() << "secrets too large";
+		return {};
+	}
 	const auto plaintext = Veyon::Crypto::SecureBuffer::fromByteArray(plaintextJson);
 	plaintextJson.fill(0);
-	if (plaintext.size() > MaximumPlaintextSize)
+	if (plaintext.size() != qsizetype(plaintextJson.size()))
 	{
-		vWarning() << "secrets too large";
 		return {};
 	}
 
@@ -142,7 +150,7 @@ std::optional<QJsonObject> SecretExport::encrypt(const Secrets& secrets, Veyon::
 		return {};
 	}
 
-	const auto ciphertext = Veyon::Crypto::Aead::seal(Cipher, *key, document.nonce, plaintext, associatedData(document));
+	const auto ciphertext = Veyon::Crypto::Aead::seal(Cipher, *key, document.nonce, plaintext, associatedData(document, kind));
 	if (ciphertext.has_value() == false)
 	{
 		vCritical() << "encryption failed:" << Veyon::Crypto::lastError();
@@ -165,7 +173,7 @@ std::optional<QJsonObject> SecretExport::encrypt(const Secrets& secrets, Veyon::
 
 	return QJsonObject{
 		{SecretExportKeys::Version, Version},
-		{SecretExportKeys::Kind, SecretExportKeys::KindValue},
+		{SecretExportKeys::Kind, kindName(kind)},
 		{SecretExportKeys::Kdf, kdf == Kdf::Argon2id ? SecretExportKeys::Argon2id : SecretExportKeys::Scrypt},
 		{SecretExportKeys::KdfParameters, kdfParameters},
 		{SecretExportKeys::Salt, QString::fromLatin1(document.salt.toBase64())},
@@ -176,9 +184,10 @@ std::optional<QJsonObject> SecretExport::encrypt(const Secrets& secrets, Veyon::
 
 
 
-std::optional<SecretExport::Secrets> SecretExport::decrypt(const QJsonObject& document, Veyon::Crypto::ByteView passphrase)
+std::optional<SecretExport::Secrets> SecretExport::decrypt(const QJsonObject& document, Veyon::Crypto::ByteView passphrase,
+														   Kind kind)
 {
-	const auto encryptedDocument = parseDocument(document);
+	const auto encryptedDocument = parseDocument(document, kind);
 	if (encryptedDocument.has_value() == false)
 	{
 		vWarning() << "invalid secrets document";
@@ -198,14 +207,14 @@ std::optional<SecretExport::Secrets> SecretExport::decrypt(const QJsonObject& do
 	}
 
 	const auto plaintext = Veyon::Crypto::Aead::open(Cipher, *key, encryptedDocument->nonce, encryptedDocument->ciphertext,
-													 associatedData(*encryptedDocument));
+													 associatedData(*encryptedDocument, kind));
 	if (plaintext.has_value() == false)
 	{
 		vWarning() << "wrong passphrase or modified secrets document";
 		return {};
 	}
 
-	auto secrets = parsePlaintext(*plaintext);
+	auto secrets = parsePlaintext(*plaintext, kind);
 	if (secrets.has_value() == false)
 	{
 		vWarning() << "invalid content of secrets document";
@@ -216,10 +225,10 @@ std::optional<SecretExport::Secrets> SecretExport::decrypt(const QJsonObject& do
 
 
 
-std::optional<SecretExport::EncryptedDocument> SecretExport::parseDocument(const QJsonObject& document)
+std::optional<SecretExport::EncryptedDocument> SecretExport::parseDocument(const QJsonObject& document, Kind kind)
 {
 	if (integerValue(document.value(SecretExportKeys::Version), Version, Version).has_value() == false ||
-		document.value(SecretExportKeys::Kind).toString() != SecretExportKeys::KindValue ||
+		document.value(SecretExportKeys::Kind).toString() != kindName(kind) ||
 		document.value(SecretExportKeys::KdfParameters).isObject() == false)
 	{
 		return {};
@@ -272,7 +281,7 @@ std::optional<SecretExport::EncryptedDocument> SecretExport::parseDocument(const
 	const auto nonce = base64Value(document.value(SecretExportKeys::Nonce), Veyon::Crypto::Aead::NonceSize,
 								   Veyon::Crypto::Aead::NonceSize);
 	const auto ciphertext = base64Value(document.value(SecretExportKeys::Ciphertext), Veyon::Crypto::Aead::TagSize,
-										MaximumPlaintextSize + Veyon::Crypto::Aead::TagSize);
+										maximumPlaintextSize(kind) + Veyon::Crypto::Aead::TagSize);
 	if (salt.has_value() == false || nonce.has_value() == false || ciphertext.has_value() == false)
 	{
 		return {};
@@ -287,9 +296,9 @@ std::optional<SecretExport::EncryptedDocument> SecretExport::parseDocument(const
 
 
 
-std::optional<SecretExport::Secrets> SecretExport::parsePlaintext(Veyon::Crypto::ByteView plaintext)
+std::optional<SecretExport::Secrets> SecretExport::parsePlaintext(Veyon::Crypto::ByteView plaintext, Kind kind)
 {
-	if (plaintext.size() > MaximumPlaintextSize)
+	if (plaintext.size() > maximumPlaintextSize(kind))
 	{
 		return {};
 	}
@@ -313,7 +322,7 @@ std::optional<SecretExport::Secrets> SecretExport::parsePlaintext(Veyon::Crypto:
 	const auto encodedSecretsObject = encodedSecrets.toObject();
 	for (auto it = encodedSecretsObject.constBegin(); it != encodedSecretsObject.constEnd(); ++it)
 	{
-		auto value = base64Value(it.value(), 0, MaximumPlaintextSize);
+		auto value = base64Value(it.value(), 0, maximumPlaintextSize(kind));
 		if (SecretStore::isValidKey(it.key()) == false || value.has_value() == false)
 		{
 			return {};
@@ -327,11 +336,19 @@ std::optional<SecretExport::Secrets> SecretExport::parsePlaintext(Veyon::Crypto:
 
 
 
-QByteArray SecretExport::associatedData(const EncryptedDocument& document)
+QLatin1String SecretExport::kindName(Kind kind)
+{
+	return kind == Kind::CaKey ? SecretExportKeys::CaKeyKind : SecretExportKeys::SecretsKind;
+}
+
+
+
+QByteArray SecretExport::associatedData(const EncryptedDocument& document, Kind kind)
 {
 	if (document.kdf == Kdf::Argon2id)
 	{
-		return QStringLiteral("veyon-secrets v%1 argon2id t=%2 m=%3 p=%4")
+		return QStringLiteral("%1 v%2 argon2id t=%3 m=%4 p=%5")
+			.arg(kindName(kind))
 			.arg(Version)
 			.arg(document.argon2idParameters.iterations)
 			.arg(document.argon2idParameters.memoryKiB)
@@ -339,7 +356,8 @@ QByteArray SecretExport::associatedData(const EncryptedDocument& document)
 			.toLatin1();
 	}
 
-	return QStringLiteral("veyon-secrets v%1 scrypt N=%2 r=%3 p=%4")
+	return QStringLiteral("%1 v%2 scrypt N=%3 r=%4 p=%5")
+		.arg(kindName(kind))
 		.arg(Version)
 		.arg(document.scryptParameters.cost)
 		.arg(document.scryptParameters.blockSize)
