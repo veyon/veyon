@@ -59,6 +59,8 @@ private:
 	static constexpr auto SessionPollingInterval = 5000;
 	static constexpr auto MinimumServerUptimeTime = 10000;
 	static constexpr auto ServerShutdownSignalInterval = 100;
+	static constexpr auto AllServersShutdownSignalInterval = 10;
+	static constexpr auto AllServersShutdownTimeout = 5000;
 	static constexpr auto SessionChangeSettleTime = 2000;
 	static constexpr auto SessionChangeMaximumSettleTime = 10000;
 	static constexpr auto ServiceStartTimeout = 15000;

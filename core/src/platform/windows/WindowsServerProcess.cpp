@@ -175,9 +175,7 @@ void VeyonServerProcess::stop()
 		vInfo() << "Waiting for server to shutdown";
 		if (WaitForSingleObject(m_processHandle.get(), ServerWaitTime) == WAIT_TIMEOUT)
 		{
-			vWarning() << "Terminating server";
-			TerminateProcess(m_processHandle.get(), 0);
-			WaitForSingleObject(m_processHandle.get(), ServerWaitTime);
+			terminate();
 		}
 
 		m_processHandle.reset();
@@ -192,4 +190,16 @@ void VeyonServerProcess::stop()
 void VeyonServerProcess::requestShutdown()
 {
 	m_dataManager.requestServerShutdown(m_ipcEndpointName);
+}
+
+
+
+void VeyonServerProcess::terminate()
+{
+	if (m_processHandle)
+	{
+		vWarning() << "Terminating server";
+		TerminateProcess(m_processHandle.get(), 0);
+		WaitForSingleObject(m_processHandle.get(), ServerWaitTime);
+	}
 }
