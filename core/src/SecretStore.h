@@ -72,7 +72,10 @@ public:
 	// Exclusive lock on the secrets of a scope for read-modify-write sequences of several
 	// processes (e.g. veyon-service and an elevated veyon-cli changing the PKI state, 06-pki.md §3)
 	// and threads. It does not protect against writers that don't take it. Only one scope lock may
-	// be held per thread at a time (no nesting).
+	// be held per thread at a time (no nesting: a nested lockScope() of the same thread is refused),
+	// and it must be released by the thread that acquired it. The lock file is a QLockFile: the
+	// lock of a crashed holder is taken over once its PID is no longer in use by a process of the
+	// same name.
 	class VEYON_CORE_EXPORT ScopeLock
 	{
 	public:

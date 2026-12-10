@@ -184,6 +184,9 @@ static std::timed_mutex& scopeLockMutex()
 	return mutex;
 }
 
+// a nested lockScope() of the thread holding the mutex would be undefined behaviour
+static thread_local bool threadHoldsScopeLock = false;
+
 
 
 SecretStore::ScopeLock::ScopeLock(std::unique_ptr<QLockFile> lockFile) :
@@ -199,6 +202,7 @@ SecretStore::ScopeLock::~ScopeLock()
 	{
 		m_lockFile->unlock();
 	}
+	threadHoldsScopeLock = false;
 	scopeLockMutex().unlock();
 }
 
@@ -215,6 +219,12 @@ std::unique_ptr<SecretStore::ScopeLock> SecretStore::lockScope(const QString& sc
 	const auto backend = availableBackend();
 	if (backend == nullptr)
 	{
+		return {};
+	}
+
+	if (threadHoldsScopeLock)
+	{
+		vCritical() << "nested lock of secret scope" << scope << "refused";
 		return {};
 	}
 
@@ -249,6 +259,7 @@ std::unique_ptr<SecretStore::ScopeLock> SecretStore::lockScope(const QString& sc
 	}
 
 	unlockMutex.dismiss();
+	threadHoldsScopeLock = true;
 
 	return std::unique_ptr<ScopeLock>(new ScopeLock(std::move(lockFile)));
 }
