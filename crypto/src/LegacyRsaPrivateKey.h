@@ -45,6 +45,9 @@ public:
 	// hasConsistentTwoPrimeComponents() in the source: n = p * q, d * e = 1 mod lcm(p - 1, q - 1),
 	// CRT values; primality is not tested) and pass a pairwise sign/verify check.
 	[[nodiscard]] static std::optional<LegacyRsaPrivateKey> fromPem(ByteView pem);
+	// fromPem() of the contents of a key file (at most MaximumPemSize bytes), read into a
+	// SecureBuffer only
+	[[nodiscard]] static std::optional<LegacyRsaPrivateKey> fromPemFile(const QString& fileName);
 
 	bool isNull() const;
 	int bits() const;

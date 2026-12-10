@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <QString>
+
 #include "SecureBuffer.h"
 
 #include <memory>
@@ -48,6 +50,8 @@ public:
 	// "RSA PUBLIC KEY" (PKCS#1 RSAPublicKey, also read by 4.x); text outside the block and blocks
 	// with other labels are ignored, RFC 1421 headers are rejected
 	[[nodiscard]] static std::optional<LegacyRsaPublicKey> fromPem(ByteView pem);
+	// fromPem() of the contents of a key file (at most MaximumPemSize bytes)
+	[[nodiscard]] static std::optional<LegacyRsaPublicKey> fromPemFile(const QString& fileName);
 
 	bool isNull() const;
 	int bits() const;

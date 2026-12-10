@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QFile>
+
 #include "OpenSslUtils.h"
 #include "PrivateKey.h"
 
@@ -578,5 +580,43 @@ X509NamePtr createName(const QString& commonName, const QString& organization)
 
 	return name;
 }
+
+std::optional<SecureBuffer> readKeyFile(const char* operation, const QString& fileName, qsizetype maximumSize)
+{
+	QFile file(fileName);
+	if (file.open(QFile::ReadOnly | QFile::Unbuffered) == false)
+	{
+		setError(operation, "failed to open file");
+		return std::nullopt;
+	}
+
+	// one byte more to detect files which are too large
+	SecureBuffer contents(maximumSize + 1);
+	qsizetype size = 0;
+	while (size < contents.size())
+	{
+		const auto count = file.read(contents.data() + size, contents.size() - size);
+		if (count < 0)
+		{
+			setError(operation, "failed to read file");
+			return std::nullopt;
+		}
+		if (count == 0)
+		{
+			break;
+		}
+		size += count;
+	}
+
+	if (size == 0 || size > maximumSize || contents.resize(size) == false)
+	{
+		setError(operation, "invalid file size");
+		return std::nullopt;
+	}
+
+	return contents;
+}
+
+
 
 } // namespace Veyon::Crypto::Internal

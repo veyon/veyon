@@ -60,6 +60,9 @@ using X509RequestPtr = std::unique_ptr<X509_REQ, OpenSslDeleter<X509_REQ_free>>;
 // any data; setOpenSslError() appends the OpenSSL reason codes and empties the thread's OpenSSL
 // error queue so that no stale errors leak into later operations (e.g. QSslSocket)
 VEYON_CRYPTO_EXPORT void setError(const char* operation, const char* reason);
+
+// contents of a non-empty file of at most maximumSize bytes, read unbuffered into a SecureBuffer
+std::optional<SecureBuffer> readKeyFile(const char* operation, const QString& fileName, qsizetype maximumSize);
 VEYON_CRYPTO_EXPORT void setOpenSslError(const char* operation);
 
 // PEM password callback that never prompts (OpenSSL's default reads from the terminal)
