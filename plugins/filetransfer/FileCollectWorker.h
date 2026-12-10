@@ -24,7 +24,8 @@ public:
 	explicit FileCollectWorker(FileTransferPlugin* plugin,
 							   const QString& sourceDirectory = {},
 							   const QString& filePattern = {},
-							   bool collectRecursively = false);
+							   bool collectRecursively = false,
+							   const QStringList& explicitFiles = {});
 	~FileCollectWorker() override;
 
 	FileCollection::TransferId currentTransferId() const
@@ -65,6 +66,7 @@ private:
 	QString m_sourceDirectory;
 	QString m_filePattern;
 	bool m_collectRecursively;
+	QStringList m_explicitFiles;
 
 	QStringList m_files;
 	int m_currentFileIndex = -1;
