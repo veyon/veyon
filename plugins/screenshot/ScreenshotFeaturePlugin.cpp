@@ -50,8 +50,14 @@ bool ScreenshotFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 				QEventLoop eventLoop;
 				QTimer::singleShot(FramebufferWaitTimeout, &eventLoop, &QEventLoop::quit);
-				connect(controlInterface.data(), &ComputerControlInterface::framebufferUpdated,
-						&eventLoop, &QEventLoop::quit);
+				// the first framebuffer updates may not contain a complete framebuffer yet
+				connect(controlInterface.data(), &ComputerControlInterface::framebufferUpdated, &eventLoop,
+						[&eventLoop, &controlInterface]() {
+					if (controlInterface->hasValidFramebuffer())
+					{
+						eventLoop.quit();
+					}
+				});
 				eventLoop.exec();
 
 				if (controlInterface->hasValidFramebuffer() == false)
