@@ -3,6 +3,7 @@
 
 #include "CryptoError.h"
 #include "PkiAuthority.h"
+#include "PkiEnrollmentToken.h"
 #include "SecretStore.h"
 #include "TlsDefaultHostCertificate.h"
 
@@ -341,20 +342,10 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 
 	if (request.kind == IssueKind::New || request.kind == IssueKind::Renew)
 	{
-		const auto entries = log->entriesForNames(dnsNames, ipAddressNames);
-		for (const auto* entry : entries)
+		const auto conflict = nameConflict(*log, dnsNames, ipAddressNames, currentSeconds, request.kind, renewedEntry);
+		if (conflict.isEmpty() == false)
 		{
-			if (entry != renewedEntry && entry->state == PkiIssueLogEntry::State::Issued && entry->notAfter > currentSeconds)
-			{
-				return fail(QStringLiteral("a valid certificate (serial %1) exists for these names").arg(entry->serial));
-			}
-			// a revoked host must not come back through an automatic enrollment
-			if (request.kind == IssueKind::New && entry->state == PkiIssueLogEntry::State::Revoked &&
-				entry->notAfter > currentSeconds)
-			{
-				return fail(QStringLiteral("a certificate (serial %1) of these names is revoked, only a replacement is possible")
-								.arg(entry->serial));
-			}
+			return fail(conflict);
 		}
 	}
 
@@ -480,6 +471,82 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 	}
 
 	return result;
+}
+
+
+
+QString PkiAuthority::nameConflict(PkiIssueLog& log, const QStringList& dnsNames, const QStringList& ipAddressNames,
+								   qint64 currentSeconds, IssueKind kind, const PkiIssueLogEntry* renewedEntry)
+{
+	const auto entries = log.entriesForNames(dnsNames, ipAddressNames);
+	for (const auto* entry : entries)
+	{
+		if (entry != renewedEntry && entry->state == PkiIssueLogEntry::State::Issued && entry->notAfter > currentSeconds)
+		{
+			return QStringLiteral("a valid certificate (serial %1) exists for these names").arg(entry->serial);
+		}
+		// a revoked host must not come back through an automatic enrollment
+		if (kind == IssueKind::New && entry->state == PkiIssueLogEntry::State::Revoked && entry->notAfter > currentSeconds)
+		{
+			return QStringLiteral("a certificate (serial %1) of these names is revoked, only a replacement is possible")
+				.arg(entry->serial);
+		}
+	}
+
+	return {};
+}
+
+
+
+std::optional<PkiAuthority::Classification> PkiAuthority::classify(const QStringList& dnsNames,
+																   const QList<QHostAddress>& ipAddresses)
+{
+	QStringList normalizedDnsNames;
+	for (const auto& name : dnsNames)
+	{
+		const auto normalized = PkiIssueLog::normalizedDnsName(name);
+		if (normalized.isEmpty())
+		{
+			return fail(QStringLiteral("invalid DNS name"));
+		}
+		normalizedDnsNames.append(normalized);
+	}
+	QStringList ipAddressNames;
+	for (const auto& address : ipAddresses)
+	{
+		const auto normalized = PkiIssueLog::normalizedIpAddress(address.toString());
+		if (normalized.isEmpty())
+		{
+			return fail(QStringLiteral("invalid IP address"));
+		}
+		ipAddressNames.append(normalized);
+	}
+	if (normalizedDnsNames.isEmpty() && ipAddressNames.isEmpty())
+	{
+		return fail(QStringLiteral("invalid number of names"));
+	}
+
+	auto log = issueLog();
+	if (log.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	const auto currentSeconds = now().toSecsSinceEpoch();
+	// the same view of the log as issue(): entries due for removal no longer block names
+	applyRetention(*log, currentSeconds);
+
+	Classification classification;
+	classification.kind = nameConflict(*log, normalizedDnsNames, ipAddressNames, currentSeconds, IssueKind::New, nullptr).isEmpty() ? IssueKind::New : IssueKind::Replace;
+	for (const auto* entry : log->entriesForNames(normalizedDnsNames, ipAddressNames))
+	{
+		if (entry->state != PkiIssueLogEntry::State::Revoked && entry->notAfter > currentSeconds)
+		{
+			classification.affectedSerials.append(entry->serial);
+		}
+	}
+
+	return classification;
 }
 
 
@@ -1005,6 +1072,270 @@ bool PkiAuthority::importCaBackup(const QJsonObject& document, Veyon::Crypto::By
 			<< (hasIssueLog ? "" : "without issue log");
 
 	return true;
+}
+
+
+
+std::optional<Veyon::Crypto::PublicKey> PkiAuthority::tokenVerificationKey()
+{
+	auto key = loadTokenSigningKey();
+	if (key.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	return key->publicKey();
+}
+
+
+
+std::optional<QByteArray> PkiAuthority::createEnrollmentToken()
+{
+	const auto ca = caCertificate();
+	const auto key = loadTokenSigningKey();
+	if (ca.has_value() == false || key.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	if (isEnrollmentWindowOpen() == false)
+	{
+		return fail(QStringLiteral("the enrollment window is closed"));
+	}
+
+	const auto currentState = state();
+	if (currentState.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	auto token = PkiEnrollmentToken::create(*key, *ca, currentState->tokenGeneration, now().toSecsSinceEpoch(),
+											currentState->openUntil);
+	if (token.has_value() == false)
+	{
+		return fail(QStringLiteral("can't create the enrollment token"));
+	}
+
+	return token;
+}
+
+
+
+std::optional<PkiRequestStore> PkiAuthority::requestStore()
+{
+	const auto stored = readOptionalSecret(RequestsSecret);
+	if (stored.has_value() == false)
+	{
+		return std::nullopt;
+	}
+	if (stored->has_value() == false)
+	{
+		return PkiRequestStore{};
+	}
+
+	auto store = PkiRequestStore::parse(**stored);
+	if (store.has_value() == false)
+	{
+		return fail(QStringLiteral("the enrollment request store is damaged"));
+	}
+
+	return store;
+}
+
+
+
+bool PkiAuthority::updateRequestStore(const std::function<bool(PkiRequestStore&)>& modifier)
+{
+	const auto lock = SecretStore::lockScope(QLatin1String(Scope));
+	if (lock == nullptr)
+	{
+		fail(QStringLiteral("can't lock the PKI state"));
+		return false;
+	}
+
+	auto store = requestStore();
+	if (store.has_value() == false)
+	{
+		return false;
+	}
+
+	store->applyExpiry(now().toSecsSinceEpoch());
+	if (modifier(*store) == false)
+	{
+		return false;
+	}
+
+	if (store->shrinkToFit() == false ||
+		SecretStore::write(QLatin1String(RequestsSecret), toSecureBuffer(store->toJson())) == false)
+	{
+		fail(QStringLiteral("can't store the enrollment requests"));
+		return false;
+	}
+
+	return true;
+}
+
+
+
+std::optional<PkiAuthority::IssueResult> PkiAuthority::approveRequest(int number, const QString& approver,
+																	  const std::optional<QStringList>& dnsNames,
+																	  const std::optional<QList<QHostAddress>>& ipAddresses,
+																	  int validityDays)
+{
+	auto store = requestStore();
+	if (store.has_value() == false)
+	{
+		return std::nullopt;
+	}
+	// an expired request must not be approved (the requester stopped polling)
+	store->applyExpiry(now().toSecsSinceEpoch());
+
+	const auto* pending = store->requestByNumber(number);
+	if (pending == nullptr || pending->state != PkiRequest::State::Pending)
+	{
+		return fail(QStringLiteral("no pending request #%1").arg(number));
+	}
+	const auto request = *pending;
+
+	const auto csr = CertificateRequest::fromPem(request.csr);
+	if (csr.has_value() == false)
+	{
+		return fail(QStringLiteral("invalid certificate request"));
+	}
+
+	IssueRequest issueRequest;
+	issueRequest.request = *csr;
+	issueRequest.dnsNames = dnsNames.value_or(request.dnsNames);
+	if (ipAddresses.has_value())
+	{
+		issueRequest.ipAddresses = *ipAddresses;
+	}
+	else
+	{
+		for (const auto& address : request.ipAddresses)
+		{
+			issueRequest.ipAddresses.append(QHostAddress(address));
+		}
+	}
+	issueRequest.sourceAddress = QHostAddress(request.sourceAddress);
+	issueRequest.approver = approver;
+	issueRequest.nameSource = dnsNames.has_value() || ipAddresses.has_value() ? NameSource::Admin : request.nameSource;
+	issueRequest.validityDays = validityDays;
+
+	// the admin decides with the names shown: a request that became a replacement meanwhile (or
+	// whose names were edited) revokes the earlier certificates of the names (06-pki.md §8)
+	const auto classification = classify(issueRequest.dnsNames, issueRequest.ipAddresses);
+	if (classification.has_value() == false)
+	{
+		return std::nullopt;
+	}
+	issueRequest.kind = request.kind == PkiRequest::Kind::New ? classification->kind : IssueKind::Replace;
+
+	auto result = issue(issueRequest);
+	if (result.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	// renewal of a serial missing from an incomplete issue log (decision Q5): the renewed
+	// certificate is replaced as well
+	if (request.kind == PkiRequest::Kind::Renew && request.renewedSerial.isEmpty() == false &&
+		result->revokedSerials.contains(request.renewedSerial) == false)
+	{
+		result->revokedSerials.append(request.renewedSerial);
+		vInfo() << "pki: revoked serial" << request.renewedSerial << "(renewed, not in the issue log)";
+	}
+
+	const auto currentSeconds = now().toSecsSinceEpoch();
+	const auto recorded = updateRequestStore([&](PkiRequestStore& requests) {
+		auto* stored = requests.requestByNumber(number);
+		if (stored == nullptr)
+		{
+			return false;
+		}
+		stored->state = PkiRequest::State::Issued;
+		stored->stateChangedAt = qMax(stored->createdAt, currentSeconds);
+		stored->approver = approver;
+		stored->serial = result->entry.serial;
+		stored->chain = result->chainPem;
+		stored->affectedSerials = result->revokedSerials;
+		return true;
+	});
+	if (recorded == false)
+	{
+		// the certificate is recorded in the issue log; the requester can't fetch it and will enroll
+		// again with a new key
+		vWarning() << "pki: can't record approved request" << number << "-" << lastError();
+	}
+
+	return result;
+}
+
+
+
+bool PkiAuthority::denyRequest(int number, const QString& approver)
+{
+	const auto currentSeconds = now().toSecsSinceEpoch();
+	return updateRequestStore([&](PkiRequestStore& requests) {
+		auto* request = requests.requestByNumber(number);
+		if (request == nullptr || request->state != PkiRequest::State::Pending)
+		{
+			fail(QStringLiteral("no pending request #%1").arg(number));
+			return false;
+		}
+		request->state = PkiRequest::State::Denied;
+		request->stateChangedAt = qMax(request->createdAt, currentSeconds);
+		request->approver = approver;
+		vInfo() << "pki: denied request" << number << "by" << approver;
+		return true;
+	});
+}
+
+
+
+bool PkiAuthority::addPreApproval(const QString& name, const QString& approver)
+{
+	auto normalized = PkiIssueLog::normalizedDnsName(name);
+	if (normalized.isEmpty())
+	{
+		normalized = PkiIssueLog::normalizedIpAddress(name);
+	}
+	if (normalized.isEmpty())
+	{
+		fail(QStringLiteral("invalid name"));
+		return false;
+	}
+
+	const auto currentSeconds = now().toSecsSinceEpoch();
+	return updateRequestStore([&](PkiRequestStore& requests) {
+		if (requests.addPreApproval({normalized, approver, currentSeconds,
+									 currentSeconds + PkiRequestStore::PreApprovalLifetimeSeconds}) == false)
+		{
+			fail(QStringLiteral("can't add the pre-approval"));
+			return false;
+		}
+		vInfo() << "pki: pre-approved" << normalized << "by" << approver;
+		return true;
+	});
+}
+
+
+
+std::optional<Veyon::Crypto::PrivateKey> PkiAuthority::loadTokenSigningKey()
+{
+	const auto stored = SecretStore::read(QLatin1String(TokenSigningKeySecret));
+	if (stored.has_value() == false)
+	{
+		return fail(QStringLiteral("can't read the token signing key"));
+	}
+
+	auto key = PrivateKey::fromPkcs8Der(*stored);
+	if (key.has_value() == false || key->algorithm() != KeyAlgorithm::Ed25519)
+	{
+		return fail(QStringLiteral("invalid token signing key"));
+	}
+
+	return key;
 }
 
 

@@ -10,6 +10,7 @@
 #include "CertificateAuthority.h"
 #include "CertificateRequest.h"
 #include "PkiIssueLog.h"
+#include "PkiRequestStore.h"
 #include "PkiState.h"
 #include "SecretExport.h"
 
@@ -32,6 +33,7 @@
 //   pki/tokenSigningKey   Ed25519 enrollment token key, PKCS#8 DER (used by WP11d)
 //   pki/issueLog          PkiIssueLog JSON
 //   pki/state             PkiState JSON
+//   pki/requests          PkiRequestStore JSON (enrollment requests, pre-approvals, WP11d)
 // Every read-modify-write runs under SecretStore::lockScope("pki"), so veyon-service and an
 // elevated CLI/configurator can change the state concurrently. The CA key is read from the
 // SecretStore for each operation that needs it and dropped afterwards (06-pki.md §6); no function
@@ -57,6 +59,7 @@ public:
 	static constexpr auto TokenSigningKeySecret = "pki/tokenSigningKey";
 	static constexpr auto IssueLogSecret = "pki/issueLog";
 	static constexpr auto StateSecret = "pki/state";
+	static constexpr auto RequestsSecret = "pki/requests";
 	static constexpr auto HostKeySecret = "tls/hostKey";
 
 	static constexpr int MinimumValidityDays = 30;
@@ -100,6 +103,15 @@ public:
 		int validityDays = DefaultValidityDays;
 	};
 
+	// 06-pki.md §8 for an enrollment request with the given names (WP11c F5): New iff
+	// issue(IssueKind::New) would accept the names now (the same rule), otherwise Replace with the
+	// serials of the names that are not revoked yet
+	struct Classification
+	{
+		IssueKind kind = IssueKind::New;
+		QStringList affectedSerials;
+	};
+
 	struct IssueResult
 	{
 		Certificate certificate;
@@ -127,6 +139,33 @@ public:
 	// 06-pki.md §11.2, one transaction under the scope lock (see IssueKind); the certificate is
 	// returned only if the issue log has been written
 	[[nodiscard]] std::optional<IssueResult> issue(const IssueRequest& request);
+
+	// see Classification; reads the issue log without the scope lock (the caller issues afterwards,
+	// and issue() checks again under the lock)
+	[[nodiscard]] std::optional<Classification> classify(const QStringList& dnsNames, const QList<QHostAddress>& ipAddresses);
+
+	// public key of pki/tokenSigningKey (06-pki.md §5)
+	[[nodiscard]] std::optional<Veyon::Crypto::PublicKey> tokenVerificationKey();
+	// enrollment token for the current window (exp = openUntil) and token generation; fails if the
+	// window is closed
+	[[nodiscard]] std::optional<QByteArray> createEnrollmentToken();
+
+	// pki/requests (empty if missing, std::nullopt if damaged or unreadable)
+	[[nodiscard]] std::optional<PkiRequestStore> requestStore();
+	// read-modify-write under the scope lock, after PkiRequestStore::applyExpiry(); modifier
+	// returns false to abort
+	[[nodiscard]] bool updateRequestStore(const std::function<bool(PkiRequestStore&)>& modifier);
+
+	// admin operations (06-pki.md §6, §8; CLI/configurator, WP11f): issue a pending request (names
+	// as derived/claimed unless overridden; a new request whose names have a certificate now is
+	// issued as replacement, revoking the earlier certificates: IssueResult::revokedSerials go into
+	// TLS/RevokedSerials), deny it, or pre-approve the next new/replace request of a name for 24 h
+	[[nodiscard]] std::optional<IssueResult> approveRequest(int number, const QString& approver,
+															const std::optional<QStringList>& dnsNames = std::nullopt,
+															const std::optional<QList<QHostAddress>>& ipAddresses = std::nullopt,
+															int validityDays = DefaultValidityDays);
+	[[nodiscard]] bool denyRequest(int number, const QString& approver);
+	[[nodiscard]] bool addPreApproval(const QString& name, const QString& approver);
 
 	// 06-pki.md §11.1: certificate for tls/hostKey and the names of this host (dnsNames, by default
 	// localHostNames()); earlier certificates of these names are superseded. Installing it is up to
@@ -206,6 +245,10 @@ private:
 	std::nullopt_t fail(const QString& error);
 
 	std::optional<CaMaterial> loadCa();
+	std::optional<PrivateKey> loadTokenSigningKey();
+	// the name rules of issue() for IssueKind::New/Renew; an error text or empty
+	static QString nameConflict(PkiIssueLog& log, const QStringList& dnsNames, const QStringList& ipAddressNames,
+								qint64 currentSeconds, IssueKind kind, const PkiIssueLogEntry* renewedEntry);
 	// std::nullopt: error; inner std::nullopt: no such secret
 	std::optional<std::optional<Veyon::Crypto::SecureBuffer>> readOptionalSecret(const char* key);
 	// a missing issue log or state is empty/default only on hosts without CA key (06-pki.md §3)
