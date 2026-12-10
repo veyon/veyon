@@ -16,7 +16,8 @@ VncViewWidget::VncViewWidget(const ComputerControlInterface::Pointer& computerCo
 							 QRect viewport, QWidget* parent) :
 	QWidget(parent),
 	VncView(computerControlInterface),
-	m_forceOpaqueFramebuffer(QGuiApplication::platformName().startsWith(QLatin1String("wayland")))
+	m_forceOpaqueFramebuffer(QGuiApplication::platformName().startsWith(QLatin1String("wayland"))),
+	m_isXcbPlatform(QGuiApplication::platformName() == QLatin1String("xcb"))
 {
 	setViewport(viewport);
 
@@ -97,7 +98,14 @@ void VncViewWidget::setViewOnly(bool enabled)
 		return;
 	}
 
-	if (enabled)
+	if (m_isXcbPlatform)
+	{
+		if (enabled && keyboardGrabber() == this)
+		{
+			releaseKeyboard();
+		}
+	}
+	else if (enabled)
 	{
 		releaseKeyboard();
 	}
@@ -150,10 +158,29 @@ bool VncViewWidget::event(QEvent* event)
 	switch (event->type())
 	{
 	case QEvent::WindowActivate:
-	case QEvent::WindowDeactivate:
 	case QEvent::Show:
-	case QEvent::Hide:
 		updateKeyboardShortcutTrapper();
+		break;
+	case QEvent::WindowDeactivate:
+	case QEvent::Hide:
+		if (m_isXcbPlatform && keyboardGrabber() == this)
+		{
+			releaseKeyboard();
+		}
+		updateKeyboardShortcutTrapper();
+		break;
+	case QEvent::MouseButtonPress:
+	case QEvent::KeyPress:
+		// On X11, grabbing/releasing the keyboard generates synthetic FocusIn/FocusOut
+		// (NotifyGrab/NotifyUngrab) events. Acquire the grab only on direct user input
+		// in the active control window instead of on focus changes.
+		if (m_isXcbPlatform &&
+			viewOnly() == false &&
+			isActiveWindow() &&
+			keyboardGrabber() != this)
+		{
+			grabKeyboard();
+		}
 		break;
 	default:
 		break;
@@ -178,6 +205,14 @@ bool VncViewWidget::eventFilter(QObject* obj, QEvent* event)
 			return true;
 		}
 	}
+	else if (m_isXcbPlatform &&
+			 isActiveWindow() == false &&
+			 (event->type() == QEvent::MouseMove ||
+			  event->type() == QEvent::HoverMove ||
+			  event->type() == QEvent::Wheel))
+	{
+		return true;
+	}
 
 	return QWidget::eventFilter(obj, event);
 }
@@ -186,7 +221,7 @@ bool VncViewWidget::eventFilter(QObject* obj, QEvent* event)
 
 void VncViewWidget::focusInEvent(QFocusEvent* event)
 {
-	if (m_viewOnlyFocus == false)
+	if (m_isXcbPlatform == false && m_viewOnlyFocus == false)
 	{
 		setViewOnly(false);
 	}
@@ -198,6 +233,17 @@ void VncViewWidget::focusInEvent(QFocusEvent* event)
 
 void VncViewWidget::focusOutEvent(QFocusEvent* event)
 {
+	if (m_isXcbPlatform)
+	{
+		if (keyboardGrabber() == this)
+		{
+			releaseKeyboard();
+		}
+
+		QWidget::focusOutEvent(event);
+		return;
+	}
+
 	m_viewOnlyFocus = viewOnly();
 
 	if (viewOnly() == false)
