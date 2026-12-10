@@ -36,6 +36,11 @@ void VncConnection::hookUpdateFB(rfbClient* client, int x, int y, int w, int h)
 	auto connection = static_cast<VncConnection*>(clientData(client, VncConnectionTag));
 	if (connection)
 	{
+		if (connection->m_framebufferState != FramebufferState::Valid)
+		{
+			connection->m_initialFramebufferUpdateRegion += QRect(x, y, w, h);
+		}
+
 		if (connection->m_presentingCompleteUpdates)
 		{
 			// shown with the rest of this framebuffer update, see presentFramebufferUpdate()
@@ -772,6 +777,8 @@ bool VncConnection::initFrameBuffer()
 	updateEncodingSettingsFromQuality();
 
 	m_framebufferState = FramebufferState::Initialized;
+	m_initialFramebufferUpdateRegion = {};
+	m_initialFramebufferUpdateTimer.restart();
 
 	Q_EMIT framebufferSizeChanged(m_client->width, m_client->height);
 
@@ -806,7 +813,21 @@ void VncConnection::finishFrameBufferUpdate()
 	m_incrementalFramebufferUpdateTimer.restart();
 	m_fullFramebufferUpdateTimer.restart();
 
-	m_framebufferState = FramebufferState::Valid;
+	if (m_framebufferState != FramebufferState::Valid)
+	{
+		// the first framebuffer updates may contain pseudo-encodings only (e.g. cursor shape or
+		// position) or parts of the framebuffer, so it would still be black (zero-initialized) in
+		// parts - only treat it as valid once it has been received completely (or after the initial
+		// update timeout, for servers not sending a complete one)
+		const QRegion framebufferRegion(0, 0, m_client->width, m_client->height);
+		if (framebufferRegion.subtracted(m_initialFramebufferUpdateRegion).isEmpty() ||
+			(m_initialFramebufferUpdateRegion.isEmpty() == false &&
+			 m_initialFramebufferUpdateTimer.elapsed() > m_initialFramebufferUpdateTimeout))
+		{
+			m_framebufferState = FramebufferState::Valid;
+			m_initialFramebufferUpdateRegion = {};
+		}
+	}
 	setControlFlag(ControlFlag::ScaledFramebufferNeedsUpdate, true);
 
 	Q_EMIT framebufferUpdateComplete();

@@ -8,6 +8,7 @@
 #include <QMutex>
 #include <QQueue>
 #include <QReadWriteLock>
+#include <QRegion>
 #include <QThread>
 #include <QTimer>
 #include <QWaitCondition>
@@ -257,4 +258,8 @@ private:
 	QImage m_scaledFramebuffer{};
 	QSize m_scaledSize{};
 	QReadWriteLock m_imgLock{};
+
+	// parts of the framebuffer received since it has been initialized, connection thread only
+	QRegion m_initialFramebufferUpdateRegion{};
+	QElapsedTimer m_initialFramebufferUpdateTimer{};
 };
