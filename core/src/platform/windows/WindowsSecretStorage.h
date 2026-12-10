@@ -30,6 +30,7 @@ public:
 	std::optional<bool> secretExists(const QString& key) override;
 	bool isAvailable() override;
 	bool prepareStorage() override;
+	std::optional<QString> lockFilePath(const QString& scope) override;
 
 private:
 	SmartFileHandle openParentDirectory() const;
