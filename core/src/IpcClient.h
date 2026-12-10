@@ -52,6 +52,10 @@ public:
 
 	static QJsonObject pluginRequestArguments(Plugin::Uid pluginUid, const QString& command, const QJsonObject& arguments);
 
+Q_SIGNALS:
+	// a notification (§6d) of the peer, emitted from the event loop of this object's thread
+	void notificationReceived(const QString& event);
+
 private:
 	void handleMessage(const QByteArray& message);
 	void finishAsyncCall(int requestId, const Response& response);

@@ -48,6 +48,10 @@ public:
 
 	bool hasServerEndpointFailed(const QString& endpointName) const;
 
+	// sends the Shutdown notification (§6d) to the server of the endpoint, once it has connected if it
+	// is still starting up
+	void requestServerShutdown(const QString& endpointName);
+
 	// see ServiceIpcCommandHandler::setAuthenticator(); the authenticator is called in the IPC thread
 	void setAuthenticator(const ServiceIpcCommandHandler::Authenticator& authenticator,
 						  const std::shared_ptr<AuthenticationLimiter>& limiter);
@@ -65,12 +69,15 @@ private:
 	{
 		IpcServer* server = nullptr;
 		ServiceIpcCommandHandler::Client client{};
+		// requestServerShutdown() before the server connected
+		bool shutdownRequested = false;
 	};
 
 	template<typename Function>
 	void runInIpcThread(Function&& function);
 
 	void handleRequest(const QString& endpointName, IpcConnection* connection, const QByteArray& message);
+	static void sendShutdownRequest(const QString& endpointName, IpcConnection* connection);
 	void handleDirectoryBrokerRequest(const QString& endpointName, IpcConnection* connection,
 									  const IpcMessage::Request& request);
 

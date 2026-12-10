@@ -84,6 +84,13 @@ QByteArray IpcMessage::encodeResponse(const Response& response)
 
 
 
+QByteArray IpcMessage::encodeNotification(QLatin1String event)
+{
+	return QJsonDocument(QJsonObject{{IpcProtocol::Key::Event, event}}).toJson(QJsonDocument::Compact);
+}
+
+
+
 std::optional<IpcMessage::Request> IpcMessage::decodeRequest(const QByteArray& data)
 {
 	const auto object = decodeObject(data);
@@ -169,4 +176,23 @@ std::optional<int> IpcMessage::decodeId(const QJsonObject& object)
 	}
 
 	return int(value);
+}
+
+
+
+std::optional<QString> IpcMessage::decodeNotification(const QByteArray& data)
+{
+	const auto object = decodeObject(data);
+	if (object.has_value() == false)
+	{
+		return {};
+	}
+
+	const auto event = object->value(IpcProtocol::Key::Event);
+	if (object->contains(IpcProtocol::Key::Id) || event.isString() == false)
+	{
+		return {};
+	}
+
+	return event.toString();
 }

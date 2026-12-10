@@ -39,6 +39,20 @@ ComputerControlServer::ComputerControlServer(QObject* parent) :
 	// make app terminate once the VNC server thread has finished
 	connect(&m_vncServer, &VncServer::finished, QCoreApplication::instance(), &QCoreApplication::quit);
 
+	// veyon-service stops the server (02-ipc.md §6d): VNC server plugins return from runServer() when
+	// the thread is interrupted or its event loop quits
+	if (const auto serviceIpcClient = VeyonCore::serviceIpcClient())
+	{
+		connect(serviceIpcClient, &IpcClient::notificationReceived, this, [this](const QString& event) {
+			if (event == IpcProtocol::Event::Shutdown)
+			{
+				vInfo() << "shutdown requested by veyon-service";
+				m_vncServer.requestInterruption();
+				m_vncServer.quit();
+			}
+		});
+	}
+
 	connect(&m_serverAuthenticationManager, &ServerAuthenticationManager::finished,
 			this, &ComputerControlServer::showAuthenticationMessage);
 	connect(&m_serverAuthenticationManager, &ServerAuthenticationManager::finished,

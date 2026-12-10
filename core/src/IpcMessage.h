@@ -12,7 +12,8 @@
 
 // JSON application messages of the local IPC channel (docs/specs/02-ipc.md §6):
 // request {"id": <int>, "cmd": "<Command>", "args": {...}},
-// response {"id": <int>, "ok": true|false, "error": "<code>", "result": {...}}
+// response {"id": <int>, "ok": true|false, "error": "<code>", "result": {...}},
+// notification {"event": "<Event>"} (§6d, from veyon-service to the session server only)
 class VEYON_CORE_EXPORT IpcMessage
 {
 public:
@@ -33,10 +34,13 @@ public:
 
 	[[nodiscard]] static QByteArray encodeRequest(const Request& request);
 	[[nodiscard]] static QByteArray encodeResponse(const Response& response);
+	[[nodiscard]] static QByteArray encodeNotification(QLatin1String event);
 
 	// fail on invalid JSON, a nesting depth > MaximumJsonDepth or missing/mistyped members
 	[[nodiscard]] static std::optional<Request> decodeRequest(const QByteArray& data);
 	[[nodiscard]] static std::optional<Response> decodeResponse(const QByteArray& data);
+	// fails like decodeRequest() and for messages with an ID (requests and responses)
+	[[nodiscard]] static std::optional<QString> decodeNotification(const QByteArray& data);
 
 	static Response success(int id, const QJsonObject& result = {})
 	{

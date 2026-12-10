@@ -646,6 +646,21 @@ private Q_SLOTS:
 		QVERIFY(IpcMessage::decodeRequest(QByteArray(IpcProtocol::MaximumRecordPlaintextSize + 1, ' ')).has_value() == false);
 	}
 
+	// §6d notifications: no ID, so never taken for a response or request and vice versa
+	void notifications()
+	{
+		const auto notification = IpcMessage::encodeNotification(IpcProtocol::Event::Shutdown);
+		QCOMPARE(IpcMessage::decodeNotification(notification), std::optional<QString>(IpcProtocol::Event::Shutdown));
+		QVERIFY(IpcMessage::decodeResponse(notification).has_value() == false);
+		QVERIFY(IpcMessage::decodeRequest(notification).has_value() == false);
+
+		QVERIFY(IpcMessage::decodeNotification(IpcMessage::encodeResponse(IpcMessage::success(1))).has_value() == false);
+		QVERIFY(IpcMessage::decodeNotification(IpcMessage::encodeRequest({1, QStringLiteral("GetSessionData"), {}})).has_value() == false);
+		QVERIFY(IpcMessage::decodeNotification(QByteArray("{\"id\":1,\"event\":\"Shutdown\"}")).has_value() == false);
+		QVERIFY(IpcMessage::decodeNotification(QByteArray("{\"event\":1}")).has_value() == false);
+		QVERIFY(IpcMessage::decodeNotification(QByteArray("[]")).has_value() == false);
+	}
+
 	// 10. readSecretLine and the credentials line
 	void readSecretLine()
 	{
