@@ -9,6 +9,10 @@
 #include "VeyonServiceController.h"
 #include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
+#include "veyonconfig.h"
+#ifdef VEYON_WITH_PKI_SERVER
+#include "PkiEnrollmentService.h"
+#endif
 #ifdef Q_OS_MACOS
 #include "MacOSServerLauncher.h"
 #endif
@@ -42,6 +46,11 @@ int main(int argc, char** argv)
 		// before any session server asks for the host key via GetTlsHostKey (05-tls.md §2a); the
 		// servers start without TLS credentials if this fails (Optional: plain only, Required: refused)
 		(void)TlsDefaultHostCertificate::provision(VeyonCore::config());
+#ifdef VEYON_WITH_PKI_SERVER
+		// listens only on the CA host (06-pki.md §6)
+		PkiEnrollmentService enrollmentService;
+		enrollmentService.start();
+#endif
 		serviceFunctions.manageServerInstances();
 	}))
 	{

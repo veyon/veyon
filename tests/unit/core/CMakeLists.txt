@@ -44,6 +44,15 @@ if(WITH_TESTS)
 	target_link_libraries(PkiEnrollmentProtocolTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME PkiEnrollmentProtocolTest COMMAND PkiEnrollmentProtocolTest)
 
+	if(WITH_PKI_SERVER)
+		# enrollment server (06-pki.md §5–§9, WP11d): token, request store, name binding, handler and
+		# HTTPS listener; an allowed consumer of veyon-pki-authority
+		add_executable(PkiEnrollmentServerTest PkiEnrollmentServerTest.cpp PkiEnrollmentVectors.qrc)
+		set_default_target_properties(PkiEnrollmentServerTest)
+		target_link_libraries(PkiEnrollmentServerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-server)
+		add_test(NAME PkiEnrollmentServerTest COMMAND PkiEnrollmentServerTest)
+	endif()
+
 	add_executable(ProcessHelperTest ProcessHelperTest.cpp)
 	set_default_target_properties(ProcessHelperTest)
 	target_link_libraries(ProcessHelperTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
