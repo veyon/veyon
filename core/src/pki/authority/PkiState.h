@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include <QByteArray>
+
+#include "SecureBuffer.h"
+
+#include <optional>
+
+// CA-host state (06-pki.md §3), stored as the secret pki/state, never in the configuration, so that
+// a re-applied configuration export or GPO can't roll it back (T-PKI-17):
+//   {"policy":"Auto|Approve|Closed","openUntil":<Unix s>,"tokenGeneration":<int>,
+//    "caBackupVerifiedAt":<Unix s>,"issueLogIncompleteSince":<Unix s>}
+// Missing members take their defaults; members of other types or out of range make the state
+// invalid (fail closed); unknown members are ignored.
+struct PkiState
+{
+	enum class Policy {
+		Auto,
+		Approve,
+		Closed,
+	};
+
+	static constexpr qsizetype MaximumEncodedSize = 64 * 1024;
+
+	Policy policy = Policy::Auto;
+	qint64 openUntil = 0; // enrollment window end, 0 = closed
+	qint64 tokenGeneration = 1;
+	qint64 caBackupVerifiedAt = 0; // last successful PkiAuthority::verifyCaBackup() or import, 0 = never
+	// set when the CA key was restored without an issue log (06-pki.md §11.1): renewals of serials
+	// missing from the log can't be checked against it (WP11d treats them as `replace`), 0 = complete
+	qint64 issueLogIncompleteSince = 0;
+
+	[[nodiscard]] static std::optional<PkiState> parse(Veyon::Crypto::ByteView json);
+	QByteArray toJson() const;
+
+	static QString policyName(Policy policy);
+
+	bool operator==(const PkiState& other) const = default;
+};

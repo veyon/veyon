@@ -683,3 +683,6 @@ if(WITH_PCH)
 	add_pch_target(veyon-library-pch ${PCH})
 	set_target_properties(veyon-library-pch PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
 endif()
+
+# PkiAuthorityApi (CA host only, capability boundary, 06-pki.md §1)
+add_subdirectory(src/pki/authority)

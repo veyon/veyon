@@ -1,0 +1,215 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include <QDateTime>
+#include <QJsonObject>
+
+#include "Certificate.h"
+#include "CertificateAuthority.h"
+#include "CertificateRequest.h"
+#include "PkiIssueLog.h"
+#include "PkiState.h"
+#include "SecretExport.h"
+
+#include <functional>
+#include <optional>
+#include <veyonconfig.h>
+
+// PkiAuthorityApi (06-pki.md §1, §11): the CA of the CA host - CA creation, issuance, revocation,
+// issue log, PKI state and the encrypted CA key backup.
+//
+// CAPABILITY BOUNDARY (06-pki.md §1): part of the static library veyon-pki-authority, which only
+// veyon-service and the authority plugin (CLI/configurator, loaded in these components only) may
+// link (configure-time check in the top-level CMakeLists.txt).
+//
+// Storage (06-pki.md §3): everything lives in the SecretStore scope "pki" (reserved for core, never
+// part of configuration exports, never removed by "config clear"), so it is accessible to
+// root/SYSTEM/elevated administrators only:
+//   pki/caKey             CA private key, PKCS#8 DER; its presence makes a host the CA host
+//   pki/caCertificate     the issuing CA certificate, PEM
+//   pki/tokenSigningKey   Ed25519 enrollment token key, PKCS#8 DER (used by WP11d)
+//   pki/issueLog          PkiIssueLog JSON
+//   pki/state             PkiState JSON
+// Every read-modify-write runs under SecretStore::lockScope("pki"), so veyon-service and an
+// elevated CLI/configurator can change the state concurrently. The CA key is read from the
+// SecretStore for each operation that needs it and dropped afterwards (06-pki.md §6); no function
+// returns key material except the passphrase-encrypted backup document.
+//
+// Fail closed: a missing or unusable SecretStore, a damaged issue log or state, or a CA
+// certificate that doesn't match the CA key make the operations fail; an empty issue log is never
+// assumed in place of an unreadable one.
+//
+// Not thread-safe (lastError()): use one instance per thread.
+class PkiAuthority
+{
+public:
+	using Clock = std::function<QDateTime()>;
+	using Certificate = Veyon::Crypto::Certificate;
+	using CertificateRequest = Veyon::Crypto::CertificateRequest;
+	using PrivateKey = Veyon::Crypto::PrivateKey;
+	using NameSource = PkiIssueLogEntry::NameSource;
+
+	static constexpr auto Scope = "pki";
+	static constexpr auto CaKeySecret = "pki/caKey";
+	static constexpr auto CaCertificateSecret = "pki/caCertificate";
+	static constexpr auto TokenSigningKeySecret = "pki/tokenSigningKey";
+	static constexpr auto IssueLogSecret = "pki/issueLog";
+	static constexpr auto StateSecret = "pki/state";
+	static constexpr auto HostKeySecret = "tls/hostKey";
+
+	static constexpr int MinimumValidityDays = 30;
+	static constexpr int MaximumValidityDays = Veyon::Crypto::CertificateAuthority::MaximumEndEntityValidityDays;
+	static constexpr int DefaultValidityDays = Veyon::Crypto::CertificateAuthority::DefaultEndEntityValidityDays;
+	static constexpr int MaximumCaNameLength = 55; // "Veyon CA " + name <= 64 characters
+	static constexpr int MaximumOrganizationLength = 64;
+	static constexpr qint64 ClockRollbackToleranceSeconds = 5 * 60;
+	static constexpr int MaximumSerialAttempts = 4;
+
+	enum class IssueKind {
+		New,	 // no valid certificate is issued for any of the names yet
+		Replace, // approved replacement: earlier certificates of the names are revoked (06-pki.md §8)
+		Renew,	 // renewal with proof of the current key (checked by the caller, 06-pki.md §9):
+				 // the renewed serial must still be the current certificate of its names
+		Local,	 // the CA host's own host certificate (06-pki.md §11.1)
+	};
+
+	struct CaParameters
+	{
+		QString name;		  // CN = "Veyon CA <name>" (06-pki.md §11.1)
+		QString organization; // O, optional
+		int validityDays = Veyon::Crypto::CertificateAuthority::DefaultCaValidityDays;
+	};
+
+	struct IssueRequest
+	{
+		IssueKind kind = IssueKind::New;
+		CertificateRequest request;		 // only its public key is used
+		QStringList dnsNames;			 // derived by the caller (06-pki.md §7, §9), never from the request
+		QList<QHostAddress> ipAddresses; // without scope id
+		QString commonName;				 // empty: first DNS name, else first IP address
+		QHostAddress sourceAddress;		 // requester, null for local issuance
+		QString approver;				 // "auto", "renew", "local" or the admin's user name
+		NameSource nameSource = NameSource::Directory;
+		QString renewedSerial; // IssueKind::Renew only
+		int validityDays = DefaultValidityDays;
+	};
+
+	struct IssueResult
+	{
+		Certificate certificate;
+		QByteArray chainPem; // certificate followed by the CA certificate
+		PkiIssueLogEntry entry;
+		QStringList revokedSerials;	   // IssueKind::Replace: to be added to TLS/RevokedSerials
+		QStringList supersededSerials; // IssueKind::Renew/Local
+	};
+
+	explicit PkiAuthority(Clock clock = {});
+
+	// whether pki/caKey exists (06-pki.md §3); std::nullopt if the SecretStore is not available
+	[[nodiscard]] static std::optional<bool> isCaHost();
+
+	// 06-pki.md §11.1: EC P-256 CA key, self-signed CA certificate, Ed25519 token signing key;
+	// refuses if pki/caKey exists. Doesn't touch the configuration (TLS/CaCertificate) and doesn't
+	// issue the CA host's own certificate (issueLocalHostCertificate()).
+	[[nodiscard]] std::optional<Certificate> createCa(const CaParameters& parameters);
+
+	// the issuing CA certificate, checked against pki/caKey
+	[[nodiscard]] std::optional<Certificate> caCertificate();
+
+	// 06-pki.md §11.2, one transaction under the scope lock (see IssueKind); the certificate is
+	// returned only if the issue log has been written
+	[[nodiscard]] std::optional<IssueResult> issue(const IssueRequest& request);
+
+	// 06-pki.md §11.1: certificate for tls/hostKey and the names of this host (dnsNames, by default
+	// localHostNames()); earlier certificates of these names are superseded. Installing it is up to
+	// the caller (WP11e).
+	[[nodiscard]] std::optional<IssueResult> issueLocalHostCertificate(int validityDays = DefaultValidityDays,
+																	   const std::optional<QStringList>& dnsNames = std::nullopt);
+	// host name and FQDN of this computer (TlsDefaultHostCertificate::currentHostIdentity()),
+	// normalised, invalid names skipped
+	[[nodiscard]] static QStringList localHostNames();
+
+	// 06-pki.md §11.3: marks the entry revoked; returns the newly revoked serials (empty if it was
+	// revoked already), std::nullopt on errors including a serial missing from the issue log
+	[[nodiscard]] std::optional<QStringList> revokeSerial(const QString& serial);
+	// revokes all certificates with the given DNS name or IP address
+	[[nodiscard]] std::optional<QStringList> revokeHost(const QString& name);
+	// configured (TLS/RevokedSerials, kept as is) followed by the revoked serials of the issue log
+	// missing from it (06-pki.md §3, T-PKI-17): what the CLI/configurator write back to the config
+	[[nodiscard]] std::optional<QStringList> effectiveRevokedSerials(const QStringList& configured);
+
+	[[nodiscard]] std::optional<PkiIssueLog> issueLog();
+	[[nodiscard]] std::optional<PkiState> state();
+	// read-modify-write of the PKI state under the scope lock; modifier returns false to abort
+	[[nodiscard]] bool updateState(const std::function<bool(PkiState&)>& modifier);
+	// 06-pki.md §3: now earlier than the newest issue-log entry minus 5 minutes
+	[[nodiscard]] std::optional<bool> isClockRolledBack();
+	// 06-pki.md §3/§5: window open and no clock rollback; an expired window is persisted as 0
+	[[nodiscard]] std::optional<bool> isEnrollmentWindowOpen();
+	// 06-pki.md §3 retention; returns the number of removed entries
+	[[nodiscard]] std::optional<int> applyRetention();
+
+	// 06-pki.md §11.1 forced backup: SecretExport document of kind "veyon-ca-key" with pki/caKey,
+	// pki/caCertificate and, if includeIssueLog, a snapshot of pki/issueLog
+	[[nodiscard]] std::optional<QJsonObject> exportCaBackup(Veyon::Crypto::ByteView passphrase, bool includeIssueLog,
+															SecretExport::Kdf kdf = SecretExport::Kdf::Scrypt);
+	// decrypts the backup in memory and compares key and certificate with the stored ones; on
+	// success records caBackupVerifiedAt in the PKI state
+	[[nodiscard]] bool verifyCaBackup(const QJsonObject& document, Veyon::Crypto::ByteView passphrase);
+	// restores a backup on a host without pki/caKey (never overwrites a CA): CA key and certificate,
+	// a new token signing key and the issue log of the backup unless one is stored already; without
+	// any issue log, PkiState::issueLogIncompleteSince is set
+	[[nodiscard]] bool importCaBackup(const QJsonObject& document, Veyon::Crypto::ByteView passphrase);
+
+	const QString& lastError() const
+	{
+		return m_lastError;
+	}
+
+#if defined(VEYON_WITH_TESTS)
+	using CertificateIssuer = std::function<std::optional<Certificate>(
+		const Certificate&, const PrivateKey&, const CertificateRequest&,
+		const Veyon::Crypto::CertificateAuthority::IssuanceProfile&)>;
+	// replaces CertificateAuthority::issue() (e.g. to provoke serial collisions)
+	void setCertificateIssuer(const CertificateIssuer& issuer)
+	{
+		m_certificateIssuer = issuer;
+	}
+#endif
+
+private:
+	struct CaMaterial
+	{
+		PrivateKey key;
+		Certificate certificate;
+	};
+
+	struct BackupContent
+	{
+		PrivateKey key;
+		Certificate certificate;
+		std::optional<Veyon::Crypto::SecureBuffer> issueLog;
+	};
+
+	QDateTime now() const;
+	std::nullopt_t fail(const QString& error);
+
+	std::optional<CaMaterial> loadCa();
+	// std::nullopt: error; inner std::nullopt: no such secret
+	std::optional<std::optional<Veyon::Crypto::SecureBuffer>> readOptionalSecret(const char* key);
+	std::optional<PkiIssueLog> loadIssueLog();
+	std::optional<PkiState> loadState();
+	bool writeIssueLog(const PkiIssueLog& log);
+	bool writeState(const PkiState& state);
+
+	std::optional<BackupContent> decryptBackup(const QJsonObject& document, Veyon::Crypto::ByteView passphrase);
+
+	Clock m_clock;
+	QString m_lastError;
+
+#if defined(VEYON_WITH_TESTS)
+	CertificateIssuer m_certificateIssuer{};
+#endif
+};

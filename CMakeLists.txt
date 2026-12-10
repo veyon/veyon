@@ -431,18 +431,22 @@ if(WITH_ADDONS)
 	add_subdirectory(addons)
 endif()
 
-# capability boundary (06-pki.md §1): certificate issuance (veyon-crypto-authority) must only be
-# reachable from the binaries listed here: veyon-service (hosts PkiAuthorityApi on the CA host in
-# 4.12), veyon-pki (standalone authority service, 5.0) and the VeyonCrypto PKI unit test. A future
-# authority plugin target (PkiPlugin, WP11c/d) has to be added explicitly.
+# capability boundary (06-pki.md §1): certificate issuance (veyon-crypto-authority) and the CA-host
+# authority (veyon-pki-authority) must only be reachable from the binaries listed here:
+# veyon-service (enrollment server on the CA host in 4.12), veyon-pki (standalone authority service,
+# 5.0), pki-authority (plugin with the CA commands and pages of veyon-cli/veyon-configurator,
+# loaded in these components only, WP11f), their unit tests and the issue-log fuzzer.
 include(CheckCapabilityBoundary)
-set(VEYON_CRYPTO_AUTHORITY_CONSUMERS veyon-service veyon-pki VeyonCryptoPkiTest)
+set(VEYON_PKI_AUTHORITY_CONSUMERS veyon-service veyon-pki pki-authority PkiAuthorityTest pkiissuelog)
 set(VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-crypto veyon-core)
 if(NOT WITH_CORE_ONLY)
 	list(APPEND VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-master veyon-server veyon-worker veyon-service)
 endif()
 veyon_check_capability_boundary(LIBRARY veyon-crypto-authority
-	ALLOWED ${VEYON_CRYPTO_AUTHORITY_CONSUMERS}
+	ALLOWED ${VEYON_PKI_AUTHORITY_CONSUMERS} VeyonCryptoPkiTest
+	REQUIRED ${VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS})
+veyon_check_capability_boundary(LIBRARY veyon-pki-authority
+	ALLOWED ${VEYON_PKI_AUTHORITY_CONSUMERS}
 	REQUIRED ${VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS})
 
 #
