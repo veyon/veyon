@@ -562,6 +562,40 @@
             </item>
            </layout>
           </item>
+          <item row="4" column="0">
+           <widget class="QLabel" name="wakeOnLanLabel">
+            <property name="text">
+             <string>Additional Wake-on-LAN broadcast addresses and port</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="1">
+           <layout class="QHBoxLayout" name="wakeOnLanLayout" stretch="1,0">
+            <item>
+             <widget class="QLineEdit" name="wakeOnLanBroadcastAddresses">
+              <property name="toolTip">
+               <string>Wake-on-LAN packets are always sent to the broadcast addresses of the local networks. Enter further IPv4 broadcast addresses separated by commas, e.g. for computers in other subnets.</string>
+              </property>
+              <property name="placeholderText">
+               <string>e.g. 10.20.0.255, 10.21.1.255</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="wakeOnLanPort">
+              <property name="minimum">
+               <number>1</number>
+              </property>
+              <property name="maximum">
+               <number>65535</number>
+              </property>
+              <property name="value">
+               <number>9</number>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
          </layout>
         </widget>
        </item>
@@ -847,6 +881,8 @@
   <tabstop>guestUserValue</tabstop>
   <tabstop>guestUserIdentityExtensionType</tabstop>
   <tabstop>guestUserIdentityExtensionValue</tabstop>
+  <tabstop>wakeOnLanBroadcastAddresses</tabstop>
+  <tabstop>wakeOnLanPort</tabstop>
   <tabstop>accessControlForMasterEnabled</tabstop>
   <tabstop>autoSelectCurrentLocation</tabstop>
   <tabstop>autoAdjustMonitoringIconSize</tabstop>
