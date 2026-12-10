@@ -36,7 +36,8 @@ public:
 	Plugin::Uid pluginUid(Feature::Uid featureUid) const;
 
 
-	void controlFeature(Feature::Uid featureUid,
+	// returns whether the plugin providing the feature handled the operation successfully
+	bool controlFeature(Feature::Uid featureUid,
 						FeatureProviderInterface::Operation operation,
 						const QVariantMap& arguments,
 						const ComputerControlInterfaceList& computerControlInterfaces) const;
