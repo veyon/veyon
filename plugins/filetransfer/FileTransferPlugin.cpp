@@ -1,13 +1,19 @@
 // SPDX-FileCopyrightText: 2018-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
+
 #include <QApplication>
 #include <QDesktopServices>
+#include <QEventLoop>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QMessageBox>
+#include <QPointer>
+#include <QTimer>
 
 #include "BuiltinFeatures.h"
+#include "CommandLineIO.h"
 #include "FeatureWorkerManager.h"
 #include "FileCollectDialog.h"
 #include "FileCollectWorker.h"
@@ -37,6 +43,102 @@ static QString resolvePathToHome(const QString& path)
 		return path;
 	return QDir::toNativeSeparators(QDir::homePath() + QLatin1Char('/') + path);
 }
+
+
+
+// veyon-cli runs no event loop after starting a feature, so the replies of the computers wouldn't be
+// processed and the program would exit right away; wait for the user information required for
+// collecting files
+static void waitForUserInformationInCli(const ComputerControlInterfaceList& computerControlInterfaces)
+{
+	if (VeyonCore::component() != VeyonCore::Component::CLI)
+	{
+		return;
+	}
+
+	static constexpr auto UserInformationTimeout = 10000;
+
+	const auto userInformationPending = [&computerControlInterfaces]() {
+		return std::any_of(computerControlInterfaces.cbegin(), computerControlInterfaces.cend(),
+						   [](const ComputerControlInterface::Pointer& computerControlInterface) {
+			return computerControlInterface->state() == ComputerControlInterface::State::Connected &&
+				   computerControlInterface->userLoginName().isEmpty();
+		});
+	};
+
+	if (userInformationPending() == false)
+	{
+		return;
+	}
+
+	QEventLoop eventLoop;
+	const auto quitIfComplete = [&]() {
+		if (userInformationPending() == false)
+		{
+			eventLoop.quit();
+		}
+	};
+	for (const auto& computerControlInterface : computerControlInterfaces)
+	{
+		QObject::connect(computerControlInterface.data(), &ComputerControlInterface::userChanged, &eventLoop, quitIfComplete);
+		QObject::connect(computerControlInterface.data(), &ComputerControlInterface::stateChanged, &eventLoop, quitIfComplete);
+	}
+	QTimer::singleShot(UserInformationTimeout, &eventLoop, &QEventLoop::quit);
+
+	eventLoop.exec();
+}
+
+
+
+// in veyon-cli keep processing events until a file transfer or collection has finished, the
+// connection to a computer has been lost or nothing has happened for a while
+template<class Controller, typename... ActivitySignals>
+static void waitUntilFinishedInCli(Controller* controller, const ComputerControlInterfaceList& computerControlInterfaces,
+								   ActivitySignals... activitySignals)
+{
+	if (VeyonCore::component() != VeyonCore::Component::CLI || controller == nullptr || controller->isRunning() == false)
+	{
+		return;
+	}
+
+	// generous since a user may have to close an application still having a file to collect open
+	static constexpr auto InactivityTimeout = 60 * 1000;
+
+	QPointer<Controller> guard(controller);
+	QEventLoop eventLoop;
+
+	const auto abort = [&](const QString& reason) {
+		CommandLineIO::error(reason);
+		if (guard && guard->isRunning())
+		{
+			guard->stop();
+		}
+		eventLoop.quit();
+	};
+
+	QObject::connect(controller, &Controller::finished, &eventLoop, &QEventLoop::quit);
+
+	QTimer inactivityTimer;
+	inactivityTimer.setSingleShot(true);
+	QObject::connect(&inactivityTimer, &QTimer::timeout, &eventLoop, [&]() { abort(QStringLiteral("No progress - giving up")); });
+	(QObject::connect(controller, activitySignals, &inactivityTimer, [&]() { inactivityTimer.start(InactivityTimeout); }), ...);
+
+	for (const auto& computerControlInterface : computerControlInterfaces)
+	{
+		QObject::connect(computerControlInterface.data(), &ComputerControlInterface::stateChanged, &eventLoop,
+						 [&, computerControlInterface]() {
+			if (computerControlInterface->state() != ComputerControlInterface::State::Connected)
+			{
+				abort(QStringLiteral("Connection to %1 lost").arg(computerControlInterface->computer().hostAddress().toString()));
+			}
+		});
+	}
+
+	inactivityTimer.start(InactivityTimeout);
+	eventLoop.exec();
+}
+
+
 
 static bool hasControlCharacters(const QString& value)
 {
@@ -781,6 +883,11 @@ bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, cons
 		if (m_fileTransferController == nullptr)
 		{
 			m_fileTransferController = new FileTransferController(this);
+			if (VeyonCore::component() == VeyonCore::Component::CLI)
+			{
+				connect(m_fileTransferController, &FileTransferController::errorOccurred, this,
+						[](const QString& errorMessage) { CommandLineIO::error(errorMessage); });
+			}
 		}
 
 		m_fileTransferController->setFiles(files);
@@ -798,9 +905,22 @@ bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, cons
 
 	if (operation == Operation::Start)
 	{
+		// files given directly when starting (e.g. via veyon-cli)
+		if (arguments.contains(argToString(Argument::Files)) &&
+			controlDistributeFilesFeature(Operation::Initialize, arguments, computerControlInterfaces) == false)
+		{
+			if (VeyonCore::component() == VeyonCore::Component::CLI)
+			{
+				CommandLineIO::error(QStringLiteral("No files to distribute specified"));
+			}
+			return false;
+		}
+
 		if (m_fileTransferController)
 		{
 			m_fileTransferController->start();
+			waitUntilFinishedInCli(m_fileTransferController, computerControlInterfaces,
+								   &FileTransferController::progressChanged);
 		}
 
 		return true;
@@ -824,8 +944,6 @@ bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, cons
 bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const QVariantMap& arguments,
 													const ComputerControlInterfaceList& computerControlInterfaces)
 {
-	Q_UNUSED(arguments)
-
 	if (operation == Operation::Initialize)
 	{
 		if (m_fileCollectController == nullptr)
@@ -840,15 +958,44 @@ bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const Q
 
 	if (operation == Operation::Start)
 	{
-		controlCollectFilesFeature(Operation::Initialize, arguments, computerControlInterfaces);
-
-		if (m_fileCollectController->isRunning())
+		if (m_fileCollectController && m_fileCollectController->isRunning())
 		{
 			vCritical() << "collection already in progress";
 			return false;
 		}
 
+		waitForUserInformationInCli(computerControlInterfaces);
+
+		controlCollectFilesFeature(Operation::Initialize, arguments, computerControlInterfaces);
+
+		if (m_fileCollectController->collections().isEmpty())
+		{
+			if (VeyonCore::component() == VeyonCore::Component::CLI)
+			{
+				CommandLineIO::error(QStringLiteral("No computer with a logged on user to collect files from"));
+			}
+			vWarning() << "no computer with logged on user to collect files from";
+			return false;
+		}
+
 		m_fileCollectController->start();
+		waitUntilFinishedInCli(m_fileCollectController, computerControlInterfaces,
+							   &FileCollectController::overallProgressChanged, &FileCollectController::collectionChanged);
+
+		if (VeyonCore::component() == VeyonCore::Component::CLI && m_fileCollectController)
+		{
+			for (const auto& collection : m_fileCollectController->collections())
+			{
+				if (collection.isCancelled())
+				{
+					CommandLineIO::error(QStringLiteral("Collecting files from %1 cancelled: %2").arg(collection.name, collection.cancelReason));
+				}
+				for (auto it = collection.failedFiles.constBegin(), end = collection.failedFiles.constEnd(); it != end; ++it)
+				{
+					CommandLineIO::error(QStringLiteral("File %1 of %2 not collected: %3").arg(collection.files.value(it.key()), collection.name, it.value()));
+				}
+			}
+		}
 
 		return true;
 	}
