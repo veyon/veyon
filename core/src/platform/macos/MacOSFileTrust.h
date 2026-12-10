@@ -34,10 +34,10 @@ public:
 	static bool isTrustedExecutable(const QString& filePath, QString* reason = nullptr);
 
 	// everything a program of an application bundle loads before its own code can check anything:
-	// untrustedExecutableImages() plus the Qt, QCA and OpenSSL plugins of the bundle
+	// untrustedExecutableImages() plus the Qt and OpenSSL plugins of the bundle
 	static QList<UntrustedImage> untrustedBundleImages(const QString& filePath);
 
-	// everything the Veyon Service loads as root: untrustedExecutableImages() plus the Qt, QCA and OpenSSL plugin
+	// everything the Veyon Service loads as root: untrustedExecutableImages() plus the Qt and OpenSSL plugin
 	// search paths, and the server executable it starts in every session
 	static QList<UntrustedImage> untrustedServiceImages(const QString& filePath);
 

@@ -7,7 +7,6 @@
 #include <QLibrary>
 #include <QRegularExpression>
 #include <QSet>
-#include <QtCrypto>
 
 #include "MacOSFileTrust.h"
 #include "Paths.h"
@@ -287,15 +286,10 @@ QList<MacOSFileTrust::UntrustedImage> MacOSFileTrust::untrustedServiceImages(con
 	}
 
 	// plugin search paths of Qt (QCoreApplication::libraryPaths() of the same Qt installation incl. the PlugIns
-	// directory of a bundle), QCA and OpenSSL. A bundle which ships the QCA plugin never scans QCA's plugin
-	// paths (CryptoCore) and only loads OpenSSL providers from its own directory (VeyonCore). The directory of the
-	// executable and the resources of the bundle are the places Qt reads qt.conf from.
+	// directory of a bundle) and OpenSSL. The directory of the executable and the resources of the bundle are the
+	// places Qt reads qt.conf from.
 	const auto executableDirectory = QFileInfo(executable).absolutePath();
 	QStringList directories = QCoreApplication::libraryPaths();
-	if (QFileInfo::exists(executableDirectory + QStringLiteral("/../PlugIns/crypto/libqca-ossl.dylib")) == false)
-	{
-		directories += QCA::pluginPaths();
-	}
 	directories += {
 		executableDirectory,
 		executableDirectory + QStringLiteral("/../PlugIns"),

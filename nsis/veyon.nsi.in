@@ -157,6 +157,8 @@ Delete "$INSTDIR\*.exe"
 Delete "$INSTDIR\plugins\*.dll"
 RmDir /r "$INSTDIR\plugins"
 RmDir /r "$INSTDIR\translations"
+# QCA plugins of previous versions
+RmDir /r "$INSTDIR\crypto"
 SetOverwrite on
 SetOutPath "$INSTDIR"
 # core components
@@ -175,9 +177,6 @@ File "plugins/*.dll"
 # translations
 SetOutPath "$INSTDIR\translations"
 File "translations/*.qm"
-# QCA plugins
-SetOutPath "$INSTDIR\crypto"
-File "crypto/*.dll"
 # Qt image format plugin
 SetOutPath "$INSTDIR\imageformats"
 File "imageformats/qjpeg.dll"

@@ -14,7 +14,6 @@ RUN \
 		pam-devel \
 		procps-devel \
 		lzo-devel \
-		qca-qt5-devel qca-qt5-ossl \
 		ffmpeg-devel \
 		cyrus-sasl-devel \
 		openldap-devel
