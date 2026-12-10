@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "CryptoCore.h"
+#include "SecureBuffer.h"
 #include "VncServerSocket.h"
 
 class QTcpSocket;
@@ -14,7 +14,7 @@ class VncProxyConnection;
 class VncProxyConnectionFactory
 {
 public:
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	virtual ~VncProxyConnectionFactory() = default;
 

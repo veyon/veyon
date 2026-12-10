@@ -5,7 +5,7 @@
 
 #include <QDialog>
 
-#include "CryptoCore.h"
+#include "SecureBuffer.h"
 
 namespace Ui {
 class UserLoginDialog;
@@ -19,7 +19,7 @@ public:
 	~UserLoginDialog() override;
 
 	QString username() const;
-	CryptoCore::PlaintextPassword password() const;
+	Veyon::Crypto::SecureBuffer password() const;
 
 private Q_SLOTS:
 	void updateOkButton();

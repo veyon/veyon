@@ -6,7 +6,7 @@
 #include <QHostAddress>
 #include <QVector>
 
-#include "CryptoCore.h"
+#include "SecureBuffer.h"
 #include "TlsServerPolicy.h"
 #include "VncServerSocket.h"
 
@@ -18,7 +18,7 @@ class VncProxyServer : public QObject
 {
 	Q_OBJECT
 public:
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 	using VncProxyConnectionList = QVector<VncProxyConnection*>;
 
 	VncProxyServer(const QHostAddress& listenAddress,

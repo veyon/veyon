@@ -11,7 +11,7 @@
 class DemoServerProtocol : public VncServerProtocol
 {
 public:
-	using Token = CryptoCore::PlaintextPassword;
+	using Token = Veyon::Crypto::SecureBuffer;
 
 	DemoServerProtocol(const Token& demoAccessToken, QTcpSocket* socket, VncServerClient* client);
 

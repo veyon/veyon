@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "CryptoCore.h"
+#include "LegacyRsaPrivateKey.h"
 
 class AuthKeysManager : public QObject
 {
@@ -24,8 +24,8 @@ public:
 	QStringList listKeys();
 	bool extractPublicFromPrivateKey(const QString& name);
 
-	bool writePrivateKeyFile(const CryptoCore::PrivateKey& privateKey, const QString& privateKeyFileName);
-	bool writePublicKeyFile(const CryptoCore::PublicKey& publicKey, const QString& publicKeyFileName);
+	bool writePrivateKeyFile(const Veyon::Crypto::LegacyRsaPrivateKey& privateKey, const QString& privateKeyFileName);
+	bool writePublicKeyFile(const Veyon::Crypto::LegacyRsaPublicKey& publicKey, const QString& publicKeyFileName);
 
 	QString detectKeyType(const QString& keyFile);
 

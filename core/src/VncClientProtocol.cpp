@@ -52,7 +52,7 @@ vncEncryptBytes(unsigned char* bytes, const char* passwd, size_t passwd_length)
 VncClientProtocol::VncClientProtocol(QIODevice* socket, const Password& vncPassword) :
 	m_socket(socket),
 	m_state(Disconnected),
-	m_vncPassword(vncPassword),
+	m_vncPassword(vncPassword.clone()),
 	m_serverInitMessage(),
 	m_framebufferWidth(0),
 	m_framebufferHeight(0)

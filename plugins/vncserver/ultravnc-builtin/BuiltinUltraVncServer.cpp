@@ -21,7 +21,7 @@ extern HINSTANCE hInstResDLL;
 
 void ultravnc_veyon_load_password(char* out, int size)
 {
-	const auto password = vncServerInstance->password().toByteArray();
+	const auto& password = vncServerInstance->password();
 
 	if (password.size() == size)
 	{
@@ -182,7 +182,7 @@ void BuiltinUltraVncServer::prepareServer()
 bool BuiltinUltraVncServer::runServer(int serverPort, const Password& password)
 {
 	m_serverPort = serverPort;
-	m_password = password;
+	m_password = password.clone();
 
 	initUltraVncSettingsManager();
 

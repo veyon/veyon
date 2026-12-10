@@ -8,6 +8,7 @@
 #include <QtEndian>
 #include <QtTest>
 
+#include "LegacyKeyTestHelpers.h"
 #include "LocalCredentialsVerifier.h"
 #include "RfbVeyonAuth.h"
 #include "TlsHostCredentials.h"
@@ -41,18 +42,15 @@ protected:
 		switch (client()->authState())
 		{
 		case VncServerClient::AuthState::Init:
-			client()->setPrivateKey(CryptoCore::KeyGenerator().createRSA(2048));
-			VariantArrayMessage(message.ioDevice()).write(client()->privateKey().toPublicKey().toPEM()).send();
+			client()->setPrivateKey(LegacyKeyTestHelpers::generateKey());
+			VariantArrayMessage(message.ioDevice()).write(QString::fromLatin1(client()->privateKey().publicKey().toPem())).send();
 			client()->setAuthState(VncServerClient::AuthState::Password);
 			break;
 		case VncServerClient::AuthState::Password:
 		{
-			auto privateKey = client()->privateKey();
-			CryptoCore::SecureArray password;
-			const auto decrypted = privateKey.decrypt(message.read().toByteArray(), &password,
-													  CryptoCore::DefaultEncryptionAlgorithm);
-			client()->setAuthState(decrypted && client()->username() == QLatin1String("teacher") &&
-										   password.toByteArray() == "correct" ?
+			const auto password = client()->privateKey().decryptOaepSha1(message.read().toByteArray());
+			client()->setAuthState(password.has_value() && client()->username() == QLatin1String("teacher") &&
+										   password->toUnprotectedByteArray() == "correct" ?
 									   VncServerClient::AuthState::Successful :
 									   VncServerClient::AuthState::Failed);
 			break;
@@ -96,8 +94,7 @@ private:
 
 	static constexpr int ShortTimeout = 1500;
 
-	std::unique_ptr<QCA::Initializer> m_qcaInitializer;
-	CryptoCore::PrivateKey m_privateKey;
+	Veyon::Crypto::LegacyRsaPrivateKey m_privateKey;
 	VeyonCore* m_core = nullptr;
 	Veyon::Crypto::Certificate m_hostCertificate;
 	std::optional<TlsHostCredentials> m_hostCredentials;
@@ -158,7 +155,7 @@ private:
 
 		VariantArrayMessage(&socket).send();
 		VariantArrayMessage publicKey(&socket);
-		publicKey.write(m_privateKey.toPublicKey().toPEM());
+		publicKey.write(QString::fromLatin1(m_privateKey.publicKey().toPem()));
 		publicKey.send();
 
 		VariantArrayMessage passwordMessage(&socket);
@@ -166,10 +163,8 @@ private:
 		{
 			return;
 		}
-		CryptoCore::SecureArray decrypted;
-		auto privateKey = m_privateKey;
-		privateKey.decrypt(passwordMessage.read().toByteArray(), &decrypted, CryptoCore::DefaultEncryptionAlgorithm);
-		result.password = decrypted.toByteArray();
+		const auto decrypted = m_privateKey.decryptOaepSha1(passwordMessage.read().toByteArray());
+		result.password = decrypted.has_value() ? decrypted->toUnprotectedByteArray() : QByteArray{};
 
 		const auto ok = qToBigEndian<quint32>(0);
 		switch (peer)
@@ -232,8 +227,7 @@ private:
 private Q_SLOTS:
 	void initTestCase()
 	{
-		m_qcaInitializer = std::make_unique<QCA::Initializer>();
-		m_privateKey = CryptoCore::KeyGenerator().createRSA(2048);
+		m_privateKey = LegacyKeyTestHelpers::generateKey();
 		QVERIFY(m_privateKey.isNull() == false);
 
 		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::Master,
@@ -249,7 +243,6 @@ private Q_SLOTS:
 		delete m_core;
 		m_core = nullptr;
 		m_privateKey = {};
-		m_qcaInitializer.reset();
 	}
 
 	// the real server protocol (events in this thread, the blocking check in another one); it sends

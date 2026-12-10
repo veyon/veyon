@@ -1,0 +1,13 @@
+<RCC>
+	<qresource prefix="/qca411">
+		<file alias="challenge.bin">data/qca411/challenge.bin</file>
+		<file alias="config-password.hex">data/qca411/config-password.hex</file>
+		<file alias="logon-ciphertext.bin">data/qca411/logon-ciphertext.bin</file>
+		<file alias="password.bin">data/qca411/password.bin</file>
+		<file alias="private.pem">data/qca411/private.pem</file>
+		<file alias="public.der">data/qca411/public.der</file>
+		<file alias="public.pem">data/qca411/public.pem</file>
+		<file alias="public-wire.pem">data/qca411/public-wire.pem</file>
+		<file alias="signature.bin">data/qca411/signature.bin</file>
+	</qresource>
+</RCC>

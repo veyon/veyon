@@ -5,6 +5,7 @@
 #include "AuthenticationProxy.h"
 #include "ComputerConnection.h"
 #include "CryptoCore.h"
+#include "CryptoError.h"
 #include "SocketDevice.h"
 #include "VariantArrayMessage.h"
 #include "VeyonConfiguration.h"
@@ -374,9 +375,9 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, VncConnect
 				return false;
 			}
 
-			// create local copy of private key so we can modify it within our own thread
-			auto key = connection->authenticationCredentials().privateKey();
-			if (key.isNull() || key.canSign() == false)
+			const auto credentials = connection->authenticationCredentials();
+			const auto& key = credentials.privateKey();
+			if (key.isNull())
 			{
 				vCritical() << QThread::currentThreadId() << "invalid private key!";
 				return false;
@@ -396,11 +397,16 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, VncConnect
 				signedMessage = CryptoCore::boundKeyAuthenticationMessage(challenge, serverSpkiSha256);
 			}
 
-			const auto signature = key.signMessage(signedMessage, CryptoCore::DefaultSignatureAlgorithm);
+			const auto signature = key.signPkcs1Sha512(signedMessage);
+			if (signature.has_value() == false)
+			{
+				vCritical() << QThread::currentThreadId() << "failed to sign challenge:" << Veyon::Crypto::lastError();
+				return false;
+			}
 
 			VariantArrayMessage challengeResponseMessage(&socketDevice, MaxMessageSize);
 			challengeResponseMessage.write(connection->authenticationCredentials().authenticationKeyName());
-			challengeResponseMessage.write(signature);
+			challengeResponseMessage.write(*signature);
 			if (challengeResponseMessage.send() == false)
 			{
 				vWarning() << QThread::currentThreadId() << "failed to send challenge response";
@@ -423,24 +429,23 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, VncConnect
 			return false;
 		}
 
-		CryptoCore::PublicKey publicKey = CryptoCore::PublicKey::fromPEM(publicKeyMessage.read().toString());
+		const auto publicKey = Veyon::Crypto::LegacyRsaPublicKey::fromPem(publicKeyMessage.read().toString().toLatin1());
 
-		if (publicKey.canEncrypt() == false)
+		if (publicKey.has_value() == false)
 		{
-			vCritical() << QThread::currentThreadId() << "can't encrypt with given public key!";
+			vCritical() << QThread::currentThreadId() << "can't encrypt with given public key:" << Veyon::Crypto::lastError();
 			return false;
 		}
 
-		CryptoCore::SecureArray plainTextPassword(connection->authenticationCredentials().logonPassword());
-		CryptoCore::SecureArray encryptedPassword = publicKey.encrypt(plainTextPassword, CryptoCore::DefaultEncryptionAlgorithm);
-		if (encryptedPassword.isEmpty())
+		const auto encryptedPassword = publicKey->encryptOaepSha1(connection->authenticationCredentials().logonPassword());
+		if (encryptedPassword.has_value() == false)
 		{
-			vCritical() << QThread::currentThreadId() << "password encryption failed!";
+			vCritical() << QThread::currentThreadId() << "password encryption failed:" << Veyon::Crypto::lastError();
 			return false;
 		}
 
 		VariantArrayMessage passwordResponse(&socketDevice, MaxMessageSize);
-		passwordResponse.write(encryptedPassword.toByteArray());
+		passwordResponse.write(*encryptedPassword);
 		if (passwordResponse.send() == false)
 		{
 			vWarning() << QThread::currentThreadId() << "failed to send password";
@@ -452,7 +457,7 @@ bool ComputerConnection::authenticate(ComputerConnection* connection, VncConnect
 	case RfbVeyonAuth::Token:
 	{
 		VariantArrayMessage tokenAuthMessage(&socketDevice, MaxMessageSize);
-		tokenAuthMessage.write(connection->authenticationCredentials().token().toByteArray());
+		tokenAuthMessage.write(connection->authenticationCredentials().token().toUnprotectedByteArray());
 		if (tokenAuthMessage.send() == false)
 		{
 			vWarning() << QThread::currentThreadId() << "failed to send token";

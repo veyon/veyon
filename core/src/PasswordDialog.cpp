@@ -45,9 +45,9 @@ QString PasswordDialog::username() const
 
 
 
-CryptoCore::PlaintextPassword PasswordDialog::password() const
+Veyon::Crypto::SecureBuffer PasswordDialog::password() const
 {
-	return ui->password->text().toUtf8();
+	return Veyon::Crypto::SecureBuffer::fromByteArray(ui->password->text().toUtf8());
 }
 
 
@@ -68,8 +68,7 @@ void PasswordDialog::accept()
 	// the Veyon Server of this session checks the credentials like a remote master's logon
 	setEnabled(false);
 	QApplication::setOverrideCursor(Qt::WaitCursor);
-	const auto result = LocalCredentialsVerifier::verify(
-		username(), Veyon::Crypto::SecureBuffer::fromByteArray(password().toByteArray()));
+	const auto result = LocalCredentialsVerifier::verify(username(), password());
 	QApplication::restoreOverrideCursor();
 	setEnabled(true);
 

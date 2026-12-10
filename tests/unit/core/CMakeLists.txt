@@ -40,7 +40,7 @@ if(WITH_TESTS)
 
 	# known-answer tests against fixtures produced with Veyon 4.x (QCA); OpenSSL is used directly to
 	# create signatures and ciphertexts with paddings VeyonCrypto never produces
-	add_executable(VeyonCryptoLegacyRsaTest VeyonCryptoLegacyRsaTest.cpp VeyonCryptoLegacyRsaTest.qrc)
+	add_executable(VeyonCryptoLegacyRsaTest VeyonCryptoLegacyRsaTest.cpp VeyonCryptoLegacyRsaTest.qrc Veyon411Vectors.qrc)
 	set_default_target_properties(VeyonCryptoLegacyRsaTest)
 	target_compile_definitions(VeyonCryptoLegacyRsaTest PRIVATE OPENSSL_API_COMPAT=10101)
 	target_link_libraries(VeyonCryptoLegacyRsaTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-crypto OpenSSL::Crypto)
@@ -226,7 +226,7 @@ if(WITH_TESTS)
 
 	# SecretStore, SecretReference, legacy secret migration and encrypted secret exports
 	# (03-secretstore-config.md §6); the platform backends are tested separately
-	add_executable(SecretStoreTest SecretStoreTest.cpp)
+	add_executable(SecretStoreTest SecretStoreTest.cpp Veyon411Vectors.qrc)
 	set_default_target_properties(SecretStoreTest)
 	target_compile_definitions(SecretStoreTest PRIVATE VEYON_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 	target_link_libraries(SecretStoreTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
@@ -426,6 +426,7 @@ if(WITH_TESTS)
 	# ServerAuthenticationManager) and 4.11 interoperability (05-tls.md §6)
 	add_executable(VeyonAuthenticationTest
 		VeyonAuthenticationTest.cpp
+		Veyon411Vectors.qrc
 		${CMAKE_SOURCE_DIR}/server/src/ServerAuthenticationManager.cpp
 		)
 	set_default_target_properties(VeyonAuthenticationTest)

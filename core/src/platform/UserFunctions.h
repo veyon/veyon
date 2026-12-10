@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "CryptoCore.h"
+#include "SecureBuffer.h"
 #include "VeyonCore.h"
 
 #include <memory>
@@ -24,7 +24,7 @@ public:
 	};
 	Q_ENUM(UserProperty)
 
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	// identity of a user for the peer checks of local IPC endpoints (02-ipc.md §6a)
 	struct UserIdentity

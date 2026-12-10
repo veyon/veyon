@@ -26,6 +26,7 @@
 
 #include "CryptoError.h"
 #include "LegacyRsa.h"
+#include "Veyon411Vectors.h"
 
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
@@ -271,6 +272,7 @@ private Q_SLOTS:
 	void verifiesQcaSignatures();
 	void decryptsQcaCiphertexts();
 	void decryptsQcaObfuscatedPasswords();
+	void readsAndWritesVeyon411Data();
 
 	void encryptionRoundTrip();
 	void generatedKey();
@@ -469,6 +471,33 @@ void VeyonCryptoLegacyRsaTest::decryptsQcaObfuscatedPasswords()
 		QVERIFY(*reencrypted != encryptedPassword);
 		QCOMPARE(toByteArray(LegacyRsa::decryptPasswordHex(*defaultKey, *reencrypted)), vector.message);
 	}
+}
+
+
+
+// key files, signature and ciphertext of the 4.11 code paths (Veyon411Vectors.h)
+void VeyonCryptoLegacyRsaTest::readsAndWritesVeyon411Data()
+{
+	const auto key = LegacyRsaPrivateKey::fromPemFile(QStringLiteral(":/qca411/private.pem"));
+	QVERIFY2(key.has_value(), qPrintable(lastError()));
+	const auto publicKey = LegacyRsaPublicKey::fromPemFile(QStringLiteral(":/qca411/public.pem"));
+	QVERIFY2(publicKey.has_value(), qPrintable(lastError()));
+	QVERIFY(*publicKey == key->publicKey());
+
+	// byte-identical key files, key pair ID (DER) and public key of the logon authentication
+	QCOMPARE(key->toPem()->toUnprotectedByteArray(), Veyon411Vectors::read("private.pem"));
+	QCOMPARE(publicKey->toPem(), Veyon411Vectors::read("public.pem"));
+	QCOMPARE(publicKey->toPem(), Veyon411Vectors::read("public-wire.pem"));
+	QCOMPARE(publicKey->toDer(), Veyon411Vectors::read("public.der"));
+
+	// RSASSA-PKCS1-v1_5 is deterministic
+	const auto challenge = Veyon411Vectors::read("challenge.bin");
+	QCOMPARE(key->signPkcs1Sha512(challenge).value_or(QByteArray{}), Veyon411Vectors::read("signature.bin"));
+	QVERIFY(publicKey->verifyPkcs1Sha512(challenge, Veyon411Vectors::read("signature.bin")));
+
+	const auto password = key->decryptOaepSha1(Veyon411Vectors::read("logon-ciphertext.bin"));
+	QVERIFY2(password.has_value(), qPrintable(lastError()));
+	QCOMPARE(password->toUnprotectedByteArray(), Veyon411Vectors::read("password.bin"));
 }
 
 

@@ -75,7 +75,7 @@ private:
 	static bool authenticate(const QString& username, const QByteArray& password)
 	{
 		return VeyonCore::platform().userFunctions().authenticate(username,
-																  Veyon::Platform::UserFunctions::Password(password));
+																  Veyon::Platform::UserFunctions::Password::fromByteArray(password));
 	}
 
 private Q_SLOTS:

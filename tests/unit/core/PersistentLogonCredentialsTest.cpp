@@ -31,12 +31,12 @@ private:
 	static bool decodes(const QByteArray& data)
 	{
 		QString username = QStringLiteral("unchanged");
-		Password password(QByteArray("unchanged"));
+		auto password = Password::fromByteArray("unchanged");
 		const auto result = PersistentLogonCredentials::decode(blob(data), &username, &password);
 		if (result == false)
 		{
 			// outputs are left alone on failure
-			if (username != QLatin1String("unchanged") || password.toByteArray() != "unchanged")
+			if (username != QLatin1String("unchanged") || password.toUnprotectedByteArray() != "unchanged")
 			{
 				qWarning() << "outputs modified";
 				return true;
@@ -57,7 +57,7 @@ private Q_SLOTS:
 		QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, m_configurationDirectory.filePath(QStringLiteral("user")));
 
 		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::Server, QStringLiteral("LogonCredentialsTest"),
-							   // QCA (PersistentLogonCredentials::Password) needs the legacy crypto
+							   // as in production processes handling logon credentials
 							   VeyonCore::InitializationFlag::LegacyCrypto);
 	}
 
@@ -77,7 +77,7 @@ private Q_SLOTS:
 		QCOMPARE(PersistentLogonCredentials::read(&username, &password), false);
 		QCOMPARE(PersistentLogonCredentials::read(nullptr, &password), false);
 
-		QCOMPARE(PersistentLogonCredentials::write(QStringLiteral("alice"), Password(QByteArray("secret"))), false);
+		QCOMPARE(PersistentLogonCredentials::write(QStringLiteral("alice"), Password::fromByteArray(QByteArrayLiteral("secret"))), false);
 		QCOMPARE(PersistentLogonCredentials::write(QStringLiteral("alice"), Password()), false);
 	}
 
@@ -99,7 +99,7 @@ private Q_SLOTS:
 		QFETCH(QString, username);
 		QFETCH(QByteArray, password);
 
-		const auto data = PersistentLogonCredentials::encode(username, Password(password));
+		const auto data = PersistentLogonCredentials::encode(username, Password::fromByteArray(password));
 		QVERIFY(data.has_value());
 
 		// plain password in the blob (no default-pkey.pem encryption any more)
@@ -109,7 +109,7 @@ private Q_SLOTS:
 		Password decodedPassword;
 		QVERIFY(PersistentLogonCredentials::decode(*data, &decodedUsername, &decodedPassword));
 		QCOMPARE(decodedUsername, username);
-		QCOMPARE(decodedPassword.toByteArray(), password);
+		QCOMPARE(decodedPassword.toUnprotectedByteArray(), password);
 	}
 
 	void encodeRejectsInvalidCredentials_data()
@@ -133,7 +133,7 @@ private Q_SLOTS:
 		QFETCH(QString, username);
 		QFETCH(QByteArray, password);
 
-		QVERIFY(PersistentLogonCredentials::encode(username, password.isEmpty() ? Password() : Password(password)).has_value() == false);
+		QVERIFY(PersistentLogonCredentials::encode(username, password.isEmpty() ? Password() : Password::fromByteArray(password)).has_value() == false);
 	}
 
 	void decodeRejectsMalformedData_data()
@@ -174,7 +174,7 @@ private Q_SLOTS:
 
 	void decodeChecksOutputPointers()
 	{
-		const auto data = PersistentLogonCredentials::encode(QStringLiteral("alice"), Password(QByteArray("secret")));
+		const auto data = PersistentLogonCredentials::encode(QStringLiteral("alice"), Password::fromByteArray(QByteArrayLiteral("secret")));
 		QVERIFY(data.has_value());
 
 		QString username;

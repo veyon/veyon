@@ -24,7 +24,7 @@ VncServer::VncServer(QObject* parent) :
 	const auto currentSessionType = VeyonCore::platform().sessionFunctions().currentSessionType();
 
 	VeyonCore::authenticationCredentials().setInternalVncServerPassword(
-		CryptoCore::generateChallenge().toBase64().left(MAXPWLEN));
+		Veyon::Crypto::SecureBuffer::fromByteArray(CryptoCore::generateChallenge().toBase64().left(MAXPWLEN)));
 
 	VncServerPluginInterfaceList defaultVncServerPlugins;
 
@@ -153,7 +153,7 @@ VncServer::Password VncServer::password() const
 {
 	if (m_externalVncServerPassword.isEmpty() == false)
 	{
-		return m_externalVncServerPassword;
+		return m_externalVncServerPassword.clone();
 	}
 
 	if (m_pluginInterface && m_pluginInterface->configuredPassword().isEmpty() == false)
@@ -161,7 +161,7 @@ VncServer::Password VncServer::password() const
 		return m_pluginInterface->configuredPassword();
 	}
 
-	return VeyonCore::authenticationCredentials().internalVncServerPassword();
+	return VeyonCore::authenticationCredentials().internalVncServerPassword().clone();
 }
 
 
@@ -210,7 +210,7 @@ void VncServer::queryExternalVncServerPassword()
 	const auto response = ipcClient->call(IpcProtocol::Command::GetExternalVncServerPassword);
 	if (response.ok)
 	{
-		m_externalVncServerPassword = QByteArray::fromBase64(
-			response.result.value(IpcProtocol::Key::Password).toString().toLatin1());
+		m_externalVncServerPassword = Veyon::Crypto::SecureBuffer::fromByteArray(QByteArray::fromBase64(
+			response.result.value(IpcProtocol::Key::Password).toString().toLatin1()));
 	}
 }

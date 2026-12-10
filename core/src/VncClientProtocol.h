@@ -5,7 +5,8 @@
 
 #include <QRect>
 
-#include "CryptoCore.h"
+#include "SecureBuffer.h"
+#include "VeyonCore.h"
 #include "rfb/rfbproto.h"
 
 class QBuffer;
@@ -14,7 +15,7 @@ class QIODevice;
 class VEYON_CORE_EXPORT VncClientProtocol
 {
 public:
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	enum State {
 		Disconnected,

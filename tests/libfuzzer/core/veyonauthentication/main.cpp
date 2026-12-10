@@ -78,10 +78,14 @@ extern "C" int LLVMFuzzerInitialize(int* argc, char*** argv)
 
 	auto& credentials = VeyonCore::authenticationCredentials();
 	credentials.setLogonUsername(QStringLiteral("teacher"));
-	credentials.setLogonPassword(AuthenticationCredentials::Password(QByteArray("password")));
-	credentials.setPrivateKey(CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize));
+	credentials.setLogonPassword(AuthenticationCredentials::Password::fromByteArray("password"));
+	auto privateKey = Veyon::Crypto::LegacyRsaPrivateKey::generate();
+	if (privateKey.has_value())
+	{
+		credentials.setPrivateKey(std::move(*privateKey));
+	}
 	credentials.setAuthenticationKeyName(QStringLiteral("teacher"));
-	credentials.setToken(AuthenticationCredentials::Token(QByteArray(CryptoCore::ChallengeSize, 't')));
+	credentials.setToken(AuthenticationCredentials::Token::fromByteArray(QByteArray(CryptoCore::ChallengeSize, 't')));
 
 	qInstallMessageHandler(discardLogMessage);
 

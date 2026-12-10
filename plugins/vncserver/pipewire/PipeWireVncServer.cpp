@@ -94,7 +94,7 @@ PipeWireVncServer::Password PipeWireVncServer::configuredPassword()
 {
 	initializeHelperCredentials();
 
-	return m_vncPassword;
+	return m_vncPassword.clone();
 }
 
 

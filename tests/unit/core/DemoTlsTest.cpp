@@ -324,7 +324,8 @@ private:
 	{
 		VncServerEndpoint vncServerEndpoint;
 		vncServerEndpoint.port = m_vncServer.port();
-		auto demoServer = std::make_unique<DemoServer>(vncServerEndpoint, QByteArray{}, m_demoAccessToken,
+		auto demoServer = std::make_unique<DemoServer>(vncServerEndpoint, Veyon::Crypto::SecureBuffer{},
+													   Veyon::Crypto::SecureBuffer::fromByteArray(m_demoAccessToken),
 													   *m_configuration, policy, 0, nullptr);
 		if (demoServer->isListening() == false)
 		{
@@ -378,7 +379,7 @@ private Q_SLOTS:
 		// what the demo client worker does (DemoFeaturePlugin, StartDemoClient): every connection of
 		// this process authenticates with the demo access token
 		m_demoAccessToken = CryptoCore::generateChallenge();
-		VeyonCore::authenticationCredentials().setToken(m_demoAccessToken);
+		VeyonCore::authenticationCredentials().setToken(Veyon::Crypto::SecureBuffer::fromByteArray(m_demoAccessToken));
 
 		QVERIFY(m_vncServer.listen());
 

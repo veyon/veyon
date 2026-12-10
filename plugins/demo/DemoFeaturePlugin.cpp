@@ -93,7 +93,7 @@ DemoFeaturePlugin::DemoFeaturePlugin(QObject* parent) :
 					  m_demoClientFullScreenFeature, m_demoClientWindowFeature,
 					  m_shareOwnScreenFullScreenFeature, m_shareOwnScreenWindowFeature,
 					  m_shareUserScreenFullScreenFeature, m_shareUserScreenWindowFeature}),
-	m_demoAccessToken(CryptoCore::generateChallenge()),
+	m_demoAccessToken(Veyon::Crypto::SecureBuffer::fromByteArray(CryptoCore::generateChallenge())),
 	m_configuration(&VeyonCore::config()),
 	m_demoServer(nullptr),
 	m_demoClient(nullptr)
@@ -339,7 +339,7 @@ bool DemoFeaturePlugin::stopFeature(VeyonMasterInterface& master, const Feature&
 			setDemoServerActive(false);
 
 			// reset demo access token
-			m_demoAccessToken = CryptoCore::generateChallenge();
+			m_demoAccessToken = Veyon::Crypto::SecureBuffer::fromByteArray(CryptoCore::generateChallenge());
 		}
 
 		controlDemoServer();
@@ -412,7 +412,7 @@ bool DemoFeaturePlugin::handleFeatureMessage(VeyonServerInterface& server,
 			// server gets a key whenever the master is connected with TLS (05-tls.md §8a.1), which
 			// is decided here and never taken from the message
 			FeatureMessage workerMessage{message};
-			workerMessage.addArgument(Argument::VncServerPassword, VeyonCore::authenticationCredentials().internalVncServerPassword().toByteArray())
+			workerMessage.addArgument(Argument::VncServerPassword, VeyonCore::authenticationCredentials().internalVncServerPassword().toUnprotectedByteArray())
 				.addArgument(Argument::VncServerPort, server.vncServerBasePort() + message.argument(Argument::VncServerPortOffset).toInt())
 				.addArgument(Argument::VncServerLocalSocketPath, server.vncServerLocalSocketPath())
 				.addArgument(Argument::DemoServerCertificateRequested, messageContext.isSecureTransport());
@@ -759,7 +759,7 @@ void DemoFeaturePlugin::controlDemoServer()
 																   VeyonCore::sessionId())
 											 .toInt();
 		const auto demoAccessToken = demoServerArguments.value(argToString(Argument::DemoAccessToken),
-															   m_demoAccessToken.toByteArray())
+															   m_demoAccessToken.toUnprotectedByteArray())
 										 .toByteArray();
 
 		FeatureMessage startDemoServerMessage{m_demoServerFeature.uid(), FeatureCommand::StartDemoServer};
@@ -820,7 +820,7 @@ bool DemoFeaturePlugin::controlDemoClient(Feature::Uid featureUid, Operation ope
 	if (operation == Operation::Start)
 	{
 		const auto demoAccessToken = arguments.value(argToString(Argument::DemoAccessToken),
-													 m_demoAccessToken.toByteArray())
+													 m_demoAccessToken.toUnprotectedByteArray())
 										 .toByteArray();
 		const auto demoServerHost = arguments.value(argToString(Argument::DemoServerHost)).toString();
 		const auto demoServerPort = arguments.value(argToString(Argument::DemoServerPort),
@@ -1287,8 +1287,8 @@ bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const Feat
 			// the demo server worker and veyon-capture-helper are both started by the server
 			vncServerEndpoint.expectedParentProcessId = VncServerSocket::parentProcessId();
 			m_demoServer = new DemoServer(vncServerEndpoint,
-										  message.argument(Argument::VncServerPassword).toByteArray(),
-										  message.argument(Argument::DemoAccessToken).toByteArray(),
+										  Veyon::Crypto::SecureBuffer::fromByteArray(message.argument(Argument::VncServerPassword).toByteArray()),
+										  Veyon::Crypto::SecureBuffer::fromByteArray(message.argument(Argument::DemoAccessToken).toByteArray()),
 										  m_configuration,
 										  *tlsServerPolicy,
 										  message.argument(Argument::DemoServerPort).toInt(),
@@ -1351,7 +1351,8 @@ bool DemoFeaturePlugin::startDemoServer(VeyonWorkerInterface& worker, const Feat
 
 void DemoFeaturePlugin::startDemoClient(const FeatureMessage& message)
 {
-	VeyonCore::authenticationCredentials().setToken(message.argument(Argument::DemoAccessToken).toByteArray());
+	VeyonCore::authenticationCredentials().setToken(
+		Veyon::Crypto::SecureBuffer::fromByteArray(message.argument(Argument::DemoAccessToken).toByteArray()));
 
 	if (m_demoClientRefused)
 	{

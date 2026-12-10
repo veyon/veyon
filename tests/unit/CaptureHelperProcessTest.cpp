@@ -44,9 +44,6 @@ class CaptureHelperProcessTest : public QObject
 {
 	Q_OBJECT
 private:
-	// VncClientProtocol keeps the password in a QCA::SecureArray
-	QCA::Initializer m_qcaInitializer;
-
 	static constexpr int HelperListenTimeout = 15000;
 	static constexpr int HelperExitTimeout = 15000;
 	// main() returns -1
@@ -233,7 +230,7 @@ private:
 											 int timeout = 5000)
 	{
 		VncServerSocket socket(endpoint);
-		VncClientProtocol protocol(socket.device(), VncClientProtocol::Password(password));
+		VncClientProtocol protocol(socket.device(), VncClientProtocol::Password::fromByteArray(password));
 		protocol.setVncAuthenticationRequired(true);
 
 		bool disconnected = false;
@@ -851,7 +848,7 @@ private Q_SLOTS:
 
 		// control: without the requirement the client would fall back to rfbSecTypeNone
 		VncServerSocket controlSocket(foreignEndpoint);
-		VncClientProtocol controlProtocol(controlSocket.device(), VncClientProtocol::Password(helper.password));
+		VncClientProtocol controlProtocol(controlSocket.device(), VncClientProtocol::Password::fromByteArray(helper.password));
 		QObject::connect(controlSocket.device(), &QIODevice::readyRead, &controlSocket, [&controlProtocol]() {
 			while (controlProtocol.read())
 			{

@@ -5,7 +5,7 @@
 
 #include <QThread>
 
-#include "CryptoCore.h"
+#include "SecureBuffer.h"
 #include "VncServerSocket.h"
 
 class VncServerPluginInterface;
@@ -14,7 +14,7 @@ class VncServer : public QThread
 {
 	Q_OBJECT
 public:
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	explicit VncServer(QObject* parent = nullptr);
 	~VncServer() override;

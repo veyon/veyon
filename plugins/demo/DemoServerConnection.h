@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <QThread>
+
 #include "DemoServerProtocol.h"
 
 class DemoServer;
@@ -17,7 +19,7 @@ class DemoServerConnection : public QThread
 {
 	Q_OBJECT
 public:
-	using Password = CryptoCore::PlaintextPassword;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	enum {
 		ProtocolRetryTime = 250,

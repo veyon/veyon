@@ -16,6 +16,7 @@
 #include "LegacyRsa.h"
 #include "SecretExport.h"
 #include "SecretStore.h"
+#include "Veyon411Vectors.h"
 #include "VeyonConfiguration.h"
 
 #include <map>
@@ -767,6 +768,20 @@ private Q_SLOTS:
 					 QStringLiteral("secret:ldap/bindPassword"));
 		}
 		verifyNoSecretInLog("old-password");
+	}
+
+	// password values written by 4.11 (QCA) with the public key of default-pkey.pem
+	void migrationOfVeyon411Password()
+	{
+		Configuration::JsonStore store(Configuration::Store::Scope::System, configurationFile(QStringLiteral("veyon411")));
+		VeyonConfiguration configuration(&store);
+		configuration.setValue(QStringLiteral("BindPassword"), QString::fromLatin1(Veyon411Vectors::read("config-password.hex")),
+							   QStringLiteral("LDAP"));
+
+		QCOMPARE(LegacySecretMigration::migrate(configuration, *m_cryptoCore), LegacySecretMigration::Result::Migrated);
+		const auto secret = SecretStore::read(QStringLiteral("ldap/bindPassword"));
+		QVERIFY(secret.has_value());
+		QCOMPARE(secret->toUnprotectedByteArray(), Veyon411Vectors::read("password.bin"));
 	}
 
 	// partial failure leaves the legacy value in place (retried at the next start), no marker

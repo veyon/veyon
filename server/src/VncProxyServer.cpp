@@ -46,7 +46,7 @@ bool VncProxyServer::start(const VncServerEndpoint& vncServerEndpoint, const Pas
 	}
 
 	m_vncServerEndpoint = vncServerEndpoint;
-	m_vncServerPassword = vncServerPassword;
+	m_vncServerPassword = vncServerPassword.clone();
 
 	const auto& config = VeyonCore::config();
 	m_server = new TlsSniffingServer(tlsServerPolicy, ConnectionLimiter::configFromConfiguration(config),

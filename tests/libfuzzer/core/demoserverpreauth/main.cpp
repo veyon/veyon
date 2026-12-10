@@ -62,7 +62,7 @@ private:
 
 extern "C" int LLVMFuzzerTestOneInput(const char* data, size_t size)
 {
-	static const DemoServerProtocol::Token token(CryptoCore::generateChallenge());
+	static const DemoServerProtocol::Token token(Veyon::Crypto::SecureBuffer::fromByteArray(CryptoCore::generateChallenge()));
 
 	FuzzedSocket socket(data, qint64(size));
 

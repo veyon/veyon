@@ -21,7 +21,7 @@ DemoServer::DemoServer(const VncServerEndpoint& vncServerEndpoint, const Passwor
 	m_configuration(configuration),
 	m_memoryLimit(m_configuration.memoryLimit() * BytesPerMB),
 	m_keyFrameInterval(m_configuration.keyFrameInterval() * 1000),
-	m_demoAccessToken(demoAccessToken),
+	m_demoAccessToken(demoAccessToken.clone()),
 	m_server(new TlsSniffingServer(tlsServerPolicy, connectionLimits(),
 								   qBound(1, VeyonCore::config().connectionLimitPreAuthTimeoutSeconds(), MaximumPreAuthTimeoutSeconds) * 1000,
 								   this)),

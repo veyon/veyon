@@ -38,9 +38,9 @@ QString UserLoginDialog::username() const
 
 
 
-CryptoCore::PlaintextPassword UserLoginDialog::password() const
+Veyon::Crypto::SecureBuffer UserLoginDialog::password() const
 {
-	return ui->password->text().toUtf8();
+	return Veyon::Crypto::SecureBuffer::fromByteArray(ui->password->text().toUtf8());
 }
 
 

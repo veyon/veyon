@@ -13,9 +13,11 @@
 #include "AuthenticationProxy.h"
 #include "ComputerConnection.h"
 #include "CryptoCore.h"
+#include "LegacyKeyTestHelpers.h"
 #include "Logger.h"
 #include "ServerAuthenticationManager.h"
 #include "VariantArrayMessage.h"
+#include "Veyon411Vectors.h"
 #include "VeyonConfiguration.h"
 #include "VncServerClient.h"
 #include "VncServerProtocol.h"
@@ -164,7 +166,7 @@ private:
 
 	QTemporaryDir m_temporaryDirectory;
 	VeyonCore* m_core = nullptr;
-	CryptoCore::PrivateKey m_privateKey;
+	Veyon::Crypto::LegacyRsaPrivateKey m_privateKey;
 
 	// --- helpers for the master side
 
@@ -269,12 +271,12 @@ private:
 
 	QByteArray logonFlow() const
 	{
-		return authTypesMessage({AuthType::Logon}) + ackMessage() + serverMessage({m_privateKey.toPublicKey().toPEM()});
+		return authTypesMessage({AuthType::Logon}) + ackMessage() + serverMessage({QString::fromLatin1(m_privateKey.publicKey().toPem())});
 	}
 
 	void setKeyFileCredentials()
 	{
-		VeyonCore::authenticationCredentials().setPrivateKey(m_privateKey);
+		VeyonCore::authenticationCredentials().setPrivateKey(LegacyKeyTestHelpers::copyKey(m_privateKey));
 		VeyonCore::authenticationCredentials().setAuthenticationKeyName(QString::fromLatin1(KeyName));
 	}
 
@@ -410,12 +412,12 @@ private Q_SLOTS:
 		QCOMPARE(VeyonCore::config().authenticationMethod(), VeyonCore::AuthenticationMethod::LogonAuthentication);
 		VeyonCore::config().setPublicKeyBaseDir(m_temporaryDirectory.filePath(QStringLiteral("keys")));
 
-		m_privateKey = CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize);
-		QVERIFY(m_privateKey.canSign());
+		m_privateKey = LegacyKeyTestHelpers::generateKey();
+		QVERIFY(m_privateKey.isNull() == false);
 
 		const auto publicKeyDirectory = m_temporaryDirectory.filePath(QStringLiteral("keys/%1").arg(QLatin1String(KeyName)));
 		QVERIFY(QDir().mkpath(publicKeyDirectory));
-		QVERIFY(m_privateKey.toPublicKey().toPEMFile(publicKeyDirectory + QStringLiteral("/key")));
+		QVERIFY(LegacyKeyTestHelpers::writePublicKeyFile(m_privateKey, publicKeyDirectory + QStringLiteral("/key")));
 	}
 
 	void cleanupTestCase()
@@ -429,7 +431,7 @@ private Q_SLOTS:
 		auto& credentials = VeyonCore::authenticationCredentials();
 		credentials = AuthenticationCredentials();
 		credentials.setLogonUsername(QString::fromLatin1(Username));
-		credentials.setLogonPassword(AuthenticationCredentials::Password(QByteArray(Password)));
+		credentials.setLogonPassword(AuthenticationCredentials::Password::fromByteArray(QByteArray(Password)));
 		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::LogonAuthentication);
 		VeyonCore::config().setTlsAllowCredentialsOverUnverifiedChannel(VeyonCore::TlsCredentialPolicy::Auto);
 		VeyonCore::config().setTlsPinnedFingerprints({});
@@ -447,18 +449,17 @@ private Q_SLOTS:
 		const auto message = CryptoCore::boundKeyAuthenticationMessage(challenge, spkiSha256);
 		QCOMPARE(message, QByteArrayLiteral("veyon-keyauth-v2") + QByteArray(1, 0) + challenge + spkiSha256);
 
-		auto publicKey = m_privateKey.toPublicKey();
-		const auto v1Signature = m_privateKey.signMessage(challenge, CryptoCore::DefaultSignatureAlgorithm);
-		const auto v2Signature = m_privateKey.signMessage(message, CryptoCore::DefaultSignatureAlgorithm);
+		auto publicKey = m_privateKey.publicKey();
+		const auto v1Signature = m_privateKey.signPkcs1Sha512(challenge).value_or(QByteArray{});
+		const auto v2Signature = m_privateKey.signPkcs1Sha512(message).value_or(QByteArray{});
 
-		QVERIFY(publicKey.verifyMessage(challenge, v1Signature, CryptoCore::DefaultSignatureAlgorithm));
-		QVERIFY(publicKey.verifyMessage(message, v2Signature, CryptoCore::DefaultSignatureAlgorithm));
+		QVERIFY(publicKey.verifyPkcs1Sha512(challenge, v1Signature));
+		QVERIFY(publicKey.verifyPkcs1Sha512(message, v2Signature));
 		// v2 signature with v1 verification and vice versa
-		QVERIFY(publicKey.verifyMessage(challenge, v2Signature, CryptoCore::DefaultSignatureAlgorithm) == false);
-		QVERIFY(publicKey.verifyMessage(message, v1Signature, CryptoCore::DefaultSignatureAlgorithm) == false);
+		QVERIFY(publicKey.verifyPkcs1Sha512(challenge, v2Signature) == false);
+		QVERIFY(publicKey.verifyPkcs1Sha512(message, v1Signature) == false);
 		// another server's certificate
-		QVERIFY(publicKey.verifyMessage(CryptoCore::boundKeyAuthenticationMessage(challenge, otherSpkiSha256), v2Signature,
-										CryptoCore::DefaultSignatureAlgorithm) == false);
+		QVERIFY(publicKey.verifyPkcs1Sha512(CryptoCore::boundKeyAuthenticationMessage(challenge, otherSpkiSha256), v2Signature) == false);
 	}
 
 	// the master never chooses KeyFileBound without TLS (here: no transport at all)
@@ -546,7 +547,7 @@ private Q_SLOTS:
 		QCOMPARE(Connection().connection->veyonAuthType(), AuthType::KeyFile);
 
 		// the demo client: the token is the only credential it has
-		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token(tokenValue()));
+		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token::fromByteArray(tokenValue()));
 		QCOMPARE(Connection().connection->veyonAuthType(), AuthType::Token);
 	}
 
@@ -560,9 +561,9 @@ private Q_SLOTS:
 		QCOMPARE(messages.size(), 2);
 		QCOMPARE(messages[0], (QVariantList{int(AuthType::Logon), QString::fromLatin1(Username)}));
 
-		CryptoCore::SecureArray decryptedPassword;
-		QVERIFY(m_privateKey.decrypt(messages[1].value(0).toByteArray(), &decryptedPassword, CryptoCore::DefaultEncryptionAlgorithm));
-		QCOMPARE(decryptedPassword.toByteArray(), QByteArray(Password));
+		const auto decryptedPassword = m_privateKey.decryptOaepSha1(messages[1].value(0).toByteArray());
+		QVERIFY(decryptedPassword.has_value());
+		QCOMPARE(decryptedPassword->toUnprotectedByteArray(), QByteArray(Password));
 	}
 
 	// 4.11 server with key file authentication
@@ -578,14 +579,30 @@ private Q_SLOTS:
 		QCOMPARE(messages.size(), 2);
 		QCOMPARE(messages[0].value(0).toInt(), int(AuthType::KeyFile));
 		QCOMPARE(messages[1].value(0).toString(), QString::fromLatin1(KeyName));
-		QVERIFY(m_privateKey.toPublicKey().verifyMessage(challenge, messages[1].value(1).toByteArray(),
-														 CryptoCore::DefaultSignatureAlgorithm));
+		QVERIFY(m_privateKey.publicKey().verifyPkcs1Sha512(challenge, messages[1].value(1).toByteArray()));
+	}
+
+	// 4.11 server: the signature equals the one a 4.11 master computes (deterministic)
+	void masterKeyFileWithVeyon411Data()
+	{
+		auto key = Veyon::Crypto::LegacyRsaPrivateKey::fromPem(Veyon411Vectors::read("private.pem"));
+		QVERIFY(key.has_value());
+		QVERIFY(VeyonCore::authenticationCredentials().setPrivateKey(std::move(*key)));
+		VeyonCore::authenticationCredentials().setAuthenticationKeyName(QString::fromLatin1(KeyName));
+
+		ScriptedServerDevice device(challengeFlow(Veyon411Vectors::read("challenge.bin")));
+		QVERIFY(Connection(AuthType::KeyFile).authenticate(device));
+
+		const auto messages = clientMessages(device.clientData());
+		QCOMPARE(messages.size(), 2);
+		QCOMPARE(messages[1].value(1).userType(), int(QMetaType::QByteArray));
+		QCOMPARE(messages[1].value(1).toByteArray(), Veyon411Vectors::read("signature.bin"));
 	}
 
 	// demo server
 	void masterToken()
 	{
-		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token(tokenValue()));
+		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token::fromByteArray(tokenValue()));
 
 		ScriptedServerDevice device(authTypesMessage({AuthType::Token}) + ackMessage());
 		QVERIFY(Connection().authenticate(device));
@@ -613,7 +630,7 @@ private Q_SLOTS:
 		QFETCH(QList<int>, offered);
 
 		ScriptedServerDevice device(authTypesMessage(offered) + ackMessage() +
-									serverMessage({m_privateKey.toPublicKey().toPEM()}));
+									serverMessage({QString::fromLatin1(m_privateKey.publicKey().toPem())}));
 		QVERIFY(Connection().authenticate(device));
 		QCOMPARE(clientMessages(device.clientData()).value(0).value(0).toInt(), int(AuthType::Logon));
 	}
@@ -693,7 +710,7 @@ private Q_SLOTS:
 		QFETCH(qsizetype, size);
 		QFETCH(bool, accepted);
 
-		const auto publicKey = m_privateKey.toPublicKey().toPEM();
+		const auto publicKey = QString::fromLatin1(m_privateKey.publicKey().toPem());
 		const QByteArray serverData = authTypesMessage({AuthType::Logon}, message == 0 ? size : 0) +
 			serverMessage({}, message == 1 ? size : 0) + serverMessage({publicKey}, message == 2 ? size : 0);
 		const auto paddedMessage = message == 0 ? authTypesMessage({AuthType::Logon}, size) : serverMessage(message == 1 ? QVariantList{} : QVariantList{publicKey}, size);
@@ -735,7 +752,7 @@ private Q_SLOTS:
 		QTest::newRow("missing") << QByteArray();
 		QTest::newRow("empty message") << serverMessage({});
 		QTest::newRow("garbage") << serverMessage({QStringLiteral("-----BEGIN PUBLIC KEY-----\nxyz\n-----END PUBLIC KEY-----\n")});
-		QTest::newRow("oversized") << serverMessage({m_privateKey.toPublicKey().toPEM()}, MaxSize + 1);
+		QTest::newRow("oversized") << serverMessage({QString::fromLatin1(m_privateKey.publicKey().toPem())}, MaxSize + 1);
 	}
 
 	void masterRejectsInvalidPublicKey()
@@ -785,7 +802,7 @@ private Q_SLOTS:
 		QFETCH(int, writeLimit);
 
 		setKeyFileCredentials();
-		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token(tokenValue()));
+		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token::fromByteArray(tokenValue()));
 
 		const QByteArray serverData = configured == AuthType::KeyFile ? challengeFlow(CryptoCore::generateChallenge()) : (configured == AuthType::Token ? QByteArray(authTypesMessage({AuthType::Token}) + ackMessage()) : logonFlow());
 		ScriptedServerDevice device(serverData);
@@ -798,19 +815,19 @@ private Q_SLOTS:
 	{
 		AuthenticationCredentials credentials;
 		credentials.setLogonUsername(QStringLiteral("webapi-user"));
-		credentials.setLogonPassword(AuthenticationCredentials::Password(QByteArray("webapi-password")));
+		credentials.setLogonPassword(AuthenticationCredentials::Password::fromByteArray(QByteArray("webapi-password")));
 
 		auto proxy = new TestAuthenticationProxy(AuthType::Logon, credentials);
 		ScriptedServerDevice device(authTypesMessage({AuthType::KeyFile, AuthType::Logon}) + ackMessage() +
-									serverMessage({m_privateKey.toPublicKey().toPEM()}));
+									serverMessage({QString::fromLatin1(m_privateKey.publicKey().toPem())}));
 		QVERIFY(Connection(AuthType::KeyFile, proxy).authenticate(device));
 		QCOMPARE(proxy->authenticationTypes(), (QList<AuthType>{AuthType::KeyFile, AuthType::Logon}));
 
 		const auto messages = clientMessages(device.clientData());
 		QCOMPARE(messages.value(0), (QVariantList{int(AuthType::Logon), QStringLiteral("webapi-user")}));
-		CryptoCore::SecureArray decryptedPassword;
-		QVERIFY(m_privateKey.decrypt(messages.value(1).value(0).toByteArray(), &decryptedPassword, CryptoCore::DefaultEncryptionAlgorithm));
-		QCOMPARE(decryptedPassword.toByteArray(), QByteArray("webapi-password"));
+		const auto decryptedPassword = m_privateKey.decryptOaepSha1(messages.value(1).value(0).toByteArray());
+		QVERIFY(decryptedPassword.has_value());
+		QCOMPARE(decryptedPassword->toUnprotectedByteArray(), QByteArray("webapi-password"));
 	}
 
 	void masterProxyTypeNotOffered_data()
@@ -848,7 +865,7 @@ private Q_SLOTS:
 		QCOMPARE(challenge.size(), int(CryptoCore::ChallengeSize));
 
 		server.sendToServer(serverMessage({QString::fromLatin1(KeyName),
-										   m_privateKey.signMessage(challenge, CryptoCore::DefaultSignatureAlgorithm)}));
+										   m_privateKey.signPkcs1Sha512(challenge).value_or(QByteArray{})}));
 		QCOMPARE(server.readFromServer(4), authResultOk());
 		QCOMPARE(server.client.authState(), VncServerClient::AuthState::Successful);
 		QCOMPARE(server.client.username(), QString::fromLatin1(Username));
@@ -868,9 +885,33 @@ private Q_SLOTS:
 		auto otherChallenge = challenge;
 		otherChallenge[0] = char(otherChallenge[0] ^ 1);
 		server.sendToServer(serverMessage({QString::fromLatin1(KeyName),
-										   m_privateKey.signMessage(otherChallenge, CryptoCore::DefaultSignatureAlgorithm)}));
+										   m_privateKey.signPkcs1Sha512(otherChallenge).value_or(QByteArray{})}));
 		QVERIFY(server.isClosed());
 		QCOMPARE(server.client.authState(), VncServerClient::AuthState::Failed);
+	}
+
+	// 4.11 master: its key files and signature are accepted
+	void serverKeyFileWithVeyon411Data()
+	{
+		const auto keyDirectory = m_temporaryDirectory.filePath(QStringLiteral("keys/qca411"));
+		QVERIFY(QDir().mkpath(keyDirectory));
+		const auto publicKey = Veyon411Vectors::read("public.pem");
+		QVERIFY(LegacyKeyTestHelpers::writeKeyFile(keyDirectory + QStringLiteral("/key"), publicKey.constData(), publicKey.size()));
+
+		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
+		ServerAuthenticationManager authenticationManager(nullptr);
+		ServerConnection server(authenticationManager);
+
+		QVERIFY(server.startHandshake().has_value());
+		server.sendToServer(serverMessage({int(AuthType::KeyFile), QString::fromLatin1(Username)}));
+		QVERIFY(server.receiveFromServer().has_value());
+		QVERIFY(server.receiveFromServer().has_value());
+		// the challenge the signature of the test data was made for
+		server.client.setChallenge(Veyon411Vectors::read("challenge.bin"));
+
+		server.sendToServer(serverMessage({QStringLiteral("qca411"), Veyon411Vectors::read("signature.bin")}));
+		QCOMPARE(server.readFromServer(4), authResultOk());
+		QCOMPARE(server.client.authState(), VncServerClient::AuthState::Successful);
 	}
 
 	// 4.11 master with a token (demo client against a Veyon server offering tokens)
@@ -888,7 +929,7 @@ private Q_SLOTS:
 		QFETCH(QByteArray, token);
 		QFETCH(bool, accepted);
 
-		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token(tokenValue()));
+		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token::fromByteArray(tokenValue()));
 		ServerAuthenticationManager authenticationManager(nullptr);
 		ServerConnection server(authenticationManager);
 
@@ -916,12 +957,16 @@ private Q_SLOTS:
 		QCOMPARE(server.startHandshake(), (QVariantList{1, int(AuthType::Logon)}));
 		server.sendToServer(serverMessage({int(AuthType::Logon), QString::fromLatin1(Username)}));
 		QCOMPARE(server.receiveFromServer(), QVariantList{});
-		auto publicKey = CryptoCore::PublicKey::fromPEM(server.receiveFromServer().value_or(QVariantList{}).value(0).toString());
-		QVERIFY(publicKey.canEncrypt());
+		const auto publicKeyMessage = server.receiveFromServer().value_or(QVariantList{}).value(0);
+		// 4.11 masters read the public key as string
+		QCOMPARE(publicKeyMessage.userType(), int(QMetaType::QString));
+		const auto publicKey = Veyon::Crypto::LegacyRsaPublicKey::fromPem(publicKeyMessage.toString().toLatin1());
+		QVERIFY(publicKey.has_value());
 		QCOMPARE(server.client.authState(), VncServerClient::AuthState::Password);
 
-		const auto encryptedPassword = publicKey.encrypt(CryptoCore::SecureArray(QByteArray(Password)), CryptoCore::DefaultEncryptionAlgorithm);
-		server.sendToServer(serverMessage({encryptedPassword.toByteArray()}));
+		const auto encryptedPassword = publicKey->encryptOaepSha1(QByteArray(Password));
+		QVERIFY(encryptedPassword.has_value());
+		server.sendToServer(serverMessage({*encryptedPassword}));
 		// no such user here
 		QVERIFY(server.isClosed());
 		QCOMPARE(server.client.authState(), VncServerClient::AuthState::Failed);
@@ -960,7 +1005,7 @@ private Q_SLOTS:
 		QFETCH(qsizetype, size);
 		QFETCH(bool, accepted);
 
-		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token(tokenValue()));
+		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token::fromByteArray(tokenValue()));
 		ServerAuthenticationManager authenticationManager(nullptr);
 		ServerConnection server(authenticationManager);
 		QVERIFY(server.startHandshake().has_value());

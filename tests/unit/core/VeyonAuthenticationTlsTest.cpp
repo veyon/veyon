@@ -13,6 +13,7 @@
 #include "AuthenticationProxy.h"
 #include "ComputerConnection.h"
 #include "CryptoCore.h"
+#include "LegacyKeyTestHelpers.h"
 #include "TestNetworkProxy.h"
 #include "TestVeyonServer.h"
 #include "TlsSniffingServer.h"
@@ -120,9 +121,9 @@ class RogueServer : public QObject
 {
 	Q_OBJECT
 public:
-	RogueServer(const QList<int>& authTypes, const CryptoCore::PublicKey& publicKey, const QByteArray& challenge) :
+	RogueServer(const QList<int>& authTypes, const Veyon::Crypto::LegacyRsaPublicKey& publicKey, const QByteArray& challenge) :
 		m_authTypes(authTypes),
-		m_publicKeyPem(publicKey.toPEM()),
+		m_publicKeyPem(QString::fromLatin1(publicKey.toPem())),
 		m_challenge(challenge)
 	{
 	}
@@ -437,8 +438,8 @@ class VeyonAuthenticationTlsTest : public QObject
 private:
 	QTemporaryDir m_temporaryDirectory;
 	VeyonCore* m_core = nullptr;
-	CryptoCore::PrivateKey m_masterKey;
-	CryptoCore::PrivateKey m_rogueLogonKey;
+	Veyon::Crypto::LegacyRsaPrivateKey m_masterKey;
+	Veyon::Crypto::LegacyRsaPrivateKey m_rogueLogonKey;
 
 	QDateTime m_now;
 	Veyon::Crypto::PrivateKey m_caKey;
@@ -511,7 +512,7 @@ private:
 	AuthenticationCredentials keyFileCredentials() const
 	{
 		AuthenticationCredentials credentials;
-		credentials.setPrivateKey(m_masterKey);
+		credentials.setPrivateKey(LegacyKeyTestHelpers::copyKey(m_masterKey));
 		credentials.setAuthenticationKeyName(QString::fromLatin1(KeyName));
 		return credentials;
 	}
@@ -520,7 +521,7 @@ private:
 	{
 		AuthenticationCredentials credentials;
 		credentials.setLogonUsername(QString::fromLatin1(Username));
-		credentials.setLogonPassword(AuthenticationCredentials::Password(QByteArray(Password)));
+		credentials.setLogonPassword(AuthenticationCredentials::Password::fromByteArray(QByteArray(Password)));
 		return credentials;
 	}
 
@@ -573,14 +574,14 @@ private Q_SLOTS:
 		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
 		VeyonCore::config().setPublicKeyBaseDir(m_temporaryDirectory.filePath(QStringLiteral("keys")));
 
-		m_masterKey = CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize);
-		QVERIFY(m_masterKey.canSign());
-		m_rogueLogonKey = CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize);
-		QVERIFY(m_rogueLogonKey.canDecrypt());
+		m_masterKey = LegacyKeyTestHelpers::generateKey();
+		QVERIFY(m_masterKey.isNull() == false);
+		m_rogueLogonKey = LegacyKeyTestHelpers::generateKey();
+		QVERIFY(m_rogueLogonKey.isNull() == false);
 
 		const auto publicKeyDirectory = m_temporaryDirectory.filePath(QStringLiteral("keys/%1").arg(QLatin1String(KeyName)));
 		QVERIFY(QDir().mkpath(publicKeyDirectory));
-		QVERIFY(m_masterKey.toPublicKey().toPEMFile(publicKeyDirectory + QStringLiteral("/key")));
+		QVERIFY(LegacyKeyTestHelpers::writePublicKeyFile(m_masterKey, publicKeyDirectory + QStringLiteral("/key")));
 
 		m_now = QDateTime::currentDateTimeUtc();
 		m_caKey = TlsTestHostCredentials::generateKey();
@@ -642,7 +643,7 @@ private Q_SLOTS:
 		QFETCH(bool, passwordSent);
 		requireTls();
 
-		RogueServer server({AuthType::Logon}, m_rogueLogonKey.toPublicKey(), {});
+		RogueServer server({AuthType::Logon}, m_rogueLogonKey.publicKey(), {});
 		QVERIFY(serverKind == 0 ? server.listenPlain() :
 								  server.listenTls(serverKind == 1 ? serverPolicy(*m_credentialsB) : ephemeralServerPolicy()));
 
@@ -656,9 +657,9 @@ private Q_SLOTS:
 			QTRY_VERIFY_WITH_TIMEOUT(server.messages().size() >= 2, Timeout);
 			const auto messages = server.messages();
 			QCOMPARE(messages[0], (QVariantList{int(AuthType::Logon), QString::fromLatin1(Username)}));
-			CryptoCore::SecureArray decryptedPassword;
-			QVERIFY(m_rogueLogonKey.decrypt(messages[1].value(0).toByteArray(), &decryptedPassword, CryptoCore::DefaultEncryptionAlgorithm));
-			QCOMPARE(decryptedPassword.toByteArray(), QByteArray(Password));
+			const auto decryptedPassword = m_rogueLogonKey.decryptOaepSha1(messages[1].value(0).toByteArray());
+			QVERIFY(decryptedPassword.has_value());
+			QCOMPARE(decryptedPassword->toUnprotectedByteArray(), QByteArray(Password));
 		}
 		else
 		{
@@ -727,7 +728,7 @@ private Q_SLOTS:
 	void keyFileRefusedOnTls()
 	{
 		requireTls();
-		RogueServer server({AuthType::KeyFile}, m_rogueLogonKey.toPublicKey(), CryptoCore::generateChallenge());
+		RogueServer server({AuthType::KeyFile}, m_rogueLogonKey.publicKey(), CryptoCore::generateChallenge());
 		QVERIFY(server.listenTls(serverPolicy(*m_credentialsB)));
 
 		auto connection = startMaster(server.port(), policy(VeyonCore::TlsClientMode::Prefer, TrustAnchor::Ca),
@@ -747,7 +748,7 @@ private Q_SLOTS:
 	{
 		requireTls();
 		const auto challenge = CryptoCore::generateChallenge();
-		RogueServer server({AuthType::KeyFile, AuthType::KeyFileBound}, m_rogueLogonKey.toPublicKey(), challenge);
+		RogueServer server({AuthType::KeyFile, AuthType::KeyFileBound}, m_rogueLogonKey.publicKey(), challenge);
 		QVERIFY(server.listenTls(serverPolicy(*m_credentialsB)));
 
 		auto connection = startMaster(server.port(), policy(VeyonCore::TlsClientMode::Prefer, TrustAnchor::None),
@@ -758,12 +759,12 @@ private Q_SLOTS:
 		QCOMPARE(messages[0].value(0).toInt(), int(AuthType::KeyFileBound));
 		QCOMPARE(messages[1].value(0).toString(), QString::fromLatin1(KeyName));
 		const auto signature = messages[1].value(1).toByteArray();
-		auto publicKey = m_masterKey.toPublicKey();
-		QVERIFY(publicKey.verifyMessage(CryptoCore::boundKeyAuthenticationMessage(challenge, spkiSha256(*m_credentialsB)),
-										signature, CryptoCore::DefaultSignatureAlgorithm));
-		QVERIFY(publicKey.verifyMessage(CryptoCore::boundKeyAuthenticationMessage(challenge, spkiSha256(*m_credentialsA)),
-										signature, CryptoCore::DefaultSignatureAlgorithm) == false);
-		QVERIFY(publicKey.verifyMessage(challenge, signature, CryptoCore::DefaultSignatureAlgorithm) == false);
+		auto publicKey = m_masterKey.publicKey();
+		QVERIFY(publicKey.verifyPkcs1Sha512(CryptoCore::boundKeyAuthenticationMessage(challenge, spkiSha256(*m_credentialsB)),
+											signature));
+		QVERIFY(publicKey.verifyPkcs1Sha512(CryptoCore::boundKeyAuthenticationMessage(challenge, spkiSha256(*m_credentialsA)),
+											signature) == false);
+		QVERIFY(publicKey.verifyPkcs1Sha512(challenge, signature) == false);
 
 		stopMaster(connection);
 	}
@@ -976,7 +977,7 @@ private Q_SLOTS:
 		requireTls();
 
 		const auto challenge = CryptoCore::generateChallenge();
-		RogueServer server({AuthType::KeyFile}, m_rogueLogonKey.toPublicKey(), challenge);
+		RogueServer server({AuthType::KeyFile}, m_rogueLogonKey.publicKey(), challenge);
 		QVERIFY(server.listenPlain());
 
 		auto connection = startMaster(server.port(),
@@ -995,8 +996,7 @@ private Q_SLOTS:
 		QCOMPARE(vncConnection->transportState(), TransportState::Plain);
 		const auto messages = server.messages();
 		QCOMPARE(messages[0].value(0).toInt(), int(AuthType::KeyFile));
-		QVERIFY(m_masterKey.toPublicKey().verifyMessage(challenge, messages[1].value(1).toByteArray(),
-														CryptoCore::DefaultSignatureAlgorithm));
+		QVERIFY(m_masterKey.publicKey().verifyPkcs1Sha512(challenge, messages[1].value(1).toByteArray()));
 
 		stopMaster(connection);
 	}
@@ -1078,7 +1078,7 @@ private Q_SLOTS:
 		});
 
 		const auto challenge = CryptoCore::generateChallenge();
-		RogueServer server({AuthType::KeyFile, AuthType::Logon}, m_rogueLogonKey.toPublicKey(), challenge);
+		RogueServer server({AuthType::KeyFile, AuthType::Logon}, m_rogueLogonKey.publicKey(), challenge);
 		QVERIFY(server.listenPlain());
 
 		// the configured policy, so the own certificate decides (no per-connection policy)

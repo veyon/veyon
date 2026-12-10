@@ -3,15 +3,16 @@
 
 #pragma once
 
-#include "CryptoCore.h"
 #include "PluginInterface.h"
+#include "SecureBuffer.h"
+#include "VeyonCore.h"
 
 // clazy:excludeall=copyable-polymorphic
 
 class VncServerPluginInterface
 {
 public:
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	virtual ~VncServerPluginInterface() = default;
 

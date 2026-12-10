@@ -324,7 +324,7 @@ bool UserFunctions::performLogon(const QString& username, const Password& passwo
 		}
 		else if (token == QStringLiteral("%password%"))
 		{
-			input.sendString(QString::fromUtf8(password.toByteArray()), textInputKeyPressInterval);
+			input.sendString(QString::fromUtf8(password.constData(), password.size()), textInputKeyPressInterval);
 		}
 		else if (token.startsWith(QLatin1Char('<')) && token.endsWith(QLatin1Char('>')))
 		{

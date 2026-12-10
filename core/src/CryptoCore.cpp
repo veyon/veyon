@@ -4,22 +4,18 @@
 #include <QRandomGenerator>
 
 #include "CryptoCore.h"
+#include "CryptoError.h"
 
-CryptoCore::CryptoCore() :
-	m_qcaInitializer(),
-	m_defaultPrivateKey()
+CryptoCore::CryptoCore()
 {
-	const auto features = QCA::supportedFeatures();
-
-	vDebug() << "CryptoCore instance created - features supported by QCA" << qcaVersionStr() << features;
-
-	if (features.contains(QStringLiteral("rsa")) == false)
+	auto defaultPrivateKey = Veyon::Crypto::LegacyRsaPrivateKey::fromPemFile(QStringLiteral(":/core/default-pkey.pem"));
+	if (defaultPrivateKey.has_value() == false)
 	{
-		qFatal("CryptoCore: RSA not supported! Please install a QCA plugin which provides RSA support "
-			   "(e.g. packages such as libqca-qt5-2-plugins or qca-qt5-ossl).");
+		vCritical() << "failed to load the built-in key:" << Veyon::Crypto::lastError();
+		return;
 	}
 
-	m_defaultPrivateKey = PrivateKey::fromPEMFile(QStringLiteral(":/core/default-pkey.pem"));
+	m_defaultPrivateKey = std::move(*defaultPrivateKey);
 }
 
 
@@ -55,22 +51,13 @@ QByteArray CryptoCore::boundKeyAuthenticationMessage(const QByteArray& challenge
 
 
 
-CryptoCore::PlaintextPassword CryptoCore::decryptPassword(const QString& encryptedPassword, bool* ok) const
+std::optional<Veyon::Crypto::SecureBuffer> CryptoCore::decryptPassword(const QString& encryptedPassword) const
 {
-	PlaintextPassword decryptedPassword;
-
-	const auto success = PrivateKey(m_defaultPrivateKey).decrypt(QByteArray::fromHex(encryptedPassword.toUtf8()), &decryptedPassword, DefaultEncryptionAlgorithm);
-	if (ok)
+	auto decryptedPassword = Veyon::Crypto::LegacyRsa::decryptPasswordHex(m_defaultPrivateKey, encryptedPassword);
+	if (decryptedPassword.has_value() == false)
 	{
-		*ok = success;
+		vCritical() << "failed to decrypt password:" << Veyon::Crypto::lastError();
 	}
 
-	if (success)
-	{
-		return decryptedPassword;
-	}
-
-	vCritical() << "failed to decrypt password!";
-
-	return {};
+	return decryptedPassword;
 }

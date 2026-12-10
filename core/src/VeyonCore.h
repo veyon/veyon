@@ -95,7 +95,7 @@ public:
 	enum class InitializationFlag {
 		Ui = 0x0001,
 		Translations = 0x0002,
-		LegacyCrypto = 0x0004, // legacy QCA-based crypto wrapper (cryptoCore())
+		LegacyCrypto = 0x0004, // formats of Veyon 4.x (cryptoCore())
 		AuthenticationCredentials = 0x0008,
 		Plugins = 0x0010, // all plugins (the platform layer is part of veyon-core and always available)
 		Managers = 0x0020,

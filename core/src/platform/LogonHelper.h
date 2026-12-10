@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "CryptoCore.h"
+#include "SecureBuffer.h"
 #include "VeyonCore.h"
 
 namespace Veyon::Platform {
@@ -14,7 +14,7 @@ class VEYON_CORE_EXPORT LogonHelper : public QObject
 {
 	Q_OBJECT
 public:
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	LogonHelper(QObject* parent = nullptr);
 
