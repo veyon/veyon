@@ -2,8 +2,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QPointer>
+#include <QScopeGuard>
+#include <QWaitCondition>
 
 #include "DirectoryBrokerClient.h"
+#include "DirectoryBrokerLimits.h"
+#include "DirectoryBrokerMessage.h"
+#include "DirectoryBrokerProtocol.h"
 #include "DirectoryBrokerService.h"
 #include "IpcConnection.h"
 #include "ObjectDirectoryManager.h"
@@ -14,6 +19,10 @@
 #include "UserGroupsBackendManager.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsConfiguration.h"
+
+
+QMutex ServiceDataManager::s_runningInstanceMutex;
+ServiceDataManager* ServiceDataManager::s_runningInstance = nullptr;
 
 
 // called in the directory worker thread; the managers' plugin lists are not modified after start
@@ -259,6 +268,183 @@ void ServiceDataManager::setAuthenticator(const ServiceIpcCommandHandler::Authen
 
 
 
+// fetches all pages of a Directory.QueryObjects request in the IPC thread; every pending reply
+// handler keeps the pager alive
+struct ServiceDataManager::Query
+{
+	QMutex mutex;
+	QWaitCondition finished;
+	bool done = false;
+	std::optional<QVariantList> items;
+};
+
+QList<std::shared_ptr<ServiceDataManager::Query>> ServiceDataManager::s_pendingQueries;
+
+class ServiceDataManager::DirectoryQueryPager : public std::enable_shared_from_this<DirectoryQueryPager>
+{
+public:
+	using Finish = std::function<void(const std::optional<QVariantList>&)>;
+	using IsDone = std::function<bool()>;
+
+	DirectoryQueryPager(DirectoryBrokerService* service, const Finish& finish, const IsDone& isDone) :
+		m_service(service),
+		m_finish(finish),
+		m_isDone(isDone)
+	{
+	}
+
+	void fetch(const QVariantMap& arguments)
+	{
+		using namespace DirectoryBrokerProtocol;
+
+		static quint32 requestId = 0;
+		const DirectoryBrokerMessage::Request request{++requestId, Command::DirectoryQueryObjects, arguments};
+		m_service->handleRequest(QLatin1String(PkiEnrollmentBrokerClient), request,
+								 [self = shared_from_this(), arguments](const DirectoryBrokerMessage::Reply& reply) {
+			const auto page = reply.arguments.value(Key::Objects);
+			const auto cursor = reply.arguments.value(Key::NextCursor);
+			if (reply.isError() || page.userType() != QMetaType::QVariantList ||
+				(cursor.isValid() && DirectoryBrokerMessage::isValidCursor(cursor) == false))
+			{
+				if (reply.isError())
+				{
+					vWarning() << "pki: directory query failed:" << reply.errorCode() << reply.errorMessage();
+				}
+				self->m_finish(std::nullopt);
+				return;
+			}
+
+			const auto pageItems = page.toList();
+			const auto nextCursor = cursor.toString();
+			self->m_items.append(pageItems);
+			if (self->m_items.size() > DirectoryBrokerLimits::MaximumResultItems ||
+				(pageItems.isEmpty() && nextCursor.isEmpty() == false))
+			{
+				self->m_finish(std::nullopt);
+				return;
+			}
+
+			if (nextCursor.isEmpty())
+			{
+				self->m_finish(self->m_items);
+				return;
+			}
+
+			// the caller gave up (timeout): don't occupy the client's request budget any longer
+			if (self->m_isDone())
+			{
+				return;
+			}
+
+			auto nextArguments = arguments;
+			nextArguments[Key::Cursor] = nextCursor;
+			self->fetch(nextArguments);
+		});
+	}
+
+private:
+	DirectoryBrokerService* m_service;
+	Finish m_finish;
+	IsDone m_isDone;
+	QVariantList m_items;
+};
+
+
+
+std::optional<DirectoryObjectList> ServiceDataManager::queryDirectoryObjects(DirectoryObject::Type type,
+																			 DirectoryObject::Attribute attribute,
+																			 const QString& value, int timeoutMs)
+{
+	using namespace DirectoryBrokerProtocol;
+
+	const auto query = std::make_shared<Query>();
+	const auto finish = [query](const std::optional<QVariantList>& items) {
+		QMutexLocker locker(&query->mutex);
+		if (query->done == false)
+		{
+			query->done = true;
+			query->items = items;
+			query->finished.wakeAll();
+		}
+	};
+
+	const auto isDone = [query]() {
+		QMutexLocker locker(&query->mutex);
+		return query->done;
+	};
+
+	if (DirectoryBrokerMessage::isValidString(value) == false)
+	{
+		return std::nullopt;
+	}
+
+	QVariantMap arguments{{Key::Type, DirectoryBrokerMessage::typeName(type)},
+						  {Key::Attribute, DirectoryBrokerMessage::attributeName(attribute)}};
+	if (value.isEmpty() == false)
+	{
+		arguments[Key::Value] = value;
+	}
+
+	{
+		QMutexLocker locker(&s_runningInstanceMutex);
+		auto* instance = s_runningInstance;
+		if (instance == nullptr || QThread::currentThread() == instance)
+		{
+			return std::nullopt;
+		}
+
+		QMutexLocker relayLocker(&instance->m_pluginResponseRelay->mutex);
+		if (instance->m_pluginResponseRelay->context == nullptr)
+		{
+			return std::nullopt;
+		}
+
+		// executed in the IPC thread (a context destroyed before the event is delivered drops it)
+		QMetaObject::invokeMethod(instance->m_pluginResponseRelay->context, [instance, arguments, finish, isDone]() {
+			if (instance->m_directoryBrokerService == nullptr)
+			{
+				finish(std::nullopt);
+				return;
+			}
+			std::make_shared<DirectoryQueryPager>(instance->m_directoryBrokerService, finish, isDone)->fetch(arguments);
+		}, Qt::QueuedConnection);
+
+		// released by run() when the IPC thread stops (the posted event may be dropped)
+		s_pendingQueries.append(query);
+	}
+
+	const auto unregister = qScopeGuard([&query]() {
+		QMutexLocker locker(&s_runningInstanceMutex);
+		s_pendingQueries.removeAll(query);
+	});
+
+	QMutexLocker locker(&query->mutex);
+	const QDeadlineTimer deadline(timeoutMs);
+	while (query->done == false && deadline.hasExpired() == false)
+	{
+		query->finished.wait(&query->mutex, deadline);
+	}
+	if (query->done == false || query->items.has_value() == false)
+	{
+		query->done = true;
+		return std::nullopt;
+	}
+
+	DirectoryObjectList objects;
+	for (const auto& item : std::as_const(*query->items))
+	{
+		const auto object = DirectoryBrokerMessage::objectFromVariant(item);
+		if (object.has_value() == false)
+		{
+			return std::nullopt;
+		}
+		objects.append(*object);
+	}
+
+	return objects;
+}
+
+
 void ServiceDataManager::run()
 {
 	QObject context;
@@ -266,6 +452,11 @@ void ServiceDataManager::run()
 
 	DirectoryBrokerService directoryBrokerService(&createBrokerDirectory, &brokerUserGroupsBackend);
 	m_directoryBrokerService = &directoryBrokerService;
+
+	{
+		QMutexLocker locker(&s_runningInstanceMutex);
+		s_runningInstance = this;
+	}
 
 	m_contextReady.release();
 
@@ -275,6 +466,22 @@ void ServiceDataManager::run()
 	}
 
 	exec();
+
+	{
+		QMutexLocker locker(&s_runningInstanceMutex);
+		if (s_runningInstance == this)
+		{
+			s_runningInstance = nullptr;
+		}
+
+		// don't let queries whose events were dropped wait for their timeout
+		for (const auto& query : std::as_const(s_pendingQueries))
+		{
+			QMutexLocker queryLocker(&query->mutex);
+			query->done = true;
+			query->finished.wakeAll();
+		}
+	}
 
 	{
 		// answers of plugins arriving later are dropped

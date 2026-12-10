@@ -9,11 +9,14 @@
 #include <QSet>
 #include <QThread>
 
+#include "DirectoryBrokerLimits.h"
+#include "DirectoryObject.h"
 #include "IpcServer.h"
 #include "ServiceIpcCommandHandler.h"
 #include "VeyonCore.h"
 
 #include <map>
+#include <memory>
 
 class DirectoryBrokerService;
 
@@ -55,6 +58,17 @@ public:
 	// see ServiceIpcCommandHandler::setAuthenticator(); the authenticator is called in the IPC thread
 	void setAuthenticator(const ServiceIpcCommandHandler::Authenticator& authenticator,
 						  const std::shared_ptr<AuthenticationLimiter>& limiter);
+
+	// Directory.QueryObjects through the DirectoryBrokerService of the running service (04 §5: the
+	// PKI name binding of the enrollment server, 06-pki.md §7, uses the service's broker, never a
+	// second directory instance), as own requests of the broker client PkiEnrollmentBrokerClient
+	// with its own rate and outstanding limits; all pages are fetched. Blocks the calling thread
+	// (any thread but the IPC thread) for at most timeoutMs; std::nullopt on broker errors,
+	// malformed replies, timeouts or if no ServiceDataManager is running.
+	static constexpr auto PkiEnrollmentBrokerClient = DirectoryBrokerLimits::PkiEnrollmentClient;
+	[[nodiscard]] static std::optional<DirectoryObjectList> queryDirectoryObjects(DirectoryObject::Type type,
+																				  DirectoryObject::Attribute attribute,
+																				  const QString& value, int timeoutMs);
 
 Q_SIGNALS:
 	// the endpoint was closed after too many failed connection attempts: the server is
@@ -113,6 +127,14 @@ private:
 	// not modified after construction
 	std::map<Plugin::Uid, PluginRequestHandler> m_pluginRequestHandlers;
 	const std::shared_ptr<PluginResponseRelay> m_pluginResponseRelay = std::make_shared<PluginResponseRelay>();
+
+	struct Query;
+	class DirectoryQueryPager;
+
+	// the instance whose IPC thread is running (queryDirectoryObjects())
+	static QMutex s_runningInstanceMutex;
+	static ServiceDataManager* s_runningInstance;
+	static QList<std::shared_ptr<Query>> s_pendingQueries;
 
 	mutable QMutex m_failedEndpointsMutex;
 	QSet<QString> m_failedEndpoints;

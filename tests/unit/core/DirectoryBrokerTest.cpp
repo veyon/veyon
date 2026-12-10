@@ -670,6 +670,40 @@ private Q_SLOTS:
 		QVERIFY2(tooLargeForPool.errorCode() == QString(Error::TooLarge), describe(tooLargeForPool).constData());
 	}
 
+	void servicePkiEnrollmentClient()
+	{
+		// the PKI enrollment server reads the complete host list as an own query (with DNs): its
+		// client has a cursor budget for MaximumResultItems objects and a higher request rate
+		DummyDirectoryPlugin plugin(DirectoryBrokerLimits::MaximumResultItems / 500, 500);
+		auto service = createService(plugin);
+		const auto client = QString::fromLatin1(DirectoryBrokerLimits::PkiEnrollmentClient);
+		const QVariantMap arguments{{Key::Type, QStringLiteral("Host")}, {Key::Attribute, QStringLiteral("None")}};
+
+		auto reply = call(*service, Command::DirectoryQueryObjects, arguments, client);
+		int objectCount = 0;
+		int pages = 0;
+		for (;;)
+		{
+			QVERIFY2(reply.isError() == false, describe(reply).prepend("page " + QByteArray::number(pages) + ": ").constData());
+			objectCount += int(reply.arguments.value(Key::Objects).toList().size());
+			++pages;
+			const auto cursor = reply.arguments.value(Key::NextCursor).toString();
+			if (cursor.isEmpty())
+			{
+				break;
+			}
+			auto nextArguments = arguments;
+			nextArguments[Key::Cursor] = cursor;
+			// 50 pages per second
+			m_now += 20;
+			reply = call(*service, Command::DirectoryQueryObjects, nextArguments, client);
+		}
+		QCOMPARE(objectCount, DirectoryBrokerLimits::MaximumResultItems);
+
+		// other clients keep the default budget
+		QCOMPARE(call(*service, Command::DirectoryQueryObjects, arguments).errorCode(), QString(Error::TooLarge));
+	}
+
 	// a full cursor pool evicts its oldest cursor instead of failing (cursors abandoned by masters
 	// must not block further listings), the session server's own cursors are not affected
 	void serviceCursorEviction()
