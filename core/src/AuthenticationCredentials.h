@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <QMutex>
+
 #include "CryptoCore.h"
 
 #include <memory>
@@ -44,17 +46,20 @@ public:
 
 	void setAuthenticationKeyName(const QString& authenticationKeyName)
 	{
+		const QMutexLocker locker(&m_mutex);
 		m_authenticationKeyName = authenticationKeyName;
 	}
 
 	// user logon auth
 	void setLogonUsername(const QString& username)
 	{
+		const QMutexLocker locker(&m_mutex);
 		m_logonUsername = username;
 	}
 
 	void setLogonPassword(const Password& password)
 	{
+		const QMutexLocker locker(&m_mutex);
 		m_logonPassword = password.clone();
 	}
 
@@ -70,6 +75,7 @@ public:
 
 	void setToken(const Token& token)
 	{
+		const QMutexLocker locker(&m_mutex);
 		m_token = token.clone();
 	}
 
@@ -80,6 +86,7 @@ public:
 
 	void setInternalVncServerPassword(const Password& password)
 	{
+		const QMutexLocker locker(&m_mutex);
 		m_internalVncServerPassword = password.clone();
 	}
 
@@ -89,6 +96,9 @@ public:
 	}
 
 private:
+	// serializes setters against copies, which connection threads make of the global credentials
+	mutable QMutex m_mutex;
+
 	// immutable and shared by copies of the credentials
 	std::shared_ptr<const Veyon::Crypto::LegacyRsaPrivateKey> m_privateKey;
 	QString m_authenticationKeyName;

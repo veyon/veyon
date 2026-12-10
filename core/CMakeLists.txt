@@ -478,14 +478,8 @@ target_link_libraries(veyon-core PUBLIC
 	Qt${QT_MAJOR_VERSION}::Gui
 	Qt${QT_MAJOR_VERSION}::Network
 	Qt${QT_MAJOR_VERSION}::Widgets
-	qca-qt${QT_MAJOR_VERSION}
 	veyon-crypto
 	)
-
-if(WITH_QT6)
-	# required by qca-qt6
-	target_link_libraries(veyon-core PUBLIC Qt6::Core5Compat)
-endif()
 
 # dlopen()/dlsym() for the build version check of plugins (separate libdl before glibc 2.34)
 target_link_libraries(veyon-core PRIVATE ${CMAKE_DL_LIBS})

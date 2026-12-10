@@ -157,7 +157,6 @@ if(WITH_QT6)
 	set(QT_MAJOR_VERSION 6)
 	find_package(Qt6 COMPONENTS
 		Core
-		Core5Compat
 		Concurrent
 		Gui
 		Widgets
@@ -320,7 +319,6 @@ if(VEYON_BUNDLED_LIBVNCCLIENT)
 endif()
 
 # find required libraries
-find_package(Qca-qt${QT_MAJOR_VERSION} REQUIRED)
 find_package(OpenSSL REQUIRED)
 
 # find Linux-specific packages
@@ -487,7 +485,7 @@ if(VEYON_BUILD_ANDROID)
 	set(CMAKE_ANDROID_DIR "${CMAKE_SOURCE_DIR}/android")
 	set(_CMAKE_ANDROID_DIR "${CMAKE_ANDROID_DIR}")
 	set(ANDROID_INSTALL_DIR "${CMAKE_BINARY_DIR}/install")
-	set(ANDROID_EXTRA_PLUGINS ${ANDROID_INSTALL_DIR}/${VEYON_LIB_DIR}/veyon/ ${QT_DIR}/lib/qca-qt5/crypto)
+	set(ANDROID_EXTRA_PLUGINS ${ANDROID_INSTALL_DIR}/${VEYON_LIB_DIR}/veyon/)
 	file(GLOB ANDROID_EXTRA_LIBS ${ANDROID_INSTALL_DIR}/${VEYON_LIB_DIR}/*.so)
 	list(APPEND ANDROID_EXTRA_LIBS "${ANDROID_SYSROOT_GENERIC}/libc++_shared.so")
 	list(APPEND ANDROID_EXTRA_LIBS "${QT_DIR}/lib/libldap.so"

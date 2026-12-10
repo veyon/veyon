@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <QObject>
+
 #include "LegacyRsaPrivateKey.h"
 
 class AuthKeysManager : public QObject

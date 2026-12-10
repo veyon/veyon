@@ -434,6 +434,17 @@ if(WITH_TESTS)
 	target_link_libraries(VeyonAuthenticationTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Network veyon-core)
 	add_test(NAME VeyonAuthenticationTest COMMAND VeyonAuthenticationTest)
 
+	# key files and key pair IDs of the AuthKeys plugin (formats of 4.11)
+	add_executable(AuthKeysManagerTest
+		AuthKeysManagerTest.cpp
+		Veyon411Vectors.qrc
+		${CMAKE_SOURCE_DIR}/plugins/authkeys/AuthKeysManager.cpp
+		)
+	set_default_target_properties(AuthKeysManagerTest)
+	target_include_directories(AuthKeysManagerTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/authkeys)
+	target_link_libraries(AuthKeysManagerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	add_test(NAME AuthKeysManagerTest COMMAND AuthKeysManagerTest)
+
 	# credential rule and key file authentication bound to the server identity end to end, with
 	# the master's TLS transport and the real server authentication (05-tls.md §6, §6b)
 	add_executable(VeyonAuthenticationTlsTest

@@ -33,7 +33,7 @@ jobs:
         with:
           submodules: recursive
       - name: Install dependencies
-        run: brew install ninja qtbase qttools qt5compat qthttpserver qtwebsockets qtsvg qca openssl openldap lzo jpeg-turbo libpng
+        run: brew install ninja qtbase qttools qthttpserver qtwebsockets qtsvg openssl openldap lzo jpeg-turbo libpng
       - name: Configure
         run: |
           set -o pipefail

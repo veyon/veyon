@@ -16,7 +16,6 @@ RUN \
 		libproc2-dev \
 		libldap2-dev \
 		libsasl2-dev \
-		libqca-qt5-2-dev libqca-qt5-2-plugins \
 		libavcodec-dev libavformat-dev libavutil-dev libswscale-dev \
 		&& \
 	apt-get clean && \

@@ -239,7 +239,7 @@ bool ServiceFunctions::install(const QString& name, const QString& filePath, Sta
 		return result;
 	}
 
-	// dyld maps the libraries and Qt/QCA load their plugins before any code of the service can check anything,
+	// dyld maps the libraries and Qt/OpenSSL load their plugins before any code of the service can check anything,
 	// so all of them have to be trusted before root ever starts the service
 	const auto untrusted = MacOSFileTrust::untrustedServiceImages(filePath);
 	if (untrusted.isEmpty() == false)

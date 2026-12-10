@@ -135,16 +135,13 @@
               ++ final.lib.optionals isQt6 (
                 with final;
                 [
-                  qt6.qt5compat
                   qt6.qthttpserver
-                  qt6Packages.qca
                 ]
               )
               ++ final.lib.optionals (!isQt6) (
                 with final;
                 [
                   qt5.qtx11extras
-                  qt5Packages.qca
                 ]
               );
 
