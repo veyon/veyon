@@ -426,6 +426,21 @@ bool WindowsSecretStorage::prepareStorage()
 
 
 
+std::optional<QString> WindowsSecretStorage::lockFilePath(const QString& scope)
+{
+	// the verified directory grants access to SYSTEM and Administrators only (inherited by the lock
+	// file); its name starts with "." like temporary files, so it's never listed as a secret
+	if (prepareStorage() == false ||
+		WindowsTrustedDirectory::open(m_directory, WindowsTrustedDirectory::DaclCheck::TrustedOnly).isInvalid())
+	{
+		return std::nullopt;
+	}
+
+	return m_directory + QStringLiteral("\\.") + scope + QStringLiteral(".lock");
+}
+
+
+
 bool WindowsSecretStorage::isAvailable()
 {
 	// SYSTEM (service) or an elevated administrator (configurator, CLI)

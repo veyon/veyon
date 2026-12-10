@@ -6,8 +6,11 @@
 #include "SecureBuffer.h"
 #include "VeyonCore.h"
 
+#include <memory>
 #include <optional>
 #include <veyonconfig.h>
+
+class QLockFile;
 
 // Privileged storage for secrets such as directory credentials and private keys
 // (03-secretstore-config.md §2).
@@ -55,7 +58,36 @@ public:
 		// creates the storage location or verifies (Windows: repairs, if safely possible) an existing
 		// one, also when nothing is written yet; called at every start of veyon-service
 		virtual bool prepareStorage() = 0;
+		// path of the lock file serialising read-modify-write sequences on the secrets of a scope
+		// across processes (see lockScope()), inside the verified storage location; an empty
+		// string if the backend needs no lock file (in-memory test backends); std::nullopt if the
+		// storage location doesn't exist or can't be trusted
+		virtual std::optional<QString> lockFilePath(const QString& scope)
+		{
+			Q_UNUSED(scope)
+			return QString{};
+		}
 	};
+
+	// Exclusive lock on the secrets of a scope for read-modify-write sequences of several
+	// processes (e.g. veyon-service and an elevated veyon-cli changing the PKI state, 06-pki.md §3)
+	// and threads. It does not protect against writers that don't take it. Only one scope lock may
+	// be held per thread at a time (no nesting).
+	class VEYON_CORE_EXPORT ScopeLock
+	{
+	public:
+		~ScopeLock();
+		ScopeLock(const ScopeLock&) = delete;
+		ScopeLock& operator=(const ScopeLock&) = delete;
+
+	private:
+		friend class SecretStore;
+		explicit ScopeLock(std::unique_ptr<QLockFile> lockFile);
+
+		std::unique_ptr<QLockFile> m_lockFile;
+	};
+
+	static constexpr int DefaultLockTimeoutMs = 10000;
 
 	static constexpr int MaximumScopeLength = 32;
 	static constexpr int MaximumNameLength = 64;
@@ -69,6 +101,10 @@ public:
 	// tells a secret that is absent from one that exists but can't be read (read() returns
 	// std::nullopt for both); std::nullopt if the store is not available or it can't be determined
 	[[nodiscard]] static std::optional<bool> exists(const QString& key);
+
+	// acquires the scope lock (see ScopeLock), waiting at most timeoutMs; nullptr if the store is
+	// not available, the scope is invalid or the lock can't be acquired in time
+	[[nodiscard]] static std::unique_ptr<ScopeLock> lockScope(const QString& scope, int timeoutMs = DefaultLockTimeoutMs);
 
 	// creates or verifies the storage location (at every start of a process with the SecretStore
 	// flag, so that a directory pre-created by someone else is detected or fixed before the first

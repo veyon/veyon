@@ -1,7 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QElapsedTimer>
+#include <QLockFile>
+#include <QScopeGuard>
+
 #include "SecretStore.h"
+
+#include <mutex>
 
 
 #if defined(VEYON_WITH_TESTS)
@@ -167,6 +173,84 @@ bool SecretStore::prepareStorage()
 	const auto backend = availableBackend();
 
 	return backend && backend->prepareStorage();
+}
+
+
+
+// serialises the scope locks of the threads of this process: QLockFile only works between processes
+static std::timed_mutex& scopeLockMutex()
+{
+	static std::timed_mutex mutex;
+	return mutex;
+}
+
+
+
+SecretStore::ScopeLock::ScopeLock(std::unique_ptr<QLockFile> lockFile) :
+	m_lockFile(std::move(lockFile))
+{
+}
+
+
+
+SecretStore::ScopeLock::~ScopeLock()
+{
+	if (m_lockFile)
+	{
+		m_lockFile->unlock();
+	}
+	scopeLockMutex().unlock();
+}
+
+
+
+std::unique_ptr<SecretStore::ScopeLock> SecretStore::lockScope(const QString& scope, int timeoutMs)
+{
+	if (isValidKeyComponent(scope, MaximumScopeLength, true) == false)
+	{
+		vWarning() << "invalid secret scope";
+		return {};
+	}
+
+	const auto backend = availableBackend();
+	if (backend == nullptr)
+	{
+		return {};
+	}
+
+	QElapsedTimer timer;
+	timer.start();
+
+	if (scopeLockMutex().try_lock_for(std::chrono::milliseconds(qMax(0, timeoutMs))) == false)
+	{
+		vWarning() << "timeout while waiting for the lock of secret scope" << scope;
+		return {};
+	}
+	auto unlockMutex = qScopeGuard([]() { scopeLockMutex().unlock(); });
+
+	const auto lockFilePath = backend->lockFilePath(scope);
+	if (lockFilePath.has_value() == false)
+	{
+		vCritical() << "can't lock secret scope" << scope << "- storage location not available";
+		return {};
+	}
+
+	std::unique_ptr<QLockFile> lockFile;
+	if (lockFilePath->isEmpty() == false)
+	{
+		lockFile = std::make_unique<QLockFile>(*lockFilePath);
+		// stale only if the owning process is gone, never because of the time it has been held
+		lockFile->setStaleLockTime(0);
+		if (lockFile->tryLock(int(qMax<qint64>(0, timeoutMs - timer.elapsed()))) == false)
+		{
+			vWarning() << "can't lock secret scope" << scope << "- error" << lockFile->error();
+			return {};
+		}
+	}
+
+	unlockMutex.dismiss();
+
+	return std::unique_ptr<ScopeLock>(new ScopeLock(std::move(lockFile)));
 }
 
 

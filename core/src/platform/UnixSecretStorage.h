@@ -36,6 +36,7 @@ public:
 	std::optional<bool> secretExists(const QString& key) override;
 	bool isAvailable() override;
 	bool prepareStorage() override;
+	std::optional<QString> lockFilePath(const QString& scope) override;
 
 #if defined(VEYON_WITH_TESTS)
 	// called after the temporary file has been written, before it replaces the secret

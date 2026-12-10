@@ -294,6 +294,22 @@ bool UnixSecretStorage::prepareStorage()
 
 
 
+std::optional<QString> UnixSecretStorage::lockFilePath(const QString& scope)
+{
+	// the verified directory is private to the owner, so nobody else can replace the lock file;
+	// its name starts with "." like temporary files, so it's never listed as a secret
+	const auto directoryFd = openDirectory(true);
+	if (directoryFd < 0)
+	{
+		return std::nullopt;
+	}
+	close(directoryFd);
+
+	return m_directory + QStringLiteral("/.") + scope + QStringLiteral(".lock");
+}
+
+
+
 bool UnixSecretStorage::isAvailable()
 {
 	return geteuid() == m_ownerUserId;
