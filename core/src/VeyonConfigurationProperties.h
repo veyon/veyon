@@ -110,7 +110,12 @@
 	OP(VeyonConfiguration, VeyonCore::config(), VeyonCore::TlsIpTargetPolicy, tlsIpTargetPolicy, setTlsIpTargetPolicy, "IpTargetPolicy", "TLS", QVariant::fromValue(VeyonCore::TlsIpTargetPolicy::AcceptCaSignedWithHostname), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), VeyonCore::TlsCredentialPolicy, tlsAllowCredentialsOverUnverifiedChannel, setTlsAllowCredentialsOverUnverifiedChannel, "AllowCredentialsOverUnverifiedChannel", "TLS", QVariant::fromValue(VeyonCore::TlsCredentialPolicy::Auto), Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), QString, tlsHostCertificateFile, setTlsHostCertificateFile, "HostCertificateFile", "TLS", QString(), Configuration::Property::Flag::Advanced) \
-	OP(VeyonConfiguration, VeyonCore::config(), int, tlsSniffTimeoutMs, setTlsSniffTimeoutMs, "SniffTimeoutMs", "TLS", 200, Configuration::Property::Flag::Hidden)
+	OP(VeyonConfiguration, VeyonCore::config(), int, tlsSniffTimeoutMs, setTlsSniffTimeoutMs, "SniffTimeoutMs", "TLS", 200, Configuration::Property::Flag::Hidden) \
+	OP(VeyonConfiguration, VeyonCore::config(), int, tlsEnrollmentPort, setTlsEnrollmentPort, "Port", "TLS/Enrollment", 11010, Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), int, tlsEnrollmentCertValidityDays, setTlsEnrollmentCertValidityDays, "CertValidityDays", "TLS/Enrollment", 730, Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), bool, tlsEnrollmentAllowMulticastDns, setTlsEnrollmentAllowMulticastDns, "AllowMulticastDns", "TLS/Enrollment", false, Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), bool, tlsEnrollmentAllowReverseDns, setTlsEnrollmentAllowReverseDns, "AllowReverseDns", "TLS/Enrollment", false, Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), bool, tlsEnrollmentSuggestSourceAddressForUnknownHosts, setTlsEnrollmentSuggestSourceAddressForUnknownHosts, "SuggestSourceAddressForUnknownHosts", "TLS/Enrollment", false, Configuration::Property::Flag::Advanced)
 
 // directory and user-groups broker (04-directory-broker.md §2, §3); read the mode through
 // DirectoryBrokerClient::configuredMode() (fail closed for invalid values)

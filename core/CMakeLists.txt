@@ -688,3 +688,7 @@ endif()
 
 # PkiAuthorityApi (CA host only, capability boundary, 06-pki.md §1)
 add_subdirectory(src/pki/authority)
+if(WITH_PKI_SERVER)
+	# enrollment server of veyon-service (06-pki.md §6, WP11d)
+	add_subdirectory(src/pki/server)
+endif()

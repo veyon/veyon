@@ -179,6 +179,23 @@ else()
 	endif()
 endif()
 
+# PKI enrollment server of veyon-service on the CA host (06-pki.md §6, WP11d): needs the HTTP limits
+# of QHttpServerConfiguration (Qt >= 6.11); older Qt versions build without it (no CA host role)
+option(WITH_PKI_SERVER "Build the PKI enrollment server (requires Qt HttpServer >= 6.11)" ON)
+if(WITH_PKI_SERVER)
+	if(WITH_QT6)
+		# as a component of the Qt found above (never a module of another Qt installation)
+		find_package(Qt6 OPTIONAL_COMPONENTS HttpServer)
+	endif()
+	if(NOT TARGET Qt6::HttpServer OR Qt6HttpServer_VERSION VERSION_LESS 6.11 OR
+		NOT Qt6HttpServer_VERSION VERSION_EQUAL Qt6Core_VERSION)
+		message(STATUS "Qt HttpServer >= 6.11 not found - building without the PKI enrollment server")
+		set(WITH_PKI_SERVER OFF)
+	endif()
+endif()
+# consumed by veyonconfig.h.in
+set(VEYON_WITH_PKI_SERVER ${WITH_PKI_SERVER})
+
 # Master TLS runs through the socket transport hooks of libvncclient (rfbClientSetSocketOps(),
 # 05-tls.md §4). A system LibVNCClient without them is replaced by the bundled one, while the
 # server part may still come from the system.
@@ -437,7 +454,8 @@ endif()
 # 5.0), pki-authority (plugin with the CA commands and pages of veyon-cli/veyon-configurator,
 # loaded in these components only, WP11f), their unit tests and the issue-log fuzzer.
 include(CheckCapabilityBoundary)
-set(VEYON_PKI_AUTHORITY_CONSUMERS veyon-service veyon-pki pki-authority PkiAuthorityTest pkiissuelog)
+set(VEYON_PKI_AUTHORITY_CONSUMERS veyon-service veyon-pki pki-authority PkiAuthorityTest pkiissuelog
+	veyon-pki-server PkiEnrollmentServerTest pkienrollmenttoken pkirequeststore)
 set(VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-crypto veyon-core)
 if(NOT WITH_CORE_ONLY)
 	list(APPEND VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-master veyon-server veyon-worker veyon-service)
