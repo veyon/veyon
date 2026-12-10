@@ -43,6 +43,9 @@ elseif(VARIANT STREQUAL "option")
 elseif(VARIANT STREQUAL "sources")
 	get_target_property(authoritySources veyon-crypto-authority SOURCES)
 	target_sources(veyon-master PRIVATE ${authoritySources})
+elseif(VARIANT STREQUAL "second")
+	# a violation of the first of several checked libraries is still found
+	target_link_libraries(veyon-master PRIVATE helper)
 elseif(VARIANT STREQUAL "late" OR VARIANT STREQUAL "allowed")
 	add_executable(veyon-service ${CMAKE_CURRENT_BINARY_DIR}/main.c)
 	target_link_libraries(veyon-service PRIVATE helper)
@@ -51,6 +54,13 @@ else()
 endif()
 
 veyon_check_capability_boundary(LIBRARY veyon-crypto-authority ALLOWED veyon-service REQUIRED veyon-master)
+
+# a second checked library (veyon-pki-authority in the real project)
+if(VARIANT STREQUAL "second")
+	file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/other/other.c "int other(void) { return 0; }\n")
+	add_library(veyon-other-authority STATIC ${CMAKE_CURRENT_BINARY_DIR}/other/other.c)
+	veyon_check_capability_boundary(LIBRARY veyon-other-authority ALLOWED veyon-service REQUIRED veyon-master)
+endif()
 
 # links added after the check must be checked as well
 if(VARIANT STREQUAL "late")

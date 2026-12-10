@@ -153,13 +153,13 @@ function(_veyon_check_capability_boundary)
 		endforeach()
 	endforeach()
 
-	message(STATUS "capability boundary check passed")
+	message(STATUS "capability boundary check passed (${arg_LIBRARY})")
 endfunction()
 
 
 
-function(_veyon_check_capability_boundary_deferred)
-	get_property(arguments GLOBAL PROPERTY VEYON_CAPABILITY_BOUNDARY_CHECK_ARGUMENTS)
+function(_veyon_check_capability_boundary_deferred index)
+	get_property(arguments GLOBAL PROPERTY VEYON_CAPABILITY_BOUNDARY_CHECK_ARGUMENTS_${index})
 	_veyon_check_capability_boundary(${arguments})
 endfunction()
 
@@ -167,9 +167,18 @@ endfunction()
 
 function(veyon_check_capability_boundary)
 	if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.19)
-		# run once all targets and links of the project exist
-		set_property(GLOBAL PROPERTY VEYON_CAPABILITY_BOUNDARY_CHECK_ARGUMENTS ${ARGN})
-		cmake_language(DEFER DIRECTORY ${CMAKE_SOURCE_DIR} CALL _veyon_check_capability_boundary_deferred)
+		# run once all targets and links of the project exist; the arguments of each call are kept
+		# in their own property, so that several libraries can be checked (the arguments of a
+		# deferred call are only evaluated when it runs, so the index is inserted with EVAL)
+		get_property(checkCount GLOBAL PROPERTY VEYON_CAPABILITY_BOUNDARY_CHECK_COUNT)
+		if(NOT checkCount)
+			set(checkCount 0)
+		endif()
+		math(EXPR checkCount "${checkCount} + 1")
+		set_property(GLOBAL PROPERTY VEYON_CAPABILITY_BOUNDARY_CHECK_COUNT ${checkCount})
+		set_property(GLOBAL PROPERTY VEYON_CAPABILITY_BOUNDARY_CHECK_ARGUMENTS_${checkCount} ${ARGN})
+		cmake_language(EVAL CODE
+			"cmake_language(DEFER DIRECTORY \"${CMAKE_SOURCE_DIR}\" CALL _veyon_check_capability_boundary_deferred ${checkCount})")
 	else()
 		_veyon_check_capability_boundary(${ARGN})
 	endif()

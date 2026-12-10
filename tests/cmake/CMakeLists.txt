@@ -1,6 +1,6 @@
 # configure-time self-tests of the capability boundary check (cmake/modules/CheckCapabilityBoundary.cmake)
 
-foreach(variant transitive interface direct plugin objects path option sources late allowed)
+foreach(variant transitive interface direct plugin objects path option sources late second allowed)
 	add_test(NAME CapabilityBoundaryCheck-${variant}
 		COMMAND ${CMAKE_COMMAND} -G ${CMAKE_GENERATOR}
 			-S ${CMAKE_CURRENT_SOURCE_DIR}/capability-boundary
