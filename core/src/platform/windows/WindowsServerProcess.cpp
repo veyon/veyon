@@ -168,6 +168,10 @@ void VeyonServerProcess::stop()
 {
 	if (m_processHandle)
 	{
+		// a request for this server (any VNC server); the global shutdown event, which only UltraVNC
+		// evaluates, is signaled by WindowsServiceCore in console session mode and on service stop only
+		requestShutdown();
+
 		vInfo() << "Waiting for server to shutdown";
 		if (WaitForSingleObject(m_processHandle.get(), ServerWaitTime) == WAIT_TIMEOUT)
 		{
@@ -181,4 +185,11 @@ void VeyonServerProcess::stop()
 
 	m_dataManager.removeServerEndpoint(m_ipcEndpointName);
 	m_ipcEndpointName.clear();
+}
+
+
+
+void VeyonServerProcess::requestShutdown()
+{
+	m_dataManager.requestServerShutdown(m_ipcEndpointName);
 }

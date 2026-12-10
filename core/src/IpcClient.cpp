@@ -186,6 +186,14 @@ QJsonObject IpcClient::pluginRequestArguments(Plugin::Uid pluginUid, const QStri
 
 void IpcClient::handleMessage(const QByteArray& message)
 {
+	if (const auto event = IpcMessage::decodeNotification(message); event.has_value())
+	{
+		// deferred, as this may run inside the wait loop of a synchronous call
+		QMetaObject::invokeMethod(this, [this, event = *event]() { Q_EMIT notificationReceived(event); },
+								  Qt::QueuedConnection);
+		return;
+	}
+
 	if (m_asyncCalls.empty() == false)
 	{
 		const auto response = IpcMessage::decodeResponse(message);

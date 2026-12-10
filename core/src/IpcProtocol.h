@@ -91,6 +91,12 @@ inline constexpr auto Authenticate = QLatin1String("Authenticate");
 inline constexpr auto PluginRequest = QLatin1String("PluginRequest");
 } // namespace Command
 
+// §6d notifications from veyon-service to the session server: {"event": "<Event>"}, never answered
+namespace Event {
+// the server is about to be stopped and has to shut down
+inline constexpr auto Shutdown = QLatin1String("Shutdown");
+} // namespace Event
+
 namespace Error {
 inline constexpr auto UnknownCommandError = QLatin1String("unknown-command");
 inline constexpr auto DeniedError = QLatin1String("denied");
@@ -116,6 +122,7 @@ inline constexpr auto Password = QLatin1String("password");
 inline constexpr auto Username = QLatin1String("username");
 inline constexpr auto Authenticated = QLatin1String("authenticated");
 inline constexpr auto Plugin = QLatin1String("plugin");
+inline constexpr auto Event = QLatin1String("event");
 } // namespace Key
 
 // §6 session data

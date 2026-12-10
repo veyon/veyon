@@ -133,6 +133,13 @@ std::optional<ServiceDataManager::ServerEndpoint> ServiceDataManager::createServ
 			connect(connection, &IpcConnection::closed, m_context, [endpointName]() {
 				vDebug() << "server disconnected from" << endpointName;
 			});
+
+			// a shutdown requested while the server was still starting up
+			const auto it = m_endpoints.find(endpointName);
+			if (it != m_endpoints.end() && it->second.shutdownRequested)
+			{
+				sendShutdownRequest(endpointName, connection);
+			}
 		});
 
 		auto& endpoint = m_endpoints[endpointName];
@@ -160,6 +167,51 @@ void ServiceDataManager::setServerProcessId(const QString& endpointName, IpcServ
 			it->second.server->setExpectedProcessId(processId);
 		}
 	});
+}
+
+
+
+void ServiceDataManager::requestServerShutdown(const QString& endpointName)
+{
+	if (endpointName.isEmpty())
+	{
+		return;
+	}
+
+	runInIpcThread([&]() {
+		const auto it = m_endpoints.find(endpointName);
+		if (it == m_endpoints.end())
+		{
+			return;
+		}
+
+		const auto connection = it->second.server ? it->second.server->connection() : nullptr;
+		if (connection && connection->isClosed())
+		{
+			// the server has already disconnected, e.g. exited after an earlier request
+			return;
+		}
+
+		if (connection && connection->isEstablished())
+		{
+			sendShutdownRequest(endpointName, connection);
+		}
+		else
+		{
+			// the server is still starting up: send the request once it has connected
+			it->second.shutdownRequested = true;
+		}
+	});
+}
+
+
+
+void ServiceDataManager::sendShutdownRequest(const QString& endpointName, IpcConnection* connection)
+{
+	if (connection->sendMessage(IpcMessage::encodeNotification(IpcProtocol::Event::Shutdown)) == false)
+	{
+		vWarning() << "failed to send shutdown request to server of endpoint" << endpointName;
+	}
 }
 
 

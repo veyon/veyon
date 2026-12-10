@@ -240,6 +240,8 @@ void WindowsServiceCore::manageServerForConsoleSession()
 	const auto stopServer = [this, &serverProcess]() {
 		if (serverProcess)
 		{
+			serverProcess->requestShutdown();
+
 			// the server resets the shutdown event while it is still starting up, so signal it
 			// repeatedly until the server has exited or has been running long enough
 			do

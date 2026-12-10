@@ -27,6 +27,8 @@ public:
 	bool isRunning() const;
 	bool hasServerEndpointFailed() const;
 	bool waitForFinished(DWORD timeout) const;
+	// asks the server to shut down through its IPC connection (02-ipc.md §6d)
+	void requestShutdown();
 
 private:
 	void start();
