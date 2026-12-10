@@ -180,8 +180,10 @@ std::optional<Veyon::Crypto::SecureBuffer> WindowsSecretStorage::readSecret(cons
 	}
 
 	const auto path = filePath(key);
-	SmartFileHandle file(CreateFileW(wideString(path), GENERIC_READ | READ_CONTROL, FILE_SHARE_READ, nullptr,
-									 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+	// FILE_SHARE_DELETE: a concurrent writer replaces the file by renaming (MoveFileExW), which
+	// must not fail while a reader holds it open; the open handle keeps reading the old content
+	SmartFileHandle file(CreateFileW(wideString(path), GENERIC_READ | READ_CONTROL, FILE_SHARE_READ | FILE_SHARE_DELETE,
+									 nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
 	if (file.isInvalid())
 	{
 		const auto error = GetLastError();
@@ -296,8 +298,26 @@ bool WindowsSecretStorage::writeSecret(const QString& key, const Veyon::Crypto::
 			FlushFileBuffers(file.get());
 	}
 
-	if (success == false ||
-		MoveFileExW(wideString(temporaryPath), wideString(path), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) == FALSE)
+	// a reader (opened with FILE_SHARE_DELETE) or a virus scanner may hold the target briefly: on
+	// file systems/Windows versions without POSIX rename semantics the replacement fails then
+	const auto replaceFile = [&]() {
+		for (int attempt = 0; attempt < 10; ++attempt)
+		{
+			if (MoveFileExW(wideString(temporaryPath), wideString(path), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+			{
+				return true;
+			}
+			const auto error = GetLastError();
+			if (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION)
+			{
+				return false;
+			}
+			Sleep(20);
+		}
+		return false;
+	};
+
+	if (success == false || replaceFile() == false)
 	{
 		vCritical() << "failed to write secret file" << path << "- error" << GetLastError();
 		DeleteFileW(wideString(temporaryPath));
