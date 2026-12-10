@@ -30,6 +30,13 @@ if(WITH_TESTS)
 	target_link_libraries(VeyonCryptoPkiTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-crypto-authority OpenSSL::Crypto)
 	add_test(NAME VeyonCryptoPkiTest COMMAND VeyonCryptoPkiTest)
 
+	# PkiAuthorityApi of the CA host (06-pki.md §11); an allowed consumer of veyon-pki-authority
+	# (capability boundary check in the top-level CMakeLists.txt)
+	add_executable(PkiAuthorityTest PkiAuthorityTest.cpp)
+	set_default_target_properties(PkiAuthorityTest)
+	target_link_libraries(PkiAuthorityTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-authority)
+	add_test(NAME PkiAuthorityTest COMMAND PkiAuthorityTest)
+
 	add_executable(ProcessHelperTest ProcessHelperTest.cpp)
 	set_default_target_properties(ProcessHelperTest)
 	target_link_libraries(ProcessHelperTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
