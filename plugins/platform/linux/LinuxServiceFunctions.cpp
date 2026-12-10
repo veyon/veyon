@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QThread>
-
 #include "LinuxCoreFunctions.h"
 #include "LinuxServiceCore.h"
 #include "LinuxServiceFunctions.h"
@@ -106,14 +104,4 @@ void LinuxServiceFunctions::manageServerInstances()
 {
 	LinuxServiceCore serviceCore;
 	serviceCore.run();
-}
-
-
-
-bool LinuxServiceFunctions::waitForServerShutdownRequest(int timeout)
-{
-	// servers are stopped by signals (LinuxServerProcess::stop())
-	QThread::msleep(timeout);
-
-	return false;
 }

@@ -22,5 +22,4 @@ public:
 	bool setStartMode(const QString& name, StartMode startMode) override;
 	bool runAsService(const QString& name, const ServiceEntryPoint& serviceEntryPoint) override;
 	void manageServerInstances() override;
-	bool waitForServerShutdownRequest(int timeout) override;
 };

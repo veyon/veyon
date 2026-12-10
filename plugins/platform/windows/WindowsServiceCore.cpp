@@ -85,7 +85,7 @@ void WindowsServiceCore::manageServerInstances()
 
 	terminateOrphanedServers();
 
-	m_serverShutdownEvent = CreateEvent(nullptr, false, false, ServerShutdownEventName);
+	m_serverShutdownEvent = CreateEvent(nullptr, false, false, L"Global\\SessionEventVeyon");
 	ResetEvent(m_serverShutdownEvent);
 
 	if (m_sessionManager.mode() != PlatformSessionManager::Mode::Local)

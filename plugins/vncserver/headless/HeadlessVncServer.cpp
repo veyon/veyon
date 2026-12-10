@@ -8,9 +8,7 @@ extern "C" {
 #include <QImage>
 
 #include "HeadlessVncServer.h"
-#include "PlatformServiceFunctions.h"
 #include "VeyonConfiguration.h"
-#include "VeyonCore.h"
 
 #include <array>
 #include <cstdio>
@@ -64,12 +62,13 @@ bool HeadlessVncServer::runServer(int serverPort, const Password& password)
 		return false;
 	}
 
-	while (VeyonCore::platform().serviceFunctions().waitForServerShutdownRequest(DefaultSleepTime) == false)
+	// interrupted when the server has to shut down (e.g. requested by veyon-service)
+	while (QThread::currentThread()->isInterruptionRequested() == false)
 	{
+		QThread::msleep(DefaultSleepTime);
+
 		rfbProcessEvents(screen.rfbScreen, 0);
 	}
-
-	vInfo() << "received shutdown request";
 
 	rfbShutdownServer(screen.rfbScreen, true);
 	rfbScreenCleanup(screen.rfbScreen);
