@@ -187,7 +187,7 @@ bool UserSessionControlPlugin::startFeature(VeyonMasterInterface& master, const 
 		{
 			return controlFeature(feature.uid(), Operation::Start,
 								  {{argToString(Argument::Username), loginDialog.username()},
-								   {argToString(Argument::Password), loginDialog.password().toByteArray()}},
+								   {argToString(Argument::Password), loginDialog.password().toUnprotectedByteArray()}},
 								  allowedComputerControllers);
 		}
 	}
@@ -227,7 +227,7 @@ bool UserSessionControlPlugin::handleFeatureMessage(VeyonServerInterface& server
 
 		VeyonCore::platform().userFunctions().prepareLogon(
 			message.argument(Argument::Username).toString(),
-			Veyon::Platform::UserFunctions::Password(message.argument(Argument::Password).toByteArray()));
+			Veyon::Platform::UserFunctions::Password::fromByteArray(message.argument(Argument::Password).toByteArray()));
 		return true;
 	}
 	else if (message.featureUid() == m_userLogoffFeature.uid())

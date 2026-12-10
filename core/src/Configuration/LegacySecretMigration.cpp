@@ -43,14 +43,7 @@ static std::optional<Veyon::Crypto::SecureBuffer> decryptLegacyValue(const QStri
 		return secret;
 	}
 
-	bool ok = false;
-	const auto plainText = cryptoCore.decryptPassword(Password::fromEncrypted(legacyValue).encrypted(), &ok);
-	if (ok == false)
-	{
-		return {};
-	}
-
-	return Veyon::Crypto::SecureBuffer(plainText.constData(), plainText.size());
+	return cryptoCore.decryptPassword(Password::fromEncrypted(legacyValue).encrypted());
 }
 
 

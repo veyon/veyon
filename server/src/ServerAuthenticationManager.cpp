@@ -5,7 +5,9 @@
 #include <QSslSocket>
 
 #include "AuthenticationCredentials.h"
+#include "ConstantTime.h"
 #include "CryptoCore.h"
+#include "CryptoError.h"
 #include "Paths.h"
 #include "ServerAuthenticationManager.h"
 #include "VariantArrayMessage.h"
@@ -169,10 +171,10 @@ VncServerClient::AuthState ServerAuthenticationManager::performKeyAuthentication
 
 		const auto publicKeyPath = VeyonCore::paths().publicKeyPath(authKeyName);
 
-		CryptoCore::PublicKey publicKey(publicKeyPath);
-		if (publicKey.isNull() || publicKey.isPublic() == false)
+		const auto publicKey = Veyon::Crypto::LegacyRsaPublicKey::fromPemFile(publicKeyPath);
+		if (publicKey.has_value() == false)
 		{
-			vWarning() << "failed to load public key from" << publicKeyPath;
+			vWarning() << "failed to load public key from" << publicKeyPath << Veyon::Crypto::lastError();
 			return VncServerClient::AuthState::Failed;
 		}
 
@@ -192,7 +194,7 @@ VncServerClient::AuthState ServerAuthenticationManager::performKeyAuthentication
 			signedMessage = CryptoCore::boundKeyAuthenticationMessage(client->challenge(), spkiSha256);
 		}
 
-		if (publicKey.verifyMessage(signedMessage, signature, CryptoCore::DefaultSignatureAlgorithm) == false)
+		if (publicKey->verifyPkcs1Sha512(signedMessage, signature) == false)
 		{
 			vWarning() << "FAIL";
 			return VncServerClient::AuthState::Failed;
@@ -217,10 +219,18 @@ VncServerClient::AuthState ServerAuthenticationManager::performLogonAuthenticati
 	switch (client->authState())
 	{
 	case VncServerClient::AuthState::Init:
-		client->setPrivateKey(CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize));
+	{
+		auto privateKey = Veyon::Crypto::LegacyRsaPrivateKey::generate();
+		if (privateKey.has_value() == false)
+		{
+			vCritical() << "failed to create key pair:" << Veyon::Crypto::lastError();
+			return VncServerClient::AuthState::Failed;
+		}
+		client->setPrivateKey(std::move(*privateKey));
 
+		// a string as sent by Veyon 4.x, which reads it as such
 		if (VariantArrayMessage(message.ioDevice(), VariantArrayMessage::MaxAuthenticationMessageSize)
-				.write(client->privateKey().toPublicKey().toPEM())
+				.write(QString::fromLatin1(client->privateKey().publicKey().toPem()))
 				.send())
 		{
 			return VncServerClient::AuthState::Password;
@@ -228,12 +238,11 @@ VncServerClient::AuthState ServerAuthenticationManager::performLogonAuthenticati
 
 		vDebug() << "failed to send public key";
 		return VncServerClient::AuthState::Failed;
+	}
 
 	case VncServerClient::AuthState::Password:
 	{
-		auto privateKey = client->privateKey();
-
-		CryptoCore::SecureArray encryptedPassword(message.read().toByteArray()); // Flawfinder: ignore
+		const auto encryptedPassword = message.read().toByteArray(); // Flawfinder: ignore
 		constexpr auto MaxEncryptedPasswordSize = 8192;
 		if (encryptedPassword.isEmpty() || encryptedPassword.size() > MaxEncryptedPasswordSize)
 		{
@@ -241,11 +250,8 @@ VncServerClient::AuthState ServerAuthenticationManager::performLogonAuthenticati
 			return VncServerClient::AuthState::Failed;
 		}
 
-		CryptoCore::SecureArray decryptedPassword;
-
-		if (privateKey.decrypt(encryptedPassword,
-							   &decryptedPassword,
-							   CryptoCore::DefaultEncryptionAlgorithm) == false)
+		const auto decryptedPassword = client->privateKey().decryptOaepSha1(encryptedPassword);
+		if (decryptedPassword.has_value() == false)
 		{
 			vWarning() << "failed to decrypt password";
 			return VncServerClient::AuthState::Failed;
@@ -253,7 +259,7 @@ VncServerClient::AuthState ServerAuthenticationManager::performLogonAuthenticati
 
 		vInfo() << "authenticating user" << client->username();
 
-		if (VeyonCore::platform().userFunctions().authenticate(client->username(), decryptedPassword))
+		if (VeyonCore::platform().userFunctions().authenticate(client->username(), *decryptedPassword))
 		{
 			vDebug() << "SUCCESS";
 			return VncServerClient::AuthState::Successful;
@@ -292,10 +298,8 @@ VncServerClient::AuthState ServerAuthenticationManager::performTokenAuthenticati
 			return VncServerClient::AuthState::Failed;
 		}
 
-		const auto token = AuthenticationCredentials::Token(tokenData);
-
 		if (VeyonCore::authenticationCredentials().hasCredentials(AuthenticationCredentials::Type::Token) &&
-			token == VeyonCore::authenticationCredentials().token())
+			Veyon::Crypto::constantTimeEquals(tokenData, VeyonCore::authenticationCredentials().token()))
 		{
 			vDebug() << "SUCCESS";
 			return VncServerClient::AuthState::Successful;

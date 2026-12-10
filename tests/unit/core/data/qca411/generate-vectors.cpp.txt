@@ -1,0 +1,55 @@
+// Vectors for WP11g-b, produced with QCA exactly as Veyon 4.11 calls it
+// (CryptoCore, AuthKeysManager, ComputerConnection/ServerAuthenticationManager).
+#include <QCoreApplication>
+#include <QFile>
+#include <QtCrypto>
+
+static void write(const QString& name, const QByteArray& data)
+{
+	QFile f(name);
+	if (!f.open(QFile::WriteOnly) || f.write(data) != data.size()) qFatal("write");
+}
+
+int main(int argc, char** argv)
+{
+	QCoreApplication app(argc, argv);
+	QCA::Initializer init;
+	const QString out = app.arguments().value(1) + QLatin1Char('/');
+	const QString defaultKeyFile = app.arguments().value(2);
+
+	// AuthKeysManager::createKeyPair()
+	const auto privateKey = QCA::KeyGenerator().createRSA(4096);
+	const auto publicKey = privateKey.toPublicKey();
+	if (!privateKey.toPEMFile(out + QStringLiteral("private.pem"))) qFatal("private");
+	if (!publicKey.toPEMFile(out + QStringLiteral("public.pem"))) qFatal("public");
+	// AuthKeysManager::keyPairId() hashes this
+	write(out + QStringLiteral("public.der"), publicKey.toDER());
+	// ServerAuthenticationManager::performLogonAuthentication() sends this string
+	write(out + QStringLiteral("public-wire.pem"), publicKey.toPEM().toUtf8());
+
+	// ComputerConnection: key file authentication, challenge read from the key file path again
+	QByteArray challenge(128, '\0');
+	for (int i = 0; i < challenge.size(); ++i) challenge[i] = char(i * 7 + 3);
+	write(out + QStringLiteral("challenge.bin"), challenge);
+	auto key = QCA::PrivateKey(out + QStringLiteral("private.pem"));
+	if (key.isNull() || !key.canSign()) qFatal("load");
+	const auto signature = key.signMessage(challenge, QCA::EMSA3_SHA512);
+	if (signature.size() != 512) qFatal("sign");
+	write(out + QStringLiteral("signature.bin"), signature);
+
+	// ComputerConnection: logon authentication
+	auto wireKey = QCA::PublicKey::fromPEM(publicKey.toPEM());
+	const QByteArray password = QByteArrayLiteral("P\xc3\xa4ssw\xc3\xb6rd 4.11 !\"\xc2\xa7");
+	write(out + QStringLiteral("password.bin"), password);
+	const QCA::SecureArray encrypted = wireKey.encrypt(QCA::SecureArray(password), QCA::EME_PKCS1_OAEP);
+	if (encrypted.size() != 512) qFatal("encrypt");
+	write(out + QStringLiteral("logon-ciphertext.bin"), encrypted.toByteArray());
+
+	// 4.11 CryptoCore::encryptPassword(): password values in the configuration
+	auto defaultKey = QCA::PrivateKey::fromPEMFile(defaultKeyFile);
+	if (defaultKey.isNull()) qFatal("default key");
+	write(out + QStringLiteral("config-password.hex"),
+		  defaultKey.toPublicKey().encrypt(QCA::SecureArray(password), QCA::EME_PKCS1_OAEP).toByteArray().toHex());
+	qInfo("QCA %s", qPrintable(qcaVersionStr()));
+	return 0;
+}

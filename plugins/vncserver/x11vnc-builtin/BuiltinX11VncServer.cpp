@@ -81,7 +81,7 @@ bool BuiltinX11VncServer::runServer(int serverPort, const Password& password)
 		vCritical() << "Could not create temporary file!";
 		return false;
 	}
-	tempFile.write(password.toByteArray());
+	tempFile.write(password.constData(), password.size());
 	tempFile.close();
 
 	cmdline.append(QStringLiteral("-passwdfile"));
@@ -107,7 +107,7 @@ bool BuiltinX11VncServer::runServer(int serverPort, const Password& password)
 
 	return true;
 #else
-	cmdline.append({QStringLiteral("-passwd"), QString::fromUtf8(password.toByteArray())});
+	cmdline.append({QStringLiteral("-passwd"), QString::fromUtf8(password.constData(), password.size())});
 
 	// build new C-style command line array based on cmdline-QStringList
 	const auto appArguments = QCoreApplication::arguments();

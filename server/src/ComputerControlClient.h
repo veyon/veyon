@@ -16,7 +16,7 @@ class ComputerControlClient : public VncProxyConnection
 {
 	Q_OBJECT
 public:
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	ComputerControlClient(ComputerControlServer* server,
 						  QTcpSocket* clientSocket,

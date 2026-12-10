@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include "CryptoCore.h"
 #include "SecureBuffer.h"
 #include "VeyonCore.h"
 
@@ -14,7 +13,7 @@
 class VEYON_CORE_EXPORT PersistentLogonCredentials
 {
 public:
-	using Password = CryptoCore::SecureArray;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	static constexpr qsizetype MaximumUsernameSize = 1024;
 	static constexpr qsizetype MaximumPasswordSize = 4096;

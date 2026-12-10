@@ -22,6 +22,7 @@
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
 #include "FeatureWorkerManager.h"
+#include "LegacyKeyTestHelpers.h"
 #include "Logger.h"
 #include "MessageContext.h"
 #include "TestVeyonServer.h"
@@ -473,12 +474,12 @@ private Q_SLOTS:
 		// key file authentication of the master (global credentials) against TestVeyonServer
 		VeyonCore::config().setAuthenticationMethod(VeyonCore::AuthenticationMethod::KeyFileAuthentication);
 		VeyonCore::config().setPublicKeyBaseDir(m_temporaryDirectory.filePath(QStringLiteral("keys")));
-		auto masterKey = CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize);
-		QVERIFY(masterKey.canSign());
+		auto masterKey = LegacyKeyTestHelpers::generateKey();
+		QVERIFY(masterKey.isNull() == false);
 		const auto publicKeyDirectory = m_temporaryDirectory.filePath(QStringLiteral("keys/%1").arg(QLatin1String(KeyName)));
 		QVERIFY(QDir().mkpath(publicKeyDirectory));
-		QVERIFY(masterKey.toPublicKey().toPEMFile(publicKeyDirectory + QStringLiteral("/key")));
-		VeyonCore::authenticationCredentials().setPrivateKey(masterKey);
+		QVERIFY(LegacyKeyTestHelpers::writePublicKeyFile(masterKey, publicKeyDirectory + QStringLiteral("/key")));
+		VeyonCore::authenticationCredentials().setPrivateKey(std::move(masterKey));
 		VeyonCore::authenticationCredentials().setAuthenticationKeyName(QString::fromLatin1(KeyName));
 
 		const auto now = QDateTime::currentDateTimeUtc();

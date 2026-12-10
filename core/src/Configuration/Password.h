@@ -3,7 +3,10 @@
 
 #pragma once
 
-#include "CryptoCore.h"
+#include <QMetaType>
+#include <QString>
+
+#include "VeyonCore.h"
 
 namespace Configuration {
 

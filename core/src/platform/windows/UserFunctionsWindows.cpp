@@ -600,7 +600,7 @@ bool UserFunctions::performLogon(const QString& username, const Password& passwo
 
 	input.pressAndReleaseKey(XK_Tab);
 
-	sendString(QString::fromUtf8(password.toByteArray()));
+	sendString(QString::fromUtf8(password.constData(), password.size()));
 
 	input.pressAndReleaseKey(XK_Return);
 
@@ -635,7 +635,7 @@ bool UserFunctions::authenticate(const QString& username, const Password& passwo
 
 	auto domainWide = WindowsStrings::toWCharArray(domain);
 	auto userWide = WindowsStrings::toWCharArray(user);
-	auto passwordWide = WindowsStrings::toWCharArray(QString::fromUtf8(password.toByteArray()));
+	auto passwordWide = WindowsStrings::toWCharArray(QString::fromUtf8(password.constData(), password.size()));
 
 #ifdef VEYON_WITH_ULTRAVNC
 	if (WindowsPlatformConfiguration(&VeyonCore::config()).disableSSPIBasedUserAuthentication() == false)

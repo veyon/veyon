@@ -5,13 +5,15 @@
 
 #include "CryptoCore.h"
 
+#include <memory>
+
 // clazy:excludeall=rule-of-three
 
 class VEYON_CORE_EXPORT AuthenticationCredentials
 {
 public:
-	using Token = CryptoCore::SecureArray;
-	using Password = CryptoCore::SecureArray;
+	using Token = Veyon::Crypto::SecureBuffer;
+	using Password = Veyon::Crypto::SecureBuffer;
 
 	enum class Type {
 		None = 0x00,
@@ -25,16 +27,15 @@ public:
 
 	AuthenticationCredentials();
 	AuthenticationCredentials(const AuthenticationCredentials& other);
+	AuthenticationCredentials& operator=(const AuthenticationCredentials& other);
 
 	bool hasCredentials(Type credentialType) const;
 
 	// private key auth
 	bool loadPrivateKey(const QString& privateKeyFile);
-	bool setPrivateKey(const CryptoCore::PrivateKey& privateKey);
-	const CryptoCore::PrivateKey& privateKey() const
-	{
-		return m_privateKey;
-	}
+	bool setPrivateKey(Veyon::Crypto::LegacyRsaPrivateKey&& privateKey);
+	// null key if there is none
+	const Veyon::Crypto::LegacyRsaPrivateKey& privateKey() const;
 
 	const QString& authenticationKeyName() const
 	{
@@ -54,7 +55,7 @@ public:
 
 	void setLogonPassword(const Password& password)
 	{
-		m_logonPassword = password;
+		m_logonPassword = password.clone();
 	}
 
 	const QString& logonUsername() const
@@ -69,7 +70,7 @@ public:
 
 	void setToken(const Token& token)
 	{
-		m_token = token;
+		m_token = token.clone();
 	}
 
 	const Token& token() const
@@ -79,7 +80,7 @@ public:
 
 	void setInternalVncServerPassword(const Password& password)
 	{
-		m_internalVncServerPassword = password;
+		m_internalVncServerPassword = password.clone();
 	}
 
 	const Password& internalVncServerPassword() const
@@ -88,7 +89,8 @@ public:
 	}
 
 private:
-	CryptoCore::PrivateKey m_privateKey;
+	// immutable and shared by copies of the credentials
+	std::shared_ptr<const Veyon::Crypto::LegacyRsaPrivateKey> m_privateKey;
 	QString m_authenticationKeyName;
 
 	QString m_logonUsername;

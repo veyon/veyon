@@ -3,34 +3,18 @@
 
 #pragma once
 
-#ifdef __MINGW32__
-// QCA includes windows.h, which must not be included before winsock2.h (e.g. by rfb/rfbproto.h);
-// targets without the precompiled header (tests) rely on this order as well
-#include <winsock2.h>
-#endif
-
-#include <QtCrypto>
-
+#include "LegacyRsa.h"
 #include "VeyonCore.h"
 
-// clazy:excludeall=rule-of-three
-
+// The parts of the Veyon 4.x protocols and configuration formats which are not part of VeyonCrypto
+// (its LegacyRsa classes implement the RSA operations)
 class VEYON_CORE_EXPORT CryptoCore
 {
+	Q_DISABLE_COPY_MOVE(CryptoCore)
 public:
-	using KeyGenerator = QCA::KeyGenerator;
-	using PrivateKey = QCA::PrivateKey;
-	using PublicKey = QCA::PublicKey;
-	using SecureArray = QCA::SecureArray;
-	using PlaintextPassword = SecureArray;
-
 	enum {
-		RsaKeySize = 4096,
 		ChallengeSize = 128,
 	};
-
-	static constexpr QCA::EncryptionAlgorithm DefaultEncryptionAlgorithm = QCA::EME_PKCS1_OAEP;
-	static constexpr QCA::SignatureAlgorithm DefaultSignatureAlgorithm = QCA::EMSA3_SHA512;
 
 	CryptoCore();
 	~CryptoCore();
@@ -45,10 +29,9 @@ public:
 
 	// legacy obfuscation with the public default-pkey.pem: only for LegacySecretMigration, which reads
 	// values stored by 4.x (03-secretstore-config.md §4, 05-tls.md §7); nothing encrypts with it any
-	// more; ok (if given) tells a failure apart from an empty plaintext
-	PlaintextPassword decryptPassword(const QString& encryptedPassword, bool* ok = nullptr) const;
+	// more
+	[[nodiscard]] std::optional<Veyon::Crypto::SecureBuffer> decryptPassword(const QString& encryptedPassword) const;
 
 private:
-	QCA::Initializer m_qcaInitializer;
-	PrivateKey m_defaultPrivateKey;
+	Veyon::Crypto::LegacyRsaPrivateKey m_defaultPrivateKey;
 };

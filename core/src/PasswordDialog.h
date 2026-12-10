@@ -19,7 +19,7 @@ public:
 	~PasswordDialog() override;
 
 	QString username() const;
-	CryptoCore::PlaintextPassword password() const;
+	Veyon::Crypto::SecureBuffer password() const;
 
 	AuthenticationCredentials credentials() const;
 

@@ -98,9 +98,9 @@ bool WebApiAuthenticationProxy::populateCredentials(QUuid authMethod, const QVar
 	if (authMethod == m_authKeysUuid)
 	{
 		const auto keyName = data[QStringLiteral("keyname")].toString();
-		const auto privateKey = CryptoCore::PrivateKey::fromPEM(data[QStringLiteral("keydata")].toString());
+		auto privateKey = Veyon::Crypto::LegacyRsaPrivateKey::fromPem(data[QStringLiteral("keydata")].toString().toUtf8());
 
-		if (keyName.isEmpty() || credentials.setPrivateKey(privateKey) == false)
+		if (keyName.isEmpty() || privateKey.has_value() == false || credentials.setPrivateKey(std::move(*privateKey)) == false)
 		{
 			return false;
 		}
@@ -118,7 +118,7 @@ bool WebApiAuthenticationProxy::populateCredentials(QUuid authMethod, const QVar
 		}
 
 		credentials.setLogonUsername(username);
-		credentials.setLogonPassword(password.toUtf8());
+		credentials.setLogonPassword(Veyon::Crypto::SecureBuffer::fromByteArray(password.toUtf8()));
 	}
 
 	setCredentials(credentials);

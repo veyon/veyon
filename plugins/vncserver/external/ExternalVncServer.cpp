@@ -68,13 +68,13 @@ ExternalVncServer::Password ExternalVncServer::configuredPassword()
 		return {};
 	}
 
-	const auto password = SecretStore::read(m_configuration.password().key());
+	auto password = SecretStore::read(m_configuration.password().key());
 	if (password.has_value() == false)
 	{
 		return {};
 	}
 
-	return Password(QByteArray::fromRawData(password->constData(), password->size()));
+	return std::move(*password);
 }
 
 

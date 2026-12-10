@@ -3,6 +3,7 @@
 
 #include <QTcpSocket>
 
+#include "ConstantTime.h"
 #include "DemoServerProtocol.h"
 #include "VariantArrayMessage.h"
 #include "VncServerClient.h"
@@ -10,7 +11,7 @@
 
 DemoServerProtocol::DemoServerProtocol(const Token& demoAccessToken, QTcpSocket* socket, VncServerClient* client) :
 	VncServerProtocol(socket, client),
-	m_demoAccessToken(demoAccessToken)
+	m_demoAccessToken(demoAccessToken.clone())
 {
 }
 
@@ -61,7 +62,7 @@ VncServerClient::AuthState DemoServerProtocol::performTokenAuthentication(Varian
 			return VncServerClient::AuthState::Failed;
 		}
 
-		if (Token(tokenData) == m_demoAccessToken)
+		if (Veyon::Crypto::constantTimeEquals(tokenData, m_demoAccessToken))
 		{
 			vDebug() << "SUCCESS";
 			return VncServerClient::AuthState::Successful;

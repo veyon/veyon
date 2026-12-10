@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "AuthenticationCredentials.h"
+#include "CryptoError.h"
 
 
 AuthenticationCredentials::AuthenticationCredentials() :
@@ -16,13 +17,30 @@ AuthenticationCredentials::AuthenticationCredentials() :
 
 
 AuthenticationCredentials::AuthenticationCredentials(const AuthenticationCredentials& other) :
-	m_privateKey(other.privateKey()),
+	m_privateKey(other.m_privateKey),
 	m_authenticationKeyName(other.authenticationKeyName()),
 	m_logonUsername(other.logonUsername()),
-	m_logonPassword(other.logonPassword()),
-	m_token(other.token()),
-	m_internalVncServerPassword(other.internalVncServerPassword())
+	m_logonPassword(other.logonPassword().clone()),
+	m_token(other.token().clone()),
+	m_internalVncServerPassword(other.internalVncServerPassword().clone())
 {
+}
+
+
+
+AuthenticationCredentials& AuthenticationCredentials::operator=(const AuthenticationCredentials& other)
+{
+	if (this != &other)
+	{
+		m_privateKey = other.m_privateKey;
+		m_authenticationKeyName = other.m_authenticationKeyName;
+		m_logonUsername = other.m_logonUsername;
+		m_logonPassword = other.m_logonPassword.clone();
+		m_token = other.m_token.clone();
+		m_internalVncServerPassword = other.m_internalVncServerPassword.clone();
+	}
+
+	return *this;
 }
 
 
@@ -32,7 +50,7 @@ bool AuthenticationCredentials::hasCredentials(Type type) const
 	switch (type)
 	{
 	case Type::PrivateKey:
-		return m_privateKey.isNull() == false;
+		return privateKey().isNull() == false;
 
 	case Type::UserLogon:
 		return m_logonUsername.isEmpty() == false && m_logonPassword.isEmpty() == false;
@@ -60,19 +78,35 @@ bool AuthenticationCredentials::loadPrivateKey(const QString& privateKeyFile)
 		return false;
 	}
 
-	return setPrivateKey(CryptoCore::PrivateKey(privateKeyFile));
+	auto privateKey = Veyon::Crypto::LegacyRsaPrivateKey::fromPemFile(privateKeyFile);
+	if (privateKey.has_value() == false)
+	{
+		vWarning() << "failed to load private key:" << Veyon::Crypto::lastError();
+		return false;
+	}
+
+	return setPrivateKey(std::move(*privateKey));
 }
 
 
 
-bool AuthenticationCredentials::setPrivateKey(const CryptoCore::PrivateKey& privateKey)
+bool AuthenticationCredentials::setPrivateKey(Veyon::Crypto::LegacyRsaPrivateKey&& privateKey)
 {
-	if (privateKey.isNull() == false && privateKey.isPrivate())
+	if (privateKey.isNull() == false)
 	{
-		m_privateKey = privateKey;
+		m_privateKey = std::make_shared<const Veyon::Crypto::LegacyRsaPrivateKey>(std::move(privateKey));
 
 		return true;
 	}
 
 	return false;
+}
+
+
+
+const Veyon::Crypto::LegacyRsaPrivateKey& AuthenticationCredentials::privateKey() const
+{
+	static const Veyon::Crypto::LegacyRsaPrivateKey nullKey;
+
+	return m_privateKey ? *m_privateKey : nullKey;
 }

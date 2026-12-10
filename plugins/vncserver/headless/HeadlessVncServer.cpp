@@ -100,7 +100,7 @@ bool HeadlessVncServer::initVncServer(int serverPort, const VncServerPluginInter
 		return false;
 	}
 
-	screen->passwords[0] = qstrdup(password.toByteArray().constData());
+	screen->passwords[0] = qstrdup(password.toUnprotectedByteArray().constData());
 
 	rfbScreen->desktopName = "VeyonVNC";
 	rfbScreen->frameBuffer = reinterpret_cast<char*>(screen->framebuffer.bits());

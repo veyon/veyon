@@ -191,7 +191,7 @@ bool GeneralConfigurationPage::testLogonAuthentication()
 
 	const auto& credentials = VeyonCore::authenticationCredentials();
 	switch (LocalCredentialsVerifier::verify(credentials.logonUsername(),
-											 Veyon::Crypto::SecureBuffer::fromByteArray(credentials.logonPassword().toByteArray())))
+											 credentials.logonPassword()))
 	{
 	case LocalCredentialsVerifier::Result::Valid:
 		return true;

@@ -113,8 +113,7 @@ both directories by handle, without following junctions or symlinks:
 
 - Copies of secrets outside `SecureBuffer` are not wiped: the text of the configurator's password
   fields (`QLineEdit`), a value passed to `veyon-cli config set` on the command line (`QString`,
-  also visible in the process list), the password of the external VNC server while the plugin
-  hands it out (`QByteArray::fromRawData` into a QCA `SecureArray`), JSON copies during exports and
+  also visible in the process list), JSON copies during exports and
   imports, the `QString` passed to the LDAP library.
 - The `VEYON_SECRET_DIR` override of the store location exists only in builds with `WITH_TESTS`;
   packages must never be built with `WITH_TESTS`.

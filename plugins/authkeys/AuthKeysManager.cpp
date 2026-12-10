@@ -7,11 +7,24 @@
 
 #include "AuthKeysManager.h"
 #include "CommandLineIO.h"
-#include "CryptoCore.h"
+#include "CryptoError.h"
 #include "Paths.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
+
+
+using Veyon::Crypto::LegacyRsaPrivateKey;
+using Veyon::Crypto::LegacyRsaPublicKey;
+
+
+// as QCA::PrivateKey::toPEMFile() of Veyon 4.x: truncating, no newline conversion
+static bool writeKeyFile(const QString& fileName, const char* data, qsizetype size)
+{
+	QFile file(fileName);
+	return file.open(QFile::WriteOnly) && file.write(data, size) == size && file.flush();
+}
+
 
 
 AuthKeysManager::AuthKeysManager(QObject* parent) :
@@ -48,16 +61,17 @@ bool AuthKeysManager::createKeyPair(const QString& name)
 
 	CommandLineIO::print(tr("Creating new key pair for \"%1\"").arg(name));
 
-	const auto privateKey = CryptoCore::KeyGenerator().createRSA(CryptoCore::RsaKeySize);
-	const auto publicKey = privateKey.toPublicKey();
+	const auto privateKey = LegacyRsaPrivateKey::generate();
+	const auto publicKey = privateKey.has_value() ? privateKey->publicKey() : LegacyRsaPublicKey{};
 
-	if (privateKey.isNull() || publicKey.isNull())
+	if (publicKey.isNull())
 	{
+		vCritical() << "failed to create key pair:" << Veyon::Crypto::lastError();
 		m_resultMessage = tr("Failed to create public or private key!");
 		return false;
 	}
 
-	if (writePrivateKeyFile(privateKey, privateKeyFileName) == false ||
+	if (writePrivateKeyFile(*privateKey, privateKeyFileName) == false ||
 		writePublicKeyFile(publicKey, publicKeyFileName) == false)
 	{
 		// m_resultMessage already set by write functions
@@ -156,8 +170,7 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 
 	if (type == m_keyTypePrivate)
 	{
-		const auto privateKey = CryptoCore::PrivateKey(inputFile);
-		if (privateKey.isNull() || privateKey.isPrivate() == false)
+		if (LegacyRsaPrivateKey::fromPemFile(inputFile).has_value() == false)
 		{
 			m_resultMessage = tr("File \"%1\" does not contain a valid private key!").arg(inputFile);
 			return false;
@@ -167,8 +180,7 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 	}
 	else if (type == m_keyTypePublic)
 	{
-		const auto publicKey = CryptoCore::PublicKey(inputFile);
-		if (publicKey.isNull() || publicKey.isPublic() == false)
+		if (LegacyRsaPublicKey::fromPemFile(inputFile).has_value() == false)
 		{
 			m_resultMessage = tr("File \"%1\" does not contain a valid public key!").arg(inputFile);
 			return false;
@@ -272,8 +284,9 @@ bool AuthKeysManager::extractPublicFromPrivateKey(const QString& name)
 		return false;
 	}
 
-	const auto publicKey = CryptoCore::PrivateKey(privateKeyFileName).toPublicKey();
-	if (publicKey.isNull() || publicKey.isPublic() == false)
+	const auto privateKey = LegacyRsaPrivateKey::fromPemFile(privateKeyFileName);
+	const auto publicKey = privateKey.has_value() ? privateKey->publicKey() : LegacyRsaPublicKey{};
+	if (publicKey.isNull())
 	{
 		m_resultMessage = tr("Failed to convert private key to public key");
 		return false;
@@ -284,7 +297,7 @@ bool AuthKeysManager::extractPublicFromPrivateKey(const QString& name)
 
 
 
-bool AuthKeysManager::writePrivateKeyFile(const CryptoCore::PrivateKey& privateKey, const QString& privateKeyFileName)
+bool AuthKeysManager::writePrivateKeyFile(const LegacyRsaPrivateKey& privateKey, const QString& privateKeyFileName)
 {
 	if (VeyonCore::paths().ensurePathExists(QFileInfo(privateKeyFileName).path()) == false)
 	{
@@ -292,7 +305,8 @@ bool AuthKeysManager::writePrivateKeyFile(const CryptoCore::PrivateKey& privateK
 		return false;
 	}
 
-	if (privateKey.toPEMFile(privateKeyFileName) == false)
+	const auto pem = privateKey.toPem();
+	if (pem.has_value() == false || writeKeyFile(privateKeyFileName, pem->constData(), pem->size()) == false)
 	{
 		m_resultMessage = tr("Failed to save private key in file \"%1\"!").arg(privateKeyFileName) + QLatin1Char(' ') + m_checkPermissions;
 		return false;
@@ -309,7 +323,7 @@ bool AuthKeysManager::writePrivateKeyFile(const CryptoCore::PrivateKey& privateK
 
 
 
-bool AuthKeysManager::writePublicKeyFile(const CryptoCore::PublicKey& publicKey, const QString& publicKeyFileName)
+bool AuthKeysManager::writePublicKeyFile(const LegacyRsaPublicKey& publicKey, const QString& publicKeyFileName)
 {
 	if (VeyonCore::paths().ensurePathExists(QFileInfo(publicKeyFileName).path()) == false)
 	{
@@ -317,7 +331,8 @@ bool AuthKeysManager::writePublicKeyFile(const CryptoCore::PublicKey& publicKey,
 		return false;
 	}
 
-	if (publicKey.toPEMFile(publicKeyFileName) == false)
+	const auto pem = publicKey.toPem();
+	if (pem.isEmpty() || writeKeyFile(publicKeyFileName, pem.constData(), pem.size()) == false)
 	{
 		m_resultMessage = tr("Failed to save public key in file \"%1\"!").arg(publicKeyFileName) + QLatin1Char(' ') + m_checkPermissions;
 		return false;
@@ -336,14 +351,12 @@ bool AuthKeysManager::writePublicKeyFile(const CryptoCore::PublicKey& publicKey,
 
 QString AuthKeysManager::detectKeyType(const QString& keyFile)
 {
-	const auto privateKey = CryptoCore::PrivateKey(keyFile);
-	if (privateKey.isNull() == false && privateKey.isPrivate())
+	if (LegacyRsaPrivateKey::fromPemFile(keyFile).has_value())
 	{
 		return m_keyTypePrivate;
 	}
 
-	const auto publicKey = CryptoCore::PublicKey(keyFile);
-	if (publicKey.isNull() == false && publicKey.isPublic())
+	if (LegacyRsaPublicKey::fromPemFile(keyFile).has_value())
 	{
 		return m_keyTypePublic;
 	}
@@ -414,16 +427,16 @@ QString AuthKeysManager::keyPairId(const QString& key) // clazy:exclude=qt6-qhas
 
 	const auto keyFileName = keyFilePathFromType(name, type);
 
-	const auto privateKey = CryptoCore::PrivateKey(keyFileName);
-	if (privateKey.isNull() == false && privateKey.isPrivate())
+	const auto privateKey = LegacyRsaPrivateKey::fromPemFile(keyFileName);
+	if (privateKey.has_value())
 	{
-		return QStringLiteral("%1").arg(qHash(privateKey.toPublicKey().toDER()), 8, 16, QLatin1Char('0'));
+		return QStringLiteral("%1").arg(qHash(privateKey->publicKey().toDer()), 8, 16, QLatin1Char('0'));
 	}
 
-	const auto publicKey = CryptoCore::PublicKey(keyFileName);
-	if (publicKey.isNull() == false && publicKey.isPublic())
+	const auto publicKey = LegacyRsaPublicKey::fromPemFile(keyFileName);
+	if (publicKey.has_value())
 	{
-		return QStringLiteral("%1").arg(qHash(publicKey.toDER()), 8, 16, QLatin1Char('0'));
+		return QStringLiteral("%1").arg(qHash(publicKey->toDer()), 8, 16, QLatin1Char('0'));
 	}
 
 	return QStringLiteral("???");

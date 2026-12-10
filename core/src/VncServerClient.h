@@ -128,14 +128,14 @@ public:
 		m_challenge = challenge;
 	}
 
-	const CryptoCore::PrivateKey& privateKey() const
+	const Veyon::Crypto::LegacyRsaPrivateKey& privateKey() const
 	{
 		return m_privateKey;
 	}
 
-	void setPrivateKey(const CryptoCore::PrivateKey& privateKey)
+	void setPrivateKey(Veyon::Crypto::LegacyRsaPrivateKey&& privateKey)
 	{
-		m_privateKey = privateKey;
+		m_privateKey = std::move(privateKey);
 	}
 
 public Q_SLOTS:
@@ -157,7 +157,7 @@ private:
 	QString m_username;
 	QString m_hostAddress;
 	QByteArray m_challenge;
-	CryptoCore::PrivateKey m_privateKey;
+	Veyon::Crypto::LegacyRsaPrivateKey m_privateKey;
 };
 
 using VncServerClientList = QList<VncServerClient*>;

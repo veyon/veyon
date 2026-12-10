@@ -14,7 +14,7 @@ DemoServerConnection::DemoServerConnection(DemoServer* demoServer,
 										   const Password& demoAccessToken,
 										   QSslSocket* socket) :
 	QThread(demoServer),
-	m_demoAccessToken(demoAccessToken),
+	m_demoAccessToken(demoAccessToken.clone()),
 	m_demoServer(demoServer),
 	m_socket(socket),
 	m_vncServerClient(),
