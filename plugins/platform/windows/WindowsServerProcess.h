@@ -24,6 +24,7 @@ public:
 	bool restartIfNotRunning();
 	bool isRunning() const;
 	bool waitForFinished(DWORD timeout) const;
+	void terminate();
 
 private:
 	void start();

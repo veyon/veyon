@@ -5,6 +5,8 @@
 
 #include <wtsapi32.h>
 
+#include <algorithm>
+
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFileInfo>
@@ -221,7 +223,34 @@ void WindowsServiceCore::manageServersForAllSessions()
 
 	vInfo() << "Service shutdown";
 
-	SetEvent(m_serverShutdownEvent);
+	// the shutdown event is an auto-reset event which releases only one waiting server at a time,
+	// so signal it repeatedly until all servers have exited or the grace period is over - like in
+	// console session mode, keep signaling servers which are still starting up as they reset the event
+	const auto anyServerRunning = [&serverProcesses](bool startingUpOnly) {
+		return std::any_of(serverProcesses.cbegin(), serverProcesses.cend(),
+						   [startingUpOnly](const VeyonServerProcess* serverProcess) {
+							   return serverProcess->isRunning() &&
+									  (startingUpOnly == false || serverProcess->uptime() < MinimumServerUptimeTime);
+						   });
+	};
+
+	QElapsedTimer shutdownTimer;
+	shutdownTimer.start();
+	while (anyServerRunning(false) &&
+		   (shutdownTimer.elapsed() < AllServersShutdownTimeout || anyServerRunning(true)))
+	{
+		SetEvent(m_serverShutdownEvent);
+		Sleep(AllServersShutdownSignalInterval);
+	}
+
+	// don't wait for servers again which did not react within the grace period
+	for (auto serverProcess : std::as_const(serverProcesses))
+	{
+		if (serverProcess->isRunning())
+		{
+			serverProcess->terminate();
+		}
+	}
 
 	qDeleteAll(serverProcesses);
 }
