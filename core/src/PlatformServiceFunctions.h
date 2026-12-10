@@ -32,4 +32,9 @@ public:
 	virtual bool setStartMode(const QString& name, StartMode startMode) = 0;
 	virtual bool runAsService(const QString& name, const ServiceEntryPoint& serviceEntryPoint) = 0;
 	virtual void manageServerInstances() = 0;
+
+	// in a server started by the Veyon Service: waits up to timeout milliseconds for the service to request
+	// the server to shut down and returns whether it did (on platforms where servers are stopped by signals,
+	// this only waits and always returns false)
+	virtual bool waitForServerShutdownRequest(int timeout) = 0;
 };

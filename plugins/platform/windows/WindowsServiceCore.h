@@ -13,6 +13,9 @@
 class WindowsServiceCore
 {
 public:
+	// auto-reset event signaled to request servers to shut down (also evaluated by UltraVNC)
+	static constexpr auto ServerShutdownEventName = L"Global\\SessionEventVeyon";
+
 	WindowsServiceCore(const QString& name, const PlatformServiceFunctions::ServiceEntryPoint& serviceEntryPoint);
 	~WindowsServiceCore() = default;
 

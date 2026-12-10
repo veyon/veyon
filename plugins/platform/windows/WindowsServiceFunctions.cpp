@@ -79,6 +79,40 @@ void WindowsServiceFunctions::manageServerInstances()
 
 
 
+bool WindowsServiceFunctions::waitForServerShutdownRequest(int timeout)
+{
+	// signaled by the Veyon Service when the server has to shut down (e.g. when stopping the service)
+	static const auto shutdownEvent = []() {
+		const auto event = OpenEventW(SYNCHRONIZE | EVENT_MODIFY_STATE, false, WindowsServiceCore::ServerShutdownEventName);
+		if (event)
+		{
+			// discard a shutdown request left over from a previous server instance
+			ResetEvent(event);
+		}
+		return event;
+	}();
+
+	if (shutdownEvent)
+	{
+		switch (WaitForSingleObject(shutdownEvent, DWORD(timeout)))
+		{
+		case WAIT_OBJECT_0:
+			return true;
+		case WAIT_TIMEOUT:
+			return false;
+		default:
+			break;
+		}
+	}
+
+	// no event or waiting failed - don't busy-loop
+	Sleep(DWORD(timeout));
+
+	return false;
+}
+
+
+
 int WindowsServiceFunctions::windowsServiceStartType(PlatformServiceFunctions::StartMode startMode)
 {
 	switch (startMode)
