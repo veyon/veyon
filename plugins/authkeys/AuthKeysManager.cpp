@@ -18,11 +18,12 @@ using Veyon::Crypto::LegacyRsaPrivateKey;
 using Veyon::Crypto::LegacyRsaPublicKey;
 
 
-// as QCA::PrivateKey::toPEMFile() of Veyon 4.x: truncating, no newline conversion
+// as QCA::PrivateKey::toPEMFile() of Veyon 4.x: truncating, no newline conversion;
+// unbuffered so that no copy of a private key remains in QFile's write buffer
 static bool writeKeyFile(const QString& fileName, const char* data, qsizetype size)
 {
 	QFile file(fileName);
-	return file.open(QFile::WriteOnly) && file.write(data, size) == size && file.flush();
+	return file.open(QFile::WriteOnly | QFile::Unbuffered) && file.write(data, size) == size;
 }
 
 

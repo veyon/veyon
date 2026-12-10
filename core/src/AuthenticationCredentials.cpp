@@ -17,13 +17,9 @@ AuthenticationCredentials::AuthenticationCredentials() :
 
 
 AuthenticationCredentials::AuthenticationCredentials(const AuthenticationCredentials& other) :
-	m_privateKey(other.m_privateKey),
-	m_authenticationKeyName(other.authenticationKeyName()),
-	m_logonUsername(other.logonUsername()),
-	m_logonPassword(other.logonPassword().clone()),
-	m_token(other.token().clone()),
-	m_internalVncServerPassword(other.internalVncServerPassword().clone())
+	AuthenticationCredentials()
 {
+	*this = other;
 }
 
 
@@ -32,12 +28,23 @@ AuthenticationCredentials& AuthenticationCredentials::operator=(const Authentica
 {
 	if (this != &other)
 	{
-		m_privateKey = other.m_privateKey;
-		m_authenticationKeyName = other.m_authenticationKeyName;
-		m_logonUsername = other.m_logonUsername;
-		m_logonPassword = other.m_logonPassword.clone();
-		m_token = other.m_token.clone();
-		m_internalVncServerPassword = other.m_internalVncServerPassword.clone();
+		// never hold both locks at once
+		QMutexLocker otherLocker(&other.m_mutex);
+		const auto privateKey = other.m_privateKey;
+		const auto authenticationKeyName = other.m_authenticationKeyName;
+		const auto logonUsername = other.m_logonUsername;
+		auto logonPassword = other.m_logonPassword.clone();
+		auto token = other.m_token.clone();
+		auto internalVncServerPassword = other.m_internalVncServerPassword.clone();
+		otherLocker.unlock();
+
+		const QMutexLocker locker(&m_mutex);
+		m_privateKey = privateKey;
+		m_authenticationKeyName = authenticationKeyName;
+		m_logonUsername = logonUsername;
+		m_logonPassword = std::move(logonPassword);
+		m_token = std::move(token);
+		m_internalVncServerPassword = std::move(internalVncServerPassword);
 	}
 
 	return *this;
@@ -94,7 +101,10 @@ bool AuthenticationCredentials::setPrivateKey(Veyon::Crypto::LegacyRsaPrivateKey
 {
 	if (privateKey.isNull() == false)
 	{
-		m_privateKey = std::make_shared<const Veyon::Crypto::LegacyRsaPrivateKey>(std::move(privateKey));
+		auto sharedKey = std::make_shared<const Veyon::Crypto::LegacyRsaPrivateKey>(std::move(privateKey));
+
+		const QMutexLocker locker(&m_mutex);
+		m_privateKey = std::move(sharedKey);
 
 		return true;
 	}
