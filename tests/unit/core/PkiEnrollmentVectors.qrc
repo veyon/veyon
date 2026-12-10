@@ -1,0 +1,21 @@
+<RCC>
+	<qresource prefix="/pki-enrollment">
+		<file alias="ca-certificate.pem">data/pki-enrollment/ca-certificate.pem</file>
+		<file alias="ca-key.pem">data/pki-enrollment/ca-key.pem</file>
+		<file alias="csr-ec.pem">data/pki-enrollment/csr-ec.pem</file>
+		<file alias="csr-ec-with-sans.pem">data/pki-enrollment/csr-ec-with-sans.pem</file>
+		<file alias="csr-ed25519.pem">data/pki-enrollment/csr-ed25519.pem</file>
+		<file alias="csr-rsa2048.pem">data/pki-enrollment/csr-rsa2048.pem</file>
+		<file alias="csr-rsa3072.pem">data/pki-enrollment/csr-rsa3072.pem</file>
+		<file alias="documents.json">data/pki-enrollment/documents.json</file>
+		<file alias="host-certificate-ec.pem">data/pki-enrollment/host-certificate-ec.pem</file>
+		<file alias="host-certificate-rsa3072.pem">data/pki-enrollment/host-certificate-rsa3072.pem</file>
+		<file alias="host-key-ec.pem">data/pki-enrollment/host-key-ec.pem</file>
+		<file alias="host-key-rsa3072.pem">data/pki-enrollment/host-key-rsa3072.pem</file>
+		<file alias="next-key-ec.pem">data/pki-enrollment/next-key-ec.pem</file>
+		<file alias="next-key-rsa3072.pem">data/pki-enrollment/next-key-rsa3072.pem</file>
+		<file alias="renewal.json">data/pki-enrollment/renewal.json</file>
+		<file alias="token-signing-key.pem">data/pki-enrollment/token-signing-key.pem</file>
+		<file alias="tokens.json">data/pki-enrollment/tokens.json</file>
+	</qresource>
+</RCC>
