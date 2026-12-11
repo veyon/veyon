@@ -55,6 +55,10 @@ public:
 	// is still starting up
 	void requestServerShutdown(const QString& endpointName);
 
+	// sends the notification (§6d) to every connected server of the running instance; servers that
+	// are still starting up get the current state with their own requests. Any thread.
+	static void notifyServers(QLatin1String event);
+
 	// see ServiceIpcCommandHandler::setAuthenticator(); the authenticator is called in the IPC thread
 	void setAuthenticator(const ServiceIpcCommandHandler::Authenticator& authenticator,
 						  const std::shared_ptr<AuthenticationLimiter>& limiter);

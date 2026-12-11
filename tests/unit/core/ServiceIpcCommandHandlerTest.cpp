@@ -332,6 +332,26 @@ private Q_SLOTS:
 		QCOMPARE(handler.handleRequest(otherServer, request(IpcProtocol::Command::GetTlsHostKey)).error,
 				 QStringLiteral("denied"));
 
+		// only answers with the key count towards the two handouts, so that a server can still switch
+		// to new credentials after a failed request; the number of requests is limited nevertheless
+		available = true;
+		QVERIFY(handler.handleRequest(otherServer, request(IpcProtocol::Command::GetTlsHostKey)).ok);
+		available = false;
+		for (int i = 2; i < IpcProtocol::MaximumTlsHostKeyAttempts; ++i)
+		{
+			QCOMPARE(handler.handleRequest(otherServer, request(IpcProtocol::Command::GetTlsHostKey)).error,
+					 QStringLiteral("denied"));
+		}
+		available = true;
+		QVERIFY(handler.handleRequest(otherServer, request(IpcProtocol::Command::GetTlsHostKey)).ok == false);
+		auto retryingServer = client(2);
+		available = false;
+		QVERIFY(handler.handleRequest(retryingServer, request(IpcProtocol::Command::GetTlsHostKey)).ok == false);
+		available = true;
+		QVERIFY(handler.handleRequest(retryingServer, request(IpcProtocol::Command::GetTlsHostKey)).ok);
+		QVERIFY(handler.handleRequest(retryingServer, request(IpcProtocol::Command::GetTlsHostKey)).ok);
+		QVERIFY(handler.handleRequest(retryingServer, request(IpcProtocol::Command::GetTlsHostKey)).ok == false);
+
 		// compat-bootstrapped servers get the key with a warning (02 §2a.2)
 		available = true;
 		m_logMessages.clear();

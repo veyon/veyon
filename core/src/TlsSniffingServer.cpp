@@ -32,14 +32,7 @@ TlsSniffingServer::TlsSniffingServer(const TlsServerPolicy& policy, const Connec
 	}
 	else
 	{
-		m_sslConfiguration = QSslConfiguration::defaultConfiguration();
-		m_sslConfiguration.setProtocol(QSsl::TlsV1_3OrLater);
-		m_sslConfiguration.setLocalCertificateChain(m_policy.certificateChain);
-		m_sslConfiguration.setPrivateKey(m_policy.privateKey);
-		// no client certificates in 4.12
-		m_sslConfiguration.setPeerVerifyMode(QSslSocket::VerifyNone);
-		m_sslConfiguration.setCaCertificates({});
-		m_tlsEnabled = true;
+		updateSslConfiguration();
 		return;
 	}
 
@@ -53,6 +46,49 @@ TlsSniffingServer::TlsSniffingServer(const TlsServerPolicy& policy, const Connec
 	{
 		vWarning() << "tls:" << qUtf8Printable(reason) << "- accepting plain connections only";
 	}
+}
+
+
+
+bool TlsSniffingServer::setCredentials(const QList<QSslCertificate>& certificateChain, const QSslKey& privateKey)
+{
+	if (m_policy.mode == VeyonCore::TlsServerMode::Disabled || VeyonCore::isTlsAvailable() == false)
+	{
+		return false;
+	}
+
+	auto policy = m_policy;
+	policy.certificateChain = certificateChain;
+	policy.privateKey = privateKey;
+	if (policy.hasCredentials() == false)
+	{
+		return false;
+	}
+
+	m_policy = policy;
+	updateSslConfiguration();
+
+	if (m_refusingConnections)
+	{
+		vInfo() << "tls: host certificate available - accepting connections";
+		m_refusingConnections = false;
+	}
+
+	return true;
+}
+
+
+
+void TlsSniffingServer::updateSslConfiguration()
+{
+	m_sslConfiguration = QSslConfiguration::defaultConfiguration();
+	m_sslConfiguration.setProtocol(QSsl::TlsV1_3OrLater);
+	m_sslConfiguration.setLocalCertificateChain(m_policy.certificateChain);
+	m_sslConfiguration.setPrivateKey(m_policy.privateKey);
+	// no client certificates in 4.12
+	m_sslConfiguration.setPeerVerifyMode(QSslSocket::VerifyNone);
+	m_sslConfiguration.setCaCertificates({});
+	m_tlsEnabled = true;
 }
 
 

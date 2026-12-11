@@ -100,7 +100,9 @@ PkiEnrollmentClientWorker::PkiEnrollmentClientWorker(QObject* parent) :
 	QObject(parent),
 	m_timer(this),
 	m_transport(&PkiEnrollmentClientWorker::directoryHostName),
-	m_client({&m_transport, &m_localAuthority, {}, {}, {}})
+	m_client({&m_transport, &m_localAuthority, {}, {}, {},
+			  // running servers with a temporary or self-signed certificate switch to the new one
+			  []() { ServiceDataManager::notifyServers(IpcProtocol::Event::TlsHostCredentialsChanged); }})
 {
 	m_timer.setSingleShot(true);
 	connect(&m_timer, &QTimer::timeout, this, &PkiEnrollmentClientWorker::run);

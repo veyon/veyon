@@ -580,6 +580,71 @@ private Q_SLOTS:
 		QCOMPARE(client.peerCertificate(), certificate);
 	}
 
+	// a CA certificate installed by the enrollment client replaces a temporary key for new connections
+	void setCredentials()
+	{
+		auto ephemeralPolicy = policy(VeyonCore::TlsServerMode::Optional, TlsServerPolicy::MaximumSniffTimeout, false);
+		QVERIFY(ephemeralPolicy.useEphemeralHostKeyIfMissing());
+		const auto ephemeralCertificate = ephemeralPolicy.certificateChain.constFirst();
+		// what ComputerControlServer::reloadTlsCredentials() decides on (QSslCertificate::isSelfSigned()
+		// is false for it: keyUsage without keyCertSign)
+		QCOMPARE(TlsHostCredentials::certificateKind(ephemeralPolicy.certificateChain),
+				 TlsHostCredentials::CertificateKind::SelfSigned);
+		QCOMPARE(TlsHostCredentials::certificateKind(m_credentials->certificateChain()),
+				 TlsHostCredentials::CertificateKind::CaIssued);
+		QCOMPARE(TlsHostCredentials::certificateKind(QList<QSslCertificate>{}), TlsHostCredentials::CertificateKind::Unknown);
+		auto& server = startServer(ephemeralPolicy);
+
+		// the temporary key can't be verified
+		auto first = createTlsClient();
+		auto configuration = first->sslConfiguration();
+		configuration.setPeerVerifyMode(QSslSocket::VerifyNone);
+		first->setSslConfiguration(configuration);
+		first->connectToHostEncrypted(QStringLiteral("127.0.0.1"), port());
+		QTRY_COMPARE(m_accepted.size(), size_t(1));
+		QTRY_VERIFY(first->isEncrypted());
+		QCOMPARE(first->peerCertificate(), ephemeralCertificate);
+
+		QVERIFY(server.setCredentials({}, m_credentials->privateKey()) == false);
+		QVERIFY(server.setCredentials(m_credentials->certificateChain(), {}) == false);
+		QCOMPARE(server.policy().certificateChain.constFirst(), ephemeralCertificate);
+
+		QVERIFY(server.setCredentials(m_credentials->certificateChain(), m_credentials->privateKey()));
+		QCOMPARE(server.policy().certificateChain, m_credentials->certificateChain());
+
+		auto second = connectTlsClient();
+		QTRY_COMPARE(m_accepted.size(), size_t(2));
+		QTRY_VERIFY(second->isEncrypted());
+		QCOMPARE(second->peerCertificate(), m_credentials->certificateChain().constFirst());
+
+		// established connections keep theirs
+		QVERIFY(first->state() == QAbstractSocket::ConnectedState);
+		QCOMPARE(first->peerCertificate(), ephemeralCertificate);
+	}
+
+	// Required without host certificate accepts connections once one has been installed
+	void setCredentialsRequired()
+	{
+		auto& server = startServer(policy(VeyonCore::TlsServerMode::Required, 200, false));
+		QVERIFY(server.isRefusingConnections());
+
+		QVERIFY(server.setCredentials(m_credentials->certificateChain(), m_credentials->privateKey()));
+		QVERIFY(server.isRefusingConnections() == false);
+		QVERIFY(server.isTlsEnabled());
+
+		auto client = connectTlsClient();
+		QTRY_COMPARE(m_accepted.size(), size_t(1));
+		QTRY_VERIFY(client->isEncrypted());
+		QCOMPARE(client->peerCertificate(), m_credentials->certificateChain().constFirst());
+	}
+
+	void setCredentialsDisabled()
+	{
+		auto& server = startServer(policy(VeyonCore::TlsServerMode::Disabled, 200, false));
+		QVERIFY(server.setCredentials(m_credentials->certificateChain(), m_credentials->privateKey()) == false);
+		QVERIFY(server.isTlsEnabled() == false);
+	}
+
 	// Required without host certificate: fail closed
 	void requiredWithoutCredentials()
 	{

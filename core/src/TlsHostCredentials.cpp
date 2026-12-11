@@ -229,6 +229,25 @@ TlsHostCredentials::CertificateKind TlsHostCredentials::certificateKind(const QL
 
 
 
+TlsHostCredentials::CertificateKind TlsHostCredentials::certificateKind(const QList<QSslCertificate>& chain)
+{
+	QList<Veyon::Crypto::Certificate> certificates;
+	certificates.reserve(chain.size());
+	for (const auto& certificate : chain)
+	{
+		auto parsed = Veyon::Crypto::Certificate::fromDer(certificate.toDer());
+		if (parsed.has_value() == false)
+		{
+			return CertificateKind::Unknown;
+		}
+		certificates.append(std::move(*parsed));
+	}
+
+	return certificateKind(certificates);
+}
+
+
+
 TlsHostCredentials::FileState TlsHostCredentials::readCertificateFile(const QString& path, QByteArray& certificateChainPem)
 {
 	QFile certificateFile(path);

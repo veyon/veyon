@@ -79,7 +79,9 @@ public:
 		// reason (with remedy) is logged on every refused request
 		bool tlsHostKeyAllowed = false;
 		QString tlsHostKeyRefusal{};
+		// all GetTlsHostKey requests and those answered with the key
 		int tlsHostKeyRequests = 0;
+		int tlsHostKeyHandouts = 0;
 		std::shared_ptr<PluginRequestBudget> pluginRequestBudget{};
 	};
 

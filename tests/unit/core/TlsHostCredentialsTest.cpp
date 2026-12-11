@@ -498,7 +498,7 @@ private Q_SLOTS:
 																			m_certificate.subjectCommonName());
 		QCOMPARE(sameNameLeaf.issuer(), sameNameLeaf.subject());
 		QCOMPARE(TlsHostCredentials::certificateKind({sameNameLeaf}), Kind::CaIssued);
-		QCOMPARE(TlsHostCredentials::certificateKind({}), Kind::Unknown);
+		QCOMPARE(TlsHostCredentials::certificateKind(QList<Veyon::Crypto::Certificate>{}), Kind::Unknown);
 		QCOMPARE(TlsHostCredentials::certificateKind({m_certificate}), Kind::SelfSigned);
 		QCOMPARE(TlsHostCredentials::certificateKind({m_certificate, m_caCertificate}), Kind::CaIssued);
 

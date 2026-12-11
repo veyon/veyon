@@ -192,8 +192,8 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 	Installed installed;
 	{
 		const auto lock = TlsHostCredentialInstaller::lock();
-		if (lock == nullptr ||
-			TlsHostCredentialInstaller::recover(configuration) == TlsHostCredentialInstaller::Recovery::Failed)
+		const auto recovery = lock ? TlsHostCredentialInstaller::recover(configuration) : TlsHostCredentialInstaller::Recovery::Failed;
+		if (recovery == TlsHostCredentialInstaller::Recovery::Failed)
 		{
 			setPhase(Phase::Failed);
 			setResult(Result::LocalError, QStringLiteral("can't access the host credentials"));
@@ -201,6 +201,14 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 			return save(configuration);
 		}
 		installed = classify(configuration, policy, m_now);
+		// an installation interrupted earlier is complete now: running servers may switch, but only
+		// to a certificate of the CA (recover() also reports removed leftovers as completed, and a
+		// server reloads once only)
+		if (recovery == TlsHostCredentialInstaller::Recovery::Completed && installed.localError == false &&
+			installed.leaf.has_value())
+		{
+			notifyInstalled();
+		}
 	}
 
 	if (installed.localError)
@@ -296,8 +304,8 @@ qint64 PkiEnrollmentClient::localStep(const VeyonConfiguration& configuration, b
 	Installed installed;
 	{
 		const auto lock = TlsHostCredentialInstaller::lock();
-		if (lock == nullptr ||
-			TlsHostCredentialInstaller::recover(configuration) == TlsHostCredentialInstaller::Recovery::Failed)
+		const auto recovery = lock ? TlsHostCredentialInstaller::recover(configuration) : TlsHostCredentialInstaller::Recovery::Failed;
+		if (recovery == TlsHostCredentialInstaller::Recovery::Failed)
 		{
 			setPhase(Phase::Failed);
 			setResult(Result::LocalError, QStringLiteral("can't access the host credentials"));
@@ -305,6 +313,14 @@ qint64 PkiEnrollmentClient::localStep(const VeyonConfiguration& configuration, b
 			return save(configuration);
 		}
 		installed = classify(configuration, policy, m_now);
+		// an installation interrupted earlier is complete now: running servers may switch, but only
+		// to a certificate of the CA (recover() also reports removed leftovers as completed, and a
+		// server reloads once only)
+		if (recovery == TlsHostCredentialInstaller::Recovery::Completed && installed.localError == false &&
+			installed.leaf.has_value())
+		{
+			notifyInstalled();
+		}
 	}
 
 	if (installed.localError)
@@ -829,8 +845,19 @@ bool PkiEnrollmentClient::install(const VeyonConfiguration& configuration, const
 	vInfo() << "tls: enrollment: installed host certificate" << (leaf ? normalizedSerial(*leaf) : QString{})
 			<< "for" << (leaf ? leaf->dnsNames() : QStringList{}) << "valid until"
 			<< (leaf ? leaf->notAfter().toString(Qt::ISODate) : QString{})
-			<< "- used by newly started servers";
+			<< "- used by newly started servers and servers without a verifiable certificate";
+	notifyInstalled();
 	return true;
+}
+
+
+
+void PkiEnrollmentClient::notifyInstalled()
+{
+	if (m_dependencies.installed)
+	{
+		m_dependencies.installed();
+	}
 }
 
 

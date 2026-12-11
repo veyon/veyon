@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QCoreApplication>
+#include <QPointer>
 #include <QTcpSocket>
 
 #include "AccessControlProvider.h"
 #include "BuiltinFeatures.h"
+#include "Certificate.h"
 #include "ComputerControlClient.h"
 #include "ComputerControlServer.h"
 #include "FeatureManager.h"
@@ -49,6 +51,10 @@ ComputerControlServer::ComputerControlServer(QObject* parent) :
 				vInfo() << "shutdown requested by veyon-service";
 				m_vncServer.requestInterruption();
 				m_vncServer.quit();
+			}
+			else if (event == IpcProtocol::Event::TlsHostCredentialsChanged)
+			{
+				reloadTlsCredentials();
 			}
 		});
 	}
@@ -126,6 +132,98 @@ TlsServerPolicy ComputerControlServer::tlsServerPolicy()
 	}
 
 	return policy;
+}
+
+
+
+void ComputerControlServer::reloadTlsCredentials()
+{
+	const auto policy = m_vncProxyServer.tlsServerPolicy();
+	const auto serviceIpcClient = VeyonCore::serviceIpcClient();
+	if (policy == nullptr || policy->mode == VeyonCore::TlsServerMode::Disabled || serviceIpcClient == nullptr ||
+		m_tlsCredentialsReloadPending)
+	{
+		return;
+	}
+
+	// switch to the installed CA-issued certificate whenever it's not the one in use: the first one
+	// after an ephemeral key or the self-signed default certificate, but also a replacement after a
+	// revocation or a change of the CA (02-ipc.md §6d, 06-pki.md §10); the certificate file is public
+	const auto installed = TlsHostCredentials::status(VeyonCore::config(), QDateTime::currentDateTimeUtc(), false);
+	if (installed.kind != TlsHostCredentials::CertificateKind::CaIssued)
+	{
+		vDebug() << "tls: the installed host certificate is not issued by a CA - keeping the current one";
+		return;
+	}
+
+	if (policy->hasCredentials())
+	{
+		const auto current = Veyon::Crypto::Certificate::fromDer(policy->certificateChain.first().toDer());
+		if (current.has_value() && current->spkiFingerprint() == installed.spkiFingerprint &&
+			current->notBefore() == installed.notBefore && current->notAfter() == installed.notAfter)
+		{
+			return;
+		}
+	}
+
+	if (m_tlsCredentialsReloaded)
+	{
+		// veyon-service hands the key to a server twice at most (02-ipc.md §6)
+		vWarning() << "tls: the host certificate has been replaced again - connections keep using the "
+					  "previous one until this server is restarted (next logon)";
+		return;
+	}
+
+	m_tlsCredentialsReloadPending = true;
+
+	serviceIpcClient->callAsync(IpcProtocol::Command::GetTlsHostKey, {},
+								[self = QPointer<ComputerControlServer>(this)](const IpcClient::Response& response) {
+		if (self.isNull())
+		{
+			return;
+		}
+
+		self->m_tlsCredentialsReloadPending = false;
+
+		const auto credentials = TlsHostCredentials::fromServiceResponse(response);
+		if (credentials.has_value() == false)
+		{
+			vWarning() << "tls: could not get the new host certificate from veyon-service:" << response.error;
+			return;
+		}
+
+		TlsServerPolicy newPolicy;
+		newPolicy.certificateChain = credentials->certificateChain();
+		newPolicy.privateKey = credentials->privateKey();
+		if (isCaIssued(newPolicy) == false)
+		{
+			vDebug() << "tls: the host certificate of the service is not issued by a CA - keeping the current one";
+			return;
+		}
+
+		const auto policy = self->m_vncProxyServer.tlsServerPolicy();
+		if (policy && policy->hasCredentials() &&
+			policy->certificateChain.first() == newPolicy.certificateChain.first())
+		{
+			return;
+		}
+
+		if (self->m_vncProxyServer.setTlsCredentials(newPolicy.certificateChain, newPolicy.privateKey))
+		{
+			self->m_tlsCredentialsReloaded = true;
+			vInfo() << "tls: using the host certificate"
+					<< newPolicy.certificateChain.first().serialNumber().replace(':', QByteArray{})
+					<< "issued by the CA for new connections";
+		}
+	});
+}
+
+
+
+bool ComputerControlServer::isCaIssued(const TlsServerPolicy& policy)
+{
+	return policy.hasCredentials() &&
+		TlsHostCredentials::certificateKind(policy.certificateChain) == TlsHostCredentials::CertificateKind::CaIssued;
 }
 
 
