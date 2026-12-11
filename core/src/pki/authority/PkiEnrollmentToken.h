@@ -18,10 +18,10 @@
 //   claims  {"iss":"veyon-pki","aud":"veyon-pki/enroll","sub":"<SHA-256 hex of the CA certificate DER>",
 //            "iat":…,"nbf":…,"exp":<openUntil>,"jti":"<32 hex>","gen":<tokenGeneration>,"scp":"enroll"}
 //
-// A deliberately small, strict implementation instead of a general JWT library (maintainer
-// decision Q2 of WP11d): one algorithm, one key, exactly the header members above (anything else,
-// e.g. "crit", "jku" or "x5u", is refused), the signature is verified over the received ASCII
-// "header.payload" before the payload is parsed, and every claim must have the documented type.
+// A profile on top of Veyon::Crypto::Jws (a deliberately small, strict implementation instead of a
+// general JWT library, maintainer decision Q2 of WP11d): Jws handles the header, the algorithm
+// and the signature, which is verified over the received ASCII "header.payload" before the payload
+// is parsed; this class parses the claims and every claim must have the documented type.
 // The enrollment window (PkiState::openUntil, clock rollback) is not part of the token check: the
 // caller checks it last (PkiAuthority::isEnrollmentWindowOpen()), so a valid token while the window
 // is closed can be answered with "enrollment-closed" instead of "invalid-token".
@@ -29,8 +29,6 @@ class PkiEnrollmentToken
 {
 public:
 	static constexpr qint64 ClockLeewaySeconds = 5 * 60;
-	static constexpr qsizetype MaximumHeaderSize = 256;
-	static constexpr qsizetype Ed25519SignatureSize = 64;
 	static constexpr qint64 MaximumTime = qint64(1) << 52; // exact in a JSON double
 
 	struct Claims

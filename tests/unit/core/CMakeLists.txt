@@ -9,6 +9,11 @@ if(WITH_TESTS)
 	target_link_libraries(VeyonCryptoPrimitivesTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-crypto)
 	add_test(NAME VeyonCryptoPrimitivesTest COMMAND VeyonCryptoPrimitivesTest)
 
+	add_executable(VeyonCryptoJwsTest VeyonCryptoJwsTest.cpp)
+	set_default_target_properties(VeyonCryptoJwsTest)
+	target_link_libraries(VeyonCryptoJwsTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-crypto)
+	add_test(NAME VeyonCryptoJwsTest COMMAND VeyonCryptoJwsTest)
+
 	# Replaces the OpenSSL memory functions to check zeroisation before release. This only works
 	# before OpenSSL allocates anything, which libraries loaded with Qt Network may already do at
 	# load time, so SecureBuffer is compiled in directly instead of linking veyon-crypto.
