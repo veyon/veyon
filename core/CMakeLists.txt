@@ -222,6 +222,12 @@ set(veyoncore_SOURCES
 	src/Configuration/Store.h
 	src/Configuration/UiMapping.cpp
 	src/Configuration/UiMapping.h
+	src/pki/PkiEnrollmentClient.cpp
+	src/pki/PkiEnrollmentClient.h
+	src/pki/PkiEnrollmentClientState.cpp
+	src/pki/PkiEnrollmentClientState.h
+	src/pki/PkiEnrollmentHttpClient.cpp
+	src/pki/PkiEnrollmentHttpClient.h
 	src/pki/PkiEnrollmentProtocol.cpp
 	src/pki/PkiEnrollmentProtocol.h
 	src/pki/PkiPublicApi.h

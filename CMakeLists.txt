@@ -455,7 +455,7 @@ endif()
 # loaded in these components only, WP11f), their unit tests and the issue-log fuzzer.
 include(CheckCapabilityBoundary)
 set(VEYON_PKI_AUTHORITY_CONSUMERS veyon-service veyon-pki pki-authority PkiAuthorityTest pkiissuelog
-	veyon-pki-server PkiEnrollmentServerTest pkienrollmenttoken pkirequeststore)
+	veyon-pki-server PkiEnrollmentServerTest PkiEnrollmentClientServerTest pkienrollmenttoken pkirequeststore)
 set(VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-crypto veyon-core)
 if(NOT WITH_CORE_ONLY)
 	list(APPEND VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-master veyon-server veyon-worker veyon-service)

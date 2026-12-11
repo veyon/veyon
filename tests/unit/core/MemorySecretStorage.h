@@ -29,7 +29,7 @@ public:
 	bool writeSecret(const QString& key, const Veyon::Crypto::SecureBuffer& value) override
 	{
 		const std::lock_guard<std::mutex> guard(m_mutex);
-		if (m_failWrites)
+		if (m_failWritesOnce.removeOne(key) || m_failWrites || m_failWritesOf.contains(key))
 		{
 			return false;
 		}
@@ -86,4 +86,6 @@ public:
 	std::map<QString, Veyon::Crypto::SecureBuffer> m_secrets;
 	QStringList m_unreadable;
 	bool m_failWrites = false;
+	QStringList m_failWritesOf;
+	QStringList m_failWritesOnce; // the next write of these keys fails
 };
