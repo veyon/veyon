@@ -3,7 +3,12 @@ include(BuildVeyonApplication)
 build_veyon_application(veyon-service
 	NAME Service
 	SOURCES
-	src/main.cpp)
+	src/main.cpp
+	src/PkiEnrollmentClientService.cpp
+	src/PkiEnrollmentClientService.h)
+
+# enrollment client (06-pki.md §10): the CA host issues its own certificate locally
+target_link_libraries(veyon-service PRIVATE veyon-pki-authority)
 
 if(WITH_PKI_SERVER)
 	target_link_libraries(veyon-service PRIVATE veyon-pki-server)

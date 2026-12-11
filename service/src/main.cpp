@@ -3,8 +3,10 @@
 
 #include <QCoreApplication>
 
+#include "PkiEnrollmentClientService.h"
 #include "ProcessHardening.h"
 #include "TlsDefaultHostCertificate.h"
+#include "TlsHostCredentialInstaller.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServiceController.h"
 #include "platform/Platform.h"
@@ -46,6 +48,19 @@ int main(int argc, char** argv)
 		// before any session server asks for the host key via GetTlsHostKey (05-tls.md §2a); the
 		// servers start without TLS credentials if this fails (Optional: plain only, Required: refused)
 		(void)TlsDefaultHostCertificate::provision(VeyonCore::config());
+		{
+			// completes a certificate switch-over interrupted by a crash before any server starts
+			// (06-pki.md §9 step 4)
+			const auto lock = TlsHostCredentialInstaller::lock();
+			if (lock)
+			{
+				(void)TlsHostCredentialInstaller::recover(VeyonCore::config());
+			}
+		}
+		// obtains and renews a CA-issued host certificate once a trust bundle has been imported
+		// (06-pki.md §10); the CA host issues its own certificate locally
+		PkiEnrollmentClientService enrollmentClientService;
+		enrollmentClientService.start();
 #ifdef VEYON_WITH_PKI_SERVER
 		// listens only on the CA host (06-pki.md §6)
 		PkiEnrollmentService enrollmentService;
