@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 
 #include "Hash.h"
+#include "Jws.h"
 #include "PkiEnrollmentProtocol.h"
 
 #include <cmath>
@@ -94,14 +95,6 @@ std::optional<qint64> integerMember(const QJsonObject& object, const char* name,
 	}
 
 	return qint64(number);
-}
-
-
-
-bool isBase64UrlCharacter(char character)
-{
-	return (character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z') ||
-		(character >= '0' && character <= '9') || character == '-' || character == '_';
 }
 
 
@@ -662,38 +655,14 @@ bool PkiEnrollmentProtocol::isValidRequestId(const QString& id)
 
 QByteArray PkiEnrollmentProtocol::toBase64Url(const QByteArray& data)
 {
-	using namespace PkiEnrollmentProtocolPrivate;
-
-	return data.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+	return Veyon::Crypto::Jws::toBase64Url(data);
 }
 
 
 
 std::optional<QByteArray> PkiEnrollmentProtocol::fromBase64Url(const QByteArray& text, qsizetype maximumDecodedSize)
 {
-	using namespace PkiEnrollmentProtocolPrivate;
-
-	if (maximumDecodedSize < 0 || text.size() > (maximumDecodedSize * 4 + 2) / 3 || text.size() % 4 == 1)
-	{
-		return std::nullopt;
-	}
-
-	for (const auto character : text)
-	{
-		if (isBase64UrlCharacter(character) == false)
-		{
-			return std::nullopt;
-		}
-	}
-
-	const auto decoded = QByteArray::fromBase64(text, QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-	// canonical form only: unused trailing bits must be zero
-	if (decoded.size() > maximumDecodedSize || toBase64Url(decoded) != text)
-	{
-		return std::nullopt;
-	}
-
-	return decoded;
+	return Veyon::Crypto::Jws::fromBase64Url(text, maximumDecodedSize);
 }
 
 
@@ -755,37 +724,7 @@ bool PkiEnrollmentProtocol::isSinglePemBlock(const QByteArray& pem, const char* 
 
 bool PkiEnrollmentProtocol::isTokenSyntaxValid(const QByteArray& token)
 {
-	using namespace PkiEnrollmentProtocolPrivate;
-
-	if (token.isEmpty() || token.size() > MaximumTokenSize)
-	{
-		return false;
-	}
-
-	int separators = 0;
-	qsizetype segmentSize = 0;
-	for (const auto character : token)
-	{
-		if (character == '.')
-		{
-			if (segmentSize == 0)
-			{
-				return false;
-			}
-			++separators;
-			segmentSize = 0;
-		}
-		else if (isBase64UrlCharacter(character))
-		{
-			++segmentSize;
-		}
-		else
-		{
-			return false;
-		}
-	}
-
-	return separators == 2 && segmentSize > 0;
+	return Veyon::Crypto::Jws::isCompactSyntaxValid(token, MaximumTokenSize);
 }
 
 
