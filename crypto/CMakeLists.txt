@@ -26,6 +26,8 @@ set(veyoncrypto_SOURCES
 	src/Hkdf.h
 	src/Hmac.cpp
 	src/Hmac.h
+	src/Jws.cpp
+	src/Jws.h
 	src/LegacyRsa.cpp
 	src/LegacyRsa.h
 	src/LegacyRsaPrivateKey.cpp
