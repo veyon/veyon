@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QComboBox>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QLabel>
 #include <QTableWidget>
 #include <QtTest>
 
 #include "ConnectionSecurityInfoBar.h"
-#include "ModalDriver.h"
-#include "ConnectionSecurityStatus.h"
-#include "ObjectDirectory.h"
 #include "ConnectionSecurityPage.h"
+#include "ConnectionSecurityStatus.h"
+#include "ModalDriver.h"
+#include "ObjectDirectory.h"
 #include "PinCollectModel.h"
 #include "PinCollectTargets.h"
 #include "PinEntryDialog.h"
@@ -321,7 +321,8 @@ private Q_SLOTS:
 		const auto clientLine = QStringLiteral("Outgoing connections: %1").arg(modeText(clientModeComboBox, int(VeyonCore::TlsClientMode::Required)));
 		QVERIFY2(std::any_of(questionLines.cbegin(), questionLines.cend(), [&](const QString& line) {
 			return line.startsWith(serverLine) && line.contains(QStringLiteral("less secure"));
-		}), qPrintable(question));
+		}),
+				 qPrintable(question));
 		QVERIFY2(questionLines.contains(clientLine), qPrintable(question));
 		QVERIFY(question.contains(QStringLiteral("Bundle CA")));
 		// refused: nothing changed
@@ -672,6 +673,69 @@ private Q_SLOTS:
 		const auto expired = ConnectionSecurityStatus::hostCertificate(configuration, status, now.addSecs(120)).state;
 		QCOMPARE(expired.level, Level::Error);
 		QCOMPARE(expired.text, ConnectionSecurityStatus::tr("expired"));
+	}
+
+	// the enrollment row gives feedback while the enrollment client works (no blind waiting)
+	void statusEnrollment()
+	{
+		using Level = ConnectionSecurityStatus::Level;
+		using State = PkiEnrollmentClientState;
+		auto& configuration = VeyonCore::config();
+		const auto previousUrl = configuration.tlsEnrollmentUrl();
+		const auto now = QDateTime::currentDateTimeUtc();
+
+		// nothing configured, client inactive: no row
+		configuration.setTlsEnrollmentUrl({});
+		QCOMPARE(ConnectionSecurityStatus::enrollment(configuration, State{}, now).visible, false);
+
+		configuration.setTlsEnrollmentUrl(QStringLiteral("https://ca.school.example:11010"));
+
+		// configured, the service hasn't started yet: busy
+		auto enrollment = ConnectionSecurityStatus::enrollment(configuration, State{}, now);
+		QVERIFY(enrollment.visible);
+		QVERIFY(enrollment.busy);
+		QVERIFY(enrollment.state.text.contains(QStringLiteral("https://ca.school.example:11010")));
+
+		State state;
+		state.phase = State::Phase::Enrolling;
+		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
+		QVERIFY(enrollment.busy);
+		QCOMPARE(enrollment.state.level, Level::Normal);
+
+		state.phase = State::Phase::Pending;
+		state.pendingId = QStringLiteral("0123456789abcdef0123456789abcdef");
+		state.nextAttempt = now.addSecs(60).toSecsSinceEpoch();
+		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
+		QVERIFY(enrollment.busy);
+		QVERIFY(enrollment.state.text.contains(QStringLiteral("01234567")));
+		QVERIFY(enrollment.state.text.contains(QStringLiteral("0123456789abcdef0123")) == false);
+
+		// a failed attempt with a long backoff: warning, not busy
+		state.phase = State::Phase::Enrolling;
+		state.pendingId.clear();
+		state.lastResult = State::Result::EnrollmentClosed;
+		state.lastError = QStringLiteral("the enrollment window is closed");
+		state.nextAttempt = now.addSecs(3600).toSecsSinceEpoch();
+		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
+		QCOMPARE(enrollment.busy, false);
+		QCOMPARE(enrollment.state.level, Level::Warning);
+		QVERIFY(enrollment.state.text.contains(state.lastError));
+
+		state.phase = State::Phase::Failed;
+		QCOMPARE(ConnectionSecurityStatus::enrollment(configuration, state, now).state.level, Level::Error);
+
+		state.phase = State::Phase::Enrolled;
+		state.lastResult = State::Result::Issued;
+		state.lastContact = now.toSecsSinceEpoch();
+		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
+		QCOMPARE(enrollment.busy, false);
+		QCOMPARE(enrollment.state.level, Level::Normal);
+
+		// unreadable state file
+		enrollment = ConnectionSecurityStatus::enrollment(configuration, std::nullopt, now);
+		QCOMPARE(enrollment.state.level, Level::Warning);
+
+		configuration.setTlsEnrollmentUrl(previousUrl);
 	}
 
 	void statusCaValidity()

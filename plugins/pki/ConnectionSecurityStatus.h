@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 
 #include "TlsHostCredentials.h"
+#include "pki/PkiEnrollmentClientState.h"
 
 class VeyonConfiguration;
 
@@ -52,6 +53,21 @@ public:
 	[[nodiscard]] static Row trustAnchors(const VeyonConfiguration& configuration,
 										  const QDateTime& now = QDateTime::currentDateTimeUtc());
 	[[nodiscard]] static Row pins(const VeyonConfiguration& configuration);
+
+	struct Enrollment
+	{
+		bool visible = false; // an enrollment URL is configured or the client is active
+		Row state;
+		// the enrollment client is working (or about to): the page shows a busy indicator and
+		// refreshes more often, so that nobody waits for a minute without feedback
+		bool busy = false;
+	};
+
+	// "Enrollment": the state of the enrollment client of veyon-service (enrollment.json, 06-pki.md
+	// §10); state is std::nullopt if the file can't be read, a default state if it doesn't exist
+	[[nodiscard]] static Enrollment enrollment(const VeyonConfiguration& configuration,
+											   const std::optional<PkiEnrollmentClientState>& state,
+											   const QDateTime& now = QDateTime::currentDateTimeUtc());
 
 	// like TlsClientPolicy::hasTrustAnchor() (a CA or pins, also invalid ones), without parsing and
 	// logging on every configuration change

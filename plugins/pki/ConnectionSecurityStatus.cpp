@@ -210,7 +210,7 @@ ConnectionSecurityStatus::Row ConnectionSecurityStatus::clientMode(const VeyonCo
 
 
 ConnectionSecurityStatus::Row ConnectionSecurityStatus::trustAnchors(const VeyonConfiguration& configuration,
-															   const QDateTime& now)
+																	 const QDateTime& now)
 {
 	const auto pem = configuration.tlsCaCertificate().trimmed();
 	if (pem.isEmpty())
@@ -323,6 +323,94 @@ bool ConnectionSecurityStatus::isIssuedByConfiguredCa(const VeyonConfiguration& 
 	}
 
 	return false;
+}
+
+
+
+ConnectionSecurityStatus::Enrollment ConnectionSecurityStatus::enrollment(
+	const VeyonConfiguration& configuration, const std::optional<PkiEnrollmentClientState>& state, const QDateTime& now)
+{
+	using State = PkiEnrollmentClientState;
+
+	Enrollment enrollment;
+	const auto configured = configuration.tlsEnrollmentUrl().isEmpty() == false;
+	const auto active = state.has_value() && state->phase != State::Phase::Inactive;
+	enrollment.visible = configured || active;
+	if (enrollment.visible == false)
+	{
+		return enrollment;
+	}
+
+	if (state.has_value() == false)
+	{
+		enrollment.state = {tr("state of the enrollment unknown (can't read %1)").arg(QString::fromLatin1(State::FileName)),
+							Level::Warning};
+		return enrollment;
+	}
+
+	const auto nextAttempt = [&]() {
+		if (state->nextAttempt <= 0)
+		{
+			return QString{};
+		}
+		const auto time = QDateTime::fromSecsSinceEpoch(state->nextAttempt).toLocalTime();
+		return tr("next attempt at %1").arg(QLocale().toString(time.time(), QLocale::ShortFormat));
+	};
+	const auto withNextAttempt = [&](const QString& text) {
+		const auto next = nextAttempt();
+		return next.isEmpty() ? text : tr("%1 – %2").arg(text, next);
+	};
+	const auto lastError = state->lastError.isEmpty() ? State::resultName(state->lastResult) : state->lastError;
+
+	switch (state->phase)
+	{
+	case State::Phase::Inactive:
+		// configured, but the service hasn't picked it up yet (it checks at least once a minute and
+		// after applying the configuration)
+		enrollment.state = {tr("waiting for the Veyon Service to request a certificate from %1 (applies the configuration within a minute)")
+								.arg(configuration.tlsEnrollmentUrl())};
+		enrollment.busy = true;
+		break;
+	case State::Phase::Enrolling:
+	case State::Phase::Renewing:
+	{
+		const auto action = state->phase == State::Phase::Renewing ? tr("renewing the certificate") : tr("requesting a certificate");
+		if (state->lastResult == State::Result::None || state->lastResult == State::Result::Issued)
+		{
+			enrollment.state = {tr("%1…").arg(action)};
+			enrollment.busy = true;
+		}
+		else
+		{
+			enrollment.state = {withNextAttempt(tr("%1 failed: %2").arg(action, lastError)), Level::Warning};
+			enrollment.busy = state->nextAttempt > 0 && state->nextAttempt - now.toSecsSinceEpoch() <= 60;
+		}
+		break;
+	}
+	case State::Phase::Pending:
+		enrollment.state = {withNextAttempt(tr("waiting for the administrator to approve request %1 on the CA computer")
+												.arg(state->pendingId.left(8)))};
+		enrollment.busy = true;
+		break;
+	case State::Phase::Enrolled:
+		if (state->lastResult == State::Result::ClockSkew)
+		{
+			enrollment.state = {lastError, Level::Warning};
+		}
+		else
+		{
+			enrollment.state = {state->lastContact > 0 ? tr("certificate received on %1")
+															 .arg(QLocale().toString(QDateTime::fromSecsSinceEpoch(state->lastContact).toLocalTime(),
+																					 QLocale::ShortFormat)) :
+														 tr("certificate installed")};
+		}
+		break;
+	case State::Phase::Failed:
+		enrollment.state = {withNextAttempt(tr("failed: %1").arg(lastError)), Level::Error};
+		break;
+	}
+
+	return enrollment;
 }
 
 
