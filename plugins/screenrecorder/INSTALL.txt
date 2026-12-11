@@ -1,0 +1,40 @@
+Screen recorder plugin for Veyon 4.11.7 (Windows, 64 bit) - version 1.0.2
+==========================================================================
+
+Quick installation (teacher computer only - nothing is needed on the student computers):
+
+1. Check that your Veyon is exactly version 4.11.7 (About button in Veyon Master).
+   Veyon does not load plugins which were built for another version.
+
+2. Close Veyon Master.
+
+3. Copy  screenrecorder.dll  into  C:\Program Files\Veyon\plugins\
+   (or right-click install.cmd and choose "Run as administrator").
+
+4. Download FFmpeg for Windows (free, https://ffmpeg.org/download.html - any build which
+   includes libx264, e.g. the "essentials" build) and copy the file  ffmpeg.exe  from its
+   "bin" folder into  C:\Program Files\Veyon\
+   (if ffmpeg.exe lies next to install.cmd, the script copies it as well).
+
+5. Start Veyon Master. The toolbar has a new "Screen recording" button:
+   Start recording / Stop recording / Open recordings folder.
+   The videos are saved to the folder "Veyon" inside your Videos folder.
+   After "Stop recording" a message lists the video files which have been written.
+   If Veyon Master is started with a different account than the one logged on to Windows
+   (e.g. "Run as administrator"), the videos are saved to the Videos folder of the
+   logged-on user.
+
+Updating from an earlier version of the plugin: close Veyon Master, then replace
+screenrecorder.dll in C:\Program Files\Veyon\plugins\ with the new one. If Windows says
+the file is in use, open a command prompt as administrator and run
+   "C:\Program Files\Veyon\veyon-cli.exe" service stop
+copy the file, and run the same command with "start" instead of "stop".
+
+Settings: Veyon Configurator, page "Screen recorder".
+
+Please read README.md (a plain text file, it opens in Notepad) for usage, settings,
+limitations, troubleshooting and - importantly - what has and has not been tested.
+
+This is free software under the GNU General Public License version 2 or later (see LICENSE).
+The complete source code is in the folder "src"; BUILDING.md explains how to build it.
+It is an independent community plugin and not a product of Veyon Solutions.

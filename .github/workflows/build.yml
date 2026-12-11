@@ -21,3 +21,18 @@ jobs:
           submodules: recursive
       - run: git config --global --add safe.directory $GITHUB_WORKSPACE
       - run: .ci/linux.${{matrix.dist}}/script.sh $GITHUB_WORKSPACE /tmp
+
+  build-windows:
+    runs-on: ubuntu-latest
+    container: registry.gitlab.com/veyon/ci-mingw-w64:main
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - run: git config --global --add safe.directory $GITHUB_WORKSPACE
+      - run: .ci/windows/build.sh x86_64 create-windows-installer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win64-setup
+          path: veyon-*-win64-setup.exe
+          if-no-files-found: error

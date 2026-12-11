@@ -1,0 +1,48 @@
+name: Screen recorder plugin
+
+on:
+  pull_request:
+    paths:
+      - "SCREEN_RECORDING_SPEC.md"
+      - "plugins/screenrecorder/**"
+      - ".github/workflows/screenrecorder.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke-test:
+    strategy:
+      matrix:
+        veyon-version:
+          - "4.11.7"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install build and smoke-test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git ca-certificates curl cmake ninja-build g++ \
+            g++-mingw-w64-x86-64-posix binutils 7zip wine64
+
+      - name: Prepare the matching Veyon SDK
+        run: |
+          plugins/screenrecorder/tools/prepare-windows-sdk.sh \
+            "${{ matrix.veyon-version }}" "$RUNNER_TEMP/veyon-sdk"
+
+      - name: Build the plugin
+        run: SDK_ENV="$RUNNER_TEMP/veyon-sdk/env.sh" plugins/screenrecorder/build-windows.sh
+
+      - name: Smoke-test plugin loading with Wine
+        run: |
+          source "$RUNNER_TEMP/veyon-sdk/env.sh"
+          cp plugins/screenrecorder/dist/screenrecorder.dll "$VEYON_WIN/plugins/"
+          WINEDEBUG=-all WINEPREFIX="$RUNNER_TEMP/wine" wine64 "$VEYON_WIN/veyon-cli.exe" plugin list \
+            | tee "$RUNNER_TEMP/plugin-list.txt"
+          grep -q ScreenRecorder "$RUNNER_TEMP/plugin-list.txt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenrecorder-win64-veyon-${{ matrix.veyon-version }}
+          path: plugins/screenrecorder/dist/screenrecorder.dll
+          if-no-files-found: error

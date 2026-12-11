@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/screenrecorder" >
+        <file>screen-recorder.png</file>
+        <file>screen-recorder-active.png</file>
+        <file>media-record.png</file>
+        <file>media-stop.png</file>
+        <file>folder-videos.png</file>
+    </qresource>
+</RCC>
