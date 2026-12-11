@@ -1,0 +1,344 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+
+#include "PkiEnrollmentClientState.h"
+#include "PkiEnrollmentProtocol.h"
+#include "TlsDefaultHostCertificate.h"
+#include "TlsHostCredentials.h"
+
+#include <array>
+#include <cmath>
+#include <utility>
+
+namespace {
+
+using Phase = PkiEnrollmentClientState::Phase;
+using Result = PkiEnrollmentClientState::Result;
+using Backoff = PkiEnrollmentClientState::Backoff;
+
+// Unix seconds up to the year 9999
+constexpr qint64 MaximumTime = 253402300799;
+
+const std::array<std::pair<Phase, const char*>, 6> PhaseNames{{
+	{Phase::Inactive, "inactive"},
+	{Phase::Enrolling, "enrolling"},
+	{Phase::Pending, "pending"},
+	{Phase::Enrolled, "enrolled"},
+	{Phase::Renewing, "renewing"},
+	{Phase::Failed, "failed"},
+}};
+
+const std::array<std::pair<Result, const char*>, 17> ResultNames{{
+	{Result::None, "none"},
+	{Result::Issued, "issued"},
+	{Result::Pending, "pending"},
+	{Result::Denied, "denied"},
+	{Result::Expired, "expired"},
+	{Result::Unreachable, "unreachable"},
+	{Result::InvalidResponse, "invalid-response"},
+	{Result::InvalidCertificate, "invalid-certificate"},
+	{Result::RateLimited, "rate-limited"},
+	{Result::InvalidToken, "invalid-token"},
+	{Result::EnrollmentClosed, "enrollment-closed"},
+	{Result::BadRequest, "bad-request"},
+	{Result::NotFound, "not-found"},
+	{Result::ServerError, "server-error"},
+	{Result::NoToken, "no-token"},
+	{Result::ClockSkew, "clock-skew"},
+	{Result::LocalError, "local-error"},
+}};
+
+const std::array<std::pair<Backoff, const char*>, 5> BackoffNames{{
+	{Backoff::None, "none"},
+	{Backoff::Network, "network"},
+	{Backoff::Pending, "pending"},
+	{Backoff::Closed, "closed"},
+	{Backoff::Denied, "denied"},
+}};
+
+template<typename T, std::size_t N>
+QString nameOf(const std::array<std::pair<T, const char*>, N>& names, T value)
+{
+	for (const auto& entry : names)
+	{
+		if (entry.first == value)
+		{
+			return QString::fromLatin1(entry.second);
+		}
+	}
+	return {};
+}
+
+template<typename T, std::size_t N>
+std::optional<T> valueOf(const std::array<std::pair<T, const char*>, N>& names, const QJsonValue& value)
+{
+	if (value.isString() == false)
+	{
+		return std::nullopt;
+	}
+	for (const auto& entry : names)
+	{
+		if (value.toString() == QLatin1String(entry.second))
+		{
+			return entry.first;
+		}
+	}
+	return std::nullopt;
+}
+
+// integral JSON number in 0..maximum
+std::optional<qint64> integer(const QJsonValue& value, qint64 maximum)
+{
+	if (value.isDouble() == false)
+	{
+		return std::nullopt;
+	}
+	const auto number = value.toDouble();
+	if (std::isfinite(number) == false || number < 0 || number > double(maximum) || std::floor(number) != number)
+	{
+		return std::nullopt;
+	}
+	return qint64(number);
+}
+
+bool isLowerHex(const QString& text, qsizetype maximumSize)
+{
+	if (text.size() > maximumSize)
+	{
+		return false;
+	}
+	for (const auto c : text)
+	{
+		if ((c < QLatin1Char('0') || c > QLatin1Char('9')) && (c < QLatin1Char('a') || c > QLatin1Char('f')))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool isPrintableAscii(const QString& text)
+{
+	for (const auto c : text)
+	{
+		if (c.unicode() < 0x20 || c.unicode() > 0x7e)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+}
+
+
+
+std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const QByteArray& json)
+{
+	if (json.size() > MaximumSize)
+	{
+		return std::nullopt;
+	}
+
+	const auto object = PkiEnrollmentProtocol::parseJsonObject(json, MaximumSize);
+	if (object.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	const auto version = integer(object->value(QStringLiteral("v")), Version);
+	if (version.has_value() == false || *version != Version)
+	{
+		return std::nullopt;
+	}
+
+	PkiEnrollmentClientState state;
+	bool valid = true;
+
+	const auto readTime = [&](const char* key, qint64& target) {
+		const auto value = object->value(QLatin1String(key));
+		if (value.isUndefined())
+		{
+			return;
+		}
+		const auto time = integer(value, MaximumTime);
+		valid = valid && time.has_value();
+		target = time.value_or(0);
+	};
+
+	const auto readEnum = [&](const char* key, auto& names, auto& target) {
+		const auto value = object->value(QLatin1String(key));
+		if (value.isUndefined())
+		{
+			return;
+		}
+		const auto parsed = valueOf(names, value);
+		valid = valid && parsed.has_value();
+		if (parsed.has_value())
+		{
+			target = *parsed;
+		}
+	};
+
+	const auto readString = [&](const char* key, QString& target, qsizetype maximumSize, bool hex) {
+		const auto value = object->value(QLatin1String(key));
+		if (value.isUndefined())
+		{
+			return;
+		}
+		const auto text = value.toString();
+		valid = valid && value.isString() && text.size() <= maximumSize &&
+			(hex ? isLowerHex(text, maximumSize) : isPrintableAscii(text));
+		target = text;
+	};
+
+	readEnum("phase", PhaseNames, state.phase);
+	readTime("since", state.since);
+	readTime("lastAttempt", state.lastAttempt);
+	readTime("lastContact", state.lastContact);
+	readEnum("lastResult", ResultNames, state.lastResult);
+	readString("lastError", state.lastError, MaximumErrorSize, false);
+	readTime("nextAttempt", state.nextAttempt);
+	readEnum("backoff", BackoffNames, state.backoff);
+	readString("pendingId", state.pendingId, PkiEnrollmentProtocol::RequestIdSize, true);
+	readTime("pendingSince", state.pendingSince);
+	readString("renewalDeniedSerial", state.renewalDeniedSerial, 64, true);
+	readString("configurationHash", state.configurationHash, 64, true);
+
+	const auto attempt = object->value(QStringLiteral("attempt"));
+	if (attempt.isUndefined() == false)
+	{
+		const auto value = integer(attempt, MaximumAttempt);
+		valid = valid && value.has_value();
+		state.attempt = int(value.value_or(0));
+	}
+
+	const auto renewalDenials = object->value(QStringLiteral("renewalDenials"));
+	if (renewalDenials.isUndefined() == false)
+	{
+		const auto value = integer(renewalDenials, MaximumRenewalDenials);
+		valid = valid && value.has_value();
+		state.renewalDenials = int(value.value_or(0));
+	}
+
+	const auto pendingRenewal = object->value(QStringLiteral("pendingRenewal"));
+	if (pendingRenewal.isUndefined() == false)
+	{
+		valid = valid && pendingRenewal.isBool();
+		state.pendingRenewal = pendingRenewal.toBool();
+	}
+
+	if (valid == false ||
+		(state.pendingId.isEmpty() == false && PkiEnrollmentProtocol::isValidRequestId(state.pendingId) == false))
+	{
+		return std::nullopt;
+	}
+
+	return state;
+}
+
+
+
+QByteArray PkiEnrollmentClientState::toJson() const
+{
+	QJsonObject object{
+		{QStringLiteral("v"), Version},
+		{QStringLiteral("phase"), phaseName(phase)},
+		{QStringLiteral("since"), since},
+		{QStringLiteral("lastAttempt"), lastAttempt},
+		{QStringLiteral("lastContact"), lastContact},
+		{QStringLiteral("lastResult"), resultName(lastResult)},
+		{QStringLiteral("nextAttempt"), nextAttempt},
+		{QStringLiteral("backoff"), backoffName(backoff)},
+		{QStringLiteral("attempt"), attempt},
+	};
+
+	// only printable ASCII, so that the file always parses again
+	auto error = lastError.left(MaximumErrorSize);
+	for (auto& c : error)
+	{
+		if (c.unicode() < 0x20 || c.unicode() > 0x7e)
+		{
+			c = QLatin1Char('?');
+		}
+	}
+	if (error.isEmpty() == false)
+	{
+		object[QStringLiteral("lastError")] = error;
+	}
+	if (pendingId.isEmpty() == false)
+	{
+		object[QStringLiteral("pendingId")] = pendingId;
+		object[QStringLiteral("pendingSince")] = pendingSince;
+		object[QStringLiteral("pendingRenewal")] = pendingRenewal;
+	}
+	if (renewalDeniedSerial.isEmpty() == false)
+	{
+		object[QStringLiteral("renewalDeniedSerial")] = renewalDeniedSerial;
+		object[QStringLiteral("renewalDenials")] = renewalDenials;
+	}
+	if (configurationHash.isEmpty() == false)
+	{
+		object[QStringLiteral("configurationHash")] = configurationHash;
+	}
+
+	return QJsonDocument(object).toJson(QJsonDocument::Indented);
+}
+
+
+
+QString PkiEnrollmentClientState::filePath(const VeyonConfiguration& configuration)
+{
+	return QFileInfo(TlsHostCredentials::certificateFilePath(configuration)).absolutePath() + QLatin1Char('/') +
+		QLatin1String(FileName);
+}
+
+
+
+std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::load(const QString& path)
+{
+	QFile file(path);
+	if (file.exists() == false)
+	{
+		return PkiEnrollmentClientState{};
+	}
+	if (file.open(QFile::ReadOnly) == false)
+	{
+		return std::nullopt;
+	}
+	const auto json = file.read(MaximumSize + 1);
+	return fromJson(json);
+}
+
+
+
+bool PkiEnrollmentClientState::save(const QString& path) const
+{
+	return TlsDefaultHostCertificate::writeCertificateFile(path, toJson());
+}
+
+
+
+QString PkiEnrollmentClientState::phaseName(Phase phase)
+{
+	return nameOf(PhaseNames, phase);
+}
+
+
+
+QString PkiEnrollmentClientState::resultName(Result result)
+{
+	return nameOf(ResultNames, result);
+}
+
+
+
+QString PkiEnrollmentClientState::backoffName(Backoff backoff)
+{
+	return nameOf(BackoffNames, backoff);
+}

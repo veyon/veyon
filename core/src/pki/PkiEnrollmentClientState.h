@@ -1,0 +1,104 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include <QByteArray>
+#include <QString>
+
+#include "VeyonCore.h"
+
+#include <optional>
+
+class VeyonConfiguration;
+
+// State of the enrollment client of this host (06-pki.md §3, §10, WP11e): enrollment.json next to the
+// host certificate file (default /var/lib/veyon/tls/enrollment.json,
+// %ProgramData%\Veyon\tls\enrollment.json), written by veyon-service, readable by everyone (no
+// secrets: the pending request id only allows polling the state and fetching the public
+// certificate), for the configurator status (09-ui.md §2.1) and the scheduling across restarts.
+// Strict parser (fuzz target pkienrollmentstate): unknown members are ignored, known members must
+// have the documented type and range.
+class VEYON_CORE_EXPORT PkiEnrollmentClientState
+{
+public:
+	static constexpr int Version = 1;
+	static constexpr qsizetype MaximumSize = 16 * 1024;
+	static constexpr qsizetype MaximumErrorSize = 256;
+	static constexpr int MaximumAttempt = 64;
+	static constexpr int MaximumRenewalDenials = 2;
+	static constexpr auto FileName = "enrollment.json";
+
+	enum class Phase {
+		Inactive,  // not configured or TLS/ServerMode Disabled
+		Enrolling, // no usable CA-issued certificate, requesting one
+		Pending,   // waiting for an approval (pendingId)
+		Enrolled,  // usable CA-issued certificate, nothing due
+		Renewing,  // renewal due
+		Failed,	   // local error (secret store, files); retried
+	};
+
+	// what the last attempt resulted in (for display), see resultName()
+	enum class Result {
+		None,
+		Issued,
+		Pending,
+		Denied,
+		Expired,
+		Unreachable,
+		InvalidResponse,
+		InvalidCertificate,
+		RateLimited,
+		InvalidToken,
+		EnrollmentClosed,
+		BadRequest,
+		NotFound,
+		ServerError,
+		NoToken,
+		ClockSkew,
+		LocalError,
+	};
+
+	// how the delay of the next attempt grows (06-pki.md §10, maintainer decisions Q2/Q3 of WP11e)
+	enum class Backoff {
+		None,
+		Network, // 60 s doubling to 15 min
+		Pending, // 60 s doubling to 15 min
+		Closed,	 // 60 s doubling to 1 h
+		Denied,	 // 15 min doubling to 24 h
+	};
+
+	Phase phase = Phase::Inactive;
+	qint64 since = 0;		// Unix seconds of the last phase change
+	qint64 lastAttempt = 0; // last contact attempt with the enrollment server (or the local CA)
+	qint64 lastContact = 0; // last answer of the enrollment server
+	Result lastResult = Result::None;
+	QString lastError;		// short English text, no secrets
+	qint64 nextAttempt = 0; // 0: as soon as possible
+	Backoff backoff = Backoff::None;
+	int attempt = 0;   // consecutive attempts with the same backoff
+	QString pendingId; // PkiEnrollmentProtocol::isValidRequestId()
+	qint64 pendingSince = 0;
+	bool pendingRenewal = false; // pendingId belongs to a renewal (06-pki.md §9, WP11d decision Q5)
+	// serial (normalised hex) of the installed certificate whose renewal was denied, and how often in
+	// a row: renewed once more with a fresh challenge, then enrolled instead (06-pki.md §10)
+	QString renewalDeniedSerial;
+	int renewalDenials = 0; // 0..MaximumRenewalDenials
+	// SHA-256 (hex, first 32 digits) over TLS/Enrollment/Url, the token and TLS/CaCertificate:
+	// a change resets the backoff (06-pki.md §10)
+	QString configurationHash;
+
+	[[nodiscard]] static std::optional<PkiEnrollmentClientState> fromJson(const QByteArray& json);
+	QByteArray toJson() const;
+
+	// enrollment.json in the directory of the host certificate file
+	static QString filePath(const VeyonConfiguration& configuration);
+	// default state if the file does not exist; std::nullopt if it can't be read or parsed
+	[[nodiscard]] static std::optional<PkiEnrollmentClientState> load(const QString& path);
+	// atomic, mode 0644, same directory checks as the host certificate file
+	[[nodiscard]] bool save(const QString& path) const;
+
+	static QString phaseName(Phase phase);
+	static QString resultName(Result result);
+	static QString backoffName(Backoff backoff);
+};

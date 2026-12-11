@@ -1,0 +1,1235 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QFile>
+#include <QFileInfo>
+#include <QHostAddress>
+#include <QHostInfo>
+#include <QRandomGenerator>
+
+#include "CertificateRequest.h"
+#include "CryptoError.h"
+#include "Hash.h"
+#include "PkiEnrollmentClient.h"
+#include "PrivateKey.h"
+#include "SecretStore.h"
+#include "TlsConfiguration.h"
+#include "TlsDefaultHostCertificate.h"
+#include "TlsHostCredentialInstaller.h"
+#include "TlsHostCredentials.h"
+#include "TlsPeerVerifier.h"
+#include "VeyonConfiguration.h"
+
+#include <algorithm>
+
+using Veyon::Crypto::Certificate;
+using Veyon::Crypto::CertificateRequest;
+using Veyon::Crypto::KeyAlgorithm;
+using Veyon::Crypto::PrivateKey;
+using Protocol = PkiEnrollmentProtocol;
+using Phase = PkiEnrollmentClientState::Phase;
+using Result = PkiEnrollmentClientState::Result;
+using Backoff = PkiEnrollmentClientState::Backoff;
+
+namespace {
+
+std::optional<Certificate> leafOf(const QByteArray& certificateChainPem)
+{
+	const auto chain = Certificate::chainFromPem(certificateChainPem);
+	if (chain.has_value() == false || chain->isEmpty())
+	{
+		return std::nullopt;
+	}
+	return chain->constFirst();
+}
+
+QString normalizedSerial(const Certificate& certificate)
+{
+	return TlsClientPolicy::normalizedSerialNumber(certificate.serialNumberHex());
+}
+
+}
+
+
+
+PkiEnrollmentClient::PkiEnrollmentClient(const Dependencies& dependencies) :
+	m_dependencies(dependencies)
+{
+	if (m_dependencies.clock == nullptr)
+	{
+		m_dependencies.clock = []() { return QDateTime::currentDateTimeUtc(); };
+	}
+	if (m_dependencies.random == nullptr)
+	{
+		m_dependencies.random = []() { return QRandomGenerator::global()->generateDouble(); };
+	}
+	if (m_dependencies.hostName == nullptr)
+	{
+		m_dependencies.hostName = &PkiEnrollmentClient::defaultHostName;
+	}
+}
+
+
+
+qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool force)
+{
+	m_now = m_dependencies.clock().toUTC();
+
+	// the file is re-read so that changes of another process (`veyon-cli tls enroll`, WP11f) are
+	// taken over; the state of this instance is kept if the file is unchanged since it was last read
+	// or written (also if it can't be written)
+	const auto stateFilePath = State::filePath(configuration);
+	const auto loadedState = State::load(stateFilePath);
+	if (loadedState.has_value())
+	{
+		const auto fileJson = loadedState->toJson();
+		if (m_hasState == false || fileJson != m_fileJson)
+		{
+			m_state = *loadedState;
+		}
+		m_fileJson = fileJson;
+		m_stateFileWarningLogged = false;
+	}
+	else
+	{
+		if (m_stateFileWarningLogged == false)
+		{
+			vWarning() << "tls: enrollment: can't read" << stateFilePath << (m_hasState ? "" : "- starting over");
+			m_stateFileWarningLogged = true;
+		}
+		if (m_hasState == false)
+		{
+			m_state = {};
+		}
+		m_fileJson.clear();
+	}
+	m_hasState = true;
+
+	if (TlsConfiguration::serverMode(configuration) == VeyonCore::TlsServerMode::Disabled)
+	{
+		setPhase(Phase::Inactive);
+		setResult(Result::None, QStringLiteral("TLS is disabled"));
+		return inactive(configuration);
+	}
+
+	if (m_dependencies.localAuthority)
+	{
+		const auto isCaHost = m_dependencies.localAuthority->isCaHost();
+		if (isCaHost.has_value() == false)
+		{
+			// fail closed: the CA host must never enroll at another server
+			setPhase(Phase::Failed);
+			setResult(Result::LocalError, QStringLiteral("can't tell whether this is the CA host"));
+			if (force || isDue())
+			{
+				retryAfter(Backoff::Network);
+			}
+			return save(configuration);
+		}
+		if (*isCaHost)
+		{
+			return localStep(configuration, force);
+		}
+	}
+
+	const auto url = PkiEnrollmentHttpClient::parseUrl(configuration.tlsEnrollmentUrl());
+	const auto caCertificatesPem = configuration.tlsCaCertificate().trimmed().toUtf8();
+	const auto caCertificates = caCertificatesPem.isEmpty() ? std::nullopt : TlsClientPolicy::parseCaCertificates(caCertificatesPem);
+	if (caCertificates.has_value() == false || url.has_value() == false)
+	{
+		setPhase(Phase::Inactive);
+		setResult(Result::None, caCertificates.has_value() ? QStringLiteral("no valid enrollment URL") : QStringLiteral("no valid CA certificate"));
+		if (m_state.pendingId.isEmpty() == false)
+		{
+			clearPending();
+			dropNextKey();
+		}
+		return inactive(configuration);
+	}
+
+	// a new trust bundle (URL, token or CA) means a new attempt right away (06-pki.md §10)
+	const auto token = readToken(configuration);
+	QByteArray hashInput = configuration.tlsEnrollmentUrl().toUtf8();
+	hashInput += '\n';
+	auto tokenBytes = token.has_value() ? token->toUnprotectedByteArray() : QByteArray{};
+	hashInput += tokenBytes;
+	tokenBytes.fill(0);
+	hashInput += '\n';
+	hashInput += caCertificatesPem;
+	const auto hash = Veyon::Crypto::Hash::sha256(hashInput);
+	hashInput.fill(0);
+	const auto configurationHash = hash.has_value() ? QString::fromLatin1(hash->toHex().left(32)) : QString{};
+	// a token that exists but can't be read right now (transient SecretStore error) changes nothing
+	auto tokenUnreadable = false;
+	if (token.has_value() == false && configuration.tlsEnrollmentToken().isValid())
+	{
+		const auto exists = SecretStore::exists(configuration.tlsEnrollmentToken().key());
+		tokenUnreadable = exists.has_value() == false || *exists;
+	}
+	if (tokenUnreadable == false && configurationHash != m_state.configurationHash)
+	{
+		// a request at the previous server (or with the previous token) is given up
+		if (m_state.pendingId.isEmpty() == false)
+		{
+			vInfo() << "tls: enrollment: trust bundle changed, giving up request" << qUtf8Printable(shortId(m_state.pendingId));
+			clearPending();
+			dropNextKey();
+		}
+		m_state.configurationHash = configurationHash;
+		m_state.backoff = Backoff::None;
+		m_state.attempt = 0;
+		force = true;
+	}
+
+	if (force == false && isDue() == false)
+	{
+		return save(configuration);
+	}
+
+	auto policy = PkiEnrollmentHttpClient::serverPolicy(configuration);
+	policy.caCertificates = *caCertificates;
+
+	Installed installed;
+	{
+		const auto lock = TlsHostCredentialInstaller::lock();
+		if (lock == nullptr ||
+			TlsHostCredentialInstaller::recover(configuration) == TlsHostCredentialInstaller::Recovery::Failed)
+		{
+			setPhase(Phase::Failed);
+			setResult(Result::LocalError, QStringLiteral("can't access the host credentials"));
+			retryAfter(Backoff::Network);
+			return save(configuration);
+		}
+		installed = classify(configuration, policy, m_now);
+	}
+
+	if (installed.localError)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't access the host credentials"));
+		retryAfter(Backoff::Network);
+		return save(configuration);
+	}
+
+	if (installed.action == Action::None)
+	{
+		// a request of an earlier attempt (e.g. installed by `veyon-cli tls enroll` meanwhile)
+		if (m_state.pendingId.isEmpty() == false)
+		{
+			clearPending();
+			dropNextKey();
+		}
+		m_state.renewalDeniedSerial.clear();
+		m_state.renewalDenials = 0;
+		setPhase(Phase::Enrolled);
+		setEnrolledResult(installed);
+		m_state.backoff = Backoff::None;
+		m_state.attempt = 0;
+		m_state.nextAttempt = installed.nextCheck.toSecsSinceEpoch();
+		return save(configuration);
+	}
+
+	const auto isRenewal = installed.action == Action::Renew;
+	const auto renewedSerial = installed.leaf.has_value() ? normalizedSerial(*installed.leaf) : QString{};
+	if (m_state.pendingId.isEmpty() == false && m_state.pendingRenewal != isRenewal)
+	{
+		clearPending();
+		dropNextKey();
+	}
+
+	m_state.lastAttempt = m_now.toSecsSinceEpoch();
+
+	if (m_state.pendingId.isEmpty() == false)
+	{
+		poll(configuration, *url, policy, renewedSerial);
+	}
+	else if (isRenewal)
+	{
+		renew(configuration, *url, policy, *installed.leaf);
+	}
+	else
+	{
+		enroll(configuration, *url, policy);
+	}
+
+	return save(configuration);
+}
+
+
+
+qint64 PkiEnrollmentClient::localStep(const VeyonConfiguration& configuration, bool force)
+{
+	auto& authority = *m_dependencies.localAuthority;
+
+	clearPending();
+	m_state.configurationHash.clear();
+
+	if (force == false && isDue() == false)
+	{
+		return save(configuration);
+	}
+
+	const auto caCertificate = authority.caCertificate();
+	const auto revokedSerials = authority.revokedSerials(configuration.tlsRevokedSerials());
+	if (caCertificate.has_value() == false || revokedSerials.has_value() == false)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't read the CA: %1").arg(authority.lastError()));
+		retryAfter(Backoff::Network);
+		return save(configuration);
+	}
+
+	// the certificate must be one of this CA (the enrollment listener uses it, 06-pki.md §6)
+	TlsClientPolicy policy;
+	policy.mode = VeyonCore::TlsClientMode::Required;
+	policy.ipTargetPolicy = VeyonCore::TlsIpTargetPolicy::RequireIpSan;
+	policy.caCertificates = {*caCertificate};
+	for (const auto& serial : *revokedSerials)
+	{
+		const auto normalized = TlsClientPolicy::normalizedSerialNumber(serial);
+		if (normalized.isEmpty() == false)
+		{
+			policy.revokedSerials.append(normalized);
+		}
+	}
+
+	Installed installed;
+	{
+		const auto lock = TlsHostCredentialInstaller::lock();
+		if (lock == nullptr ||
+			TlsHostCredentialInstaller::recover(configuration) == TlsHostCredentialInstaller::Recovery::Failed)
+		{
+			setPhase(Phase::Failed);
+			setResult(Result::LocalError, QStringLiteral("can't access the host credentials"));
+			retryAfter(Backoff::Network);
+			return save(configuration);
+		}
+		installed = classify(configuration, policy, m_now);
+	}
+
+	if (installed.localError)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't access the host credentials"));
+		retryAfter(Backoff::Network);
+		return save(configuration);
+	}
+
+	if (installed.action == Action::None)
+	{
+		m_localChain.clear();
+		setPhase(Phase::Enrolled);
+		setEnrolledResult(installed);
+		m_state.backoff = Backoff::None;
+		m_state.attempt = 0;
+		m_state.nextAttempt = installed.nextCheck.toSecsSinceEpoch();
+		return save(configuration);
+	}
+
+	setPhase(installed.action == Action::Renew ? Phase::Renewing : Phase::Enrolling);
+	m_state.lastAttempt = m_now.toSecsSinceEpoch();
+
+	// a new key like on every other host (maintainer decision Q1); a chain issued in an earlier step
+	// whose installation failed is installed first instead of issuing another one (issue log)
+	auto chain = m_localChain.isEmpty() ? std::optional<QByteArray>{} : std::optional<QByteArray>(m_localChain);
+	if (chain.has_value() == false)
+	{
+		const auto key = nextKey();
+		chain = key.has_value() ? authority.issueLocalHostCertificate(configuration, &*key) : std::nullopt;
+		if (chain.has_value() == false)
+		{
+			setPhase(Phase::Failed);
+			setResult(Result::LocalError, QStringLiteral("can't issue the local host certificate: %1").arg(authority.lastError()));
+			retryAfter(Backoff::Network);
+			return save(configuration);
+		}
+	}
+
+	if (install(configuration, *chain, policy, true) == false)
+	{
+		// kept for the next step unless it doesn't fit; with the long backoff, so that a persistent
+		// local error doesn't fill the issue log
+		m_localChain = m_state.lastResult == Result::InvalidCertificate ? QByteArray{} : *chain;
+		if (m_localChain.isEmpty())
+		{
+			dropNextKey();
+		}
+		setPhase(Phase::Failed);
+		retryAfter(Backoff::Denied);
+		return save(configuration);
+	}
+	m_localChain.clear();
+
+	const auto leaf = leafOf(*chain);
+	vInfo() << "tls: enrollment: installed the local host certificate" << (leaf ? normalizedSerial(*leaf) : QString{})
+			<< "valid until" << (leaf ? leaf->notAfter().toString(Qt::ISODate) : QString{});
+	setPhase(Phase::Enrolled);
+	setResult(Result::Issued);
+	m_state.backoff = Backoff::None;
+	m_state.attempt = 0;
+	retryIn(1);
+	return save(configuration);
+}
+
+
+
+PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfiguration& configuration,
+															 const TlsClientPolicy& policy, const QDateTime& now)
+{
+	Installed installed;
+	installed.action = Action::Enroll;
+
+	const auto status = TlsHostCredentials::status(configuration, now);
+	if (status.keyChecked == false)
+	{
+		installed.localError = true;
+		return installed;
+	}
+	if (TlsHostCredentials::isUsable(status.error) == false || status.kind != TlsHostCredentials::CertificateKind::CaIssued)
+	{
+		return installed;
+	}
+
+	QByteArray certificateChainPem;
+	if (TlsHostCredentials::readCertificateFile(status.certificateFilePath, certificateChainPem) !=
+		TlsHostCredentials::FileState::Readable)
+	{
+		return installed;
+	}
+	const auto leaf = leafOf(certificateChainPem);
+	if (leaf.has_value() == false)
+	{
+		return installed;
+	}
+
+	// chain, CA and revocation at a time within the validity period of the leaf; the period itself
+	// is decided below
+	const auto verificationTime = std::clamp(now, leaf->notBefore(), leaf->notAfter());
+	QString reason;
+	if (isAcceptableChain(certificateChainPem, leaf->publicKey(), policy, verificationTime, &reason) == false)
+	{
+		vDebug() << "tls: enrollment: the installed host certificate is not usable:" << reason;
+		return installed;
+	}
+
+	installed.leaf = leaf;
+
+	if (now.toSecsSinceEpoch() > leaf->notAfter().toSecsSinceEpoch() + RenewalGraceSeconds ||
+		(normalizedSerial(*leaf) == m_state.renewalDeniedSerial && m_state.renewalDenials >= State::MaximumRenewalDenials))
+	{
+		return installed;
+	}
+
+	if (now.toSecsSinceEpoch() < leaf->notBefore().toSecsSinceEpoch() - ClockToleranceSeconds)
+	{
+		installed.action = Action::None;
+		installed.clockSkew = true;
+		installed.nextCheck = now.addSecs(ClockSkewCheckSeconds);
+		return installed;
+	}
+
+	const auto renewal = renewalTime(*leaf, TlsConfiguration::enrollmentRenewBeforeDays(configuration));
+	if (now >= renewal)
+	{
+		installed.action = Action::Renew;
+		return installed;
+	}
+
+	installed.action = Action::None;
+	installed.nextCheck = std::min(renewal, now.addSecs(EnrolledCheckSeconds));
+	return installed;
+}
+
+
+
+void PkiEnrollmentClient::enroll(const VeyonConfiguration& configuration, const PkiEnrollmentHttpClient::Url& url,
+								 const TlsClientPolicy& policy)
+{
+	setPhase(Phase::Enrolling);
+
+	const auto token = readToken(configuration);
+	auto tokenBytes = token.has_value() ? token->toUnprotectedByteArray() : QByteArray{};
+	if (Protocol::isTokenSyntaxValid(tokenBytes) == false)
+	{
+		tokenBytes.fill(0);
+		setResult(Result::NoToken, QStringLiteral("no valid enrollment token"));
+		retryAfter(Backoff::Closed);
+		return;
+	}
+
+	const auto hostName = m_dependencies.hostName();
+	if (hostName.isEmpty())
+	{
+		setResult(Result::LocalError, QStringLiteral("no valid host name"));
+		retryAfter(Backoff::Closed);
+		return;
+	}
+
+	const auto key = nextKey();
+	const auto certificateRequest = key.has_value() ? CertificateRequest::create(*key, commonName(hostName)) : std::nullopt;
+	if (certificateRequest.has_value() == false)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't create a key and a certificate request"));
+		retryAfter(Backoff::Network);
+		return;
+	}
+
+	Protocol::EnrollRequest request;
+	request.token = std::move(tokenBytes);
+	request.hostname = hostName;
+	request.csr = certificateRequest->toPem();
+
+	auto body = request.toJson();
+	const auto result = m_dependencies.transport->exchange(configuration, url, {"POST", Protocol::EnrollPath, body});
+	body.fill(0);
+	request.token.fill(0);
+
+	handleResponse(configuration, result, Protocol::Endpoint::Enroll, policy, {});
+}
+
+
+
+void PkiEnrollmentClient::renew(const VeyonConfiguration& configuration, const PkiEnrollmentHttpClient::Url& url,
+								const TlsClientPolicy& policy, const Certificate& leaf)
+{
+	setPhase(Phase::Renewing);
+
+	std::optional<PrivateKey> currentKey;
+	{
+		const auto lock = TlsHostCredentialInstaller::lock();
+		const auto currentKeyDer = lock ? SecretStore::read(TlsHostCredentials::PrivateKeySecret) : std::nullopt;
+		currentKey = currentKeyDer.has_value() ? PrivateKey::fromPkcs8Der(*currentKeyDer) : std::nullopt;
+	}
+	const auto key = nextKey();
+	const auto certificateRequest = key.has_value() ? CertificateRequest::create(*key, commonName(m_dependencies.hostName())) : std::nullopt;
+	if (currentKey.has_value() == false || certificateRequest.has_value() == false)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't read the host key or create a certificate request"));
+		retryAfter(Backoff::Network);
+		return;
+	}
+
+	const auto challengeResult = m_dependencies.transport->exchange(configuration, url, {"GET", Protocol::ChallengePath});
+	if (handleFailure(challengeResult, Protocol::Endpoint::Renew))
+	{
+		return;
+	}
+
+	const auto challengeObject = Protocol::parseJsonObject(challengeResult.response.body, Protocol::MaximumResponseBodySize);
+	const auto challenge = challengeObject.has_value() ? Protocol::ChallengeResponse::fromJson(*challengeObject) : std::nullopt;
+	const auto message = challenge.has_value() ? Protocol::renewalSignatureMessage(challenge->nonce, certificateRequest->toDer(), leaf.toDer()) : std::nullopt;
+	if (message.has_value() == false)
+	{
+		setResult(Result::InvalidResponse, QStringLiteral("invalid challenge"));
+		retryAfter(Backoff::Network);
+		return;
+	}
+
+	const auto signature = currentKey->sign(*message);
+	if (signature.has_value() == false)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't sign the renewal request"));
+		retryAfter(Backoff::Network);
+		return;
+	}
+
+	Protocol::RenewRequest request;
+	request.certificate = leaf.toPem();
+	request.csr = certificateRequest->toPem();
+	request.nonce = challenge->nonce;
+	request.signature = *signature;
+
+	const auto result = m_dependencies.transport->exchange(configuration, url, {"POST", Protocol::RenewPath, request.toJson()});
+	handleResponse(configuration, result, Protocol::Endpoint::Renew, policy, normalizedSerial(leaf));
+}
+
+
+
+void PkiEnrollmentClient::poll(const VeyonConfiguration& configuration, const PkiEnrollmentHttpClient::Url& url,
+							   const TlsClientPolicy& policy, const QString& renewedSerial)
+{
+	setPhase(Phase::Pending);
+
+	const auto result = m_dependencies.transport->exchange(
+		configuration, url, {"GET", Protocol::requestPath(m_state.pendingId).toLatin1()});
+	handleResponse(configuration, result, Protocol::Endpoint::Request, policy, renewedSerial);
+}
+
+
+
+bool PkiEnrollmentClient::handleFailure(const PkiEnrollmentHttpClient::Result& result, Protocol::Endpoint endpoint)
+{
+	using Error = PkiEnrollmentHttpClient::Error;
+
+	if (result.error != Error::None)
+	{
+		setResult(result.error == Error::InvalidResponse ? Result::InvalidResponse : Result::Unreachable,
+				  result.errorString);
+		retryAfter(Backoff::Network);
+		return true;
+	}
+
+	m_state.lastContact = m_now.toSecsSinceEpoch();
+
+	const auto& response = result.response;
+	if (response.statusCode == 200)
+	{
+		return false;
+	}
+
+	const auto object = Protocol::parseJsonObject(response.body, Protocol::MaximumResponseBodySize);
+	const auto code = object.has_value() ? Protocol::parseErrorDocument(*object) : std::nullopt;
+
+	if (response.statusCode == 429 || code == Protocol::ErrorCode::RateLimited)
+	{
+		setResult(Result::RateLimited, QStringLiteral("rate limited by the enrollment server"));
+		if (response.retryAfterSeconds.has_value())
+		{
+			// never earlier than asked for; the backoff of the previous attempts stays
+			const auto delay = std::clamp<qint64>(*response.retryAfterSeconds, MinimumRetryAfterSeconds, MaximumRetryAfterSeconds);
+			retryIn(delay + qint64(double(delay) * Jitter * std::clamp(m_dependencies.random(), 0.0, 1.0)));
+		}
+		else
+		{
+			retryAfter(Backoff::Network);
+		}
+		return true;
+	}
+
+	if (code == Protocol::ErrorCode::NotFound && endpoint == Protocol::Endpoint::Request)
+	{
+		// unknown or removed request: like denied, a new request with a new key
+		return false;
+	}
+
+	if (code.has_value())
+	{
+		switch (*code)
+		{
+		case Protocol::ErrorCode::InvalidToken:
+			setResult(Result::InvalidToken, QStringLiteral("the enrollment token was refused"));
+			retryAfter(Backoff::Closed);
+			return true;
+		case Protocol::ErrorCode::EnrollmentClosed:
+			setResult(Result::EnrollmentClosed, QStringLiteral("enrollment is closed"));
+			retryAfter(Backoff::Closed);
+			return true;
+		case Protocol::ErrorCode::Internal:
+			setResult(Result::ServerError, QStringLiteral("internal error of the enrollment server"));
+			retryAfter(Backoff::Network);
+			return true;
+		case Protocol::ErrorCode::NotFound:
+			setResult(Result::NotFound, QStringLiteral("not found"));
+			retryAfter(Backoff::Closed);
+			return true;
+		case Protocol::ErrorCode::BadRequest:
+		case Protocol::ErrorCode::Forbidden:
+		case Protocol::ErrorCode::TooLarge:
+		case Protocol::ErrorCode::RateLimited:
+			break;
+		}
+		setResult(Result::BadRequest, QStringLiteral("request refused (%1)").arg(Protocol::errorCodeName(*code)));
+		retryAfter(Backoff::Closed);
+		return true;
+	}
+
+	if (response.statusCode >= 500)
+	{
+		setResult(Result::ServerError, QStringLiteral("HTTP status %1").arg(response.statusCode));
+		retryAfter(Backoff::Network);
+	}
+	else if (response.statusCode == 413 || response.statusCode == 414 || response.statusCode == 431 ||
+			 response.statusCode == 400)
+	{
+		// limits of QHttpServer (bare response without error document)
+		setResult(Result::BadRequest, QStringLiteral("HTTP status %1").arg(response.statusCode));
+		retryAfter(Backoff::Closed);
+	}
+	else
+	{
+		setResult(Result::InvalidResponse, QStringLiteral("HTTP status %1").arg(response.statusCode));
+		retryAfter(Backoff::Network);
+	}
+	return true;
+}
+
+
+
+void PkiEnrollmentClient::handleResponse(const VeyonConfiguration& configuration,
+										 const PkiEnrollmentHttpClient::Result& result, Protocol::Endpoint endpoint,
+										 const TlsClientPolicy& policy, const QString& renewedSerial)
+{
+	if (handleFailure(result, endpoint))
+	{
+		return;
+	}
+
+	const auto isRenewal = endpoint == Protocol::Endpoint::Renew ||
+		(endpoint == Protocol::Endpoint::Request && m_state.pendingRenewal);
+
+	std::optional<Protocol::IssuanceResponse> response;
+	if (result.response.statusCode == 200)
+	{
+		const auto object = Protocol::parseJsonObject(result.response.body, Protocol::MaximumResponseBodySize);
+		response = object.has_value() ? Protocol::IssuanceResponse::fromJson(*object, endpoint) : std::nullopt;
+		if (response.has_value() == false)
+		{
+			setResult(Result::InvalidResponse, QStringLiteral("invalid response"));
+			retryAfter(Backoff::Network);
+			return;
+		}
+	}
+	else
+	{
+		// 404 for a pending request
+		response = Protocol::IssuanceResponse{};
+		response->state = Protocol::State::Expired;
+	}
+
+	switch (response->state)
+	{
+	case Protocol::State::Issued:
+		if (install(configuration, response->certificateChain, policy, true) == false)
+		{
+			// the server returns the same chain for 7 days; nothing is dropped
+			retryAfter(Backoff::Network);
+			return;
+		}
+		clearPending();
+		m_state.renewalDeniedSerial.clear();
+		m_state.renewalDenials = 0;
+		setPhase(Phase::Enrolled);
+		setResult(Result::Issued);
+		m_state.backoff = Backoff::None;
+		m_state.attempt = 0;
+		// the next step classifies the new certificate and schedules its renewal
+		retryIn(1);
+		return;
+
+	case Protocol::State::Pending:
+		if (endpoint != Protocol::Endpoint::Request)
+		{
+			m_state.pendingId = response->id;
+			m_state.pendingSince = m_now.toSecsSinceEpoch();
+			m_state.pendingRenewal = endpoint == Protocol::Endpoint::Renew;
+			vInfo() << "tls: enrollment:" << (m_state.pendingRenewal ? "renewal" : "request") << "pending, id"
+					<< qUtf8Printable(shortId(m_state.pendingId));
+		}
+		setPhase(Phase::Pending);
+		setResult(Result::Pending);
+		retryAfter(Backoff::Pending);
+		return;
+
+	case Protocol::State::Denied:
+	case Protocol::State::Expired:
+		break;
+	}
+
+	const auto denied = response->state == Protocol::State::Denied;
+	const auto deniedResult = denied ? Result::Denied : (result.response.statusCode == 200 ? Result::Expired : Result::NotFound);
+	// the CA certifies a key only once (WP11c review): a new request always comes with a new key
+	clearPending();
+	dropNextKey();
+
+	if (isRenewal && renewedSerial.isEmpty() == false)
+	{
+		if (m_state.renewalDeniedSerial != renewedSerial)
+		{
+			m_state.renewalDeniedSerial = renewedSerial;
+			m_state.renewalDenials = 0;
+		}
+		// a renewal request an administrator denied (GET /requests/<id>) is final; a direct refusal of
+		// POST /renew is tried once more
+		m_state.renewalDenials = endpoint == Protocol::Endpoint::Renew ?
+			std::min(m_state.renewalDenials + 1, State::MaximumRenewalDenials) :
+			State::MaximumRenewalDenials;
+		setPhase(Phase::Renewing);
+		if (m_state.renewalDenials < State::MaximumRenewalDenials)
+		{
+			// e.g. the nonce got lost by a restart of the CA host's service: once more with a fresh
+			// challenge
+			setResult(deniedResult, QStringLiteral("renewal refused, retrying once"));
+			retryAfter(Backoff::Network);
+			return;
+		}
+		// enroll instead of renewing this certificate (it may be superseded or revoked); right away,
+		// the current certificate stays in use meanwhile
+		setResult(deniedResult, QStringLiteral("renewal refused again, enrolling with a new key"));
+		m_state.backoff = Backoff::None;
+		m_state.attempt = 0;
+		retryIn(1);
+		return;
+	}
+
+	setPhase(Phase::Enrolling);
+	setResult(deniedResult, QStringLiteral("request refused, retrying with a new key later"));
+	retryAfter(Backoff::Denied);
+}
+
+
+
+bool PkiEnrollmentClient::install(const VeyonConfiguration& configuration, const QByteArray& certificateChainPem,
+								  const TlsClientPolicy& policy, bool nextKey)
+{
+	const auto lock = TlsHostCredentialInstaller::lock();
+	if (lock == nullptr)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't lock the host credentials"));
+		return false;
+	}
+
+	const auto keySecret = nextKey ? TlsHostCredentialInstaller::NextPrivateKeySecret : TlsHostCredentials::PrivateKeySecret;
+	const auto keyDer = SecretStore::read(keySecret);
+	const auto key = keyDer.has_value() ? PrivateKey::fromPkcs8Der(*keyDer) : std::nullopt;
+
+	QString reason;
+	if (key.has_value() == false ||
+		isAcceptableChain(certificateChainPem, key->publicKey(), policy, m_now, &reason) == false)
+	{
+		vWarning() << "tls: enrollment: refusing the issued certificate:"
+				   << (key.has_value() ? reason : QStringLiteral("no key for it"));
+		setResult(Result::InvalidCertificate, QStringLiteral("the issued certificate is not acceptable: %1").arg(reason));
+		return false;
+	}
+
+	const auto result = nextKey ? TlsHostCredentialInstaller::installNextKey(configuration, certificateChainPem) : TlsHostCredentialInstaller::installForCurrentKey(configuration, certificateChainPem);
+	auto installed = result == TlsHostCredentialInstaller::Result::Installed;
+	if (result == TlsHostCredentialInstaller::Result::Failed &&
+		TlsHostCredentialInstaller::recover(configuration) == TlsHostCredentialInstaller::Recovery::Completed)
+	{
+		// the steps written so far were completed: installed after all if key and chain are the new ones
+		QByteArray installedChainPem;
+		const auto installedKeyDer = SecretStore::read(TlsHostCredentials::PrivateKeySecret);
+		const auto installedKey = installedKeyDer.has_value() ? PrivateKey::fromPkcs8Der(*installedKeyDer) : std::nullopt;
+		installed = TlsHostCredentials::readCertificateFile(TlsHostCredentials::certificateFilePath(configuration),
+															installedChainPem) == TlsHostCredentials::FileState::Readable &&
+			installedChainPem == certificateChainPem && installedKey.has_value() &&
+			installedKey->publicKey() == key->publicKey();
+	}
+	if (installed == false)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't install the issued certificate"));
+		return false;
+	}
+
+	const auto leaf = leafOf(certificateChainPem);
+	vInfo() << "tls: enrollment: installed host certificate" << (leaf ? normalizedSerial(*leaf) : QString{})
+			<< "for" << (leaf ? leaf->dnsNames() : QStringList{}) << "valid until"
+			<< (leaf ? leaf->notAfter().toString(Qt::ISODate) : QString{})
+			<< "- used by newly started servers";
+	return true;
+}
+
+
+
+std::optional<PrivateKey> PkiEnrollmentClient::nextKey()
+{
+	const auto lock = TlsHostCredentialInstaller::lock();
+	if (lock == nullptr)
+	{
+		return std::nullopt;
+	}
+
+	const auto der = SecretStore::read(TlsHostCredentialInstaller::NextPrivateKeySecret);
+	auto key = der.has_value() ? PrivateKey::fromPkcs8Der(*der) : std::nullopt;
+	if (key.has_value() && key->algorithm() == KeyAlgorithm::EcP256)
+	{
+		return key;
+	}
+
+	if (der.has_value() == false)
+	{
+		const auto exists = SecretStore::exists(TlsHostCredentialInstaller::NextPrivateKeySecret);
+		if (exists.has_value() == false || *exists)
+		{
+			vWarning() << "tls: enrollment: can't read" << TlsHostCredentialInstaller::NextPrivateKeySecret;
+			return std::nullopt;
+		}
+	}
+
+	key = PrivateKey::generate(KeyAlgorithm::EcP256);
+	const auto newDer = key.has_value() ? key->toPkcs8Der() : std::nullopt;
+	if (newDer.has_value() == false || SecretStore::write(TlsHostCredentialInstaller::NextPrivateKeySecret, *newDer) == false)
+	{
+		vWarning() << "tls: enrollment: can't create a new host key";
+		return std::nullopt;
+	}
+
+	return key;
+}
+
+
+
+void PkiEnrollmentClient::dropNextKey()
+{
+	const auto lock = TlsHostCredentialInstaller::lock();
+	if (lock == nullptr || TlsHostCredentialInstaller::removeNextKey() == false)
+	{
+		vWarning() << "tls: enrollment: can't remove" << TlsHostCredentialInstaller::NextPrivateKeySecret;
+	}
+}
+
+
+
+void PkiEnrollmentClient::clearPending()
+{
+	m_state.pendingId.clear();
+	m_state.pendingSince = 0;
+	m_state.pendingRenewal = false;
+}
+
+
+
+std::optional<Veyon::Crypto::SecureBuffer> PkiEnrollmentClient::readToken(const VeyonConfiguration& configuration)
+{
+	const auto reference = configuration.tlsEnrollmentToken();
+	if (reference.isValid() == false)
+	{
+		return std::nullopt;
+	}
+	auto token = SecretStore::read(reference.key());
+	if (token.has_value() == false || token->isEmpty())
+	{
+		return std::nullopt;
+	}
+	return token;
+}
+
+
+
+QString PkiEnrollmentClient::commonName(const QString& hostName)
+{
+	const auto name = hostName.left(CertificateRequest::MaximumCommonNameSize);
+	return name.isEmpty() ? QStringLiteral("Veyon host") : name;
+}
+
+
+
+void PkiEnrollmentClient::setPhase(Phase phase)
+{
+	if (m_state.phase != phase)
+	{
+		vInfo() << "tls: enrollment:" << qUtf8Printable(State::phaseName(m_state.phase)) << "->"
+				<< qUtf8Printable(State::phaseName(phase));
+		m_state.phase = phase;
+		m_state.since = m_now.toSecsSinceEpoch();
+	}
+}
+
+
+
+void PkiEnrollmentClient::setResult(Result result, const QString& error)
+{
+	const auto changed = m_state.lastResult != result || m_state.lastError != error;
+	m_state.lastResult = result;
+	m_state.lastError = error.left(State::MaximumErrorSize);
+
+	if (result == Result::None || result == Result::Issued || result == Result::Pending)
+	{
+		return;
+	}
+
+	// repeated identical failures only at debug level
+	if (changed)
+	{
+		vWarning() << "tls: enrollment:" << qUtf8Printable(State::resultName(result)) << "-" << error;
+	}
+	else
+	{
+		vDebug() << "tls: enrollment:" << qUtf8Printable(State::resultName(result)) << "-" << error;
+	}
+}
+
+
+
+void PkiEnrollmentClient::retryAfter(Backoff backoff)
+{
+	if (m_state.backoff != backoff)
+	{
+		m_state.backoff = backoff;
+		m_state.attempt = 0;
+	}
+
+	qint64 minimum = NetworkBackoffMinimumSeconds;
+	qint64 maximum = NetworkBackoffMaximumSeconds;
+	switch (backoff)
+	{
+	case Backoff::None:
+	case Backoff::Network:
+	case Backoff::Pending:
+		break;
+	case Backoff::Closed:
+		maximum = ClosedBackoffMaximumSeconds;
+		break;
+	case Backoff::Denied:
+		minimum = DeniedBackoffMinimumSeconds;
+		maximum = DeniedBackoffMaximumSeconds;
+		break;
+	}
+
+	auto delay = minimum;
+	for (int i = 0; i < m_state.attempt && delay < maximum; ++i)
+	{
+		delay *= 2;
+	}
+	delay = std::min(delay, maximum);
+	m_state.attempt = std::min(m_state.attempt + 1, State::MaximumAttempt);
+
+	retryIn(jittered(delay));
+}
+
+
+
+qint64 PkiEnrollmentClient::inactive(const VeyonConfiguration& configuration)
+{
+	// unchanged state while inactive: enrollment.json is written once, not every minute, and not at
+	// all on a host that never enrolled (no file, no directory just for it)
+	m_state.nextAttempt = 0;
+	m_state.backoff = Backoff::None;
+	m_state.attempt = 0;
+	if (QFileInfo::exists(State::filePath(configuration)))
+	{
+		(void)save(configuration);
+	}
+	return InactiveCheckSeconds;
+}
+
+
+
+void PkiEnrollmentClient::setEnrolledResult(const Installed& installed)
+{
+	if (installed.clockSkew)
+	{
+		setResult(Result::ClockSkew, QStringLiteral("the host certificate is not valid yet - check the clock"));
+	}
+	else if (m_state.lastResult == Result::ClockSkew)
+	{
+		setResult(Result::None);
+	}
+}
+
+
+
+bool PkiEnrollmentClient::isDue() const
+{
+	const auto remaining = m_state.nextAttempt - m_now.toSecsSinceEpoch();
+	// a time beyond the longest delay is left from a clock that went backwards
+	return m_state.phase == Phase::Inactive || remaining <= 0 || remaining > MaximumDelaySeconds;
+}
+
+
+
+void PkiEnrollmentClient::retryIn(qint64 seconds)
+{
+	m_state.nextAttempt = m_now.toSecsSinceEpoch() + std::max<qint64>(1, seconds);
+}
+
+
+
+qint64 PkiEnrollmentClient::jittered(qint64 seconds)
+{
+	const auto factor = 1.0 + Jitter * (2.0 * std::clamp(m_dependencies.random(), 0.0, 1.0) - 1.0);
+	return std::max<qint64>(1, qint64(double(seconds) * factor));
+}
+
+
+
+qint64 PkiEnrollmentClient::save(const VeyonConfiguration& configuration)
+{
+	const auto json = m_state.toJson();
+	if (json != m_fileJson)
+	{
+		const auto path = State::filePath(configuration);
+		if (m_state.save(path))
+		{
+			m_fileJson = json;
+			m_failedJson.clear();
+		}
+		else if (json != m_failedJson)
+		{
+			vWarning() << "tls: enrollment: can't write" << path;
+			m_failedJson = json;
+		}
+	}
+
+	return std::max<qint64>(1, m_state.nextAttempt - m_now.toSecsSinceEpoch());
+}
+
+
+
+QString PkiEnrollmentClient::defaultHostName()
+{
+	const auto identity = TlsDefaultHostCertificate::currentHostIdentity();
+	for (const auto& name : {identity.fullyQualifiedDomainName, identity.hostName})
+	{
+		const auto normalized = TlsPeerVerifier::normalizedHost(name);
+		if (normalized.isEmpty() == false && QHostAddress(normalized).isNull() &&
+			normalized.size() <= Protocol::MaximumHostnameSize)
+		{
+			return normalized;
+		}
+	}
+	return {};
+}
+
+
+
+QDateTime PkiEnrollmentClient::renewalTime(const Certificate& certificate, int renewBeforeDays)
+{
+	const auto lifetime = certificate.notBefore().secsTo(certificate.notAfter());
+	// a short validity (TLS/Enrollment/CertValidityDays of the CA host) must not make a certificate
+	// due right after its issuance
+	const auto lead = std::min<qint64>(qint64(renewBeforeDays) * 24 * 60 * 60, std::max<qint64>(0, lifetime / 2));
+	return certificate.notAfter().addSecs(-lead);
+}
+
+
+
+bool PkiEnrollmentClient::isAcceptableChain(const QByteArray& certificateChainPem, const Veyon::Crypto::PublicKey& key,
+											const TlsClientPolicy& policy, const QDateTime& time, QString* reason)
+{
+	const auto refuse = [reason](const QString& text) {
+		if (reason)
+		{
+			*reason = text;
+		}
+		return false;
+	};
+
+	if (certificateChainPem.size() > Certificate::MaximumPemSize)
+	{
+		return refuse(QStringLiteral("chain too large"));
+	}
+	const auto chain = Certificate::chainFromPem(certificateChainPem);
+	if (chain.has_value() == false || chain->isEmpty() || chain->size() > Certificate::MaximumChainLength)
+	{
+		return refuse(QStringLiteral("invalid certificate chain"));
+	}
+
+	const auto& leaf = chain->constFirst();
+	if (leaf.publicKey().isNull() || leaf.publicKey() != key)
+	{
+		return refuse(QStringLiteral("the certificate does not belong to the key"));
+	}
+	if (leaf.isCa())
+	{
+		return refuse(QStringLiteral("CA certificate"));
+	}
+
+	// name check against one of its own names: what is verified here is the chain, the CA, the
+	// validity, serverAuth and revocation
+	TlsPeerVerifier::Target target;
+	const auto dnsNames = leaf.dnsNames();
+	const auto ipAddresses = leaf.ipAddresses();
+	if (dnsNames.isEmpty() == false)
+	{
+		target.host = TlsPeerVerifier::normalizedHost(dnsNames.constFirst());
+	}
+	else if (ipAddresses.isEmpty() == false)
+	{
+		target.host = ipAddresses.constFirst().toString();
+	}
+	if (target.host.isEmpty())
+	{
+		return refuse(QStringLiteral("no usable subjectAltName"));
+	}
+
+	auto verifierPolicy = policy;
+	verifierPolicy.mode = VeyonCore::TlsClientMode::Required;
+	verifierPolicy.pins.clear();
+	verifierPolicy.hasIgnoredPinEntries = false;
+	verifierPolicy.acceptEphemeralHostKey = false;
+	verifierPolicy.ipTargetPolicy = VeyonCore::TlsIpTargetPolicy::RequireIpSan;
+	if (verifierPolicy.hasCaCertificates() == false)
+	{
+		return refuse(QStringLiteral("no CA certificate"));
+	}
+
+	QList<QSslCertificate> sslChain;
+	for (const auto& certificate : *chain)
+	{
+		sslChain.append(certificate.toQSslCertificate());
+	}
+
+	const auto result = TlsPeerVerifier(verifierPolicy).verify(sslChain, {}, target, time);
+	if (result.status != TlsPeerVerifier::Status::Verified)
+	{
+		return refuse(result.reason.isEmpty() ? tlsErrorCode(result.error) : result.reason);
+	}
+
+	return true;
+}
+
+
+
+QString PkiEnrollmentClient::shortId(const QString& id)
+{
+	return id.left(8) + QStringLiteral("…");
+}
+
+
+
+PkiEnrollmentHttpTransport::PkiEnrollmentHttpTransport(const DirectoryHostNameResolver& directoryHostNameResolver) :
+	m_directoryHostNameResolver(directoryHostNameResolver)
+{
+}
+
+
+
+PkiEnrollmentHttpClient::Result PkiEnrollmentHttpTransport::exchange(const VeyonConfiguration& configuration,
+																	 const PkiEnrollmentHttpClient::Url& url,
+																	 const PkiEnrollmentHttpClient::Request& request)
+{
+	return PkiEnrollmentHttpClient(endpoint(configuration, url, m_directoryHostNameResolver)).exchange(request);
+}
+
+
+
+PkiEnrollmentHttpClient::Endpoint PkiEnrollmentHttpTransport::endpoint(const VeyonConfiguration& configuration,
+																	   const PkiEnrollmentHttpClient::Url& url,
+																	   const DirectoryHostNameResolver& directoryHostNameResolver)
+{
+	PkiEnrollmentHttpClient::Endpoint endpoint;
+	endpoint.host = url.host;
+	endpoint.port = url.port;
+	endpoint.policy = PkiEnrollmentHttpClient::serverPolicy(configuration);
+	endpoint.target.host = url.host;
+	endpoint.target.addressIsAuthoritative = true;
+
+	const QHostAddress address(url.host);
+	if (address.isNull() ||
+		TlsConfiguration::enrollmentServerNameCheck(configuration) != VeyonCore::TlsEnrollmentServerNameCheck::IpTargetPolicy)
+	{
+		return endpoint;
+	}
+
+	switch (endpoint.policy.ipTargetPolicy)
+	{
+	case VeyonCore::TlsIpTargetPolicy::RequireIpSan:
+		break;
+	case VeyonCore::TlsIpTargetPolicy::AcceptCaSignedWithHostname:
+		if (directoryHostNameResolver)
+		{
+			endpoint.target.directoryHostName = TlsPeerVerifier::normalizedDirectoryHostName(directoryHostNameResolver(address));
+		}
+		break;
+	case VeyonCore::TlsIpTargetPolicy::AcceptCaSignedWithReverseDnsHostname:
+	{
+		// forward-confirmed reverse DNS name (05-tls.md §5.2), as VncClientTransport
+		const auto reverseName = QHostInfo::fromName(url.host).hostName();
+		if (reverseName.isEmpty() == false && QHostAddress(reverseName).isNull() &&
+			QHostInfo::fromName(reverseName).addresses().contains(address))
+		{
+			endpoint.target.confirmedReverseDnsHostName = reverseName;
+		}
+		break;
+	}
+	}
+
+	return endpoint;
+}
