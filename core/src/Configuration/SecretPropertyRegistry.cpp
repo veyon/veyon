@@ -20,11 +20,12 @@ static constexpr std::array<QLatin1String, 4> ReservedScopes{
 };
 
 
-// rows of the SecretReference properties of core itself (reserved scopes only); there are none
-// yet, e.g. TLS/Enrollment/Token (tls/enrollmentToken) is added together with its property
+// rows of the SecretReference properties of core itself (reserved scopes only)
 static SecretPropertyList coreSecretProperties()
 {
-	return {};
+	return {
+		{QStringLiteral("TLS/Enrollment"), QStringLiteral("Token"), QStringLiteral("tls/enrollmentToken"), false},
+	};
 }
 
 

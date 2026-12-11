@@ -115,7 +115,11 @@
 	OP(VeyonConfiguration, VeyonCore::config(), int, tlsEnrollmentCertValidityDays, setTlsEnrollmentCertValidityDays, "CertValidityDays", "TLS/Enrollment", 730, Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), bool, tlsEnrollmentAllowMulticastDns, setTlsEnrollmentAllowMulticastDns, "AllowMulticastDns", "TLS/Enrollment", false, Configuration::Property::Flag::Advanced) \
 	OP(VeyonConfiguration, VeyonCore::config(), bool, tlsEnrollmentAllowReverseDns, setTlsEnrollmentAllowReverseDns, "AllowReverseDns", "TLS/Enrollment", false, Configuration::Property::Flag::Advanced) \
-	OP(VeyonConfiguration, VeyonCore::config(), bool, tlsEnrollmentSuggestSourceAddressForUnknownHosts, setTlsEnrollmentSuggestSourceAddressForUnknownHosts, "SuggestSourceAddressForUnknownHosts", "TLS/Enrollment", false, Configuration::Property::Flag::Advanced)
+	OP(VeyonConfiguration, VeyonCore::config(), bool, tlsEnrollmentSuggestSourceAddressForUnknownHosts, setTlsEnrollmentSuggestSourceAddressForUnknownHosts, "SuggestSourceAddressForUnknownHosts", "TLS/Enrollment", false, Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), QString, tlsEnrollmentUrl, setTlsEnrollmentUrl, "Url", "TLS/Enrollment", QString(), Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), Configuration::SecretReference, tlsEnrollmentToken, setTlsEnrollmentToken, "Token", "TLS/Enrollment", Configuration::SecretReference::defaultValue(QStringLiteral("tls/enrollmentToken")), Configuration::Property::Flag::Hidden) \
+	OP(VeyonConfiguration, VeyonCore::config(), int, tlsEnrollmentRenewBeforeDays, setTlsEnrollmentRenewBeforeDays, "RenewBeforeDays", "TLS/Enrollment", 180, Configuration::Property::Flag::Advanced) \
+	OP(VeyonConfiguration, VeyonCore::config(), VeyonCore::TlsEnrollmentServerNameCheck, tlsEnrollmentServerNameCheck, setTlsEnrollmentServerNameCheck, "ServerNameCheck", "TLS/Enrollment", QVariant::fromValue(VeyonCore::TlsEnrollmentServerNameCheck::Strict), Configuration::Property::Flag::Advanced)
 
 // directory and user-groups broker (04-directory-broker.md §2, §3); read the mode through
 // DirectoryBrokerClient::configuredMode() (fail closed for invalid values)

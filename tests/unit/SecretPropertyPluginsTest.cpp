@@ -41,7 +41,8 @@ private Q_SLOTS:
 	// every row of every loaded plugin is registered unchanged, i.e. no row was rejected
 	void pluginRowsRegistered()
 	{
-		auto rows = 0;
+		// core: TLS/Enrollment/Token
+		auto rows = 1;
 		const auto pluginInterfaces = VeyonCore::pluginManager().pluginInterfaces();
 		for (const auto* pluginInterface : pluginInterfaces)
 		{
