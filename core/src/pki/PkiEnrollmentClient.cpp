@@ -581,7 +581,13 @@ bool PkiEnrollmentClient::handleFailure(const PkiEnrollmentHttpClient::Result& r
 	}
 
 	const auto object = Protocol::parseJsonObject(response.body, Protocol::MaximumResponseBodySize);
-	const auto code = object.has_value() ? Protocol::parseErrorDocument(*object) : std::nullopt;
+	// assigned, not initialised by a conditional expression: GCC 14 -O2 reports the latter as
+	// maybe-uninitialized (-Werror)
+	std::optional<Protocol::ErrorCode> code;
+	if (object.has_value())
+	{
+		code = Protocol::parseErrorDocument(*object);
+	}
 
 	if (response.statusCode == 429 || code == Protocol::ErrorCode::RateLimited)
 	{
