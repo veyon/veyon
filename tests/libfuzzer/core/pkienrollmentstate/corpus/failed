@@ -1,0 +1,1 @@
+{"v":1,"phase":"failed","since":1798761600,"lastAttempt":1798761600,"lastContact":0,"lastResult":"local-error","lastError":"can't access the host credentials","nextAttempt":1798762600,"backoff":"network","attempt":64,"renewalDeniedSerial":"65"}
