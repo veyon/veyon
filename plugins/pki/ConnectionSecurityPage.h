@@ -7,6 +7,7 @@
 #include "ConnectionSecurityStatus.h"
 
 class QLabel;
+class QTimer;
 
 namespace Configuration {
 class SecretField;
@@ -26,6 +27,8 @@ class ConnectionSecurityPage : public ConfigurationPage
 	Q_OBJECT
 public:
 	static constexpr int StatusUpdateInterval = 10000;
+	// while the enrollment client is working (09-ui.md §2.1)
+	static constexpr int BusyStatusUpdateInterval = 2000;
 	static constexpr int LocalServerProbeTimeout = 3000;
 
 	enum class Tab {
@@ -82,6 +85,7 @@ private:
 	Ui::ConnectionSecurityPage* ui;
 	ObjectDirectory* m_directory = nullptr;
 	bool m_privileged = false;
+	QTimer* m_statusUpdateTimer = nullptr;
 	// hidden: stages the token of an imported trust bundle, written on Apply before the configuration
 	Configuration::SecretField* m_enrollmentTokenField = nullptr;
 	QString m_hostCertificateFileStamp;

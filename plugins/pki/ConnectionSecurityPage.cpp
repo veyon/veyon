@@ -140,9 +140,9 @@ ConnectionSecurityPage::ConnectionSecurityPage() :
 
 	// 09-ui.md §2.1: refreshed on page show and every 10 s while shown; the private key is read only
 	// if the certificate file changed since the last check (and on show/reset)
-	auto statusUpdateTimer = new QTimer(this);
-	statusUpdateTimer->start(StatusUpdateInterval);
-	connect(statusUpdateTimer, &QTimer::timeout, this, [this]() {
+	m_statusUpdateTimer = new QTimer(this);
+	m_statusUpdateTimer->start(StatusUpdateInterval);
+	connect(m_statusUpdateTimer, &QTimer::timeout, this, [this]() {
 		if (isVisible())
 		{
 			updateStatus(false);
@@ -207,6 +207,11 @@ void ConnectionSecurityPage::connectWidgetsToProperties()
 
 void ConnectionSecurityPage::applyConfiguration()
 {
+	// e.g. the enrollment starts now
+	if (isVisible())
+	{
+		updateStatus(true);
+	}
 }
 
 
@@ -296,6 +301,22 @@ void ConnectionSecurityPage::updateStatus(bool force)
 	showRow(ui->clientModeState, ConnectionSecurityStatus::clientMode(configuration));
 	showRow(ui->trustAnchorsState, ConnectionSecurityStatus::trustAnchors(configuration));
 	showRow(ui->pinsState, ConnectionSecurityStatus::pins(configuration));
+
+	// enrollment.json is small and readable by everyone; re-read on every refresh
+	const auto enrollment = ConnectionSecurityStatus::enrollment(
+		configuration, PkiEnrollmentClientState::load(PkiEnrollmentClientState::filePath(configuration)));
+	ui->enrollmentLabel->setVisible(enrollment.visible);
+	ui->enrollmentState->setVisible(enrollment.visible);
+	ui->enrollmentBusyIndicator->setVisible(enrollment.visible && enrollment.busy);
+	if (enrollment.visible)
+	{
+		showRow(ui->enrollmentState, enrollment.state);
+	}
+	const auto interval = enrollment.busy ? BusyStatusUpdateInterval : StatusUpdateInterval;
+	if (m_statusUpdateTimer && m_statusUpdateTimer->interval() != interval)
+	{
+		m_statusUpdateTimer->setInterval(interval);
+	}
 }
 
 
@@ -650,7 +671,10 @@ void ConnectionSecurityPage::importTrustBundle()
 	updateStatus(true);
 
 	showPlainTextMessage(this, QMessageBox::Information, tr("Import trust bundle"),
-						 tr("The trust bundle has been imported. Apply the configuration to save it."));
+						 bundle->enrollmentUrl.isEmpty() ?
+							 tr("The trust bundle has been imported. Apply the configuration to save it.") :
+							 tr("The trust bundle has been imported. Apply the configuration to save it. This computer "
+								"then requests its certificate; the progress is shown on the Status tab."));
 }
 
 
