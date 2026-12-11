@@ -28,6 +28,8 @@ public:
 	static constexpr int ExpiryWarningDays = 60;
 	// notBefore tolerance for clocks that are slightly behind the issuing CA host (05-tls.md §5.2)
 	static constexpr int NotYetValidToleranceSeconds = 5 * 60;
+	// load() waits at most this long for TlsHostCredentialInstaller::lock()
+	static constexpr int LoadLockTimeoutMs = 5 * 1000;
 
 	enum class Error {
 		None,
@@ -151,6 +153,9 @@ public:
 																			   const QDateTime& now = QDateTime::currentDateTimeUtc());
 
 private:
+	friend class TlsHostCredentialInstaller;
+	friend class PkiEnrollmentClient;
+
 	// reads at most Certificate::MaximumPemSize bytes
 	[[nodiscard]] static FileState readCertificateFile(const QString& path, QByteArray& certificateChainPem);
 	// the first CERTIFICATE block of a PEM text, if it can be parsed on its own

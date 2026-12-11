@@ -331,6 +331,26 @@ bool TlsDefaultHostCertificate::writeCertificateFile(const QString& path, const 
 
 
 
+bool TlsDefaultHostCertificate::removeCertificateFile(const QString& path)
+{
+	if (QFileInfo::exists(path) == false)
+	{
+		return true;
+	}
+
+	return withCertificateFile(path, [](const QString& verifiedPath) {
+		QFile file(verifiedPath);
+		if (file.exists() && file.remove() == false)
+		{
+			vCritical() << "tls: failed to remove" << verifiedPath << "-" << file.errorString();
+			return false;
+		}
+		return true;
+	});
+}
+
+
+
 void TlsDefaultHostCertificate::logSelfSignedCertificate(const VeyonConfiguration& configuration, const QString& path,
 														 const QString& spkiFingerprint)
 {

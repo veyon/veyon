@@ -144,6 +144,8 @@ set(veyoncore_SOURCES
 	src/SystemTrayIcon.h
 	src/TlsDefaultHostCertificate.cpp
 	src/TlsDefaultHostCertificate.h
+	src/TlsHostCredentialInstaller.cpp
+	src/TlsHostCredentialInstaller.h
 	src/TlsHostCredentials.cpp
 	src/TlsHostCredentials.h
 	src/TlsServerPolicy.cpp

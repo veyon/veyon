@@ -6,6 +6,7 @@
 #include "Certificate.h"
 #include "PrivateKey.h"
 #include "SecretStore.h"
+#include "TlsHostCredentialInstaller.h"
 #include "TlsHostCredentials.h"
 #include "VeyonConfiguration.h"
 #include "platform/Platform.h"
@@ -103,6 +104,14 @@ QString TlsHostCredentials::errorString(Error error)
 std::optional<TlsHostCredentials::Encoded> TlsHostCredentials::load(const VeyonConfiguration& configuration,
 																	const QDateTime& now)
 {
+	// key and certificate from the same side of a switch-over by the enrollment client; without the
+	// lock (e.g. timeout) check() still refuses a mismatching pair
+	const auto lock = TlsHostCredentialInstaller::lock(LoadLockTimeoutMs);
+	if (lock == nullptr)
+	{
+		vWarning() << "tls: reading the host credentials without the lock";
+	}
+
 	auto privateKeyDer = SecretStore::read(PrivateKeySecret);
 	if (privateKeyDer.has_value() == false || privateKeyDer->isEmpty())
 	{
