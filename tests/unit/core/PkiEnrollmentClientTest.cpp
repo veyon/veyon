@@ -340,12 +340,14 @@ private:
 	std::unique_ptr<FakeServer> m_server;
 	double m_random = 0.5;
 	int m_testNumber = 0;
+	int m_installedCount = 0;
 	bool m_filesWritable = false;
 
 	PkiEnrollmentClient client(PkiEnrollmentClient::LocalAuthority* localAuthority = nullptr)
 	{
 		return PkiEnrollmentClient({m_server.get(), localAuthority, [this]() { return m_now; },
-									[this]() { return m_random; }, []() { return HostName; }});
+									[this]() { return m_random; }, []() { return HostName; },
+									[this]() { ++m_installedCount; }});
 	}
 
 	VeyonConfiguration& config()
@@ -453,6 +455,7 @@ private Q_SLOTS:
 
 		m_now = QDateTime::currentDateTimeUtc();
 		m_random = 0.5;
+		m_installedCount = 0;
 		m_server = std::make_unique<FakeServer>(m_caKey, m_caCertificate, &m_now);
 	}
 
@@ -535,6 +538,8 @@ private Q_SLOTS:
 		QCOMPARE(m_server->lastHostName, HostName);
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
 		QCOMPARE(enrollmentClient.state().lastResult, State::Result::Issued);
+		// running servers are notified once
+		QCOMPARE(m_installedCount, 1);
 
 		// a new key, now tls/hostKey; tls/hostKey.next is gone
 		const auto key = secretKey(TlsHostCredentials::PrivateKeySecret);
@@ -553,6 +558,7 @@ private Q_SLOTS:
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
 		QCOMPARE(delay, PkiEnrollmentClient::EnrolledCheckSeconds);
 		QCOMPARE(m_server->received.size(), 1);
+		QCOMPARE(m_installedCount, 1);
 	}
 
 	void enrollPendingThenIssued()
@@ -652,6 +658,8 @@ private Q_SLOTS:
 		m_now = m_now.addSecs(PkiEnrollmentClient::DeniedBackoffMinimumSeconds);
 		QCOMPARE(enrollmentClient.step(config()), 2 * PkiEnrollmentClient::DeniedBackoffMinimumSeconds);
 		QVERIFY(m_server->requestedKeys.constLast() != deniedKey);
+
+		QCOMPARE(m_installedCount, 0);
 
 		// a new trust bundle (here: URL) is tried right away
 		const auto requests = m_server->received.size();
@@ -1170,6 +1178,44 @@ private Q_SLOTS:
 		QCOMPARE(enrollmentClient.state().lastResult, State::Result::Issued);
 		QCOMPARE(authority.issued, 1);
 		QCOMPARE(installedLeaf()->publicKey(), secretKey(TlsHostCredentials::PrivateKeySecret)->publicKey());
+	}
+
+	// an installation interrupted after the key switch is completed by the next step: running servers
+	// are notified
+	void recoveredInstallationNotifies()
+	{
+		configureEnrollment();
+		installCurrentKey();
+		const auto nextKey = PkiTestCertificates::generateKey();
+		QVERIFY(SecretStore::write(TlsHostCredentialInstaller::NextPrivateKeySecret, *nextKey.toPkcs8Der()));
+		QVERIFY(SecretStore::write(TlsHostCredentials::PrivateKeySecret, *nextKey.toPkcs8Der()));
+		const auto chain = m_server->issue(nextKey.publicKey(), m_caKey, m_caCertificate);
+		QVERIFY(writeFile(TlsHostCredentialInstaller::nextCertificateFilePath(certificateFile()), chain));
+
+		m_server->mode = FakeServer::Mode::Pending;
+		auto enrollmentClient = client();
+		enrollmentClient.step(config());
+		QCOMPARE(certificateFileContent(), chain);
+		QCOMPARE(m_installedCount, 1);
+		QVERIFY(m_server->received.isEmpty());
+	}
+
+	// removed leftovers (recover() reports them as completed too) leave the servers alone: they
+	// reload once only
+	void recoveredLeftoversDontNotify()
+	{
+		configureEnrollment();
+		installCurrentKey();
+		const auto foreign = m_server->issue(PkiTestCertificates::generateKey().publicKey(), m_caKey, m_caCertificate);
+		const auto nextFile = TlsHostCredentialInstaller::nextCertificateFilePath(certificateFile());
+		QVERIFY(writeFile(nextFile, foreign));
+
+		m_server->mode = FakeServer::Mode::Pending;
+		auto enrollmentClient = client();
+		enrollmentClient.step(config());
+		QVERIFY(QFile::exists(nextFile) == false);
+		QCOMPARE(m_installedCount, 0);
+		QCOMPARE(enrollmentClient.state().phase, State::Phase::Pending);
 	}
 
 	void caHostUnknown()

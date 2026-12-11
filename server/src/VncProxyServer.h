@@ -31,6 +31,12 @@ public:
 			   const TlsServerPolicy& tlsServerPolicy);
 	void stop();
 
+	// the policy of the listener, nullptr if not started
+	const TlsServerPolicy* tlsServerPolicy() const;
+
+	// new host credentials for connections accepted from now on (TlsSniffingServer::setCredentials())
+	bool setTlsCredentials(const QList<QSslCertificate>& certificateChain, const QSslKey& privateKey);
+
 	// frees the connection's pre-auth slot or marks it as failed authentication (05-tls.md §8)
 	void reportAuthenticationResult(VncProxyConnection* connection, bool authenticated);
 

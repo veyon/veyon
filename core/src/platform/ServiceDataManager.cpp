@@ -215,6 +215,38 @@ void ServiceDataManager::requestServerShutdown(const QString& endpointName)
 
 
 
+void ServiceDataManager::notifyServers(QLatin1String event)
+{
+	QMutexLocker locker(&s_runningInstanceMutex);
+	auto* instance = s_runningInstance;
+	if (instance == nullptr)
+	{
+		return;
+	}
+
+	QMutexLocker relayLocker(&instance->m_pluginResponseRelay->mutex);
+	if (instance->m_pluginResponseRelay->context == nullptr)
+	{
+		return;
+	}
+
+	// executed in the IPC thread (dropped if the thread stops before)
+	QMetaObject::invokeMethod(instance->m_pluginResponseRelay->context, [instance, event]() {
+		const auto message = IpcMessage::encodeNotification(event);
+		for (const auto& [endpointName, endpoint] : instance->m_endpoints)
+		{
+			const auto connection = endpoint.server ? endpoint.server->connection() : nullptr;
+			if (connection && connection->isClosed() == false && connection->isEstablished() &&
+				connection->sendMessage(message) == false)
+			{
+				vWarning() << "failed to send" << event << "to server of endpoint" << endpointName;
+			}
+		}
+	}, Qt::QueuedConnection);
+}
+
+
+
 void ServiceDataManager::sendShutdownRequest(const QString& endpointName, IpcConnection* connection)
 {
 	if (connection->sendMessage(IpcMessage::encodeNotification(IpcProtocol::Event::Shutdown)) == false)

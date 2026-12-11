@@ -65,6 +65,11 @@ public:
 		return *m_connectionLimiter;
 	}
 
+	// replaces the certificate chain and key for connections accepted from now on (renewal of a
+	// temporary or self-signed host key); established connections keep theirs. Not with mode
+	// Disabled or without a TLS backend.
+	bool setCredentials(const QList<QSslCertificate>& certificateChain, const QSslKey& privateKey);
+
 	// authenticated: frees the pre-auth slot and stops the pre-auth timeout; failed: the
 	// connection counts as failed authentication of its source address when it is closed
 	void reportAuthenticationResult(QTcpSocket* socket, bool authenticated);
@@ -76,8 +81,9 @@ private:
 	friend class SniffedConnection;
 
 	void addReadyConnection(QSslSocket* socket);
+	void updateSslConfiguration();
 
-	const TlsServerPolicy m_policy;
+	TlsServerPolicy m_policy;
 	const int m_preAuthTimeout;
 	// shared with the connections, which may outlive the server (sockets of the users)
 	const std::shared_ptr<ConnectionLimiter> m_connectionLimiter;

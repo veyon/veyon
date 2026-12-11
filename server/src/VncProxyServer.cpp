@@ -70,6 +70,20 @@ bool VncProxyServer::start(const VncServerEndpoint& vncServerEndpoint, const Pas
 
 
 
+const TlsServerPolicy* VncProxyServer::tlsServerPolicy() const
+{
+	return m_server ? &m_server->policy() : nullptr;
+}
+
+
+
+bool VncProxyServer::setTlsCredentials(const QList<QSslCertificate>& certificateChain, const QSslKey& privateKey)
+{
+	return m_server && m_server->setCredentials(certificateChain, privateKey);
+}
+
+
+
 void VncProxyServer::stop()
 {
 	// take the list before deleting the connections so that m_connections is never modified while

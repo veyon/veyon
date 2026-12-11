@@ -68,6 +68,10 @@ public:
 
 private:
 	static TlsServerPolicy tlsServerPolicy();
+	// IPC event TlsHostCredentialsChanged: a server whose masters can't verify it (temporary or
+	// self-signed host key) uses the certificate issued by the CA for new connections
+	void reloadTlsCredentials();
+	static bool isCaIssued(const TlsServerPolicy& policy);
 
 	void checkForIncompleteAuthentication(VncServerClient* client);
 	void reportAuthenticationResult(VncServerClient* client);
@@ -96,4 +100,7 @@ private:
 
 	VncServer m_vncServer;
 	VncProxyServer m_vncProxyServer;
+
+	// once per process: the service answers at most IpcProtocol::MaximumTlsHostKeyRequests
+	bool m_tlsCredentialsReloaded = false;
 };

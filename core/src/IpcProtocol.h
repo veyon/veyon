@@ -95,6 +95,9 @@ inline constexpr auto PluginRequest = QLatin1String("PluginRequest");
 namespace Event {
 // the server is about to be stopped and has to shut down
 inline constexpr auto Shutdown = QLatin1String("Shutdown");
+// the host certificate and key have been replaced (enrollment): a server without verifiable
+// credentials fetches them again with GetTlsHostKey (05-tls.md §2a)
+inline constexpr auto TlsHostCredentialsChanged = QLatin1String("TlsHostCredentialsChanged");
 } // namespace Event
 
 namespace Error {

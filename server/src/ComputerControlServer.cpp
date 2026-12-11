@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QCoreApplication>
+#include <QPointer>
 #include <QTcpSocket>
 
 #include "AccessControlProvider.h"
@@ -49,6 +50,10 @@ ComputerControlServer::ComputerControlServer(QObject* parent) :
 				vInfo() << "shutdown requested by veyon-service";
 				m_vncServer.requestInterruption();
 				m_vncServer.quit();
+			}
+			else if (event == IpcProtocol::Event::TlsHostCredentialsChanged)
+			{
+				reloadTlsCredentials();
 			}
 		});
 	}
@@ -126,6 +131,65 @@ TlsServerPolicy ComputerControlServer::tlsServerPolicy()
 	}
 
 	return policy;
+}
+
+
+
+void ComputerControlServer::reloadTlsCredentials()
+{
+	const auto policy = m_vncProxyServer.tlsServerPolicy();
+	const auto serviceIpcClient = VeyonCore::serviceIpcClient();
+	if (policy == nullptr || policy->mode == VeyonCore::TlsServerMode::Disabled || isCaIssued(*policy) ||
+		serviceIpcClient == nullptr)
+	{
+		// renewals are used by newly started servers only (06-pki.md §11.2)
+		return;
+	}
+
+	if (m_tlsCredentialsReloaded)
+	{
+		vDebug() << "tls: host credentials already reloaded once";
+		return;
+	}
+	m_tlsCredentialsReloaded = true;
+
+	serviceIpcClient->callAsync(IpcProtocol::Command::GetTlsHostKey, {},
+								[self = QPointer<ComputerControlServer>(this)](const IpcClient::Response& response) {
+		if (self.isNull())
+		{
+			return;
+		}
+
+		const auto credentials = TlsHostCredentials::fromServiceResponse(response);
+		if (credentials.has_value() == false)
+		{
+			return;
+		}
+
+		TlsServerPolicy newPolicy;
+		newPolicy.certificateChain = credentials->certificateChain();
+		newPolicy.privateKey = credentials->privateKey();
+		if (isCaIssued(newPolicy) == false)
+		{
+			vDebug() << "tls: the host certificate of the service is not issued by a CA - keeping the current one";
+			return;
+		}
+
+		if (self->m_vncProxyServer.setTlsCredentials(newPolicy.certificateChain, newPolicy.privateKey))
+		{
+			vInfo() << "tls: using the host certificate"
+					<< newPolicy.certificateChain.first().serialNumber().replace(':', QByteArray{})
+					<< "issued by the CA for new connections";
+		}
+	});
+}
+
+
+
+bool ComputerControlServer::isCaIssued(const TlsServerPolicy& policy)
+{
+	return policy.hasCredentials() &&
+		TlsHostCredentials::certificateKind(policy.certificateChain) == TlsHostCredentials::CertificateKind::CaIssued;
 }
 
 

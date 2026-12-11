@@ -97,6 +97,7 @@ public:
 		std::function<QDateTime()> clock = {};	  // default: current time (UTC)
 		std::function<double()> random = {};	  // 0..1, default: QRandomGenerator
 		std::function<QString()> hostName = {};	  // default: defaultHostName()
+		std::function<void()> installed = {};	  // optional: new host credentials were installed
 	};
 
 	explicit PkiEnrollmentClient(const Dependencies& dependencies);
@@ -169,6 +170,7 @@ private:
 
 	void setPhase(State::Phase phase);
 	void setResult(State::Result result, const QString& error = {});
+	void notifyInstalled();
 	void retryAfter(State::Backoff backoff);
 	bool isDue() const;
 	qint64 inactive(const VeyonConfiguration& configuration);

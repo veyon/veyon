@@ -138,6 +138,9 @@ public:
 	[[nodiscard]] static bool isLocalServerTlsEnabled(VeyonCore::TlsServerMode serverMode, bool hostKeyPossiblyWithheld);
 
 	[[nodiscard]] static CertificateKind certificateKind(const QList<Veyon::Crypto::Certificate>& chain);
+	// the same for a chain of a TlsServerPolicy; QSslCertificate::isSelfSigned() is false for the
+	// self-signed host certificates of Veyon (keyUsage without keyCertSign)
+	[[nodiscard]] static CertificateKind certificateKind(const QList<QSslCertificate>& chain);
 
 	// TLS/HostCertificateFile or, if empty, defaultCertificateFilePath()
 	static QString certificateFilePath(const VeyonConfiguration& configuration);
