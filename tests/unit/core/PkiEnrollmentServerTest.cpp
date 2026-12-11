@@ -449,6 +449,33 @@ private Q_SLOTS:
 		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.5"), {}).known == false);
 	}
 
+	void nameBindingDnsNameWithAddress()
+	{
+		// an entry matched via its DNS name (3b) gets no IP SAN, even if it carries an IP literal
+		// that isn't authoritative (network scan) or isn't the source address (stale)
+		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("10.0.0.5"), false)
+			.setDnsHostName(QStringLiteral("pc01.school.example"));
+		m_resolver.addHost(QStringLiteral("pc02"), QStringLiteral("10.0.0.99"))
+			.setDnsHostName(QStringLiteral("pc02.school.example"));
+		m_resolver.dns.insert(QStringLiteral("pc01.school.example"), {address("10.0.0.5")});
+		m_resolver.dns.insert(QStringLiteral("pc02.school.example"), {address("10.0.0.6")});
+
+		PkiNameBinding::Options options;
+		options.allowReverseDns = true;
+		m_resolver.ptr.insert(QStringLiteral("10.0.0.5"), QStringLiteral("host-5.dhcp.school.example"));
+		m_resolver.dns.insert(QStringLiteral("host-5.dhcp.school.example"), {address("10.0.0.5")});
+
+		const auto scanned = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.5"), options);
+		QVERIFY(scanned.known);
+		QVERIFY(scanned.ipAddresses.isEmpty());
+		QVERIFY(scanned.dnsNames.contains(QStringLiteral("host-5.dhcp.school.example")) == false);
+		QCOMPARE(scanned.nameSource, PkiIssueLogEntry::NameSource::Dns);
+
+		const auto stale = PkiNameBinding::bind(m_resolver, QStringLiteral("pc02.school.example"), address("10.0.0.6"), options);
+		QVERIFY(stale.known);
+		QVERIFY(stale.ipAddresses.isEmpty());
+	}
+
 	void nameBindingMulticastDns()
 	{
 		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("pc01.local"));

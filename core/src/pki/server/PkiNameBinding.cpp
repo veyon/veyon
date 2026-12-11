@@ -291,7 +291,8 @@ PkiNameBinding::Result PkiNameBinding::bind(PkiNameResolver& resolver, const QSt
 	}
 
 	const auto& object = match->object;
-	const auto isStatic = addressOf(object).isNull() == false;
+	// static addressing only if the entry was matched by its authoritative address (3a)
+	const auto isStatic = addressOf(object) == address && object.isAddressAuthoritative();
 
 	QStringList dnsNames = derivedDnsNames(object, *hosts, options.allowMulticastDns);
 	QList<QHostAddress> ipAddresses;
