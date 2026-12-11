@@ -78,9 +78,15 @@ public:
 #endif
 
 private:
+	// share the file functions below (06-pki.md §3, §9.4)
+	friend class TlsHostCredentialInstaller;
+	friend class PkiEnrollmentClientState;
+
 	// atomic replacement (temporary file + rename) with mode 0644 in a directory that only the
 	// service can write to (created if missing)
 	[[nodiscard]] static bool writeCertificateFile(const QString& path, const QByteArray& certificatePem);
+	// removes the file (true if it does not exist) after the same directory checks
+	[[nodiscard]] static bool removeCertificateFile(const QString& path);
 
 	using CertificateFileWriter = std::function<bool(const QString& verifiedPath)>;
 
