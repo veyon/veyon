@@ -7,6 +7,10 @@
 #include "ConnectionSecurityStatus.h"
 
 class QLabel;
+
+namespace Configuration {
+class SecretField;
+}
 class ObjectDirectory;
 
 namespace Ui {
@@ -78,6 +82,8 @@ private:
 	Ui::ConnectionSecurityPage* ui;
 	ObjectDirectory* m_directory = nullptr;
 	bool m_privileged = false;
+	// hidden: stages the token of an imported trust bundle, written on Apply before the configuration
+	Configuration::SecretField* m_enrollmentTokenField = nullptr;
 	QString m_hostCertificateFileStamp;
 	TlsHostCredentials::CredentialStatus m_hostCertificateStatus;
 	QStringList m_shownPinEntries;
