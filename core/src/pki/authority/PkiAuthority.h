@@ -167,11 +167,13 @@ public:
 	[[nodiscard]] bool denyRequest(int number, const QString& approver);
 	[[nodiscard]] bool addPreApproval(const QString& name, const QString& approver);
 
-	// 06-pki.md §11.1: certificate for tls/hostKey and the names of this host (dnsNames, by default
-	// localHostNames()); earlier certificates of these names are superseded. Installing it is up to
-	// the caller (WP11e).
+	// 06-pki.md §11.1: certificate for tls/hostKey (or key, e.g. a new key when the earlier one has
+	// been revoked) and the names of this host (dnsNames, by default localHostNames()); earlier
+	// certificates of these names are superseded. Installing it is up to the caller (WP11e,
+	// TlsHostCredentialInstaller).
 	[[nodiscard]] std::optional<IssueResult> issueLocalHostCertificate(int validityDays = DefaultValidityDays,
-																	   const std::optional<QStringList>& dnsNames = std::nullopt);
+																	   const std::optional<QStringList>& dnsNames = std::nullopt,
+																	   const PrivateKey* key = nullptr);
 	// host name and FQDN of this computer (TlsDefaultHostCertificate::currentHostIdentity()),
 	// normalised, invalid names skipped
 	[[nodiscard]] static QStringList localHostNames();

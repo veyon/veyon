@@ -552,7 +552,8 @@ std::optional<PkiAuthority::Classification> PkiAuthority::classify(const QString
 
 
 std::optional<PkiAuthority::IssueResult> PkiAuthority::issueLocalHostCertificate(int validityDays,
-																				 const std::optional<QStringList>& dnsNames)
+																				 const std::optional<QStringList>& dnsNames,
+																				 const PrivateKey* key)
 {
 	const auto names = dnsNames.value_or(localHostNames());
 	if (names.isEmpty())
@@ -560,14 +561,19 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issueLocalHostCertificate
 		return fail(QStringLiteral("no valid name for this host"));
 	}
 
-	const auto hostKeyDer = SecretStore::read(QLatin1String(HostKeySecret));
-	const auto hostKey = hostKeyDer.has_value() ? PrivateKey::fromPkcs8Der(*hostKeyDer) : std::nullopt;
-	if (hostKey.has_value() == false)
+	std::optional<PrivateKey> hostKey;
+	if (key == nullptr)
 	{
-		return fail(QStringLiteral("can't read the host key"));
+		const auto hostKeyDer = SecretStore::read(QLatin1String(HostKeySecret));
+		hostKey = hostKeyDer.has_value() ? PrivateKey::fromPkcs8Der(*hostKeyDer) : std::nullopt;
+		if (hostKey.has_value() == false)
+		{
+			return fail(QStringLiteral("can't read the host key"));
+		}
 	}
+	const auto& subjectKey = key ? *key : *hostKey;
 
-	const auto certificateRequest = CertificateRequest::create(*hostKey, names.constFirst().left(CertificateRequest::MaximumCommonNameSize));
+	const auto certificateRequest = CertificateRequest::create(subjectKey, names.constFirst().left(CertificateRequest::MaximumCommonNameSize));
 	if (certificateRequest.has_value() == false)
 	{
 		return fail(QStringLiteral("can't create a certificate request: %1").arg(Veyon::Crypto::lastError()));
