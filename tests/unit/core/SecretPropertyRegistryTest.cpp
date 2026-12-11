@@ -32,6 +32,12 @@ private:
 		}
 	}
 
+	// rows of core (TLS/Enrollment/Token)
+	static int coreRows()
+	{
+		return 1;
+	}
+
 	static SecretProperty ldapBindPassword()
 	{
 		return {QStringLiteral("LDAP"), QStringLiteral("BindPassword"), QStringLiteral("ldap/bindPassword"), true};
@@ -56,9 +62,11 @@ private Q_SLOTS:
 		SecretPropertyRegistry::resetForTests();
 	}
 
-	// core has no SecretReference properties yet; whatever it registers uses reserved scopes only
+	// core registers TLS/Enrollment/Token; whatever it registers uses reserved scopes only
 	void coreProperties()
 	{
+		QCOMPARE(SecretPropertyRegistry::find(QStringLiteral("TLS/Enrollment"), QStringLiteral("Token"))->secretKey,
+				 QStringLiteral("tls/enrollmentToken"));
 		for (const auto& secretProperty : SecretPropertyRegistry::properties())
 		{
 			QVERIFY(SecretPropertyRegistry::isReservedScope(secretProperty.secretKey));
@@ -183,8 +191,8 @@ private Q_SLOTS:
 			}
 
 			// none of them, unrelated rows stay
-			QCOMPARE(SecretPropertyRegistry::properties().size(), 1);
-			QCOMPARE(SecretPropertyRegistry::properties().first().secretKey, otherRow.secretKey);
+			QCOMPARE(SecretPropertyRegistry::properties().size(), coreRows() + 1);
+			QCOMPARE(SecretPropertyRegistry::properties().last().secretKey, otherRow.secretKey);
 			QVERIFY(SecretPropertyRegistry::find(QStringLiteral("LDAP"), QStringLiteral("BindPassword")).has_value() == false);
 			QVERIFY(SecretPropertyRegistry::find(parentKey, key).has_value() == false);
 
@@ -200,7 +208,7 @@ private Q_SLOTS:
 			// re-adding either row later doesn't bring it back
 			QVERIFY(SecretPropertyRegistry::add(ldapBindPassword(), LdapUid, QStringLiteral("LDAP")) == false);
 			QVERIFY(SecretPropertyRegistry::add(conflictingRow, conflictingUid, conflictingName) == false);
-			QCOMPARE(SecretPropertyRegistry::properties().size(), 1);
+			QCOMPARE(SecretPropertyRegistry::properties().size(), coreRows() + 1);
 		}
 	}
 
@@ -221,7 +229,7 @@ private Q_SLOTS:
 			{
 				(void)SecretPropertyRegistry::add(rows.at(index), Plugin::Uid::createUuid(), QStringLiteral("Plugin"));
 			}
-			QVERIFY(SecretPropertyRegistry::properties().isEmpty());
+			QCOMPARE(SecretPropertyRegistry::properties().size(), coreRows());
 		}
 	}
 
@@ -248,8 +256,11 @@ private Q_SLOTS:
 		const auto clientSecret = SecretPropertyRegistry::find(QStringLiteral("TestAddOn"), QStringLiteral("ClientSecret"));
 		QVERIFY(clientSecret.has_value());
 		QCOMPARE(clientSecret->secretKey, QStringLiteral("test-add-on/clientSecret"));
-		// no static data of the plugin's QStringLiterals
-		for (const auto& secretProperty : SecretPropertyRegistry::properties())
+		// no static data of the plugin's QStringLiterals (the core rows come first and may use those
+		// of veyon-core, which is never unloaded)
+		const auto& properties = SecretPropertyRegistry::properties();
+		QVERIFY(properties.size() > coreRows());
+		for (const auto& secretProperty : properties.mid(coreRows()))
 		{
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 			QVERIFY(secretProperty.parentKey.data_ptr().isMutable());

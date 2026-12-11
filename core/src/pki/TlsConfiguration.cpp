@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "TlsConfiguration.h"
+#include "TrustBundle.h"
 #include "VeyonConfiguration.h"
 
 #include <algorithm>
@@ -48,6 +49,21 @@ VeyonCore::TlsCredentialPolicy TlsConfiguration::credentialPolicy(const VeyonCon
 {
 	return failClosedTlsEnumValue(configuration.tlsAllowCredentialsOverUnverifiedChannelProperty(),
 								  VeyonCore::TlsCredentialPolicy::Never);
+}
+
+
+
+VeyonCore::TlsEnrollmentServerNameCheck TlsConfiguration::enrollmentServerNameCheck(const VeyonConfiguration& configuration)
+{
+	return failClosedTlsEnumValue(configuration.tlsEnrollmentServerNameCheckProperty(),
+								  VeyonCore::TlsEnrollmentServerNameCheck::Strict);
+}
+
+
+
+int TlsConfiguration::enrollmentRenewBeforeDays(const VeyonConfiguration& configuration)
+{
+	return qBound(TrustBundle::MinimumRenewBeforeDays, configuration.tlsEnrollmentRenewBeforeDays(), TrustBundle::MaximumRenewBeforeDays);
 }
 
 

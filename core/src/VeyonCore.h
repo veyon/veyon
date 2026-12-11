@@ -280,6 +280,14 @@ public:
 	};
 	Q_ENUM(TlsCredentialPolicy)
 
+	// TLS/Enrollment/ServerNameCheck (06-pki.md §10): how the enrollment client checks the name of the
+	// enrollment server; Strict first, so that the generic accessor reads invalid values as Strict
+	enum class TlsEnrollmentServerNameCheck {
+		Strict,
+		IpTargetPolicy,
+	};
+	Q_ENUM(TlsEnrollmentServerNameCheck)
+
 	// DirectoryBroker/Mode (04-directory-broker.md §2); the enumerator names are the configuration values
 	enum class DirectoryBrokerMode {
 		Auto,

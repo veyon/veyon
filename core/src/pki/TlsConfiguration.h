@@ -29,6 +29,10 @@ public:
 	[[nodiscard]] static VeyonCore::TlsClientMode clientMode(const VeyonConfiguration& configuration);
 	[[nodiscard]] static VeyonCore::TlsIpTargetPolicy ipTargetPolicy(const VeyonConfiguration& configuration);
 	[[nodiscard]] static VeyonCore::TlsCredentialPolicy credentialPolicy(const VeyonConfiguration& configuration);
+	// TLS/Enrollment/ServerNameCheck, Strict for invalid values (06-pki.md §10)
+	[[nodiscard]] static VeyonCore::TlsEnrollmentServerNameCheck enrollmentServerNameCheck(const VeyonConfiguration& configuration);
+	// TLS/Enrollment/RenewBeforeDays clamped to the range of TrustBundle
+	[[nodiscard]] static int enrollmentRenewBeforeDays(const VeyonConfiguration& configuration);
 	// like TlsClientPolicy::hasTrustAnchor() (a CA or pins, also invalid ones), without parsing: blank pin
 	// entries (an empty list stored as [""]) don't count
 	[[nodiscard]] static bool hasTrustAnchor(const VeyonConfiguration& configuration);
