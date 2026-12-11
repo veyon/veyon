@@ -57,6 +57,7 @@ public:
 		NoToken,
 		ClockSkew,
 		LocalError,
+		Verification, // the enrollment server's certificate is not acceptable (CA, name, revoked)
 	};
 
 	// how the delay of the next attempt grows (06-pki.md §10, maintainer decisions Q2/Q3 of WP11e)

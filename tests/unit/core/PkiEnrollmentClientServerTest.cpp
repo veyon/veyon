@@ -320,7 +320,7 @@ private Q_SLOTS:
 		m_configuration->setTlsEnrollmentUrl(QStringLiteral("https://127.0.0.1:%1").arg(m_server->serverPort()));
 		auto enrollmentClient = client();
 		enrollmentClient.step(*m_configuration);
-		QCOMPARE(enrollmentClient.state().lastResult, State::Result::Unreachable);
+		QCOMPARE(enrollmentClient.state().lastResult, State::Result::Verification);
 		QVERIFY(installedLeaf().has_value() == false);
 		QCOMPARE(authority().issueLog()->entries().size(), 1);
 	}

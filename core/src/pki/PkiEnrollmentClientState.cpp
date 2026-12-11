@@ -33,7 +33,7 @@ const std::array<std::pair<Phase, const char*>, 6> PhaseNames{{
 	{Phase::Failed, "failed"},
 }};
 
-const std::array<std::pair<Result, const char*>, 17> ResultNames{{
+const std::array<std::pair<Result, const char*>, 18> ResultNames{{
 	{Result::None, "none"},
 	{Result::Issued, "issued"},
 	{Result::Pending, "pending"},
@@ -51,6 +51,7 @@ const std::array<std::pair<Result, const char*>, 17> ResultNames{{
 	{Result::NoToken, "no-token"},
 	{Result::ClockSkew, "clock-skew"},
 	{Result::LocalError, "local-error"},
+	{Result::Verification, "verification"},
 }};
 
 const std::array<std::pair<Backoff, const char*>, 5> BackoffNames{{

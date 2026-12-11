@@ -566,8 +566,10 @@ bool PkiEnrollmentClient::handleFailure(const PkiEnrollmentHttpClient::Result& r
 
 	if (result.error != Error::None)
 	{
-		setResult(result.error == Error::InvalidResponse ? Result::InvalidResponse : Result::Unreachable,
-				  result.errorString);
+		// a server that can't be verified is reachable, but not the enrollment server it should be
+		const auto failure = result.error == Error::InvalidResponse ? Result::InvalidResponse : result.error == Error::Verification ? Result::Verification :
+																																	  Result::Unreachable;
+		setResult(failure, result.errorString);
 		retryAfter(Backoff::Network);
 		return true;
 	}
