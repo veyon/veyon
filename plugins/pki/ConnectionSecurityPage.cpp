@@ -11,6 +11,7 @@
 #include <QThread>
 #include <QTimer>
 
+#include "Configuration/SecretField.h"
 #include "Configuration/UiMapping.h"
 #include "ConnectionSecurityPage.h"
 #include "ObjectDirectoryManager.h"
@@ -114,6 +115,9 @@ ConnectionSecurityPage::ConnectionSecurityPage() :
 
 	populateComboBoxes();
 
+	m_enrollmentTokenField = new Configuration::SecretField(this);
+	m_enrollmentTokenField->hide();
+
 	connect(ui->checkButton, &QPushButton::clicked, this, &ConnectionSecurityPage::runCheck);
 	connect(ui->importTrustBundleButton, &QPushButton::clicked, this, &ConnectionSecurityPage::importTrustBundle);
 	connect(ui->collectPinsButton, &QPushButton::clicked, this, &ConnectionSecurityPage::collectPins);
@@ -173,6 +177,9 @@ void ConnectionSecurityPage::resetWidgets()
 		setCurrentEnumValue(ui->tlsAllowCredentialsOverUnverifiedChannel, TlsConfiguration::credentialPolicy(configuration));
 		setCurrentEnumValue(ui->tlsIpTargetPolicy, TlsConfiguration::ipTargetPolicy(configuration));
 	}
+
+	// drops a staged token (e.g. configuration reverted)
+	m_enrollmentTokenField->setSecretProperty(&configuration.tlsEnrollmentTokenProperty());
 
 	updatePinnedKeysTable();
 	updateRevokedSerialsList();
@@ -539,7 +546,7 @@ void ConnectionSecurityPage::importTrustBundle()
 		return;
 	}
 
-	const auto bundle = TrustBundle::fromJson(json);
+	auto bundle = TrustBundle::fromJson(json);
 	// the bundle contains the enrollment token
 	json.fill(0);
 	if (bundle.has_value() == false)
@@ -590,7 +597,7 @@ void ConnectionSecurityPage::importTrustBundle()
 	}
 	if (bundle->enrollmentUrl.isEmpty() == false)
 	{
-		text += QStringLiteral("\n\n") + tr("The enrollment information of the bundle is not used by this version.");
+		text += QStringLiteral("\n\n") + tr("This computer will request a certificate from the enrollment service %1.").arg(bundle->enrollmentUrl);
 	}
 
 	if (showPlainTextMessage(this, QMessageBox::Question, tr("Import trust bundle"), text, QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
@@ -599,8 +606,29 @@ void ConnectionSecurityPage::importTrustBundle()
 	}
 
 	auto& configuration = VeyonCore::config();
+
+	// the token takes effect together with URL and CA on Apply (written right before the
+	// configuration, 06-pki.md §4); a bundle for another enrollment server without a token removes
+	// the previous one
+	const auto changesToken = bundle->enrollmentToken.isEmpty() == false ||
+		(bundle->enrollmentUrl.isEmpty() == false && bundle->enrollmentUrl != configuration.tlsEnrollmentUrl());
+	if (changesToken && (SecretStore::isAvailable() == false || m_enrollmentTokenField->state() == Configuration::SecretField::State::Unknown || m_enrollmentTokenField->state() == Configuration::SecretField::State::NotRegistered))
+	{
+		showPlainTextMessage(this, QMessageBox::Critical, tr("Import trust bundle"),
+							 tr("The enrollment token can't be saved in the secure secret storage. Please check the log file for details."));
+		return;
+	}
+
 	// replaces the configured CA certificates (06-pki.md §4)
 	configuration.setTlsCaCertificate(bundle->caCertificatesPem());
+	if (bundle->enrollmentUrl.isEmpty() == false)
+	{
+		configuration.setTlsEnrollmentUrl(bundle->enrollmentUrl);
+	}
+	if (bundle->renewBeforeDays.has_value())
+	{
+		configuration.setTlsEnrollmentRenewBeforeDays(*bundle->renewBeforeDays);
+	}
 	if (bundle->serverMode.has_value())
 	{
 		configuration.setTlsServerMode(*bundle->serverMode);
@@ -611,6 +639,14 @@ void ConnectionSecurityPage::importTrustBundle()
 	}
 
 	resetWidgets();
+	if (bundle->enrollmentToken.isEmpty() == false)
+	{
+		m_enrollmentTokenField->setPendingSecret(std::move(bundle->enrollmentToken));
+	}
+	else if (changesToken && m_enrollmentTokenField->state() != Configuration::SecretField::State::NotSet)
+	{
+		m_enrollmentTokenField->setPendingRemoval();
+	}
 	updateStatus(true);
 
 	showPlainTextMessage(this, QMessageBox::Information, tr("Import trust bundle"),
