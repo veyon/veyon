@@ -17,6 +17,8 @@ set(veyoncore_SOURCES
 	src/AuthenticationProxy.h
 	src/BuiltinFeatures.cpp
 	src/BuiltinFeatures.h
+	src/CommandLineDispatcher.cpp
+	src/CommandLineDispatcher.h
 	src/CommandLineIO.cpp
 	src/CommandLineIO.h
 	src/CommandLinePluginInterface.h

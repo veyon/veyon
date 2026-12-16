@@ -3,6 +3,7 @@
 
 #include <QApplication>
 
+#include "CommandLineDispatcher.h"
 #include "ConfigCommands.h"
 #include "FeatureCommands.h"
 #include "Logger.h"
@@ -66,112 +67,16 @@ int main(int argc, char** argv)
 	VeyonCore::pluginManager().registerExtraPluginInterface(new ServiceControlCommands(core.get()));
 	VeyonCore::pluginManager().registerExtraPluginInterface(new ShellCommands(core.get()));
 
-	QHash<CommandLinePluginInterface*, QObject*> commandLinePluginInterfaces;
-	const auto pluginObjects = VeyonCore::pluginManager().pluginObjects();
-	for (auto pluginObject : pluginObjects)
+	const CommandLineDispatcher dispatcher(VeyonCore::pluginManager().pluginObjects());
+	const auto exitCode = dispatcher.run(arguments);
+	if (exitCode.has_value())
 	{
-		auto commandLinePluginInterface = qobject_cast<CommandLinePluginInterface*>(pluginObject);
-		if (commandLinePluginInterface)
-		{
-			commandLinePluginInterfaces[commandLinePluginInterface] = pluginObject;
-		}
-	}
-
-	const auto module = arguments.value(1);
-
-	for (auto it = commandLinePluginInterfaces.constBegin(), end = commandLinePluginInterfaces.constEnd(); it != end; ++it)
-	{
-		if (it.key()->commandLineModuleName() == module)
-		{
-			auto runResult = CommandLinePluginInterface::Unknown;
-
-			if (arguments.count() > 2)
-			{
-				// commands like "export-premigration" are handled by handle_export_premigration()
-				const auto command = QString(arguments[2]).replace(QLatin1Char('-'), QLatin1Char('_'));
-				const auto handler = QStringLiteral("handle_%1(QStringList)").arg(command);
-				if (it.value()->metaObject()->indexOfMethod(handler.toUtf8().constData()) >= 0)
-				{
-					QMetaObject::invokeMethod(it.value(),
-											  QStringLiteral("handle_%1").arg(command).toUtf8().constData(),
-											  Qt::DirectConnection,
-											  Q_RETURN_ARG(CommandLinePluginInterface::RunResult, runResult),
-											  Q_ARG(QStringList, arguments.mid(3)));
-				}
-				else if (arguments[2] != QLatin1String("help"))
-				{
-					runResult = CommandLinePluginInterface::InvalidCommand;
-				}
-			}
-			else if (it.value()->metaObject()->indexOfMethod("handle_main()") >= 0)
-			{
-				QMetaObject::invokeMethod(it.value(),
-										  "handle_main",
-										  Qt::DirectConnection,
-										  Q_RETURN_ARG(CommandLinePluginInterface::RunResult, runResult));
-			}
-			else
-			{
-				runResult = CommandLinePluginInterface::EmptyCommand;
-			}
-
-			const auto printCommands = [=]() {
-				auto commands = it.key()->commands();
-				std::sort(commands.begin(), commands.end());
-
-				CommandLineIO::print(VeyonCore::tr("Available commands:"));
-				for (const auto& command : std::as_const(commands))
-				{
-					CommandLineIO::print(QStringLiteral("    %1 - %2").arg(command, it.key()->commandHelp(command)));
-				}
-			};
-
-			switch (runResult)
-			{
-			case CommandLinePluginInterface::NoResult:
-				break;
-			case CommandLinePluginInterface::Successful:
-				CommandLineIO::print(VeyonCore::tr("[OK]"));
-				break;
-			case CommandLinePluginInterface::Failed:
-			case CommandLinePluginInterface::Unreachable:
-				CommandLineIO::print(VeyonCore::tr("[FAIL]"));
-				break;
-			case CommandLinePluginInterface::InvalidArguments:
-				CommandLineIO::error(VeyonCore::tr("Invalid arguments given"));
-				break;
-			case CommandLinePluginInterface::NotEnoughArguments:
-				CommandLineIO::error(VeyonCore::tr("Not enough arguments given - "
-												   "use \"%1 help\" for more information")
-										 .arg(module));
-				break;
-			case CommandLinePluginInterface::EmptyCommand:
-				CommandLineIO::error(VeyonCore::tr("No command given"));
-				printCommands();
-				break;
-			case CommandLinePluginInterface::InvalidCommand:
-				CommandLineIO::error(VeyonCore::tr("Invalid command given"));
-				printCommands();
-				break;
-			case CommandLinePluginInterface::NotLicensed:
-				CommandLineIO::error(VeyonCore::tr("Plugin not licensed"));
-				break;
-			case CommandLinePluginInterface::InsufficientPrivileges:
-				// the plugin has printed the details, a second, general line would only repeat it
-				break;
-			case CommandLinePluginInterface::Unknown:
-			default:
-				CommandLineIO::error(VeyonCore::tr("Unknown command result"));
-				return -1;
-			}
-
-			return it.key()->exitCode(runResult);
-		}
+		return *exitCode;
 	}
 
 	int rc = -1;
 
-	if (module == QLatin1String("help"))
+	if (arguments.value(1) == QLatin1String("help"))
 	{
 		CommandLineIO::print(VeyonCore::tr("Available modules:"));
 		rc = 0;
@@ -181,15 +86,11 @@ int main(int argc, char** argv)
 		CommandLineIO::error(VeyonCore::tr("No module specified or module not found - available modules are:"));
 	}
 
-	QStringList modulesHelpStrings;
-	for (auto it = commandLinePluginInterfaces.constBegin(), end = commandLinePluginInterfaces.constEnd(); it != end; ++it)
+	const auto modulesHelpStrings = dispatcher.moduleHelpStrings();
+	for (const auto& helpString : modulesHelpStrings)
 	{
-		modulesHelpStrings.append(QStringLiteral("%1 - %2").arg(it.key()->commandLineModuleName(),
-																it.key()->commandLineModuleHelp()));
+		CommandLineIO::print(QStringLiteral("    ") + helpString);
 	}
-
-	std::sort(modulesHelpStrings.begin(), modulesHelpStrings.end());
-	std::for_each(modulesHelpStrings.begin(), modulesHelpStrings.end(), [](const QString& s) { CommandLineIO::print(QStringLiteral("    ") + s); });
 
 	return rc;
 }

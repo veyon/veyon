@@ -24,6 +24,8 @@ public:
 		// the plugin has printed what needs which privileges
 		InsufficientPrivileges,
 		Unreachable,
+		// PKI commands for the CA host only (`veyon-cli tls`, 09-ui.md §8); the plugin has printed why
+		NotCaHost,
 		RunResultCount
 	};
 
