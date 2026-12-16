@@ -153,6 +153,34 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 	store->applyExpiry(now());
 	if (const auto* existing = store->requestBySpki(spki))
 	{
+		// the same key from another host (e.g. computers cloned from a disk image captured during
+		// enrollment) doesn't get the answer for the names of the first one
+		if (existing->sourceAddress != sourceText || existing->hostname != hostname)
+		{
+			auto sameNames = existing->hostname == hostname;
+			if (existing->known)
+			{
+				const auto binding = PkiNameBinding::bind(m_resolver, hostname, sourceAddress, m_settings.nameBinding);
+				if (binding.directoryUnavailable)
+				{
+					return error(Protocol::ErrorCode::RateLimited, QStringLiteral("directory unavailable, retry later"),
+								 DirectoryRetrySeconds);
+				}
+				auto boundNames = binding.dnsNames + addressStrings(binding.ipAddresses);
+				auto storedNames = existing->dnsNames + existing->ipAddresses;
+				boundNames.sort();
+				storedNames.sort();
+				sameNames = binding.known && boundNames == storedNames;
+			}
+			if (sameNames == false)
+			{
+				vWarning() << "pki: enrollment from" << sourceText << "host" << hostname << "denied: its key belongs to"
+						   << "request #" << existing->number << "of" << existing->sourceAddress << "host" << existing->hostname
+						   << "(cloned computer?)";
+				return denied(Endpoint::Enroll);
+			}
+		}
+
 		auto answer = storedAnswer(*existing, store->requestId(spki), Endpoint::Enroll);
 		vInfo() << "pki: repeated enrollment request #" << existing->number << "from" << sourceText
 				<< "(jti" << claims->jti << ")";

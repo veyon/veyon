@@ -11,6 +11,7 @@
 #include "PkiEnrollmentProtocol.h"
 #include "SecureBuffer.h"
 #include "TlsClientPolicy.h"
+#include "TlsDefaultHostCertificate.h"
 
 #include <functional>
 
@@ -40,6 +41,8 @@ class PrivateKey;
 // - Renewal from notAfter - min(TLS/Enrollment/RenewBeforeDays, lifetime / 2); a denied renewal is
 //   retried once with a fresh challenge (the server also denies after losing the nonce), a second
 //   denial makes the client enroll with a new key; 180 days after notAfter it enrolls instead.
+// - An installed certificate is kept only if it names this computer (isCertificateForHost()):
+//   a cloned disk image or a renamed computer enrolls with a new key.
 //
 // Never logs the token, keys, CSRs, signatures, nonces, certificates or the full request id.
 // Not thread-safe; one instance per thread.
@@ -98,6 +101,8 @@ public:
 		std::function<double()> random = {};	  // 0..1, default: QRandomGenerator
 		std::function<QString()> hostName = {};	  // default: defaultHostName()
 		std::function<void()> installed = {};	  // optional: new host credentials were installed
+		// names and addresses of this computer, default: TlsDefaultHostCertificate::currentHostIdentity()
+		std::function<TlsDefaultHostCertificate::HostIdentity()> hostIdentity = {};
 	};
 
 	explicit PkiEnrollmentClient(const Dependencies& dependencies);
@@ -115,6 +120,12 @@ public:
 
 	// FQDN of this computer (normalised DNS name), else its host name, else empty
 	static QString defaultHostName();
+
+	// whether a DNS name of the certificate is the host name or FQDN of the identity (or one of them
+	// is the first label of the other, like the name binding of the enrollment server, 06-pki.md §7)
+	// or an IP address of it is an address of the identity; true for an empty identity (unknown)
+	static bool isCertificateForHost(const Veyon::Crypto::Certificate& certificate,
+									 const TlsDefaultHostCertificate::HostIdentity& identity);
 
 	// notAfter - min(renewBeforeDays, lifetime / 2)
 	static QDateTime renewalTime(const Veyon::Crypto::Certificate& certificate, int renewBeforeDays);
@@ -185,9 +196,10 @@ private:
 	QDateTime m_now;
 	State m_state;
 	bool m_hasState = false;
-	QByteArray m_localChain; // CA host: issued, not installed yet (install() failed)
-	QByteArray m_fileJson;	 // content of enrollment.json as last read or written
-	QByteArray m_failedJson; // last state that could not be written
+	QByteArray m_localChain;			// CA host: issued, not installed yet (install() failed)
+	QString m_foreignCertificateLogged; // serial of an installed certificate of another computer, logged once
+	QByteArray m_fileJson;				// content of enrollment.json as last read or written
+	QByteArray m_failedJson;			// last state that could not be written
 	bool m_stateFileWarningLogged = false;
 };
 

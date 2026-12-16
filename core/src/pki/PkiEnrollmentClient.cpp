@@ -48,6 +48,20 @@ QString normalizedSerial(const Certificate& certificate)
 	return TlsClientPolicy::normalizedSerialNumber(certificate.serialNumberHex());
 }
 
+// IPv4 for IPv4-mapped IPv6 addresses, without scope id
+QHostAddress enrollmentClientHostAddress(const QHostAddress& address)
+{
+	bool isIpv4 = false;
+	const auto ipv4 = address.toIPv4Address(&isIpv4);
+	if (isIpv4)
+	{
+		return QHostAddress(ipv4);
+	}
+	auto normalized = address;
+	normalized.setScopeId({});
+	return normalized;
+}
+
 }
 
 
@@ -66,6 +80,10 @@ PkiEnrollmentClient::PkiEnrollmentClient(const Dependencies& dependencies) :
 	if (m_dependencies.hostName == nullptr)
 	{
 		m_dependencies.hostName = &PkiEnrollmentClient::defaultHostName;
+	}
+	if (m_dependencies.hostIdentity == nullptr)
+	{
+		m_dependencies.hostIdentity = &TlsDefaultHostCertificate::currentHostIdentity;
 	}
 }
 
@@ -425,6 +443,20 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 	if (isAcceptableChain(certificateChainPem, leaf->publicKey(), policy, verificationTime, &reason) == false)
 	{
 		vDebug() << "tls: enrollment: the installed host certificate is not usable:" << reason;
+		return installed;
+	}
+
+	// a certificate of another computer: a cloned disk image (every clone has the key of the
+	// original) or a renamed computer
+	if (isCertificateForHost(*leaf, m_dependencies.hostIdentity()) == false)
+	{
+		const auto serial = normalizedSerial(*leaf);
+		if (m_foreignCertificateLogged != serial)
+		{
+			vWarning() << "tls: enrollment: the installed host certificate" << serial << "for" << leaf->dnsNames()
+					   << leaf->ipAddresses() << "doesn't name this computer (cloned or renamed?) - enrolling with a new key";
+			m_foreignCertificateLogged = serial;
+		}
 		return installed;
 	}
 
@@ -820,6 +852,12 @@ bool PkiEnrollmentClient::install(const VeyonConfiguration& configuration, const
 		return false;
 	}
 
+	if (const auto leaf = leafOf(certificateChainPem); leaf.has_value() && isCertificateForHost(*leaf, m_dependencies.hostIdentity()) == false)
+	{
+		vWarning() << "tls: enrollment: the issued certificate for" << leaf->dnsNames() << leaf->ipAddresses()
+				   << "doesn't name this computer - check its directory entry";
+	}
+
 	const auto result = nextKey ? TlsHostCredentialInstaller::installNextKey(configuration, certificateChainPem) : TlsHostCredentialInstaller::installForCurrentKey(configuration, certificateChainPem);
 	auto installed = result == TlsHostCredentialInstaller::Result::Installed;
 	if (result == TlsHostCredentialInstaller::Result::Failed &&
@@ -1110,6 +1148,57 @@ QString PkiEnrollmentClient::defaultHostName()
 		}
 	}
 	return {};
+}
+
+
+
+bool PkiEnrollmentClient::isCertificateForHost(const Certificate& certificate,
+											   const TlsDefaultHostCertificate::HostIdentity& identity)
+{
+	QStringList hostNames;
+	for (const auto& name : {identity.hostName, identity.fullyQualifiedDomainName})
+	{
+		const auto normalized = TlsPeerVerifier::normalizedHost(name);
+		if (normalized.isEmpty() == false && QHostAddress(normalized).isNull())
+		{
+			hostNames.append(normalized);
+		}
+	}
+	QList<QHostAddress> hostAddresses;
+	for (const auto& address : identity.ipAddresses)
+	{
+		hostAddresses.append(enrollmentClientHostAddress(address));
+	}
+	if (hostNames.isEmpty() && hostAddresses.isEmpty())
+	{
+		return true;
+	}
+
+	const auto firstLabel = [](const QString& name) { return name.section(QLatin1Char('.'), 0, 0); };
+	for (const auto& dnsName : certificate.dnsNames())
+	{
+		const auto name = TlsPeerVerifier::normalizedHost(dnsName);
+		for (const auto& hostName : std::as_const(hostNames))
+		{
+			if (name.isEmpty() == false &&
+				(name == hostName ||
+				 (name.contains(QLatin1Char('.')) == false && hostName.contains(QLatin1Char('.')) && firstLabel(hostName) == name) ||
+				 (hostName.contains(QLatin1Char('.')) == false && name.contains(QLatin1Char('.')) && firstLabel(name) == hostName)))
+			{
+				return true;
+			}
+		}
+	}
+
+	for (const auto& address : certificate.ipAddresses())
+	{
+		if (hostAddresses.contains(enrollmentClientHostAddress(address)))
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 
