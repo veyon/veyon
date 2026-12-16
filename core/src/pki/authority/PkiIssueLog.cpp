@@ -160,20 +160,21 @@ static bool isDisplaySafeText(const QString& text, int maximumLength)
 template<typename Enum>
 static std::optional<Enum> enumValue(const QJsonValue& value, QString (*name)(Enum), std::initializer_list<Enum> values)
 {
-	if (value.isString() == false)
+	// one return of a named std::optional: GCC 8 warns about "may be used uninitialized" otherwise
+	std::optional<Enum> result;
+	if (value.isString())
 	{
-		return {};
-	}
-
-	for (const auto candidate : values)
-	{
-		if (value.toString() == name(candidate))
+		for (const auto candidate : values)
 		{
-			return candidate;
+			if (value.toString() == name(candidate))
+			{
+				result = candidate;
+				break;
+			}
 		}
 	}
 
-	return {};
+	return result;
 }
 
 

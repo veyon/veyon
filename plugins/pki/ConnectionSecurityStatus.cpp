@@ -343,7 +343,7 @@ ConnectionSecurityStatus::Enrollment ConnectionSecurityStatus::enrollment(
 
 	if (state.has_value() == false)
 	{
-		enrollment.state = {tr("state of the enrollment unknown (can't read %1)").arg(QString::fromLatin1(State::FileName)),
+		enrollment.state = {tr("state of the enrollment unknown (can't read %1)").arg(State::fileName()),
 							Level::Warning};
 		return enrollment;
 	}

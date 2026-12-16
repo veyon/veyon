@@ -106,7 +106,7 @@ private Q_SLOTS:
 				const auto entries = kind.value().toObject().value(validity).toArray();
 				for (const auto& entry : entries)
 				{
-					const auto name = kind.key() + QLatin1Char('/') + validity + QLatin1Char('/') +
+					const QString name = kind.key() + QLatin1Char('/') + validity + QLatin1Char('/') +
 						entry[QStringLiteral("name")].toString();
 					QTest::newRow(qUtf8Printable(name))
 						<< kind.key() << entry[QStringLiteral("document")].toString().toUtf8()
