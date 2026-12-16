@@ -37,6 +37,16 @@ public:
 	// entries (an empty list stored as [""]) don't count
 	[[nodiscard]] static bool hasTrustAnchor(const VeyonConfiguration& configuration);
 
+	// whether this host is the CA host (the SecretStore holds pki/caKey, 06-pki.md §1); std::nullopt
+	// if the SecretStore is not available (no privileges, damaged storage). Callers must check
+	// has_value() and the value: `if (isCaHost())` is wrong
+	[[nodiscard]] static std::optional<bool> isCaHost();
+
+	// whether this build contains the enrollment server (veyon-service on the CA host); without it a
+	// CA must not be created (it would never issue certificates to other hosts). Always true since
+	// WP11h; kept so that the callers keep their check if a build option removes the server again
+	[[nodiscard]] static bool hasEnrollmentServer();
+
 	// exact enumerator name, integral number or numeric string of a defined enumerator; std::nullopt
 	// for anything else (other names, other case, booleans, fractions, out-of-range numbers)
 	template<typename T>

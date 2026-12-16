@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "SecretStore.h"
 #include "TlsConfiguration.h"
 #include "TrustBundle.h"
 #include "VeyonConfiguration.h"
+#include "veyonconfig.h"
 
 #include <algorithm>
 
@@ -78,4 +80,20 @@ bool TlsConfiguration::hasTrustAnchor(const VeyonConfiguration& configuration)
 	const auto pinEntries = configuration.tlsPinnedFingerprints();
 	return std::any_of(pinEntries.cbegin(), pinEntries.cend(),
 					   [](const QString& entry) { return entry.trimmed().isEmpty() == false; });
+}
+
+
+
+std::optional<bool> TlsConfiguration::isCaHost()
+{
+	// PkiAuthority::CaKeySecret (veyon-pki-authority, not linked here)
+	return SecretStore::exists(QStringLiteral("pki/caKey"));
+}
+
+
+
+bool TlsConfiguration::hasEnrollmentServer()
+{
+	// every build contains the enrollment server since its minimal transport (WP11h)
+	return true;
 }
