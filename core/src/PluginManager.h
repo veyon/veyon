@@ -7,6 +7,9 @@
 
 #include "Plugin.h"
 #include "PluginInterface.h"
+#include "VeyonCore.h"
+
+#include <optional>
 
 class QPluginLoader;
 
@@ -48,6 +51,12 @@ public:
 
 	// plugin files which failed to load in this process
 	static QStringList incompatiblePluginFiles();
+
+	// whether the plugin file may be loaded in the given component at all: the authority plugin
+	// (pki-authority, links veyon-pki-authority) only in veyon-cli and veyon-configurator
+	// (capability boundary, 06-pki.md §1); checked by file name before any of the plugin's code
+	// (static initialisers included) runs; std::nullopt (no VeyonCore instance) allows none of them
+	static bool isLoadableInComponent(const QString& fileName, std::optional<VeyonCore::Component> component);
 
 private:
 	static QString pluginBuildVersion(const QString& filePath);
