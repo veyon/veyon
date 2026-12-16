@@ -500,6 +500,55 @@ private Q_SLOTS:
 		QTest::newRow("name of other host") << QStringLiteral("conflict");
 	}
 
+	// superseded entries of a host removed by the admin
+	void compactIssueLog()
+	{
+		setupCa();
+		const auto first = issueNew(QStringLiteral("pc01.example"));
+		const auto other = issueNew(QStringLiteral("pc02.example"));
+		QVERIFY(first.has_value() && other.has_value());
+
+		auto pki = authority();
+		auto renewal = issueRequest(IssueKind::Renew, {QStringLiteral("pc01.example")});
+		renewal.approver = QStringLiteral("renew");
+		QStringList serials{first->entry.serial};
+		for (int i = 0; i < 5; ++i)
+		{
+			m_now = m_now.addDays(150);
+			renewal.renewedSerial = serials.constLast();
+			renewal.request = request();
+			const auto renewed = pki.issue(renewal);
+			QVERIFY(renewed.has_value());
+			serials.append(renewed->entry.serial);
+		}
+		QCOMPARE(storedLog().entries().size(), qsizetype(7));
+		QVERIFY(pki.revokeSerial(other->entry.serial).has_value());
+
+		QVERIFY(pki.compactIssueLog(QStringLiteral("not a name!")).has_value() == false);
+		QVERIFY(pki.compactIssueLog(QStringLiteral("010.0.0.5")).has_value() == false);
+
+		// the first certificate (730 days) has expired, the other superseded ones are valid
+		const auto compaction = pki.compactIssueLog(QStringLiteral("PC01.example."));
+		QVERIFY(compaction.has_value());
+		QCOMPARE(compaction->removedEntries, 5);
+		QCOMPARE(compaction->unexpiredSerials, serials.mid(1, 4));
+
+		// the current certificate of the host, and the revoked one of another host stay
+		const auto log = storedLog();
+		QCOMPARE(log.entries().size(), qsizetype(2));
+		QCOMPARE(log.entry(serials.constLast())->state, State::Issued);
+		QCOMPARE(log.entry(other->entry.serial)->state, State::Revoked);
+
+		// the host still renews
+		m_now = m_now.addDays(100);
+		renewal.renewedSerial = serials.constLast();
+		renewal.request = request();
+		QVERIFY(pki.issue(renewal).has_value());
+
+		QCOMPARE(pki.compactIssueLog(QStringLiteral("pc02.example"))->removedEntries, 0);
+		QCOMPARE(pki.compactIssueLog(QStringLiteral("10.0.0.5"))->removedEntries, 0);
+	}
+
 	void renewRejected()
 	{
 		QFETCH(QString, case_);

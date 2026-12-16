@@ -458,6 +458,24 @@ int PkiIssueLog::applyRetention(qint64 now)
 
 
 
+QList<PkiIssueLogEntry> PkiIssueLog::removeSupersededEntries(const QStringList& dnsNames, const QStringList& ipAddresses)
+{
+	QList<PkiIssueLogEntry> removed;
+	m_entries.erase(std::remove_if(m_entries.begin(), m_entries.end(), [&](const PkiIssueLogEntry& entry) {
+		if (entry.state == PkiIssueLogEntry::State::Superseded && entry.sharesNameWith(dnsNames, ipAddresses))
+		{
+			removed.append(entry);
+			return true;
+		}
+		return false;
+	}),
+					m_entries.end());
+
+	return removed;
+}
+
+
+
 QString PkiIssueLog::normalizedSerial(const QString& serial)
 {
 	if (isLowerCaseHex(serial.toLower(), 1, MaximumSerialHexDigits) == false)

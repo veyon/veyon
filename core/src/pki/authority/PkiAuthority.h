@@ -164,13 +164,17 @@ public:
 	// admin operations (06-pki.md §6, §8; CLI/configurator, WP11f): issue a pending request (names
 	// as derived/claimed unless overridden; a new request whose names have a certificate now is
 	// issued as replacement, revoking the earlier certificates: IssueResult::revokedSerials go into
-	// TLS/RevokedSerials), deny it, or pre-approve the next new/replace request of a name for 24 h
+	// TLS/RevokedSerials), deny it, or pre-approve the next new/replace request of a name for 24 h;
+	// the admin's user name must not be one of the approvers of the server (isReservedApprover())
 	[[nodiscard]] std::optional<IssueResult> approveRequest(int number, const QString& approver,
 															const std::optional<QStringList>& dnsNames = std::nullopt,
 															const std::optional<QList<QHostAddress>>& ipAddresses = std::nullopt,
 															int validityDays = DefaultValidityDays);
 	[[nodiscard]] bool denyRequest(int number, const QString& approver);
 	[[nodiscard]] bool addPreApproval(const QString& name, const QString& approver);
+	// "auto", "renew" and "local" (any case): the issue log tells issuances of the server by them,
+	// e.g. renewals for their limits
+	static bool isReservedApprover(const QString& approver);
 
 	// 06-pki.md §11.1: certificate for tls/hostKey (or key, e.g. a new key when the earlier one has
 	// been revoked) and the names of this host (dnsNames, by default localHostNames()); earlier
@@ -188,6 +192,17 @@ public:
 	[[nodiscard]] std::optional<QStringList> revokeSerial(const QString& serial);
 	// revokes all certificates with the given DNS name or IP address
 	[[nodiscard]] std::optional<QStringList> revokeHost(const QString& name);
+	// removes the superseded entries of a host (DNS name or IP address) from the issue log, e.g. after
+	// many renewals filled it (no other way to free it before the retention time). The removed
+	// certificates can't be revoked through the issue log any more: if their keys may be in other
+	// hands (renewals the host didn't make), add the returned serials of the unexpired ones to
+	// TLS/RevokedSerials or revoke the host instead. std::nullopt on errors.
+	struct Compaction
+	{
+		int removedEntries = 0;
+		QStringList unexpiredSerials; // removed entries whose certificates are still valid
+	};
+	[[nodiscard]] std::optional<Compaction> compactIssueLog(const QString& name);
 	// configured (TLS/RevokedSerials, kept as is) followed by the revoked serials of the issue log
 	// missing from it (06-pki.md §3, T-PKI-17): what the CLI/configurator write back to the config
 	[[nodiscard]] std::optional<QStringList> effectiveRevokedSerials(const QStringList& configured);

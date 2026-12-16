@@ -6,6 +6,8 @@
 #include "PkiEnrollmentToken.h"
 #include "Random.h"
 
+#include <algorithm>
+
 using Veyon::Crypto::Certificate;
 using Veyon::Crypto::CertificateRequest;
 using Veyon::Crypto::KeyAlgorithm;
@@ -514,6 +516,16 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 		return renewDenied(serial, QStringLiteral("the new key belongs to another request"), sourceText, RenewDenial::AfterProof);
 	}
 
+	// not earlier than the client would renew: a holder of the key must not be able to fill the
+	// issue log with renewals (each entry stays until notAfter plus the retention time)
+	const auto earliestTime = renewalEarliestTime(*certificate);
+	const auto notDueYet = [&]() {
+		vInfo() << "pki: renewal of serial" << serial << "from" << sourceText << "refused until" << earliestTime
+				<< "(certificate too young)";
+		return error(Protocol::ErrorCode::RateLimited, QStringLiteral("renewal not due yet"),
+					 int(std::clamp<qint64>(earliestTime - currentTime, 1, Protocol::MaximumRetryAfterSeconds)));
+	};
+
 	const auto log = m_authority.issueLog();
 	const auto state = m_authority.state();
 	if (log.has_value() == false || state.has_value() == false)
@@ -542,6 +554,10 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 				return renewDenied(serial, QStringLiteral("the new key is certified already"), sourceText,
 								   RenewDenial::AfterProof);
 			}
+		}
+		if (currentTime < earliestTime)
+		{
+			return notDueYet();
 		}
 
 		// no stale addresses: IP SAN only if the directory has this address for the host now
@@ -600,6 +616,17 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 				   << "its old key may be stolen";
 		return renewDenied(serial, QStringLiteral("serial is %1").arg(PkiIssueLogEntry::stateName(entry->state)), sourceText,
 						   RenewDenial::AfterProof);
+	}
+
+	if (currentTime < earliestTime)
+	{
+		return notDueYet();
+	}
+	const auto capDelay = renewalCapDelay(*log, entry->dnsNames, entry->ipAddresses, sourceText);
+	if (capDelay > 0)
+	{
+		return error(Protocol::ErrorCode::RateLimited, QStringLiteral("too many renewals"),
+					 int(std::clamp<qint64>(capDelay, 1, Protocol::MaximumRetryAfterSeconds)));
 	}
 
 	// 5. IP SAN only if the directory has this address for the host now (check 3a)
@@ -673,6 +700,63 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 PkiEnrollmentHandler::Response PkiEnrollmentHandler::error(Protocol::ErrorCode code, const QString& message, int retryAfter)
 {
 	return {Protocol::httpStatus(code), Protocol::errorDocument(code, message), retryAfter, false};
+}
+
+
+
+qint64 PkiEnrollmentHandler::renewalEarliestTime(const Certificate& certificate)
+{
+	const auto notBefore = certificate.notBefore().toSecsSinceEpoch();
+	const auto lifetime = std::max<qint64>(0, certificate.notAfter().toSecsSinceEpoch() - notBefore);
+	return notBefore + lifetime / 2 - std::min<qint64>(lifetime / 4, RenewalEarlinessMarginSeconds);
+}
+
+
+
+qint64 PkiEnrollmentHandler::renewalCapDelay(const PkiIssueLog& log, const QStringList& dnsNames,
+											 const QStringList& ipAddresses, const QString& source) const
+{
+	const auto currentTime = now();
+	const auto renewApprover = QStringLiteral("renew");
+
+	// issue times of the renewals in the periods, oldest first (the log is sorted by sequence)
+	QList<qint64> namesRenewals;
+	QList<qint64> allRenewals;
+	for (const auto& entry : log.entries())
+	{
+		if (entry.approver != renewApprover)
+		{
+			continue;
+		}
+		if (entry.issuedAt > currentTime - DaySeconds)
+		{
+			allRenewals.append(entry.issuedAt);
+		}
+		if (entry.issuedAt > currentTime - RenewalsPerNamesPeriodSeconds && entry.sharesNameWith(dnsNames, ipAddresses))
+		{
+			namesRenewals.append(entry.issuedAt);
+		}
+	}
+
+	if (namesRenewals.size() >= MaximumRenewalsPerNames)
+	{
+		vWarning() << "pki: renewal of" << (dnsNames + ipAddresses) << "from" << source << "refused:"
+				   << namesRenewals.size() << "renewals within" << RenewalsPerNamesPeriodSeconds / DaySeconds
+				   << "days - if this host didn't make them, its key may be stolen";
+		std::sort(namesRenewals.begin(), namesRenewals.end());
+		return namesRenewals.at(namesRenewals.size() - MaximumRenewalsPerNames) + RenewalsPerNamesPeriodSeconds -
+			currentTime;
+	}
+
+	if (allRenewals.size() >= MaximumRenewalsPerDay)
+	{
+		vWarning() << "pki: renewal of" << (dnsNames + ipAddresses) << "from" << source << "refused:"
+				   << allRenewals.size() << "renewals of all hosts within 24 hours";
+		std::sort(allRenewals.begin(), allRenewals.end());
+		return allRenewals.at(allRenewals.size() - MaximumRenewalsPerDay) + DaySeconds - currentTime;
+	}
+
+	return 0;
 }
 
 
