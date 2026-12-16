@@ -56,6 +56,8 @@ int PkiPlugin::exitCode(RunResult result) const
 		return ExitInsufficientPrivileges;
 	case Unreachable:
 		return ExitUnreachable;
+	case NotCaHost:
+		return ExitNotCaHost;
 	default:
 		break;
 	}

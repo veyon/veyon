@@ -159,6 +159,7 @@ std::optional<int> CommandLineDispatcher::run(const QStringList& arguments) cons
 		CommandLineIO::error(VeyonCore::tr("Plugin not licensed"));
 		break;
 	case CommandLinePluginInterface::InsufficientPrivileges:
+	case CommandLinePluginInterface::NotCaHost:
 		// the plugin has printed the details, a second, general line would only repeat it
 		break;
 	case CommandLinePluginInterface::Unknown:
