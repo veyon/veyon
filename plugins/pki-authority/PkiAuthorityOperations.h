@@ -177,6 +177,9 @@ public:
 	// restores the CA from a backup file on a computer without CA (`tls ca import-key`, "Restore CA
 	// from backup"): checkCaCreation(), import, then configureCaHost(effectiveEnrollmentUrl())
 	RestoreResult restoreCaBackup(const QString& fileName, Veyon::Crypto::ByteView passphrase);
+	// a restore or creation whose configuration couldn't be saved (isCaHostConfigured() == false):
+	// decrypts the backup, refuses it unless it contains the stored CA, then configureCaHost()
+	Result completeCaHostConfiguration(const QString& fileName, Veyon::Crypto::ByteView passphrase);
 
 	// TLS/CaCertificate contains the stored CA and TLS/Enrollment/Url is a valid address (a CA
 	// creation or restore whose configuration couldn't be saved leaves this incomplete)

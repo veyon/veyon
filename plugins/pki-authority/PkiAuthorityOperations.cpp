@@ -803,6 +803,31 @@ PkiAuthorityOperations::RestoreResult PkiAuthorityOperations::restoreCaBackup(co
 
 
 
+PkiAuthorityOperations::Result PkiAuthorityOperations::completeCaHostConfiguration(const QString& fileName,
+																				   Veyon::Crypto::ByteView passphrase)
+{
+	QString errorString;
+	const auto document = readJsonObjectFile(fileName, MaximumBackupFileSize, &errorString);
+	if (document.has_value() == false)
+	{
+		return fail(Status::Failed, tr("Could not read %1: %2").arg(fileName, errorString));
+	}
+
+	// also records the verified backup
+	if (m_authority.verifyCaBackup(*document, passphrase) == false)
+	{
+		vWarning() << "pki: backup for completing the configuration refused:" << m_authority.lastError();
+		return {Status::Failed,
+				tr("%1 could not be verified as a backup of the certificate authority of this computer (%2). "
+				   "Nothing has been changed.")
+					.arg(fileName, m_authority.lastError())};
+	}
+
+	return configureCaHost(effectiveEnrollmentUrl());
+}
+
+
+
 QString PkiAuthorityOperations::effectiveEnrollmentUrl()
 {
 	const auto configuredUrl = VeyonCore::config().tlsEnrollmentUrl();

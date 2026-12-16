@@ -309,7 +309,8 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_help(const QStr
 							"all computers have to enroll again when this computer is lost. Afterwards this "
 							"computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. "
 							"\"ca export-key\" writes a further verified backup, \"ca import-key\" restores a backup "
-							"on a computer without CA. The passphrase is read from the terminal (without echo) or "
+							"on a computer without CA; on a CA whose configuration couldn't be saved it completes "
+							"the configuration with a backup of this CA (other backups are refused). The passphrase is read from the terminal (without echo) or "
 							"from the first line of the passphrase file, which must be accessible by its owner only. "
 							"Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not "
 							"the CA host."));
@@ -1027,22 +1028,12 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::importCaKey(const QStr
 		return options.has_value() && options->positional.isEmpty() ? NotEnoughArguments : InvalidArguments;
 	}
 
-	// the same command again after the configuration could not be saved: complete it
-	if (TlsConfiguration::isCaHost().value_or(false) && PkiAuthorityOperations::checkPrivileges().isOk() &&
-		m_operations.isCaHostConfigured() == false)
-	{
-		const auto configured = m_operations.configureCaHost(PkiAuthorityOperations::effectiveEnrollmentUrl());
-		if (configured.isOk() == false)
-		{
-			return result(configured);
-		}
-		print(tr("The configuration of the restored certificate authority has been completed; nothing was "
-				 "imported."));
-		print(tr("Enrollment address: %1").arg(VeyonCore::config().tlsEnrollmentUrl()));
-		return Successful;
-	}
-
-	const auto check = checked(m_operations.checkCaCreation());
+	// the same command again after the configuration could not be saved: complete it, but only with
+	// a backup of the stored CA
+	const auto completeConfiguration = TlsConfiguration::isCaHost().value_or(false) &&
+		PkiAuthorityOperations::checkPrivileges().isOk() &&
+		m_operations.isCaHostConfigured() == false;
+	const auto check = checked(completeConfiguration ? m_operations.checkConfigurationWritable() : m_operations.checkCaCreation());
 	if (check != Successful)
 	{
 		return check;
@@ -1060,6 +1051,19 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::importCaKey(const QStr
 	if (passphrase.has_value() == false)
 	{
 		return Failed;
+	}
+
+	if (completeConfiguration)
+	{
+		const auto configured = m_operations.completeCaHostConfiguration(fileName, *passphrase);
+		if (configured.isOk() == false)
+		{
+			return result(configured);
+		}
+		print(tr("The configuration of the restored certificate authority has been completed; nothing was "
+				 "imported."));
+		print(tr("Enrollment address: %1").arg(VeyonCore::config().tlsEnrollmentUrl()));
+		return Successful;
 	}
 
 	const auto restored = m_operations.restoreCaBackup(fileName, *passphrase);

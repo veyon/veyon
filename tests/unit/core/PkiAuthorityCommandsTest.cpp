@@ -698,10 +698,31 @@ private Q_SLOTS:
 		const auto restoredWithPassphrase = plugin();
 		QCOMPARE(restoredWithPassphrase->handle_ca({QStringLiteral("import-key"), backupFile}), RunResult::Failed);
 		QCOMPARE(PkiAuthority::isCaHost(), std::optional<bool>(true));
-		// a new process (nothing saved): the same command again completes it without importing
+		// a new process (nothing saved): the same command again completes it without importing, but
+		// neither with the wrong passphrase nor with the backup of another CA
 		VeyonCore::config().setTlsCaCertificate({});
 		VeyonCore::config().setTlsEnrollmentUrl({});
 		m_failConfigurationWrites = false;
+		QCOMPARE(restored->handle_ca({QStringLiteral("import-key"), backupFile}), RunResult::Failed);
+		QVERIFY(restoredWithPassphrase->operations().isCaHostConfigured() == false);
+		{
+			const auto otherHost = plugin();
+			auto storedSecrets = std::move(m_storage.m_secrets);
+			m_storage.m_secrets.clear();
+			QCOMPARE(otherHost->handle_ca({QStringLiteral("create"), QStringLiteral("--name"), QStringLiteral("Other School"),
+										   QStringLiteral("--backup"), path(QStringLiteral("other-ca.json")),
+										   QStringLiteral("--url"), QLatin1String(EnrollmentUrl)}),
+					 RunResult::Successful);
+			m_storage.m_secrets = std::move(storedSecrets);
+		}
+		VeyonCore::config().setTlsCaCertificate({});
+		VeyonCore::config().setTlsEnrollmentUrl({});
+		m_configurationWrites = 0;
+		QCOMPARE(restoredWithPassphrase->handle_ca({QStringLiteral("import-key"), path(QStringLiteral("other-ca.json"))}),
+				 RunResult::Failed);
+		QVERIFY(restoredWithPassphrase->operations().isCaHostConfigured() == false);
+		QCOMPARE(m_configurationWrites, 0);
+		QCOMPARE(restoredWithPassphrase->operations().authority().caCertificate(), caCertificate);
 		QCOMPARE(restoredWithPassphrase->handle_ca({QStringLiteral("import-key"), backupFile}), RunResult::Successful);
 		QVERIFY(restoredWithPassphrase->operations().isCaHostConfigured());
 		QCOMPARE(VeyonCore::config().tlsCaCertificate(), QString::fromUtf8(caCertificate->toPem()));
