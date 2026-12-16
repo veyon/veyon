@@ -10,49 +10,6 @@
 #include <algorithm>
 
 
-std::optional<bool> PkiServiceLocalAuthority::isCaHost()
-{
-	return PkiAuthority::isCaHost();
-}
-
-
-
-std::optional<Veyon::Crypto::Certificate> PkiServiceLocalAuthority::caCertificate()
-{
-	return m_authority.caCertificate();
-}
-
-
-
-std::optional<QStringList> PkiServiceLocalAuthority::revokedSerials(const QStringList& configured)
-{
-	return m_authority.effectiveRevokedSerials(configured);
-}
-
-
-
-std::optional<QByteArray> PkiServiceLocalAuthority::issueLocalHostCertificate(const VeyonConfiguration& configuration,
-																			  const Veyon::Crypto::PrivateKey* key)
-{
-	const auto validityDays = qBound(PkiAuthority::MinimumValidityDays, configuration.tlsEnrollmentCertValidityDays(),
-									 PkiAuthority::MaximumValidityDays);
-	const auto result = m_authority.issueLocalHostCertificate(validityDays, std::nullopt, key);
-	if (result.has_value() == false)
-	{
-		return std::nullopt;
-	}
-	return result->chainPem;
-}
-
-
-
-QString PkiServiceLocalAuthority::lastError() const
-{
-	return m_authority.lastError();
-}
-
-
-
 PkiEnrollmentClientService::PkiEnrollmentClientService(QObject* parent) :
 	QObject(parent)
 {
