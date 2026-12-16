@@ -1,0 +1,782 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QFile>
+#include <QJsonDocument>
+
+#include "Configuration/LocalStore.h"
+#include "Configuration/Property.h"
+#include "Configuration/SecretPropertyRegistry.h"
+#include "ConfigurationManager.h"
+#include "PkiAuthorityOperations.h"
+#include "PkiLocalAuthority.h"
+#include "SecretInputOutput.h"
+#include "SecretStore.h"
+#include "TlsDefaultHostCertificate.h"
+#include "VeyonConfiguration.h"
+#include "pki/PkiEnrollmentClient.h"
+#include "pki/TlsConfiguration.h"
+#include "pki/TlsPeerVerifier.h"
+#include "pki/TlsPinCollector.h"
+#include "platform/Platform.h"
+#include "platform/UserFunctions.h"
+
+
+PkiAuthorityOperations::PkiAuthorityOperations(PkiAuthority::Clock clock) :
+	m_authority(clock),
+	m_clock(clock),
+	m_configurationWriter(&PkiAuthorityOperations::writeSystemConfiguration),
+	m_revokedSerialsWriter(&PkiAuthorityOperations::writeRevokedSerialsToSystemConfiguration),
+	m_configurationWritable(&PkiAuthorityOperations::isSystemConfigurationWritable)
+{
+}
+
+
+
+QDateTime PkiAuthorityOperations::now() const
+{
+	return m_clock ? m_clock() : QDateTime::currentDateTimeUtc();
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::checkPrivileges()
+{
+	if (SecretStore::isAvailable() == false)
+	{
+		return {Status::InsufficientPrivileges,
+				tr("The certificate authority can only be managed with administrator privileges.")};
+	}
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::checkCaHost()
+{
+	const auto privileges = checkPrivileges();
+	if (privileges.isOk() == false)
+	{
+		return privileges;
+	}
+
+	const auto isCaHost = TlsConfiguration::isCaHost();
+	if (isCaHost.has_value() == false)
+	{
+		return {Status::Failed, tr("The secure secret storage can't be read. Please check the log file for details.")};
+	}
+	if (*isCaHost == false)
+	{
+		return {Status::NotCaHost, tr("This computer is not the certificate authority.")};
+	}
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::checkConfigurationWritable() const
+{
+	if (m_configurationWritable() == false)
+	{
+		return {Status::InsufficientPrivileges, tr("Writing the configuration requires administrator privileges.")};
+	}
+
+	return {};
+}
+
+
+
+bool PkiAuthorityOperations::isSystemConfigurationWritable()
+{
+	return Configuration::LocalStore(Configuration::Store::Scope::System).isWritable();
+}
+
+
+
+QString PkiAuthorityOperations::approver()
+{
+	auto name = TlsPinCollector::printable(
+					VeyonCore::platform().userFunctions().queryCurrentUserProperty(
+						Veyon::Platform::UserFunctions::UserProperty::LoginName))
+					.trimmed()
+					.left(PkiIssueLog::MaximumApproverLength);
+	// reserved approvers of automatic issuance
+	if (name.isEmpty() || name == QLatin1String("auto") || name == QLatin1String("renew") ||
+		name == QLatin1String("local"))
+	{
+		return QStringLiteral("admin");
+	}
+
+	return name;
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::setEnrollmentWindow(int hours)
+{
+	if (hours != 0 && (hours < MinimumWindowHours || hours > MaximumWindowHours))
+	{
+		return fail(Status::InvalidArguments,
+					tr("The enrollment window can be opened for %1 to %2 hours.").arg(MinimumWindowHours).arg(MaximumWindowHours));
+	}
+	if (hours > 0 && m_authority.isClockRolledBack())
+	{
+		return fail(Status::Failed, tr("The clock of this computer is earlier than the newest issued certificate. "
+									   "Correct the clock before opening the enrollment window."));
+	}
+
+	const auto openUntil = hours > 0 ? now().toSecsSinceEpoch() + qint64(hours) * 60 * 60 : 0;
+	if (m_authority.updateState([openUntil](PkiState& state) {
+		state.openUntil = openUntil;
+		return true;
+	}) == false)
+	{
+		return authorityError(tr("Could not change the enrollment window"));
+	}
+
+	vInfo() << "pki: enrollment window" << (hours > 0 ? QStringLiteral("opened for %1 h").arg(hours) : QStringLiteral("closed"));
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::setPolicy(PkiState::Policy policy)
+{
+	if (m_authority.updateState([policy](PkiState& state) {
+		state.policy = policy;
+		return true;
+	}) == false)
+	{
+		return authorityError(tr("Could not change the enrollment policy"));
+	}
+
+	vInfo() << "pki: enrollment policy" << PkiState::policyName(policy);
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::revokeAllTokens()
+{
+	auto exhausted = false;
+	if (m_authority.updateState([&exhausted](PkiState& state) {
+		if (state.tokenGeneration >= PkiState::MaximumTokenGeneration)
+		{
+			exhausted = true;
+			return false;
+		}
+		++state.tokenGeneration;
+		return true;
+	}) == false)
+	{
+		return exhausted ? fail(Status::Failed, tr("No further token generation is available.")) : authorityError(tr("Could not revoke the enrollment tokens"));
+	}
+
+	vInfo() << "pki: all enrollment tokens revoked";
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::approveRequest(int number, const std::optional<QStringList>& dnsNames,
+																	  const std::optional<QList<QHostAddress>>& ipAddresses,
+																	  QStringList* revokedSerials)
+{
+	const auto validityDays = qBound(PkiAuthority::MinimumValidityDays, VeyonCore::config().tlsEnrollmentCertValidityDays(),
+									 PkiAuthority::MaximumValidityDays);
+	const auto result = m_authority.approveRequest(number, approver(), dnsNames, ipAddresses, validityDays);
+	if (result.has_value() == false)
+	{
+		return authorityError(tr("Could not approve request %1").arg(number));
+	}
+
+	if (revokedSerials)
+	{
+		*revokedSerials = result->revokedSerials;
+	}
+
+	if (result->revokedSerials.isEmpty() == false)
+	{
+		return writeRevokedSerials();
+	}
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::denyRequest(int number)
+{
+	if (m_authority.denyRequest(number, approver()) == false)
+	{
+		return authorityError(tr("Could not deny request %1").arg(number));
+	}
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::resetHost(const QString& name)
+{
+	const auto normalizedName = TlsPeerVerifier::normalizedHost(name);
+	if (normalizedName.isEmpty())
+	{
+		return fail(Status::InvalidArguments, tr("Invalid computer name or address \"%1\".").arg(TlsPinCollector::printable(name)));
+	}
+
+	if (m_authority.addPreApproval(normalizedName, approver()) == false)
+	{
+		return authorityError(tr("Could not pre-approve %1").arg(normalizedName));
+	}
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::revoke(const QString& serialOrHost, QStringList* revokedSerials)
+{
+	const auto log = m_authority.issueLog();
+	if (log.has_value() == false)
+	{
+		return authorityError(tr("Could not read the issue log"));
+	}
+
+	// a serial of the issue log (lower-case hex without leading zeros, colons allowed), else a host
+	auto serial = serialOrHost.trimmed().toLower().remove(QLatin1Char(':'));
+	while (serial.size() > 1 && serial.startsWith(QLatin1Char('0')))
+	{
+		serial.remove(0, 1);
+	}
+	const auto isSerial = std::any_of(log->entries().cbegin(), log->entries().cend(),
+									  [&serial](const PkiIssueLogEntry& entry) { return entry.serial == serial; });
+
+	std::optional<QStringList> newlyRevoked;
+	if (isSerial)
+	{
+		newlyRevoked = m_authority.revokeSerial(serial);
+	}
+	else
+	{
+		const auto host = TlsPeerVerifier::normalizedHost(serialOrHost);
+		if (host.isEmpty())
+		{
+			return fail(Status::InvalidArguments,
+						tr("\"%1\" is neither a serial of the issue log nor a computer name or address.")
+							.arg(TlsPinCollector::printable(serialOrHost)));
+		}
+		const auto hasCertificate = std::any_of(log->entries().cbegin(), log->entries().cend(), [&host](const PkiIssueLogEntry& entry) {
+			return entry.dnsNames.contains(host) || entry.ipAddresses.contains(host);
+		});
+		if (hasCertificate == false)
+		{
+			return fail(Status::Failed, tr("No certificate has been issued for %1.").arg(host));
+		}
+		newlyRevoked = m_authority.revokeHost(host);
+	}
+
+	if (newlyRevoked.has_value() == false)
+	{
+		return authorityError(tr("Could not revoke %1").arg(TlsPinCollector::printable(serialOrHost)));
+	}
+
+	if (revokedSerials)
+	{
+		*revokedSerials = *newlyRevoked;
+	}
+
+	// also if nothing was newly revoked: TLS/RevokedSerials may lack serials of the issue log
+	return writeRevokedSerials();
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::writeRevokedSerials()
+{
+	auto& configuration = VeyonCore::config();
+	const auto serials = m_authority.effectiveRevokedSerials(configuration.tlsRevokedSerials());
+	if (serials.has_value() == false)
+	{
+		return authorityError(tr("Could not read the revoked certificates"));
+	}
+
+	if (*serials == configuration.tlsRevokedSerials())
+	{
+		return {};
+	}
+
+	QString errorString;
+	const auto writeResult = m_revokedSerialsWriter(*serials, errorString);
+	if (writeResult == WriteResult::Written)
+	{
+		configuration.setTlsRevokedSerials(*serials);
+	}
+
+	return write(writeResult, errorString);
+}
+
+
+
+std::optional<TrustBundle> PkiAuthorityOperations::createTrustBundle(bool withModes, Result* result)
+{
+	const auto setResult = [result](Result value) {
+		if (result)
+		{
+			*result = std::move(value);
+		}
+	};
+
+	const auto& configuration = VeyonCore::config();
+
+	TrustBundle bundle;
+
+	// TLS/CaCertificate if configured: it may hold the next CA as well (rotation, 06-pki.md §11.4)
+	const auto configuredCa = configuration.tlsCaCertificate().toUtf8();
+	if (configuredCa.trimmed().isEmpty() == false)
+	{
+		const auto certificates = Veyon::Crypto::Certificate::chainFromPem(configuredCa);
+		if (certificates.has_value() == false || certificates->isEmpty())
+		{
+			setResult(fail(Status::Failed, tr("TLS/CaCertificate is not valid.")));
+			return std::nullopt;
+		}
+		bundle.caCertificates = *certificates;
+	}
+	else
+	{
+		const auto caCertificate = m_authority.caCertificate();
+		if (caCertificate.has_value() == false)
+		{
+			setResult(authorityError(tr("Could not read the CA certificate")));
+			return std::nullopt;
+		}
+		bundle.caCertificates = {*caCertificate};
+	}
+
+	bundle.enrollmentUrl = TrustBundle::normalizedEnrollmentUrl(configuration.tlsEnrollmentUrl());
+	if (bundle.enrollmentUrl.isEmpty())
+	{
+		setResult(fail(Status::Failed, tr("The enrollment address (TLS/Enrollment/Url) is not set or not valid.")));
+		return std::nullopt;
+	}
+
+	if (m_authority.isEnrollmentWindowOpen() == false)
+	{
+		setResult(fail(Status::Failed, tr("The enrollment window is closed. Open it first; the bundle is valid while "
+										  "the window is open.")));
+		return std::nullopt;
+	}
+
+	auto token = m_authority.createEnrollmentToken();
+	if (token.has_value() == false)
+	{
+		setResult(authorityError(tr("Could not create the enrollment token")));
+		return std::nullopt;
+	}
+	bundle.enrollmentToken = Veyon::Crypto::SecureBuffer::fromByteArray(*token);
+	token->fill(0);
+
+	bundle.certValidityDays = qBound(int(TrustBundle::MinimumCertValidityDays), configuration.tlsEnrollmentCertValidityDays(),
+									 int(TrustBundle::MaximumCertValidityDays));
+	bundle.renewBeforeDays = TlsConfiguration::enrollmentRenewBeforeDays(configuration);
+
+	if (withModes)
+	{
+		bundle.serverMode = TlsConfiguration::serverMode(configuration);
+		bundle.clientMode = TlsConfiguration::clientMode(configuration);
+	}
+
+	if (bundle.isValid() == false)
+	{
+		setResult(fail(Status::Failed, tr("The trust bundle is not valid.")));
+		return std::nullopt;
+	}
+
+	setResult({});
+	return bundle;
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::importTrustBundle(TrustBundle& bundle)
+{
+	const auto privileges = checkPrivileges();
+	if (privileges.isOk() == false)
+	{
+		return privileges;
+	}
+	const auto writable = checkConfigurationWritable();
+	if (writable.isOk() == false)
+	{
+		return writable;
+	}
+
+	auto& configuration = VeyonCore::config();
+
+	// the token is stored before the configuration that refers to it (06-pki.md §4); a bundle for
+	// another enrollment server without a token removes the previous one
+	const auto changesToken = bundle.enrollmentToken.isEmpty() == false ||
+		(bundle.enrollmentUrl.isEmpty() == false && bundle.enrollmentUrl != configuration.tlsEnrollmentUrl());
+	if (changesToken)
+	{
+		const auto property = Configuration::Property::find(&configuration, QStringLiteral("Token"), QStringLiteral("TLS/Enrollment"));
+		const auto reference = property ? Configuration::SecretPropertyRegistry::ownReference(*property) : Configuration::SecretReference{};
+		if (reference.isValid() == false)
+		{
+			return fail(Status::Failed, tr("The enrollment token can't be saved in the secure secret storage."));
+		}
+		const auto stored = bundle.enrollmentToken.isEmpty() ? SecretStore::remove(reference.key()) : SecretStore::write(reference.key(), bundle.enrollmentToken);
+		if (stored == false)
+		{
+			return fail(Status::Failed, tr("The enrollment token can't be saved in the secure secret storage. Please "
+										   "check the log file for details."));
+		}
+		property->setVariantValue(reference.toString());
+	}
+
+	// replaces the configured CA certificates (06-pki.md §4)
+	configuration.setTlsCaCertificate(bundle.caCertificatesPem());
+	if (bundle.enrollmentUrl.isEmpty() == false)
+	{
+		configuration.setTlsEnrollmentUrl(bundle.enrollmentUrl);
+	}
+	if (bundle.renewBeforeDays.has_value())
+	{
+		configuration.setTlsEnrollmentRenewBeforeDays(*bundle.renewBeforeDays);
+	}
+	if (bundle.serverMode.has_value())
+	{
+		configuration.setTlsServerMode(*bundle.serverMode);
+	}
+	if (bundle.clientMode.has_value())
+	{
+		configuration.setTlsClientMode(*bundle.clientMode);
+	}
+
+	QString errorString;
+	const auto writeResult = m_configurationWriter(errorString);
+
+	vInfo() << "pki: imported trust bundle" << bundle.caCertificates.value(0).spkiFingerprint();
+
+	return write(writeResult, errorString);
+}
+
+
+
+QString PkiAuthorityOperations::defaultEnrollmentUrl()
+{
+	const auto identity = TlsDefaultHostCertificate::currentHostIdentity();
+	auto host = identity.fullyQualifiedDomainName.isEmpty() ? identity.hostName : identity.fullyQualifiedDomainName;
+	host = TlsPeerVerifier::normalizedHost(host);
+	if (host.isEmpty())
+	{
+		return {};
+	}
+
+	return TrustBundle::normalizedEnrollmentUrl(
+		QStringLiteral("https://%1:%2").arg(host).arg(VeyonCore::config().tlsEnrollmentPort()));
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::checkCaCreation()
+{
+	if (TlsConfiguration::hasEnrollmentServer() == false)
+	{
+		return fail(Status::Failed, tr("This build of Veyon can't act as certificate authority: it contains no "
+									   "enrollment server."));
+	}
+
+	const auto privileges = checkPrivileges();
+	if (privileges.isOk() == false)
+	{
+		return privileges;
+	}
+	const auto writable = checkConfigurationWritable();
+	if (writable.isOk() == false)
+	{
+		return writable;
+	}
+
+	const auto isCaHost = TlsConfiguration::isCaHost();
+	if (isCaHost.has_value() == false)
+	{
+		return fail(Status::Failed, tr("The secure secret storage can't be read. Please check the log file for details."));
+	}
+	if (*isCaHost)
+	{
+		return fail(Status::Failed, tr("This computer is the certificate authority already."));
+	}
+
+	return {};
+}
+
+
+
+std::optional<qint64> PkiAuthorityOperations::writeVerifiedBackup(const PkiAuthority::PreparedCa& prepared,
+																  const QString& fileName, Veyon::Crypto::ByteView passphrase,
+																  SecretExport::Kdf kdf, Result* result)
+{
+	const auto setResult = [result](Result value) {
+		if (result)
+		{
+			*result = std::move(value);
+		}
+	};
+
+	const auto backup = m_authority.exportCaBackup(prepared, passphrase, kdf);
+	if (backup.has_value() == false)
+	{
+		setResult(authorityError(tr("Could not create the backup")));
+		return std::nullopt;
+	}
+
+	QString errorString;
+	if (SecretInputOutput::writeFile(fileName, QJsonDocument(*backup).toJson(), true, &errorString) == false)
+	{
+		setResult(fail(Status::Failed, tr("Could not write %1: %2").arg(fileName, errorString)));
+		return std::nullopt;
+	}
+
+	// what was written, not what was meant to be written
+	const auto written = readJsonObjectFile(fileName, MaximumBackupFileSize, &errorString);
+	if (written.has_value() == false || m_authority.verifyCaBackup(prepared, *written, passphrase) == false)
+	{
+		setResult(fail(Status::Failed, tr("The backup %1 could not be verified: %2").arg(fileName, written.has_value() ? m_authority.lastError() : errorString)));
+		return std::nullopt;
+	}
+
+	setResult({});
+	return now().toSecsSinceEpoch();
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::createCa(const PkiAuthority::PreparedCa& prepared, qint64 backupVerifiedAt,
+																PkiState::Policy policy, const QString& enrollmentUrl)
+{
+	if (TrustBundle::normalizedEnrollmentUrl(enrollmentUrl).isEmpty())
+	{
+		return fail(Status::InvalidArguments, tr("The enrollment address \"%1\" is not valid.").arg(TlsPinCollector::printable(enrollmentUrl)));
+	}
+
+	const auto check = checkCaCreation();
+	if (check.isOk() == false)
+	{
+		return check;
+	}
+
+	if (m_authority.createCa(prepared, backupVerifiedAt, policy).has_value() == false)
+	{
+		return authorityError(tr("Could not create the certificate authority"));
+	}
+
+	return configureCaHost(enrollmentUrl);
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::configureCaHost(const QString& enrollmentUrl)
+{
+	const auto url = TrustBundle::normalizedEnrollmentUrl(enrollmentUrl);
+	if (url.isEmpty())
+	{
+		return fail(Status::InvalidArguments, tr("The enrollment address \"%1\" is not valid.").arg(TlsPinCollector::printable(enrollmentUrl)));
+	}
+
+	const auto caCertificate = m_authority.caCertificate();
+	if (caCertificate.has_value() == false)
+	{
+		return authorityError(tr("Could not read the CA certificate"));
+	}
+
+	auto& configuration = VeyonCore::config();
+	// keep configured CA certificates which already contain this CA (e.g. during a rotation)
+	const auto configured = Veyon::Crypto::Certificate::chainFromPem(configuration.tlsCaCertificate().toUtf8());
+	if (configured.has_value() == false || configured->contains(*caCertificate) == false)
+	{
+		configuration.setTlsCaCertificate(QString::fromUtf8(caCertificate->toPem()));
+	}
+	configuration.setTlsEnrollmentUrl(url);
+
+	QString errorString;
+	return write(m_configurationWriter(errorString), errorString);
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::saveConfiguration()
+{
+	QString errorString;
+	return write(m_configurationWriter(errorString), errorString);
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::issueLocalCertificate(VeyonConfiguration& configuration)
+{
+	PkiLocalAuthority localAuthority(m_clock);
+	PkiEnrollmentHttpTransport transport;
+
+	PkiEnrollmentClient::Dependencies dependencies;
+	dependencies.transport = &transport;
+	dependencies.localAuthority = &localAuthority;
+	if (m_clock)
+	{
+		dependencies.clock = m_clock;
+	}
+
+	PkiEnrollmentClient client(dependencies);
+	client.step(configuration, true);
+
+	const auto& state = client.state();
+	if (state.phase == PkiEnrollmentClientState::Phase::Enrolled)
+	{
+		return {};
+	}
+	if (state.phase == PkiEnrollmentClientState::Phase::Inactive)
+	{
+		return fail(Status::Failed, tr("This computer doesn't request a certificate: TLS is disabled for incoming "
+									   "connections (TLS/ServerMode)."));
+	}
+
+	return fail(Status::Failed, tr("The certificate of this computer could not be issued: %1").arg(state.lastError.isEmpty() ? PkiEnrollmentClientState::resultName(state.lastResult) : TlsPinCollector::printable(state.lastError)));
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::exportVerifiedBackup(const QString& fileName, Veyon::Crypto::ByteView passphrase,
+																			bool includeIssueLog, SecretExport::Kdf kdf)
+{
+	const auto backup = m_authority.exportCaBackup(passphrase, includeIssueLog, kdf);
+	if (backup.has_value() == false)
+	{
+		return authorityError(tr("Could not create the backup"));
+	}
+
+	QString errorString;
+	if (SecretInputOutput::writeFile(fileName, QJsonDocument(*backup).toJson(), true, &errorString) == false)
+	{
+		return fail(Status::Failed, tr("Could not write %1: %2").arg(fileName, errorString));
+	}
+
+	const auto written = readJsonObjectFile(fileName, MaximumBackupFileSize, &errorString);
+	if (written.has_value() == false)
+	{
+		return fail(Status::Failed, tr("The backup %1 could not be verified: %2").arg(fileName, errorString));
+	}
+	if (m_authority.verifyCaBackup(*written, passphrase) == false)
+	{
+		return authorityError(tr("The backup %1 could not be verified").arg(fileName));
+	}
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::WriteResult PkiAuthorityOperations::writeSystemConfiguration(QString& errorString)
+{
+	if (isSystemConfigurationWritable() == false)
+	{
+		errorString = tr("Writing the configuration requires administrator privileges.");
+		return WriteResult::InsufficientPrivileges;
+	}
+
+	ConfigurationManager configurationManager;
+	if (configurationManager.saveConfiguration() == false)
+	{
+		errorString = configurationManager.errorString();
+		return WriteResult::Failed;
+	}
+
+	return WriteResult::Written;
+}
+
+
+
+PkiAuthorityOperations::WriteResult PkiAuthorityOperations::writeRevokedSerialsToSystemConfiguration(const QStringList& serials,
+																									 QString& errorString)
+{
+	Configuration::LocalStore store(Configuration::Store::Scope::System);
+	if (store.isWritable() == false)
+	{
+		errorString = tr("Writing the configuration requires administrator privileges.");
+		return WriteResult::InsufficientPrivileges;
+	}
+
+	// the stored configuration with this one key changed: pending changes of other configurator
+	// pages are not saved along
+	VeyonConfiguration storedConfiguration(&store);
+	storedConfiguration.reloadFromStore();
+	storedConfiguration.setTlsRevokedSerials(serials);
+	store.flush(&storedConfiguration);
+
+	return WriteResult::Written;
+}
+
+
+
+std::optional<QJsonObject> PkiAuthorityOperations::readJsonObjectFile(const QString& fileName, qsizetype maximumSize, QString* error)
+{
+	QFile file(fileName);
+	if (file.open(QFile::ReadOnly) == false)
+	{
+		*error = file.errorString();
+		return std::nullopt;
+	}
+
+	auto data = file.read(maximumSize + 1);
+	if (data.size() > maximumSize)
+	{
+		data.fill(0);
+		*error = tr("The file is too large.");
+		return std::nullopt;
+	}
+
+	QJsonParseError parseError{};
+	const auto document = QJsonDocument::fromJson(data, &parseError);
+	data.fill(0);
+	if (parseError.error != QJsonParseError::NoError || document.isObject() == false)
+	{
+		*error = tr("The file is not a valid JSON document.");
+		return std::nullopt;
+	}
+
+	return document.object();
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::fail(Status status, const QString& error) const
+{
+	return {status, error};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::authorityError(const QString& action) const
+{
+	// PkiAuthority errors are English texts without untrusted content
+	return {Status::Failed, QStringLiteral("%1: %2").arg(action, m_authority.lastError())};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::write(WriteResult writeResult, const QString& errorString) const
+{
+	switch (writeResult)
+	{
+	case WriteResult::Written: return {};
+	case WriteResult::InsufficientPrivileges: return {Status::InsufficientPrivileges, errorString};
+	case WriteResult::Failed: break;
+	}
+
+	return {Status::Failed, errorString};
+}
