@@ -4,6 +4,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
+#include <QNetworkInterface>
 #include <QNetworkReply>
 #include <QSslSocket>
 #include <QtTest>
@@ -244,6 +245,8 @@ private Q_SLOTS:
 		m_now = QDateTime::fromSecsSinceEpoch(1798761600, QTimeZone::UTC);
 		m_resolver = FakeResolver{};
 		m_settings = {};
+		// 10.0.0.254 is the CA host; the HTTPS tests connect through loopback
+		m_settings.isLocalAddress = [](const QHostAddress& address) { return address == QHostAddress(QStringLiteral("10.0.0.254")); };
 	}
 
 	void cleanup()
@@ -681,6 +684,41 @@ private Q_SLOTS:
 			return true;
 		}));
 		QCOMPARE(handler.enroll(enrollBody(oldToken, QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")).status, 401);
+	}
+
+	// the CA host gets its certificate locally, not through the network stack
+	void enrollFromCaHost()
+	{
+		setupCa(PkiState::Policy::Auto);
+		m_resolver.addHost(QStringLiteral("ca-display-name"), QStringLiteral("10.0.0.254"));
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+
+		auto response = handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.254"));
+		QCOMPARE(response.status, 403);
+		QCOMPARE(errorCode(response), QStringLiteral("forbidden"));
+		response = handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("::ffff:10.0.0.254"));
+		QCOMPARE(response.status, 403);
+		QVERIFY(pki.issueLog()->entries().isEmpty());
+		QVERIFY(store()->requests().isEmpty());
+
+		// by default loopback and the addresses of the network interfaces
+		QVERIFY(PkiEnrollmentHandler::isLocalAddress(address("127.0.0.1")));
+		QVERIFY(PkiEnrollmentHandler::isLocalAddress(address("127.0.0.2")));
+		QVERIFY(PkiEnrollmentHandler::isLocalAddress(address("::1")));
+		QVERIFY(PkiEnrollmentHandler::isLocalAddress(address("::ffff:127.0.0.1")));
+		for (const auto& localAddress : QNetworkInterface::allAddresses())
+		{
+			QVERIFY(PkiEnrollmentHandler::isLocalAddress(localAddress));
+		}
+		QVERIFY(PkiEnrollmentHandler::isLocalAddress(address("192.0.2.1")) == false);
+
+		auto settings = m_settings;
+		settings.isLocalAddress = {};
+		handler.setSettings(settings);
+		response = handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("127.0.0.1"));
+		QCOMPARE(response.status, 403);
+		QCOMPARE(errorCode(response), QStringLiteral("forbidden"));
 	}
 
 	void enrollClosed()

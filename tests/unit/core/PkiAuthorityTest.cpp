@@ -1371,6 +1371,23 @@ private Q_SLOTS:
 		QCOMPARE(second->supersededSerials, QStringList{first->entry.serial});
 
 		QVERIFY(pki.issueLocalHostCertificate(730, QStringList{}).has_value() == false);
+
+		// a valid certificate of another host for one of the names is not taken over
+		const auto other = issueNew(QStringLiteral("ca-alias.school.example"));
+		QVERIFY(other.has_value());
+		QVERIFY(pki.issueLocalHostCertificate(730, QStringList{QStringLiteral("ca.school.example"), QStringLiteral("ca-alias.school.example")})
+					.has_value() == false);
+		QCOMPARE(storedLog().entry(other->entry.serial)->state, State::Issued);
+		QCOMPARE(storedLog().entry(second->entry.serial)->state, State::Issued);
+
+		// once revoked, or expired
+		QVERIFY(pki.revokeSerial(other->entry.serial).has_value());
+		QVERIFY(pki.issueLocalHostCertificate(730, QStringList{QStringLiteral("ca.school.example"), QStringLiteral("ca-alias.school.example")})
+					.has_value());
+		const auto expiring = issueNew(QStringLiteral("ca-other.school.example"));
+		QVERIFY(expiring.has_value());
+		m_now = expiring->certificate.notAfter().addSecs(1);
+		QVERIFY(pki.issueLocalHostCertificate(30, QStringList{QStringLiteral("ca-other.school.example")}).has_value());
 	}
 
 	// 06-pki.md §11.1 forced backup

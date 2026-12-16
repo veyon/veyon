@@ -212,6 +212,8 @@ private Q_SLOTS:
 		m_serverTime = QDateTime::currentDateTimeUtc();
 		m_clientOffset = 0;
 		m_settings = {};
+		// the client connects through loopback, which the server refuses for requests of the CA host
+		m_settings.isLocalAddress = [](const QHostAddress&) { return false; };
 		m_resolver = {};
 	}
 

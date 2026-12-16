@@ -39,6 +39,9 @@ public:
 		// propose the source address as IP SAN (static addressing without DNS); off by default,
 		// since a DHCP address may belong to another host soon
 		bool suggestSourceAddressForUnknownHosts = false;
+		// whether an address belongs to the CA host (enrollment requests from it are refused);
+		// empty: loopback or an address of a local network interface (isLocalAddress())
+		std::function<bool(const QHostAddress&)> isLocalAddress;
 	};
 
 	// rate limits and growth bounds (maintainer decision Q4 of WP11d)
@@ -95,6 +98,9 @@ public:
 	// so never before half the lifetime; minus a margin of a quarter of the lifetime, at most
 	// RenewalEarlinessMarginSeconds, for clocks ahead of the CA host's clock
 	static qint64 renewalEarliestTime(const Veyon::Crypto::Certificate& certificate);
+
+	// loopback or an address of a network interface of this computer
+	static bool isLocalAddress(const QHostAddress& address);
 
 	// accepted CSR keys (06-pki.md §9 step 4; Ed25519 is reserved for 5.0)
 	static bool isAcceptedKey(const Veyon::Crypto::PublicKey& key);

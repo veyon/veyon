@@ -365,6 +365,23 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 		}
 	}
 
+	// the CA host's own certificate never takes over a name from a valid certificate of another
+	// host: that host would keep a valid certificate for the name but couldn't renew it any more
+	// (the admin revokes it first if the name belongs to the CA host now)
+	if (request.kind == IssueKind::Local)
+	{
+		for (const auto* entry : log->entriesForNames(dnsNames, ipAddressNames))
+		{
+			if (entry->state == PkiIssueLogEntry::State::Issued && entry->nameSource != NameSource::Local &&
+				entry->notAfter >= currentSeconds)
+			{
+				return fail(QStringLiteral("a name of this host is certified for another host (serial %1): "
+										   "revoke that certificate first")
+								.arg(entry->serial));
+			}
+		}
+	}
+
 	// never beyond the CA certificate
 	const auto remainingCaDays = int(qMin<qint64>((currentTime.secsTo(ca->certificate.notAfter())) / SecondsPerDay, MaximumValidityDays));
 	auto validityDays = request.validityDays;
