@@ -42,7 +42,7 @@ public:
 	// directories and reparse points are refused (no owner check).
 	// Otherwise the file is written like any other file (symlinks such as /dev/stdout are
 	// followed, an existing file keeps its mode, the umask applies).
-	[[nodiscard]] static bool writeFile(const QString& fileName, const QByteArray& data, bool isPrivate,
+	[[nodiscard]] static bool writeFile(const QString& fileName, Veyon::Crypto::ByteView data, bool isPrivate,
 										QString* errorString);
 
 	// a non-empty secret from standard input (prompt without echo on a terminal); with confirm, a

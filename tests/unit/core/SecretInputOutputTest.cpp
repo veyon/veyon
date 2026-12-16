@@ -58,8 +58,8 @@ private Q_SLOTS:
 		const auto fileName = directory.filePath(QStringLiteral("export.json"));
 
 		QString error;
-		QVERIFY(SecretInputOutput::writeFile(fileName, "first", true, &error));
-		QVERIFY(SecretInputOutput::writeFile(fileName, "second", true, &error));
+		QVERIFY(SecretInputOutput::writeFile(fileName, QByteArrayLiteral("first"), true, &error));
+		QVERIFY(SecretInputOutput::writeFile(fileName, QByteArrayLiteral("second"), true, &error));
 		QFile file(fileName);
 		QVERIFY(file.open(QFile::ReadOnly));
 		QCOMPARE(file.readAll(), QByteArray("second"));
@@ -73,20 +73,20 @@ private Q_SLOTS:
 
 		// an existing world-readable target doesn't make the export world-readable
 		QVERIFY(QFile::setPermissions(fileName, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadOther | QFile::WriteOther));
-		QVERIFY(SecretInputOutput::writeFile(fileName, "third", true, &error));
+		QVERIFY(SecretInputOutput::writeFile(fileName, QByteArrayLiteral("third"), true, &error));
 		QCOMPARE(stat(QFile::encodeName(fileName).constData(), &status), 0);
 		QCOMPARE(status.st_mode & 0777, mode_t(0600));
 
 		// plain exports (no secrets) keep the mode of an existing file, follow symlinks and can go
 		// to devices (WP4 re-review N5)
-		QVERIFY(SecretInputOutput::writeFile(fileName, "plain", false, &error));
+		QVERIFY(SecretInputOutput::writeFile(fileName, QByteArrayLiteral("plain"), false, &error));
 		QCOMPARE(stat(QFile::encodeName(fileName).constData(), &status), 0);
 		QCOMPARE(status.st_mode & 0777, mode_t(0600));
-		QVERIFY(SecretInputOutput::writeFile(QStringLiteral("/dev/null"), "plain", false, &error));
+		QVERIFY(SecretInputOutput::writeFile(QStringLiteral("/dev/null"), QByteArrayLiteral("plain"), false, &error));
 		const auto plainTarget = directory.filePath(QStringLiteral("plain-target"));
 		const auto plainLink = directory.filePath(QStringLiteral("plain-link.json"));
 		QCOMPARE(symlink(QFile::encodeName(plainTarget).constData(), QFile::encodeName(plainLink).constData()), 0);
-		QVERIFY(SecretInputOutput::writeFile(plainLink, "plain", false, &error));
+		QVERIFY(SecretInputOutput::writeFile(plainLink, QByteArrayLiteral("plain"), false, &error));
 		QFile plainTargetFile(plainTarget);
 		QVERIFY(plainTargetFile.open(QFile::ReadOnly));
 		QCOMPARE(plainTargetFile.readAll(), QByteArray("plain"));
@@ -100,7 +100,7 @@ private Q_SLOTS:
 		}
 		const auto link = directory.filePath(QStringLiteral("link.json"));
 		QCOMPARE(symlink(QFile::encodeName(target).constData(), QFile::encodeName(link).constData()), 0);
-		QVERIFY(SecretInputOutput::writeFile(link, "secret", true, &error) == false);
+		QVERIFY(SecretInputOutput::writeFile(link, QByteArrayLiteral("secret"), true, &error) == false);
 		QFile targetFile(target);
 		QVERIFY(targetFile.open(QFile::ReadOnly));
 		QCOMPARE(targetFile.readAll(), QByteArray("untouched"));
@@ -109,12 +109,12 @@ private Q_SLOTS:
 		if (geteuid() == 0)
 		{
 			QCOMPARE(chown(QFile::encodeName(fileName).constData(), 65534, 65534), 0);
-			QVERIFY(SecretInputOutput::writeFile(fileName, "secret", true, &error) == false);
+			QVERIFY(SecretInputOutput::writeFile(fileName, QByteArrayLiteral("secret"), true, &error) == false);
 			QVERIFY(error.isEmpty() == false);
 		}
 #endif
 
-		QVERIFY(SecretInputOutput::writeFile(directory.filePath(QStringLiteral("missing/x.json")), "x", true, &error) == false);
+		QVERIFY(SecretInputOutput::writeFile(directory.filePath(QStringLiteral("missing/x.json")), QByteArrayLiteral("x"), true, &error) == false);
 	}
 };
 

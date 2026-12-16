@@ -226,7 +226,7 @@ bool SecretInputOutput::isStandardInputTerminal()
 
 
 
-bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& data, bool isPrivate, QString* errorString)
+bool SecretInputOutput::writeFile(const QString& fileName, Veyon::Crypto::ByteView data, bool isPrivate, QString* errorString)
 {
 	const auto setError = [errorString](const QString& message) {
 		if (errorString)
@@ -241,7 +241,7 @@ bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& dat
 	if (isPrivate == false)
 	{
 		QFile file(fileName);
-		if (file.open(QFile::WriteOnly | QFile::Truncate) == false || file.write(data) != data.size())
+		if (file.open(QFile::WriteOnly | QFile::Truncate) == false || file.write(data.data(), data.size()) != data.size())
 		{
 			return setError(file.errorString());
 		}
@@ -289,7 +289,7 @@ bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& dat
 	}
 
 	DWORD bytesWritten = 0;
-	const auto written = WriteFile(file, data.constData(), DWORD(data.size()), &bytesWritten, nullptr) &&
+	const auto written = WriteFile(file, data.data(), DWORD(data.size()), &bytesWritten, nullptr) &&
 		bytesWritten == DWORD(data.size()) && FlushFileBuffers(file);
 	CloseHandle(file);
 
@@ -328,7 +328,7 @@ bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& dat
 	qsizetype bytesWritten = 0;
 	while (success && bytesWritten < data.size())
 	{
-		const auto result = write(fd, data.constData() + bytesWritten, size_t(data.size() - bytesWritten));
+		const auto result = write(fd, data.data() + bytesWritten, size_t(data.size() - bytesWritten));
 		if (result < 0 && errno == EINTR)
 		{
 			continue;
