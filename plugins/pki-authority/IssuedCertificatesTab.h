@@ -61,6 +61,8 @@ public:
 
 	// names renewed from more than one source address (06-pki.md §9)
 	static QList<Alarm> renewalAlarms(const PkiRequestStore& store);
+	// note about pins for the names (06-pki.md §11.3), empty if there are none; also for the CA tab
+	static QString pinsNote(const QStringList& names);
 
 protected:
 	void showEvent(QShowEvent* event) override;
@@ -71,8 +73,6 @@ private:
 	void showRevokedSerials(const QStringList& revokedSerials);
 	// the name and every name of a certificate sharing it
 	QStringList namesOfHost(const QString& name);
-	// note about pins for the names (06-pki.md §11.3), empty if there are none
-	static QString pinsNote(const QStringList& names);
 
 	PkiAuthorityPlugin& m_plugin;
 	IssuedCertificateModel* m_model;

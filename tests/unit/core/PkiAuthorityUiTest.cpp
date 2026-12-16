@@ -10,6 +10,7 @@
 #include <QCheckBox>
 #include <QCryptographicHash>
 #include <QFile>
+#include <QHostAddress>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -484,6 +485,96 @@ private Q_SLOTS:
 		const auto tabs = authority->createTabs(&parent, true, {});
 		QCOMPARE(tabs.size(), 3);
 		QVERIFY(tabs.constFirst().resetWidgets != nullptr);
+	}
+
+	// 09-ui.md §2.3: key-theft alarms (06-pki.md §9) in the CA tab and the status rows
+	void caTabKeyTheftAlarms()
+	{
+		const auto authority = plugin();
+		createCa(*authority);
+		addPendingRequest(*authority, QStringLiteral("pc01.school.example"), QStringLiteral("10.0.0.11"));
+		auto& pkiAuthority = authority->operations().authority();
+		const auto requests = pkiAuthority.requestStore();
+		QVERIFY(requests.has_value());
+		QVERIFY(authority->operations().approveRequest(requests->requests().constFirst().number, std::nullopt, std::nullopt).isOk());
+		const auto currentSerial = pkiAuthority.issueLog()->entries().constFirst().serial;
+
+		QVERIFY(pkiAuthority.raiseKeyTheftAlarm({QStringLiteral("pc01.school.example")}, QStringLiteral("1f"), currentSerial,
+												QHostAddress(QStringLiteral("10.0.0.99"))));
+		QVERIFY(pkiAuthority.raiseKeyTheftAlarm({QStringLiteral("pc01.school.example")}, QStringLiteral("2e"), currentSerial,
+												QHostAddress(QStringLiteral("10.0.0.98"))));
+
+		const auto rows = authority->caStatusRows();
+		QVERIFY(std::any_of(rows.cbegin(), rows.cend(), [](const ConnectionSecurityExtension::StatusRow& row) {
+			return row.level == ConnectionSecurityExtension::StatusRow::Level::Error &&
+				row.text.contains(QStringLiteral("key theft"));
+		}));
+
+		CertificateAuthorityTab tab(*authority, true, {}, nullptr);
+		tab.resize(800, 800);
+		tab.updateState();
+		const auto shownAlarms = [&tab]() {
+			QList<QWidget*> shown;
+			const auto rows = tab.findChildren<QWidget*>(QStringLiteral("keyTheftAlarm"));
+			for (auto row : rows)
+			{
+				if (row->isHidden() == false)
+				{
+					shown.append(row);
+				}
+			}
+			return shown;
+		};
+		QCOMPARE(shownAlarms().size(), 2);
+		const auto text = shownAlarms().constFirst()->findChild<QLabel*>(QStringLiteral("keyTheftAlarmLabel"))->text();
+		QVERIFY(text.contains(QStringLiteral("pc01.school.example")));
+		QVERIFY(text.contains(currentSerial));
+		QVERIFY(text.contains(QStringLiteral("10.0.0.9")));
+		figure(&tab, QStringLiteral("ca-tab-key-theft-alarm"));
+
+		// unchanged alarms: the rows are kept (no flicker every StateUpdateInterval)
+		const auto firstRow = shownAlarms().constFirst();
+		tab.updateState();
+		QCOMPARE(shownAlarms().constFirst(), firstRow);
+
+		{
+			MessageBoxAnswerer answerer(QMessageBox::No);
+			tab.acknowledgeKeyTheftAlarm(QStringLiteral("1f"));
+			QCOMPARE(answerer.texts.size(), 1);
+		}
+		QCOMPARE(pkiAuthority.keyTheftAlarms()->size(), 2);
+		{
+			MessageBoxAnswerer answerer(QMessageBox::Yes);
+			tab.acknowledgeKeyTheftAlarm(QStringLiteral("1f"));
+			QCOMPARE(answerer.texts.size(), 1);
+		}
+		QCOMPARE(pkiAuthority.keyTheftAlarms()->size(), 1);
+		QCOMPARE(shownAlarms().size(), 1);
+		QCOMPARE(shownAlarms().constFirst()->property("serial").toString(), QStringLiteral("2e"));
+
+		// revoke and reset: the certificates of the name, a pre-approval, the alarm acknowledged
+		{
+			MessageBoxAnswerer answerer(QMessageBox::Yes);
+			shownAlarms().constFirst()->findChild<QPushButton*>(QStringLiteral("keyTheftRevokeButton"))->click();
+			QCOMPARE(answerer.texts.size(), 2);
+		}
+		// the superseded serial also without an entry in the issue log (compacted)
+		QCOMPARE(m_revokedSerialsWrites.size(), 1);
+		QCOMPARE(m_revokedSerialsWrites.constFirst().size(), 2);
+		QVERIFY(m_revokedSerialsWrites.constFirst().contains(currentSerial));
+		QVERIFY(m_revokedSerialsWrites.constFirst().contains(QStringLiteral("2e")));
+		QCOMPARE(pkiAuthority.requestStore()->preApprovals().size(), 1);
+		QVERIFY(pkiAuthority.keyTheftAlarms()->isEmpty());
+		QVERIFY(shownAlarms().isEmpty());
+		QVERIFY(tab.findChild<QWidget*>(QStringLiteral("keyTheftAlarms"))->isHidden());
+
+		// no current certificate: the text says to revoke the certificates of the names
+		QVERIFY(pkiAuthority.raiseKeyTheftAlarm({QStringLiteral("pc01.school.example")}, QStringLiteral("3d"), {},
+												QHostAddress(QStringLiteral("10.0.0.97"))));
+		tab.updateState();
+		QCOMPARE(shownAlarms().size(), 1);
+		QVERIFY(shownAlarms().constFirst()->findChild<QLabel*>(QStringLiteral("keyTheftAlarmLabel"))->text().contains(
+			QStringLiteral("revoke its certificates")));
 	}
 
 	// 09-ui.md §2.3: "Restore CA from backup" on a computer without CA

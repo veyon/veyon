@@ -8,6 +8,7 @@
 #include "Certificate.h"
 #include "SecureBuffer.h"
 #include "pki/ConnectionSecurityExtension.h"
+#include "pki/authority/PkiState.h"
 
 class QCheckBox;
 class QComboBox;
@@ -42,6 +43,10 @@ public:
 	void restoreBackup();
 	bool restoreBackup(const QString& fileName, const Veyon::Crypto::SecureBuffer& passphrase);
 
+	// CA host: key-theft alarm of the superseded serial (06-pki.md §9), each with confirmation
+	void acknowledgeKeyTheftAlarm(const QString& serial);
+	void revokeAndResetHost(const PkiState::KeyTheftAlarm& alarm);
+
 protected:
 	void showEvent(QShowEvent* event) override;
 
@@ -57,6 +62,8 @@ private:
 	void setPolicy(int index);
 	void revokeAllTokens();
 	void updateNameBindingWarning();
+	// one red row per alarm with its buttons; rebuilt only when the alarms change
+	void updateKeyTheftAlarms(const QList<PkiState::KeyTheftAlarm>& alarms);
 
 	PkiAuthorityPlugin& m_plugin;
 	const bool m_privileged;
@@ -78,6 +85,8 @@ private:
 	QComboBox* m_policy = nullptr;
 	QLabel* m_policyDescription = nullptr;
 	QLabel* m_alarms = nullptr;
+	QWidget* m_keyTheftAlarms = nullptr;
+	std::optional<QList<PkiState::KeyTheftAlarm>> m_shownKeyTheftAlarms;
 	QSpinBox* m_validityDays = nullptr;
 	QSpinBox* m_renewBeforeDays = nullptr;
 	QCheckBox* m_allowMulticastDns = nullptr;

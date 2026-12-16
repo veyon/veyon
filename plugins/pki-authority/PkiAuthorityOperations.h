@@ -128,6 +128,18 @@ public:
 	// a serial of the issue log, else all certificates of a host name or IP address; then
 	// TLS/RevokedSerials (06-pki.md §11.3)
 	Result revoke(const QString& serialOrHost, QStringList* revokedSerials = nullptr);
+	// revoke() for all certificates of the name, then resetHost(); the approver is checked first, so
+	// that a refused approver doesn't leave the host revoked without pre-approval
+	Result revokeAndResetHost(const QString& name, QStringList* revokedSerials = nullptr);
+	// key-theft alarm of the superseded serial (06-pki.md §9): removed once the admin has decided;
+	// InvalidArguments for a malformed serial, Failed if there is no such alarm
+	Result acknowledgeKeyTheftAlarm(const QString& serial);
+	// the admin action of a key-theft alarm (06-pki.md §9): revokes the certificates of all its names,
+	// writes TLS/RevokedSerials with the superseded and the current serial also if the issue log
+	// lacks them (compacted, restored without issue log), pre-approves the next request of the first
+	// name and acknowledges the alarm (an alarm acknowledged meanwhile is no error); revokedSerials is
+	// set once TLS/RevokedSerials has been written, also if a later step fails
+	Result revokeAndResetKeyTheftHost(const PkiState::KeyTheftAlarm& alarm, QStringList* revokedSerials = nullptr);
 	// writes TLS/RevokedSerials = effectiveRevokedSerials(configured + additionalSerials)
 	Result writeRevokedSerials(const QStringList& additionalSerials = {});
 	// entries of TLS/PinnedFingerprints for one of the names (normalised host names or addresses):
