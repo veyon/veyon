@@ -153,7 +153,8 @@ std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const CaParamete
 		{
 			return fail(QStringLiteral("the PKI state of an earlier CA is damaged"));
 		}
-		state.tokenGeneration = qMin(previousState->tokenGeneration + 1, PkiState::MaximumTokenGeneration);
+		state.tokenGeneration = previousState->tokenGeneration;
+		state.revokeEnrollmentTokens();
 	}
 
 	// pki/caKey last: its presence makes this host the CA host, so an interrupted creation leaves
@@ -790,7 +791,60 @@ bool PkiAuthority::updateState(const std::function<bool(PkiState&)>& modifier)
 		return false;
 	}
 
+	// a changed window never keeps the tokens of the previous one (06-pki.md §5), whoever changes it
+	if (modifiedState.openUntil != state->openUntil && modifiedState.tokenGeneration == state->tokenGeneration)
+	{
+		modifiedState.revokeEnrollmentTokens();
+	}
+
 	return modifiedState == *state || writeState(modifiedState);
+}
+
+
+
+std::optional<QByteArray> PkiAuthority::openEnrollmentWindow(qint64 durationSeconds)
+{
+	if (durationSeconds < 1 || durationSeconds > MaximumEnrollmentWindowSeconds)
+	{
+		return fail(QStringLiteral("invalid duration of the enrollment window"));
+	}
+
+	if (isClockRolledBack())
+	{
+		return fail(QStringLiteral("the clock is earlier than the newest issue-log entry"));
+	}
+
+	const auto openUntil = now().toSecsSinceEpoch() + durationSeconds;
+	if (updateState([openUntil](PkiState& state) {
+		state.openUntil = openUntil;
+		state.revokeEnrollmentTokens();
+		return true;
+	}) == false)
+	{
+		return std::nullopt;
+	}
+
+	vInfo() << "pki: enrollment window opened until" << openUntil;
+
+	return createEnrollmentToken();
+}
+
+
+
+bool PkiAuthority::closeEnrollmentWindow()
+{
+	if (updateState([](PkiState& state) {
+		state.openUntil = 0;
+		state.revokeEnrollmentTokens();
+		return true;
+	}) == false)
+	{
+		return false;
+	}
+
+	vInfo() << "pki: enrollment window closed";
+
+	return true;
 }
 
 
@@ -1061,7 +1115,8 @@ bool PkiAuthority::importCaBackup(const QJsonObject& document, Veyon::Crypto::By
 			return false;
 		}
 		state.policy = storedState->policy;
-		state.tokenGeneration = qMin(storedState->tokenGeneration + 1, PkiState::MaximumTokenGeneration);
+		state.tokenGeneration = storedState->tokenGeneration;
+		state.revokeEnrollmentTokens();
 	}
 
 	const auto tokenSigningKey = PrivateKey::generate(KeyAlgorithm::Ed25519);

@@ -681,14 +681,14 @@ private Q_SLOTS:
 		QCOMPARE(errorCode(response), QStringLiteral("enrollment-closed"));
 		QVERIFY(response.authFailed == false);
 
-		// window closed, policy Auto
+		// window closed, policy Auto: the tokens of the window are invalid
 		QVERIFY(pki.updateState([](PkiState& state) {
 			state.policy = PkiState::Policy::Auto;
 			state.openUntil = 0;
 			return true;
 		}));
 		response = handler.enroll(enrollBody(validToken, QStringLiteral("pc01"), newKey().csr), address("10.0.0.5"));
-		QCOMPARE(response.status, 403);
+		QCOMPARE(response.status, 401);
 	}
 
 	void enrollAutoKnownHost()
@@ -715,9 +715,10 @@ private Q_SLOTS:
 		QCOMPARE(log->entries().size(), 1);
 		QCOMPARE(log->entries().constFirst().approver, QStringLiteral("auto"));
 
-		// lost response: the same request gets the same chain (WP11c F14), also with the window closed
+		// lost response: the same request gets the same chain (WP11c F14), also with enrollment closed
+		// (closing the window would invalidate the token)
 		QVERIFY(pki.updateState([](PkiState& state) {
-			state.openUntil = 0;
+			state.policy = PkiState::Policy::Closed;
 			return true;
 		}));
 		const auto repeated = issuance(handler.enroll(body, address("10.0.0.5")), Protocol::Endpoint::Enroll);
@@ -729,6 +730,7 @@ private Q_SLOTS:
 		// after the chain retention, the requester starts over with a new key
 		m_now = m_now.addSecs(PkiRequestStore::ChainRetentionSeconds + 1);
 		QVERIFY(pki.updateState([this](PkiState& state) {
+			state.policy = PkiState::Policy::Auto;
 			state.openUntil = m_now.toSecsSinceEpoch() + Day;
 			return true;
 		}));
