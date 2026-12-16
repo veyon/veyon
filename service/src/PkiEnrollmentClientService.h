@@ -6,26 +6,8 @@
 #include <QThread>
 #include <QTimer>
 
-#include "PkiAuthority.h"
+#include "PkiLocalAuthority.h"
 #include "pki/PkiEnrollmentClient.h"
-
-// PkiAuthority of the CA host for the enrollment client (06-pki.md §10, §11.1): the CA host issues
-// its own certificate locally
-class PkiServiceLocalAuthority : public PkiEnrollmentClient::LocalAuthority
-{
-public:
-	std::optional<bool> isCaHost() override;
-	std::optional<Veyon::Crypto::Certificate> caCertificate() override;
-	std::optional<QStringList> revokedSerials(const QStringList& configured) override;
-	std::optional<QByteArray> issueLocalHostCertificate(const VeyonConfiguration& configuration,
-														const Veyon::Crypto::PrivateKey* key) override;
-	QString lastError() const override;
-
-private:
-	PkiAuthority m_authority;
-};
-
-
 
 // Enrollment client of veyon-service (06-pki.md §10, WP11e): runs PkiEnrollmentClient in a thread of
 // its own (the main thread of the service runs the platform's session management), at least once a
@@ -65,7 +47,7 @@ private:
 
 	QTimer m_timer;
 	PkiEnrollmentHttpTransport m_transport;
-	PkiServiceLocalAuthority m_localAuthority;
+	PkiLocalAuthority m_localAuthority;
 	PkiEnrollmentClient m_client;
 	bool m_serverNameCheckWarningLogged = false;
 };
