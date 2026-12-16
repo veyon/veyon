@@ -6,11 +6,13 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTableWidget>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include "ConnectionSecurityInfoBar.h"
 #include "ConnectionSecurityPage.h"
 #include "ConnectionSecurityStatus.h"
+#include "MemorySecretStorage.h"
 #include "ModalDriver.h"
 #include "ObjectDirectory.h"
 #include "PinCollectModel.h"
@@ -18,6 +20,7 @@
 #include "PinEntryDialog.h"
 #include "PkiPlugin.h"
 #include "PkiTestCertificates.h"
+#include "SecretStore.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsPeerVerifier.h"
 #include "pki/TrustBundle.h"
@@ -27,6 +30,15 @@
 // remove` and `pins collect --expect` with their exit codes, and the first-start info bar. Works on
 // the in-memory configuration only (cleared, never saved).
 namespace {
+
+class UnavailableSecretStorage : public MemorySecretStorage
+{
+public:
+	bool isAvailable() override
+	{
+		return false;
+	}
+};
 
 class FixedObjectDirectory : public ObjectDirectory
 {
@@ -774,6 +786,133 @@ private Q_SLOTS:
 		const auto notYetValid = ConnectionSecurityStatus::trustAnchors(configuration, caCertificate.notBefore().addSecs(-1));
 		QCOMPARE(notYetValid.level, Level::Error);
 		QVERIFY(notYetValid.text.contains(ConnectionSecurityStatus::tr("not yet valid")));
+	}
+	// `veyon-cli tls show|fingerprint` (09-ui.md §8)
+	void cliCertificateFiles()
+	{
+		const auto now = QDateTime::currentDateTimeUtc();
+		const auto caKey = PkiTestCertificates::generateKey();
+		const auto caCertificate = PkiTestCertificates::createCa(caKey, QStringLiteral("Test CA"), now);
+		QVERIFY(caCertificate.isNull() == false);
+
+		QTemporaryDir directory;
+		QVERIFY(directory.isValid());
+		const auto writeFile = [&directory](const QString& name, const QByteArray& data) {
+			QFile file(directory.filePath(name));
+			[&] { QVERIFY(file.open(QFile::WriteOnly)); }();
+			file.write(data);
+			return file.fileName();
+		};
+		const auto pemFile = writeFile(QStringLiteral("ca.pem"), caCertificate.toPem() + caCertificate.toPem());
+		const auto derFile = writeFile(QStringLiteral("ca.der"), caCertificate.toDer());
+		const auto garbageFile = writeFile(QStringLiteral("garbage.pem"), QByteArrayLiteral("-----BEGIN CERTIFICATE-----\nxx\n"));
+
+		CliFixture cli;
+		QCOMPARE(cli.plugin.handle_show({pemFile}), Run::NoResult);
+		QCOMPARE(cli.plugin.handle_show({derFile}), Run::NoResult);
+		QCOMPARE(cli.plugin.handle_show({garbageFile}), Run::Failed);
+		QCOMPARE(cli.plugin.handle_show({directory.filePath(QStringLiteral("missing"))}), Run::Failed);
+		QCOMPARE(cli.plugin.handle_show({}), Run::NotEnoughArguments);
+		QCOMPARE(cli.plugin.handle_show({pemFile, derFile}), Run::InvalidArguments);
+
+		QCOMPARE(cli.plugin.handle_fingerprint({derFile}), Run::NoResult);
+		QCOMPARE(cli.plugin.handle_fingerprint({garbageFile}), Run::Failed);
+		QCOMPARE(cli.plugin.handle_fingerprint({}), Run::NotEnoughArguments);
+	}
+
+	void cliPinsJson()
+	{
+		const QString pc01 = QStringLiteral("pc01.school.example=") + fingerprint('a');
+		VeyonCore::config().setTlsPinnedFingerprints({pc01, QStringLiteral("broken")});
+
+		CliFixture cli;
+		QCOMPARE(cli.pins({QStringLiteral("list")}), Run::Successful);
+		QCOMPARE(cli.pins({QStringLiteral("list"), QStringLiteral("--json")}), Run::NoResult);
+		QCOMPARE(cli.pins({QStringLiteral("list"), QStringLiteral("--xml")}), Run::InvalidArguments);
+	}
+
+	// `veyon-cli tls enroll`: exit status for the state after the step (09-ui.md §8)
+	void cliEnroll()
+	{
+		using State = PkiEnrollmentClientState;
+		const auto state = [](State::Phase phase, State::Result result) {
+			State value;
+			value.phase = phase;
+			value.lastResult = result;
+			return value;
+		};
+
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Enrolled, State::Result::Issued)), Run::Successful);
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Pending, State::Result::Pending)), Run::Successful);
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Enrolling, State::Result::Unreachable)), Run::Unreachable);
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Renewing, State::Result::Unreachable)), Run::Unreachable);
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Enrolling, State::Result::Denied)), Run::Failed);
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Enrolling, State::Result::EnrollmentClosed)), Run::Failed);
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Enrolling, State::Result::InvalidToken)), Run::Failed);
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Failed, State::Result::LocalError)), Run::Failed);
+		QCOMPARE(PkiPlugin::enrollmentResult(state(State::Phase::Inactive, State::Result::None)), Run::Failed);
+
+		MemorySecretStorage storage;
+		SecretStore::setTestBackend(&storage, VeyonCore::InitializationFlag::SecretStore);
+
+		CliFixture cli;
+		auto steps = 0;
+		auto next = state(State::Phase::Pending, State::Result::Pending);
+		next.pendingId = QString(32, QLatin1Char('a'));
+		cli.plugin.setEnrollmentStep([&](VeyonConfiguration&) {
+			++steps;
+			return next;
+		});
+		QCOMPARE(cli.plugin.handle_enroll({}), Run::Successful);
+		next = state(State::Phase::Enrolling, State::Result::Unreachable);
+		QCOMPARE(cli.plugin.handle_enroll({}), Run::Unreachable);
+		QCOMPARE(cli.plugin.exitCode(Run::Unreachable), 5);
+		next = state(State::Phase::Inactive, State::Result::None);
+		QCOMPARE(cli.plugin.handle_enroll({}), Run::Failed);
+		QCOMPARE(cli.plugin.handle_enroll({QStringLiteral("--now")}), Run::InvalidArguments);
+		QCOMPARE(steps, 3);
+
+		UnavailableSecretStorage unavailable;
+		SecretStore::setTestBackend(&unavailable, VeyonCore::InitializationFlag::SecretStore);
+		QCOMPARE(cli.plugin.handle_enroll({}), Run::InsufficientPrivileges);
+		QCOMPARE(steps, 3);
+
+		SecretStore::setTestBackend(nullptr, VeyonCore::InitializationFlags());
+	}
+
+	// `veyon-cli tls check`: the rows of the Check button, exit 1 only with errors
+	void cliCheck()
+	{
+		// neither this computer's certificate nor its enrollment.json
+		QTemporaryDir directory;
+		QVERIFY(directory.isValid());
+		VeyonCore::config().setTlsHostCertificateFile(directory.filePath(QStringLiteral("host.pem")));
+
+		CliFixture cli;
+		auto probes = 0;
+		TlsPinCollector::Entry entry;
+		entry.state = TlsPinCollector::State::Unreachable;
+		cli.plugin.setLocalServerProbe([&](int) {
+			++probes;
+			return entry;
+		});
+
+		VeyonCore::config().setTlsServerMode(VeyonCore::TlsServerMode::Disabled);
+		QCOMPARE(cli.plugin.handle_check({}), Run::NoResult);
+		QCOMPARE(probes, 0);
+		QCOMPARE(cli.plugin.handle_check({QStringLiteral("--verbose")}), Run::InvalidArguments);
+
+		// the own server presents a key that isn't this computer's certificate
+		VeyonCore::config().setTlsServerMode(VeyonCore::TlsServerMode::Optional);
+		entry.state = TlsPinCollector::State::New;
+		entry.spkiSha256 = QByteArray(32, 'x');
+		QCOMPARE(cli.plugin.handle_check({}), Run::Failed);
+		QCOMPARE(probes, 1);
+
+		const auto rows = ConnectionSecurityStatus::check(VeyonCore::config(), {}, [&entry](int) { return entry; });
+		QVERIFY(std::any_of(rows.cbegin(), rows.cend(), [](const ConnectionSecurityStatus::Row& row) {
+			return row.level == ConnectionSecurityStatus::Level::Error;
+		}));
 	}
 };
 

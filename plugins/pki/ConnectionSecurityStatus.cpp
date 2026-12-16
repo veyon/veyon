@@ -425,6 +425,83 @@ ConnectionSecurityStatus::Enrollment ConnectionSecurityStatus::enrollment(
 
 
 
+QList<ConnectionSecurityStatus::Row> ConnectionSecurityStatus::check(const VeyonConfiguration& configuration,
+																	 const TlsHostCredentials::CredentialStatus& status,
+																	 const LocalServerProbe& probeLocalServer)
+{
+	QList<Row> results;
+	const auto addRow = [&results](const QString& title, const Row& row) {
+		results.append({QStringLiteral("%1 %2").arg(title, row.text), row.level});
+	};
+
+	addRow(tr("Host certificate:"), hostCertificate(configuration, status).state);
+	if (status.keyChecked == false && status.error != TlsHostCredentials::Error::MissingCertificate)
+	{
+		results.append({tr("The host key could not be checked (requires administrator privileges)."), Level::Warning});
+	}
+	addRow(tr("Incoming connections:"), serverMode(configuration));
+	addRow(tr("Outgoing connections:"), clientMode(configuration));
+	addRow(tr("Trust anchors:"), trustAnchors(configuration));
+	addRow(tr("Pinned server keys:"), pins(configuration));
+
+	// the same condition as the warning of the Settings tab, and only where Logon passwords are sent at all
+	const auto credentialPolicy = TlsConfiguration::credentialPolicy(configuration);
+	if (configuration.authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication &&
+		(credentialPolicy == VeyonCore::TlsCredentialPolicy::Always ||
+		 (credentialPolicy == VeyonCore::TlsCredentialPolicy::Auto &&
+		  hasTrustAnchor(configuration) == false)))
+	{
+		results.append({tr("Logon passwords are sent to computers without verified identity."), Level::Warning});
+	}
+
+	// the own Veyon Server presents this computer's certificate (05-tls.md §4.6a)
+	if (TlsConfiguration::serverMode(configuration) != VeyonCore::TlsServerMode::Disabled)
+	{
+		const auto entry = probeLocalServer(configuration.veyonServerPort());
+
+		const auto ownKey = TlsHostCredentials::leafSpkiSha256(TlsHostCredentials::certificateFilePath(configuration));
+		switch (entry.state)
+		{
+		case TlsPinCollector::State::Unreachable:
+			results.append({tr("The Veyon Server of this computer is not reachable. Please check "
+							   "whether the Veyon Service is running."),
+							Level::Warning});
+			break;
+		case TlsPinCollector::State::NoTls:
+			results.append({tr("The Veyon Server of this computer does not use TLS (TLS disabled, "
+							   "or Veyon older than 4.12)."),
+							Level::Warning});
+			break;
+		case TlsPinCollector::State::Unusable:
+			if (entry.kind == TlsPinCollector::CertificateKind::Ephemeral)
+			{
+				results.append({tr("The Veyon Server of this computer uses a temporary key (no usable "
+								   "host certificate, or the host key is withheld from it – see the log "
+								   "file). Masters can't verify this computer."),
+								Level::Warning});
+				break;
+			}
+			[[fallthrough]];
+		default:
+			if (ownKey.has_value() && entry.spkiSha256 == *ownKey)
+			{
+				results.append({tr("The Veyon Server of this computer uses this computer's certificate."), Level::Normal});
+			}
+			else
+			{
+				results.append({tr("The Veyon Server of this computer presents a different key than this "
+								   "computer's certificate. Please restart the Veyon Service."),
+								Level::Error});
+			}
+			break;
+		}
+	}
+
+	return results;
+}
+
+
+
 QString ConnectionSecurityStatus::fingerprintPrefix(const QString& fingerprint)
 {
 	const auto prefix = QStringLiteral("sha256:");

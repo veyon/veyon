@@ -7,6 +7,9 @@
 
 #include "TlsHostCredentials.h"
 #include "pki/PkiEnrollmentClientState.h"
+#include "pki/TlsPinCollector.h"
+
+#include <functional>
 
 class VeyonConfiguration;
 
@@ -76,6 +79,17 @@ public:
 	// the certificate chain in the file is issued by one of the configured CA certificates (for
 	// display only, the verifying peer decides)
 	[[nodiscard]] static bool isIssuedByConfiguredCa(const VeyonConfiguration& configuration, const QString& certificateFilePath);
+
+	// probes the Veyon Server of this computer on the given port (localhost, TLS)
+	using LocalServerProbe = std::function<TlsPinCollector::Entry(int port)>;
+
+	// the results of the *Check* button and of `veyon-cli tls check` (09-ui.md §2.1, §8): host
+	// certificate, modes, trust anchors, pins, credential warning and, unless TLS is disabled for
+	// incoming connections, whether the own Veyon Server presents this computer's certificate
+	// (05-tls.md §4.6a)
+	[[nodiscard]] static QList<Row> check(const VeyonConfiguration& configuration,
+										  const TlsHostCredentials::CredentialStatus& status,
+										  const LocalServerProbe& probeLocalServer);
 
 	// "sha256:0123456789abcdef…"
 	[[nodiscard]] static QString fingerprintPrefix(const QString& fingerprint);
