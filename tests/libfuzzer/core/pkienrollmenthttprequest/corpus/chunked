@@ -1,0 +1,8 @@
+POST /api/v1/pki/renew HTTP/1.1
+Host: ca
+Transfer-Encoding: chunked
+
+2
+{}
+0
+

@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include <QHttpServer>
 #include <QPointer>
 #include <QSslConfiguration>
 #include <QSslKey>
@@ -12,15 +11,25 @@
 
 #include "ConnectionLimiter.h"
 #include "PkiEnrollmentHandler.h"
+#include "PkiEnrollmentHttpServerProtocol.h"
 
+#include <functional>
 #include <memory>
 
+class QHttpServer;
+class QHttpServerRequest;
+class QHttpServerResponse;
 class QSslSocket;
+class PkiEnrollmentHttpServerConnection;
+
+template<typename T>
+class QFuture;
 
 // TLS listener of the enrollment server: TLS 1.3 handshake of its own (QSslSocket per connection)
 // after the per-address admission of ConnectionLimiter, so that refused peers cost no handshake;
 // handshake timeout, connection lifetime and request count per connection. Encrypted connections
-// are handed to QHttpServer as pending connections.
+// go to the encrypted-connection handler (minimal transport), which leaves the socket to the
+// listener, or without one to QHttpServer as pending connections.
 class PkiEnrollmentListener : public QTcpServer
 {
 	Q_OBJECT
@@ -37,6 +46,13 @@ public:
 	void setSslConfiguration(const QSslConfiguration& configuration)
 	{
 		m_sslConfiguration = configuration;
+	}
+
+	// minimal transport: called for every encrypted connection; the socket remains the listener's
+	using EncryptedConnectionHandler = std::function<void(QSslSocket* socket)>;
+	void setEncryptedConnectionHandler(const EncryptedConnectionHandler& handler)
+	{
+		m_encryptedConnectionHandler = handler;
 	}
 
 	// counts a request of the connection; false if the connection is unknown or exceeds the limit
@@ -56,6 +72,7 @@ protected:
 private:
 	struct ConnectionState
 	{
+		bool encrypted = false;
 		bool handedOver = false; // to QHttpServer, after the handshake
 		bool authenticated = false;
 		bool authFailed = false;
@@ -73,16 +90,20 @@ private:
 
 	const std::shared_ptr<ConnectionLimiter> m_limiter;
 	QSslConfiguration m_sslConfiguration;
+	EncryptedConnectionHandler m_encryptedConnectionHandler;
 	// keyed by the remote port and address of the connection
 	QHash<QPair<QByteArray, quint16>, Connection> m_connections;
 };
 
 
 
-// HTTPS server of the enrollment API (06-pki.md §6, design of WP11d §3–§5): routes, HTTP limits
-// (QHttpServerConfiguration, Qt ≥ 6.11), JSON responses with Cache-Control: no-store. Requests are
-// handled by PkiEnrollmentHandler in a single worker thread, which owns the PkiAuthority instance:
-// the CA key is never touched by the HTTP code. Lives in the thread that created it.
+// HTTPS server of the enrollment API (06-pki.md §6, design of WP11d §3–§5): routes, HTTP limits,
+// JSON responses with Cache-Control: no-store. Two transports (WP11h): QHttpServer where it has
+// the size limits of QHttpServerConfiguration (Qt HttpServer ≥ 6.11), otherwise the minimal
+// HTTP/1.1 transport of PkiEnrollmentHttpServerProtocol/PkiEnrollmentHttpServerConnection with the same limits
+// (Qt 5.15, Qt 6 < 6.11; dropped in 5.0, which requires Qt ≥ 6.11). Requests are handled by
+// PkiEnrollmentHandler in a single worker thread, which owns the PkiAuthority instance: the CA key
+// is never touched by the HTTP code. Lives in the thread that created it.
 class PkiEnrollmentServer : public QObject
 {
 	Q_OBJECT
@@ -94,6 +115,15 @@ public:
 	static constexpr std::chrono::seconds KeepAliveTimeout{10};
 	static constexpr int RetryAfterSeconds = 10;
 
+	enum class Transport {
+		Minimal,
+		HttpServer, // only with VEYON_PKI_SERVER_HAS_QHTTPSERVER
+	};
+
+	// QHttpServer if available
+	static Transport defaultTransport();
+	static bool isTransportAvailable(Transport transport);
+
 	// resolver must outlive the server; it is used in the worker thread only
 	PkiEnrollmentServer(PkiNameResolver& resolver, const PkiEnrollmentHandler::Settings& settings,
 						const Clock& clock = {}, QObject* parent = nullptr);
@@ -101,7 +131,7 @@ public:
 
 	// TLS 1.3 with the given chain (leaf first) and key
 	[[nodiscard]] bool start(const QHostAddress& address, quint16 port, const QList<QSslCertificate>& certificateChain,
-							 const QSslKey& privateKey);
+							 const QSslKey& privateKey, Transport transport = defaultTransport());
 	// waits for running requests (bounded by the resolver timeouts)
 	void stop();
 	bool isListening() const;
@@ -115,11 +145,25 @@ public:
 
 private:
 	using Response = PkiEnrollmentHandler::Response;
+	using HandlerFunction = std::function<Response(PkiEnrollmentHandler& handler)>;
 
-	template<typename Function>
-	QFuture<QHttpServerResponse> dispatch(const QHttpServerRequest& request, bool isPost, Function&& function);
+	// counts the request of the connection and checks the transport-independent request rules: an
+	// error response, std::nullopt if the request goes to the handler
+	std::optional<Response> admitRequest(const QHostAddress& peer, quint16 port, bool isPost,
+										 const QList<QByteArray>& contentTypes, bool hasBody);
+	static bool isJsonContentType(const QList<QByteArray>& values);
+
+	bool setupHttpServer();
+	void handleRequest(PkiEnrollmentHttpServerConnection* connection, const PkiEnrollmentHttpServerProtocol::Request& request);
+	// runs function in the worker thread and calls done with its response in the thread of the server
+	void runInWorker(const QHostAddress& peer, quint16 port, const HandlerFunction& function,
+					 const std::function<void(const Response&)>& done);
+
+#ifdef VEYON_PKI_SERVER_HAS_QHTTPSERVER
+	QFuture<QHttpServerResponse> dispatch(const QHttpServerRequest& request, bool isPost,
+										  const std::function<Response(PkiEnrollmentHandler&, const QHttpServerRequest&)>& function);
 	static QHttpServerResponse toHttpResponse(const Response& response);
-	static bool isJsonContentType(const QHttpServerRequest& request);
+#endif
 
 	PkiNameResolver& m_resolver;
 	Clock m_clock;
@@ -130,6 +174,8 @@ private:
 	PkiEnrollmentHandler::Settings m_settings;
 
 	QHttpServer* m_httpServer = nullptr;
-	// owned by m_httpServer once bound
+	// owned by m_httpServer once bound (QHttpServer transport)
 	QPointer<PkiEnrollmentListener> m_listener;
 };
+
+Q_DECLARE_METATYPE(PkiEnrollmentServer::Transport)

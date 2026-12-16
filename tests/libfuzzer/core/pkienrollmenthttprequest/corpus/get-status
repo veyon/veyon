@@ -1,0 +1,6 @@
+GET /api/v1/pki/status HTTP/1.1
+Host: ca.school.example:11010
+User-Agent: Veyon
+Accept: application/json
+Connection: close
+

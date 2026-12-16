@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 
 #include "PkiEnrollmentClientService.h"
+#include "PkiEnrollmentService.h"
 #include "ProcessHardening.h"
 #include "TlsDefaultHostCertificate.h"
 #include "TlsHostCredentialInstaller.h"
@@ -11,10 +12,6 @@
 #include "VeyonServiceController.h"
 #include "platform/Platform.h"
 #include "platform/ServiceFunctions.h"
-#include "veyonconfig.h"
-#ifdef VEYON_WITH_PKI_SERVER
-#include "PkiEnrollmentService.h"
-#endif
 #ifdef Q_OS_MACOS
 #include "MacOSServerLauncher.h"
 #endif
@@ -61,11 +58,9 @@ int main(int argc, char** argv)
 		// (06-pki.md §10); the CA host issues its own certificate locally
 		PkiEnrollmentClientService enrollmentClientService;
 		enrollmentClientService.start();
-#ifdef VEYON_WITH_PKI_SERVER
 		// listens only on the CA host (06-pki.md §6)
 		PkiEnrollmentService enrollmentService;
 		enrollmentService.start();
-#endif
 		serviceFunctions.manageServerInstances();
 	}))
 	{

@@ -93,7 +93,7 @@ private:
 
 
 // PkiEnrollmentClient with PkiEnrollmentHttpTransport against PkiEnrollmentServer and PkiAuthority
-// (WP11d) on the loopback interface
+// (WP11d) on the loopback interface, with every HTTP transport of the server (WP11h)
 class PkiEnrollmentClientServerTest : public QObject
 {
 	Q_OBJECT
@@ -156,15 +156,16 @@ private:
 		request.kind = PkiAuthority::IssueKind::New;
 		request.request = CertificateRequest::create(*serverKey, QStringLiteral("x")).value_or(CertificateRequest{});
 		// a DNS name only: an IP SAN 127.0.0.1 would conflict with the host's address
-		request.dnsNames = {QStringLiteral("localhost")};
+		request.dnsNames = QStringList{QStringLiteral("localhost")};
 		request.sourceAddress = QHostAddress::LocalHost;
 		request.approver = QStringLiteral("admin");
 		const auto serverCertificate = pki.issue(request);
 		QVERIFY(serverCertificate.has_value());
 
+		QFETCH_GLOBAL(PkiEnrollmentServer::Transport, transport);
 		m_server = std::make_unique<PkiEnrollmentServer>(m_resolver, m_settings, [this]() { return m_serverTime; });
 		QVERIFY(m_server->start(QHostAddress::LocalHost, 0, QSslCertificate::fromData(serverCertificate->chainPem, QSsl::Pem),
-								QSslKey(serverKey->toPkcs8Pem()->toUnprotectedByteArray(), QSsl::Ec, QSsl::Pem)));
+								QSslKey(serverKey->toPkcs8Pem()->toUnprotectedByteArray(), QSsl::Ec, QSsl::Pem), transport));
 
 		m_configuration->setTlsCaCertificate(QString::fromLatin1(pki.caCertificate()->toPem()));
 		m_configuration->setTlsEnrollmentUrl(QStringLiteral("https://localhost:%1").arg(m_server->serverPort()));
@@ -180,6 +181,17 @@ private:
 	}
 
 private Q_SLOTS:
+	// every test against every HTTP transport of this build (WP11h)
+	void initTestCase_data()
+	{
+		QTest::addColumn<PkiEnrollmentServer::Transport>("transport");
+		QTest::newRow("minimal") << PkiEnrollmentServer::Transport::Minimal;
+		if (PkiEnrollmentServer::isTransportAvailable(PkiEnrollmentServer::Transport::HttpServer))
+		{
+			QTest::newRow("qhttpserver") << PkiEnrollmentServer::Transport::HttpServer;
+		}
+	}
+
 	void initTestCase()
 	{
 		QVERIFY(m_directory.isValid());

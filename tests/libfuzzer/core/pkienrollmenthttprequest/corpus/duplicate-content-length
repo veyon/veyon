@@ -1,0 +1,6 @@
+POST /api/v1/pki/renew HTTP/1.1
+Host: ca
+Content-Length: 2
+Content-Length: 3
+
+{}x

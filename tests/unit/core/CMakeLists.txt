@@ -64,21 +64,19 @@ if(WITH_TESTS)
 	target_link_libraries(PkiEnrollmentHttpClientTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core OpenSSL::Crypto)
 	add_test(NAME PkiEnrollmentHttpClientTest COMMAND PkiEnrollmentHttpClientTest)
 
-	if(WITH_PKI_SERVER)
-		# end to end: enrollment client against the enrollment server and PkiAuthority (WP11d)
-		add_executable(PkiEnrollmentClientServerTest PkiEnrollmentClientServerTest.cpp
-			CertificateDirectoryTestEnvironment.h MemorySecretStorage.h)
-		set_default_target_properties(PkiEnrollmentClientServerTest)
-		target_link_libraries(PkiEnrollmentClientServerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-server)
-		add_test(NAME PkiEnrollmentClientServerTest COMMAND PkiEnrollmentClientServerTest)
+	# end to end: enrollment client against the enrollment server and PkiAuthority (WP11d)
+	add_executable(PkiEnrollmentClientServerTest PkiEnrollmentClientServerTest.cpp
+		CertificateDirectoryTestEnvironment.h MemorySecretStorage.h)
+	set_default_target_properties(PkiEnrollmentClientServerTest)
+	target_link_libraries(PkiEnrollmentClientServerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-server)
+	add_test(NAME PkiEnrollmentClientServerTest COMMAND PkiEnrollmentClientServerTest)
 
-		# enrollment server (06-pki.md §5–§9, WP11d): token, request store, name binding, handler and
-		# HTTPS listener; an allowed consumer of veyon-pki-authority
-		add_executable(PkiEnrollmentServerTest PkiEnrollmentServerTest.cpp PkiEnrollmentVectors.qrc)
-		set_default_target_properties(PkiEnrollmentServerTest)
-		target_link_libraries(PkiEnrollmentServerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-server)
-		add_test(NAME PkiEnrollmentServerTest COMMAND PkiEnrollmentServerTest)
-	endif()
+	# enrollment server (06-pki.md §5–§9, WP11d): token, request store, name binding, handler and
+	# HTTPS listener; an allowed consumer of veyon-pki-authority
+	add_executable(PkiEnrollmentServerTest PkiEnrollmentServerTest.cpp PkiEnrollmentVectors.qrc)
+	set_default_target_properties(PkiEnrollmentServerTest)
+	target_link_libraries(PkiEnrollmentServerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-server)
+	add_test(NAME PkiEnrollmentServerTest COMMAND PkiEnrollmentServerTest)
 
 	add_executable(ProcessHelperTest ProcessHelperTest.cpp)
 	set_default_target_properties(ProcessHelperTest)
