@@ -1330,7 +1330,9 @@ private Q_SLOTS:
 		QCOMPARE(certificateFileContent(), chain);
 		QCOMPARE(SecretStore::exists(TlsHostCredentialInstaller::NextPrivateKeySecret).value_or(true), false);
 		QVERIFY(QFile::exists(TlsHostCredentialInstaller::nextCertificateFilePath(certificateFile())) == false);
+#ifndef Q_OS_WIN
 		QCOMPARE(QFileInfo(certificateFile()).permissions() & (QFile::WriteGroup | QFile::WriteOther), QFile::Permissions{});
+#endif
 
 		// for the current key
 		const auto renewed = m_server->issue(nextKey.publicKey(), m_caKey, m_caCertificate);
