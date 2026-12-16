@@ -569,7 +569,7 @@ if(WITH_TESTS)
 		${CMAKE_SOURCE_DIR}/plugins/pki/pki.qrc
 		)
 
-	add_executable(ConnectionSecurityUiTest ConnectionSecurityUiTest.cpp PkiTestCertificates.h ${CONNECTION_SECURITY_UI_SOURCES})
+	add_executable(ConnectionSecurityUiTest ConnectionSecurityUiTest.cpp MemorySecretStorage.h PkiTestCertificates.h ${CONNECTION_SECURITY_UI_SOURCES})
 	set_default_target_properties(ConnectionSecurityUiTest)
 	target_include_directories(ConnectionSecurityUiTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/pki ${CMAKE_SOURCE_DIR}/configurator/src)
 	target_compile_definitions(ConnectionSecurityUiTest PRIVATE OPENSSL_API_COMPAT=10101)

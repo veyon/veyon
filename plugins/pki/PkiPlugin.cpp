@@ -1,13 +1,24 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+
 #include "Configuration/LocalStore.h"
 #include "ConfigurationManager.h"
 #include "ConnectionSecurityPage.h"
+#include "ConnectionSecurityStatus.h"
 #include "ObjectDirectoryManager.h"
 #include "PinCollectTargets.h"
 #include "PkiPlugin.h"
+#include "PluginManager.h"
+#include "SecretStore.h"
 #include "VeyonConfiguration.h"
+#include "pki/ConnectionSecurityExtension.h"
+#include "pki/PkiEnrollmentClient.h"
+#include "pki/TlsClientPolicy.h"
 #include "pki/TlsPeerVerifier.h"
 
 #include <algorithm>
@@ -17,10 +28,18 @@ PkiPlugin::PkiPlugin(QObject* parent) :
 	QObject(parent),
 	m_commands({
 		{QStringLiteral("pins"), tr("Collect, list and remove pinned server keys (TLS/PinnedFingerprints)")},
+		{QStringLiteral("enroll"), tr("Request this computer's certificate from the enrollment server now")},
+		{QStringLiteral("show"), tr("Show the certificates of a file")},
+		{QStringLiteral("fingerprint"), tr("Print the key fingerprint (pin) of a certificate file")},
+		{QStringLiteral("check"), tr("Check the connection security of this computer")},
 	}),
 	m_configurationWriter(&PkiPlugin::writeSystemConfiguration),
 	m_probe([](const QString& host, int port) { return TlsPinCollector::probe(host, port); }),
-	m_directoryProvider([]() { return VeyonCore::objectDirectoryManager().configuredDirectory(); })
+	m_directoryProvider([]() { return VeyonCore::objectDirectoryManager().configuredDirectory(); }),
+	m_enrollmentStep(&PkiPlugin::runEnrollmentStep),
+	m_localServerProbe([](int port) {
+		return TlsPinCollector::probe(QStringLiteral("localhost"), port, ConnectionSecurityPage::LocalServerProbeTimeout);
+	})
 {
 }
 
@@ -96,7 +115,37 @@ PkiPlugin::WriteResult PkiPlugin::writeSystemConfiguration(QString& errorString)
 
 CommandLinePluginInterface::RunResult PkiPlugin::handle_help(const QStringList& arguments)
 {
-	if (arguments.value(0) != QLatin1String("pins"))
+	const auto command = arguments.value(0);
+	const auto module = commandLineModuleName();
+	if (command == QLatin1String("enroll"))
+	{
+		printUsage(module, command, {});
+		printDescription(tr("Requests this computer's certificate from the enrollment server (TLS/Enrollment/Url) "
+							"now instead of waiting for the Veyon Service; on the certificate authority it is issued "
+							"directly. Exit codes: 0 certificate installed or request waiting for approval, 1 error "
+							"(e.g. denied, enrollment window closed, invalid token), 3 insufficient privileges, 5 "
+							"enrollment server not reachable."));
+		return NoResult;
+	}
+	if (command == QLatin1String("show") || command == QLatin1String("fingerprint"))
+	{
+		printUsage(module, command, {{tr("FILE"), {}}});
+		printDescription(command == QLatin1String("show") ?
+							 tr("Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of "
+								"each certificate in a PEM or DER file.") :
+							 tr("Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER "
+								"file, in the format of TLS/PinnedFingerprints."));
+		return NoResult;
+	}
+	if (command == QLatin1String("check"))
+	{
+		printUsage(module, command, {});
+		printDescription(tr("Checks this computer's certificate, the TLS settings, the trust anchors and whether the "
+							"own Veyon Server uses this computer's certificate. Without administrator privileges the "
+							"host key can't be checked. Exit codes: 0 no errors (warnings possible), 1 errors."));
+		return NoResult;
+	}
+	if (command != QLatin1String("pins"))
 	{
 		error(tr("Please specify the command to display help for."));
 		return NoResult;
@@ -107,10 +156,10 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_help(const QStringList& 
 				{QStringLiteral("<%1|%2>...").arg(tr("HOST"), tr("LOCATION")), {}}},
 			   {{QStringLiteral("--accept-new"), {}},
 				{QStringLiteral("--accept-changed"), {}},
-				{QStringLiteral("--expect"), QStringLiteral("<%1>=sha256:<%2>").arg(tr("HOST"), tr("FINGERPRINT"))},
+				{QStringLiteral("<%1>=sha256:<%2>").arg(tr("HOST"), tr("FINGERPRINT")), QStringLiteral("--expect")},
 				{QStringLiteral("--dry-run"), {}}});
-	printUsage(commandLineModuleName(), QStringLiteral("pins"), {{QStringLiteral("list"), {}}});
-	printUsage(commandLineModuleName(), QStringLiteral("pins"), {{QStringLiteral("remove"), tr("HOST")}});
+	printUsage(commandLineModuleName(), QStringLiteral("pins"), {{QStringLiteral("list"), {}}}, {{QStringLiteral("--json"), {}}});
+	printUsage(commandLineModuleName(), QStringLiteral("pins"), {{tr("HOST"), QStringLiteral("remove")}});
 	printDescription(tr("\"pins collect\" connects to the given computers (host names, addresses or locations of the "
 						"configured directory) with TLS and shows the key of each computer's certificate and how it "
 						"relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without "
@@ -150,7 +199,7 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_pins(const QStringList& 
 	}
 	if (subCommand == QLatin1String("list"))
 	{
-		return listPins();
+		return listPins(arguments.mid(1));
 	}
 	if (subCommand == QLatin1String("remove"))
 	{
@@ -369,9 +418,33 @@ CommandLinePluginInterface::RunResult PkiPlugin::collectPins(const QStringList& 
 
 
 
-CommandLinePluginInterface::RunResult PkiPlugin::listPins()
+CommandLinePluginInterface::RunResult PkiPlugin::listPins(const QStringList& arguments)
 {
-	for (const auto& entry : VeyonCore::config().tlsPinnedFingerprints())
+	if (arguments.isEmpty() == false && arguments != QStringList{QStringLiteral("--json")})
+	{
+		return InvalidArguments;
+	}
+
+	const auto entries = VeyonCore::config().tlsPinnedFingerprints();
+
+	if (arguments.isEmpty() == false)
+	{
+		// {"host", "fingerprint"} per valid entry, {"entry", "valid": false} for the others
+		QJsonArray pins;
+		for (const auto& entry : entries)
+		{
+			const auto pin = TlsClientPolicy::parsePinEntry(entry);
+			pins.append(pin.has_value() ?
+							QJsonObject{{QStringLiteral("host"), pin->host},
+										{QStringLiteral("fingerprint"), QString(QStringLiteral("sha256:") + QString::fromLatin1(pin->spkiSha256.toHex()))},
+										{QStringLiteral("valid"), true}} :
+							QJsonObject{{QStringLiteral("entry"), entry}, {QStringLiteral("valid"), false}});
+		}
+		print(QString::fromUtf8(QJsonDocument(pins).toJson(QJsonDocument::Indented)).trimmed());
+		return NoResult;
+	}
+
+	for (const auto& entry : entries)
 	{
 		print(TlsPinCollector::printable(entry));
 	}
@@ -468,4 +541,280 @@ void PkiPlugin::printEntries(const QList<TlsPinCollector::Entry>& entries)
 	printTable({{tr("Computer"), tr("Directory name"), tr("Pin name"), tr("Key fingerprint"), tr("Certificate"),
 				 tr("State"), tr("Details")},
 				rows});
+}
+
+
+
+PkiPlugin::RunResult PkiPlugin::enrollmentResult(const PkiEnrollmentClientState& state)
+{
+	using Phase = PkiEnrollmentClientState::Phase;
+	using Result = PkiEnrollmentClientState::Result;
+
+	if (state.phase == Phase::Enrolled || state.phase == Phase::Pending ||
+		(state.phase == Phase::Renewing && state.lastResult == Result::Issued))
+	{
+		return Successful;
+	}
+
+	switch (state.lastResult)
+	{
+	case Result::Unreachable:
+		return Unreachable;
+	case Result::Issued:
+	case Result::Pending:
+		return Successful;
+	default:
+		break;
+	}
+
+	return Failed;
+}
+
+
+
+PkiEnrollmentClientState PkiPlugin::runEnrollmentStep(VeyonConfiguration& configuration)
+{
+	// on the CA host, the certificate comes from the local authority in this process (06-pki.md §11.1)
+	PkiEnrollmentClient::LocalAuthority* localAuthority = nullptr;
+	for (auto* object : VeyonCore::pluginManager().pluginObjects())
+	{
+		if (auto* extension = qobject_cast<ConnectionSecurityExtension*>(object); extension && localAuthority == nullptr)
+		{
+			localAuthority = extension->localAuthority();
+		}
+	}
+
+	PkiEnrollmentHttpTransport transport;
+	PkiEnrollmentClient::Dependencies dependencies;
+	dependencies.transport = &transport;
+	dependencies.localAuthority = localAuthority;
+
+	PkiEnrollmentClient client(dependencies);
+	client.step(configuration, true);
+
+	return client.state();
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiPlugin::handle_enroll(const QStringList& arguments)
+{
+	if (arguments.isEmpty() == false)
+	{
+		return InvalidArguments;
+	}
+
+	if (SecretStore::isAvailable() == false)
+	{
+		error(tr("Requesting this computer's certificate requires administrator privileges."));
+		return InsufficientPrivileges;
+	}
+
+	const auto state = m_enrollmentStep(VeyonCore::config());
+
+	using Phase = PkiEnrollmentClientState::Phase;
+	using Result = PkiEnrollmentClientState::Result;
+
+	if (state.phase == Phase::Inactive)
+	{
+		error(tr("This computer doesn't request a certificate: no enrollment address (TLS/Enrollment/Url) is "
+				 "configured or TLS is disabled for incoming connections (TLS/ServerMode)."));
+		return Failed;
+	}
+
+	print(tr("State: %1").arg(PkiEnrollmentClientState::phaseName(state.phase)));
+	if (state.lastResult != Result::None)
+	{
+		print(tr("Result: %1").arg(PkiEnrollmentClientState::resultName(state.lastResult)));
+	}
+
+	const auto result = enrollmentResult(state);
+	if (state.phase == Phase::Pending)
+	{
+		print(tr("The request %1… waits for approval on the certificate authority.").arg(state.pendingId.left(8)));
+	}
+	else if (result == Successful)
+	{
+		print(tr("This computer's certificate is installed."));
+	}
+	else if (state.lastError.isEmpty() == false)
+	{
+		error(TlsPinCollector::printable(state.lastError));
+	}
+	else if (result == Unreachable)
+	{
+		error(tr("The enrollment server %1 is not reachable.").arg(TlsPinCollector::printable(VeyonCore::config().tlsEnrollmentUrl())));
+	}
+
+	return result;
+}
+
+
+
+std::optional<QList<Veyon::Crypto::Certificate>> PkiPlugin::readCertificates(const QString& fileName)
+{
+	QFile file(fileName);
+	if (file.open(QFile::ReadOnly) == false)
+	{
+		error(tr("Could not read %1: %2").arg(fileName, file.errorString()));
+		return std::nullopt;
+	}
+
+	const auto data = file.read(Veyon::Crypto::Certificate::MaximumPemSize + 1);
+	if (data.size() > Veyon::Crypto::Certificate::MaximumPemSize)
+	{
+		error(tr("%1 is too large.").arg(fileName));
+		return std::nullopt;
+	}
+
+	if (data.contains("-----BEGIN"))
+	{
+		const auto chain = Veyon::Crypto::Certificate::chainFromPem(data);
+		if (chain.has_value() && chain->isEmpty() == false)
+		{
+			return chain;
+		}
+	}
+	else if (const auto certificate = Veyon::Crypto::Certificate::fromDer(data); certificate.has_value())
+	{
+		return QList<Veyon::Crypto::Certificate>{*certificate};
+	}
+
+	error(tr("%1 contains no valid certificate (PEM or DER).").arg(fileName));
+	return std::nullopt;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiPlugin::handle_show(const QStringList& arguments)
+{
+	if (arguments.size() != 1)
+	{
+		return arguments.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	const auto certificates = readCertificates(arguments.constFirst());
+	if (certificates.has_value() == false)
+	{
+		return Failed;
+	}
+
+	using Certificate = Veyon::Crypto::Certificate;
+
+	for (int index = 0; index < certificates->size(); ++index)
+	{
+		const auto& certificate = certificates->at(index);
+		if (index > 0)
+		{
+			print({});
+		}
+
+		QStringList names;
+		names.append(certificate.dnsNames());
+		for (const auto& address : certificate.ipAddresses())
+		{
+			names.append(address.toString());
+		}
+
+		QStringList usages;
+		if (certificate.hasExtendedKeyUsage(Certificate::ExtendedKeyUsage::ServerAuth))
+		{
+			usages.append(QStringLiteral("serverAuth"));
+		}
+		if (certificate.hasExtendedKeyUsage(Certificate::ExtendedKeyUsage::ClientAuth))
+		{
+			usages.append(QStringLiteral("clientAuth"));
+		}
+
+		QStringList kind;
+		if (certificate.isCa())
+		{
+			kind.append(tr("certificate authority"));
+		}
+		if (certificate.isSelfSigned())
+		{
+			kind.append(tr("self-signed"));
+		}
+
+		// subjects and names are untrusted input
+		print(tr("Certificate %1 of %2").arg(index + 1).arg(certificates->size()));
+		print(QStringLiteral("  %1 %2").arg(tr("Subject:"), TlsPinCollector::printable(certificate.subject())));
+		print(QStringLiteral("  %1 %2").arg(tr("Issuer:"), TlsPinCollector::printable(certificate.issuer())));
+		print(QStringLiteral("  %1 %2").arg(tr("Serial:"), certificate.serialNumberHex()));
+		print(QStringLiteral("  %1 %2 – %3")
+				  .arg(tr("Valid:"), certificate.notBefore().toString(Qt::ISODate), certificate.notAfter().toString(Qt::ISODate)));
+		print(QStringLiteral("  %1 %2").arg(tr("Names:"), names.isEmpty() ? QStringLiteral("-") : TlsPinCollector::printable(names.join(QStringLiteral(", ")))));
+		print(QStringLiteral("  %1 %2").arg(tr("Extended key usage:"),
+											certificate.hasExtendedKeyUsageExtension() ? usages.join(QStringLiteral(", ")) : QStringLiteral("-")));
+		print(QStringLiteral("  %1 %2").arg(tr("Key fingerprint:"), certificate.spkiFingerprint()));
+		if (kind.isEmpty() == false)
+		{
+			print(QStringLiteral("  %1 %2").arg(tr("Kind:"), kind.join(QStringLiteral(", "))));
+		}
+	}
+
+	return NoResult;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiPlugin::handle_fingerprint(const QStringList& arguments)
+{
+	if (arguments.size() != 1)
+	{
+		return arguments.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	const auto certificates = readCertificates(arguments.constFirst());
+	if (certificates.has_value() == false)
+	{
+		return Failed;
+	}
+
+	// the pin format of TLS/PinnedFingerprints (05-tls.md §5.5)
+	print(certificates->constFirst().spkiFingerprint());
+
+	return NoResult;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiPlugin::handle_check(const QStringList& arguments)
+{
+	if (arguments.isEmpty() == false)
+	{
+		return InvalidArguments;
+	}
+
+	using Level = ConnectionSecurityStatus::Level;
+
+	const auto& configuration = VeyonCore::config();
+	auto rows = ConnectionSecurityStatus::check(configuration, TlsHostCredentials::status(configuration), m_localServerProbe);
+
+	const auto enrollment = ConnectionSecurityStatus::enrollment(
+		configuration, PkiEnrollmentClientState::load(PkiEnrollmentClientState::filePath(configuration)));
+	if (enrollment.visible)
+	{
+		rows.append({tr("Enrollment: %1").arg(enrollment.state.text), enrollment.state.level});
+	}
+
+	auto hasError = false;
+	for (const auto& row : std::as_const(rows))
+	{
+		switch (row.level)
+		{
+		case Level::Normal:
+			print(row.text);
+			break;
+		case Level::Warning:
+			warning(row.text);
+			break;
+		case Level::Error:
+			error(row.text);
+			hasError = true;
+			break;
+		}
+	}
+
+	return hasError ? Failed : NoResult;
 }
