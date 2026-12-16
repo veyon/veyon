@@ -1,0 +1,6 @@
+POST /api/v1/pki/enroll HTTP/1.1
+Host: 10.0.0.1:11010
+Content-Type: application/json
+Content-Length: 45
+
+{"token":"a.b.c","hostname":"pc01","csr":"x"}

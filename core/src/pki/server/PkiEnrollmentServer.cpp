@@ -1,12 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QHttpServerConfiguration>
-#include <QHttpServerResponder>
 #include <QSslSocket>
 #include <QTimer>
-#include <QtConcurrent>
 
+#ifdef VEYON_PKI_SERVER_HAS_QHTTPSERVER
+#include <QHttpServer>
+#include <QHttpServerConfiguration>
+#include <QHttpServerResponder>
+#include <QtConcurrent>
+#endif
+
+#include "PkiEnrollmentHttpServerConnection.h"
 #include "PkiEnrollmentServer.h"
 
 using Protocol = PkiEnrollmentProtocol;
@@ -34,7 +39,8 @@ PkiEnrollmentListener::PkiEnrollmentListener(const ConnectionLimiter::Config& li
 PkiEnrollmentListener::~PkiEnrollmentListener()
 {
 	// the sockets release their limiter slots when they are destroyed (see incomingConnection());
-	// handed-over sockets belong to QHttpServer's protocol handlers
+	// handed-over sockets belong to QHttpServer's protocol handlers, all others (with the connections
+	// of the minimal transport as children) to the listener
 	const auto connections = m_connections;
 	m_connections.clear();
 	for (const auto& connection : connections)
@@ -123,7 +129,14 @@ void PkiEnrollmentListener::incomingConnection(qintptr socketDescriptor)
 
 	const auto key = PkiEnrollmentServerPrivate::connectionKey(peer, socket->peerPort());
 	m_connections.insert(key, {socket, peer, 0, state});
-	connect(socket, &QObject::destroyed, this, [this, key]() { m_connections.remove(key); });
+	// a reconnect from the same source port may already have replaced the entry
+	connect(socket, &QObject::destroyed, this, [this, key, socket]() {
+		const auto it = m_connections.find(key);
+		if (it != m_connections.end() && it->socket == socket)
+		{
+			m_connections.erase(it);
+		}
+	});
 
 	// until the hand-over the socket is ours; afterwards QHttpServer's protocol handler owns it and
 	// deletes it after its own disconnect handling (it keeps a raw pointer): only abort() it then
@@ -133,6 +146,13 @@ void PkiEnrollmentListener::incomingConnection(qintptr socketDescriptor)
 		socket->deleteLater();
 	});
 	connect(socket, &QSslSocket::encrypted, this, [this, socket, state, disconnectedConnection, errorConnection]() {
+		state->encrypted = true;
+		if (m_encryptedConnectionHandler)
+		{
+			// minimal transport: the socket stays ours
+			m_encryptedConnectionHandler(socket);
+			return;
+		}
 		disconnect(disconnectedConnection);
 		disconnect(errorConnection);
 		state->handedOver = true;
@@ -150,7 +170,7 @@ void PkiEnrollmentListener::incomingConnection(qintptr socketDescriptor)
 	// handshake and first request within FirstRequestTimeoutMs (slow peers), bounded lifetime
 	QTimer::singleShot(qMax(HandshakeTimeoutMs, FirstRequestTimeoutMs), socket, [this, key, close]() {
 		const auto it = m_connections.constFind(key);
-		if (it == m_connections.cend() || it->state->handedOver == false || it->requests == 0)
+		if (it == m_connections.cend() || it->state->encrypted == false || it->requests == 0)
 		{
 			close();
 		}
@@ -205,11 +225,90 @@ PkiEnrollmentServer::~PkiEnrollmentServer()
 
 
 
+PkiEnrollmentServer::Transport PkiEnrollmentServer::defaultTransport()
+{
+#ifdef VEYON_PKI_SERVER_HAS_QHTTPSERVER
+	return Transport::HttpServer;
+#else
+	return Transport::Minimal;
+#endif
+}
+
+
+
+bool PkiEnrollmentServer::isTransportAvailable(Transport transport)
+{
+	switch (transport)
+	{
+	case Transport::Minimal: return true;
+	case Transport::HttpServer:
+#ifdef VEYON_PKI_SERVER_HAS_QHTTPSERVER
+		return true;
+#else
+		return false;
+#endif
+	}
+	return false;
+}
+
+
+
 bool PkiEnrollmentServer::start(const QHostAddress& address, quint16 port, const QList<QSslCertificate>& certificateChain,
-								const QSslKey& privateKey)
+								const QSslKey& privateKey, Transport transport)
 {
 	stop();
 
+	if (isTransportAvailable(transport) == false)
+	{
+		vCritical() << "pki: HTTP transport not available in this build";
+		return false;
+	}
+
+	m_listener = new PkiEnrollmentListener(LimiterConfig, this);
+	m_listener->setSslConfiguration(sslConfiguration(certificateChain, privateKey));
+
+	auto success = true;
+	if (transport == Transport::HttpServer)
+	{
+		success = setupHttpServer();
+	}
+	else
+	{
+		m_listener->setEncryptedConnectionHandler([this](QSslSocket* socket) {
+			new PkiEnrollmentHttpServerConnection(socket, int(std::chrono::milliseconds(KeepAliveTimeout).count()),
+												  PkiEnrollmentListener::MaximumRequestsPerConnection,
+												  [this](PkiEnrollmentHttpServerConnection* connection,
+														 const PkiEnrollmentHttpServerProtocol::Request& request) {
+				handleRequest(connection, request);
+			});
+		});
+	}
+
+#ifdef VEYON_PKI_SERVER_HAS_QHTTPSERVER
+	const auto bound = [this]() { return m_httpServer == nullptr || m_httpServer->bind(m_listener); };
+#else
+	const auto bound = []() { return true; };
+#endif
+
+	if (success == false || m_listener->listen(address, port) == false || bound() == false)
+	{
+		vCritical() << "pki: can't listen for enrollment requests on port" << port
+					<< (m_listener->errorString().isEmpty() ? QString{} : m_listener->errorString());
+		stop();
+		return false;
+	}
+
+	vInfo() << "pki: listening for enrollment requests on port" << m_listener->serverPort()
+			<< (transport == Transport::HttpServer ? "(QHttpServer)" : "(minimal HTTP transport)");
+
+	return true;
+}
+
+
+
+bool PkiEnrollmentServer::setupHttpServer()
+{
+#ifdef VEYON_PKI_SERVER_HAS_QHTTPSERVER
 	m_httpServer = new QHttpServer(this);
 
 	QHttpServerConfiguration configuration;
@@ -261,20 +360,10 @@ bool PkiEnrollmentServer::start(const QHostAddress& address, quint16 port, const
 		responder.sendResponse(toHttpResponse(Handler::error(Protocol::ErrorCode::NotFound, QStringLiteral("not found"))));
 	});
 
-	m_listener = new PkiEnrollmentListener(LimiterConfig, this);
-	m_listener->setSslConfiguration(sslConfiguration(certificateChain, privateKey));
-
-	if (success == false || m_listener->listen(address, port) == false || m_httpServer->bind(m_listener) == false)
-	{
-		vCritical() << "pki: can't listen for enrollment requests on port" << port
-					<< (m_listener->errorString().isEmpty() ? QString{} : m_listener->errorString());
-		stop();
-		return false;
-	}
-
-	vInfo() << "pki: listening for enrollment requests on port" << m_listener->serverPort();
-
-	return true;
+	return success;
+#else
+	return false;
+#endif
 }
 
 
@@ -286,11 +375,15 @@ void PkiEnrollmentServer::stop()
 		m_listener->close();
 	}
 
-	// running and queued requests finish first: QHttpServer must outlive the futures of its responders
+	// running and queued requests finish first: QHttpServer must outlive the futures of its
+	// responders; responses of the minimal transport are delivered by queued calls to this object
+	// and dropped for connections that are gone
 	m_workerPool.waitForDone();
 
 	// QHttpServer::bind() reparents the listener to the HTTP server (deleted with it)
+#ifdef VEYON_PKI_SERVER_HAS_QHTTPSERVER
 	delete m_httpServer;
+#endif
 	m_httpServer = nullptr;
 
 	delete m_listener;
@@ -347,23 +440,142 @@ QSslConfiguration PkiEnrollmentServer::sslConfiguration(const QList<QSslCertific
 
 
 
-template<typename Function>
-QFuture<QHttpServerResponse> PkiEnrollmentServer::dispatch(const QHttpServerRequest& request, bool isPost, Function&& function)
+std::optional<PkiEnrollmentServer::Response> PkiEnrollmentServer::admitRequest(const QHostAddress& peer, quint16 port,
+																			   bool isPost, const QList<QByteArray>& contentTypes,
+																			   bool hasBody)
+{
+	if (m_listener == nullptr || m_listener->beginRequest(peer, port) == false)
+	{
+		return PkiEnrollmentHandler::error(Protocol::ErrorCode::RateLimited, QStringLiteral("too many requests"),
+										   RetryAfterSeconds);
+	}
+
+	if ((isPost && (isJsonContentType(contentTypes) == false || hasBody == false)) || (isPost == false && hasBody))
+	{
+		return PkiEnrollmentHandler::error(Protocol::ErrorCode::BadRequest, QStringLiteral("malformed request"));
+	}
+
+	return std::nullopt;
+}
+
+
+
+bool PkiEnrollmentServer::isJsonContentType(const QList<QByteArray>& values)
+{
+	if (values.size() != 1)
+	{
+		return false;
+	}
+
+	// media type with optional parameters (e.g. "; charset=utf-8")
+	const auto mediaType = values.constFirst().split(';').constFirst().trimmed().toLower();
+	return mediaType == QByteArray(Protocol::JsonContentType);
+}
+
+
+
+void PkiEnrollmentServer::handleRequest(PkiEnrollmentHttpServerConnection* connection,
+										const PkiEnrollmentHttpServerProtocol::Request& request)
+{
+	using Method = PkiEnrollmentHttpServerProtocol::Method;
+	using Handler = PkiEnrollmentHandler;
+
+	const auto peer = connection->peerAddress();
+	const auto port = connection->peerPort();
+	const auto& target = request.target;
+	const auto isGet = request.method == Method::Get;
+	const auto isPost = request.method == Method::Post;
+	const auto requestsPrefix = QByteArray(Protocol::RequestsPathPrefix);
+
+	// the routes of setupHttpServer(); an id is a single path segment, validated by the handler;
+	// paths are compared as copies: binding a reference to a constant of the dllimported
+	// PkiEnrollmentProtocol needs its address, which veyon-core doesn't export on Windows
+	HandlerFunction function;
+	if (isGet && target == QByteArray(Protocol::StatusPath))
+	{
+		function = [](Handler& handler) { return handler.status(); };
+	}
+	else if (isPost && target == QByteArray(Protocol::EnrollPath))
+	{
+		function = [body = request.body, peer](Handler& handler) { return handler.enroll(body, peer); };
+	}
+	else if (isGet && target.startsWith(requestsPrefix) && target.size() > requestsPrefix.size() &&
+			 target.indexOf('/', requestsPrefix.size()) < 0)
+	{
+		function = [id = QString::fromLatin1(target.mid(requestsPrefix.size())), peer](Handler& handler) {
+			return handler.request(id, peer);
+		};
+	}
+	else if (isGet && target == QByteArray(Protocol::ChallengePath))
+	{
+		function = [peer](Handler& handler) { return handler.challenge(peer); };
+	}
+	else if (isPost && target == QByteArray(Protocol::RenewPath))
+	{
+		function = [body = request.body, peer](Handler& handler) { return handler.renew(body, peer); };
+	}
+
+	if (function == nullptr)
+	{
+		if (m_listener)
+		{
+			(void)m_listener->beginRequest(peer, port);
+		}
+		connection->respond(Handler::error(Protocol::ErrorCode::NotFound, QStringLiteral("not found")));
+		return;
+	}
+
+	const auto refused = admitRequest(peer, port, isPost, request.contentTypes, request.body.isEmpty() == false);
+	if (refused.has_value())
+	{
+		connection->respond(*refused);
+		return;
+	}
+
+	runInWorker(peer, port, function, [connection = QPointer<PkiEnrollmentHttpServerConnection>(connection)](const Response& response) {
+		// the connection may be gone meanwhile
+		if (connection)
+		{
+			connection->respond(response);
+		}
+	});
+}
+
+
+
+void PkiEnrollmentServer::runInWorker(const QHostAddress& peer, quint16 port, const HandlerFunction& function,
+									  const std::function<void(const Response&)>& done)
+{
+	QPointer<PkiEnrollmentListener> listener = m_listener;
+	m_workerPool.start([this, peer, port, function, done, listener]() {
+		const auto response = function(*m_handler);
+		// queued to this object: dropped if the server is destroyed meanwhile (stop() waits for the
+		// worker, but not for these calls)
+		QMetaObject::invokeMethod(this, [response, peer, port, done, listener]() {
+			if ((response.authFailed || response.authSucceeded) && listener)
+			{
+				listener->setAuthResult(peer, port, response.authSucceeded);
+			}
+			done(response);
+		}, Qt::QueuedConnection);
+	});
+}
+
+
+
+#ifdef VEYON_PKI_SERVER_HAS_QHTTPSERVER
+QFuture<QHttpServerResponse> PkiEnrollmentServer::dispatch(
+	const QHttpServerRequest& request, bool isPost,
+	const std::function<Response(PkiEnrollmentHandler&, const QHttpServerRequest&)>& function)
 {
 	const auto peer = request.remoteAddress();
 	const auto port = request.remotePort();
 
-	if (m_listener == nullptr || m_listener->beginRequest(peer, port) == false)
+	const auto refused = admitRequest(peer, port, isPost, request.headers().values(QHttpHeaders::WellKnownHeader::ContentType),
+									  request.body().isEmpty() == false);
+	if (refused.has_value())
 	{
-		return QtFuture::makeReadyValueFuture(toHttpResponse(
-			PkiEnrollmentHandler::error(Protocol::ErrorCode::RateLimited, QStringLiteral("too many requests"), RetryAfterSeconds)));
-	}
-
-	if ((isPost && (isJsonContentType(request) == false || request.body().isEmpty())) ||
-		(isPost == false && request.body().isEmpty() == false))
-	{
-		return QtFuture::makeReadyValueFuture(
-			toHttpResponse(PkiEnrollmentHandler::error(Protocol::ErrorCode::BadRequest, QStringLiteral("malformed request"))));
+		return QtFuture::makeReadyValueFuture(toHttpResponse(*refused));
 	}
 
 	QPointer<PkiEnrollmentListener> listener = m_listener;
@@ -392,18 +604,4 @@ QHttpServerResponse PkiEnrollmentServer::toHttpResponse(const Response& response
 	httpResponse.setHeaders(std::move(headers));
 	return httpResponse;
 }
-
-
-
-bool PkiEnrollmentServer::isJsonContentType(const QHttpServerRequest& request)
-{
-	const auto values = request.headers().values(QHttpHeaders::WellKnownHeader::ContentType);
-	if (values.size() != 1)
-	{
-		return false;
-	}
-
-	// media type with optional parameters (e.g. "; charset=utf-8")
-	const auto mediaType = values.constFirst().split(';').constFirst().trimmed().toLower();
-	return mediaType == QByteArray(Protocol::JsonContentType);
-}
+#endif

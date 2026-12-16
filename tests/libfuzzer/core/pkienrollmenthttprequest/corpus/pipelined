@@ -1,0 +1,6 @@
+GET /api/v1/pki/challenge HTTP/1.1
+Host: ca
+
+GET /api/v1/pki/requests/0123456789abcdef0123456789abcdef HTTP/1.1
+Host: ca
+

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
@@ -11,11 +12,13 @@
 
 #include "MemorySecretStorage.h"
 #include "PkiEnrollmentHandler.h"
+#include "PkiEnrollmentHttpServerProtocol.h"
 #include "PkiEnrollmentServer.h"
 #include "PkiEnrollmentToken.h"
 #include "PkiNameBinding.h"
 #include "PkiRequestStore.h"
 #include "pki/PkiEnrollmentClient.h"
+#include "pki/PkiEnrollmentHttpClient.h"
 
 using Veyon::Crypto::Certificate;
 using Veyon::Crypto::CertificateRequest;
@@ -235,6 +238,110 @@ private:
 		return pki.issue(request);
 	}
 
+	using Transport = PkiEnrollmentServer::Transport;
+	using HttpProtocol = PkiEnrollmentHttpServerProtocol;
+
+	// every transport of this build (WP11h)
+	static void addTransportRows()
+	{
+		QTest::addColumn<Transport>("transport");
+		QTest::newRow("minimal") << Transport::Minimal;
+		if (PkiEnrollmentServer::isTransportAvailable(Transport::HttpServer))
+		{
+			QTest::newRow("qhttpserver") << Transport::HttpServer;
+		}
+	}
+
+	// listens on 127.0.0.1 with a CA-issued certificate; the CA certificate for the client
+	QSslCertificate startServer(PkiEnrollmentServer& server, Transport transport)
+	{
+		const auto serverKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto serverCertificate = issueFor(*serverKey, {QStringLiteral("localhost")}, {address("127.0.0.1")});
+		if (serverCertificate.has_value() == false)
+		{
+			return QSslCertificate{};
+		}
+		const auto chain = QSslCertificate::fromData(serverCertificate->chainPem, QSsl::Pem);
+		const QSslKey sslKey(serverKey->toPkcs8Pem()->toUnprotectedByteArray(), QSsl::Ec, QSsl::Pem);
+		if (sslKey.isNull() || server.start(QHostAddress::LocalHost, 0, chain, sslKey, transport) == false)
+		{
+			return QSslCertificate{};
+		}
+		return chain.constLast();
+	}
+
+	// TLS 1.3 connection to the server
+	static bool connectTo(QSslSocket& socket, const PkiEnrollmentServer& server, const QSslCertificate& caCertificate)
+	{
+		auto configuration = QSslConfiguration::defaultConfiguration();
+		configuration.setCaCertificates({caCertificate});
+		configuration.setProtocol(QSsl::TlsV1_3OrLater);
+		socket.setSslConfiguration(configuration);
+		QSignalSpy encrypted(&socket, &QSslSocket::encrypted);
+		socket.connectToHostEncrypted(QStringLiteral("127.0.0.1"), server.serverPort());
+		return encrypted.wait(10000);
+	}
+
+	// the next response on the socket (with Content-Length, as both transports send them);
+	// std::nullopt if none arrives
+	static std::optional<PkiEnrollmentHttpClient::Response> readResponse(QSslSocket& socket, QByteArray& received,
+																		 int timeoutMs = 10000)
+	{
+		QElapsedTimer timer;
+		timer.start();
+		while (timer.elapsed() < timeoutMs)
+		{
+			received += socket.readAll();
+			const auto headerEnd = received.indexOf("\r\n\r\n");
+			if (headerEnd >= 0)
+			{
+				const auto header = received.left(headerEnd).toLower();
+				const auto lengthStart = header.indexOf("\r\ncontent-length:");
+				const auto lengthEnd = header.indexOf("\r\n", lengthStart + 2);
+				const auto length = lengthStart < 0 ? 0 : header.mid(lengthStart + 17, (lengthEnd < 0 ? header.size() : lengthEnd) - lengthStart - 17).trimmed().toInt();
+				const auto size = headerEnd + 4 + length;
+				if (received.size() >= size)
+				{
+					const auto parsed = PkiEnrollmentHttpClient::parseResponse(received.left(size));
+					received.remove(0, size);
+					if (parsed.status != PkiEnrollmentHttpClient::ParseStatus::Complete)
+					{
+						return std::nullopt;
+					}
+					return parsed.response;
+				}
+			}
+			if (socket.state() != QAbstractSocket::ConnectedState && socket.bytesAvailable() == 0)
+			{
+				return std::nullopt;
+			}
+			QTest::qWait(10);
+		}
+		return std::nullopt;
+	}
+
+	static bool waitForDisconnect(QSslSocket& socket, int timeoutMs = 10000)
+	{
+		QElapsedTimer timer;
+		timer.start();
+		while (socket.state() != QAbstractSocket::UnconnectedState && timer.elapsed() < timeoutMs)
+		{
+			QTest::qWait(10);
+		}
+		return socket.state() == QAbstractSocket::UnconnectedState;
+	}
+
+	static QByteArray get(const QByteArray& path, const QByteArray& extraFields = {})
+	{
+		return "GET " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\n" + extraFields + "\r\n";
+	}
+
+	static QByteArray post(const QByteArray& path, const QByteArray& body, const QByteArray& extraFields = {})
+	{
+		return "POST " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: " +
+			QByteArray::number(body.size()) + "\r\n" + extraFields + "\r\n" + body;
+	}
+
 private Q_SLOTS:
 	void init()
 	{
@@ -242,7 +349,7 @@ private Q_SLOTS:
 		m_storage.m_unreadable.clear();
 		m_storage.m_failWrites = false;
 		SecretStore::setTestBackend(&m_storage, VeyonCore::InitializationFlag::SecretStore);
-		m_now = QDateTime::fromSecsSinceEpoch(1798761600, QTimeZone::UTC);
+		m_now = QDateTime::fromSecsSinceEpoch(1798761600).toUTC();
 		m_resolver = FakeResolver{};
 		m_settings = {};
 		// 10.0.0.254 is the CA host; the HTTPS tests connect through loopback
@@ -266,7 +373,7 @@ private Q_SLOTS:
 		QCOMPARE(PkiEnrollmentToken::keyId(tokenKey->publicKey()), document[QStringLiteral("kid")].toString());
 		QCOMPARE(PkiEnrollmentToken::subject(*caCertificate), document[QStringLiteral("sub")].toString());
 
-		const auto generation = document[QStringLiteral("tokenGeneration")].toInteger();
+		const auto generation = document[QStringLiteral("tokenGeneration")].toVariant().toLongLong();
 		const auto tokens = document[QStringLiteral("tokens")].toArray();
 		QVERIFY(tokens.size() >= 30);
 		for (const auto& value : tokens)
@@ -275,7 +382,7 @@ private Q_SLOTS:
 			const auto name = testCase[QStringLiteral("name")].toString();
 			const auto claims = PkiEnrollmentToken::verify(testCase[QStringLiteral("token")].toString().toLatin1(),
 														   tokenKey->publicKey(), *caCertificate, generation,
-														   testCase[QStringLiteral("now")].toInteger());
+														   testCase[QStringLiteral("now")].toVariant().toLongLong());
 			const auto expected = testCase[QStringLiteral("expect")].toString() == QLatin1String("valid");
 			if (claims.has_value() != expected)
 			{
@@ -330,7 +437,7 @@ private Q_SLOTS:
 		PkiRequest request;
 		request.idHash = PkiRequestStore::idHash(id);
 		request.hostname = QStringLiteral("pc01.school.example");
-		request.dnsNames = {request.hostname};
+		request.dnsNames = QStringList{request.hostname};
 		request.sourceAddress = QStringLiteral("10.0.0.5");
 		request.csr = newKey().csr.toPem();
 		request.spki = spki;
@@ -373,7 +480,7 @@ private Q_SLOTS:
 			request.spki = QStringLiteral("%1").arg(index, 64, 16, QLatin1Char('0'));
 			request.idHash = PkiRequestStore::idHash(store.requestId(request.spki));
 			request.hostname = QStringLiteral("pc%1.school.example").arg(index);
-			request.dnsNames = {request.hostname};
+			request.dnsNames = QStringList{request.hostname};
 			request.sourceAddress = source;
 			request.csr = csr;
 			request.createdAt = 1798761600;
@@ -1447,7 +1554,7 @@ private Q_SLOTS:
 
 		// revoked via TLS/RevokedSerials only (WP11c F9)
 		auto settings = m_settings;
-		settings.configuredRevokedSerials = {current->entry.serial.toUpper()};
+		settings.configuredRevokedSerials = QStringList{current->entry.serial.toUpper()};
 		handler.setSettings(settings);
 		QVERIFY(denied(renewBody(nonce(handler, source), current->certificate, *currentKey, newKey().csr)));
 		handler.setSettings(m_settings);
@@ -1579,27 +1686,27 @@ private Q_SLOTS:
 
 	// --- HTTPS server (loopback) ---
 
+	void server_data()
+	{
+		addTransportRows();
+	}
+
 	void server()
 	{
+		QFETCH(Transport, transport);
+
 		// the TLS peer checks the certificate against the real time
 		m_now = QDateTime::currentDateTimeUtc();
 		setupCa(PkiState::Policy::Approve);
-		auto pki = authority();
-		const auto serverKey = PrivateKey::generate(KeyAlgorithm::EcP256);
-		const auto serverCertificate = issueFor(*serverKey, {QStringLiteral("localhost")}, {address("127.0.0.1")});
-		QVERIFY(serverCertificate.has_value());
-
-		const auto chain = QSslCertificate::fromData(serverCertificate->chainPem, QSsl::Pem);
-		const QSslKey sslKey(serverKey->toPkcs8Pem()->toUnprotectedByteArray(), QSsl::Ec, QSsl::Pem);
-		QVERIFY(sslKey.isNull() == false);
 
 		PkiEnrollmentServer server(m_resolver, m_settings, clock());
-		QVERIFY(server.start(QHostAddress::LocalHost, 0, chain, sslKey));
+		const auto caCertificate = startServer(server, transport);
+		QVERIFY(caCertificate.isNull() == false);
 		QVERIFY(server.serverPort() != 0);
 
 		QNetworkAccessManager network;
 		auto sslConfiguration = QSslConfiguration::defaultConfiguration();
-		sslConfiguration.setCaCertificates({chain.constLast()});
+		sslConfiguration.setCaCertificates({caCertificate});
 		sslConfiguration.setProtocol(QSsl::TlsV1_3OrLater);
 
 		const auto url = [&server](const char* path) {
@@ -1652,35 +1759,32 @@ private Q_SLOTS:
 		server.stop();
 	}
 
+	void serverAbortAndStop_data()
+	{
+		addTransportRows();
+	}
+
 	void serverAbortAndStop()
 	{
+		QFETCH(Transport, transport);
+
 		// the client goes away while its request is in the worker (WP11d review C1), and the server
 		// stops with a request in flight (I1)
 		m_now = QDateTime::currentDateTimeUtc();
 		setupCa(PkiState::Policy::Approve);
-		const auto serverKey = PrivateKey::generate(KeyAlgorithm::EcP256);
-		const auto serverCertificate = issueFor(*serverKey, {QStringLiteral("localhost")}, {address("127.0.0.1")});
-		QVERIFY(serverCertificate.has_value());
-		const auto chain = QSslCertificate::fromData(serverCertificate->chainPem, QSsl::Pem);
-		const QSslKey sslKey(serverKey->toPkcs8Pem()->toUnprotectedByteArray(), QSsl::Ec, QSsl::Pem);
 
 		auto server = std::make_unique<PkiEnrollmentServer>(m_resolver, m_settings, clock());
-		QVERIFY(server->start(QHostAddress::LocalHost, 0, chain, sslKey));
+		const auto caCertificate = startServer(*server, transport);
+		QVERIFY(caCertificate.isNull() == false);
 
 		const auto validToken = token();
 		const auto sendRequest = [&](QSslSocket& socket) {
 			// new keys: repeated keys get the stored answer without the name binding
 			const auto body = enrollBody(validToken, QStringLiteral("pc01"), newKey().csr);
-			const auto request = QByteArray("POST ") + QByteArray(Protocol::EnrollPath) + " HTTP/1.1\r\nHost: 127.0.0.1\r\n" +
+			const QByteArray request = QByteArray("POST ") + QByteArray(Protocol::EnrollPath) + " HTTP/1.1\r\nHost: 127.0.0.1\r\n" +
 				"Content-Type: application/json\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body;
 
-			auto configuration = QSslConfiguration::defaultConfiguration();
-			configuration.setCaCertificates({chain.constLast()});
-			configuration.setProtocol(QSsl::TlsV1_3OrLater);
-			socket.setSslConfiguration(configuration);
-			socket.connectToHostEncrypted(QStringLiteral("127.0.0.1"), server->serverPort());
-			QSignalSpy encrypted(&socket, &QSslSocket::encrypted);
-			if (encrypted.wait(10000) == false)
+			if (connectTo(socket, *server, caCertificate) == false)
 			{
 				return false;
 			}
@@ -1717,6 +1821,303 @@ private Q_SLOTS:
 		QCOMPARE(m_resolver.completedQueries, m_resolver.directoryQueries);
 		QTest::qWait(100);
 		m_resolver.delayMs = 0;
+	}
+
+	// --- minimal HTTP/1.1 transport (WP11h) ---
+
+	void httpServerProtocol_data()
+	{
+		QTest::addColumn<QByteArray>("data");
+		QTest::addColumn<int>("status"); // ParseStatus
+		QTest::addColumn<int>("errorStatus");
+
+		const auto complete = int(HttpProtocol::ParseStatus::Complete);
+		const auto incomplete = int(HttpProtocol::ParseStatus::Incomplete);
+		const auto invalid = int(HttpProtocol::ParseStatus::Invalid);
+		const QByteArray host = "Host: ca\r\n";
+
+		QTest::newRow("get") << QByteArray("GET /api/v1/pki/status HTTP/1.1\r\n" + host + "\r\n") << complete << 0;
+		QTest::newRow("post") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: 2\r\n\r\n{}") << complete << 0;
+		QTest::newRow("other method") << QByteArray("DELETE /x HTTP/1.1\r\n" + host + "\r\n") << complete << 0;
+		QTest::newRow("empty") << QByteArray() << incomplete << 0;
+		QTest::newRow("split CRLF") << QByteArray("GET /x HTTP/1.1\r\n" + host + "\r") << incomplete << 0;
+		QTest::newRow("body missing") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: 2\r\n\r\n{") << incomplete << 0;
+
+		// request line
+		QTest::newRow("leading CRLF") << QByteArray("\r\nGET /x HTTP/1.1\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("HTTP/1.0") << QByteArray("GET /x HTTP/1.0\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("HTTP/2") << QByteArray("PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n") << invalid << 400;
+		QTest::newRow("double space") << QByteArray("GET  /x HTTP/1.1\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("tab") << QByteArray("GET\t/x HTTP/1.1\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("absolute form") << QByteArray("GET http://ca/x HTTP/1.1\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("asterisk") << QByteArray("OPTIONS * HTTP/1.1\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("bare LF request line") << QByteArray("GET /x HTTP/1.1\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("bare CR request line") << QByteArray("GET /x\rHTTP/1.1\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("non-ASCII target") << QByteArray("GET /\xc3\xa4 HTTP/1.1\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("long method") << QByteArray(QByteArray(17, 'G') + " /x HTTP/1.1\r\n" + host + "\r\n") << invalid << 400;
+		QTest::newRow("target 512") << QByteArray("GET /" + QByteArray(511, 'a') + " HTTP/1.1\r\n" + host + "\r\n") << complete << 0;
+		QTest::newRow("target 513") << QByteArray("GET /" + QByteArray(512, 'a') + " HTTP/1.1\r\n" + host + "\r\n") << invalid << 414;
+		QTest::newRow("target too long, incomplete") << QByteArray("GET /" + QByteArray(600, 'a')) << invalid << 414;
+		QTest::newRow("garbage, incomplete") << QByteArray(600, 'a') << invalid << 400;
+
+		// header fields
+		QTest::newRow("no Host") << QByteArray("GET /x HTTP/1.1\r\n\r\n") << invalid << 400;
+		QTest::newRow("two Host") << QByteArray("GET /x HTTP/1.1\r\n" + host + host + "\r\n") << invalid << 400;
+		QTest::newRow("bare LF field") << QByteArray("GET /x HTTP/1.1\r\n" + host + "A: b\n\r\n") << invalid << 400;
+		QTest::newRow("bare CR field") << QByteArray("GET /x HTTP/1.1\r\n" + host + "A: b\rc\r\n\r\n") << invalid << 400;
+		QTest::newRow("NUL") << QByteArray("GET /x HTTP/1.1\r\n" + host + QByteArray("A: b\0c\r\n\r\n", 10)) << invalid << 400;
+		QTest::newRow("obsolete folding") << QByteArray("GET /x HTTP/1.1\r\n" + host + "A: b\r\n c\r\n\r\n") << invalid << 400;
+		QTest::newRow("space before colon") << QByteArray("GET /x HTTP/1.1\r\nHost : ca\r\n\r\n") << invalid << 400;
+		QTest::newRow("no colon") << QByteArray("GET /x HTTP/1.1\r\n" + host + "A\r\n\r\n") << invalid << 400;
+		QTest::newRow("Transfer-Encoding") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Transfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n")
+										   << invalid << 400;
+		QTest::newRow("Content-Length and Transfer-Encoding")
+			<< QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: 2\r\nTransfer-Encoding: chunked\r\n\r\n{}") << invalid << 400;
+		QTest::newRow("two Content-Length") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: 2\r\nContent-Length: 2\r\n\r\n{}")
+											<< invalid << 400;
+		QTest::newRow("Content-Length list") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: 2, 2\r\n\r\n{}") << invalid << 400;
+		QTest::newRow("Content-Length sign") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: +2\r\n\r\n{}") << invalid << 400;
+		QTest::newRow("Content-Length empty") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length:\r\n\r\n") << invalid << 400;
+		QTest::newRow("Content-Length 8192") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: 8192\r\n\r\n") << incomplete << 0;
+		QTest::newRow("Content-Length 8193") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: 8193\r\n\r\n") << invalid << 413;
+		QTest::newRow("Content-Length huge") << QByteArray("POST /x HTTP/1.1\r\n" + host + "Content-Length: 99999999999999999999\r\n\r\n")
+											 << invalid << 400;
+
+		// limits
+		const auto field = [](int size) -> QByteArray { return "A: " + QByteArray(size - 3, 'a') + "\r\n"; };
+		QTest::newRow("field 4096") << QByteArray("GET /x HTTP/1.1\r\n" + host + field(4096) + "\r\n") << complete << 0;
+		QTest::newRow("field 4097") << QByteArray("GET /x HTTP/1.1\r\n" + host + field(4097) + "\r\n") << invalid << 431;
+		QTest::newRow("field 4097, incomplete") << QByteArray("GET /x HTTP/1.1\r\n" + host + field(4097).left(4097)) << invalid << 431;
+		// Host (10 bytes) and three fields, CRLFs included
+		QTest::newRow("headers 8192") << QByteArray("GET /x HTTP/1.1\r\n" + host + field(4000) + field(4000) + field(176) + "\r\n")
+									  << complete << 0;
+		QTest::newRow("headers 8193") << QByteArray("GET /x HTTP/1.1\r\n" + host + field(4000) + field(4000) + field(177) + "\r\n")
+									  << invalid << 431;
+		QByteArray fields;
+		for (int i = 0; i < 31; ++i)
+		{
+			fields += "A" + QByteArray::number(i) + ": b\r\n";
+		}
+		QTest::newRow("32 fields") << QByteArray("GET /x HTTP/1.1\r\n" + host + fields + "\r\n") << complete << 0;
+		QTest::newRow("33 fields") << QByteArray("GET /x HTTP/1.1\r\n" + host + fields + "B: c\r\n\r\n") << invalid << 431;
+		QTest::newRow("32 fields, split CRLF") << QByteArray("GET /x HTTP/1.1\r\n" + host + fields + "\r") << incomplete << 0;
+	}
+
+	void httpServerProtocol()
+	{
+		QFETCH(QByteArray, data);
+		QFETCH(int, status);
+		QFETCH(int, errorStatus);
+
+		const auto result = HttpProtocol::parseRequest(data);
+		QCOMPARE(int(result.status), status);
+		QCOMPARE(result.errorStatus, errorStatus);
+		if (result.status == HttpProtocol::ParseStatus::Complete)
+		{
+			QCOMPARE(result.size, data.size());
+		}
+	}
+
+	void httpServerProtocolParseGate()
+	{
+		using Gate = HttpProtocol;
+		QCOMPARE(Gate::hasLineEndOrInvalidByte({}, 0), false);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("GET /status HTTP/1.1", 0), false);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("GET /status HTTP/1.1\r", 0), false);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("A: b\tc", 0), false);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("GET /status HTTP/1.1\r\n", 0), true);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("GET /status HTTP/1.1\n", 0), true);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("GET /status\rX", 0), true);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte(QByteArray("GET \0", 5), 0), true);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("GET \x7f", 0), true);
+		// only the bytes from offset on, and the CR before them
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("A\r\nB", 4), false);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("A\r\nB", 3), true);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("A\rB", 2), true);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("A\r\n", 2), true);
+
+		// a complete request or an announced size needs the gate; parseRequest() may refuse earlier
+		const auto post = "POST /enroll HTTP/1.1\r\nHost: ca\r\nContent-Length: 2\r\n\r\n{}";
+		for (const auto& request : {QByteArray(post), QByteArray("\t"), QByteArray("GET\t/x"), QByteArray("\x80"),
+									QByteArray(600, 'a'), QByteArray("GET /" + QByteArray(600, 'a'))})
+		{
+			for (int length = 0; length <= request.size(); ++length)
+			{
+				const auto prefix = request.left(length);
+				const auto result = HttpProtocol::parseRequest(prefix);
+				if (result.status == HttpProtocol::ParseStatus::Complete || result.size != 0)
+				{
+					QVERIFY(Gate::hasLineEndOrInvalidByte(prefix, 0));
+				}
+			}
+		}
+		QCOMPARE(HttpProtocol::parseRequest("\t").status, HttpProtocol::ParseStatus::Invalid);
+		QCOMPARE(Gate::hasLineEndOrInvalidByte("\t", 0), false);
+	}
+
+	void httpServerProtocolRequest()
+	{
+		const QByteArray request = "POST /api/v1/pki/enroll HTTP/1.1\r\nhost:  ca \r\ncontent-TYPE: application/json\r\n"
+								   "Content-Type: text/plain\r\nConnection: keep-alive, Close\r\nContent-Length: 2\r\n\r\n{}";
+		const auto next = QByteArray("GET /api/v1/pki/status HTTP/1.1\r\nHost: ca\r\n\r\n");
+
+		auto result = HttpProtocol::parseRequest(request + next);
+		QCOMPARE(result.status, HttpProtocol::ParseStatus::Complete);
+		QCOMPARE(result.size, request.size());
+		QCOMPARE(result.request.method, HttpProtocol::Method::Post);
+		QCOMPARE(result.request.target, QByteArray(Protocol::EnrollPath));
+		QCOMPARE(result.request.contentTypes, QList<QByteArray>({"application/json", "text/plain"}));
+		QCOMPARE(result.request.body, QByteArray("{}"));
+		QVERIFY(result.request.closeConnection);
+
+		result = HttpProtocol::parseRequest(next);
+		QCOMPARE(result.request.method, HttpProtocol::Method::Get);
+		QVERIFY(result.request.body.isEmpty());
+		QVERIFY(result.request.closeConnection == false);
+
+		// no proper prefix is complete, and the size is announced once the header section is complete
+		const auto headerSize = request.indexOf("\r\n\r\n") + 4;
+		for (int length = 0; length < request.size(); ++length)
+		{
+			const auto prefix = HttpProtocol::parseRequest(request.left(length));
+			QCOMPARE(prefix.status, HttpProtocol::ParseStatus::Incomplete);
+			QCOMPARE(prefix.size, length >= headerSize ? request.size() : 0);
+			QCOMPARE(HttpProtocol::headerSectionEnd(request.left(length), 0) >= 0, length >= headerSize);
+		}
+
+		const auto response = HttpProtocol::encodeResponse(429, "application/json", "{}", 10, true);
+		const auto parsed = PkiEnrollmentHttpClient::parseResponse(response);
+		QCOMPARE(parsed.status, PkiEnrollmentHttpClient::ParseStatus::Complete);
+		QCOMPARE(parsed.response.statusCode, 429);
+		QCOMPARE(parsed.response.retryAfterSeconds.value_or(0), 10);
+		QVERIFY(response.contains("\r\nCache-Control: no-store\r\n"));
+		QVERIFY(response.contains("\r\nConnection: close\r\n"));
+		QVERIFY(HttpProtocol::encodeResponse(413, {}, {}, 0, true).contains("Content-Type") == false);
+	}
+
+	void minimalTransport()
+	{
+		m_now = QDateTime::currentDateTimeUtc();
+		setupCa(PkiState::Policy::Approve);
+
+		PkiEnrollmentServer server(m_resolver, m_settings, clock());
+		const auto caCertificate = startServer(server, Transport::Minimal);
+		QVERIFY(caCertificate.isNull() == false);
+
+		const auto status = get(Protocol::StatusPath);
+
+		// keep-alive: up to MaximumRequestsPerConnection requests, the last one is answered with
+		// "Connection: close", also when they arrive together
+		{
+			QSslSocket socket;
+			QVERIFY(connectTo(socket, server, caCertificate));
+			QByteArray received;
+			socket.write(status);
+			auto response = readResponse(socket, received);
+			QVERIFY(response.has_value());
+			QCOMPARE(response->statusCode, 200);
+			QCOMPARE(response->contentType, QByteArray("application/json"));
+			socket.write(status + get("/api/v1/pki/unknown") + status);
+			for (const auto expected : {200, 404, 200})
+			{
+				response = readResponse(socket, received);
+				QVERIFY(response.has_value());
+				QCOMPARE(response->statusCode, expected);
+			}
+			QVERIFY(received.isEmpty());
+			QVERIFY(waitForDisconnect(socket));
+		}
+
+		// "Connection: close"
+		{
+			QSslSocket socket;
+			QVERIFY(connectTo(socket, server, caCertificate));
+			QByteArray received;
+			socket.write(get(Protocol::StatusPath, "Connection: close\r\n"));
+			QCOMPARE(readResponse(socket, received).value_or(PkiEnrollmentHttpClient::Response{}).statusCode, 200);
+			QVERIFY(waitForDisconnect(socket));
+		}
+
+		// transport-independent request rules (PkiEnrollmentServer::admitRequest()): the connection
+		// stays open
+		{
+			QSslSocket socket;
+			QVERIFY(connectTo(socket, server, caCertificate));
+			QByteArray received;
+			socket.write(post(Protocol::EnrollPath, "{}").replace("application/json", "text/plain"));
+			QCOMPARE(readResponse(socket, received).value_or(PkiEnrollmentHttpClient::Response{}).statusCode, 400);
+			socket.write(post(Protocol::EnrollPath, {}));
+			QCOMPARE(readResponse(socket, received).value_or(PkiEnrollmentHttpClient::Response{}).statusCode, 400);
+			socket.write("GET " + QByteArray(Protocol::StatusPath) + " HTTP/1.1\r\nHost: ca\r\nContent-Length: 2\r\n\r\n{}");
+			QCOMPARE(readResponse(socket, received).value_or(PkiEnrollmentHttpClient::Response{}).statusCode, 400);
+			QVERIFY(socket.state() == QAbstractSocket::ConnectedState);
+			socket.write(get(QByteArray(Protocol::RequestsPathPrefix) + "00/11"));
+			QCOMPARE(readResponse(socket, received).value_or(PkiEnrollmentHttpClient::Response{}).statusCode, 404);
+		}
+
+		// an unknown method gets 404 with a body, then the connection is closed (HEAD would not
+		// expect the body)
+		{
+			QSslSocket socket;
+			QVERIFY(connectTo(socket, server, caCertificate));
+			QByteArray received;
+			socket.write("HEAD " + QByteArray(Protocol::StatusPath) + " HTTP/1.1\r\nHost: ca\r\n\r\n");
+			QCOMPARE(readResponse(socket, received).value_or(PkiEnrollmentHttpClient::Response{}).statusCode, 404);
+			QVERIFY(waitForDisconnect(socket));
+		}
+
+		// malformed or too large: bare response, then the connection is closed
+		const auto refused = [&](const QByteArray& request, int expectedStatus) {
+			QSslSocket socket;
+			if (connectTo(socket, server, caCertificate) == false)
+			{
+				return false;
+			}
+			QByteArray received;
+			socket.write(request);
+			const auto response = readResponse(socket, received);
+			return response.has_value() && response->statusCode == expectedStatus && response->body.isEmpty() &&
+				waitForDisconnect(socket);
+		};
+		QVERIFY(refused(post(Protocol::EnrollPath, QByteArray(Protocol::MaximumRequestBodySize + 1, ' ')), 413));
+		QVERIFY(refused(get("/" + QByteArray(Protocol::MaximumUrlSize, 'a')), 414));
+		QVERIFY(refused(get(Protocol::StatusPath, "A: " + QByteArray(Protocol::MaximumHeaderFieldSize, 'a') + "\r\n"), 431));
+		QByteArray fields;
+		for (int i = 0; i < Protocol::MaximumHeaderFields; ++i)
+		{
+			fields += "A" + QByteArray::number(i) + ": b\r\n";
+		}
+		QVERIFY(refused(get(Protocol::StatusPath, fields), 431));
+		QVERIFY(refused("POST " + QByteArray(Protocol::EnrollPath) +
+							" HTTP/1.1\r\nHost: ca\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n",
+						400));
+		QVERIFY(refused(QByteArray(status).replace("\r\n", "\n"), 400));
+		// refused at once, not when the first-request timer ends the connection
+		QVERIFY(refused("GET " + QByteArray(Protocol::StatusPath) + " HTTP/1.1\rX", 400));
+		QVERIFY(refused("GET " + QByteArray(Protocol::StatusPath) + "\x01", 400));
+		// a request that never ends
+		QVERIFY(refused(QByteArray(status).replace("\r\n\r\n", "\r\n") + QByteArray(HttpProtocol::MaximumRequestSize, 'a'), 431));
+
+		// a request that arrives in pieces
+		{
+			QSslSocket socket;
+			QVERIFY(connectTo(socket, server, caCertificate));
+			for (int i = 0; i < status.size(); i += 5)
+			{
+				socket.write(status.mid(i, 5));
+				QVERIFY(socket.waitForBytesWritten(1000));
+				QTest::qWait(2);
+			}
+			QByteArray received;
+			QCOMPARE(readResponse(socket, received).value_or(PkiEnrollmentHttpClient::Response{}).statusCode, 200);
+		}
+
+		// the server still answers
+		QSslSocket socket;
+		QVERIFY(connectTo(socket, server, caCertificate));
+		QByteArray received;
+		socket.write(status);
+		QCOMPARE(readResponse(socket, received).value_or(PkiEnrollmentHttpClient::Response{}).statusCode, 200);
 	}
 };
 
