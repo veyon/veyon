@@ -81,6 +81,7 @@ public:
 	static constexpr qint64 HourSeconds = 60 * 60;
 	static constexpr qint64 DaySeconds = 24 * 60 * 60;
 	static constexpr int DirectoryRetrySeconds = 60;
+	static constexpr qint64 InternalErrorWarningSeconds = 60;
 
 	struct Response
 	{
@@ -204,6 +205,8 @@ private:
 		int unwrittenAttempts = 0;
 	};
 	QHash<QString, KeyTheftAlarmThrottle> m_keyTheftAlarmThrottles; // by superseded serial
+	std::optional<qint64> m_internalErrorWarnedAt;
+	int m_suppressedInternalErrors = 0;
 	std::optional<Veyon::Crypto::PublicKey> m_tokenKey;
 	qint64 m_tokenKeyGeneration = -1;
 	bool m_tokenKeyReloaded = false;

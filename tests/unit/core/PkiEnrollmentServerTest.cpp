@@ -766,6 +766,41 @@ private Q_SLOTS:
 		QCOMPARE(Certificate::fromPem(status->caCertificates)->toDer(), pki.caCertificate()->toDer());
 	}
 
+	// a failing SecretStore fails every request: one warning per minute
+	void internalErrorWarningThrottled()
+	{
+		setupCa(PkiState::Policy::Approve);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		m_storage.m_unreadable.append(QLatin1String(PkiAuthority::StateSecret));
+		const QRegularExpression warning(QStringLiteral("enrollment request failed"));
+
+		QTest::ignoreMessage(QtWarningMsg, warning);
+		QCOMPARE(handler.status().status, 500);
+		QTest::failOnWarning(warning);
+		for (int i = 0; i < 5; ++i)
+		{
+			QCOMPARE(handler.status().status, 500);
+		}
+		m_monotonicOffset += (PkiEnrollmentHandler::InternalErrorWarningSeconds - 1) * 1000;
+		QCOMPARE(handler.status().status, 500);
+	}
+
+	void internalErrorWarningAfterAMinute()
+	{
+		setupCa(PkiState::Policy::Approve);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		m_storage.m_unreadable.append(QLatin1String(PkiAuthority::StateSecret));
+
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("enrollment request failed")));
+		QCOMPARE(handler.status().status, 500);
+		QCOMPARE(handler.status().status, 500);
+		m_monotonicOffset += PkiEnrollmentHandler::InternalErrorWarningSeconds * 1000;
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("enrollment request failed.*1 more failed requests")));
+		QCOMPARE(handler.status().status, 500);
+	}
+
 	void enrollMalformed()
 	{
 		setupCa();

@@ -894,7 +894,27 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::denied(Endpoint endpoint)
 
 PkiEnrollmentHandler::Response PkiEnrollmentHandler::internalError(const QString& reason)
 {
-	vWarning() << "pki: enrollment request failed:" << reason;
+	// e.g. a SecretStore that can't be read fails every request: one warning per minute
+	const auto currentTime = monotonicNow();
+	if (m_internalErrorWarnedAt.has_value() == false || currentTime - *m_internalErrorWarnedAt >= InternalErrorWarningSeconds)
+	{
+		if (m_suppressedInternalErrors > 0)
+		{
+			vWarning() << "pki: enrollment request failed:" << reason << "(" << m_suppressedInternalErrors
+					   << "more failed requests not logged)";
+		}
+		else
+		{
+			vWarning() << "pki: enrollment request failed:" << reason;
+		}
+		m_internalErrorWarnedAt = currentTime;
+		m_suppressedInternalErrors = 0;
+	}
+	else
+	{
+		vDebug() << "pki: enrollment request failed:" << reason;
+		++m_suppressedInternalErrors;
+	}
 	return error(Protocol::ErrorCode::Internal, QStringLiteral("internal error"));
 }
 
