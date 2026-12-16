@@ -26,6 +26,7 @@ private Q_SLOTS:
 	void zeroBackoffCapDisablesBackoff();
 	void failureWithoutAuthFailureDoesNotBackOff();
 	void authenticatedResetsFailures();
+	void backoffDecaysAfterQuietPeriod();
 	void preAuthMaxCapsConcurrentConnections();
 	void closedFreesSlotAndNoLeak();
 	void authenticatedFreesSlot();
@@ -259,6 +260,54 @@ void ConnectionLimiterTest::authenticatedResetsFailures()
 	// no backoff pending right after a successful authentication
 	QVERIFY(limiter.admit(address));
 	limiter.closed(address, false);
+}
+
+
+
+void ConnectionLimiterTest::backoffDecaysAfterQuietPeriod()
+{
+	TestClock clock;
+	ConnectionLimiter limiter({32, 1000, 1, 300, 900}, clock.clock(), neverOnLink());
+	const QHostAddress address(QStringLiteral("192.168.1.10"));
+	const auto fail = [&]() {
+		QVERIFY(limiter.admit(address));
+		limiter.closed(address, true);
+	};
+
+	// failures at the end of each backoff: 1, 2, 4 s
+	for (const auto backoff : {1, 2, 4})
+	{
+		fail();
+		clock.advanceSeconds(backoff);
+	}
+
+	// within the quiet period: the backoff keeps growing (8 s)
+	clock.advanceSeconds(899);
+	fail();
+	clock.advanceSeconds(7);
+	QVERIFY(limiter.admit(address) == false);
+	clock.advanceSeconds(1);
+
+	// quiet for 900 s after the end of the backoff: back to 1 s
+	clock.advanceSeconds(900);
+	fail();
+	QVERIFY(limiter.admit(address) == false);
+	clock.advanceSeconds(1);
+	QVERIFY(limiter.admit(address));
+	limiter.closed(address, false);
+
+	// without a decay period the failures are kept
+	ConnectionLimiter keeping({32, 1000, 1, 300}, clock.clock(), neverOnLink());
+	for (int i = 0; i < 3; ++i)
+	{
+		QVERIFY(keeping.admit(address));
+		keeping.closed(address, true);
+		clock.advanceSeconds(10000);
+	}
+	QVERIFY(keeping.admit(address));
+	keeping.closed(address, true);
+	clock.advanceSeconds(7);
+	QVERIFY(keeping.admit(address) == false);
 }
 
 

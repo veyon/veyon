@@ -110,8 +110,9 @@ class PkiEnrollmentServer : public QObject
 public:
 	using Clock = PkiEnrollmentHandler::Clock;
 
-	// dedicated limiter of this listener (not Network/ConnectionLimit/*)
-	static constexpr ConnectionLimiter::Config LimiterConfig{64, 10, 6, 300};
+	// dedicated limiter of this listener (not Network/ConnectionLimit/*); the backoff after failed
+	// authentications decays after 15 minutes without a failure
+	static constexpr ConnectionLimiter::Config LimiterConfig{64, 10, 6, 300, 900};
 	static constexpr std::chrono::seconds KeepAliveTimeout{10};
 	static constexpr int RetryAfterSeconds = 10;
 

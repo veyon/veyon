@@ -31,6 +31,9 @@ public:
 		int perIpBurst = 10;
 		int perIpRefillSeconds = 6;
 		int backoffMaxSeconds = 300;
+		// failures of an address are forgotten after this long without one (after the end of its
+		// backoff); 0: kept until a successful authentication or the eviction of the address
+		int backoffDecaySeconds = 0;
 	};
 
 	using Clock = std::function<qint64()>;

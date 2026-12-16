@@ -36,7 +36,8 @@ ConnectionLimiter::ConnectionLimiter(const Config& config, const Clock& nowMs, c
 	m_config{std::max(config.preAuthMax, 1),
 			 std::max(config.perIpBurst, 1),
 			 std::max(config.perIpRefillSeconds, 1),
-			 std::max(config.backoffMaxSeconds, 0)},
+			 std::max(config.backoffMaxSeconds, 0),
+			 std::max(config.backoffDecaySeconds, 0)},
 	m_nowMs(nowMs ? nowMs : Clock(steadyNow)),
 	m_isOnLink(isOnLink ? isOnLink : OnLinkResolver(isOnLinkOfLocalInterface))
 {
@@ -211,6 +212,14 @@ void ConnectionLimiter::closed(const QHostAddress& address, bool authFailed)
 	if (isTrusted(entry, now))
 	{
 		return;
+	}
+
+	if (m_config.backoffDecaySeconds > 0 && entry.failures > 0 &&
+		now - entry.blockedUntilMs >= static_cast<qint64>(m_config.backoffDecaySeconds) * 1000)
+	{
+		// quiet for a while: start over instead of keeping a long backoff for a peer that failed once
+		// in a while (e.g. hosts behind one NAT address with an expired token)
+		entry.failures = 0;
 	}
 
 	entry.failures = std::min(entry.failures + 1, 62);
