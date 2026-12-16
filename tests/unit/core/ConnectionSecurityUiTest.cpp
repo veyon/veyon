@@ -703,7 +703,7 @@ private Q_SLOTS:
 		QCOMPARE(enrollment.state.level, Level::Normal);
 
 		state.phase = State::Phase::Pending;
-		state.pendingId = QStringLiteral("0123456789abcdef0123456789abcdef");
+		state.pendingReference = QStringLiteral("01234567");
 		state.nextAttempt = now.addSecs(60).toSecsSinceEpoch();
 		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
 		QVERIFY(enrollment.busy);
@@ -712,7 +712,7 @@ private Q_SLOTS:
 
 		// a failed attempt with a long backoff: warning, not busy
 		state.phase = State::Phase::Enrolling;
-		state.pendingId.clear();
+		state.pendingReference.clear();
 		state.lastResult = State::Result::EnrollmentClosed;
 		state.lastError = QStringLiteral("the enrollment window is closed");
 		state.nextAttempt = now.addSecs(3600).toSecsSinceEpoch();

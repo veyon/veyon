@@ -15,8 +15,9 @@ class VeyonConfiguration;
 // State of the enrollment client of this host (06-pki.md §3, §10, WP11e): enrollment.json next to the
 // host certificate file (default /var/lib/veyon/tls/enrollment.json,
 // %ProgramData%\Veyon\tls\enrollment.json), written by veyon-service, readable by everyone (no
-// secrets: the pending request id only allows polling the state and fetching the public
-// certificate), for the configurator status (09-ui.md §2.1) and the scheduling across restarts.
+// secrets: the id of a pending request, which allows fetching its result, is kept in the SecretStore,
+// the file has its first digits only), for the configurator status (09-ui.md §2.1) and the
+// scheduling across restarts.
 // Strict parser (fuzz target pkienrollmentstate): unknown members are ignored, known members must
 // have the documented type and range.
 class VEYON_CORE_EXPORT PkiEnrollmentClientState
@@ -31,6 +32,9 @@ public:
 	// static data members of exported classes from the DLL, which exports a constexpr one only if
 	// the DLL itself uses its address
 	static QString fileName();
+	// SecretStore entry with the id of the pending request (also a function, see fileName())
+	static QString requestIdSecret();
+	static constexpr qsizetype PendingReferenceSize = 8;
 
 	enum class Phase {
 		Inactive,  // not configured or TLS/ServerMode Disabled
@@ -80,8 +84,14 @@ public:
 	QString lastError;		// short English text, no secrets
 	qint64 nextAttempt = 0; // 0: as soon as possible
 	Backoff backoff = Backoff::None;
-	int attempt = 0;   // consecutive attempts with the same backoff
-	QString pendingId; // PkiEnrollmentProtocol::isValidRequestId()
+	int attempt = 0; // consecutive attempts with the same backoff
+	// id of the pending request (PkiEnrollmentProtocol::isValidRequestId()): kept in the SecretStore
+	// (requestIdSecret()) and never written to the file; read from the file of an earlier version
+	// only, to move it into the SecretStore
+	QString pendingId;
+	// its first PendingReferenceSize digits: a request is pending (for display and to match the
+	// SecretStore entry)
+	QString pendingReference;
 	qint64 pendingSince = 0;
 	bool pendingRenewal = false; // pendingId belongs to a renewal (06-pki.md §9, WP11d decision Q5)
 	// serial (normalised hex) of the installed certificate whose renewal was denied, and how often in
@@ -91,6 +101,11 @@ public:
 	// SHA-256 (hex, first 32 digits) over TLS/Enrollment/Url, the token and TLS/CaCertificate:
 	// a change resets the backoff (06-pki.md §10)
 	QString configurationHash;
+
+	bool isPending() const
+	{
+		return pendingReference.isEmpty() == false || pendingId.isEmpty() == false;
+	}
 
 	[[nodiscard]] static std::optional<PkiEnrollmentClientState> fromJson(const QByteArray& json);
 	QByteArray toJson() const;

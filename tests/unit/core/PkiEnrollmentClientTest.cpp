@@ -602,6 +602,88 @@ private Q_SLOTS:
 		QCOMPARE(secretKey(TlsHostCredentials::PrivateKeySecret)->publicKey(), nextKey->publicKey());
 	}
 
+	// the request id allows fetching the result: kept in the SecretStore, not in the public state file
+	void pendingIdInSecretStore()
+	{
+		configureEnrollment();
+		auto enrollmentClient = client();
+		m_server->mode = FakeServer::Mode::Pending;
+		m_server->pollResult = FakeServer::Mode::Pending;
+		enrollmentClient.step(config());
+		const auto pendingId = m_server->lastPendingId;
+		QCOMPARE(enrollmentClient.state().pendingId, pendingId);
+
+		const auto fileContent = readFile(State::filePath(config()));
+		QVERIFY(fileContent.contains(pendingId.toLatin1()) == false);
+		QVERIFY(fileContent.contains(pendingId.left(State::PendingReferenceSize).toLatin1()));
+		const auto stored = SecretStore::read(State::requestIdSecret());
+		QVERIFY(stored.has_value());
+		QCOMPARE(stored->toUnprotectedByteArray(), pendingId.toLatin1());
+		const auto fromFile = State::load(State::filePath(config()));
+		QVERIFY(fromFile.has_value());
+		QVERIFY(fromFile->isPending());
+		QVERIFY(fromFile->pendingId.isEmpty());
+		QCOMPARE(fromFile->pendingReference, pendingId.left(State::PendingReferenceSize));
+
+		// a new instance polls with the id from the SecretStore
+		auto restarted = client();
+		restarted.step(config(), true);
+		QCOMPARE(m_server->count("GET", RequestsPathPrefix), 1);
+		QCOMPARE(m_server->received.constLast().path, Protocol::requestPath(pendingId).toLatin1());
+		QCOMPARE(restarted.state().pendingId, pendingId);
+
+		// the SecretStore can't be read right now: retried later, the request is kept
+		m_storage.m_unreadable = QStringList{State::requestIdSecret()};
+		auto unreadable = client();
+		unreadable.step(config(), true);
+		QCOMPARE(unreadable.state().lastResult, State::Result::LocalError);
+		QCOMPARE(m_server->received.size(), 2);
+		m_storage.m_unreadable.clear();
+		QVERIFY(SecretStore::read(State::requestIdSecret()).has_value());
+
+		// the id is gone: the request is sent again with the same key
+		QVERIFY(SecretStore::remove(State::requestIdSecret()));
+		const auto nextKey = secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret);
+		auto withoutId = client();
+		withoutId.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 2);
+		QCOMPARE(m_server->requestedKeys.constLast(), nextKey->publicKey());
+		QCOMPARE(withoutId.state().pendingId, m_server->lastPendingId);
+		QCOMPARE(SecretStore::read(State::requestIdSecret())->toUnprotectedByteArray(), m_server->lastPendingId.toLatin1());
+
+		// done: the entry is removed
+		m_server->pollResult = FakeServer::Mode::Issue;
+		withoutId.step(config(), true);
+		QCOMPARE(withoutId.state().phase, State::Phase::Enrolled);
+		QCOMPARE(SecretStore::exists(State::requestIdSecret()).value_or(true), false);
+	}
+
+	// enrollment.json of an earlier version with the full request id
+	void pendingIdMigration()
+	{
+		configureEnrollment();
+		auto enrollmentClient = client();
+		m_server->mode = FakeServer::Mode::Pending;
+		m_server->pollResult = FakeServer::Mode::Pending;
+		enrollmentClient.step(config());
+		const auto pendingId = m_server->lastPendingId;
+
+		auto legacy = readFile(State::filePath(config()));
+		const QByteArray reference = QByteArray("\"") + pendingId.left(State::PendingReferenceSize).toLatin1() + '"';
+		QVERIFY(legacy.contains(reference));
+		legacy.replace(reference, QByteArray(QByteArray("\"") + pendingId.toLatin1() + '"'));
+		legacy.replace("\"pendingRef\"", "\"pendingId\"");
+		QVERIFY(writeFile(State::filePath(config()), legacy));
+		QVERIFY(SecretStore::remove(State::requestIdSecret()));
+
+		auto restarted = client();
+		restarted.step(config(), true);
+		QCOMPARE(m_server->count("GET", RequestsPathPrefix), 1);
+		QCOMPARE(m_server->received.constLast().path, Protocol::requestPath(pendingId).toLatin1());
+		QCOMPARE(SecretStore::read(State::requestIdSecret())->toUnprotectedByteArray(), pendingId.toLatin1());
+		QVERIFY(readFile(State::filePath(config())).contains(pendingId.toLatin1()) == false);
+	}
+
 	void enrollPendingRequestRemoved()
 	{
 		configureEnrollment();
@@ -1527,12 +1609,31 @@ private Q_SLOTS:
 		const auto parsed = State::fromJson(state.toJson());
 		QVERIFY(parsed.has_value());
 		QCOMPARE(parsed->toJson(), state.toJson());
+		// the request id stays out of the file, its first digits show that a request is pending
+		QVERIFY(state.toJson().contains("0123456789abcdef0123456789abcdef") == false);
+		QVERIFY(parsed->pendingId.isEmpty());
+		QCOMPARE(parsed->pendingReference, QStringLiteral("01234567"));
+		QVERIFY(parsed->isPending());
+
+		// the file of an earlier version
+		auto legacy = state.toJson();
+		legacy.replace("\"pendingRef\": \"01234567\"", "\"pendingId\": \"0123456789abcdef0123456789abcdef\"");
+		const auto legacyState = State::fromJson(legacy);
+		QVERIFY(legacyState.has_value());
+		QCOMPARE(legacyState->pendingId, state.pendingId);
+		QCOMPARE(legacyState->pendingReference, QStringLiteral("01234567"));
+		QCOMPARE(legacyState->toJson(), state.toJson());
 
 		QVERIFY(State::fromJson("{}").has_value() == false);
 		QVERIFY(State::fromJson("[]").has_value() == false);
 		QVERIFY(State::fromJson(QByteArray(State::MaximumSize + 1, ' ')).has_value() == false);
 		auto json = state.toJson();
-		json.replace("\"0123456789abcdef0123456789abcdef\"", "\"../x\"");
+		json.replace("\"01234567\"", "\"../x\"");
+		QVERIFY(State::fromJson(json).has_value() == false);
+		legacy.replace("\"0123456789abcdef0123456789abcdef\"", "\"../x\"");
+		QVERIFY(State::fromJson(legacy).has_value() == false);
+		json = state.toJson();
+		json.replace("\"01234567\"", "\"0123\"");
 		QVERIFY(State::fromJson(json).has_value() == false);
 	}
 };

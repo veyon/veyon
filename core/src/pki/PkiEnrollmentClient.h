@@ -175,6 +175,10 @@ private:
 	std::optional<Veyon::Crypto::PrivateKey> nextKey();
 	void dropNextKey();
 	void clearPending();
+	// the id of the pending request in the SecretStore (enrollment.json has its first digits only)
+	void storePendingId();
+	// false if the SecretStore can't be read right now
+	[[nodiscard]] bool restorePendingId();
 
 	static std::optional<Veyon::Crypto::SecureBuffer> readToken(const VeyonConfiguration& configuration);
 	static QString commonName(const QString& hostName);
@@ -201,6 +205,7 @@ private:
 	QByteArray m_fileJson;				// content of enrollment.json as last read or written
 	QByteArray m_failedJson;			// last state that could not be written
 	bool m_stateFileWarningLogged = false;
+	QString m_storedPendingId; // pendingId as written to the SecretStore
 };
 
 
