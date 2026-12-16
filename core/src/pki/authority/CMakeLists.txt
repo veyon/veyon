@@ -13,6 +13,8 @@ add_library(veyon-pki-authority STATIC
 	${CMAKE_CURRENT_SOURCE_DIR}/PkiEnrollmentToken.h
 	${CMAKE_CURRENT_SOURCE_DIR}/PkiIssueLog.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/PkiIssueLog.h
+	${CMAKE_CURRENT_SOURCE_DIR}/PkiLocalAuthority.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/PkiLocalAuthority.h
 	${CMAKE_CURRENT_SOURCE_DIR}/PkiRequestStore.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/PkiRequestStore.h
 	${CMAKE_CURRENT_SOURCE_DIR}/PkiState.cpp

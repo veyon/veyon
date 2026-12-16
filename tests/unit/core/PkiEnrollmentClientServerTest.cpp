@@ -50,7 +50,7 @@ public:
 
 
 
-// PkiAuthority of the CA host (as PkiServiceLocalAuthority of veyon-service)
+// PkiAuthority of the CA host (as PkiLocalAuthority, with the clock of the test)
 class AuthorityAdapter : public PkiEnrollmentClient::LocalAuthority
 {
 public:
