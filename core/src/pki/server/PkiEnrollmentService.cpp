@@ -227,6 +227,27 @@ void PkiEnrollmentServiceWorker::check()
 		}
 	}
 	m_leafDer = credentials->leafDer;
+
+	warnAboutNameBinding(authority, settings);
+}
+
+
+
+void PkiEnrollmentServiceWorker::warnAboutNameBinding(PkiAuthority& authority,
+													  const PkiEnrollmentHandler::Settings& settings)
+{
+	// any device of the local network can answer mDNS and reverse DNS queries: with policy Auto it
+	// gets a certificate for the name it claims (06-pki.md §7.2); logged once per change
+	const auto state = authority.state();
+	const auto insecure = state.has_value() && state->policy == PkiState::Policy::Auto &&
+		(settings.nameBinding.allowMulticastDns || settings.nameBinding.allowReverseDns);
+	if (insecure && m_nameBindingWarned == false)
+	{
+		vWarning() << "pki: policy Auto with mDNS or reverse DNS names (TLS/Enrollment/AllowMulticastDns, "
+					  "TLS/Enrollment/AllowReverseDns): any device of the local network can claim names; use "
+					  "policy Approve";
+	}
+	m_nameBindingWarned = insecure;
 }
 
 

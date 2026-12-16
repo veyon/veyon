@@ -75,9 +75,11 @@ private:
 	std::optional<Credentials> loadCredentials(const VeyonConfiguration& configuration, PkiAuthority& authority,
 											   const QStringList& configuredRevokedSerials);
 	void stopServer(const QString& reason);
+	void warnAboutNameBinding(PkiAuthority& authority, const PkiEnrollmentHandler::Settings& settings);
 
 	PkiServiceNameResolver m_resolver;
 	std::unique_ptr<PkiEnrollmentServer> m_server;
 	QByteArray m_leafDer;
 	QString m_waitingReason;
+	bool m_nameBindingWarned = false;
 };
