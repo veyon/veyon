@@ -296,7 +296,14 @@ QByteArray PkiEnrollmentClientState::toJson() const
 QString PkiEnrollmentClientState::filePath(const VeyonConfiguration& configuration)
 {
 	return QFileInfo(TlsHostCredentials::certificateFilePath(configuration)).absolutePath() + QLatin1Char('/') +
-		QLatin1String(FileName);
+		fileName();
+}
+
+
+
+QString PkiEnrollmentClientState::fileName()
+{
+	return QStringLiteral("enrollment.json");
 }
 
 

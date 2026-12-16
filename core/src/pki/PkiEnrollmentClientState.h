@@ -27,7 +27,10 @@ public:
 	static constexpr qsizetype MaximumErrorSize = 256;
 	static constexpr int MaximumAttempt = 64;
 	static constexpr int MaximumRenewalDenials = 2;
-	static constexpr auto FileName = "enrollment.json";
+	// file name of the state file; a function rather than a static data member, because MinGW imports
+	// static data members of exported classes from the DLL, which exports a constexpr one only if
+	// the DLL itself uses its address
+	static QString fileName();
 
 	enum class Phase {
 		Inactive,  // not configured or TLS/ServerMode Disabled
