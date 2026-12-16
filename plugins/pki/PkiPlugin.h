@@ -7,6 +7,7 @@
 #include "CommandLineIO.h"
 #include "CommandLinePluginInterface.h"
 #include "ConfigurationPagePluginInterface.h"
+#include "pki/PkiEnrollmentClient.h"
 #include "pki/PkiEnrollmentClientState.h"
 #include "pki/TlsPinCollector.h"
 
@@ -129,8 +130,14 @@ public:
 	static WriteResult writeSystemConfiguration(QString& errorString);
 
 	// one enrollment client step (forced), with the local authority on the CA host; also "Enroll
-	// now" of the configurator page
-	static PkiEnrollmentClientState runEnrollmentStep(VeyonConfiguration& configuration);
+	// now" of the configurator page (shorter lock timeout: the page waits for the thread on close)
+	static PkiEnrollmentClientState runEnrollmentStep(VeyonConfiguration& configuration,
+													  int lockTimeoutMs = PkiEnrollmentClient::DefaultStepLockTimeoutMs);
+	// lastError of runEnrollmentStep() if a step of another process held the lock
+	static QString enrollmentBusyError()
+	{
+		return QStringLiteral("another process (Veyon Service) is requesting the certificate; try again later");
+	}
 
 public Q_SLOTS:
 	CommandLinePluginInterface::RunResult handle_help(const QStringList& arguments);

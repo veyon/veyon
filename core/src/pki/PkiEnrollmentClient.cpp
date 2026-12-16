@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QHostAddress>
 #include <QHostInfo>
+#include <QLockFile>
 #include <QRandomGenerator>
 
 #include "CertificateRequest.h"
@@ -103,14 +104,72 @@ PkiEnrollmentClient::PkiEnrollmentClient(const Dependencies& dependencies) :
 
 
 
+bool PkiEnrollmentClient::isAbandonedLockFile(const QLockFile& lock, const QString& lockFilePath)
+{
+	qint64 pid = 0;
+	QString hostName;
+	QString appName;
+	if (lock.getLockInfo(&pid, &hostName, &appName))
+	{
+		return false;
+	}
+
+	const QFileInfo info(lockFilePath);
+	// also a modification time in the future (clock set back after it was written), like QLockFile
+	return info.exists() && qAbs(info.lastModified().secsTo(QDateTime::currentDateTimeUtc())) > AbandonedLockSeconds;
+}
+
+
+
 qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool force)
 {
 	m_now = m_dependencies.clock().toUTC();
+	m_busy = false;
+
+	const auto stateFilePath = State::filePath(configuration);
+
+	// held until this step returns; only a dead process' lock is taken over (steps with HTTP
+	// exchanges can take longer than any fixed stale time)
+	const QString lockFilePath = stateFilePath + QStringLiteral(".lock");
+	QLockFile stepLock(lockFilePath);
+	stepLock.setStaleLockTime(0);
+	auto locked = stepLock.tryLock(m_dependencies.stepLockTimeoutMs);
+	if (locked == false && stepLock.error() == QLockFile::LockFailedError && isAbandonedLockFile(stepLock, lockFilePath))
+	{
+		// written incompletely (crash, power loss): never stale by its process id
+		vWarning() << "tls: enrollment: removing the unreadable lock file" << lockFilePath;
+		stepLock.removeStaleLockFile();
+		locked = stepLock.tryLock(0);
+	}
+	if (locked == false)
+	{
+		if (stepLock.error() == QLockFile::LockFailedError)
+		{
+			if (m_lockWarningLogged == false &&
+				qAbs(QFileInfo(lockFilePath).lastModified().secsTo(QDateTime::currentDateTimeUtc())) > AbandonedLockSeconds)
+			{
+				vWarning() << "tls: enrollment: the step of another process holds" << lockFilePath << "for a long time";
+				m_lockWarningLogged = true;
+			}
+			vDebug() << "tls: enrollment: a step of another process is running";
+			m_busy = true;
+			return BusyRetrySeconds;
+		}
+		// e.g. the directory doesn't exist yet: nothing to protect
+		if (m_lockWarningLogged == false)
+		{
+			vWarning() << "tls: enrollment: can't create" << lockFilePath << "- continuing without it";
+			m_lockWarningLogged = true;
+		}
+	}
+	else
+	{
+		m_lockWarningLogged = false;
+	}
 
 	// the file is re-read so that changes of another process (`veyon-cli tls enroll`, WP11f) are
 	// taken over; the state of this instance is kept if the file is unchanged since it was last read
 	// or written (also if it can't be written)
-	const auto stateFilePath = State::filePath(configuration);
 	const auto loadedState = State::load(stateFilePath);
 	if (loadedState.has_value())
 	{
