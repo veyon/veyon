@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "PkiEnrollmentClientService.h"
+#include "TlsHostCredentials.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsConfiguration.h"
 #include "pki/TlsPeerVerifier.h"
@@ -84,8 +85,40 @@ void PkiEnrollmentClientWorker::run()
 
 	const auto delaySeconds = m_client.step(configuration);
 
+	checkInstalledCertificate(configuration);
+
 	// at least once a minute: configuration changes (trust bundle import) take effect quickly
 	m_timer.start(int(std::clamp<qint64>(delaySeconds * 1000, 1000, PkiEnrollmentClientService::MaximumIntervalMs)));
+}
+
+
+
+void PkiEnrollmentClientWorker::checkInstalledCertificate(const VeyonConfiguration& configuration)
+{
+	// the certificate file is public; key, validity and fingerprint tell a replaced certificate
+	const auto installed = TlsHostCredentials::status(configuration, QDateTime::currentDateTimeUtc(), false);
+	const auto identity = installed.kind == TlsHostCredentials::CertificateKind::CaIssued
+							  ? QStringLiteral("%1 %2 %3")
+									.arg(installed.spkiFingerprint)
+									.arg(installed.notBefore.toSecsSinceEpoch())
+									.arg(installed.notAfter.toSecsSinceEpoch())
+							  : QString{};
+
+	// servers compare it with the certificate in use themselves: a further notification for a
+	// server that switched already (or after an enrollment of this service) does nothing
+	if (m_installedCertificate.has_value() && *m_installedCertificate != identity && identity.isEmpty() == false)
+	{
+		vDebug() << "tls: the installed host certificate has changed - notifying the servers";
+		ServiceDataManager::notifyServers(IpcProtocol::Event::TlsHostCredentialsChanged);
+		m_notifyAgain = true;
+	}
+	else if (m_notifyAgain)
+	{
+		ServiceDataManager::notifyServers(IpcProtocol::Event::TlsHostCredentialsChanged);
+		m_notifyAgain = false;
+	}
+
+	m_installedCertificate = identity;
 }
 
 

@@ -6,6 +6,8 @@
 #include <QThread>
 #include <QTimer>
 
+#include <optional>
+
 #include "PkiLocalAuthority.h"
 #include "pki/PkiEnrollmentClient.h"
 
@@ -44,10 +46,16 @@ private:
 	// TLS/Enrollment/ServerNameCheck IpTargetPolicy (AcceptCaSignedWithHostname): DNS name of the
 	// only authoritative directory entry with this address
 	static QString directoryHostName(const QHostAddress& address);
+	// notifies running servers if the installed CA-issued certificate has changed since the last
+	// run, also by another process (configurator or veyon-cli issuing locally on the CA host)
+	void checkInstalledCertificate(const VeyonConfiguration& configuration);
 
 	QTimer m_timer;
 	PkiEnrollmentHttpTransport m_transport;
 	PkiLocalAuthority m_localAuthority;
 	PkiEnrollmentClient m_client;
 	bool m_serverNameCheckWarningLogged = false;
+	std::optional<QString> m_installedCertificate;
+	// notify once more with the next run: a server whose GetTlsHostKey failed tries again
+	bool m_notifyAgain = false;
 };
