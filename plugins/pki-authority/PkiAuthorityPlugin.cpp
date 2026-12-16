@@ -1282,7 +1282,7 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::importBundle(const QSt
 	}
 	// the bundle may also lower the modes (review A7 of the import on the configurator page)
 	const auto& configuration = VeyonCore::config();
-	const auto printMode = [this](const QString& key, const char* value, bool lower) {
+	const auto printMode = [](const QString& key, const char* value, bool lower) {
 		if (lower)
 		{
 			warning(tr("%1: %2 (less secure than the current setting)").arg(key, QLatin1String(value)));
