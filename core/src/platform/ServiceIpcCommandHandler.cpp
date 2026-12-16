@@ -150,7 +150,10 @@ IpcMessage::Response ServiceIpcCommandHandler::setSessionData(const Client& clie
 
 IpcMessage::Response ServiceIpcCommandHandler::getTlsHostKey(Client& client, int requestId)
 {
-	if (++client.tlsHostKeyRequests > IpcProtocol::MaximumTlsHostKeyRequests)
+	// only answers with a key count towards the handouts, so that a failed request doesn't keep a server
+	// from switching to new credentials later (02-ipc.md §6d)
+	if (client.tlsHostKeyHandouts >= IpcProtocol::MaximumTlsHostKeyRequests ||
+		++client.tlsHostKeyRequests > IpcProtocol::MaximumTlsHostKeyAttempts)
 	{
 		vWarning() << "too many TLS host key requests from session" << client.sessionId;
 		return IpcMessage::failure(requestId, IpcProtocol::Error::DeniedError);
@@ -174,6 +177,8 @@ IpcMessage::Response ServiceIpcCommandHandler::getTlsHostKey(Client& client, int
 	{
 		vWarning() << "weak server bootstrap (D-Bus activation): host key exposure possible - session" << client.sessionId;
 	}
+
+	++client.tlsHostKeyHandouts;
 
 	return IpcMessage::success(requestId, {
 											  {IpcProtocol::Key::TlsKey, QString::fromLatin1(hostKey->privateKeyDer.toUnprotectedByteArray().toBase64())},

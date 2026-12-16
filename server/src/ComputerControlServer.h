@@ -103,4 +103,5 @@ private:
 
 	// once per process: the service answers at most IpcProtocol::MaximumTlsHostKeyRequests
 	bool m_tlsCredentialsReloaded = false;
+	bool m_tlsCredentialsReloadPending = false;
 };

@@ -95,8 +95,9 @@ inline constexpr auto PluginRequest = QLatin1String("PluginRequest");
 namespace Event {
 // the server is about to be stopped and has to shut down
 inline constexpr auto Shutdown = QLatin1String("Shutdown");
-// the host certificate and key have been replaced (enrollment): a server without verifiable
-// credentials fetches them again with GetTlsHostKey (05-tls.md §2a)
+// the host certificate and key have been replaced (enrollment): a server whose certificate is not the
+// installed CA-issued one fetches them again with GetTlsHostKey (02-ipc.md §6d, 06-pki.md §10,
+// 05-tls.md §1.7)
 inline constexpr auto TlsHostCredentialsChanged = QLatin1String("TlsHostCredentialsChanged");
 } // namespace Event
 
@@ -130,7 +131,10 @@ inline constexpr auto Event = QLatin1String("event");
 
 // §6 session data
 inline constexpr int SessionDataLifetime = 120 * 1000;
+// GetTlsHostKey, per server connection: at most MaximumTlsHostKeyRequests answers with the key (at
+// start and after one change of the credentials) and at most MaximumTlsHostKeyAttempts requests in all
 inline constexpr int MaximumTlsHostKeyRequests = 2;
+inline constexpr int MaximumTlsHostKeyAttempts = 8;
 
 // §6c plugin requests, per server connection: unanswered requests and a token bucket
 inline constexpr int MaximumPendingPluginRequests = 8;
