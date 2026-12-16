@@ -19,6 +19,7 @@
 #include "ObjectDirectoryManager.h"
 #include "RemoteObjectDirectory.h"
 #include "RemoteUserGroupsBackend.h"
+#include "ServiceDataManager.h"
 #include "VeyonServerInterface.h"
 #include "VncServerClient.h"
 
@@ -981,6 +982,49 @@ private Q_SLOTS:
 		QVERIFY(call(service, Command::DirectoryUpdate).isError() == false);
 		QVERIFY(call(service, Command::UserGroupsList).isError() == false);
 		QCOMPARE(factoryCalls, 2);
+	}
+
+	// the PKI name binding queries the broker of the running service (all pages), from another thread
+	void serviceDataManagerQueryDirectoryObjects()
+	{
+		using Type = DirectoryObject::Type;
+		using Attribute = DirectoryObject::Attribute;
+
+		QVERIFY(ServiceDataManager::queryDirectoryObjects(Type::Host, Attribute::None, {}, 1000).has_value() == false);
+
+		DummyDirectoryPlugin plugin(3, 400);
+		{
+			ServiceDataManager manager([&plugin]() { return plugin.createObjectDirectory(nullptr); },
+									   [&plugin]() -> UserGroupsBackendInterface* { return &plugin; });
+
+			const auto hosts = ServiceDataManager::queryDirectoryObjects(Type::Host, Attribute::None, {}, 10000);
+			QVERIFY(hosts.has_value());
+			QCOMPARE(hosts->size(), 3 * 400);
+			QCOMPARE(hosts->last().name(), DummyObjectDirectory::host(2, 399).name());
+			QCOMPARE(hosts->last().hostAddress(), DummyObjectDirectory::host(2, 399).hostAddress());
+
+			const auto named = ServiceDataManager::queryDirectoryObjects(Type::Host, Attribute::HostAddress,
+																		 QStringLiteral("PC1-7.example.org"), 10000);
+			QVERIFY(named.has_value());
+			QCOMPARE(named->size(), 1);
+			QCOMPARE(named->constFirst().name(), QStringLiteral("pc1-7"));
+
+			QVERIFY(ServiceDataManager::queryDirectoryObjects(Type::Host, Attribute::HostAddress,
+															  QString(DirectoryBrokerLimits::MaximumStringSize + 1, QLatin1Char('a')), 10000)
+						.has_value() == false);
+		}
+
+		// the service stopped
+		QVERIFY(ServiceDataManager::queryDirectoryObjects(Type::Host, Attribute::None, {}, 1000).has_value() == false);
+	}
+
+	// a directory that can't be created fails the query
+	void serviceDataManagerQueryWithoutDirectory()
+	{
+		ServiceDataManager manager([]() -> ObjectDirectory* { return nullptr; },
+								   []() -> UserGroupsBackendInterface* { return nullptr; });
+		QVERIFY(ServiceDataManager::queryDirectoryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::None, {}, 5000)
+					.has_value() == false);
 	}
 
 	void serviceGroupsPaging()

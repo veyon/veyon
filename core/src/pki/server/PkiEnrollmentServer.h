@@ -66,6 +66,11 @@ public:
 		return int(m_connections.size());
 	}
 
+	const ConnectionLimiter& limiter() const
+	{
+		return *m_limiter;
+	}
+
 protected:
 	void incomingConnection(qintptr socketDescriptor) override;
 
