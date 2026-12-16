@@ -510,7 +510,7 @@ private Q_SLOTS:
 		}
 		else if (case_ == QLatin1String("names"))
 		{
-			renewal.dnsNames = {QStringLiteral("pc03.example")};
+			renewal.dnsNames = QStringList{QStringLiteral("pc03.example")};
 		}
 		else if (case_ == QLatin1String("additional"))
 		{
@@ -829,7 +829,7 @@ private Q_SLOTS:
 	{
 		PkiIssueLog log;
 		PkiIssueLogEntry entry;
-		entry.dnsNames = {QStringLiteral("pc.example")};
+		entry.dnsNames = QStringList{QStringLiteral("pc.example")};
 		for (int i = 1; i <= PkiIssueLog::MaximumEntries; ++i)
 		{
 			entry.serial = QString::number(i, 16);
@@ -1144,7 +1144,7 @@ private Q_SLOTS:
 	void longDnsName()
 	{
 		setupCa();
-		const auto longName = QString(60, QLatin1Char('a')) + QStringLiteral(".school.example");
+		const QString longName = QString(60, QLatin1Char('a')) + QStringLiteral(".school.example");
 		auto pki = authority();
 		const auto result = pki.issue(issueRequest(IssueKind::New, {longName}));
 		QVERIFY(result.has_value());

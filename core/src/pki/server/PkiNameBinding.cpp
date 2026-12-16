@@ -186,7 +186,7 @@ PkiNameBinding::Result PkiNameBinding::bind(PkiNameResolver& resolver, const QSt
 	const auto address = normalizedSourceAddress(source);
 
 	Result result;
-	result.dnsNames = {hostname};
+	result.dnsNames = QStringList{hostname};
 
 	const auto unknown = [&result](const QString& reason) {
 		result.reason = reason;

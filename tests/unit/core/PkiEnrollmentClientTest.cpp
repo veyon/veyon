@@ -1011,7 +1011,7 @@ private Q_SLOTS:
 		const auto pendingId = enrollmentClient.state().pendingId;
 		QVERIFY(pendingId.isEmpty() == false);
 
-		m_storage.m_unreadable = {QStringLiteral("tls/enrollmentToken")};
+		m_storage.m_unreadable = QStringList{QStringLiteral("tls/enrollmentToken")};
 		m_now = m_now.addSecs(enrollmentClient.state().nextAttempt - m_now.toSecsSinceEpoch());
 		enrollmentClient.step(config());
 		m_storage.m_unreadable.clear();
@@ -1127,7 +1127,7 @@ private Q_SLOTS:
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
 
 		// revoked: a new certificate for a new key
-		authority.revoked = {TlsClientPolicy::normalizedSerialNumber(installedLeaf()->serialNumberHex())};
+		authority.revoked = QStringList{TlsClientPolicy::normalizedSerialNumber(installedLeaf()->serialNumberHex())};
 		enrollmentClient.step(config(), true);
 		QCOMPARE(authority.issued, 2);
 		QCOMPARE(authority.withNextKey, 2);
@@ -1143,7 +1143,7 @@ private Q_SLOTS:
 		FakeLocalAuthority authority(m_caKey, m_caCertificate, &m_now);
 		auto enrollmentClient = client(&authority);
 
-		m_storage.m_failWritesOf = {TlsHostCredentials::PrivateKeySecret};
+		m_storage.m_failWritesOf = QStringList{TlsHostCredentials::PrivateKeySecret};
 		const auto delay = enrollmentClient.step(config());
 		QCOMPARE(authority.issued, 1);
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Failed);
@@ -1176,7 +1176,7 @@ private Q_SLOTS:
 		installCurrentKey();
 		FakeLocalAuthority authority(m_caKey, m_caCertificate, &m_now);
 		auto enrollmentClient = client(&authority);
-		m_storage.m_failWritesOnce = {TlsHostCredentials::PrivateKeySecret};
+		m_storage.m_failWritesOnce = QStringList{TlsHostCredentials::PrivateKeySecret};
 		QCOMPARE(enrollmentClient.step(config()), 1);
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
 		QCOMPARE(enrollmentClient.state().lastResult, State::Result::Issued);
@@ -1288,7 +1288,7 @@ private Q_SLOTS:
 		QVERIFY(PkiEnrollmentClient::isAcceptableChain(chain, key.publicKey(), pinned, m_now) == false);
 
 		auto revoked = policy;
-		revoked.revokedSerials = {TlsClientPolicy::normalizedSerialNumber(m_server->lastIssued.serialNumberHex())};
+		revoked.revokedSerials = QStringList{TlsClientPolicy::normalizedSerialNumber(m_server->lastIssued.serialNumberHex())};
 		QVERIFY(PkiEnrollmentClient::isAcceptableChain(chain, key.publicKey(), revoked, m_now) == false);
 
 		// no serverAuth
@@ -1415,7 +1415,7 @@ private Q_SLOTS:
 		QVERIFY(writeFile(nextFile, chain));
 
 		const auto lock = TlsHostCredentialInstaller::lock();
-		m_storage.m_unreadable = {TlsHostCredentials::PrivateKeySecret, TlsHostCredentialInstaller::NextPrivateKeySecret};
+		m_storage.m_unreadable = QStringList{TlsHostCredentials::PrivateKeySecret, TlsHostCredentialInstaller::NextPrivateKeySecret};
 		QCOMPARE(TlsHostCredentialInstaller::recover(config()), TlsHostCredentialInstaller::Recovery::Failed);
 		QVERIFY(QFile::exists(nextFile));
 
