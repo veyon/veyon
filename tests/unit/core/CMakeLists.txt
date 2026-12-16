@@ -210,6 +210,12 @@ if(WITH_TESTS)
 	target_link_libraries(IpcChannelTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME IpcChannelTest COMMAND IpcChannelTest)
 
+	# veyon-cli module dispatch, also of a module provided by several plugins (`tls`)
+	add_executable(CommandLineDispatcherTest CommandLineDispatcherTest.cpp)
+	set_default_target_properties(CommandLineDispatcherTest)
+	target_link_libraries(CommandLineDispatcherTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
+	add_test(NAME CommandLineDispatcherTest COMMAND CommandLineDispatcherTest)
+
 	# values survive the validation pass of VariantStream::read() (Qt 6.12.1 regression)
 	add_executable(VariantStreamTest VariantStreamTest.cpp)
 	set_default_target_properties(VariantStreamTest)
