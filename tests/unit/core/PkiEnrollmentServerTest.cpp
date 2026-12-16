@@ -952,6 +952,67 @@ private Q_SLOTS:
 		QVERIFY(store()->preApprovals().isEmpty());
 	}
 
+	// the same key from another computer (disk image captured during enrollment)
+	void enrollRepeatedFromOtherHost()
+	{
+		setupCa(PkiState::Policy::Auto);
+		addKnownHost();
+		m_resolver.addHost(QStringLiteral("pc02"), QStringLiteral("10.0.0.6")).setDnsHostName(QStringLiteral("pc02.school.example"));
+		// pc03 by DNS name: its address may change
+		m_resolver.addHost(QStringLiteral("pc03"), QStringLiteral("pc03.school.example"));
+		m_resolver.dns.insert(QStringLiteral("pc03.school.example"), {address("10.0.0.7")});
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto key = newKey();
+		const auto body = enrollBody(token(), QStringLiteral("pc01"), key.csr);
+
+		const auto response = issuance(handler.enroll(body, address("10.0.0.5")), Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Issued);
+
+		const auto repeated = [&](const QString& hostname, const char* source) {
+			return issuance(handler.enroll(enrollBody(token(), hostname, key.csr), address(source)),
+							Protocol::Endpoint::Enroll);
+		};
+		// another known host, or the name of the first one from another address
+		QCOMPARE(repeated(QStringLiteral("pc02"), "10.0.0.6")->state, Protocol::State::Denied);
+		QCOMPARE(repeated(QStringLiteral("pc01"), "10.0.0.6")->state, Protocol::State::Denied);
+		QCOMPARE(repeated(QStringLiteral("pc02"), "10.0.0.5")->state, Protocol::State::Denied);
+		// an unknown host
+		QCOMPARE(repeated(QStringLiteral("pc09"), "10.0.0.9")->state, Protocol::State::Denied);
+		// the first host itself
+		QCOMPARE(repeated(QStringLiteral("pc01"), "10.0.0.5")->certificateChain, response->certificateChain);
+		QCOMPARE(pki.issueLog()->entries().size(), 1);
+
+		// a host whose address changed (DNS) gets its answer
+		const auto otherKey = newKey();
+		const auto other = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc03"), otherKey.csr), address("10.0.0.7")),
+									Protocol::Endpoint::Enroll);
+		QCOMPARE(other->state, Protocol::State::Issued);
+		m_resolver.dns.insert(QStringLiteral("pc03.school.example"), {address("10.0.0.8")});
+		const auto moved = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc03"), otherKey.csr), address("10.0.0.8")),
+									Protocol::Endpoint::Enroll);
+		QCOMPARE(moved->state, Protocol::State::Issued);
+		QCOMPARE(moved->certificateChain, other->certificateChain);
+
+		// pending requests of unknown hosts: the claimed name decides
+		QVERIFY(pki.updateState([](PkiState& state) {
+			state.policy = PkiState::Policy::Approve;
+			return true;
+		}));
+		const auto unknownKey = newKey();
+		const auto pending = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc10"), unknownKey.csr), address("10.0.0.10")),
+									  Protocol::Endpoint::Enroll);
+		QCOMPARE(pending->state, Protocol::State::Pending);
+		QCOMPARE(issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc10"), unknownKey.csr), address("10.0.0.11")),
+						  Protocol::Endpoint::Enroll)
+					 ->id,
+				 pending->id);
+		QCOMPARE(issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc11"), unknownKey.csr), address("10.0.0.10")),
+						  Protocol::Endpoint::Enroll)
+					 ->state,
+				 Protocol::State::Denied);
+	}
+
 	void enrollCertifiedKey()
 	{
 		// a key with a certificate is refused at submission (WP11c N2)

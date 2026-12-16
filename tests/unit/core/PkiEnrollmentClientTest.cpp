@@ -301,7 +301,7 @@ public:
 		withNextKey += key ? 1 : 0;
 
 		PkiTestCertificates::Specification specification;
-		specification.subjectAltNames = QStringLiteral("DNS:ca.school.example");
+		specification.subjectAltNames = QStringLiteral("DNS:") + HostName;
 		specification.serialNumber = 500 + issued;
 		const auto certificate = PkiTestCertificates::create(*subjectKey, specification, m_caKey,
 															 m_caCertificate.subjectCommonName(), *m_now);
@@ -343,12 +343,13 @@ private:
 	int m_testNumber = 0;
 	int m_installedCount = 0;
 	bool m_filesWritable = false;
+	TlsDefaultHostCertificate::HostIdentity m_hostIdentity;
 
 	PkiEnrollmentClient client(PkiEnrollmentClient::LocalAuthority* localAuthority = nullptr)
 	{
 		return PkiEnrollmentClient({m_server.get(), localAuthority, [this]() { return m_now; },
 									[this]() { return m_random; }, []() { return HostName; },
-									[this]() { ++m_installedCount; }});
+									[this]() { ++m_installedCount; }, [this]() { return m_hostIdentity; }});
 	}
 
 	VeyonConfiguration& config()
@@ -437,7 +438,7 @@ private Q_SLOTS:
 	void init()
 	{
 		static const QStringList testsWithoutFiles{QStringLiteral("acceptableChain"), QStringLiteral("stateRoundTrip"),
-												   QStringLiteral("serverPolicy")};
+												   QStringLiteral("serverPolicy"), QStringLiteral("certificateForHost")};
 		if (m_filesWritable == false && testsWithoutFiles.contains(QLatin1String(QTest::currentTestFunction())) == false)
 		{
 			QSKIP("the certificate directory checks refuse the temporary directory (untrusted root directory)");
@@ -460,6 +461,7 @@ private Q_SLOTS:
 		m_now = QDateTime::currentDateTimeUtc();
 		m_random = 0.5;
 		m_installedCount = 0;
+		m_hostIdentity = {QStringLiteral("pc01"), HostName, {QHostAddress(QStringLiteral("10.0.0.5"))}};
 		m_server = std::make_unique<FakeServer>(m_caKey, m_caCertificate, &m_now);
 	}
 
@@ -1101,6 +1103,65 @@ private Q_SLOTS:
 		enrollmentClient.step(config());
 		QCOMPARE(m_server->count("POST", EnrollPath), 1);
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+	}
+
+	// a computer cloned from a disk image of an enrolled one, or renamed, doesn't keep its certificate
+	void certificateOfAnotherHost()
+	{
+		configureEnrollment();
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		const auto first = *installedLeaf();
+		const auto firstKey = secretKey(TlsHostCredentials::PrivateKeySecret);
+
+		// still the same computer: by host name only, or with the FQDN as host name
+		m_hostIdentity = {QStringLiteral("pc01"), {}, {}};
+		enrollmentClient.step(config(), true);
+		m_hostIdentity = {HostName, {}, {}};
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+
+		// a clone (or the computer renamed): enrolls with a new key
+		m_hostIdentity = {QStringLiteral("pc02"), QStringLiteral("pc02.school.example"), {QHostAddress(QStringLiteral("10.0.0.6"))}};
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 2);
+		QCOMPARE(m_server->count("POST", RenewPath), 0);
+		QVERIFY(secretKey(TlsHostCredentials::PrivateKeySecret)->publicKey() != firstKey->publicKey());
+		QVERIFY(installedLeaf()->serialNumberHex() != first.serialNumberHex());
+	}
+
+	void certificateForHost()
+	{
+		const auto key = PkiTestCertificates::generateKey();
+		const auto certificate = [&](const QString& subjectAltNames) {
+			PkiTestCertificates::Specification specification;
+			specification.subjectAltNames = subjectAltNames;
+			return PkiTestCertificates::create(key, specification, m_caKey, m_caCertificate.subjectCommonName(),
+											   QDateTime::currentDateTimeUtc());
+		};
+		using Identity = TlsDefaultHostCertificate::HostIdentity;
+		const Identity identity{QStringLiteral("PC01"), QStringLiteral("pc01.School.Example."), {QHostAddress(QStringLiteral("10.0.0.5")), QHostAddress(QStringLiteral("fd00::5"))}};
+
+		const auto matches = [&](const QString& subjectAltNames, const Identity& hostIdentity) {
+			return PkiEnrollmentClient::isCertificateForHost(certificate(subjectAltNames), hostIdentity);
+		};
+		QVERIFY(matches(QStringLiteral("DNS:pc01.school.example"), identity));
+		QVERIFY(matches(QStringLiteral("DNS:pc01"), identity));
+		QVERIFY(matches(QStringLiteral("DNS:other.school.example,DNS:pc01"), identity));
+		QVERIFY(matches(QStringLiteral("IP:10.0.0.5"), identity));
+		QVERIFY(matches(QStringLiteral("IP:fd00::5"), identity));
+		// first label only against a name without domain
+		QVERIFY(matches(QStringLiteral("DNS:pc01.other.example"), Identity{QStringLiteral("pc01"), {}, {}}));
+		QVERIFY(matches(QStringLiteral("DNS:pc01"), Identity{{}, QStringLiteral("pc01.school.example"), {}}));
+		QVERIFY(matches(QStringLiteral("DNS:pc01.other.example"), Identity{{}, QStringLiteral("pc01.school.example"), {}}) ==
+				false);
+		QVERIFY(matches(QStringLiteral("DNS:pc02.school.example"), identity) == false);
+		QVERIFY(matches(QStringLiteral("DNS:pc011"), identity) == false);
+		QVERIFY(matches(QStringLiteral("IP:10.0.0.6"), identity) == false);
+		QVERIFY(matches(QStringLiteral("DNS:pc02,IP:10.0.0.6"), identity) == false);
+		// unknown identity
+		QVERIFY(matches(QStringLiteral("DNS:pc02"), Identity{}));
 	}
 
 	// --- CA host ---

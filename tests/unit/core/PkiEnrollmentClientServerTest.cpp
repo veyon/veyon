@@ -104,6 +104,7 @@ private:
 	PkiEnrollmentHandler::Settings m_settings;
 	QDateTime m_serverTime;
 	qint64 m_clientOffset = 0;
+	TlsDefaultHostCertificate::HostIdentity m_hostIdentity;
 	std::unique_ptr<Configuration::JsonStore> m_store;
 	std::unique_ptr<VeyonConfiguration> m_configuration;
 	std::unique_ptr<PkiEnrollmentServer> m_server;
@@ -118,9 +119,7 @@ private:
 
 	PkiEnrollmentClient client(PkiEnrollmentClient::LocalAuthority* localAuthority = nullptr)
 	{
-		return PkiEnrollmentClient({&m_transport, localAuthority,
-									[this]() { return m_serverTime.addSecs(m_clientOffset); }, []() { return 0.5; },
-									[]() { return QStringLiteral("pc01"); }});
+		return PkiEnrollmentClient({&m_transport, localAuthority, [this]() { return m_serverTime.addSecs(m_clientOffset); }, []() { return 0.5; }, []() { return QStringLiteral("pc01"); }, {}, [this]() { return m_hostIdentity; }});
 	}
 
 	QString certificateFile() const
@@ -211,6 +210,7 @@ private Q_SLOTS:
 		// the TLS handshake checks the server certificate against the real time
 		m_serverTime = QDateTime::currentDateTimeUtc();
 		m_clientOffset = 0;
+		m_hostIdentity = {QStringLiteral("pc01"), QStringLiteral("pc01.school.example"), {}};
 		m_settings = {};
 		// the client connects through loopback, which the server refuses for requests of the CA host
 		m_settings.isLocalAddress = [](const QHostAddress&) { return false; };
@@ -342,6 +342,8 @@ private Q_SLOTS:
 		const auto key = PrivateKey::generate(KeyAlgorithm::EcP256);
 		QVERIFY(SecretStore::write(TlsHostCredentials::PrivateKeySecret, *key->toPkcs8Der()));
 
+		// the local certificate names this computer (PkiAuthority::localHostNames())
+		m_hostIdentity = TlsDefaultHostCertificate::currentHostIdentity();
 		AuthorityAdapter adapter(pki);
 		auto enrollmentClient = client(&adapter);
 		enrollmentClient.step(*m_configuration);
