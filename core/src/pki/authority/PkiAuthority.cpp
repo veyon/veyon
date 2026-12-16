@@ -175,13 +175,28 @@ std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const CaParamete
 
 std::optional<PkiAuthority::Certificate> PkiAuthority::caCertificate()
 {
-	auto ca = loadCa();
-	if (ca.has_value() == false)
+	// the certificate only: callers that just need it (enrollment requests, token verification)
+	// must not load the CA key each time
+	const auto certificatePem = SecretStore::read(QLatin1String(CaCertificateSecret));
+	if (certificatePem.has_value() == false)
 	{
-		return std::nullopt;
+		return fail(QStringLiteral("this host has no CA or the CA certificate is not readable"));
 	}
 
-	return ca->certificate;
+	auto certificate = Certificate::fromPem(*certificatePem);
+	if (certificate.has_value() == false || isUsableCaCertificate(*certificate) == false)
+	{
+		return fail(QStringLiteral("the stored CA certificate is invalid"));
+	}
+
+	return certificate;
+}
+
+
+
+bool PkiAuthority::checkCaKey()
+{
+	return loadCa().has_value();
 }
 
 
@@ -1374,13 +1389,20 @@ std::optional<PkiAuthority::CaMaterial> PkiAuthority::loadCa()
 	auto key = PrivateKey::fromPkcs8Der(*keyDer);
 	auto certificate = Certificate::fromPem(*certificatePem);
 	if (key.has_value() == false || key->algorithm() != KeyAlgorithm::EcP256 || certificate.has_value() == false ||
-		certificate->isCa() == false || certificate->hasKeyUsage(Certificate::KeyUsage::KeyCertSign) == false ||
-		certificate->isSelfSigned() == false || certificate->publicKey() != key->publicKey())
+		isUsableCaCertificate(*certificate) == false || certificate->publicKey() != key->publicKey())
 	{
 		return fail(QStringLiteral("the stored CA key and certificate are invalid or don't match"));
 	}
 
 	return CaMaterial{std::move(*key), std::move(*certificate)};
+}
+
+
+
+bool PkiAuthority::isUsableCaCertificate(const Certificate& certificate)
+{
+	return certificate.isCa() && certificate.hasKeyUsage(Certificate::KeyUsage::KeyCertSign) &&
+		certificate.isSelfSigned();
 }
 
 
@@ -1556,8 +1578,7 @@ std::optional<PkiAuthority::BackupContent> PkiAuthority::decryptBackup(const QJs
 	auto key = PrivateKey::fromPkcs8Der(keyIt->second);
 	auto certificate = Certificate::fromPem(certificateIt->second);
 	if (key.has_value() == false || key->algorithm() != KeyAlgorithm::EcP256 || certificate.has_value() == false ||
-		certificate->isCa() == false || certificate->hasKeyUsage(Certificate::KeyUsage::KeyCertSign) == false ||
-		certificate->isSelfSigned() == false || certificate->publicKey() != key->publicKey())
+		isUsableCaCertificate(*certificate) == false || certificate->publicKey() != key->publicKey())
 	{
 		return fail(QStringLiteral("the backup contains no valid CA"));
 	}

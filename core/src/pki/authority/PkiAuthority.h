@@ -133,8 +133,12 @@ public:
 	// issue the CA host's own certificate (issueLocalHostCertificate()).
 	[[nodiscard]] std::optional<Certificate> createCa(const CaParameters& parameters);
 
-	// the issuing CA certificate, checked against pki/caKey
+	// the issuing CA certificate (pki/caCertificate, a self-signed CA certificate); doesn't read the CA
+	// key, so it is no proof that the CA key matches (checkCaKey(), issue())
 	[[nodiscard]] std::optional<Certificate> caCertificate();
+	// whether pki/caKey is readable and matches pki/caCertificate (reads the CA key and drops it
+	// again); for the start of the enrollment server, issue() checks this itself
+	[[nodiscard]] bool checkCaKey();
 
 	// 06-pki.md §11.2, one transaction under the scope lock (see IssueKind); the certificate is
 	// returned only if the issue log has been written
@@ -247,6 +251,7 @@ private:
 	std::nullopt_t fail(const QString& error);
 
 	std::optional<CaMaterial> loadCa();
+	static bool isUsableCaCertificate(const Certificate& certificate);
 	std::optional<PrivateKey> loadTokenSigningKey();
 	// the name rules of issue() for IssueKind::New/Renew; an error text or empty
 	static QString nameConflict(PkiIssueLog& log, const QStringList& dnsNames, const QStringList& ipAddressNames,

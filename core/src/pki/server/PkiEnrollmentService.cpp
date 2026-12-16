@@ -203,6 +203,12 @@ void PkiEnrollmentServiceWorker::check()
 
 	if (m_server == nullptr)
 	{
+		// the CA key is read only here, not with every check or request
+		if (authority.checkCaKey() == false)
+		{
+			stopServer(QStringLiteral("the CA key is missing or doesn't match the CA certificate"));
+			return;
+		}
 		auto server = std::make_unique<PkiEnrollmentServer>(m_resolver, settings);
 		if (server->start(QHostAddress::Any, quint16(port), credentials->chain, credentials->key) == false)
 		{
