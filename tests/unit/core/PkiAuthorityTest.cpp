@@ -1044,6 +1044,71 @@ private Q_SLOTS:
 		QTest::newRow("openUntil fraction") << QByteArray(R"({"openUntil":1.5})") << false;
 		QTest::newRow("openUntil null") << QByteArray(R"({"openUntil":null})") << false;
 		QTest::newRow("oversized") << QByteArray(PkiState::MaximumEncodedSize + 1, ' ') << false;
+		const auto alarm = [](const char* members) -> QByteArray {
+			return QByteArray(R"({"keyTheftAlarms":[{)") + members + "}]}";
+		};
+		const auto valid = R"("names":["pc01.school.example","10.0.0.5"],"serial":"1f","currentSerial":"20","sourceAddress":"10.0.0.9","time":5,"lastTime":6,"count":2)";
+		QTest::newRow("key-theft alarm") << alarm(valid) << true;
+		QTest::newRow("key-theft alarm without current serial")
+			<< alarm(R"("names":[],"serial":"1f","currentSerial":"","sourceAddress":"fd00::1","time":5,"lastTime":5,"count":1)") << true;
+		QTest::newRow("key-theft alarm empty serial")
+			<< alarm(R"("names":[],"serial":"","currentSerial":"","sourceAddress":"10.0.0.9","time":5,"lastTime":5,"count":1)") << false;
+		QTest::newRow("key-theft alarm serial not normalised")
+			<< alarm(R"("names":[],"serial":"01F","currentSerial":"","sourceAddress":"10.0.0.9","time":5,"lastTime":5,"count":1)") << false;
+		QTest::newRow("key-theft alarm invalid address")
+			<< alarm(R"("names":[],"serial":"1f","currentSerial":"","sourceAddress":"pc01","time":5,"lastTime":5,"count":1)") << false;
+		QTest::newRow("key-theft alarm invalid name")
+			<< alarm(R"("names":["PC 01"],"serial":"1f","currentSerial":"","sourceAddress":"10.0.0.9","time":5,"lastTime":5,"count":1)") << false;
+		QTest::newRow("key-theft alarm lastTime before time")
+			<< alarm(R"("names":[],"serial":"1f","currentSerial":"","sourceAddress":"10.0.0.9","time":5,"lastTime":4,"count":1)") << false;
+		QTest::newRow("key-theft alarm count 0")
+			<< alarm(R"("names":[],"serial":"1f","currentSerial":"","sourceAddress":"10.0.0.9","time":5,"lastTime":5,"count":0)") << false;
+		QTest::newRow("key-theft alarm without time")
+			<< alarm(R"("names":[],"serial":"1f","currentSerial":"","sourceAddress":"10.0.0.9","lastTime":5,"count":1)") << false;
+		QTest::newRow("key-theft alarms not an array") << QByteArray(R"({"keyTheftAlarms":{}})") << false;
+		QTest::newRow("key-theft alarms duplicate serial")
+			<< QByteArray(QByteArray(R"({"keyTheftAlarms":[{)") + valid + "},{" + valid + "}]}") << false;
+	}
+
+	// alarms are kept until acknowledged; repeats update their alarm, the oldest one gives way
+	void keyTheftAlarms()
+	{
+		setupCa();
+		auto pki = authority();
+		QCOMPARE(pki.keyTheftAlarms()->size(), 0);
+
+		QVERIFY(pki.raiseKeyTheftAlarm({QStringLiteral("PC01.school.example."), QStringLiteral("10.0.0.5")}, QStringLiteral("01F"),
+									   QStringLiteral("20"), QHostAddress(QStringLiteral("10.0.0.9"))));
+		const auto firstTime = m_now.toSecsSinceEpoch();
+		m_now = m_now.addSecs(60);
+		QVERIFY(pki.raiseKeyTheftAlarm({QStringLiteral("pc01.school.example")}, QStringLiteral("1f"), QStringLiteral("20"),
+									   QHostAddress(QStringLiteral("10.0.0.10"))));
+		auto alarms = *pki.keyTheftAlarms();
+		QCOMPARE(alarms.size(), 1);
+		QCOMPARE(alarms.constFirst().names, QStringList({QStringLiteral("pc01.school.example"), QStringLiteral("10.0.0.5")}));
+		QCOMPARE(alarms.constFirst().serial, QStringLiteral("1f"));
+		QCOMPARE(alarms.constFirst().currentSerial, QStringLiteral("20"));
+		QCOMPARE(alarms.constFirst().sourceAddress, QStringLiteral("10.0.0.9"));
+		QCOMPARE(alarms.constFirst().time, firstTime);
+		QCOMPARE(alarms.constFirst().lastTime, firstTime + 60);
+		QCOMPARE(alarms.constFirst().count, 2);
+		// attempts written in a batch
+		QVERIFY(pki.raiseKeyTheftAlarm({}, QStringLiteral("1f"), {}, QHostAddress(QStringLiteral("10.0.0.10")), 3));
+		QCOMPARE(pki.keyTheftAlarms()->constFirst().count, 5);
+
+		for (int i = 0; i < PkiState::MaximumKeyTheftAlarms; ++i)
+		{
+			QVERIFY(pki.raiseKeyTheftAlarm({}, QString::number(0x100 + i, 16), {}, QHostAddress(QStringLiteral("10.0.0.9"))));
+		}
+		alarms = *pki.keyTheftAlarms();
+		QCOMPARE(alarms.size(), PkiState::MaximumKeyTheftAlarms);
+		QCOMPARE(alarms.constFirst().serial, QStringLiteral("100"));
+		QVERIFY(PkiState::parse(pki.state()->toJson()).has_value());
+
+		QVERIFY(pki.acknowledgeKeyTheftAlarm(QStringLiteral("0100")));
+		QCOMPARE(pki.keyTheftAlarms()->size(), PkiState::MaximumKeyTheftAlarms - 1);
+		QVERIFY(pki.acknowledgeKeyTheftAlarm(QStringLiteral("100")) == false);
+		QVERIFY(pki.raiseKeyTheftAlarm({}, {}, {}, QHostAddress(QStringLiteral("10.0.0.9"))) == false);
 	}
 
 	void stateParser()
