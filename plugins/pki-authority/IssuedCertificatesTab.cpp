@@ -71,11 +71,14 @@ IssuedCertificatesTab::IssuedCertificatesTab(PkiAuthorityPlugin& plugin, QWidget
 	m_revokeAndResetButton(new QPushButton(tr("Revoke and reset host…"), this)),
 	m_filter(new QLineEdit(this)),
 	m_state(new QComboBox(this)),
-	m_revokeButton(new QPushButton(tr("Revoke…"), this))
+	m_revokeButton(new QPushButton(tr("Revoke…"), this)),
+	m_compactButton(new QPushButton(tr("Remove superseded…"), this))
 {
 	setObjectName(QStringLiteral("issuedCertificatesTab"));
 	m_banner->setObjectName(QStringLiteral("bannerLabel"));
 	m_revokeButton->setObjectName(QStringLiteral("revokeButton"));
+	m_compactButton->setObjectName(QStringLiteral("compactButton"));
+	m_compactButton->setToolTip(tr("Removes the superseded certificates of the selected computer from the issue log"));
 
 	m_proxyModel->setSourceModel(m_model);
 	m_proxyModel->setFilterKeyColumn(-1);
@@ -115,6 +118,7 @@ IssuedCertificatesTab::IssuedCertificatesTab(PkiAuthorityPlugin& plugin, QWidget
 
 	auto buttons = new QHBoxLayout;
 	buttons->addWidget(m_revokeButton);
+	buttons->addWidget(m_compactButton);
 	buttons->addStretch();
 	buttons->addWidget(exportButton);
 
@@ -128,6 +132,7 @@ IssuedCertificatesTab::IssuedCertificatesTab(PkiAuthorityPlugin& plugin, QWidget
 	connect(m_state, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
 			[this](int index) { setStateFilter(m_state->itemData(index).toInt()); });
 	connect(m_revokeButton, &QPushButton::clicked, this, &IssuedCertificatesTab::revokeSelected);
+	connect(m_compactButton, &QPushButton::clicked, this, &IssuedCertificatesTab::compactSelected);
 	connect(m_revokeAndResetButton, &QPushButton::clicked, this, &IssuedCertificatesTab::revokeAndResetHost);
 	connect(exportButton, &QPushButton::clicked, this, [this]() {
 		const auto fileName = QFileDialog::getSaveFileName(this, tr("Export list"), QStringLiteral("veyon-certificates.csv"),
@@ -243,7 +248,8 @@ void IssuedCertificatesTab::revokeSelected()
 								tr("Revoke the certificate %1 of %2? Veyon Master rejects the computer with this "
 								   "certificate once the updated configuration has been distributed; the computer "
 								   "needs a new certificate (reset host).")
-									.arg(entry.serial, TlsPinCollector::printable((entry.dnsNames + entry.ipAddresses).join(QStringLiteral(", ")))),
+										.arg(entry.serial, TlsPinCollector::printable((entry.dnsNames + entry.ipAddresses).join(QStringLiteral(", ")))) +
+									pinsNote(entry.dnsNames + entry.ipAddresses),
 								QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
 	{
 		return;
@@ -340,14 +346,20 @@ void IssuedCertificatesTab::revokeAndResetHost()
 	if (PkiAuthorityUi::message(this, QMessageBox::Warning, tr("Revoke and reset host"),
 								tr("Revoke all certificates of %1 and pre-approve its next request? Reinstall Veyon on "
 								   "the computer or let it request a new certificate.")
-									.arg(TlsPinCollector::printable(name)),
+										.arg(TlsPinCollector::printable(name)) +
+									pinsNote(namesOfHost(name)),
 								QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
 	{
 		return;
 	}
 
+	// before revoking: a refused approver would leave the host revoked without pre-approval
+	auto result = m_plugin.operations().checkApprover();
 	QStringList revokedSerials;
-	auto result = m_plugin.operations().revoke(name, &revokedSerials);
+	if (result.isOk())
+	{
+		result = m_plugin.operations().revoke(name, &revokedSerials);
+	}
 	if (result.isOk())
 	{
 		result = m_plugin.operations().resetHost(name);
@@ -362,11 +374,123 @@ void IssuedCertificatesTab::revokeAndResetHost()
 
 
 
+void IssuedCertificatesTab::compactSelected()
+{
+	const auto index = m_view->selectionModel()->selectedRows().value(0);
+	const auto entryPointer = m_model->entry(m_proxyModel->mapToSource(index).row());
+	if (entryPointer == nullptr)
+	{
+		return;
+	}
+	// the first DNS name stands for the computer: compactIssueLog() takes the entries sharing it (an
+	// address may have belonged to another computer, so entries with addresses only are left out)
+	if (entryPointer->dnsNames.isEmpty())
+	{
+		return;
+	}
+	const auto name = entryPointer->dnsNames.constFirst();
+
+	if (PkiAuthorityUi::message(this, QMessageBox::Question, tr("Remove superseded certificates"),
+								tr("Remove all superseded certificates with the name %1 from the issue log, e.g. after "
+								   "many renewals filled it? They can't be revoked through the issue log afterwards.")
+									.arg(TlsPinCollector::printable(name)),
+								QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
+	{
+		return;
+	}
+
+	PkiAuthority::Compaction compaction;
+	auto result = m_plugin.operations().compactIssueLog(name, false, &compaction);
+	if (result.isOk() == false)
+	{
+		PkiAuthorityUi::message(this, QMessageBox::Critical, tr("Remove superseded certificates"), result.error);
+		updateEntries();
+		return;
+	}
+
+	if (compaction.unexpiredSerials.isEmpty())
+	{
+		PkiAuthorityUi::message(this, QMessageBox::Information, tr("Remove superseded certificates"),
+								tr("%n superseded certificate(s) removed from the issue log.", nullptr, compaction.removedEntries));
+	}
+	else if (PkiAuthorityUi::message(this, QMessageBox::Question, tr("Remove superseded certificates"),
+									 tr("%n superseded certificate(s) removed from the issue log.", nullptr, compaction.removedEntries) +
+										 QLatin1Char(' ') +
+										 tr("These of them are still valid: %1. Add them to TLS/RevokedSerials? Do so if "
+											"their keys may be in other hands (renewals the computer didn't make).")
+											 .arg(compaction.unexpiredSerials.join(QStringLiteral(", "))),
+									 QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes)
+	{
+		result = m_plugin.operations().writeRevokedSerials(compaction.unexpiredSerials);
+		if (result.isOk() == false)
+		{
+			// they are no longer in the issue log: the admin has to add them on the page Connection security
+			PkiAuthorityUi::message(this, QMessageBox::Critical, tr("Remove superseded certificates"),
+									result.error + QStringLiteral("\n\n") +
+										tr("Add these serial numbers to TLS/RevokedSerials on the page Connection "
+										   "security: %1")
+											.arg(compaction.unexpiredSerials.join(QStringLiteral(", "))));
+		}
+		else
+		{
+			showRevokedSerials(compaction.unexpiredSerials);
+		}
+	}
+
+	updateEntries();
+}
+
+
+
+QStringList IssuedCertificatesTab::namesOfHost(const QString& name)
+{
+	QStringList names{name};
+	const auto log = m_plugin.operations().authority().issueLog();
+	if (log.has_value())
+	{
+		for (const auto& entry : log->entries())
+		{
+			const auto entryNames = entry.dnsNames + entry.ipAddresses;
+			if (entryNames.contains(name))
+			{
+				for (const auto& entryName : entryNames)
+				{
+					if (names.contains(entryName) == false)
+					{
+						names.append(entryName);
+					}
+				}
+			}
+		}
+	}
+	return names;
+}
+
+
+
+QString IssuedCertificatesTab::pinsNote(const QStringList& names)
+{
+	const auto pins = PkiAuthorityOperations::pinnedEntriesForNames(names);
+	if (pins.isEmpty())
+	{
+		return {};
+	}
+
+	return QStringLiteral("\n\n") +
+		tr("TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn't affect a pin of a self-signed "
+		   "key: remove or replace these pins on the page Connection security (pinned keys) and distribute the "
+		   "configuration.")
+			.arg(TlsPinCollector::printable(pins.join(QStringLiteral(", "))));
+}
+
+
+
 void IssuedCertificatesTab::updateButtons()
 {
 	const auto index = m_view->selectionModel()->selectedRows().value(0);
 	const auto entry = index.isValid() ? m_model->entry(m_proxyModel->mapToSource(index).row()) : nullptr;
 	m_revokeButton->setEnabled(entry && entry->state != PkiIssueLogEntry::State::Revoked);
+	m_compactButton->setEnabled(entry && entry->dnsNames.isEmpty() == false);
 }
 
 

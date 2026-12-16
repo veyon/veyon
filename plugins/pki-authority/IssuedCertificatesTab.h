@@ -54,6 +54,9 @@ public:
 	void setStateFilter(int state);
 
 	void revokeSelected();
+	// removes the superseded entries of the selected computer from the issue log (06-pki.md §11.2)
+	// and offers the still valid ones for TLS/RevokedSerials
+	void compactSelected();
 	void exportCsv(const QString& fileName);
 
 	// names renewed from more than one source address (06-pki.md §9)
@@ -66,6 +69,10 @@ private:
 	void revokeAndResetHost();
 	void updateButtons();
 	void showRevokedSerials(const QStringList& revokedSerials);
+	// the name and every name of a certificate sharing it
+	QStringList namesOfHost(const QString& name);
+	// note about pins for the names (06-pki.md §11.3), empty if there are none
+	static QString pinsNote(const QStringList& names);
 
 	PkiAuthorityPlugin& m_plugin;
 	IssuedCertificateModel* m_model;
@@ -76,5 +83,6 @@ private:
 	QLineEdit* m_filter;
 	QComboBox* m_state;
 	QPushButton* m_revokeButton;
+	QPushButton* m_compactButton;
 	QList<Alarm> m_alarms;
 };

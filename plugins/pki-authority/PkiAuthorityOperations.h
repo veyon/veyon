@@ -115,6 +115,10 @@ public:
 	// increments the token generation: every bundle created so far is invalid (06-pki.md §5)
 	Result revokeAllTokens();
 
+	// approvals under the user name of the logged-on user (approver()); refused for the names the
+	// enrollment server records (PkiAuthority::isReservedApprover())
+	Result checkApprover() const;
+
 	// approve/deny a pending request; approve writes TLS/RevokedSerials if serials got revoked
 	// (approved replacement, 06-pki.md §8)
 	Result approveRequest(int number, const std::optional<QStringList>& dnsNames,
@@ -124,8 +128,18 @@ public:
 	// a serial of the issue log, else all certificates of a host name or IP address; then
 	// TLS/RevokedSerials (06-pki.md §11.3)
 	Result revoke(const QString& serialOrHost, QStringList* revokedSerials = nullptr);
-	// writes TLS/RevokedSerials = effectiveRevokedSerials(configured)
-	Result writeRevokedSerials();
+	// writes TLS/RevokedSerials = effectiveRevokedSerials(configured + additionalSerials)
+	Result writeRevokedSerials(const QStringList& additionalSerials = {});
+	// entries of TLS/PinnedFingerprints for one of the names (normalised host names or addresses):
+	// revocation doesn't affect a pin of a self-signed key (06-pki.md §11.3), the admin removes or
+	// replaces these pins
+	static QStringList pinnedEntriesForNames(const QStringList& names);
+	// the names of the certificates with these serials (issue log)
+	QStringList namesOfSerials(const QStringList& serials);
+	// removes the superseded entries of a host name or IP address from the issue log (06-pki.md
+	// §11.2); with revokeUnexpired the serials of removed certificates that are still valid go into
+	// TLS/RevokedSerials
+	Result compactIssueLog(const QString& name, bool revokeUnexpired, PkiAuthority::Compaction* compaction = nullptr);
 
 	// trust bundle for the current enrollment window (06-pki.md §4): TLS/CaCertificate if set (CA
 	// rotation), else the issuing CA; TLS/Enrollment/Url; validity and renewal days of the

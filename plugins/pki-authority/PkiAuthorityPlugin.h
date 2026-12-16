@@ -164,7 +164,10 @@ private:
 	RunResult denyRequest(const QStringList& arguments);
 
 	static bool confirmOnTerminal(const QString& question);
+	RunResult compactIssueLog(const QStringList& arguments);
 	void printRevokedSerials(const QStringList& serials);
+	// pins for the names of revoked certificates (06-pki.md §11.3)
+	void printPinnedEntries(const QStringList& names);
 
 	const bool m_enabled;
 	const PkiAuthority::Clock m_clock;
@@ -174,4 +177,7 @@ private:
 	PassphraseReader m_passphraseReader;
 	SecretExport::Kdf m_kdf = SecretExport::Kdf::Scrypt;
 	std::unique_ptr<PkiEnrollmentClient::LocalAuthority> m_localAuthority;
+	// the CA certificate (PEM) whose key checkCaKey() last found matching: the status rows refresh
+	// periodically and don't read the CA key each time
+	QByteArray m_caKeyMatchingCertificate;
 };

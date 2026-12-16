@@ -104,6 +104,15 @@ void CertificateAuthorityTab::updateState()
 			m_caValidUntil->setText(PkiAuthorityPlugin::dateTime(m_caCertificate->notAfter().toSecsSinceEpoch()));
 		}
 	}
+	if (m_caCertificate.has_value() && m_caKeyMatches.value_or(false) == false)
+	{
+		// reads the CA key: once per CA certificate read, again while it fails (it may be transient)
+		m_caKeyMatches = authority.checkCaKey();
+		if (*m_caKeyMatches == false)
+		{
+			m_caKeyError = authority.lastError();
+		}
+	}
 	const auto state = authority.state();
 	if (m_caCertificate.has_value() == false || state.has_value() == false)
 	{
@@ -138,6 +147,12 @@ void CertificateAuthorityTab::updateState()
 	m_policyDescription->setText(PkiAuthorityPlugin::policyText(state->policy));
 
 	QStringList alarms;
+	if (m_caKeyMatches.has_value() && *m_caKeyMatches == false)
+	{
+		alarms.append(tr("The CA key is missing or doesn't match the CA certificate (%1): no certificates are issued. "
+						 "Restore the CA from its backup.")
+						  .arg(m_caKeyError));
+	}
 	if (authority.isClockRolledBack())
 	{
 		alarms.append(tr("The clock of this computer is earlier than the newest issued certificate: no certificates "
@@ -603,11 +618,23 @@ void CertificateAuthorityTab::exportBundle()
 void CertificateAuthorityTab::openWindow()
 {
 	const auto result = m_plugin.operations().setEnrollmentWindow(m_windowHours->value());
+	updateState();
 	if (result.isOk() == false)
 	{
 		PkiAuthorityUi::message(this, QMessageBox::Critical, tr("Enrollment window"), result.error);
+		return;
 	}
-	updateState();
+
+	// a new window has a new token (06-pki.md §5)
+	const auto state = m_plugin.operations().authority().state();
+	if (PkiAuthorityUi::message(this, QMessageBox::Question, tr("Enrollment window"),
+								tr("The enrollment window is open until %1. Trust bundles exported earlier are no longer "
+								   "valid for enrollment. Export a new trust bundle now?")
+									.arg(PkiAuthorityPlugin::dateTime(state.has_value() ? state->openUntil : 0)),
+								QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes)
+	{
+		exportBundle();
+	}
 }
 
 

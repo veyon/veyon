@@ -17,6 +17,7 @@
 #include "TlsDefaultHostCertificate.h"
 #include "VeyonConfiguration.h"
 #include "pki/PkiEnrollmentClient.h"
+#include "pki/TlsClientPolicy.h"
 #include "pki/TlsConfiguration.h"
 #include "pki/TlsPeerVerifier.h"
 #include "pki/TlsPinCollector.h"
@@ -105,9 +106,9 @@ QString PkiAuthorityOperations::approver()
 						Veyon::Platform::UserFunctions::UserProperty::LoginName))
 					.trimmed()
 					.left(PkiIssueLog::MaximumApproverLength);
-	// reserved approvers of automatic issuance
-	if (name.isEmpty() || name == QLatin1String("auto") || name == QLatin1String("renew") ||
-		name == QLatin1String("local"))
+	// a reserved approver of automatic issuance ("auto", "renew", "local") is refused by
+	// checkApprover() instead of being mapped to another name
+	if (name.isEmpty())
 	{
 		return QStringLiteral("admin");
 	}
@@ -130,13 +131,33 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::setEnrollmentWindow(int h
 									   "Correct the clock before opening the enrollment window."));
 	}
 
-	const auto openUntil = hours > 0 ? now().toSecsSinceEpoch() + qint64(hours) * 60 * 60 : 0;
-	if (m_authority.updateState([openUntil](PkiState& state) {
-		state.openUntil = openUntil;
-		return true;
-	}) == false)
+	// opening and closing invalidate the tokens of earlier windows (06-pki.md §5)
+	if (hours > 0)
 	{
-		return authorityError(tr("Could not change the enrollment window"));
+		const auto generation = [this]() {
+			const auto state = m_authority.state();
+			return state.has_value() ? std::optional<qint64>(state->tokenGeneration) : std::nullopt;
+		};
+		const auto generationBefore = generation();
+		auto token = m_authority.openEnrollmentWindow(qint64(hours) * 60 * 60);
+		if (token.has_value() == false)
+		{
+			// the window has been opened (new token generation), only the token couldn't be created
+			const auto generationAfter = generation();
+			if (generationBefore.has_value() && generationAfter.has_value() && *generationAfter != *generationBefore &&
+				m_authority.isEnrollmentWindowOpen())
+			{
+				vInfo() << "pki: enrollment window opened for" << hours << "h, all enrollment tokens revoked";
+				return authorityError(tr("The enrollment window is open, but no enrollment token could be created "
+										 "(trust bundles can't be exported until this is fixed)"));
+			}
+			return authorityError(tr("Could not open the enrollment window"));
+		}
+		token->fill(0);
+	}
+	else if (m_authority.closeEnrollmentWindow() == false)
+	{
+		return authorityError(tr("Could not close the enrollment window"));
 	}
 
 	vInfo() << "pki: enrollment window" << (hours > 0 ? QStringLiteral("opened for %1 h").arg(hours) : QStringLiteral("closed"));
@@ -172,7 +193,7 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::revokeAllTokens()
 			exhausted = true;
 			return false;
 		}
-		++state.tokenGeneration;
+		state.revokeEnrollmentTokens();
 		return true;
 	}) == false)
 	{
@@ -186,10 +207,31 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::revokeAllTokens()
 
 
 
+PkiAuthorityOperations::Result PkiAuthorityOperations::checkApprover() const
+{
+	const auto user = approver();
+	if (PkiAuthority::isReservedApprover(user))
+	{
+		return fail(Status::Failed, tr("The user name \"%1\" is reserved for the certificates the enrollment server "
+									   "issues itself. Log on with another user account to approve, deny or "
+									   "pre-approve requests.")
+										.arg(user));
+	}
+
+	return {};
+}
+
+
+
 PkiAuthorityOperations::Result PkiAuthorityOperations::approveRequest(int number, const std::optional<QStringList>& dnsNames,
 																	  const std::optional<QList<QHostAddress>>& ipAddresses,
 																	  QStringList* revokedSerials)
 {
+	if (const auto check = checkApprover(); check.isOk() == false)
+	{
+		return check;
+	}
+
 	const auto validityDays = qBound(PkiAuthority::MinimumValidityDays, VeyonCore::config().tlsEnrollmentCertValidityDays(),
 									 PkiAuthority::MaximumValidityDays);
 	const auto result = m_authority.approveRequest(number, approver(), dnsNames, ipAddresses, validityDays);
@@ -215,6 +257,11 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::approveRequest(int number
 
 PkiAuthorityOperations::Result PkiAuthorityOperations::denyRequest(int number)
 {
+	if (const auto check = checkApprover(); check.isOk() == false)
+	{
+		return check;
+	}
+
 	if (m_authority.denyRequest(number, approver()) == false)
 	{
 		return authorityError(tr("Could not deny request %1").arg(number));
@@ -231,6 +278,11 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::resetHost(const QString& 
 	if (normalizedName.isEmpty())
 	{
 		return fail(Status::InvalidArguments, tr("Invalid computer name or address \"%1\".").arg(TlsPinCollector::printable(name)));
+	}
+
+	if (const auto check = checkApprover(); check.isOk() == false)
+	{
+		return check;
 	}
 
 	if (m_authority.addPreApproval(normalizedName, approver()) == false)
@@ -300,15 +352,36 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::revoke(const QString& ser
 
 
 
-PkiAuthorityOperations::Result PkiAuthorityOperations::writeRevokedSerials()
+PkiAuthorityOperations::Result PkiAuthorityOperations::writeRevokedSerials(const QStringList& additionalSerials)
 {
+	// serials missing from a list (normalised comparison)
+	const auto withAdditional = [&additionalSerials](QStringList serials) {
+		QStringList present;
+		present.reserve(serials.size());
+		for (const auto& serial : std::as_const(serials))
+		{
+			present.append(PkiIssueLog::normalizedSerial(TlsClientPolicy::normalizedSerialNumber(serial)));
+		}
+		for (const auto& serial : additionalSerials)
+		{
+			// the normalisation of PkiAuthority::effectiveRevokedSerials()
+			const auto normalized = PkiIssueLog::normalizedSerial(TlsClientPolicy::normalizedSerialNumber(serial));
+			if (normalized.isEmpty() == false && present.contains(normalized) == false)
+			{
+				present.append(normalized);
+				serials.append(normalized);
+			}
+		}
+		return serials;
+	};
+
 	// the saved list plus the serials revoked in the issue log: serials added on the page but not
 	// applied yet stay pending (Q5)
 	const auto stored = m_revokedSerialsReader();
-	const auto toStore = stored.has_value() ? m_authority.effectiveRevokedSerials(*stored) : std::nullopt;
+	const auto toStore = stored.has_value() ? m_authority.effectiveRevokedSerials(withAdditional(*stored)) : std::nullopt;
 	auto& configuration = VeyonCore::config();
 	const auto configured = configuration.tlsRevokedSerials();
-	const auto inMemory = m_authority.effectiveRevokedSerials(configured);
+	const auto inMemory = m_authority.effectiveRevokedSerials(withAdditional(configured));
 	if (toStore.has_value() == false || inMemory.has_value() == false)
 	{
 		return authorityError(tr("Could not read the revoked certificates"));
@@ -343,6 +416,91 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::writeRevokedSerials()
 
 
 
+QStringList PkiAuthorityOperations::pinnedEntriesForNames(const QStringList& names)
+{
+	QStringList entries;
+	for (const auto& entry : VeyonCore::config().tlsPinnedFingerprints())
+	{
+		const auto pin = TlsClientPolicy::parsePinEntry(entry);
+		if (pin.has_value() && names.contains(pin->host) && entries.contains(entry) == false)
+		{
+			entries.append(entry);
+		}
+	}
+	return entries;
+}
+
+
+
+QStringList PkiAuthorityOperations::namesOfSerials(const QStringList& serials)
+{
+	QStringList names;
+	const auto log = m_authority.issueLog();
+	if (log.has_value() == false)
+	{
+		return names;
+	}
+	for (const auto& entry : log->entries())
+	{
+		if (serials.contains(entry.serial))
+		{
+			for (const auto& name : entry.dnsNames + entry.ipAddresses)
+			{
+				if (names.contains(name) == false)
+				{
+					names.append(name);
+				}
+			}
+		}
+	}
+	return names;
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::compactIssueLog(const QString& name, bool revokeUnexpired,
+																	   PkiAuthority::Compaction* compaction)
+{
+	const auto host = TlsPeerVerifier::normalizedHost(name);
+	if (host.isEmpty())
+	{
+		return fail(Status::InvalidArguments, tr("Invalid computer name or address \"%1\".").arg(TlsPinCollector::printable(name)));
+	}
+
+	// the removed serials must not get lost: check before removing them
+	if (revokeUnexpired)
+	{
+		const auto writable = checkConfigurationWritable();
+		if (writable.isOk() == false)
+		{
+			return writable;
+		}
+	}
+
+	const auto result = m_authority.compactIssueLog(host);
+	if (result.has_value() == false)
+	{
+		return authorityError(tr("Could not remove the superseded certificates of %1 from the issue log").arg(host));
+	}
+
+	if (compaction)
+	{
+		*compaction = *result;
+	}
+
+	vInfo() << "pki: removed" << result->removedEntries << "superseded issue log entries of" << host << "-"
+			<< result->unexpiredSerials.size() << "of them still valid";
+
+	if (revokeUnexpired && result->unexpiredSerials.isEmpty() == false)
+	{
+		return writeRevokedSerials(result->unexpiredSerials);
+	}
+
+	return {};
+}
+
+
+
 std::optional<TrustBundle> PkiAuthorityOperations::createTrustBundle(bool withModes, Result* result)
 {
 	const auto setResult = [result](Result value) {
@@ -351,6 +509,14 @@ std::optional<TrustBundle> PkiAuthorityOperations::createTrustBundle(bool withMo
 			*result = std::move(value);
 		}
 	};
+
+	// fail closed: a bundle of a CA that can't issue certificates only leads to failing enrollments
+	if (m_authority.checkCaKey() == false)
+	{
+		setResult(authorityError(tr("The CA key is missing or doesn't match the CA certificate; restore the CA "
+									"from its backup")));
+		return std::nullopt;
+	}
 
 	const auto& configuration = VeyonCore::config();
 
