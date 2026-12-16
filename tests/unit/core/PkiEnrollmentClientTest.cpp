@@ -5,6 +5,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "CertificateDirectoryTestEnvironment.h"
 #include "CertificateRequest.h"
 #include "Configuration/JsonStore.h"
 #include "MemorySecretStorage.h"
@@ -425,9 +426,12 @@ private Q_SLOTS:
 														QDateTime::currentDateTimeUtc().addYears(-1));
 		QVERIFY(m_caCertificate.isNull() == false);
 
-		// the certificate directory checks (TlsDefaultHostCertificate::withCertificateFile()) need a
-		// root directory owned by root or the user, which a user namespace (test sandbox) lacks
+		// the certificate directory checks (TlsDefaultHostCertificate::withCertificateFile()) refuse
+		// the temporary directory in known test environments only (CertificateDirectoryTestEnvironment)
+		CertificateDirectoryTestEnvironment::prepare();
 		m_filesWritable = State{}.save(m_directory.filePath(QStringLiteral("probe.json")));
+		QVERIFY2(m_filesWritable || CertificateDirectoryTestEnvironment::refusesTemporaryDirectories(),
+				 "the certificate directory checks refuse the temporary directory");
 	}
 
 	void init()
