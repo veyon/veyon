@@ -80,12 +80,62 @@ std::optional<bool> PkiAuthority::isCaHost()
 
 std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const CaParameters& parameters)
 {
+	const auto prepared = prepareCa(parameters);
+	if (prepared.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	return createCa(*prepared, 0, PkiState::Policy::Auto);
+}
+
+
+
+std::optional<PkiAuthority::PreparedCa> PkiAuthority::prepareCa(const CaParameters& parameters)
+{
 	const auto name = parameters.name.trimmed();
 	const auto organization = parameters.organization.trimmed();
 	if (isDisplaySafe(name, MaximumCaNameLength) == false ||
 		(organization.isEmpty() == false && isDisplaySafe(organization, MaximumOrganizationLength) == false))
 	{
 		return fail(QStringLiteral("invalid CA name or organization"));
+	}
+
+	auto caKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+	if (caKey.has_value() == false)
+	{
+		return fail(QStringLiteral("key generation failed: %1").arg(Veyon::Crypto::lastError()));
+	}
+
+	CertificateAuthority::CaParameters caParameters;
+	caParameters.commonName = QStringLiteral("Veyon CA ") + name;
+	caParameters.organization = organization;
+	caParameters.validityDays = parameters.validityDays;
+	caParameters.currentTime = now();
+
+	auto caCertificate = CertificateAuthority::createCaCertificate(*caKey, caParameters);
+	if (caCertificate.has_value() == false)
+	{
+		return fail(QStringLiteral("CA creation failed: %1").arg(Veyon::Crypto::lastError()));
+	}
+
+	return PreparedCa{std::move(*caKey), std::move(*caCertificate)};
+}
+
+
+
+std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const PreparedCa& prepared, qint64 backupVerifiedAt,
+																PkiState::Policy policy)
+{
+	// the same checks as for a backup of a CA (decryptBackup())
+	if (prepared.key.algorithm() != KeyAlgorithm::EcP256 || prepared.certificate.isCa() == false ||
+		prepared.certificate.isSelfSigned() == false || prepared.certificate.publicKey() != prepared.key.publicKey())
+	{
+		return fail(QStringLiteral("invalid CA"));
+	}
+	if (backupVerifiedAt < 0)
+	{
+		return fail(QStringLiteral("invalid backup verification time"));
 	}
 
 	const auto lock = SecretStore::lockScope(QLatin1String(Scope));
@@ -120,23 +170,15 @@ std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const CaParamete
 		}
 	}
 
-	auto caKey = PrivateKey::generate(KeyAlgorithm::EcP256);
 	auto tokenSigningKey = PrivateKey::generate(KeyAlgorithm::Ed25519);
-	if (caKey.has_value() == false || tokenSigningKey.has_value() == false)
+	if (tokenSigningKey.has_value() == false)
 	{
 		return fail(QStringLiteral("key generation failed: %1").arg(Veyon::Crypto::lastError()));
 	}
 
-	CertificateAuthority::CaParameters caParameters;
-	caParameters.commonName = QStringLiteral("Veyon CA ") + name;
-	caParameters.organization = organization;
-	caParameters.validityDays = parameters.validityDays;
-	caParameters.currentTime = now();
-
-	const auto caCertificate = CertificateAuthority::createCaCertificate(*caKey, caParameters);
-	const auto caKeyDer = caKey->toPkcs8Der();
+	const auto caKeyDer = prepared.key.toPkcs8Der();
 	const auto tokenSigningKeyDer = tokenSigningKey->toPkcs8Der();
-	if (caCertificate.has_value() == false || caKeyDer.has_value() == false || tokenSigningKeyDer.has_value() == false)
+	if (caKeyDer.has_value() == false || tokenSigningKeyDer.has_value() == false)
 	{
 		return fail(QStringLiteral("CA creation failed: %1").arg(Veyon::Crypto::lastError()));
 	}
@@ -149,6 +191,8 @@ std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const CaParamete
 		return std::nullopt;
 	}
 	PkiState state;
+	state.policy = policy;
+	state.caBackupVerifiedAt = backupVerifiedAt;
 	if (storedState->has_value())
 	{
 		const auto previousState = PkiState::parse(**storedState);
@@ -164,15 +208,15 @@ std::optional<PkiAuthority::Certificate> PkiAuthority::createCa(const CaParamete
 	// no half-created CA (the other secrets are overwritten by the next attempt)
 	if (writeIssueLog(PkiIssueLog{}) == false || writeState(state) == false ||
 		SecretStore::write(QLatin1String(TokenSigningKeySecret), *tokenSigningKeyDer) == false ||
-		SecretStore::write(QLatin1String(CaCertificateSecret), toSecureBuffer(caCertificate->toPem())) == false ||
+		SecretStore::write(QLatin1String(CaCertificateSecret), toSecureBuffer(prepared.certificate.toPem())) == false ||
 		SecretStore::write(QLatin1String(CaKeySecret), *caKeyDer) == false)
 	{
 		return fail(QStringLiteral("can't store the CA"));
 	}
 
-	vInfo() << "pki: created CA" << caCertificate->subject() << caCertificate->spkiFingerprint();
+	vInfo() << "pki: created CA" << prepared.certificate.subject() << prepared.certificate.spkiFingerprint();
 
-	return caCertificate;
+	return prepared.certificate;
 }
 
 
@@ -1100,6 +1144,56 @@ bool PkiAuthority::verifyCaBackup(const QJsonObject& document, Veyon::Crypto::By
 	}
 
 	vInfo() << "pki: CA key backup verified";
+
+	return true;
+}
+
+
+
+std::optional<QJsonObject> PkiAuthority::exportCaBackup(const PreparedCa& prepared, Veyon::Crypto::ByteView passphrase,
+														SecretExport::Kdf kdf)
+{
+	if (SecretExport::isAcceptablePassphrase(passphrase) == false)
+	{
+		return fail(QStringLiteral("the passphrase must have at least %1 characters").arg(SecretExport::MinimumPassphraseLength));
+	}
+
+	auto caKeyDer = prepared.key.toPkcs8Der();
+	if (caKeyDer.has_value() == false)
+	{
+		return fail(QStringLiteral("can't encode the CA key"));
+	}
+
+	SecretExport::Secrets secrets;
+	secrets.emplace(QLatin1String(CaKeySecret), std::move(*caKeyDer));
+	secrets.emplace(QLatin1String(CaCertificateSecret), toSecureBuffer(prepared.certificate.toPem()));
+
+	auto document = SecretExport::encrypt(secrets, passphrase, kdf, SecretExport::Kind::CaKey);
+	if (document.has_value() == false)
+	{
+		return fail(QStringLiteral("can't encrypt the backup"));
+	}
+
+	vInfo() << "pki: exported CA key backup of a new CA";
+
+	return document;
+}
+
+
+
+bool PkiAuthority::verifyCaBackup(const PreparedCa& prepared, const QJsonObject& document, Veyon::Crypto::ByteView passphrase)
+{
+	const auto content = decryptBackup(document, passphrase);
+	if (content.has_value() == false)
+	{
+		return false;
+	}
+
+	if (content->key.publicKey() != prepared.key.publicKey() || content->certificate != prepared.certificate)
+	{
+		fail(QStringLiteral("the backup doesn't contain the new CA"));
+		return false;
+	}
 
 	return true;
 }
