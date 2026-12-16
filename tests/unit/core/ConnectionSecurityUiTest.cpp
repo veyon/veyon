@@ -2,16 +2,24 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QComboBox>
+#include <QGroupBox>
 #include <QLabel>
 #include <QMessageBox>
+#include <QMutex>
+#include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTabWidget>
 #include <QTableWidget>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtTest>
 
 #include "ConnectionSecurityInfoBar.h"
 #include "ConnectionSecurityPage.h"
 #include "ConnectionSecurityStatus.h"
+#include "HardenDialog.h"
 #include "MemorySecretStorage.h"
 #include "ModalDriver.h"
 #include "ObjectDirectory.h"
@@ -23,6 +31,7 @@
 #include "SecretStore.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsPeerVerifier.h"
+#include "pki/TlsVerificationProbe.h"
 #include "pki/TrustBundle.h"
 
 // The configurator and CLI part of the connection security UI (09-ui.md §2, §5, §8, WP8a): the
@@ -59,15 +68,63 @@ public:
 	{
 	}
 
-	void addHost(const QString& name, const QString& hostAddress)
+	void addHost(const QString& name, const QString& hostAddress, const QString& dnsHostName = {})
 	{
 		DirectoryObject host(DirectoryObject::Type::Host, name, hostAddress);
 		host.setAddressAuthoritative(m_addressesAreAuthoritative);
+		host.setDnsHostName(dnsHostName);
 		addOrUpdateObject(host, rootObject());
 	}
 
 private:
 	const bool m_addressesAreAuthoritative;
+};
+
+// the CA tabs and status rows of the authority plugin
+class FakeExtension : public ConnectionSecurityExtension
+{
+public:
+	bool privileged = false;
+	int createCalls = 0;
+	int resets = 0;
+	PageCallbacks callbacks;
+
+	QList<Tab> createTabs(QWidget* parent, bool privilegedPage, const PageCallbacks& pageCallbacks) override
+	{
+		privileged = privilegedPage;
+		callbacks = pageCallbacks;
+		++createCalls;
+		QList<Tab> tabs{{QStringLiteral("Certificate authority"), new QLabel(QStringLiteral("CA"), parent), [this]() { ++resets; }},
+						{QStringLiteral("Enrollment requests"), new QLabel(QStringLiteral("requests"), parent)}};
+		if (createCalls > 1)
+		{
+			tabs.append({QStringLiteral("Issued certificates"), new QLabel(QStringLiteral("issued"), parent)});
+		}
+		return tabs;
+	}
+
+	bool runTrustSetupWizard(QWidget*, const PageCallbacks&) override
+	{
+		return false;
+	}
+
+	std::optional<QStringList> issuedHostNames() override
+	{
+		return std::nullopt;
+	}
+
+	PkiEnrollmentClient::LocalAuthority* localAuthority() override
+	{
+		return nullptr;
+	}
+
+	QList<StatusRow> caStatusRows() override
+	{
+		return {{QStringLiteral("Certificate authority"), QStringLiteral("this computer (CN=Veyon CA Test School)")},
+				{QStringLiteral("Enrollment"), QStringLiteral("open until 2027-03-01T13:00:00 (policy Approve)")},
+				{QStringLiteral("Pending requests"), QStringLiteral("2"), StatusRow::Level::Warning,
+				 QStringLiteral("Enrollment requests")}};
+	}
 };
 }
 
@@ -97,6 +154,18 @@ private:
 		entry.kind = TlsPinCollector::CertificateKind::SelfSigned;
 		entry.state = state;
 		return entry;
+	}
+
+	static void figure(QWidget* widget, const QString& name)
+	{
+		const auto directory = qEnvironmentVariable("VEYON_FIGURES_DIR");
+		if (directory.isEmpty())
+		{
+			return;
+		}
+		widget->show();
+		QCoreApplication::processEvents();
+		QVERIFY(widget->grab().save(QDir(directory).filePath(name + QStringLiteral(".png"))));
 	}
 
 	static TlsPinCollector::Entry unreachableEntry(const QString& host)
@@ -914,7 +983,250 @@ private Q_SLOTS:
 			return row.level == ConnectionSecurityStatus::Level::Error;
 		}));
 	}
+	// 09-ui.md §4: mocked probe, summary, confirmation for unverified hosts, Required modes
+	void hardenDialog()
+	{
+		QStringList saved;
+		int pendingAsked = 0;
+		HardenDialog::Dependencies dependencies;
+		dependencies.issuedHostNames = QStringList{QStringLiteral("pc01.school.example"), QStringLiteral("pc02.school.example"),
+												   QStringLiteral("pc03.school.example")};
+		dependencies.privileged = true;
+		dependencies.probe = [](const TlsPeerVerifier::Target& target, int, const TlsClientPolicy&, const std::atomic_bool*) {
+			TlsVerificationProbe::Result result{target.host};
+			if (target.host.startsWith(QLatin1String("pc01")))
+			{
+				result.state = TlsVerificationProbe::State::Verified;
+			}
+			else if (target.host.startsWith(QLatin1String("pc02")))
+			{
+				result.state = TlsVerificationProbe::State::Rejected;
+				result.error = TlsError::UntrustedCa;
+				result.message = QStringLiteral("untrusted");
+			}
+			return result;
+		};
+		dependencies.applyPendingChanges = [&pendingAsked]() {
+			++pendingAsked;
+			return true;
+		};
+		dependencies.saveConfiguration = [&saved]() {
+			saved.append(QString::number(int(VeyonCore::config().tlsServerMode())));
+			return true;
+		};
+
+		HardenDialog dialog(dependencies);
+		QCOMPARE(dialog.targetHosts().size(), 3);
+		QVERIFY(dialog.applyButton()->isEnabled() == false);
+
+		QSignalSpy finished(&dialog, &HardenDialog::testFinished);
+		dialog.runTest();
+		QVERIFY(finished.wait(5000));
+		QCOMPARE(dialog.summary(), QStringLiteral("1 of 3 computers verified (1 not reachable)"));
+		QCOMPARE(dialog.unverifiedHosts().size(), 1);
+		QVERIFY(dialog.applyButton()->isEnabled());
+		figure(&dialog, QStringLiteral("harden-dialog"));
+
+		// refusing the confirmation changes nothing
+		{
+			ModalDriver driver({ModalDriver::answer(QMessageBox::No)});
+			QVERIFY(dialog.applyRequiredModes() == false);
+			QVERIFY(driver.isDone());
+		}
+		QVERIFY(saved.isEmpty());
+		QVERIFY(VeyonCore::config().tlsServerMode() != VeyonCore::TlsServerMode::Required);
+
+		QString confirmation;
+		{
+			ModalDriver driver({ModalDriver::answer(QMessageBox::Yes, &confirmation), ModalDriver::answer(QMessageBox::Ok)});
+			QVERIFY(dialog.applyRequiredModes());
+			QVERIFY(driver.isDone());
+		}
+		QVERIFY(confirmation.contains(QStringLiteral("pc02.school.example")));
+		QVERIFY(confirmation.contains(QStringLiteral("pc03")) == false);
+		QCOMPARE(pendingAsked, 1);
+		QCOMPARE(saved.size(), 1);
+		QCOMPARE(VeyonCore::config().tlsServerMode(), VeyonCore::TlsServerMode::Required);
+		QCOMPARE(VeyonCore::config().tlsClientMode(), VeyonCore::TlsClientMode::Required);
+
+		// unprivileged: test only
+		dependencies.privileged = false;
+		HardenDialog unprivileged(dependencies);
+		QSignalSpy unprivilegedFinished(&unprivileged, &HardenDialog::testFinished);
+		unprivileged.runTest();
+		QVERIFY(unprivilegedFinished.wait(5000));
+		QVERIFY(unprivileged.applyButton()->isEnabled() == false);
+		QVERIFY(unprivileged.applyRequiredModes() == false);
+
+		// reached but not verified within the timeout: listed for the confirmation
+		dependencies.probe = [](const TlsPeerVerifier::Target& target, int, const TlsClientPolicy&, const std::atomic_bool*) {
+			return TlsVerificationProbe::Result{target.host, TlsVerificationProbe::State::TimedOut};
+		};
+		HardenDialog timedOut(dependencies);
+		QSignalSpy timedOutFinished(&timedOut, &HardenDialog::testFinished);
+		timedOut.runTest();
+		QVERIFY(timedOutFinished.wait(5000));
+		QCOMPARE(timedOut.unverifiedHosts().size(), 3);
+		QCOMPARE(timedOut.summary(), QStringLiteral("0 of 3 computers verified"));
+	}
+
+	// targets from the directory as Veyon Master connects: the address, with the directory's DNS name
+	// (never the display name) for the name check
+	void hardenDialogDirectoryTargets()
+	{
+		FixedObjectDirectory directory(true);
+		directory.addHost(QStringLiteral("PC 1"), QStringLiteral("10.0.0.11"), QStringLiteral("pc01.school.example"));
+		directory.addHost(QStringLiteral("PC 2"), QStringLiteral("10.0.0.12"));
+		directory.addHost(QStringLiteral("PC 3"), QStringLiteral("pc03.school.example"));
+
+		QList<TlsPeerVerifier::Target> probed;
+		QMutex mutex;
+		HardenDialog::Dependencies dependencies;
+		dependencies.directory = &directory;
+		dependencies.probe = [&](const TlsPeerVerifier::Target& target, int, const TlsClientPolicy&, const std::atomic_bool*) {
+			const QMutexLocker locker(&mutex);
+			probed.append(target);
+			return TlsVerificationProbe::Result{target.host, TlsVerificationProbe::State::Verified};
+		};
+
+		HardenDialog dialog(dependencies);
+		QCOMPARE(dialog.targetHosts(), QStringList({QStringLiteral("10.0.0.11"), QStringLiteral("10.0.0.12"), QStringLiteral("pc03.school.example")}));
+		QSignalSpy finished(&dialog, &HardenDialog::testFinished);
+		dialog.runTest();
+		QVERIFY(finished.wait(5000));
+		QCOMPARE(probed.size(), 3);
+		QMap<QString, QString> directoryHostNames;
+		for (const auto& target : std::as_const(probed))
+		{
+			directoryHostNames.insert(target.host, target.directoryHostName);
+		}
+		QCOMPARE(directoryHostNames.value(QStringLiteral("10.0.0.11")), QStringLiteral("pc01.school.example"));
+		QCOMPARE(directoryHostNames.value(QStringLiteral("10.0.0.12")), QString());
+		QCOMPARE(directoryHostNames.value(QStringLiteral("pc03.school.example")), QString());
+		QCOMPARE(dialog.summary(), QStringLiteral("3 of 3 computers verified"));
+	}
+
+	// 05-tls.md: plain servers (4.11) and closed ports
+	void verificationProbe()
+	{
+		const auto policy = TlsVerificationProbe::requiredPolicy(VeyonCore::config());
+
+		QTcpServer closed;
+		QVERIFY(closed.listen(QHostAddress::LocalHost));
+		const auto closedPort = closed.serverPort();
+		closed.close();
+		const auto unreachable = TlsVerificationProbe::probe({QStringLiteral("127.0.0.1")}, closedPort, policy, 1000);
+		QCOMPARE(unreachable.state, TlsVerificationProbe::State::Unreachable);
+
+		// accepts TCP, but never answers the TLS handshake (L7): counts as not verified
+		QTcpServer silent;
+		QVERIFY(silent.listen(QHostAddress::LocalHost));
+		const auto timedOut = TlsVerificationProbe::probe({QStringLiteral("127.0.0.1")}, silent.serverPort(), policy, 500);
+		QCOMPARE(timedOut.state, TlsVerificationProbe::State::TimedOut);
+		QVERIFY(timedOut.message.isEmpty() == false);
+
+		QTcpServer plain;
+		QVERIFY(plain.listen(QHostAddress::LocalHost));
+		connect(&plain, &QTcpServer::newConnection, &plain, [&plain]() {
+			auto socket = plain.nextPendingConnection();
+			socket->write("RFB 003.008\n");
+		});
+		TlsVerificationProbe::Result result;
+		std::unique_ptr<QThread> thread(QThread::create([&]() {
+			result = TlsVerificationProbe::probe({QStringLiteral("127.0.0.1")}, plain.serverPort(), policy, 3000);
+		}));
+		thread->start();
+		QTRY_VERIFY_WITH_TIMEOUT(thread->isFinished(), 5000);
+		QCOMPARE(result.state, TlsVerificationProbe::State::NoTls);
+
+		// the banner arrives after the ClientHello: the handshake fails on a record that isn't TLS
+		QTcpServer late;
+		QVERIFY(late.listen(QHostAddress::LocalHost));
+		connect(&late, &QTcpServer::newConnection, &late, [&late]() {
+			auto socket = late.nextPendingConnection();
+			connect(socket, &QTcpSocket::readyRead, socket, [socket]() {
+				socket->readAll();
+				socket->write("RFB 003.008\n");
+			});
+		});
+		result = {};
+		thread.reset(QThread::create([&]() {
+			result = TlsVerificationProbe::probe({QStringLiteral("127.0.0.1")}, late.serverPort(), policy, 3000);
+		}));
+		thread->start();
+		QTRY_VERIFY_WITH_TIMEOUT(thread->isFinished(), 5000);
+		QCOMPARE(result.state, TlsVerificationProbe::State::NoTls);
+		QCOMPARE(result.error, TlsError::TlsRequiredPeerPlain);
+	}
+
+	// 09-ui.md §2.3: without the authority plugin a static tab; with it the tabs and status rows
+	void extensionTabs()
+	{
+		ConnectionSecurityPage page;
+		page.setApplyPendingChangesHandler([]() { return true; });
+		page.setExtension(nullptr);
+		auto tabWidget = page.findChild<QTabWidget*>(QStringLiteral("tabWidget"));
+		QCOMPARE(tabWidget->count(), 3);
+		QCOMPARE(tabWidget->tabText(2), QStringLiteral("Certificate authority"));
+
+		FakeExtension extension;
+		page.setExtension(&extension);
+		QCOMPARE(tabWidget->count(), 4);
+		QCOMPARE(extension.privileged, page.findChild<QWidget*>(QStringLiteral("importTrustBundleButton"))->isEnabled());
+
+		page.resize(800, 700);
+		page.show();
+		page.updateStatus(true);
+		auto group = page.findChild<QGroupBox*>(QStringLiteral("caStatusGroupBox"));
+		QVERIFY(group->isVisible());
+		figure(&page, QStringLiteral("status-tab-ca-host"));
+
+		// the link of a row shows its tab
+		const auto labels = group->findChildren<QLabel*>();
+		const auto link = std::find_if(labels.cbegin(), labels.cend(), [](QLabel* label) {
+			return label->text().contains(QStringLiteral("href"));
+		});
+		QVERIFY(link != labels.cend());
+		Q_EMIT(*link)->linkActivated(QStringLiteral("tab"));
+		QCOMPARE(tabWidget->tabText(tabWidget->currentIndex()), QStringLiteral("Enrollment requests"));
+
+		// Reset reaches the tabs, a changed CA state creates them again
+		page.resetWidgets();
+		QCOMPARE(extension.resets, 1);
+		extension.callbacks.caStateChanged();
+		QCOMPARE(extension.createCalls, 2);
+		QCOMPARE(tabWidget->count(), 5);
+
+		page.setExtension(nullptr);
+	}
+
+	// "Enroll now" runs one step in a worker thread (09-ui.md §2.1)
+	void enrollNow()
+	{
+		VeyonCore::config().setTlsEnrollmentUrl(QStringLiteral("https://ca.school.example:11443"));
+		ConnectionSecurityPage page;
+		page.setApplyPendingChangesHandler([]() { return true; });
+		std::atomic_int steps{0};
+		page.setEnrollmentStep([&steps]() {
+			++steps;
+			return PkiEnrollmentClientState{};
+		});
+		page.setPrivileged(true);
+		page.show();
+		auto button = page.findChild<QPushButton*>(QStringLiteral("enrollNowButton"));
+		QVERIFY(button->isVisible());
+		button->click();
+		QTRY_COMPARE(steps.load(), 1);
+		QTRY_VERIFY(button->isEnabled());
+
+		page.setPrivileged(false);
+		QVERIFY(button->isEnabled() == false);
+		page.enrollNow();
+		QTest::qWait(50);
+		QCOMPARE(steps.load(), 1);
+	}
 };
+
 
 
 int main(int argc, char** argv)

@@ -565,6 +565,8 @@ if(WITH_TESTS)
 		${CMAKE_SOURCE_DIR}/plugins/pki/ConnectionSecurityPage.h
 		${CMAKE_SOURCE_DIR}/plugins/pki/ConnectionSecurityStatus.cpp
 		${CMAKE_SOURCE_DIR}/plugins/pki/ConnectionSecurityStatus.h
+		${CMAKE_SOURCE_DIR}/plugins/pki/HardenDialog.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki/HardenDialog.h
 		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectDialog.cpp
 		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectDialog.h
 		${CMAKE_SOURCE_DIR}/plugins/pki/PinCollectModel.cpp

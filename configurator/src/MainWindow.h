@@ -20,7 +20,12 @@ public:
 	~MainWindow() override;
 
 	void reset(bool onlyUI = false);
-	void apply();
+	// also called by configuration pages of plugins (e.g. the trust setup wizard, 09-ui.md §3)
+	Q_INVOKABLE void apply();
+	Q_INVOKABLE bool hasUnappliedChanges() const
+	{
+		return m_configChanged;
+	}
 
 protected:
 	void resizeEvent(QResizeEvent* event) override;
