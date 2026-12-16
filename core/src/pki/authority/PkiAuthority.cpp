@@ -6,8 +6,10 @@
 #include "PkiEnrollmentToken.h"
 #include "SecretStore.h"
 #include "TlsDefaultHostCertificate.h"
+#include "pki/TlsConfiguration.h"
 
 #include <algorithm>
+#include <string_view>
 
 using Veyon::Crypto::CertificateAuthority;
 using Veyon::Crypto::KeyAlgorithm;
@@ -70,7 +72,8 @@ PkiAuthority::PkiAuthority(Clock clock) :
 
 std::optional<bool> PkiAuthority::isCaHost()
 {
-	return SecretStore::exists(QLatin1String(CaKeySecret));
+	static_assert(std::string_view(CaKeySecret) == "pki/caKey", "TlsConfiguration::isCaHost() uses the same name");
+	return TlsConfiguration::isCaHost();
 }
 
 
