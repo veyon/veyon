@@ -287,6 +287,26 @@ Typically this is required to support terminal servers.</string>
         </property>
        </widget>
       </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="tlsEnrollmentPortLabel">
+        <property name="text">
+         <string>Enrollment (certificate authority)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QSpinBox" name="tlsEnrollmentPort">
+        <property name="toolTip">
+         <string>Port of the enrollment server, which issues certificates on the computer with the certificate authority (see Connection security)</string>
+        </property>
+        <property name="minimum">
+         <number>1024</number>
+        </property>
+        <property name="maximum">
+         <number>65535</number>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>
@@ -448,6 +468,7 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</string>
   <tabstop>vncServerPort</tabstop>
   <tabstop>featureWorkerManagerPort</tabstop>
   <tabstop>demoServerPort</tabstop>
+  <tabstop>tlsEnrollmentPort</tabstop>
   <tabstop>isFirewallExceptionEnabled</tabstop>
   <tabstop>localConnectOnly</tabstop>
   <tabstop>clipboardSynchronizationDisabled</tabstop>

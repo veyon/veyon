@@ -7,6 +7,7 @@
 #include "Paths.h"
 #include "VeyonConfiguration.h"
 #include "VeyonServiceController.h"
+#include "pki/TlsConfiguration.h"
 #include "platform/CoreFunctions.h"
 #include "platform/NetworkFunctions.h"
 #include "platform/Platform.h"
@@ -54,6 +55,18 @@ bool ConfigurationManager::applyConfiguration()
 										   m_configuration.isFirewallExceptionEnabled()) == false)
 	{
 		m_errorString = tr("Could not configure the firewall configuration for the Veyon Worker.");
+		return false;
+	}
+
+	// the enrollment server of veyon-service listens on the CA host only (TLS/Enrollment/Port);
+	// unknown CA host state (no SecretStore access) leaves the exception unchanged
+	const auto caHost = TlsConfiguration::isCaHost();
+	if (caHost.has_value() &&
+		network.configureFirewallException(VeyonServiceController::filePath(), QStringLiteral("Veyon Service"),
+										   m_configuration.isFirewallExceptionEnabled() && *caHost &&
+											   TlsConfiguration::hasEnrollmentServer()) == false)
+	{
+		m_errorString = tr("Could not configure the firewall configuration for the Veyon Service.");
 		return false;
 	}
 
