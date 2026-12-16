@@ -71,6 +71,7 @@ public:
 	// retention is skipped if the newest issuance is older than this (clock far ahead, 06-pki.md §3)
 	static constexpr qint64 MaximumRetentionClockJumpSeconds = 400LL * 24 * 60 * 60;
 	static constexpr int MaximumSerialAttempts = 4;
+	static constexpr qint64 MaximumEnrollmentWindowSeconds = 30LL * 24 * 60 * 60;
 
 	enum class IssueKind {
 		New,	 // no valid issued or revoked certificate for any of the names yet (a revoked host
@@ -193,7 +194,16 @@ public:
 
 	[[nodiscard]] std::optional<PkiIssueLog> issueLog();
 	[[nodiscard]] std::optional<PkiState> state();
+	// opens a new enrollment window until now + durationSeconds (1 s to MaximumEnrollmentWindowSeconds)
+	// and returns its token; the token generation is incremented, so tokens of earlier windows
+	// stop working even if they haven't expired yet (06-pki.md §5). Refused while the clock is
+	// rolled back (isClockRolledBack()).
+	[[nodiscard]] std::optional<QByteArray> openEnrollmentWindow(qint64 durationSeconds);
+	// closes the window now and invalidates its tokens (token generation incremented)
+	[[nodiscard]] bool closeEnrollmentWindow();
 	// read-modify-write of the PKI state under the scope lock; modifier returns false to abort
+	// (window changes go through openEnrollmentWindow()/closeEnrollmentWindow(); a modifier that
+	// changes openUntil without changing tokenGeneration gets it incremented as well)
 	[[nodiscard]] bool updateState(const std::function<bool(PkiState&)>& modifier);
 	// 06-pki.md §3: now earlier than the newest issue-log entry minus 5 minutes; true (fail closed)
 	// if the issue log can't be read

@@ -303,8 +303,9 @@ private Q_SLOTS:
 	{
 		setup(PkiState::Policy::Auto);
 		auto pki = authority();
+		// enrollment closed by the policy (closing the window would also invalidate the token)
 		QVERIFY(pki.updateState([](PkiState& state) {
-			state.openUntil = 0;
+			state.policy = PkiState::Policy::Closed;
 			return true;
 		}));
 		auto enrollmentClient = client();

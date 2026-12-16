@@ -35,6 +35,12 @@ struct PkiState
 	qint64 issueLogIncompleteSince = 0;
 	// new members: extend operator==, parse() and toJson()
 
+	// invalidates all enrollment tokens issued so far (06-pki.md §5)
+	void revokeEnrollmentTokens()
+	{
+		tokenGeneration = qMin(tokenGeneration + 1, MaximumTokenGeneration);
+	}
+
 	[[nodiscard]] static std::optional<PkiState> parse(Veyon::Crypto::ByteView json);
 	QByteArray toJson() const;
 

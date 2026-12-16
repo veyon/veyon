@@ -11,6 +11,7 @@
 #include "MemorySecretStorage.h"
 #include "PasswordKdf.h"
 #include "PkiAuthority.h"
+#include "PkiEnrollmentToken.h"
 #include "SecretExport.h"
 #include "SecretStore.h"
 
@@ -965,6 +966,81 @@ private Q_SLOTS:
 		// a clock set back can't reopen it
 		m_now = m_now.addSecs(-1800);
 		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+	}
+
+	// opening or closing a window invalidates the tokens of earlier windows
+	void enrollmentWindowTokens()
+	{
+		setupCa();
+		auto pki = authority();
+		const auto verify = [&](const QByteArray& token) {
+			const auto key = pki.tokenVerificationKey();
+			const auto ca = pki.caCertificate();
+			const auto state = pki.state();
+			return key.has_value() && ca.has_value() && state.has_value() &&
+				PkiEnrollmentToken::verify(token, *key, *ca, state->tokenGeneration, m_now.toSecsSinceEpoch())
+					.has_value();
+		};
+
+		QVERIFY(pki.openEnrollmentWindow(0).has_value() == false);
+		QVERIFY(pki.openEnrollmentWindow(PkiAuthority::MaximumEnrollmentWindowSeconds + 1).has_value() == false);
+		QCOMPARE(pki.state()->tokenGeneration, qint64(1));
+
+		const auto first = pki.openEnrollmentWindow(Day);
+		QVERIFY(first.has_value());
+		QVERIFY(pki.isEnrollmentWindowOpen());
+		QCOMPARE(pki.state()->openUntil, m_now.toSecsSinceEpoch() + Day);
+		QCOMPARE(pki.state()->tokenGeneration, qint64(2));
+		QVERIFY(verify(*first));
+		// a token of the same window is still valid
+		QVERIFY(verify(*pki.createEnrollmentToken()));
+
+		// a new window, e.g. a shorter one: the earlier token is invalid
+		const auto second = pki.openEnrollmentWindow(3600);
+		QVERIFY(second.has_value());
+		QCOMPARE(pki.state()->openUntil, m_now.toSecsSinceEpoch() + 3600);
+		QVERIFY(verify(*first) == false);
+		QVERIFY(verify(*second));
+
+		// closed and reopened before the earlier window would have expired
+		QVERIFY(pki.closeEnrollmentWindow());
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+		QVERIFY(verify(*second) == false);
+		const auto generation = pki.state()->tokenGeneration;
+		const auto third = pki.openEnrollmentWindow(Day);
+		QVERIFY(verify(*second) == false);
+		QVERIFY(verify(*third));
+		QCOMPARE(pki.state()->tokenGeneration, generation + 1);
+
+		// an expired window doesn't change the generation
+		m_now = m_now.addSecs(Day);
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+		QCOMPARE(pki.state()->tokenGeneration, generation + 1);
+
+		// a window changed through updateState() doesn't keep the tokens either
+		const auto fourth = pki.openEnrollmentWindow(Day);
+		QVERIFY(fourth.has_value() && verify(*fourth));
+		QVERIFY(pki.updateState([this](PkiState& state) {
+			state.openUntil = m_now.toSecsSinceEpoch() + 2 * Day;
+			return true;
+		}));
+		QCOMPARE(pki.state()->tokenGeneration, generation + 3);
+		QVERIFY(verify(*fourth) == false);
+		// other changes keep them
+		const auto fifth = pki.createEnrollmentToken();
+		QVERIFY(fifth.has_value() && verify(*fifth));
+		QVERIFY(pki.updateState([](PkiState& state) {
+			state.policy = PkiState::Policy::Approve;
+			return true;
+		}));
+		QVERIFY(verify(*fifth));
+		QVERIFY(pki.closeEnrollmentWindow());
+
+		// not while the clock is rolled back
+		QVERIFY(issueNew(QStringLiteral("pc01.example")).has_value());
+		m_now = m_now.addSecs(-Day);
+		QVERIFY(pki.openEnrollmentWindow(Day).has_value() == false);
+		QCOMPARE(pki.state()->openUntil, qint64(0));
 	}
 
 	// 06-pki.md §3, T-PKI-18
