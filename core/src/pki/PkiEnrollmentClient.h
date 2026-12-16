@@ -41,8 +41,12 @@ class PrivateKey;
 // - Renewal from notAfter - min(TLS/Enrollment/RenewBeforeDays, lifetime / 2); a denied renewal is
 //   retried once with a fresh challenge (the server also denies after losing the nonce), a second
 //   denial makes the client enroll with a new key; 180 days after notAfter it enrolls instead.
-// - An installed certificate is kept only if it names this computer (isCertificateForHost()):
-//   a cloned disk image or a renamed computer enrolls with a new key.
+// - An installed certificate of another computer (a cloned disk image or a renamed computer) is
+//   replaced with a new key: for a certificate installed by this client the host name recorded at
+//   installation decides (isSameHostName() with the current host name or FQDN), never the names of
+//   the certificate; for one without record its names (isCertificateForHost()). Either only if the
+//   mismatch lasts ForeignCertificateSteps steps and ForeignCertificateSeconds; unknown host names
+//   (isUnknownHostName()) decide nothing and are never recorded.
 //
 // Never logs the token, keys, CSRs, signatures, nonces, certificates or the full request id.
 // Not thread-safe; one instance per thread.
@@ -58,6 +62,8 @@ public:
 	static constexpr qint64 NetworkBackoffMaximumSeconds = 15 * 60;
 	static constexpr qint64 ClosedBackoffMaximumSeconds = 60 * 60;
 	static constexpr qint64 DeniedBackoffMinimumSeconds = 15 * 60;
+	static constexpr int ForeignCertificateSteps = 3;
+	static constexpr qint64 ForeignCertificateSeconds = 60 * 60;
 	static constexpr qint64 DeniedBackoffMaximumSeconds = 24 * 60 * 60;
 	static constexpr qint64 MinimumRetryAfterSeconds = 60;
 	static constexpr qint64 MaximumRetryAfterSeconds = PkiEnrollmentProtocol::MaximumRetryAfterSeconds;
@@ -103,6 +109,7 @@ public:
 		std::function<void()> installed = {};	  // optional: new host credentials were installed
 		// names and addresses of this computer, default: TlsDefaultHostCertificate::currentHostIdentity()
 		std::function<TlsDefaultHostCertificate::HostIdentity()> hostIdentity = {};
+		std::function<qint64()> monotonicClock = {}; // milliseconds, default: QElapsedTimer
 	};
 
 	explicit PkiEnrollmentClient(const Dependencies& dependencies);
@@ -118,14 +125,20 @@ public:
 		return m_state;
 	}
 
-	// FQDN of this computer (normalised DNS name), else its host name, else empty
+	// FQDN of this computer (normalised DNS name), else its host name, else empty; determined anew
 	static QString defaultHostName();
+	// TlsDefaultHostCertificate::currentHostIdentity() with the FQDN determined anew
+	static TlsDefaultHostCertificate::HostIdentity currentHostIdentity();
+	// empty, an IP address or a placeholder like "localhost" (before DHCP has set the name)
+	static bool isUnknownHostName(const QString& hostName);
 
 	// whether a DNS name of the certificate is the host name or FQDN of the identity (or one of them
 	// is the first label of the other, like the name binding of the enrollment server, 06-pki.md §7)
 	// or an IP address of it is an address of the identity; true for an empty identity (unknown)
 	static bool isCertificateForHost(const Veyon::Crypto::Certificate& certificate,
 									 const TlsDefaultHostCertificate::HostIdentity& identity);
+	// same first label, case-insensitive (a host name with or without its domain)
+	static bool isSameHostName(const QString& name, const QString& otherName);
 
 	// notAfter - min(renewBeforeDays, lifetime / 2)
 	static QDateTime renewalTime(const Veyon::Crypto::Certificate& certificate, int renewBeforeDays);
@@ -151,6 +164,8 @@ private:
 		bool localError = false;
 		std::optional<Veyon::Crypto::Certificate> leaf = {};
 		QDateTime nextCheck = {};
+		bool foreignUndecided = false; // whether it is another computer's isn't decided yet
+		bool requestInstalled = false; // the certificate of the last request is installed
 	};
 
 	qint64 localStep(const VeyonConfiguration& configuration, bool force);
@@ -175,6 +190,20 @@ private:
 	std::optional<Veyon::Crypto::PrivateKey> nextKey();
 	void dropNextKey();
 	void clearPending();
+	enum class ForeignCheck {
+		NotForeign,
+		Foreign,
+		Undecided,
+	};
+	ForeignCheck checkForeignCertificate(const Veyon::Crypto::Certificate& leaf, bool wasForeign);
+	bool isPersistentMismatch(const QString& serial);
+	QStringList knownHostNames(const TlsDefaultHostCertificate::HostIdentity& identity) const;
+	void rememberRequest(const Veyon::Crypto::PrivateKey& key, const QString& hostName);
+	QString currentHostName() const;
+	bool isRecorded(const Veyon::Crypto::Certificate& leaf) const;
+	bool isRequestedKey(const Veyon::Crypto::PublicKey& key) const;
+	void recordInstalled(const Veyon::Crypto::Certificate& leaf);
+	static QString recordableHostName(const QString& hostName);
 	// the id of the pending request in the SecretStore (enrollment.json has its first digits only)
 	void storePendingId();
 	// false if the SecretStore can't be read right now
@@ -202,8 +231,12 @@ private:
 	bool m_hasState = false;
 	QByteArray m_localChain;			// CA host: issued, not installed yet (install() failed)
 	QString m_foreignCertificateLogged; // serial of an installed certificate of another computer, logged once
-	QByteArray m_fileJson;				// content of enrollment.json as last read or written
-	QByteArray m_failedJson;			// last state that could not be written
+	// an installed certificate without record whose names don't fit this computer: since when, how often
+	QString m_foreignCandidate;
+	qint64 m_foreignCandidateSince = 0; // monotonicClock()
+	int m_foreignCandidateSteps = 0;
+	QByteArray m_fileJson;	 // content of enrollment.json as last read or written
+	QByteArray m_failedJson; // last state that could not be written
 	bool m_stateFileWarningLogged = false;
 	QString m_storedPendingId; // pendingId as written to the SecretStore
 };

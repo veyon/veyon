@@ -410,6 +410,16 @@ ConnectionSecurityStatus::Enrollment ConnectionSecurityStatus::enrollment(
 		break;
 	}
 
+	// a cloned or renamed computer keeps presenting the certificate of the other computer until an
+	// enrollment succeeds (e.g. once an enrollment window is open)
+	if (state->foreignCertificate && state->phase != State::Phase::Enrolled && state->phase != State::Phase::Inactive)
+	{
+		enrollment.state = {tr("the installed certificate belongs to another computer (cloned or renamed), a new one is "
+							   "needed: %1")
+								.arg(enrollment.state.text),
+							enrollment.state.level == Level::Error ? Level::Error : Level::Warning};
+	}
+
 	return enrollment;
 }
 

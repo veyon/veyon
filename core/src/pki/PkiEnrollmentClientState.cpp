@@ -146,7 +146,7 @@ std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const
 		return std::nullopt;
 	}
 
-	const auto object = PkiEnrollmentProtocol::parseJsonObject(json, MaximumSize);
+	const auto object = PkiEnrollmentProtocol::parseJsonObject(json, MaximumSize, MaximumMembers);
 	if (object.has_value() == false)
 	{
 		return std::nullopt;
@@ -229,6 +229,42 @@ std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const
 		state.renewalDenials = int(value.value_or(0));
 	}
 
+	// the installed certificate (an object of its own: the protocol parser limits the members)
+	const auto installed = object->value(QStringLiteral("installed"));
+	if (installed.isUndefined() == false)
+	{
+		valid = valid && installed.isObject();
+		const auto installedObject = installed.toObject();
+		const auto serial = installedObject.value(QStringLiteral("serial"));
+		const auto hostName = installedObject.value(QStringLiteral("hostName"));
+		const auto foreign = installedObject.value(QStringLiteral("foreign"));
+		const auto foreignSerial = installedObject.value(QStringLiteral("foreignSerial"));
+		state.foreignSerial = foreignSerial.toString();
+		state.installedSerial = serial.toString();
+		state.installedHostName = hostName.toString();
+		state.foreignCertificate = foreign.toBool();
+		valid = valid && installedObject.size() <= 4 && (serial.isUndefined() || serial.isString()) &&
+			(foreignSerial.isUndefined() || foreignSerial.isString()) && isLowerHex(state.foreignSerial, 64) &&
+			isLowerHex(state.installedSerial, 64) && (hostName.isUndefined() || hostName.isString()) &&
+			state.installedHostName.size() <= PkiEnrollmentProtocol::MaximumHostnameSize &&
+			isPrintableAscii(state.installedHostName) && (foreign.isUndefined() || foreign.isBool());
+	}
+
+	const auto requested = object->value(QStringLiteral("requested"));
+	if (requested.isUndefined() == false)
+	{
+		valid = valid && requested.isObject();
+		const auto requestedObject = requested.toObject();
+		const auto key = requestedObject.value(QStringLiteral("key"));
+		const auto hostName = requestedObject.value(QStringLiteral("hostName"));
+		state.requestedKey = key.toString();
+		state.requestedHostName = hostName.toString();
+		valid = valid && requestedObject.size() <= 2 && key.isString() && state.requestedKey.size() == 64 &&
+			isLowerHex(state.requestedKey, 64) && (hostName.isUndefined() || hostName.isString()) &&
+			state.requestedHostName.size() <= PkiEnrollmentProtocol::MaximumHostnameSize &&
+			isPrintableAscii(state.requestedHostName);
+	}
+
 	const auto pendingRenewal = object->value(QStringLiteral("pendingRenewal"));
 	if (pendingRenewal.isUndefined() == false)
 	{
@@ -297,6 +333,29 @@ QByteArray PkiEnrollmentClientState::toJson() const
 	if (configurationHash.isEmpty() == false)
 	{
 		object[QStringLiteral("configurationHash")] = configurationHash;
+	}
+	if (installedSerial.isEmpty() == false || foreignCertificate)
+	{
+		QJsonObject installed;
+		if (installedSerial.isEmpty() == false)
+		{
+			installed[QStringLiteral("serial")] = installedSerial;
+			installed[QStringLiteral("hostName")] = installedHostName;
+		}
+		if (foreignCertificate)
+		{
+			installed[QStringLiteral("foreign")] = true;
+			if (foreignSerial.isEmpty() == false)
+			{
+				installed[QStringLiteral("foreignSerial")] = foreignSerial;
+			}
+		}
+		object[QStringLiteral("installed")] = installed;
+	}
+	if (requestedKey.isEmpty() == false)
+	{
+		object[QStringLiteral("requested")] =
+			QJsonObject{{QStringLiteral("key"), requestedKey}, {QStringLiteral("hostName"), requestedHostName}};
 	}
 
 	return QJsonDocument(object).toJson(QJsonDocument::Indented);

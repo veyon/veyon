@@ -724,6 +724,21 @@ private Q_SLOTS:
 		state.phase = State::Phase::Failed;
 		QCOMPARE(ConnectionSecurityStatus::enrollment(configuration, state, now).state.level, Level::Error);
 
+		// a cloned or renamed computer still presenting the certificate of the other one
+		state.foreignCertificate = true;
+		state.phase = State::Phase::Enrolling;
+		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
+		QCOMPARE(enrollment.state.level, Level::Warning);
+		QVERIFY(enrollment.state.text.contains(QStringLiteral("another computer")));
+		QVERIFY(enrollment.state.text.contains(state.lastError));
+		state.phase = State::Phase::Pending;
+		state.pendingReference = QStringLiteral("01234567");
+		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
+		QCOMPARE(enrollment.state.level, Level::Warning);
+		QVERIFY(enrollment.state.text.contains(QStringLiteral("another computer")));
+		state.pendingReference.clear();
+		state.foreignCertificate = false;
+
 		state.phase = State::Phase::Enrolled;
 		state.lastResult = State::Result::Issued;
 		state.lastContact = now.toSecsSinceEpoch();
