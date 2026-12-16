@@ -29,6 +29,8 @@ public:
 	static constexpr qsizetype MaximumErrorSize = 256;
 	static constexpr int MaximumAttempt = 64;
 	static constexpr int MaximumRenewalDenials = 2;
+	static constexpr qint64 MaximumMismatchSeconds = 365LL * 24 * 60 * 60;
+	static constexpr int MaximumMismatchSteps = 1000;
 	// file name of the state file; a function rather than a static data member, because MinGW imports
 	// static data members of exported classes from the DLL, which exports a constexpr one only if
 	// the DLL itself uses its address
@@ -110,6 +112,13 @@ public:
 	// the installed certificate is that of another computer: enrolling with a new key (for display)
 	bool foreignCertificate = false;
 	QString foreignSerial; // of that certificate
+	// a host name mismatch of the installed certificate that isn't decided yet (06-pki.md §10):
+	// the certificate (serial), the host name seen, the uptime it has lasted (summed over restarts,
+	// so that computers that run for less than the period at a time decide as well) and the steps
+	QString mismatchSerial;
+	QString mismatchHostName;
+	qint64 mismatchSeconds = 0; // 0..MaximumMismatchSeconds
+	int mismatchSteps = 0;		// 0..MaximumMismatchSteps
 	// the key of the last request sent (SHA-256 of its SPKI, hex) and the host name it was sent under:
 	// a certificate for that key is this client's, whoever completed its installation
 	QString requestedKey;

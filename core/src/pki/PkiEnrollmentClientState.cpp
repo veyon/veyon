@@ -250,6 +250,25 @@ std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const
 			isPrintableAscii(state.installedHostName) && (foreign.isUndefined() || foreign.isBool());
 	}
 
+	const auto mismatch = object->value(QStringLiteral("mismatch"));
+	if (mismatch.isUndefined() == false)
+	{
+		valid = valid && mismatch.isObject();
+		const auto mismatchObject = mismatch.toObject();
+		const auto serial = mismatchObject.value(QStringLiteral("serial"));
+		const auto hostName = mismatchObject.value(QStringLiteral("hostName"));
+		const auto seconds = integer(mismatchObject.value(QStringLiteral("seconds")), MaximumMismatchSeconds);
+		const auto steps = integer(mismatchObject.value(QStringLiteral("steps")), MaximumMismatchSteps);
+		state.mismatchSerial = serial.toString();
+		state.mismatchHostName = hostName.toString();
+		state.mismatchSeconds = seconds.value_or(0);
+		state.mismatchSteps = int(steps.value_or(0));
+		valid = valid && mismatchObject.size() <= 4 && serial.isString() && state.mismatchSerial.isEmpty() == false &&
+			isLowerHex(state.mismatchSerial, 64) && (hostName.isUndefined() || hostName.isString()) &&
+			state.mismatchHostName.size() <= PkiEnrollmentProtocol::MaximumHostnameSize &&
+			isPrintableAscii(state.mismatchHostName) && seconds.has_value() && steps.has_value();
+	}
+
 	const auto requested = object->value(QStringLiteral("requested"));
 	if (requested.isUndefined() == false)
 	{
@@ -351,6 +370,13 @@ QByteArray PkiEnrollmentClientState::toJson() const
 			}
 		}
 		object[QStringLiteral("installed")] = installed;
+	}
+	if (mismatchSerial.isEmpty() == false)
+	{
+		object[QStringLiteral("mismatch")] = QJsonObject{{QStringLiteral("serial"), mismatchSerial},
+														 {QStringLiteral("hostName"), mismatchHostName},
+														 {QStringLiteral("seconds"), mismatchSeconds},
+														 {QStringLiteral("steps"), mismatchSteps}};
 	}
 	if (requestedKey.isEmpty() == false)
 	{

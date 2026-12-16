@@ -14,6 +14,7 @@
 #include "TlsDefaultHostCertificate.h"
 
 #include <functional>
+#include <optional>
 
 class QLockFile;
 
@@ -47,7 +48,8 @@ class PrivateKey;
 //   replaced with a new key: for a certificate installed by this client the host name recorded at
 //   installation decides (isSameHostName() with the current host name or FQDN), never the names of
 //   the certificate; for one without record its names (isCertificateForHost()). Either only if the
-//   mismatch lasts ForeignCertificateSteps steps and ForeignCertificateSeconds; unknown host names
+//   mismatch lasts ForeignCertificateSteps steps and ForeignCertificateSeconds of uptime (summed over
+//   restarts in enrollment.json, for the same certificate and host name); unknown host names
 //   (isUnknownHostName()) decide nothing and are never recorded.
 //
 // - One step at a time per computer: step() holds enrollment.json.lock (QLockFile next to enrollment.json)
@@ -66,6 +68,9 @@ public:
 	static constexpr qint64 ClockSkewCheckSeconds = 60 * 60;
 	static constexpr qint64 NetworkBackoffMinimumSeconds = 60;
 	static constexpr qint64 NetworkBackoffMaximumSeconds = 15 * 60;
+	// steps while a host name mismatch is undecided: its uptime is summed over the steps, so a
+	// computer that runs for less than EnrolledCheckSeconds at a time decides as well
+	static constexpr qint64 MismatchCheckSeconds = 15 * 60;
 	static constexpr qint64 ClosedBackoffMaximumSeconds = 60 * 60;
 	static constexpr qint64 DeniedBackoffMinimumSeconds = 15 * 60;
 	static constexpr int ForeignCertificateSteps = 3;
@@ -184,6 +189,7 @@ private:
 		std::optional<Veyon::Crypto::Certificate> leaf = {};
 		QDateTime nextCheck = {};
 		bool foreignUndecided = false; // whether it is another computer's isn't decided yet
+		bool foreignMismatch = false;  // undecided because of a mismatch (not an unknown host name)
 		bool requestInstalled = false; // the certificate of the last request is installed
 	};
 
@@ -212,10 +218,12 @@ private:
 	enum class ForeignCheck {
 		NotForeign,
 		Foreign,
-		Undecided,
+		Undecided, // no usable host name
+		Mismatch,  // a mismatch that hasn't lasted long enough yet
 	};
 	ForeignCheck checkForeignCertificate(const Veyon::Crypto::Certificate& leaf, bool wasForeign);
-	bool isPersistentMismatch(const QString& serial);
+	bool isPersistentMismatch(const QString& serial, const QString& hostName);
+	void clearMismatch();
 	QStringList knownHostNames(const TlsDefaultHostCertificate::HostIdentity& identity) const;
 	void rememberRequest(const Veyon::Crypto::PrivateKey& key, const QString& hostName);
 	QString currentHostName() const;
@@ -251,10 +259,8 @@ private:
 	bool m_hasState = false;
 	QByteArray m_localChain;			// CA host: issued, not installed yet (install() failed)
 	QString m_foreignCertificateLogged; // serial of an installed certificate of another computer, logged once
-	// an installed certificate without record whose names don't fit this computer: since when, how often
-	QString m_foreignCandidate;
-	qint64 m_foreignCandidateSince = 0; // monotonicClock()
-	int m_foreignCandidateSteps = 0;
+	// the last step of this process that saw the mismatch in the state (monotonicClock())
+	std::optional<qint64> m_mismatchSeenAt;
 	QByteArray m_fileJson;	 // content of enrollment.json as last read or written
 	QByteArray m_failedJson; // last state that could not be written
 	bool m_stateFileWarningLogged = false;

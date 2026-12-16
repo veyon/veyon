@@ -561,7 +561,8 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 	wasForeign = wasForeign && foreignSerial == normalizedSerial(*leaf);
 
 	const auto foreign = checkForeignCertificate(*leaf, wasForeign);
-	installed.foreignUndecided = foreign == ForeignCheck::Undecided;
+	installed.foreignUndecided = foreign == ForeignCheck::Undecided || foreign == ForeignCheck::Mismatch;
+	installed.foreignMismatch = foreign == ForeignCheck::Mismatch;
 	if (foreign == ForeignCheck::Foreign)
 	{
 		const auto serial = normalizedSerial(*leaf);
@@ -573,6 +574,7 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 		}
 		m_state.foreignCertificate = true;
 		m_state.foreignSerial = serial;
+		clearMismatch();
 		return installed;
 	}
 
@@ -595,10 +597,12 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 	const auto renewal = renewalTime(*leaf, TlsConfiguration::enrollmentRenewBeforeDays(configuration));
 	if (now >= renewal)
 	{
-		if (installed.foreignUndecided && isRecorded(*leaf) == false)
+		if (installed.foreignMismatch || (installed.foreignUndecided && isRecorded(*leaf) == false))
 		{
-			// a renewal would be recorded under the current host name, maybe a clone's: not before
-			// it is decided
+			// not before it is decided whether the certificate is another computer's: a clone's
+			// renewal would supersede the certificate of the computer it was cloned from, and one
+			// without record would be recorded under the clone's name; only an unknown host name
+			// (e.g. "localhost" for good) doesn't hold up the renewal of a recorded certificate
 			installed.action = Action::None;
 			installed.nextCheck = now.addSecs(NetworkBackoffMaximumSeconds);
 			return installed;
@@ -608,7 +612,8 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 	}
 
 	installed.action = Action::None;
-	installed.nextCheck = std::min(renewal, now.addSecs(EnrolledCheckSeconds));
+	installed.nextCheck =
+		std::min(renewal, now.addSecs(installed.foreignMismatch ? MismatchCheckSeconds : EnrolledCheckSeconds));
 	return installed;
 }
 
@@ -1406,7 +1411,7 @@ PkiEnrollmentClient::ForeignCheck PkiEnrollmentClient::checkForeignCertificate(c
 	// a mismatch makes a certificate foreign only once it has lasted; one found foreign earlier
 	// (enrollment.json, also before a restart) stays foreign while the mismatch holds
 	const auto mismatch = [&]() {
-		return wasForeign || isPersistentMismatch(serial) ? ForeignCheck::Foreign : ForeignCheck::Undecided;
+		return wasForeign || isPersistentMismatch(serial, hostNames.isEmpty() ? QString{} : hostNames.constFirst()) ? ForeignCheck::Foreign : ForeignCheck::Mismatch;
 	};
 
 	// installed by this client: only a change of the host name counts, never the names and addresses
@@ -1423,7 +1428,7 @@ PkiEnrollmentClient::ForeignCheck PkiEnrollmentClient::checkForeignCertificate(c
 		{
 			if (isSameHostName(hostName, m_state.installedHostName))
 			{
-				m_foreignCandidate.clear();
+				clearMismatch();
 				return ForeignCheck::NotForeign;
 			}
 		}
@@ -1441,7 +1446,7 @@ PkiEnrollmentClient::ForeignCheck PkiEnrollmentClient::checkForeignCertificate(c
 	}
 	if (isCertificateForHost(leaf, identity))
 	{
-		m_foreignCandidate.clear();
+		clearMismatch();
 		if (hostNames.isEmpty() == false)
 		{
 			m_state.installedSerial = serial;
@@ -1455,19 +1460,48 @@ PkiEnrollmentClient::ForeignCheck PkiEnrollmentClient::checkForeignCertificate(c
 
 
 
-bool PkiEnrollmentClient::isPersistentMismatch(const QString& serial)
+bool PkiEnrollmentClient::isPersistentMismatch(const QString& serial, const QString& hostName)
 {
+	// the uptime between the steps of this process that saw the mismatch, summed over restarts in
+	// enrollment.json (a computer running for less than the period at a time decides as well); a
+	// monotonic clock: setting the clock (NTP after boot) doesn't shorten the period
 	const auto now = m_dependencies.monotonicClock();
-	if (m_foreignCandidate != serial)
+	// the host name by its first label (isSameHostName()): the domain arriving later (DHCP)
+	// doesn't start it again
+	if (m_state.mismatchSerial != serial || isSameHostName(m_state.mismatchHostName, hostName) == false)
 	{
-		m_foreignCandidate = serial;
-		m_foreignCandidateSince = now;
-		m_foreignCandidateSteps = 0;
+		m_state.mismatchSerial = serial;
+		m_state.mismatchHostName = hostName;
+		m_state.mismatchSeconds = 0;
+		m_state.mismatchSteps = 0;
+		m_mismatchSeenAt = now;
 	}
-	++m_foreignCandidateSteps;
-	// a monotonic clock: setting the clock (NTP after boot) doesn't shorten the period
-	return m_foreignCandidateSteps >= ForeignCertificateSteps &&
-		now - m_foreignCandidateSince >= ForeignCertificateSeconds * 1000;
+	else if (m_mismatchSeenAt.has_value() == false || now < *m_mismatchSeenAt)
+	{
+		// first step of this process: the time before it isn't known to be uptime with the mismatch
+		m_mismatchSeenAt = now;
+	}
+	else
+	{
+		const auto seconds = (now - *m_mismatchSeenAt) / 1000;
+		m_state.mismatchSeconds = qMin(m_state.mismatchSeconds + seconds, State::MaximumMismatchSeconds);
+		// whole seconds only: the remainder counts towards the next step
+		*m_mismatchSeenAt += seconds * 1000;
+	}
+	m_state.mismatchSteps = qMin(m_state.mismatchSteps + 1, State::MaximumMismatchSteps);
+
+	return m_state.mismatchSteps >= ForeignCertificateSteps && m_state.mismatchSeconds >= ForeignCertificateSeconds;
+}
+
+
+
+void PkiEnrollmentClient::clearMismatch()
+{
+	m_state.mismatchSerial.clear();
+	m_state.mismatchHostName.clear();
+	m_state.mismatchSeconds = 0;
+	m_state.mismatchSteps = 0;
+	m_mismatchSeenAt.reset();
 }
 
 
@@ -1533,7 +1567,7 @@ void PkiEnrollmentClient::recordInstalled(const Certificate& leaf)
 	m_state.installedSerial = normalizedSerial(leaf);
 	m_state.foreignCertificate = false;
 	m_state.foreignSerial.clear();
-	m_foreignCandidate.clear();
+	clearMismatch();
 }
 
 
