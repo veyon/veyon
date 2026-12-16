@@ -51,7 +51,8 @@ if(WITH_TESTS)
 
 	# enrollment client (06-pki.md §10, WP11e): state machine against a fake server, switch-over of
 	# key and certificate, and the HTTP client against a loopback TLS server
-	add_executable(PkiEnrollmentClientTest PkiEnrollmentClientTest.cpp MemorySecretStorage.h PkiTestCertificates.h)
+	add_executable(PkiEnrollmentClientTest PkiEnrollmentClientTest.cpp CertificateDirectoryTestEnvironment.h
+		MemorySecretStorage.h PkiTestCertificates.h)
 	set_default_target_properties(PkiEnrollmentClientTest)
 	target_compile_definitions(PkiEnrollmentClientTest PRIVATE OPENSSL_API_COMPAT=10101)
 	target_link_libraries(PkiEnrollmentClientTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core OpenSSL::Crypto)
@@ -65,7 +66,8 @@ if(WITH_TESTS)
 
 	if(WITH_PKI_SERVER)
 		# end to end: enrollment client against the enrollment server and PkiAuthority (WP11d)
-		add_executable(PkiEnrollmentClientServerTest PkiEnrollmentClientServerTest.cpp MemorySecretStorage.h)
+		add_executable(PkiEnrollmentClientServerTest PkiEnrollmentClientServerTest.cpp
+			CertificateDirectoryTestEnvironment.h MemorySecretStorage.h)
 		set_default_target_properties(PkiEnrollmentClientServerTest)
 		target_link_libraries(PkiEnrollmentClientServerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-server)
 		add_test(NAME PkiEnrollmentClientServerTest COMMAND PkiEnrollmentClientServerTest)

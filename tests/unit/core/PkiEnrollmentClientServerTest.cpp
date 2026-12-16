@@ -5,6 +5,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "CertificateDirectoryTestEnvironment.h"
 #include "Configuration/JsonStore.h"
 #include "MemorySecretStorage.h"
 #include "PkiAuthority.h"
@@ -184,8 +185,11 @@ private Q_SLOTS:
 	{
 		QVERIFY(m_directory.isValid());
 		// see PkiEnrollmentClientTest
+		CertificateDirectoryTestEnvironment::prepare();
 		if (State{}.save(m_directory.filePath(QStringLiteral("probe.json"))) == false)
 		{
+			QVERIFY2(CertificateDirectoryTestEnvironment::refusesTemporaryDirectories(),
+					 "the certificate directory checks refuse the temporary directory");
 			QSKIP("the certificate directory checks refuse the temporary directory (untrusted root directory)");
 		}
 	}
