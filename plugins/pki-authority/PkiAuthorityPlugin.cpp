@@ -1,0 +1,1339 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QFile>
+#include <QJsonDocument>
+#include <QTextStream>
+
+#include "PkiAuthorityPlugin.h"
+#include "PkiLocalAuthority.h"
+#include "SecretInputOutput.h"
+#include "VeyonConfiguration.h"
+#include "pki/TlsConfiguration.h"
+#include "pki/TlsPeerVerifier.h"
+#include "pki/TlsPinCollector.h"
+
+#include <algorithm>
+#include <cstdio>
+
+
+static constexpr int SpkiPrefixLength = 16;
+
+
+
+PkiAuthorityPlugin::PkiAuthorityPlugin(QObject* parent) :
+	PkiAuthorityPlugin(PkiAuthority::Clock{}, parent)
+{
+}
+
+
+
+PkiAuthorityPlugin::PkiAuthorityPlugin(PkiAuthority::Clock clock, QObject* parent) :
+	QObject(parent),
+	// second line of defence behind PluginManager::isLoadableInComponent() (06-pki.md §1)
+	m_enabled(VeyonCore::instance() != nullptr && (VeyonCore::component() == VeyonCore::Component::CLI || VeyonCore::component() == VeyonCore::Component::Configurator)),
+	m_clock(clock),
+	m_commands({
+		{QStringLiteral("ca"), tr("Create, show, back up and restore the certificate authority")},
+		{QStringLiteral("bundle"), tr("Create and import trust bundles")},
+		{QStringLiteral("enrollment"), tr("Open, close and show the enrollment window")},
+		{QStringLiteral("policy"), tr("Show and set the enrollment policy (Auto, Approve, Closed)")},
+		{QStringLiteral("token"), tr("Revoke all enrollment tokens")},
+		{QStringLiteral("requests"), tr("List, approve and deny enrollment requests")},
+		{QStringLiteral("issued"), tr("List the issued certificates")},
+		{QStringLiteral("reset-host"), tr("Pre-approve the next enrollment request of a reinstalled computer")},
+		{QStringLiteral("revoke"), tr("Revoke a certificate or all certificates of a computer")},
+	}),
+	m_operations(clock),
+	m_passphraseReader(&SecretInputOutput::readPassphrase)
+{
+	if (m_enabled == false && VeyonCore::instance())
+	{
+		vWarning() << "the authority plugin must not be loaded in this component";
+	}
+}
+
+
+
+QStringList PkiAuthorityPlugin::commands() const
+{
+	return m_enabled ? m_commands.keys() : QStringList{};
+}
+
+
+
+QString PkiAuthorityPlugin::commandHelp(const QString& command) const
+{
+	return m_commands.value(command);
+}
+
+
+
+int PkiAuthorityPlugin::exitCode(RunResult result) const
+{
+	// 09-ui.md §8, the same codes as the pki plugin
+	switch (result)
+	{
+	case Successful:
+	case NoResult: return 0;
+	case InvalidArguments:
+	case NotEnoughArguments:
+	case EmptyCommand:
+	case InvalidCommand: return 2;
+	case InsufficientPrivileges: return 3;
+	case NotCaHost: return 4;
+	case Unreachable: return 5;
+	default: break;
+	}
+
+	return 1;
+}
+
+
+
+QList<ConnectionSecurityExtension::Tab> PkiAuthorityPlugin::createTabs(QWidget* parent, bool privileged)
+{
+	Q_UNUSED(parent)
+	Q_UNUSED(privileged)
+	return {};
+}
+
+
+
+bool PkiAuthorityPlugin::runTrustSetupWizard(QWidget* parent)
+{
+	Q_UNUSED(parent)
+	return false;
+}
+
+
+
+std::optional<QStringList> PkiAuthorityPlugin::issuedHostNames()
+{
+	if (m_enabled == false || PkiAuthorityOperations::checkCaHost().isOk() == false)
+	{
+		return std::nullopt;
+	}
+
+	const auto log = m_operations.authority().issueLog();
+	if (log.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	const auto now = m_operations.now().toSecsSinceEpoch();
+	QStringList names;
+	for (const auto& entry : log->entries())
+	{
+		if (entry.state != PkiIssueLogEntry::State::Issued || entry.notAfter <= now)
+		{
+			continue;
+		}
+		// the first name of the certificate, the one clients connect to
+		const auto name = entry.dnsNames.isEmpty() ? entry.ipAddresses.value(0) : entry.dnsNames.constFirst();
+		if (name.isEmpty() == false && names.contains(name) == false)
+		{
+			names.append(name);
+		}
+	}
+
+	return names;
+}
+
+
+
+PkiEnrollmentClient::LocalAuthority* PkiAuthorityPlugin::localAuthority()
+{
+	if (m_enabled == false)
+	{
+		return nullptr;
+	}
+
+	const auto isCaHost = TlsConfiguration::isCaHost();
+	if (isCaHost.has_value() == false || *isCaHost == false)
+	{
+		return nullptr;
+	}
+
+	if (m_localAuthority == nullptr)
+	{
+		m_localAuthority = std::make_unique<PkiLocalAuthority>(m_clock);
+	}
+
+	return m_localAuthority.get();
+}
+
+
+
+QList<ConnectionSecurityExtension::StatusRow> PkiAuthorityPlugin::caStatusRows()
+{
+	return {};
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_help(const QStringList& arguments)
+{
+	const auto command = arguments.value(0);
+	const auto module = commandLineModuleName();
+	const auto passphraseFile = QStringLiteral("--passphrase-file");
+
+	if (command == QLatin1String("ca"))
+	{
+		printUsage(module, command, {{QStringLiteral("create"), {}}, {tr("NAME"), QStringLiteral("--name")}, {tr("FILE"), QStringLiteral("--backup")}},
+				   {{tr("ORGANIZATION"), QStringLiteral("--organization")},
+					{QStringLiteral("https://<%1>:<%2>").arg(tr("HOST"), tr("PORT")), QStringLiteral("--url")},
+					{QStringLiteral("Auto|Approve"), QStringLiteral("--policy")},
+					{tr("FILE"), passphraseFile}});
+		printUsage(module, command, {{QStringLiteral("show"), {}}});
+		printUsage(module, command, {{tr("FILE"), QStringLiteral("export-key")}},
+				   {{QStringLiteral("--with-issue-log"), {}}, {tr("FILE"), passphraseFile}});
+		printUsage(module, command, {{tr("FILE"), QStringLiteral("import-key")}}, {{tr("FILE"), passphraseFile}});
+		printDescription(tr("\"ca create\" makes this computer the certificate authority (CA) of the classroom "
+							"network. The CA key is written to the encrypted backup file and verified before "
+							"anything is stored; keep the backup and its passphrase in a safe place, without it "
+							"all computers have to enroll again when this computer is lost. Afterwards this "
+							"computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. "
+							"\"ca export-key\" writes a further verified backup, \"ca import-key\" restores a backup "
+							"on a computer without CA. The passphrase is read from the terminal (without echo) or "
+							"from the first line of the passphrase file, which must not be readable by other users. "
+							"Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not "
+							"the CA host."));
+		return NoResult;
+	}
+	if (command == QLatin1String("bundle"))
+	{
+		printUsage(module, command, {{QStringLiteral("create"), {}}},
+				   {{tr("FILE"), QStringLiteral("--out")}, {QStringLiteral("--with-modes"), {}}});
+		printUsage(module, command, {{tr("FILE"), QStringLiteral("import")}}, {{QStringLiteral("--yes"), {}}});
+		printDescription(tr("\"bundle create\" writes the trust bundle for the current enrollment window "
+							"(default file name %1): the CA certificates, the enrollment address and an enrollment "
+							"token, which is valid while the window is open. The file is readable by the current "
+							"user only; it is a secret like a password. --with-modes adds the TLS modes of this "
+							"computer. \"bundle import\" shows the CA and asks before applying a bundle to this "
+							"computer (--yes for unattended use).")
+							 .arg(QLatin1String(PkiAuthorityOperations::DefaultBundleFileName)));
+		return NoResult;
+	}
+	if (command == QLatin1String("enrollment"))
+	{
+		printUsage(module, command, {{QStringLiteral("open"), {}}}, {{QStringLiteral("1-168"), QStringLiteral("--hours")}});
+		printUsage(module, command, {{QStringLiteral("close"), {}}});
+		printUsage(module, command, {{QStringLiteral("status"), {}}});
+		printDescription(tr("While the enrollment window is open (default 24 hours), computers with a trust "
+							"bundle can request their certificates."));
+		return NoResult;
+	}
+	if (command == QLatin1String("policy"))
+	{
+		printUsage(module, command, {{QStringLiteral("show"), {}}});
+		printUsage(module, command, {{QStringLiteral("Auto|Approve|Closed"), QStringLiteral("set")}});
+		printDescription(tr("Auto issues certificates to known computers right away, Approve waits for an "
+							"administrator, Closed refuses all new requests (renewals continue)."));
+		return NoResult;
+	}
+	if (command == QLatin1String("token"))
+	{
+		printUsage(module, command, {{QStringLiteral("revoke-all"), {}}});
+		printDescription(tr("Makes every trust bundle created so far useless for enrollment."));
+		return NoResult;
+	}
+	if (command == QLatin1String("requests"))
+	{
+		printUsage(module, command, {{QStringLiteral("list"), {}}}, {{QStringLiteral("--all"), {}}});
+		printUsage(module, command, {{tr("NUMBER"), QStringLiteral("approve")}},
+				   {{tr("NAME"), QStringLiteral("--dns")}, {tr("ADDRESS"), QStringLiteral("--ip")}});
+		printUsage(module, command, {{tr("NUMBER"), QStringLiteral("deny")}});
+		printDescription(tr("Names claimed by unknown computers are unverified: compare the key fingerprint with "
+							"the one shown on the computer before approving. --dns and --ip replace the names of "
+							"the certificate (repeatable)."));
+		return NoResult;
+	}
+	if (command == QLatin1String("issued"))
+	{
+		printUsage(module, command, {{QStringLiteral("list"), {}}},
+				   {{QStringLiteral("issued|superseded|revoked"), QStringLiteral("--state")}, {QStringLiteral("--csv"), {}}});
+		return NoResult;
+	}
+	if (command == QLatin1String("reset-host"))
+	{
+		printUsage(module, command, {{tr("NAME"), {}}});
+		printDescription(tr("Issues the next certificate request for this name within 24 hours without "
+							"approval, e.g. after reinstalling the computer."));
+		return NoResult;
+	}
+	if (command == QLatin1String("revoke"))
+	{
+		printUsage(module, command, {{QStringLiteral("<%1|%2>").arg(tr("SERIAL"), tr("NAME")), {}}});
+		printDescription(tr("Revokes a certificate (serial of the issue log) or all certificates of a computer "
+							"and adds them to TLS/RevokedSerials. Distribute the configuration afterwards."));
+		return NoResult;
+	}
+
+	error(tr("Please specify the command to display help for."));
+	return NoResult;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_ca(const QStringList& arguments)
+{
+	const auto subCommand = arguments.value(0);
+	if (subCommand == QLatin1String("create"))
+	{
+		return createCa(arguments.mid(1));
+	}
+	if (subCommand == QLatin1String("show") && arguments.size() == 1)
+	{
+		return showCa();
+	}
+	if (subCommand == QLatin1String("export-key"))
+	{
+		return exportCaKey(arguments.mid(1));
+	}
+	if (subCommand == QLatin1String("import-key"))
+	{
+		return importCaKey(arguments.mid(1));
+	}
+
+	return subCommand.isEmpty() ? NotEnoughArguments : InvalidCommand;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_bundle(const QStringList& arguments)
+{
+	const auto subCommand = arguments.value(0);
+	if (subCommand == QLatin1String("create"))
+	{
+		return createBundle(arguments.mid(1));
+	}
+	if (subCommand == QLatin1String("import"))
+	{
+		return importBundle(arguments.mid(1));
+	}
+
+	return subCommand.isEmpty() ? NotEnoughArguments : InvalidCommand;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_enrollment(const QStringList& arguments)
+{
+	const auto subCommand = arguments.value(0);
+	if (subCommand == QLatin1String("status") && arguments.size() == 1)
+	{
+		return enrollmentStatus();
+	}
+	if (subCommand == QLatin1String("close") && arguments.size() == 1)
+	{
+		const auto check = checked(PkiAuthorityOperations::checkCaHost());
+		if (check != Successful)
+		{
+			return check;
+		}
+		const auto closed = result(m_operations.setEnrollmentWindow(0));
+		if (closed == Successful)
+		{
+			print(tr("The enrollment window is closed."));
+		}
+		return closed;
+	}
+	if (subCommand == QLatin1String("open"))
+	{
+		const auto options = parseOptions(arguments.mid(1), {QStringLiteral("--hours")}, {});
+		if (options.has_value() == false)
+		{
+			return InvalidArguments;
+		}
+		if (options->positional.isEmpty() == false || options->values.value(QStringLiteral("--hours")).size() > 1)
+		{
+			return InvalidArguments;
+		}
+		auto hours = PkiAuthorityOperations::DefaultWindowHours;
+		if (options->values.contains(QStringLiteral("--hours")))
+		{
+			bool ok = false;
+			hours = options->values.value(QStringLiteral("--hours")).constFirst().toInt(&ok);
+			if (ok == false || hours < PkiAuthorityOperations::MinimumWindowHours ||
+				hours > PkiAuthorityOperations::MaximumWindowHours)
+			{
+				error(tr("The enrollment window can be opened for %1 to %2 hours.")
+						  .arg(PkiAuthorityOperations::MinimumWindowHours)
+						  .arg(PkiAuthorityOperations::MaximumWindowHours));
+				return InvalidArguments;
+			}
+		}
+		const auto check = checked(PkiAuthorityOperations::checkCaHost());
+		if (check != Successful)
+		{
+			return check;
+		}
+		const auto opened = result(m_operations.setEnrollmentWindow(hours));
+		if (opened == Successful)
+		{
+			const auto state = m_operations.authority().state();
+			print(tr("The enrollment window is open until %1.").arg(dateTime(state.has_value() ? state->openUntil : 0)));
+		}
+		return opened;
+	}
+
+	return subCommand.isEmpty() ? NotEnoughArguments : InvalidCommand;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_policy(const QStringList& arguments)
+{
+	const auto subCommand = arguments.value(0);
+	if (subCommand == QLatin1String("show") && arguments.size() == 1)
+	{
+		const auto check = checked(PkiAuthorityOperations::checkCaHost());
+		if (check != Successful)
+		{
+			return check;
+		}
+		const auto state = m_operations.authority().state();
+		if (state.has_value() == false)
+		{
+			error(m_operations.authority().lastError());
+			return Failed;
+		}
+		print(PkiState::policyName(state->policy));
+		return NoResult;
+	}
+	if (subCommand == QLatin1String("set"))
+	{
+		if (arguments.size() != 2)
+		{
+			return arguments.size() < 2 ? NotEnoughArguments : InvalidArguments;
+		}
+		const auto policy = policyFromName(arguments.at(1));
+		if (policy.has_value() == false)
+		{
+			error(tr("Invalid policy \"%1\": use Auto, Approve or Closed.").arg(TlsPinCollector::printable(arguments.at(1))));
+			return InvalidArguments;
+		}
+		const auto check = checked(PkiAuthorityOperations::checkCaHost());
+		if (check != Successful)
+		{
+			return check;
+		}
+		return result(m_operations.setPolicy(*policy));
+	}
+
+	return subCommand.isEmpty() ? NotEnoughArguments : InvalidCommand;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_token(const QStringList& arguments)
+{
+	if (arguments != QStringList{QStringLiteral("revoke-all")})
+	{
+		return arguments.isEmpty() ? NotEnoughArguments : InvalidCommand;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto revoked = result(m_operations.revokeAllTokens());
+	if (revoked == Successful)
+	{
+		print(tr("All trust bundles created so far are no longer valid for enrollment. Create a new bundle for "
+				 "computers which still have to enroll."));
+	}
+	return revoked;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_requests(const QStringList& arguments)
+{
+	const auto subCommand = arguments.value(0);
+	if (subCommand == QLatin1String("list"))
+	{
+		return listRequests(arguments.mid(1));
+	}
+	if (subCommand == QLatin1String("approve"))
+	{
+		return approveRequest(arguments.mid(1));
+	}
+	if (subCommand == QLatin1String("deny"))
+	{
+		return denyRequest(arguments.mid(1));
+	}
+
+	return subCommand.isEmpty() ? NotEnoughArguments : InvalidCommand;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_issued(const QStringList& arguments)
+{
+	if (arguments.value(0) != QLatin1String("list"))
+	{
+		return arguments.isEmpty() ? NotEnoughArguments : InvalidCommand;
+	}
+
+	const auto options = parseOptions(arguments.mid(1), {QStringLiteral("--state")}, {QStringLiteral("--csv")});
+	if (options.has_value() == false || options->positional.isEmpty() == false ||
+		options->values.value(QStringLiteral("--state")).size() > 1)
+	{
+		return InvalidArguments;
+	}
+
+	std::optional<PkiIssueLogEntry::State> stateFilter;
+	if (options->values.contains(QStringLiteral("--state")))
+	{
+		const auto stateName = options->values.value(QStringLiteral("--state")).constFirst();
+		for (const auto state : {PkiIssueLogEntry::State::Issued, PkiIssueLogEntry::State::Superseded, PkiIssueLogEntry::State::Revoked})
+		{
+			if (PkiIssueLogEntry::stateName(state) == stateName)
+			{
+				stateFilter = state;
+			}
+		}
+		if (stateFilter.has_value() == false)
+		{
+			error(tr("Invalid state \"%1\": use issued, superseded or revoked.").arg(TlsPinCollector::printable(stateName)));
+			return InvalidArguments;
+		}
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto log = m_operations.authority().issueLog();
+	if (log.has_value() == false)
+	{
+		error(m_operations.authority().lastError());
+		return Failed;
+	}
+
+	const auto csv = options->flags.contains(QStringLiteral("--csv"));
+	const TableHeader header{tr("Serial"), tr("Names"), tr("State"), tr("Valid until"), tr("Issued"), tr("Approver"),
+							 tr("Name source"), tr("Source address"), tr("Key fingerprint")};
+
+	TableRows rows;
+	for (auto it = log->entries().crbegin(); it != log->entries().crend(); ++it)
+	{
+		const auto& entry = *it;
+		if (stateFilter.has_value() && entry.state != *stateFilter)
+		{
+			continue;
+		}
+		rows.append({entry.serial, (entry.dnsNames + entry.ipAddresses).join(QLatin1Char(' ')),
+					 PkiIssueLogEntry::stateName(entry.state), dateTime(entry.notAfter), dateTime(entry.issuedAt),
+					 TlsPinCollector::printable(entry.approver), PkiIssueLogEntry::nameSourceName(entry.nameSource),
+					 entry.sourceAddress, csv ? entry.spki : entry.spki.left(SpkiPrefixLength)});
+	}
+
+	if (csv)
+	{
+		// RFC 4180; a leading =, +, - or @ is quoted with ' so spreadsheets don't evaluate it
+		const auto field = [](QString value) {
+			if (value.startsWith(QLatin1Char('=')) || value.startsWith(QLatin1Char('+')) ||
+				value.startsWith(QLatin1Char('-')) || value.startsWith(QLatin1Char('@')))
+			{
+				value.prepend(QLatin1Char('\''));
+			}
+			return QStringLiteral("\"%1\"").arg(value.replace(QLatin1Char('"'), QStringLiteral("\"\"")));
+		};
+		QStringList fields;
+		for (const auto& title : header)
+		{
+			fields.append(field(title));
+		}
+		print(fields.join(QLatin1Char(',')));
+		for (const auto& row : std::as_const(rows))
+		{
+			fields.clear();
+			for (const auto& cell : row)
+			{
+				fields.append(field(cell));
+			}
+			print(fields.join(QLatin1Char(',')));
+		}
+		return NoResult;
+	}
+
+	printTable({header, rows});
+	return NoResult;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_reset_host(const QStringList& arguments)
+{
+	if (arguments.size() != 1)
+	{
+		return arguments.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto reset = result(m_operations.resetHost(arguments.constFirst()));
+	if (reset == Successful)
+	{
+		print(tr("The next certificate request of %1 within 24 hours is issued without approval.")
+				  .arg(TlsPeerVerifier::normalizedHost(arguments.constFirst())));
+	}
+	return reset;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_revoke(const QStringList& arguments)
+{
+	if (arguments.size() != 1)
+	{
+		return arguments.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	QStringList revokedSerials;
+	const auto revoked = result(m_operations.revoke(arguments.constFirst(), &revokedSerials));
+	if (revoked == Successful)
+	{
+		if (revokedSerials.isEmpty())
+		{
+			print(tr("The certificates were revoked already."));
+		}
+		printRevokedSerials(revokedSerials);
+	}
+	return revoked;
+}
+
+
+
+std::optional<PkiAuthorityPlugin::Options> PkiAuthorityPlugin::parseOptions(const QStringList& arguments,
+																			const QStringList& valueOptions,
+																			const QStringList& flagOptions)
+{
+	Options options;
+	for (int index = 0; index < arguments.size(); ++index)
+	{
+		const auto& argument = arguments.at(index);
+		if (argument.startsWith(QLatin1String("--")) == false)
+		{
+			options.positional.append(argument);
+			continue;
+		}
+
+		const auto separator = argument.indexOf(QLatin1Char('='));
+		const auto name = separator > 0 ? argument.left(separator) : argument;
+		if (valueOptions.contains(name))
+		{
+			if (separator < 0 && index + 1 >= arguments.size())
+			{
+				error(tr("Option %1 requires a value.").arg(name));
+				return std::nullopt;
+			}
+			options.values[name].append(separator > 0 ? argument.mid(separator + 1) : arguments.at(++index));
+		}
+		else if (flagOptions.contains(argument))
+		{
+			options.flags.append(argument);
+		}
+		else
+		{
+			error(tr("Unknown option %1").arg(TlsPinCollector::printable(argument)));
+			return std::nullopt;
+		}
+	}
+
+	return options;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::result(const PkiAuthorityOperations::Result& result)
+{
+	switch (result.status)
+	{
+	case PkiAuthorityOperations::Status::Ok: return Successful;
+	case PkiAuthorityOperations::Status::Failed:
+		error(result.error);
+		return Failed;
+	case PkiAuthorityOperations::Status::InvalidArguments:
+		error(result.error);
+		return InvalidArguments;
+	case PkiAuthorityOperations::Status::InsufficientPrivileges:
+		error(result.error);
+		return InsufficientPrivileges;
+	case PkiAuthorityOperations::Status::NotCaHost:
+		error(result.error);
+		return NotCaHost;
+	}
+
+	return Failed;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::checked(const PkiAuthorityOperations::Result& check)
+{
+	if (m_enabled == false)
+	{
+		return Failed;
+	}
+
+	return result(check);
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::createCa(const QStringList& arguments)
+{
+	const auto options = parseOptions(arguments,
+									  {QStringLiteral("--name"), QStringLiteral("--organization"), QStringLiteral("--backup"),
+									   QStringLiteral("--url"), QStringLiteral("--policy"), QStringLiteral("--passphrase-file")},
+									  {});
+	if (options.has_value() == false || options->positional.isEmpty() == false)
+	{
+		return InvalidArguments;
+	}
+	for (const auto& values : options->values)
+	{
+		if (values.size() > 1)
+		{
+			return InvalidArguments;
+		}
+	}
+
+	const auto value = [&options](const char* name) {
+		return options->values.value(QLatin1String(name)).value(0);
+	};
+
+	const auto name = value("--name");
+	const auto backupFile = value("--backup");
+	if (name.isEmpty() || backupFile.isEmpty())
+	{
+		error(tr("--name and --backup are required: the CA is created only with a verified backup of its key."));
+		return NotEnoughArguments;
+	}
+
+	auto policy = PkiState::Policy::Auto;
+	if (options->values.contains(QStringLiteral("--policy")))
+	{
+		const auto parsed = policyFromName(value("--policy"));
+		if (parsed.has_value() == false || *parsed == PkiState::Policy::Closed)
+		{
+			error(tr("Invalid policy \"%1\": use Auto or Approve.").arg(TlsPinCollector::printable(value("--policy"))));
+			return InvalidArguments;
+		}
+		policy = *parsed;
+	}
+
+	const auto url = options->values.contains(QStringLiteral("--url")) ? value("--url") : PkiAuthorityOperations::defaultEnrollmentUrl();
+	if (TrustBundle::normalizedEnrollmentUrl(url).isEmpty())
+	{
+		error(tr("The enrollment address \"%1\" is not valid; use --url https://<host>:<port>.").arg(TlsPinCollector::printable(url)));
+		return InvalidArguments;
+	}
+
+	const auto check = checked(m_operations.checkCaCreation());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto prepared = m_operations.authority().prepareCa({name, value("--organization")});
+	if (prepared.has_value() == false)
+	{
+		error(tr("Could not create the certificate authority: %1").arg(m_operations.authority().lastError()));
+		return InvalidArguments;
+	}
+
+	const auto passphrase = m_passphraseReader(value("--passphrase-file"), true);
+	if (passphrase.has_value() == false)
+	{
+		return Failed;
+	}
+
+	print(tr("Writing and verifying the backup %1 …").arg(backupFile));
+	PkiAuthorityOperations::Result backupResult;
+	const auto verifiedAt = m_operations.writeVerifiedBackup(*prepared, backupFile, *passphrase, m_kdf, &backupResult);
+	if (verifiedAt.has_value() == false)
+	{
+		return result(backupResult);
+	}
+
+	const auto created = m_operations.createCa(*prepared, *verifiedAt, policy, url);
+	if (created.isOk() == false)
+	{
+		const auto isCaHost = TlsConfiguration::isCaHost();
+		if (isCaHost.value_or(false))
+		{
+			// the CA exists, only the configuration failed: never remove a CA whose backup exists
+			error(tr("The certificate authority has been created, but the configuration could not be saved: %1")
+					  .arg(created.error));
+			error(tr("Fix the problem and run \"veyon-cli config set TLS/Enrollment/Url %1\".").arg(url));
+			return created.status == PkiAuthorityOperations::Status::InsufficientPrivileges ? InsufficientPrivileges : Failed;
+		}
+		return result(created);
+	}
+
+	print(tr("Certificate authority created: %1").arg(prepared->certificate.subject()));
+	print(tr("Key fingerprint (SHA-256): %1").arg(prepared->certificate.spkiFingerprint()));
+	print(tr("Enrollment address: %1").arg(TrustBundle::normalizedEnrollmentUrl(url)));
+	print(tr("Next steps: open the enrollment window (\"veyon-cli tls enrollment open\"), create the trust bundle "
+			 "(\"veyon-cli tls bundle create\") and import it on all computers."));
+
+	if (TlsConfiguration::serverMode(VeyonCore::config()) == VeyonCore::TlsServerMode::Disabled)
+	{
+		print(tr("TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate "
+				 "when it is enabled."));
+		return Successful;
+	}
+
+	const auto local = m_operations.issueLocalCertificate(VeyonCore::config());
+	if (local.isOk() == false)
+	{
+		error(local.error);
+		error(tr("The Veyon Service of this computer retries it within a minute."));
+	}
+	else
+	{
+		print(tr("This computer's certificate has been issued."));
+	}
+
+	return local.isOk() ? Successful : Failed;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::showCa()
+{
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	auto& authority = m_operations.authority();
+	const auto caCertificate = authority.caCertificate();
+	const auto state = authority.state();
+	if (caCertificate.has_value() == false || state.has_value() == false)
+	{
+		error(authority.lastError());
+		return Failed;
+	}
+
+	print(tr("Subject: %1").arg(caCertificate->subject()));
+	print(tr("Key fingerprint (SHA-256): %1").arg(caCertificate->spkiFingerprint()));
+	print(tr("Valid until: %1").arg(caCertificate->notAfter().toString(Qt::ISODate)));
+	print(tr("Backup verified: %1").arg(state->caBackupVerifiedAt > 0 ? dateTime(state->caBackupVerifiedAt) : tr("never")));
+	if (state->issueLogIncompleteSince > 0)
+	{
+		warning(tr("The issue log is incomplete since %1 (restored without issue log).").arg(dateTime(state->issueLogIncompleteSince)));
+	}
+
+	return NoResult;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::exportCaKey(const QStringList& arguments)
+{
+	const auto options = parseOptions(arguments, {QStringLiteral("--passphrase-file")}, {QStringLiteral("--with-issue-log")});
+	if (options.has_value() == false || options->positional.size() != 1 ||
+		options->values.value(QStringLiteral("--passphrase-file")).size() > 1)
+	{
+		return options.has_value() && options->positional.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto passphrase = m_passphraseReader(options->values.value(QStringLiteral("--passphrase-file")).value(0), true);
+	if (passphrase.has_value() == false)
+	{
+		return Failed;
+	}
+
+	const auto fileName = options->positional.constFirst();
+	const auto exported = result(m_operations.exportVerifiedBackup(
+		fileName, *passphrase, options->flags.contains(QStringLiteral("--with-issue-log")), m_kdf));
+	if (exported == Successful)
+	{
+		print(tr("The backup %1 has been written and verified.").arg(fileName));
+	}
+	return exported;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::importCaKey(const QStringList& arguments)
+{
+	const auto options = parseOptions(arguments, {QStringLiteral("--passphrase-file")}, {});
+	if (options.has_value() == false || options->positional.size() != 1 ||
+		options->values.value(QStringLiteral("--passphrase-file")).size() > 1)
+	{
+		return options.has_value() && options->positional.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkPrivileges());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto fileName = options->positional.constFirst();
+	QString errorString;
+	const auto document = PkiAuthorityOperations::readJsonObjectFile(fileName, PkiAuthorityOperations::MaximumBackupFileSize, &errorString);
+	if (document.has_value() == false)
+	{
+		error(tr("Could not read %1: %2").arg(fileName, errorString));
+		return Failed;
+	}
+
+	const auto passphrase = m_passphraseReader(options->values.value(QStringLiteral("--passphrase-file")).value(0), false);
+	if (passphrase.has_value() == false)
+	{
+		return Failed;
+	}
+
+	auto& authority = m_operations.authority();
+	if (authority.importCaBackup(*document, *passphrase) == false)
+	{
+		error(tr("Could not restore the certificate authority: %1").arg(authority.lastError()));
+		return Failed;
+	}
+
+	const auto caCertificate = authority.caCertificate();
+	print(tr("The certificate authority has been restored: %1").arg(caCertificate.has_value() ? caCertificate->subject() : QString{}));
+	const auto state = authority.state();
+	if (state.has_value() && state->issueLogIncompleteSince > 0)
+	{
+		warning(tr("The backup contains no issue log: renewals of earlier certificates need approval."));
+	}
+	print(tr("If this computer has a new name or address, set TLS/Enrollment/Url and distribute a new trust bundle."));
+
+	// applying the configuration adds the firewall exception of the enrollment server (Windows)
+	const auto saved = m_operations.saveConfiguration();
+	if (saved.isOk() == false)
+	{
+		warning(tr("The configuration could not be applied: %1").arg(saved.error));
+	}
+
+	return Successful;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::createBundle(const QStringList& arguments)
+{
+	const auto options = parseOptions(arguments, {QStringLiteral("--out")}, {QStringLiteral("--with-modes")});
+	if (options.has_value() == false || options->positional.isEmpty() == false ||
+		options->values.value(QStringLiteral("--out")).size() > 1)
+	{
+		return InvalidArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	PkiAuthorityOperations::Result bundleResult;
+	const auto bundle = m_operations.createTrustBundle(options->flags.contains(QStringLiteral("--with-modes")), &bundleResult);
+	if (bundle.has_value() == false)
+	{
+		return result(bundleResult);
+	}
+
+	const auto json = bundle->toJson();
+	if (json.has_value() == false)
+	{
+		error(tr("The trust bundle is not valid."));
+		return Failed;
+	}
+
+	// a private file, never standard output: the bundle contains the enrollment token
+	const auto fileName = options->values.value(QStringLiteral("--out"), {QLatin1String(PkiAuthorityOperations::DefaultBundleFileName)})
+							  .constFirst();
+	QString errorString;
+	if (SecretInputOutput::writeFile(fileName, *json, true, &errorString) == false)
+	{
+		error(tr("Could not write %1: %2").arg(fileName, errorString));
+		return Failed;
+	}
+
+	const auto state = m_operations.authority().state();
+	print(tr("The trust bundle %1 has been written. It is valid for enrollment until %2.")
+			  .arg(fileName, dateTime(state.has_value() ? state->openUntil : 0)));
+	print(tr("Import it on all computers (\"veyon-cli tls bundle import\", the configurator or the installer). Treat "
+			 "it like a password."));
+
+	return Successful;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::importBundle(const QStringList& arguments)
+{
+	const auto options = parseOptions(arguments, {}, {QStringLiteral("--yes")});
+	if (options.has_value() == false || options->positional.size() != 1)
+	{
+		return options.has_value() && options->positional.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	if (m_enabled == false)
+	{
+		return Failed;
+	}
+	const auto privileges = PkiAuthorityOperations::checkPrivileges();
+	const auto writable = m_operations.checkConfigurationWritable();
+	if (privileges.isOk() == false || writable.isOk() == false)
+	{
+		return result(privileges.isOk() ? writable : privileges);
+	}
+
+	const auto fileName = options->positional.constFirst();
+	QFile file(fileName);
+	if (file.open(QFile::ReadOnly) == false)
+	{
+		error(tr("Could not read %1: %2").arg(fileName, file.errorString()));
+		return Failed;
+	}
+	auto json = file.read(TrustBundle::MaximumSize + 1);
+	auto bundle = TrustBundle::fromJson(json);
+	json.fill(0);
+	if (bundle.has_value() == false)
+	{
+		error(tr("%1 is not a valid trust bundle.").arg(fileName));
+		return Failed;
+	}
+
+	// 06-pki.md §4: the bundle has no signature, the administrator compares the CA with the one
+	// shown on the CA host
+	print(tr("Certificate authority:"));
+	for (const auto& certificate : std::as_const(bundle->caCertificates))
+	{
+		print(QStringLiteral("    %1").arg(TlsPinCollector::printable(certificate.subject())));
+		print(QStringLiteral("    %1").arg(tr("Key fingerprint (SHA-256): %1").arg(certificate.spkiFingerprint())));
+	}
+	if (bundle->enrollmentUrl.isEmpty() == false)
+	{
+		print(tr("Enrollment address: %1").arg(bundle->enrollmentUrl));
+	}
+	// the bundle may also lower the modes (review A7 of the import on the configurator page)
+	const auto& configuration = VeyonCore::config();
+	const auto printMode = [this](const QString& key, const char* value, bool lower) {
+		if (lower)
+		{
+			warning(tr("%1: %2 (less secure than the current setting)").arg(key, QLatin1String(value)));
+		}
+		else
+		{
+			print(QStringLiteral("%1: %2").arg(key, QLatin1String(value)));
+		}
+	};
+	if (bundle->serverMode.has_value())
+	{
+		printMode(QStringLiteral("TLS/ServerMode"),
+				  QMetaEnum::fromType<VeyonCore::TlsServerMode>().valueToKey(int(*bundle->serverMode)),
+				  *bundle->serverMode < TlsConfiguration::serverMode(configuration));
+	}
+	if (bundle->clientMode.has_value())
+	{
+		printMode(QStringLiteral("TLS/ClientMode"),
+				  QMetaEnum::fromType<VeyonCore::TlsClientMode>().valueToKey(int(*bundle->clientMode)),
+				  *bundle->clientMode < TlsConfiguration::clientMode(configuration));
+	}
+
+	if (options->flags.contains(QStringLiteral("--yes")) == false)
+	{
+		const auto question = tr("Trust this certificate authority? [y/N] ");
+		if (m_confirmation == nullptr && SecretInputOutput::isStandardInputTerminal() == false)
+		{
+			error(tr("Confirm with --yes when not running on a terminal."));
+			return InvalidArguments;
+		}
+		if ((m_confirmation ? m_confirmation(question) : confirmOnTerminal(question)) == false)
+		{
+			error(tr("Not imported."));
+			return Failed;
+		}
+	}
+
+	const auto imported = result(m_operations.importTrustBundle(*bundle));
+	if (imported == Successful)
+	{
+		print(tr("The trust bundle has been imported."));
+	}
+	return imported;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::enrollmentStatus()
+{
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	auto& authority = m_operations.authority();
+	const auto isOpen = authority.isEnrollmentWindowOpen();
+	const auto state = authority.state();
+	const auto requests = authority.requestStore();
+	if (state.has_value() == false || requests.has_value() == false)
+	{
+		error(authority.lastError());
+		return Failed;
+	}
+
+	print(isOpen ? tr("Enrollment window: open until %1").arg(dateTime(state->openUntil)) : tr("Enrollment window: closed"));
+	print(tr("Policy: %1").arg(policyText(state->policy)));
+	print(tr("Pending requests: %1").arg(requests->pendingCount()));
+	if (authority.isClockRolledBack())
+	{
+		warning(tr("The clock of this computer is earlier than the newest issued certificate: no certificates are "
+				   "issued until it is corrected."));
+	}
+
+	return NoResult;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::listRequests(const QStringList& arguments)
+{
+	const auto options = parseOptions(arguments, {}, {QStringLiteral("--all")});
+	if (options.has_value() == false || options->positional.isEmpty() == false)
+	{
+		return InvalidArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto store = m_operations.authority().requestStore();
+	if (store.has_value() == false)
+	{
+		error(m_operations.authority().lastError());
+		return Failed;
+	}
+
+	const auto all = options->flags.contains(QStringLiteral("--all"));
+	const auto now = m_operations.now().toSecsSinceEpoch();
+	TableRows rows;
+	for (const auto& request : store->requests())
+	{
+		if (all == false && request.state != PkiRequest::State::Pending)
+		{
+			continue;
+		}
+		// the claimed name of an unknown computer is unverified (06-pki.md §7.5)
+		const auto names = (request.dnsNames + request.ipAddresses).join(QLatin1Char(' '));
+		rows.append({QString::number(request.number), PkiRequest::kindName(request.kind),
+					 request.known ? tr("known") : tr("unverified"),
+					 TlsPinCollector::printable(request.hostname.isEmpty() ? names : request.hostname),
+					 TlsPinCollector::printable(names), request.sourceAddress, request.spki.left(SpkiPrefixLength),
+					 age(request.createdAt, now), PkiRequest::stateName(request.state)});
+	}
+
+	if (rows.isEmpty())
+	{
+		print(all ? tr("There are no enrollment requests.") : tr("There are no pending enrollment requests."));
+		return NoResult;
+	}
+
+	printTable({{tr("Number"), tr("Kind"), tr("Identity"), tr("Claimed name"), tr("Certificate names"),
+				 tr("Source address"), tr("Key fingerprint"), tr("Age"), tr("State")},
+				rows});
+
+	return NoResult;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::approveRequest(const QStringList& arguments)
+{
+	const auto options = parseOptions(arguments, {QStringLiteral("--dns"), QStringLiteral("--ip")}, {});
+	if (options.has_value() == false || options->positional.size() != 1)
+	{
+		return options.has_value() && options->positional.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	bool ok = false;
+	const auto number = options->positional.constFirst().toInt(&ok);
+	if (ok == false || number <= 0)
+	{
+		error(tr("Invalid request number \"%1\".").arg(TlsPinCollector::printable(options->positional.constFirst())));
+		return InvalidArguments;
+	}
+
+	std::optional<QStringList> dnsNames;
+	std::optional<QList<QHostAddress>> ipAddresses;
+	if (options->values.contains(QStringLiteral("--dns")) || options->values.contains(QStringLiteral("--ip")))
+	{
+		// the given names replace the names of the request
+		dnsNames = options->values.value(QStringLiteral("--dns"));
+		ipAddresses = QList<QHostAddress>{};
+		for (const auto& address : options->values.value(QStringLiteral("--ip")))
+		{
+			const QHostAddress hostAddress(address);
+			if (hostAddress.isNull())
+			{
+				error(tr("Invalid IP address \"%1\".").arg(TlsPinCollector::printable(address)));
+				return InvalidArguments;
+			}
+			ipAddresses->append(hostAddress);
+		}
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	QStringList revokedSerials;
+	const auto approved = result(m_operations.approveRequest(number, dnsNames, ipAddresses, &revokedSerials));
+	if (approved == Successful)
+	{
+		print(tr("Request %1 has been approved; the computer gets its certificate with its next attempt.").arg(number));
+		printRevokedSerials(revokedSerials);
+	}
+	return approved;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::denyRequest(const QStringList& arguments)
+{
+	if (arguments.size() != 1)
+	{
+		return arguments.isEmpty() ? NotEnoughArguments : InvalidArguments;
+	}
+
+	bool ok = false;
+	const auto number = arguments.constFirst().toInt(&ok);
+	if (ok == false || number <= 0)
+	{
+		error(tr("Invalid request number \"%1\".").arg(TlsPinCollector::printable(arguments.constFirst())));
+		return InvalidArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	return result(m_operations.denyRequest(number));
+}
+
+
+
+bool PkiAuthorityPlugin::confirmOnTerminal(const QString& question)
+{
+	QTextStream(stdout) << question << Qt::flush;
+
+	Veyon::Crypto::SecureBuffer answer;
+	if (SecretInputOutput::readLine(fileno(stdin), answer) != SecretInputOutput::LineResult::Read)
+	{
+		return false;
+	}
+
+	const auto text = QString::fromUtf8(answer.constData(), answer.size()).trimmed().toLower();
+	return text == QLatin1String("y") || text == QLatin1String("yes");
+}
+
+
+
+QString PkiAuthorityPlugin::dateTime(qint64 seconds)
+{
+	if (seconds <= 0)
+	{
+		return QStringLiteral("-");
+	}
+
+	return QDateTime::fromSecsSinceEpoch(seconds).toString(Qt::ISODate);
+}
+
+
+
+QString PkiAuthorityPlugin::age(qint64 seconds, qint64 now)
+{
+	const auto minutes = qMax<qint64>(0, now - seconds) / 60;
+	if (minutes < 60)
+	{
+		return tr("%n minute(s)", "", int(minutes));
+	}
+	if (minutes < 48 * 60)
+	{
+		return tr("%n hour(s)", "", int(minutes / 60));
+	}
+	return tr("%n day(s)", "", int(minutes / (24 * 60)));
+}
+
+
+
+std::optional<PkiState::Policy> PkiAuthorityPlugin::policyFromName(const QString& name)
+{
+	for (const auto policy : {PkiState::Policy::Auto, PkiState::Policy::Approve, PkiState::Policy::Closed})
+	{
+		if (PkiState::policyName(policy).compare(name, Qt::CaseInsensitive) == 0)
+		{
+			return policy;
+		}
+	}
+
+	return std::nullopt;
+}
+
+
+
+QString PkiAuthorityPlugin::policyText(PkiState::Policy policy)
+{
+	switch (policy)
+	{
+	case PkiState::Policy::Auto: return tr("Auto (known computers get their certificates right away)");
+	case PkiState::Policy::Approve: return tr("Approve (every request waits for an administrator)");
+	case PkiState::Policy::Closed: return tr("Closed (no new certificates, renewals continue)");
+	}
+
+	return {};
+}
+
+
+
+void PkiAuthorityPlugin::printRevokedSerials(const QStringList& serials)
+{
+	if (serials.isEmpty())
+	{
+		return;
+	}
+
+	print(tr("Revoked: %1").arg(serials.join(QStringLiteral(", "))));
+	print(tr("TLS/RevokedSerials has been updated. Distribute the configuration to all computers (e.g. export and "
+			 "import it, or GPO), so that they reject the revoked certificates."));
+}

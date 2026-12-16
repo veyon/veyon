@@ -1,0 +1,170 @@
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include <QCoreApplication>
+#include <QHostAddress>
+
+#include "PkiAuthority.h"
+#include "pki/TrustBundle.h"
+
+#include <functional>
+
+class VeyonConfiguration;
+
+// The CA operations of `veyon-cli tls` and the configurator tabs (06-pki.md §12, 09-ui.md §2.3-§3),
+// shared so that both front ends behave the same: privilege and CA-host checks, the approver name,
+// writing TLS/RevokedSerials after a revocation, creating and importing trust bundles and the steps
+// of creating a CA with a verified backup. Error texts are translated and safe to show (untrusted
+// names are made printable by the callers).
+class PkiAuthorityOperations
+{
+	Q_DECLARE_TR_FUNCTIONS(PkiAuthorityOperations)
+public:
+	enum class Status {
+		Ok,
+		Failed,
+		InvalidArguments,
+		InsufficientPrivileges,
+		NotCaHost,
+	};
+
+	struct Result
+	{
+		Status status = Status::Ok;
+		QString error = {};
+
+		bool isOk() const
+		{
+			return status == Status::Ok;
+		}
+	};
+
+	// saves the configuration; Written, or an error text and whether it lacked privileges
+	enum class WriteResult {
+		Written,
+		InsufficientPrivileges,
+		Failed,
+	};
+	// test seams: the whole configuration (TLS/CaCertificate, URL, modes) and TLS/RevokedSerials
+	// alone (written right away, without the pending changes of other configurator pages)
+	using ConfigurationWriter = std::function<WriteResult(QString& errorString)>;
+	using RevokedSerialsWriter = std::function<WriteResult(const QStringList& serials, QString& errorString)>;
+
+	static constexpr int MinimumWindowHours = 1;
+	static constexpr int MaximumWindowHours = 168;
+	static constexpr int DefaultWindowHours = 24;
+	static constexpr auto DefaultBundleFileName = "veyon-trust-bundle.json";
+	// encrypted CA key backup with issue log (base64 of at most MaximumCaKeyPlaintextSize, JSON)
+	static constexpr qsizetype MaximumBackupFileSize = 2 * SecretExport::MaximumCaKeyPlaintextSize;
+
+	explicit PkiAuthorityOperations(PkiAuthority::Clock clock = {});
+
+	PkiAuthority& authority()
+	{
+		return m_authority;
+	}
+
+	QDateTime now() const;
+
+	void setConfigurationWriter(const ConfigurationWriter& writer)
+	{
+		m_configurationWriter = writer;
+	}
+
+	void setRevokedSerialsWriter(const RevokedSerialsWriter& writer)
+	{
+		m_revokedSerialsWriter = writer;
+	}
+
+	// whether the system configuration is writable (test seam; default: isSystemConfigurationWritable())
+	void setConfigurationWritableCheck(const std::function<bool()>& check)
+	{
+		m_configurationWritable = check;
+	}
+
+	// the SecretStore is available (else InsufficientPrivileges)
+	static Result checkPrivileges();
+	// checkPrivileges() and this is the CA host (else NotCaHost)
+	static Result checkCaHost();
+	// the system configuration is writable
+	Result checkConfigurationWritable() const;
+	static bool isSystemConfigurationWritable();
+
+	// the logged-on user (approver of requests, issue log), printable and at most
+	// PkiIssueLog::MaximumApproverLength characters; "admin" if unknown
+	static QString approver();
+
+	// --- CA host ---
+
+	// opens the enrollment window for hours (MinimumWindowHours..MaximumWindowHours) from now, or
+	// closes it (hours = 0)
+	Result setEnrollmentWindow(int hours);
+	Result setPolicy(PkiState::Policy policy);
+	// increments the token generation: every bundle created so far is invalid (06-pki.md §5)
+	Result revokeAllTokens();
+
+	// approve/deny a pending request; approve writes TLS/RevokedSerials if serials got revoked
+	// (approved replacement, 06-pki.md §8)
+	Result approveRequest(int number, const std::optional<QStringList>& dnsNames,
+						  const std::optional<QList<QHostAddress>>& ipAddresses, QStringList* revokedSerials = nullptr);
+	Result denyRequest(int number);
+	Result resetHost(const QString& name);
+	// a serial of the issue log, else all certificates of a host name or IP address; then
+	// TLS/RevokedSerials (06-pki.md §11.3)
+	Result revoke(const QString& serialOrHost, QStringList* revokedSerials = nullptr);
+	// writes TLS/RevokedSerials = effectiveRevokedSerials(configured)
+	Result writeRevokedSerials();
+
+	// trust bundle for the current enrollment window (06-pki.md §4): TLS/CaCertificate if set (CA
+	// rotation), else the issuing CA; TLS/Enrollment/Url; validity and renewal days of the
+	// configuration; with withModes the current TLS modes
+	std::optional<TrustBundle> createTrustBundle(bool withModes, Result* result);
+
+	// --- any host ---
+
+	// applies a trust bundle to the configuration and the SecretStore (enrollment token) and saves
+	// the configuration (`tls bundle import`, NSIS /TrustBundle=)
+	Result importTrustBundle(TrustBundle& bundle);
+
+	// --- CA creation (trust setup wizard, `tls ca create`, 09-ui.md §3) ---
+
+	// "https://<FQDN or host name>:<TLS/Enrollment/Port>"
+	static QString defaultEnrollmentUrl();
+	// refuses where no CA can be created: build without enrollment server, no privileges, CA exists
+	Result checkCaCreation();
+	// writes the backup of the prepared CA to fileName (private file), reads it back and verifies it;
+	// returns the verification time
+	std::optional<qint64> writeVerifiedBackup(const PkiAuthority::PreparedCa& prepared, const QString& fileName,
+											  Veyon::Crypto::ByteView passphrase, SecretExport::Kdf kdf, Result* result);
+	// stores the CA (PkiAuthority::createCa()), then sets TLS/CaCertificate and TLS/Enrollment/Url
+	// and saves the configuration; the CA stays if saving fails (it is retried by the caller)
+	Result createCa(const PkiAuthority::PreparedCa& prepared, qint64 backupVerifiedAt, PkiState::Policy policy,
+					const QString& enrollmentUrl);
+	// TLS/CaCertificate (the CA, unless it is configured already) and TLS/Enrollment/Url, saved
+	Result configureCaHost(const QString& enrollmentUrl);
+	// this host's certificate (enrollment client step with the local authority, 06-pki.md §11.1)
+	Result issueLocalCertificate(VeyonConfiguration& configuration);
+
+	// writes a backup of the stored CA to fileName and verifies it (`tls ca export-key`)
+	Result exportVerifiedBackup(const QString& fileName, Veyon::Crypto::ByteView passphrase, bool includeIssueLog,
+								SecretExport::Kdf kdf);
+
+	static WriteResult writeSystemConfiguration(QString& errorString);
+	static WriteResult writeRevokedSerialsToSystemConfiguration(const QStringList& serials, QString& errorString);
+
+	// reads a JSON object file of at most maximumSize bytes; the buffer is zeroed afterwards
+	static std::optional<QJsonObject> readJsonObjectFile(const QString& fileName, qsizetype maximumSize, QString* error);
+
+private:
+	Result fail(Status status, const QString& error) const;
+	Result authorityError(const QString& action) const;
+	Result write(WriteResult writeResult, const QString& errorString) const;
+
+	PkiAuthority m_authority;
+	PkiAuthority::Clock m_clock;
+	ConfigurationWriter m_configurationWriter;
+	RevokedSerialsWriter m_revokedSerialsWriter;
+	std::function<bool()> m_configurationWritable;
+};
