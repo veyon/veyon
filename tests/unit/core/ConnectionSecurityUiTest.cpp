@@ -1042,6 +1042,17 @@ private Q_SLOTS:
 		QVERIFY(unprivilegedFinished.wait(5000));
 		QVERIFY(unprivileged.applyButton()->isEnabled() == false);
 		QVERIFY(unprivileged.applyRequiredModes() == false);
+
+		// reached but not verified within the timeout: listed for the confirmation
+		dependencies.probe = [](const TlsPeerVerifier::Target& target, int, const TlsClientPolicy&, const std::atomic_bool*) {
+			return TlsVerificationProbe::Result{target.host, TlsVerificationProbe::State::TimedOut};
+		};
+		HardenDialog timedOut(dependencies);
+		QSignalSpy timedOutFinished(&timedOut, &HardenDialog::testFinished);
+		timedOut.runTest();
+		QVERIFY(timedOutFinished.wait(5000));
+		QCOMPARE(timedOut.unverifiedHosts().size(), 3);
+		QCOMPARE(timedOut.summary(), QStringLiteral("0 of 3 computers verified"));
 	}
 
 	// targets from the directory as Veyon Master connects: the address, with the directory's DNS name
@@ -1091,6 +1102,13 @@ private Q_SLOTS:
 		closed.close();
 		const auto unreachable = TlsVerificationProbe::probe({QStringLiteral("127.0.0.1")}, closedPort, policy, 1000);
 		QCOMPARE(unreachable.state, TlsVerificationProbe::State::Unreachable);
+
+		// accepts TCP, but never answers the TLS handshake (L7): counts as not verified
+		QTcpServer silent;
+		QVERIFY(silent.listen(QHostAddress::LocalHost));
+		const auto timedOut = TlsVerificationProbe::probe({QStringLiteral("127.0.0.1")}, silent.serverPort(), policy, 500);
+		QCOMPARE(timedOut.state, TlsVerificationProbe::State::TimedOut);
+		QVERIFY(timedOut.message.isEmpty() == false);
 
 		QTcpServer plain;
 		QVERIFY(plain.listen(QHostAddress::LocalHost));

@@ -25,9 +25,11 @@ public:
 
 	enum class State {
 		Verified,
-		Rejected,	 // TLS, but the identity is not verified (error, e.g. untrusted-ca, name-mismatch)
+		Rejected, // TLS, but the identity is not verified (error, e.g. untrusted-ca, name-mismatch) or the
+		// handshake failed after the connection was established
 		NoTls,		 // plain only (Veyon 4.11 or TLS/ServerMode=Disabled)
-		Unreachable, // no connection, timeout
+		Unreachable, // no connection
+		TimedOut,	 // connected, but the TLS handshake didn't complete in time (not verified)
 	};
 
 	struct Result

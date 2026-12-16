@@ -263,7 +263,8 @@ QStringList HardenDialog::unverifiedHosts() const
 	QStringList hosts;
 	for (const auto& result : m_results)
 	{
-		if (result.state == TlsVerificationProbe::State::Rejected || result.state == TlsVerificationProbe::State::NoTls)
+		if (result.state == TlsVerificationProbe::State::Rejected || result.state == TlsVerificationProbe::State::NoTls ||
+			result.state == TlsVerificationProbe::State::TimedOut)
 		{
 			hosts.append(QStringLiteral("%1: %2").arg(TlsPinCollector::printable(result.host), result.message));
 		}
@@ -406,7 +407,8 @@ void HardenDialog::addResult(int row, const TlsVerificationProbe::Result& result
 	{
 	case TlsVerificationProbe::State::Verified: item->setForeground(QColor(0x2e, 0x7d, 0x32)); break;
 	case TlsVerificationProbe::State::Rejected:
-	case TlsVerificationProbe::State::NoTls: item->setForeground(QColor(0xc6, 0x28, 0x28)); break;
+	case TlsVerificationProbe::State::NoTls:
+	case TlsVerificationProbe::State::TimedOut: item->setForeground(QColor(0xc6, 0x28, 0x28)); break;
 	case TlsVerificationProbe::State::Unreachable: item->setForeground(QColor(0x75, 0x75, 0x75)); break;
 	}
 	m_resultTable->setItem(row, int(ResultColumn::Result), item);

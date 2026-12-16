@@ -102,6 +102,8 @@ TlsVerificationProbe::Result TlsVerificationProbe::probe(const TlsPeerVerifier::
 	socket.startClientEncryption();
 	waitUntil([&]() { return verification.has_value(); });
 	const auto handshakeError = failureMessage();
+	const auto handshakeTimedOut = verification.has_value() == false && socket.error() == QAbstractSocket::UnknownSocketError &&
+		(cancelled == nullptr || *cancelled == false);
 	// the verifier aborts a rejected peer itself; an accepted one is closed here before any data
 	socket.abort();
 
@@ -117,9 +119,22 @@ TlsVerificationProbe::Result TlsVerificationProbe::probe(const TlsPeerVerifier::
 		return result;
 	}
 
+	if (handshakeTimedOut)
+	{
+		result.state = State::TimedOut;
+		result.message = tr("The TLS handshake did not complete in time.");
+		return result;
+	}
+
 	if (verification.has_value() == false)
 	{
 		result.message = handshakeError;
+		if (cancelled == nullptr || *cancelled == false)
+		{
+			// connected, but the handshake failed (e.g. connection reset): reached, not verified
+			result.state = State::Rejected;
+			result.error = TlsError::HandshakeFailed;
+		}
 		return result;
 	}
 
@@ -146,6 +161,7 @@ QString TlsVerificationProbe::stateName(State state)
 	case State::Rejected: return tr("not verified");
 	case State::NoTls: return tr("no TLS");
 	case State::Unreachable: return tr("unreachable");
+	case State::TimedOut: return tr("timed out");
 	}
 
 	return {};
