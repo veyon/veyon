@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QNetworkInterface>
+
 #include "ConstantTime.h"
 #include "PkiEnrollmentHandler.h"
 #include "PkiEnrollmentToken.h"
@@ -74,6 +76,15 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 	if (request.has_value() == false || sourceText.isEmpty())
 	{
 		return error(Protocol::ErrorCode::BadRequest, QStringLiteral("malformed request"));
+	}
+
+	// the CA host gets its certificate locally (06-pki.md §11.1); a request through the network
+	// stack of the CA host comes from a local user, who must not get a certificate for an address
+	// or name of the CA host
+	if (m_settings.isLocalAddress ? m_settings.isLocalAddress(sourceAddress) : isLocalAddress(sourceAddress))
+	{
+		vInfo() << "pki: enrollment from local address" << sourceText << "refused";
+		return error(Protocol::ErrorCode::Forbidden, QStringLiteral("enrollment from the CA host"));
 	}
 
 	const auto csr = CertificateRequest::fromPem(request->csr);
@@ -757,6 +768,28 @@ qint64 PkiEnrollmentHandler::renewalCapDelay(const PkiIssueLog& log, const QStri
 	}
 
 	return 0;
+}
+
+
+
+bool PkiEnrollmentHandler::isLocalAddress(const QHostAddress& address)
+{
+	const auto normalized = PkiNameBinding::normalizedSourceAddress(address);
+	if (normalized.isLoopback())
+	{
+		return true;
+	}
+
+	const auto localAddresses = QNetworkInterface::allAddresses();
+	for (const auto& localAddress : localAddresses)
+	{
+		if (PkiNameBinding::normalizedSourceAddress(localAddress) == normalized)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 

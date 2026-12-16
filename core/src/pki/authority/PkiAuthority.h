@@ -79,7 +79,9 @@ public:
 		Replace, // approved replacement: earlier certificates of the names are revoked (06-pki.md §8)
 		Renew,	 // renewal with proof of the current key (checked by the caller, 06-pki.md §9):
 				 // the renewed serial must still be the current certificate of its names
-		Local,	 // the CA host's own host certificate (06-pki.md §11.1)
+		Local,	 // the CA host's own host certificate (06-pki.md §11.1): supersedes earlier local
+				 // certificates of the names; refused while another host has a valid certificate
+				 // for one of them
 	};
 
 	struct CaParameters
