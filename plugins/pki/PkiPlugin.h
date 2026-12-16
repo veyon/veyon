@@ -3,17 +3,20 @@
 
 #pragma once
 
+#include "Certificate.h"
 #include "CommandLineIO.h"
 #include "CommandLinePluginInterface.h"
 #include "ConfigurationPagePluginInterface.h"
+#include "pki/PkiEnrollmentClientState.h"
 #include "pki/TlsPinCollector.h"
 
 #include <functional>
 
 class ObjectDirectory;
 
-// `veyon-cli tls …` (06-pki.md §12) and the configurator page "Connection security" (09-ui.md §2);
-// for now the administrator's pin management (05-tls.md §5.5)
+// `veyon-cli tls …` of every computer (06-pki.md §12, 09-ui.md §8: pins, enrollment, certificate
+// files, check; the CA commands are in the authority plugin) and the configurator page "Connection
+// security" (09-ui.md §2)
 class PkiPlugin : public QObject, CommandLinePluginInterface, PluginInterface, ConfigurationPagePluginInterface, CommandLineIO
 {
 	Q_OBJECT
@@ -40,6 +43,11 @@ public:
 	using ConfigurationWriter = std::function<WriteResult(QString& errorString)>;
 	using Probe = std::function<TlsPinCollector::Entry(const QString& host, int port)>;
 	using DirectoryProvider = std::function<ObjectDirectory*()>;
+	// one enrollment client step (test seam; default: PkiEnrollmentClient with the HTTPS transport
+	// and, on the CA host, the local authority of the authority plugin)
+	using EnrollmentStep = std::function<PkiEnrollmentClientState(VeyonConfiguration& configuration)>;
+	// the Veyon Server of this computer for `tls check` (test seam; default: TlsPinCollector::probe())
+	using LocalServerProbe = std::function<TlsPinCollector::Entry(int port)>;
 
 	explicit PkiPlugin(QObject* parent = nullptr);
 	~PkiPlugin() override = default;
@@ -105,15 +113,35 @@ public:
 		m_directoryProvider = provider;
 	}
 
+	void setEnrollmentStep(const EnrollmentStep& step)
+	{
+		m_enrollmentStep = step;
+	}
+
+	void setLocalServerProbe(const LocalServerProbe& probe)
+	{
+		m_localServerProbe = probe;
+	}
+
+	// the exit status of `tls enroll` for the state after the step (09-ui.md §8)
+	static RunResult enrollmentResult(const PkiEnrollmentClientState& state);
+
 	static WriteResult writeSystemConfiguration(QString& errorString);
 
 public Q_SLOTS:
 	CommandLinePluginInterface::RunResult handle_help(const QStringList& arguments);
 	CommandLinePluginInterface::RunResult handle_pins(const QStringList& arguments);
+	CommandLinePluginInterface::RunResult handle_enroll(const QStringList& arguments);
+	CommandLinePluginInterface::RunResult handle_show(const QStringList& arguments);
+	CommandLinePluginInterface::RunResult handle_fingerprint(const QStringList& arguments);
+	CommandLinePluginInterface::RunResult handle_check(const QStringList& arguments);
 
 private:
 	CommandLinePluginInterface::RunResult collectPins(const QStringList& arguments);
-	CommandLinePluginInterface::RunResult listPins();
+	CommandLinePluginInterface::RunResult listPins(const QStringList& arguments);
+	// the certificates of a PEM or DER file; std::nullopt (error printed) if there are none
+	std::optional<QList<Veyon::Crypto::Certificate>> readCertificates(const QString& fileName);
+	static PkiEnrollmentClientState runEnrollmentStep(VeyonConfiguration& configuration);
 	CommandLinePluginInterface::RunResult removePins(const QStringList& arguments);
 	CommandLinePluginInterface::RunResult writeConfiguration();
 	static void printEntries(const QList<TlsPinCollector::Entry>& entries);
@@ -122,4 +150,6 @@ private:
 	ConfigurationWriter m_configurationWriter;
 	Probe m_probe;
 	DirectoryProvider m_directoryProvider;
+	EnrollmentStep m_enrollmentStep;
+	LocalServerProbe m_localServerProbe;
 };
