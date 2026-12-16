@@ -104,6 +104,9 @@ private:
 			m_revokedSerialsWrites.append(serials);
 			return PkiAuthorityOperations::WriteResult::Written;
 		});
+		operations.setRevokedSerialsReader([this]() {
+			return std::optional<QStringList>(m_revokedSerialsWrites.isEmpty() ? QStringList{} : m_revokedSerialsWrites.constLast());
+		});
 		operations.setConfigurationWritableCheck([]() { return true; });
 		plugin->setPassphraseReader([](const QString&, bool) {
 			return std::optional<SecureBuffer>(SecureBuffer::fromByteArray(QByteArray(Passphrase)));
@@ -360,12 +363,16 @@ private Q_SLOTS:
 		tab.setStateFilter(-1);
 
 		tab.view()->selectRow(0);
+		QSignalSpy configurationChanged(&VeyonCore::config(), &Configuration::Object::configurationChanged);
 		{
 			MessageBoxAnswerer answerer(QMessageBox::Yes);
 			tab.revokeSelected();
 			QCOMPARE(answerer.texts.size(), 2);
 		}
 		QCOMPARE(m_revokedSerialsWrites.size(), 1);
+		// saved at once: no pending change for the configurator (Q5)
+		QCOMPARE(VeyonCore::config().tlsRevokedSerials(), m_revokedSerialsWrites.constFirst());
+		QCOMPARE(configurationChanged.count(), 0);
 		QCOMPARE(tab.model()->index(0, 0).data(IssuedCertificateModel::StateRole).toInt(), int(PkiIssueLogEntry::State::Revoked));
 
 		const auto csvFile = path(QStringLiteral("issued.csv"));
@@ -409,6 +416,9 @@ private Q_SLOTS:
 			auto button = tab.findChild<QPushButton*>(QStringLiteral("setUpTrustButton"));
 			QVERIFY(button);
 			QCOMPARE(button->isEnabled(), TlsConfiguration::hasEnrollmentServer());
+			auto restoreButton = tab.findChild<QPushButton*>(QStringLiteral("restoreBackupButton"));
+			QVERIFY(restoreButton);
+			QCOMPARE(restoreButton->isEnabled(), TlsConfiguration::hasEnrollmentServer());
 			figure(&tab, QStringLiteral("ca-tab-no-ca"));
 		}
 		{
@@ -417,6 +427,7 @@ private Q_SLOTS:
 			auto button = tab.findChild<QPushButton*>(QStringLiteral("setUpTrustButton"));
 			QVERIFY(button);
 			QVERIFY(button->isEnabled() == false);
+			QVERIFY(tab.findChild<QPushButton*>(QStringLiteral("restoreBackupButton"))->isEnabled() == false);
 			QVERIFY(tab.findChild<QLabel*>(QStringLiteral("reasonLabel"))->text().isEmpty() == false);
 		}
 
@@ -452,6 +463,51 @@ private Q_SLOTS:
 		const auto tabs = authority->createTabs(&parent, true, {});
 		QCOMPARE(tabs.size(), 3);
 		QVERIFY(tabs.constFirst().resetWidgets != nullptr);
+	}
+
+	// 09-ui.md §2.3: "Restore CA from backup" on a computer without CA
+	void caTabRestoreBackup()
+	{
+		if (TlsConfiguration::hasEnrollmentServer() == false)
+		{
+			QSKIP("This build contains no enrollment server: no CA can be created.");
+		}
+
+		const auto authority = plugin();
+		createCa(*authority);
+		const auto caCertificate = authority->operations().authority().caCertificate();
+		QVERIFY(caCertificate.has_value());
+		const auto backupFile = path(QStringLiteral("restore-backup.json"));
+		QVERIFY(authority->operations()
+					.exportVerifiedBackup(backupFile, SecureBuffer::fromByteArray(QByteArray(Passphrase)), true, authority->kdf())
+					.isOk());
+
+		// a reinstalled computer: no CA, no configuration
+		m_storage.m_secrets.clear();
+		VeyonCore::config().setTlsCaCertificate({});
+		VeyonCore::config().setTlsEnrollmentUrl({});
+		const auto writes = m_configurationWrites;
+
+		CertificateAuthorityTab tab(*authority, true, {}, nullptr);
+		{
+			MessageBoxAnswerer answerer(QMessageBox::Ok);
+			QVERIFY(tab.restoreBackup(backupFile, SecureBuffer::fromByteArray(QByteArrayLiteral("wrong passphrase, really"))) == false);
+			QCOMPARE(answerer.texts.size(), 1);
+		}
+		QCOMPARE(PkiAuthority::isCaHost(), std::optional<bool>(false));
+		QCOMPARE(m_configurationWrites, writes);
+
+		{
+			MessageBoxAnswerer answerer(QMessageBox::Ok);
+			QVERIFY(tab.restoreBackup(backupFile, SecureBuffer::fromByteArray(QByteArray(Passphrase))));
+			QCOMPARE(answerer.texts.size(), 1);
+		}
+		QCOMPARE(PkiAuthority::isCaHost(), std::optional<bool>(true));
+		QCOMPARE(authority->operations().authority().caCertificate(), caCertificate);
+		// the computer trusts its CA again and has an enrollment address
+		QCOMPARE(m_configurationWrites, writes + 1);
+		QCOMPARE(VeyonCore::config().tlsCaCertificate(), QString::fromUtf8(caCertificate->toPem()));
+		QCOMPARE(VeyonCore::config().tlsEnrollmentUrl(), TrustBundle::normalizedEnrollmentUrl(PkiAuthorityOperations::defaultEnrollmentUrl()));
 	}
 
 	// 09-ui.md §3.3: no Next without a verified backup and the tick; Cancel stores nothing
