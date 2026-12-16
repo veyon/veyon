@@ -244,9 +244,31 @@ private Q_SLOTS:
 		m_storage.setValue(QLatin1String(PkiAuthority::CaCertificateSecret), otherCertificate->toPem());
 
 		auto pki = authority();
-		QVERIFY(pki.caCertificate().has_value() == false);
+		// caCertificate() doesn't read the key, checkCaKey() and issue() do
+		QVERIFY(pki.caCertificate() == otherCertificate);
+		QVERIFY(pki.checkCaKey() == false);
 		QVERIFY(pki.issue(issueRequest(IssueKind::New, {QStringLiteral("pc01.example")})).has_value() == false);
 		QVERIFY(pki.exportCaBackup(QByteArray(Passphrase), false).has_value() == false);
+	}
+
+	// the CA certificate alone doesn't need the CA key
+	void caCertificateWithoutKey()
+	{
+		setupCa();
+		auto pki = authority();
+		const auto caCertificate = pki.caCertificate();
+		QVERIFY(caCertificate.has_value());
+		QVERIFY(pki.checkCaKey());
+
+		m_storage.m_unreadable.append(QLatin1String(PkiAuthority::CaKeySecret));
+		QVERIFY(pki.caCertificate() == caCertificate);
+		QVERIFY(pki.checkCaKey() == false);
+		QVERIFY(pki.issue(issueRequest(IssueKind::New, {QStringLiteral("pc01.example")})).has_value() == false);
+
+		// no CA certificate (e.g. an end-entity certificate stored in its place)
+		m_storage.m_unreadable.clear();
+		m_storage.setValue(QLatin1String(PkiAuthority::CaCertificateSecret), issueNew(QStringLiteral("pc01.example"))->certificate.toPem());
+		QVERIFY(pki.caCertificate().has_value() == false);
 	}
 
 	void noCa()
