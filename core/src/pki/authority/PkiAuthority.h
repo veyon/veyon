@@ -91,6 +91,14 @@ public:
 		int validityDays = Veyon::Crypto::CertificateAuthority::DefaultCaValidityDays;
 	};
 
+	// a CA key and certificate in memory only (trust setup wizard and `veyon-cli tls ca create`,
+	// 09-ui.md §3): the backup is written and verified before anything is stored
+	struct PreparedCa
+	{
+		PrivateKey key;
+		Certificate certificate;
+	};
+
 	struct IssueRequest
 	{
 		IssueKind kind = IssueKind::New;
@@ -135,6 +143,15 @@ public:
 	// earlier CA is left (it has to be archived and removed first, 06-pki.md §11.4). Doesn't touch the configuration (TLS/CaCertificate) and doesn't
 	// issue the CA host's own certificate (issueLocalHostCertificate()).
 	[[nodiscard]] std::optional<Certificate> createCa(const CaParameters& parameters);
+
+	// the steps of createCa() for a CA whose backup is made before it is stored (09-ui.md §3):
+	// prepareCa() checks the parameters and creates key and certificate in memory (no SecretStore
+	// access), exportCaBackup()/verifyCaBackup() of the prepared CA work in memory as well, and
+	// createCa(prepared) stores it with the checks of createCa() and a PKI state with the given
+	// backup verification time and policy
+	[[nodiscard]] std::optional<PreparedCa> prepareCa(const CaParameters& parameters);
+	[[nodiscard]] std::optional<Certificate> createCa(const PreparedCa& prepared, qint64 backupVerifiedAt,
+													  PkiState::Policy policy);
 
 	// the issuing CA certificate (pki/caCertificate, a self-signed CA certificate); doesn't read the CA
 	// key, so it is no proof that the CA key matches (checkCaKey(), issue())
@@ -238,6 +255,11 @@ public:
 	// decrypts the backup in memory and compares key and certificate with the stored ones; on
 	// success records caBackupVerifiedAt in the PKI state
 	[[nodiscard]] bool verifyCaBackup(const QJsonObject& document, Veyon::Crypto::ByteView passphrase);
+	// the same for a prepared CA (no issue log: it has none yet; nothing is stored)
+	[[nodiscard]] std::optional<QJsonObject> exportCaBackup(const PreparedCa& prepared, Veyon::Crypto::ByteView passphrase,
+															SecretExport::Kdf kdf = SecretExport::Kdf::Scrypt);
+	[[nodiscard]] bool verifyCaBackup(const PreparedCa& prepared, const QJsonObject& document,
+									  Veyon::Crypto::ByteView passphrase);
 	// restores a backup on a host without pki/caKey (never overwrites a CA): CA key and certificate,
 	// a new token signing key (the token generation is incremented) and the issue log of the backup
 	// unless one of the same CA is stored already (one of another CA is refused); without any issue
