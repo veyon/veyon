@@ -399,10 +399,13 @@ ConnectionSecurityStatus::Enrollment ConnectionSecurityStatus::enrollment(
 		}
 		else
 		{
-			enrollment.state = {state->lastContact > 0 ? tr("certificate received on %1")
-															 .arg(QLocale().toString(QDateTime::fromSecsSinceEpoch(state->lastContact).toLocalTime(),
-																					 QLocale::ShortFormat)) :
-														 tr("certificate installed")};
+			// the installation, also from the local CA of the CA host; the last answer of the
+			// enrollment server only for a state of an earlier version
+			const auto receivedAt = state->installedAt > 0 ? state->installedAt : state->lastContact;
+			enrollment.state = {receivedAt > 0 ? tr("certificate received on %1")
+													 .arg(QLocale().toString(QDateTime::fromSecsSinceEpoch(receivedAt).toLocalTime(),
+																			 QLocale::ShortFormat)) :
+												 tr("certificate installed")};
 		}
 		break;
 	case State::Phase::Failed:

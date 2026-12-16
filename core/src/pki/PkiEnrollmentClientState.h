@@ -109,6 +109,9 @@ public:
 	// renamed) only if the host name has changed since (06-pki.md §10)
 	QString installedSerial;
 	QString installedHostName;
+	// when this client installed it (Unix s; 0: unknown, e.g. written by an earlier version): the
+	// status shows it, also for a certificate of the local CA (no answer of an enrollment server)
+	qint64 installedAt = 0;
 	// the installed certificate is that of another computer: enrolling with a new key (for display)
 	bool foreignCertificate = false;
 	QString foreignSerial; // of that certificate

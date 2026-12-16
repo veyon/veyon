@@ -1449,6 +1449,12 @@ PkiEnrollmentClient::ForeignCheck PkiEnrollmentClient::checkForeignCertificate(c
 		clearMismatch();
 		if (hostNames.isEmpty() == false)
 		{
+			if (serial != m_state.installedSerial)
+			{
+				// installed by something else: shown with its time of issue, never with the time of
+				// an earlier answer of the enrollment server (the fallback for states of earlier builds)
+				m_state.installedAt = std::max<qint64>(leaf.notBefore().toSecsSinceEpoch(), 1);
+			}
 			m_state.installedSerial = serial;
 			m_state.installedHostName = hostNames.constFirst();
 		}
@@ -1565,6 +1571,7 @@ void PkiEnrollmentClient::recordInstalled(const Certificate& leaf)
 		m_state.installedHostName.clear();
 	}
 	m_state.installedSerial = normalizedSerial(leaf);
+	m_state.installedAt = m_now.toSecsSinceEpoch();
 	m_state.foreignCertificate = false;
 	m_state.foreignSerial.clear();
 	clearMismatch();

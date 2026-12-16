@@ -239,11 +239,19 @@ std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const
 		const auto hostName = installedObject.value(QStringLiteral("hostName"));
 		const auto foreign = installedObject.value(QStringLiteral("foreign"));
 		const auto foreignSerial = installedObject.value(QStringLiteral("foreignSerial"));
+		const auto at = installedObject.value(QStringLiteral("at"));
+		if (at.isUndefined() == false)
+		{
+			// written with the serial only
+			const auto time = integer(at, MaximumTime);
+			valid = valid && time.has_value() && serial.isString();
+			state.installedAt = time.value_or(0);
+		}
 		state.foreignSerial = foreignSerial.toString();
 		state.installedSerial = serial.toString();
 		state.installedHostName = hostName.toString();
 		state.foreignCertificate = foreign.toBool();
-		valid = valid && installedObject.size() <= 4 && (serial.isUndefined() || serial.isString()) &&
+		valid = valid && installedObject.size() <= 5 && (serial.isUndefined() || serial.isString()) &&
 			(foreignSerial.isUndefined() || foreignSerial.isString()) && isLowerHex(state.foreignSerial, 64) &&
 			isLowerHex(state.installedSerial, 64) && (hostName.isUndefined() || hostName.isString()) &&
 			state.installedHostName.size() <= PkiEnrollmentProtocol::MaximumHostnameSize &&
@@ -360,6 +368,10 @@ QByteArray PkiEnrollmentClientState::toJson() const
 		{
 			installed[QStringLiteral("serial")] = installedSerial;
 			installed[QStringLiteral("hostName")] = installedHostName;
+			if (installedAt > 0)
+			{
+				installed[QStringLiteral("at")] = installedAt;
+			}
 		}
 		if (foreignCertificate)
 		{
