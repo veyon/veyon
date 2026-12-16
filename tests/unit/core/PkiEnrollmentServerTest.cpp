@@ -495,6 +495,17 @@ private Q_SLOTS:
 		QVERIFY(add(100, QStringLiteral("10.0.0.5")).has_value() == false);
 		QVERIFY(add(101, QStringLiteral("10.0.0.6")).has_value());
 		QCOMPARE(store.pendingCountForSource(QStringLiteral("10.0.0.5")), PkiRequestStore::MaximumPendingRequestsPerSource);
+		// IPv6: per address, and per /64 with a higher limit that doesn't let one prefix fill the
+		// whole queue
+		QVERIFY(PkiRequestStore::MaximumPendingRequestsPerPrefix < PkiRequestStore::MaximumPendingRequests);
+		for (int i = 0; i < PkiRequestStore::MaximumPendingRequestsPerPrefix; ++i)
+		{
+			QVERIFY(add(200 + i, QStringLiteral("2001:db8::%1").arg(i + 1, 0, 16)).has_value());
+		}
+		QCOMPARE(store.pendingCountForPrefix(QStringLiteral("2001:db8::/64")), PkiRequestStore::MaximumPendingRequestsPerPrefix);
+		QCOMPARE(store.pendingCountForPrefix(QString{}), 0);
+		QVERIFY(add(400, QStringLiteral("2001:db8::ffff")).has_value() == false);
+		QVERIFY(add(401, QStringLiteral("2001:db8:0:1::1")).has_value());
 
 		// pending requests expire after 14 days, final ones are removed after 30 days
 		store.applyExpiry(1798761600 + PkiRequestStore::PendingLifetimeSeconds + 1);
@@ -1218,6 +1229,74 @@ private Q_SLOTS:
 		m_now = m_now.addSecs(PkiEnrollmentHandler::HourSeconds + 1);
 		QVERIFY(pki.denyRequest(1, QStringLiteral("admin")));
 		QCOMPARE(handler.enroll(enrollBody(token(), QStringLiteral("pcw"), newKey().csr), address("10.0.0.5")).status, 200);
+	}
+
+	// IPv6 sources are limited per address and, with higher limits, per /64 or link (a host
+	// chooses its interface identifiers freely, a classroom shares one prefix); IPv4 per address
+	void sourceLimitsPerAddressAndPrefix()
+	{
+		QCOMPARE(PkiRequestStore::prefixKey(QStringLiteral("10.0.0.5")), QString{});
+		QCOMPARE(PkiRequestStore::prefixKey(QStringLiteral("::ffff:10.0.0.5")), QString{});
+		QCOMPARE(PkiRequestStore::prefixKey(QStringLiteral("2001:db8:1:2:a:b:c:d")), QStringLiteral("2001:db8:1:2::/64"));
+		QCOMPARE(PkiRequestStore::prefixKey(QStringLiteral("fe80::1")), QStringLiteral("fe80::/64"));
+		QCOMPARE(PkiRequestStore::prefixKey(QStringLiteral("fe80::1"), QStringLiteral("eth0")), QStringLiteral("fe80::/64%eth0"));
+
+		setupCa(PkiState::Policy::Approve);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto validToken = token();
+		const auto prefixAddress = [](int index, const char* prefix = "2001:db8:1:2::") {
+			return QHostAddress(QLatin1String(prefix) + QString::number(index + 1, 16));
+		};
+		const auto linkLocal = [](int index, const QString& link) {
+			QHostAddress result(QStringLiteral("fe80::%1").arg(index + 1, 0, 16));
+			result.setScopeId(link);
+			return result;
+		};
+
+		// a classroom in one /64: every host gets through
+		for (int i = 0; i < 30; ++i)
+		{
+			QCOMPARE(handler.enroll(enrollBody(validToken, QStringLiteral("pc%1").arg(i), newKey().csr), prefixAddress(i)).status, 200);
+			QCOMPARE(handler.challenge(prefixAddress(i)).status, 200);
+		}
+
+		// the per-address limits are unchanged
+		for (int i = 1; i < PkiRequestStore::MaximumPendingRequestsPerSource; ++i)
+		{
+			QCOMPARE(handler.enroll(enrollBody(validToken, QStringLiteral("pc0-%1").arg(i), newKey().csr), prefixAddress(0)).status, 200);
+		}
+		auto response = handler.enroll(enrollBody(validToken, QStringLiteral("pc0-x"), newKey().csr), prefixAddress(0));
+		QCOMPARE(response.status, 429);
+		QVERIFY(response.body.contains("pending"));
+		for (int i = 1; i < PkiEnrollmentHandler::MaximumNoncesPerSource; ++i)
+		{
+			QCOMPARE(handler.challenge(prefixAddress(0)).status, 200);
+		}
+		QCOMPARE(handler.challenge(prefixAddress(0)).status, 429);
+
+		// one host rotating its addresses within the /64 hits the limit of the /64
+		const auto noncesOfPrefix = 30 + PkiEnrollmentHandler::MaximumNoncesPerSource - 1;
+		for (int i = noncesOfPrefix; i < PkiEnrollmentHandler::MaximumNoncesPerPrefix; ++i)
+		{
+			QCOMPARE(handler.challenge(prefixAddress(1000 + i)).status, 200);
+		}
+		QCOMPARE(handler.challenge(prefixAddress(5000)).status, 429);
+		// another /64 is another prefix
+		QCOMPARE(handler.challenge(prefixAddress(0, "2001:db8:1:3::")).status, 200);
+
+		// link-local addresses: per address and per link
+		for (int i = 0; i < PkiEnrollmentHandler::MaximumNoncesPerPrefix; ++i)
+		{
+			QCOMPARE(handler.challenge(linkLocal(i, QStringLiteral("eth0"))).status, 200);
+		}
+		QCOMPARE(handler.challenge(linkLocal(5000, QStringLiteral("eth0"))).status, 429);
+		QCOMPARE(handler.challenge(linkLocal(5000, QStringLiteral("eth1"))).status, 200);
+
+		// enrollments per hour: the /64 gets far more than one address
+		QVERIFY(PkiEnrollmentHandler::MaximumEnrollmentsPerPrefixPerHour >= 64 * PkiEnrollmentHandler::MaximumEnrollmentsPerSourcePerHour);
+		QVERIFY(PkiEnrollmentHandler::MaximumAutomaticIssuancesPerPrefixPerDay >=
+				64 * PkiEnrollmentHandler::MaximumAutomaticIssuancesPerSourcePerDay);
 	}
 
 	void enrollAutomaticIssuanceLimit()
