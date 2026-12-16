@@ -206,6 +206,8 @@ std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const
 	readString("lastError", state.lastError, MaximumErrorSize, false);
 	readTime("nextAttempt", state.nextAttempt);
 	readEnum("backoff", BackoffNames, state.backoff);
+	readString("pendingRef", state.pendingReference, PendingReferenceSize, true);
+	// written by earlier versions
 	readString("pendingId", state.pendingId, PkiEnrollmentProtocol::RequestIdSize, true);
 	readTime("pendingSince", state.pendingSince);
 	readString("renewalDeniedSerial", state.renewalDeniedSerial, 64, true);
@@ -235,9 +237,18 @@ std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const
 	}
 
 	if (valid == false ||
-		(state.pendingId.isEmpty() == false && PkiEnrollmentProtocol::isValidRequestId(state.pendingId) == false))
+		(state.pendingId.isEmpty() == false && PkiEnrollmentProtocol::isValidRequestId(state.pendingId) == false) ||
+		(state.pendingReference.isEmpty() == false && state.pendingReference.size() != PendingReferenceSize))
 	{
 		return std::nullopt;
+	}
+	if (state.pendingId.isEmpty() == false)
+	{
+		if (state.pendingReference.isEmpty() == false && state.pendingId.startsWith(state.pendingReference) == false)
+		{
+			return std::nullopt;
+		}
+		state.pendingReference = state.pendingId.left(PendingReferenceSize);
 	}
 
 	return state;
@@ -272,9 +283,9 @@ QByteArray PkiEnrollmentClientState::toJson() const
 	{
 		object[QStringLiteral("lastError")] = error;
 	}
-	if (pendingId.isEmpty() == false)
+	if (isPending())
 	{
-		object[QStringLiteral("pendingId")] = pendingId;
+		object[QStringLiteral("pendingRef")] = pendingId.isEmpty() ? pendingReference : pendingId.left(PendingReferenceSize);
 		object[QStringLiteral("pendingSince")] = pendingSince;
 		object[QStringLiteral("pendingRenewal")] = pendingRenewal;
 	}
@@ -304,6 +315,13 @@ QString PkiEnrollmentClientState::filePath(const VeyonConfiguration& configurati
 QString PkiEnrollmentClientState::fileName()
 {
 	return QStringLiteral("enrollment.json");
+}
+
+
+
+QString PkiEnrollmentClientState::requestIdSecret()
+{
+	return QStringLiteral("tls/enrollmentRequestId");
 }
 
 

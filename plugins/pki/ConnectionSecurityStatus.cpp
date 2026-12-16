@@ -389,7 +389,7 @@ ConnectionSecurityStatus::Enrollment ConnectionSecurityStatus::enrollment(
 	}
 	case State::Phase::Pending:
 		enrollment.state = {withNextAttempt(tr("waiting for the administrator to approve request %1 on the CA computer")
-												.arg(state->pendingId.left(8)))};
+												.arg(state->pendingReference))};
 		enrollment.busy = true;
 		break;
 	case State::Phase::Enrolled:

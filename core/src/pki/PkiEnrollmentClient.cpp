@@ -107,6 +107,16 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 		}
 		m_fileJson = fileJson;
 		m_stateFileWarningLogged = false;
+
+		// the request id in the file of an earlier version: into the SecretStore, and rewrite the file
+		if (loadedState->pendingId.isEmpty() == false && m_state.pendingId == loadedState->pendingId)
+		{
+			storePendingId();
+			if (m_storedPendingId == m_state.pendingId)
+			{
+				m_fileJson.clear();
+			}
+		}
 	}
 	else
 	{
@@ -157,7 +167,7 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 	{
 		setPhase(Phase::Inactive);
 		setResult(Result::None, caCertificates.has_value() ? QStringLiteral("no valid enrollment URL") : QStringLiteral("no valid CA certificate"));
-		if (m_state.pendingId.isEmpty() == false)
+		if (m_state.isPending())
 		{
 			clearPending();
 			dropNextKey();
@@ -187,9 +197,9 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 	if (tokenUnreadable == false && configurationHash != m_state.configurationHash)
 	{
 		// a request at the previous server (or with the previous token) is given up
-		if (m_state.pendingId.isEmpty() == false)
+		if (m_state.isPending())
 		{
-			vInfo() << "tls: enrollment: trust bundle changed, giving up request" << qUtf8Printable(shortId(m_state.pendingId));
+			vInfo() << "tls: enrollment: trust bundle changed, giving up request" << qUtf8Printable(m_state.pendingReference);
 			clearPending();
 			dropNextKey();
 		}
@@ -240,7 +250,7 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 	if (installed.action == Action::None)
 	{
 		// a request of an earlier attempt (e.g. installed by `veyon-cli tls enroll` meanwhile)
-		if (m_state.pendingId.isEmpty() == false)
+		if (m_state.isPending())
 		{
 			clearPending();
 			dropNextKey();
@@ -257,15 +267,23 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 
 	const auto isRenewal = installed.action == Action::Renew;
 	const auto renewedSerial = installed.leaf.has_value() ? normalizedSerial(*installed.leaf) : QString{};
-	if (m_state.pendingId.isEmpty() == false && m_state.pendingRenewal != isRenewal)
+	if (m_state.isPending() && m_state.pendingRenewal != isRenewal)
 	{
 		clearPending();
 		dropNextKey();
 	}
 
+	if (m_state.isPending() && restorePendingId() == false)
+	{
+		setPhase(Phase::Failed);
+		setResult(Result::LocalError, QStringLiteral("can't read the id of the pending request"));
+		retryAfter(Backoff::Network);
+		return save(configuration);
+	}
+
 	m_state.lastAttempt = m_now.toSecsSinceEpoch();
 
-	if (m_state.pendingId.isEmpty() == false)
+	if (m_state.isPending())
 	{
 		poll(configuration, *url, policy, renewedSerial);
 	}
@@ -769,6 +787,8 @@ void PkiEnrollmentClient::handleResponse(const VeyonConfiguration& configuration
 		if (endpoint != Protocol::Endpoint::Request)
 		{
 			m_state.pendingId = response->id;
+			m_state.pendingReference = response->id.left(State::PendingReferenceSize);
+			storePendingId();
 			m_state.pendingSince = m_now.toSecsSinceEpoch();
 			m_state.pendingRenewal = endpoint == Protocol::Endpoint::Renew;
 			vInfo() << "tls: enrollment:" << (m_state.pendingRenewal ? "renewal" : "request") << "pending, id"
@@ -938,6 +958,62 @@ std::optional<PrivateKey> PkiEnrollmentClient::nextKey()
 
 
 
+void PkiEnrollmentClient::storePendingId()
+{
+	if (m_state.pendingId.isEmpty() || m_state.pendingId == m_storedPendingId)
+	{
+		return;
+	}
+
+	if (SecretStore::write(State::requestIdSecret(),
+						   Veyon::Crypto::SecureBuffer::fromByteArray(m_state.pendingId.toLatin1())))
+	{
+		m_storedPendingId = m_state.pendingId;
+	}
+	else
+	{
+		// kept in memory: after a restart the request is sent again (same key, same answer)
+		vWarning() << "tls: enrollment: can't write" << State::requestIdSecret();
+	}
+}
+
+
+
+bool PkiEnrollmentClient::restorePendingId()
+{
+	if (m_state.pendingId.isEmpty() == false)
+	{
+		return true;
+	}
+
+	const auto secret = State::requestIdSecret();
+	const auto stored = SecretStore::read(secret);
+	if (stored.has_value() == false)
+	{
+		const auto exists = SecretStore::exists(secret);
+		if (exists.has_value() == false || *exists)
+		{
+			return false;
+		}
+	}
+
+	const auto id = stored.has_value() ? QString::fromLatin1(stored->toUnprotectedByteArray()) : QString{};
+	if (PkiEnrollmentProtocol::isValidRequestId(id) == false || id.startsWith(m_state.pendingReference) == false)
+	{
+		// the next key is kept: sending the request again with it brings the same answer
+		vWarning() << "tls: enrollment: the id of the pending request" << qUtf8Printable(m_state.pendingReference)
+				   << "is missing - sending the request again";
+		clearPending();
+		return true;
+	}
+
+	m_state.pendingId = id;
+	m_storedPendingId = id;
+	return true;
+}
+
+
+
 void PkiEnrollmentClient::dropNextKey()
 {
 	const auto lock = TlsHostCredentialInstaller::lock();
@@ -951,7 +1027,13 @@ void PkiEnrollmentClient::dropNextKey()
 
 void PkiEnrollmentClient::clearPending()
 {
+	if (m_state.isPending() && SecretStore::remove(State::requestIdSecret()) == false)
+	{
+		vWarning() << "tls: enrollment: can't remove" << State::requestIdSecret();
+	}
+	m_storedPendingId.clear();
 	m_state.pendingId.clear();
+	m_state.pendingReference.clear();
 	m_state.pendingSince = 0;
 	m_state.pendingRenewal = false;
 }
