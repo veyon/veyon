@@ -884,7 +884,29 @@ std::optional<PkiEnrollmentHandler::Response> PkiEnrollmentHandler::storedAnswer
 		break;
 	case PkiRequest::State::Issued:
 		// the chain is kept for ChainRetentionSeconds; afterwards the requester starts over with a new key
-		response.state = request.chain.isEmpty() ? Protocol::State::Denied : Protocol::State::Issued;
+		if (request.chain.isEmpty())
+		{
+			response.state = Protocol::State::Denied;
+			break;
+		}
+		// a certificate revoked in the meantime is never handed out again
+		if (const auto chain = Certificate::chainFromPem(request.chain); chain.has_value() && chain->isEmpty() == false)
+		{
+			const auto serial = PkiIssueLog::normalizedSerial(chain->first().serialNumberHex());
+			const auto revokedSerials = m_authority.effectiveRevokedSerials(m_settings.configuredRevokedSerials);
+			if (revokedSerials.has_value() == false)
+			{
+				return internalError(m_authority.lastError());
+			}
+			if (std::any_of(revokedSerials->cbegin(), revokedSerials->cend(),
+							[&serial](const QString& revoked) { return PkiIssueLog::normalizedSerial(revoked) == serial; }))
+			{
+				vDebug() << "pki: not answering with the revoked certificate" << serial;
+				response.state = Protocol::State::Denied;
+				break;
+			}
+		}
+		response.state = Protocol::State::Issued;
 		response.certificateChain = request.chain;
 		break;
 	case PkiRequest::State::Denied:

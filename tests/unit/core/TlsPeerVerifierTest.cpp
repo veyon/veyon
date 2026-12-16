@@ -121,7 +121,7 @@ private Q_SLOTS:
 	void pinMatch();
 	void pinOfOtherHostIsRejected();
 	void pinByDirectoryNameForIpTarget();
-	void pinIgnoresValidityAndRevocation();
+	void pinIgnoresValidityNotRevocation();
 	void pinMismatchFallsBackToCa();
 	void barePinPerConnection();
 	void pinRejectsUnsupportedCriticalExtension();
@@ -969,7 +969,8 @@ void TlsPeerVerifierTest::ephemeralHostKey()
 	QCOMPARE(verify(caAndPins, {*ephemeral}, host).status, Status::Ephemeral);
 	// the CA's SSL errors for a self-signed peer are no reason to refuse it
 	QCOMPARE(verify(caAndPins, {*ephemeral}, host,
-					{QSslError(QSslError::SelfSignedCertificate, ephemeral->toQSslCertificate())}).status,
+					{QSslError(QSslError::SelfSignedCertificate, ephemeral->toQSslCertificate())})
+				 .status,
 			 Status::Ephemeral);
 
 	// a pin for the target: the key must match it (an attacker presents an ephemeral key)
@@ -1110,9 +1111,10 @@ void TlsPeerVerifierTest::pinByDirectoryNameForIpTarget()
 
 
 
-void TlsPeerVerifierTest::pinIgnoresValidityAndRevocation()
+void TlsPeerVerifierTest::pinIgnoresValidityNotRevocation()
 {
-	// documented (05-tls.md §5.1): a pin is revoked only by removing its entry
+	// documented (05-tls.md §5.1): a host pin ignores the validity, but a CA-issued certificate on the
+	// revocation list is rejected also if its key is pinned
 	Specification specification;
 	specification.notBeforeOffsetSeconds = -30LL * 24 * 60 * 60;
 	specification.notAfterOffsetSeconds = -20LL * 24 * 60 * 60;
@@ -1126,7 +1128,25 @@ void TlsPeerVerifierTest::pinIgnoresValidityAndRevocation()
 	QCOMPARE(verify(policy, {expired}, target(QStringLiteral("pc01.school.example"))).error, TlsError::Revoked);
 
 	policy.pins = {pin(QStringLiteral("pc01.school.example"), expired)};
+	QCOMPARE(verify(policy, {expired}, target(QStringLiteral("pc01.school.example"))).error, TlsError::Revoked);
+	policy.revokedSerials.clear();
 	QVERIFY(verify(policy, {expired}, target(QStringLiteral("pc01.school.example"))).isVerified());
+
+	// without a CA as well
+	TlsClientPolicy pinsOnly;
+	pinsOnly.mode = VeyonCore::TlsClientMode::Prefer;
+	pinsOnly.pins = {pin(QStringLiteral("pc01.school.example"), expired)};
+	pinsOnly.revokedSerials = QStringList{QStringLiteral("00:42")};
+	QCOMPARE(verify(pinsOnly, {expired}, target(QStringLiteral("pc01.school.example"))).error, TlsError::Revoked);
+
+	// a bare pin (demo, loopback: the server's current key) and a self-signed certificate (no CA
+	// revokes it) still verify
+	pinsOnly.pins = {pin({}, expired)};
+	QVERIFY(verify(pinsOnly, {expired}, target(QStringLiteral("pc01.school.example"))).isVerified());
+	specification.serialNumber = 0x42;
+	const auto selfSigned = PkiTestCertificates::create(m_leafKey, specification, m_leafKey, {}, m_now);
+	pinsOnly.pins = {pin(QStringLiteral("pc01.school.example"), selfSigned)};
+	QVERIFY(verify(pinsOnly, {selfSigned}, target(QStringLiteral("pc01.school.example"))).isVerified());
 }
 
 
