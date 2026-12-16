@@ -295,12 +295,8 @@ if(WITH_TESTS)
 	add_test(NAME SecretPropertyRegistryTest COMMAND SecretPropertyRegistryTest)
 
 	# veyon-cli reading of secrets and writing of exports
-	add_executable(SecretInputOutputTest
-		SecretInputOutputTest.cpp
-		${CMAKE_SOURCE_DIR}/cli/src/SecretInputOutput.cpp
-		)
+	add_executable(SecretInputOutputTest SecretInputOutputTest.cpp)
 	set_default_target_properties(SecretInputOutputTest)
-	target_include_directories(SecretInputOutputTest PRIVATE ${CMAKE_SOURCE_DIR}/cli/src)
 	target_link_libraries(SecretInputOutputTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME SecretInputOutputTest COMMAND SecretInputOutputTest)
 

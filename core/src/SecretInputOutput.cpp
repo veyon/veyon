@@ -11,7 +11,10 @@
 #include <QFileInfo>
 #include <QScopeGuard>
 
+#include "CommandLineIO.h"
+#include "ConstantTime.h"
 #include "Random.h"
+#include "SecretExport.h"
 #include "SecretInputOutput.h"
 
 #include <array>
@@ -345,4 +348,80 @@ bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& dat
 #endif
 
 	return true;
+}
+
+
+
+std::optional<Veyon::Crypto::SecureBuffer> SecretInputOutput::readSecretInput(const QString& prompt, bool confirm)
+{
+	Veyon::Crypto::SecureBuffer secret;
+	const auto result = readStandardInput(prompt, secret);
+	if (result == LineResult::Invalid)
+	{
+		CommandLineIO::error(tr("Could not read the input."));
+		return {};
+	}
+	// removing a secret is done with "config unset" only
+	if (result == LineResult::NoInput || secret.isEmpty())
+	{
+		CommandLineIO::error(tr("No value given."));
+		return {};
+	}
+
+	if (confirm && isStandardInputTerminal())
+	{
+		Veyon::Crypto::SecureBuffer confirmation;
+		if (readStandardInput(tr("Repeat: "), confirmation) != LineResult::Read ||
+			Veyon::Crypto::constantTimeEquals(secret, confirmation) == false)
+		{
+			CommandLineIO::error(tr("The entered values do not match."));
+			return {};
+		}
+	}
+
+	return secret;
+}
+
+
+
+std::optional<Veyon::Crypto::SecureBuffer> SecretInputOutput::readPassphrase(const QString& passphraseFile, bool confirm)
+{
+	std::optional<Veyon::Crypto::SecureBuffer> passphrase;
+
+	if (passphraseFile.isEmpty())
+	{
+		passphrase = readSecretInput(tr("Passphrase: "), confirm);
+	}
+	else
+	{
+		QFile file(passphraseFile);
+#ifndef Q_OS_WIN
+		struct stat status{};
+		if (stat(QFile::encodeName(passphraseFile).constData(), &status) != 0 || (status.st_mode & 0007) != 0)
+		{
+			CommandLineIO::error(tr("The passphrase file must exist and must not be accessible by other users."));
+			return {};
+		}
+#endif
+		if (file.open(QFile::ReadOnly) == false)
+		{
+			CommandLineIO::error(tr("Could not open the passphrase file."));
+			return {};
+		}
+		Veyon::Crypto::SecureBuffer line;
+		if (readLine(int(file.handle()), line) != LineResult::Read)
+		{
+			CommandLineIO::error(tr("Could not read the passphrase file."));
+			return {};
+		}
+		passphrase = std::move(line);
+	}
+
+	if (passphrase.has_value() && SecretExport::isAcceptablePassphrase(*passphrase) == false)
+	{
+		CommandLineIO::error(tr("The passphrase must have at least %1 characters.").arg(SecretExport::MinimumPassphraseLength));
+		return {};
+	}
+
+	return passphrase;
 }
