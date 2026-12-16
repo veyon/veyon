@@ -6,10 +6,24 @@ include(BuildVeyonPlugin)
 build_veyon_plugin(pki-authority
 	NAME PkiAuthority
 	SOURCES
+	CertificateAuthorityTab.cpp
+	CertificateAuthorityTab.h
+	EnrollmentRequestModel.cpp
+	EnrollmentRequestModel.h
+	EnrollmentRequestsTab.cpp
+	EnrollmentRequestsTab.h
+	IssuedCertificateModel.cpp
+	IssuedCertificateModel.h
+	IssuedCertificatesTab.cpp
+	IssuedCertificatesTab.h
 	PkiAuthorityOperations.cpp
 	PkiAuthorityOperations.h
 	PkiAuthorityPlugin.cpp
 	PkiAuthorityPlugin.h
+	PkiAuthorityUi.cpp
+	PkiAuthorityUi.h
+	TrustSetupWizard.cpp
+	TrustSetupWizard.h
 	)
 
 target_link_libraries(pki-authority PRIVATE veyon-pki-authority)

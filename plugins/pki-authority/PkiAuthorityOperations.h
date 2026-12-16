@@ -121,6 +121,8 @@ public:
 	// rotation), else the issuing CA; TLS/Enrollment/Url; validity and renewal days of the
 	// configuration; with withModes the current TLS modes
 	std::optional<TrustBundle> createTrustBundle(bool withModes, Result* result);
+	// createTrustBundle() written to a private file (it contains the enrollment token)
+	Result writeTrustBundle(const QString& fileName, bool withModes);
 
 	// --- any host ---
 
@@ -155,6 +157,10 @@ public:
 
 	static WriteResult writeSystemConfiguration(QString& errorString);
 	static WriteResult writeRevokedSerialsToSystemConfiguration(const QStringList& serials, QString& errorString);
+
+	// RFC 4180 field; a leading =, +, - or @ is quoted with ' so spreadsheets don't evaluate it
+	static QString csvField(QString value);
+	static QString csvLine(const QStringList& fields);
 
 	// reads a JSON object file of at most maximumSize bytes; the buffer is zeroed afterwards
 	static std::optional<QJsonObject> readJsonObjectFile(const QString& fileName, qsizetype maximumSize, QString* error);

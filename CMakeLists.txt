@@ -457,7 +457,7 @@ endif()
 include(CheckCapabilityBoundary)
 set(VEYON_PKI_AUTHORITY_CONSUMERS veyon-service veyon-pki pki-authority PkiAuthorityTest pkiissuelog
 	veyon-pki-server PkiEnrollmentServerTest PkiEnrollmentClientServerTest pkienrollmenthttprequest
-	pkienrollmenttoken pkirequeststore PkiAuthorityCommandsTest)
+	pkienrollmenttoken pkirequeststore PkiAuthorityCommandsTest PkiAuthorityUiTest)
 set(VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-crypto veyon-core)
 if(NOT WITH_CORE_ONLY)
 	list(APPEND VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-master veyon-server veyon-worker veyon-service)
