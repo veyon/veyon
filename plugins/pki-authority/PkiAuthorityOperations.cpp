@@ -781,3 +781,56 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::write(WriteResult writeRe
 
 	return {Status::Failed, errorString};
 }
+
+
+
+QString PkiAuthorityOperations::csvField(QString value)
+{
+	// formula injection (OWASP): =, +, -, @, tab and carriage return start a formula in spreadsheets
+	static const QString formulaStarts = QStringLiteral("=+-@\t\r");
+	// ("-" alone, the placeholder of an empty date, is no formula)
+	if (value.isEmpty() == false && formulaStarts.contains(value.at(0)) && value != QLatin1String("-"))
+	{
+		value.prepend(QLatin1Char('\''));
+	}
+	return QStringLiteral("\"%1\"").arg(value.replace(QLatin1Char('"'), QStringLiteral("\"\"")));
+}
+
+
+
+QString PkiAuthorityOperations::csvLine(const QStringList& fields)
+{
+	QStringList quoted;
+	quoted.reserve(fields.size());
+	for (const auto& field : fields)
+	{
+		quoted.append(csvField(field));
+	}
+	return quoted.join(QLatin1Char(','));
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::writeTrustBundle(const QString& fileName, bool withModes)
+{
+	Result result;
+	const auto bundle = createTrustBundle(withModes, &result);
+	if (bundle.has_value() == false)
+	{
+		return result;
+	}
+
+	const auto json = bundle->toJson();
+	if (json.has_value() == false)
+	{
+		return fail(Status::Failed, tr("The trust bundle is not valid."));
+	}
+
+	QString errorString;
+	if (SecretInputOutput::writeFile(fileName, *json, true, &errorString) == false)
+	{
+		return fail(Status::Failed, tr("Could not write %1: %2").arg(fileName, errorString));
+	}
+
+	return {};
+}

@@ -9,6 +9,7 @@
 
 #include "PkiEnrollmentClient.h"
 
+#include <functional>
 #include <optional>
 
 class QWidget;
@@ -24,6 +25,20 @@ public:
 	{
 		QString title;
 		QWidget* widget = nullptr;
+		// shows the configuration values again (configurator Reset; values staged until Apply)
+		std::function<void()> resetWidgets = {};
+	};
+
+	// services of the page for the tabs and the wizard
+	struct PageCallbacks
+	{
+		// the CA was created or restored: the page creates the tabs again and updates the status
+		std::function<void()> caStateChanged;
+		// 09-ui.md §3, Q8: the wizard saves the whole configuration, so pending changes of other
+		// pages are applied first (after asking); false if the user cancelled or applying failed
+		std::function<bool()> applyPendingChanges;
+		// shows the tab with the given title (e.g. "Enrollment requests" from the Status tab)
+		std::function<void(const QString& title)> showTab;
 	};
 
 	struct StatusRow
@@ -37,16 +52,18 @@ public:
 		QString label;
 		QString text;
 		Level level = Level::Normal;
+		// title of a tab with the details (shown as a link), empty for none
+		QString tab = {};
 	};
 
 	virtual ~ConnectionSecurityExtension() = default;
 
 	// tabs after "Settings": "Certificate authority", on the CA host also "Enrollment requests"
 	// and "Issued certificates"; privileged: the SecretStore is available
-	virtual QList<Tab> createTabs(QWidget* parent, bool privileged) = 0;
+	virtual QList<Tab> createTabs(QWidget* parent, bool privileged, const PageCallbacks& callbacks) = 0;
 
 	// the trust setup wizard (09-ui.md §3); true if a certificate authority was created
-	virtual bool runTrustSetupWizard(QWidget* parent) = 0;
+	virtual bool runTrustSetupWizard(QWidget* parent, const PageCallbacks& callbacks) = 0;
 
 	// CA host: the names of the current certificates (issued, not expired), e.g. for the harden
 	// dialog (09-ui.md §4); std::nullopt elsewhere or on errors

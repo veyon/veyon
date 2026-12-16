@@ -82,8 +82,8 @@ public:
 	int exitCode(RunResult result) const override;
 
 	// ConnectionSecurityExtension
-	QList<Tab> createTabs(QWidget* parent, bool privileged) override;
-	bool runTrustSetupWizard(QWidget* parent) override;
+	QList<Tab> createTabs(QWidget* parent, bool privileged, const PageCallbacks& callbacks) override;
+	bool runTrustSetupWizard(QWidget* parent, const PageCallbacks& callbacks) override;
 	std::optional<QStringList> issuedHostNames() override;
 	PkiEnrollmentClient::LocalAuthority* localAuthority() override;
 	QList<StatusRow> caStatusRows() override;
@@ -106,6 +106,16 @@ public:
 	void setKdf(SecretExport::Kdf kdf)
 	{
 		m_kdf = kdf;
+	}
+
+	// shared with the configurator tabs
+	static QString dateTime(qint64 seconds);
+	static QString age(qint64 seconds, qint64 now);
+	static std::optional<PkiState::Policy> policyFromName(const QString& name);
+	static QString policyText(PkiState::Policy policy);
+	SecretExport::Kdf kdf() const
+	{
+		return m_kdf;
 	}
 
 	// whether the plugin offers anything in this process (veyon-cli, veyon-configurator)
@@ -153,10 +163,6 @@ private:
 	RunResult denyRequest(const QStringList& arguments);
 
 	static bool confirmOnTerminal(const QString& question);
-	static QString dateTime(qint64 seconds);
-	static QString age(qint64 seconds, qint64 now);
-	static std::optional<PkiState::Policy> policyFromName(const QString& name);
-	static QString policyText(PkiState::Policy policy);
 	void printRevokedSerials(const QStringList& serials);
 
 	const bool m_enabled;
