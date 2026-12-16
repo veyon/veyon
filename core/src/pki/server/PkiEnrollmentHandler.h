@@ -28,6 +28,8 @@ class PkiEnrollmentHandler
 {
 public:
 	using Clock = std::function<QDateTime()>;
+	// milliseconds of a monotonic clock (QElapsedTimer by default)
+	using MonotonicClock = std::function<qint64()>;
 	using Protocol = PkiEnrollmentProtocol;
 
 	struct Settings
@@ -89,8 +91,11 @@ public:
 		bool authSucceeded = false; // valid token or renewal proof: resets the backoff of the address
 	};
 
+	// clock: time of records, tokens and certificates; monotonicClock: the limits kept in memory
+	// (nonces, enrollments and automatic issuances per source), which a clock set forward or back
+	// must neither lift nor extend
 	PkiEnrollmentHandler(PkiAuthority& authority, PkiNameResolver& resolver, const Settings& settings,
-						 const Clock& clock = {});
+						 const Clock& clock = {}, const MonotonicClock& monotonicClock = {});
 
 	void setSettings(const Settings& settings)
 	{
@@ -125,7 +130,7 @@ private:
 		QByteArray value;
 		QString source;
 		QString prefix;
-		qint64 expiresAt = 0;
+		qint64 expiresAt = 0; // monotonicNow()
 	};
 
 	// what the per-source limits count: the normalized address and its prefix
@@ -142,6 +147,8 @@ private:
 	static bool hasRoom(EventTable& table, const QString& key, qint64 since, int limit, int maximumTracked);
 
 	qint64 now() const;
+	// seconds of the monotonic clock
+	qint64 monotonicNow() const;
 	static Response issuance(const Protocol::IssuanceResponse& response, Endpoint endpoint);
 	static Response denied(Endpoint endpoint);
 	Response internalError(const QString& reason);
@@ -180,6 +187,7 @@ private:
 	PkiNameResolver& m_resolver;
 	Settings m_settings;
 	Clock m_clock;
+	MonotonicClock m_monotonicClock;
 
 	std::deque<Nonce> m_nonces;
 	EventTable m_enrollments;
