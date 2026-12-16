@@ -169,7 +169,7 @@ ConnectionSecurityPage::ConnectionSecurityPage() :
 	m_enrollmentStep = []() {
 		// the saved configuration in a configuration object of the worker thread
 		VeyonConfiguration configuration;
-		return PkiPlugin::runEnrollmentStep(configuration);
+		return PkiPlugin::runEnrollmentStep(configuration, EnrollNowLockTimeoutMs);
 	};
 
 	setPrivileged(SecretStore::isAvailable());
@@ -341,14 +341,21 @@ void ConnectionSecurityPage::enrollNow()
 	ui->enrollmentBusyIndicator->show();
 
 	auto step = m_enrollmentStep;
-	m_enrollmentThread = QThread::create([step]() { step(); });
-	connect(m_enrollmentThread, &QThread::finished, this, [this]() {
+	auto result = std::make_shared<PkiEnrollmentClientState>();
+	m_enrollmentThread = QThread::create([step, result]() { *result = step(); });
+	connect(m_enrollmentThread, &QThread::finished, this, [this, result]() {
 		m_enrollmentThread->wait();
 		m_enrollmentThread->deleteLater();
 		m_enrollmentThread = nullptr;
 		ui->enrollNowButton->setEnabled(m_privileged);
-		// the result is in enrollment.json
+		// the result is in enrollment.json, except if the step didn't run
 		updateStatus(true);
+		if (result->lastError == PkiPlugin::enrollmentBusyError())
+		{
+			showPlainTextMessage(this, QMessageBox::Information, tr("Enroll now"),
+								 tr("The Veyon Service is requesting this computer's certificate right now. Please "
+									"try again in a minute."));
+		}
 	});
 	m_enrollmentThread->start();
 }

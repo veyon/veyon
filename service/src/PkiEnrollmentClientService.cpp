@@ -59,7 +59,9 @@ PkiEnrollmentClientWorker::PkiEnrollmentClientWorker(QObject* parent) :
 	m_transport(&PkiEnrollmentClientWorker::directoryHostName),
 	m_client({&m_transport, &m_localAuthority, {}, {}, {},
 			  // running servers with a temporary or self-signed certificate switch to the new one
-			  []() { ServiceDataManager::notifyServers(IpcProtocol::Event::TlsHostCredentialsChanged); }})
+			  []() { ServiceDataManager::notifyServers(IpcProtocol::Event::TlsHostCredentialsChanged); },
+			  // never waits for `veyon-cli tls enroll` or "Enroll now": retries after BusyRetrySeconds
+			  0})
 {
 	m_timer.setSingleShot(true);
 	connect(&m_timer, &QTimer::timeout, this, &PkiEnrollmentClientWorker::run);

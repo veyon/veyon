@@ -14,6 +14,8 @@
 
 #include <functional>
 
+class QLockFile;
+
 namespace Veyon::Crypto {
 class PrivateKey;
 }
@@ -41,6 +43,10 @@ class PrivateKey;
 //   retried once with a fresh challenge (the server also denies after losing the nonce), a second
 //   denial makes the client enroll with a new key; 180 days after notAfter it enrolls instead.
 //
+// - One step at a time per computer: step() holds enrollment.json.lock (QLockFile next to enrollment.json)
+//   so that veyon-service, `veyon-cli tls enroll` and "Enroll now" never use the same next key or
+//   pending request concurrently.
+//
 // Never logs the token, keys, CSRs, signatures, nonces, certificates or the full request id.
 // Not thread-safe; one instance per thread.
 class VEYON_CORE_EXPORT PkiEnrollmentClient
@@ -61,6 +67,12 @@ public:
 	static constexpr qint64 RenewalGraceSeconds = 180LL * 24 * 60 * 60;
 	static constexpr qint64 ClockToleranceSeconds = 5 * 60;
 	static constexpr double Jitter = 0.2;
+	// step() of another process (veyon-service, `veyon-cli tls enroll`, "Enroll now"): interactive
+	// callers wait this long, the service retries after BusyRetrySeconds
+	static constexpr int DefaultStepLockTimeoutMs = 2 * 60 * 1000;
+	static constexpr qint64 BusyRetrySeconds = 60;
+	// a lock file without readable owner (written incompletely) older than this is removed
+	static constexpr qint64 AbandonedLockSeconds = 5 * 60;
 	// longest delay between two steps (denied backoff or Retry-After plus jitter)
 	static constexpr qint64 MaximumDelaySeconds = qint64(DeniedBackoffMaximumSeconds * (1 + Jitter)) + 1;
 
@@ -98,6 +110,7 @@ public:
 		std::function<double()> random = {};	  // 0..1, default: QRandomGenerator
 		std::function<QString()> hostName = {};	  // default: defaultHostName()
 		std::function<void()> installed = {};	  // optional: new host credentials were installed
+		int stepLockTimeoutMs = DefaultStepLockTimeoutMs;
 	};
 
 	explicit PkiEnrollmentClient(const Dependencies& dependencies);
@@ -111,6 +124,12 @@ public:
 	const State& state() const
 	{
 		return m_state;
+	}
+
+	// the last step() did nothing: a step of another process was running (enrollment.json.lock)
+	bool wasBusy() const
+	{
+		return m_busy;
 	}
 
 	// FQDN of this computer (normalised DNS name), else its host name, else empty
@@ -180,6 +199,7 @@ private:
 	qint64 save(const VeyonConfiguration& configuration);
 
 	static QString shortId(const QString& id);
+	static bool isAbandonedLockFile(const QLockFile& lock, const QString& lockFilePath);
 
 	Dependencies m_dependencies;
 	QDateTime m_now;
@@ -189,6 +209,8 @@ private:
 	QByteArray m_fileJson;	 // content of enrollment.json as last read or written
 	QByteArray m_failedJson; // last state that could not be written
 	bool m_stateFileWarningLogged = false;
+	bool m_lockWarningLogged = false;
+	bool m_busy = false;
 };
 
 
