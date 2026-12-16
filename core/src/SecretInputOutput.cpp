@@ -395,19 +395,22 @@ std::optional<Veyon::Crypto::SecureBuffer> SecretInputOutput::readPassphrase(con
 	else
 	{
 		QFile file(passphraseFile);
-#ifndef Q_OS_WIN
-		struct stat status{};
-		if (stat(QFile::encodeName(passphraseFile).constData(), &status) != 0 || (status.st_mode & 0007) != 0)
-		{
-			CommandLineIO::error(tr("The passphrase file must exist and must not be accessible by other users."));
-			return {};
-		}
-#endif
 		if (file.open(QFile::ReadOnly) == false)
 		{
 			CommandLineIO::error(tr("Could not open the passphrase file."));
 			return {};
 		}
+#ifndef Q_OS_WIN
+		// the opened file, not the path: owned by this user (or root) and accessible by its owner only
+		struct stat status{};
+		if (fstat(int(file.handle()), &status) != 0 || (status.st_mode & 0077) != 0 ||
+			(status.st_uid != geteuid() && status.st_uid != 0))
+		{
+			CommandLineIO::error(tr("The passphrase file must belong to you and must be accessible by its owner "
+									"only (e.g. chmod 600)."));
+			return {};
+		}
+#endif
 		Veyon::Crypto::SecureBuffer line;
 		if (readLine(int(file.handle()), line) != LineResult::Read)
 		{

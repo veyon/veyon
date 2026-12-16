@@ -116,6 +116,32 @@ private Q_SLOTS:
 
 		QVERIFY(SecretInputOutput::writeFile(directory.filePath(QStringLiteral("missing/x.json")), QByteArrayLiteral("x"), true, &error) == false);
 	}
+
+	// --passphrase-file: owner only (WP11f review L10)
+	void passphraseFilePermissions()
+	{
+#ifdef Q_OS_WIN
+		QSKIP("POSIX permissions only");
+#else
+		QTemporaryDir directory;
+		QVERIFY(directory.isValid());
+		const auto fileName = directory.filePath(QStringLiteral("passphrase"));
+		{
+			QFile file(fileName);
+			QVERIFY(file.open(QFile::WriteOnly));
+			file.write("correct horse battery staple\n");
+		}
+
+		QVERIFY(QFile::setPermissions(fileName, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup));
+		QVERIFY(SecretInputOutput::readPassphrase(fileName, false).has_value() == false);
+		QVERIFY(QFile::setPermissions(fileName, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadOther));
+		QVERIFY(SecretInputOutput::readPassphrase(fileName, false).has_value() == false);
+		QVERIFY(QFile::setPermissions(fileName, QFile::ReadOwner | QFile::WriteOwner));
+		const auto passphrase = SecretInputOutput::readPassphrase(fileName, false);
+		QVERIFY(passphrase.has_value());
+		QCOMPARE(passphrase->toUnprotectedByteArray(), QByteArray("correct horse battery staple"));
+#endif
+	}
 };
 
 
