@@ -226,7 +226,7 @@ bool SecretInputOutput::isStandardInputTerminal()
 
 
 
-bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& data, bool isPrivate, QString* errorString)
+bool SecretInputOutput::writeFile(const QString& fileName, Veyon::Crypto::ByteView data, bool isPrivate, QString* errorString)
 {
 	const auto setError = [errorString](const QString& message) {
 		if (errorString)
@@ -241,7 +241,7 @@ bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& dat
 	if (isPrivate == false)
 	{
 		QFile file(fileName);
-		if (file.open(QFile::WriteOnly | QFile::Truncate) == false || file.write(data) != data.size())
+		if (file.open(QFile::WriteOnly | QFile::Truncate) == false || file.write(data.data(), data.size()) != data.size())
 		{
 			return setError(file.errorString());
 		}
@@ -289,7 +289,7 @@ bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& dat
 	}
 
 	DWORD bytesWritten = 0;
-	const auto written = WriteFile(file, data.constData(), DWORD(data.size()), &bytesWritten, nullptr) &&
+	const auto written = WriteFile(file, data.data(), DWORD(data.size()), &bytesWritten, nullptr) &&
 		bytesWritten == DWORD(data.size()) && FlushFileBuffers(file);
 	CloseHandle(file);
 
@@ -328,7 +328,7 @@ bool SecretInputOutput::writeFile(const QString& fileName, const QByteArray& dat
 	qsizetype bytesWritten = 0;
 	while (success && bytesWritten < data.size())
 	{
-		const auto result = write(fd, data.constData() + bytesWritten, size_t(data.size() - bytesWritten));
+		const auto result = write(fd, data.data() + bytesWritten, size_t(data.size() - bytesWritten));
 		if (result < 0 && errno == EINTR)
 		{
 			continue;
@@ -395,19 +395,22 @@ std::optional<Veyon::Crypto::SecureBuffer> SecretInputOutput::readPassphrase(con
 	else
 	{
 		QFile file(passphraseFile);
-#ifndef Q_OS_WIN
-		struct stat status{};
-		if (stat(QFile::encodeName(passphraseFile).constData(), &status) != 0 || (status.st_mode & 0007) != 0)
-		{
-			CommandLineIO::error(tr("The passphrase file must exist and must not be accessible by other users."));
-			return {};
-		}
-#endif
 		if (file.open(QFile::ReadOnly) == false)
 		{
 			CommandLineIO::error(tr("Could not open the passphrase file."));
 			return {};
 		}
+#ifndef Q_OS_WIN
+		// the opened file, not the path: owned by this user (or root) and accessible by its owner only
+		struct stat status{};
+		if (fstat(int(file.handle()), &status) != 0 || (status.st_mode & 0077) != 0 ||
+			(status.st_uid != geteuid() && status.st_uid != 0))
+		{
+			CommandLineIO::error(tr("The passphrase file must belong to you and must be accessible by its owner "
+									"only (e.g. chmod 600)."));
+			return {};
+		}
+#endif
 		Veyon::Crypto::SecureBuffer line;
 		if (readLine(int(file.handle()), line) != LineResult::Read)
 		{
