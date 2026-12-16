@@ -66,7 +66,17 @@ static UserGroupsBackendInterface* brokerUserGroupsBackend()
 
 
 ServiceDataManager::ServiceDataManager(QObject* parent) :
-	QThread(parent)
+	ServiceDataManager(&createBrokerDirectory, &brokerUserGroupsBackend, parent)
+{
+}
+
+
+
+ServiceDataManager::ServiceDataManager(const DirectoryFactory& directoryFactory,
+									   const UserGroupsBackendFactory& userGroupsBackendFactory, QObject* parent) :
+	QThread(parent),
+	m_directoryFactory(directoryFactory),
+	m_userGroupsBackendFactory(userGroupsBackendFactory)
 {
 	vDebug();
 
@@ -482,7 +492,7 @@ void ServiceDataManager::run()
 	QObject context;
 	m_context = &context;
 
-	DirectoryBrokerService directoryBrokerService(&createBrokerDirectory, &brokerUserGroupsBackend);
+	DirectoryBrokerService directoryBrokerService(m_directoryFactory, m_userGroupsBackendFactory);
 	m_directoryBrokerService = &directoryBrokerService;
 
 	{

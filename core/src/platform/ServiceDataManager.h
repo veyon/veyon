@@ -15,10 +15,13 @@
 #include "ServiceIpcCommandHandler.h"
 #include "VeyonCore.h"
 
+#include <functional>
 #include <map>
 #include <memory>
 
 class DirectoryBrokerService;
+class ObjectDirectory;
+class UserGroupsBackendInterface;
 
 // Service side of the local IPC with the session servers (docs/specs/02-ipc.md §1–§6): one
 // endpoint per started server, created before the server starts, served in a dedicated thread.
@@ -36,7 +39,14 @@ public:
 		Veyon::Crypto::SecureBuffer credentialsLine;
 	};
 
+	// see DirectoryBrokerService; called in the directory worker thread
+	using DirectoryFactory = std::function<ObjectDirectory*()>;
+	using UserGroupsBackendFactory = std::function<UserGroupsBackendInterface*()>;
+
+	// the directory broker uses the configured directory and user groups backend
 	explicit ServiceDataManager(QObject* parent = nullptr);
+	ServiceDataManager(const DirectoryFactory& directoryFactory, const UserGroupsBackendFactory& userGroupsBackendFactory,
+					   QObject* parent = nullptr);
 	~ServiceDataManager() override;
 
 	// see ServiceIpcCommandHandler::Client; hasLoggedOnUser is called in the IPC thread and must
@@ -119,6 +129,9 @@ private:
 
 	static std::optional<Veyon::Crypto::SecureBuffer> externalVncServerPassword();
 	static std::optional<ServiceIpcCommandHandler::TlsHostKey> tlsHostKey();
+
+	const DirectoryFactory m_directoryFactory;
+	const UserGroupsBackendFactory m_userGroupsBackendFactory;
 
 	QObject* m_context = nullptr;
 	QSemaphore m_contextReady;

@@ -102,6 +102,56 @@ private:
 		return [this]() { return m_now; };
 	}
 
+	struct ServerCredentials
+	{
+		QList<QSslCertificate> chain;
+		QSslKey key;
+	};
+
+	// TLS credentials for 127.0.0.1 (the TLS peer checks them against the real time: m_now must be
+	// set to it before)
+	std::optional<ServerCredentials> serverCredentials()
+	{
+		setupCa(PkiState::Policy::Approve);
+		const auto serverKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto serverCertificate = issueFor(*serverKey, {QStringLiteral("localhost")}, {address("127.0.0.1")});
+		if (serverCertificate.has_value() == false)
+		{
+			return std::nullopt;
+		}
+		return ServerCredentials{QSslCertificate::fromData(serverCertificate->chainPem, QSsl::Pem),
+								 QSslKey(serverKey->toPkcs8Pem()->toUnprotectedByteArray(), QSsl::Ec, QSsl::Pem)};
+	}
+
+	// like connectTo(), but returns as soon as the server refuses the connection, and with a
+	// selectable protocol
+	static bool connectEncrypted(QSslSocket& socket, const QSslCertificate& caCertificate, quint16 port,
+								 QSsl::SslProtocol protocol = QSsl::TlsV1_3OrLater)
+	{
+		auto configuration = QSslConfiguration::defaultConfiguration();
+		configuration.setCaCertificates({caCertificate});
+		configuration.setProtocol(protocol);
+		socket.setSslConfiguration(configuration);
+		socket.connectToHostEncrypted(QStringLiteral("127.0.0.1"), port);
+		(void)QTest::qWaitFor([&socket]() { return socket.isEncrypted() || socket.state() == QAbstractSocket::UnconnectedState; },
+							  10000);
+		return socket.isEncrypted();
+	}
+
+	// sends GET /status on the connection; the HTTP status of the answer, 0 if the connection was
+	// closed without one
+	static int sendStatusRequest(QSslSocket& socket)
+	{
+		if (socket.state() != QAbstractSocket::ConnectedState)
+		{
+			return 0;
+		}
+		socket.write(get(Protocol::StatusPath));
+		QByteArray received;
+		const auto response = readResponse(socket, received);
+		return response.has_value() ? response->statusCode : 0;
+	}
+
 	// follows m_now unless m_monotonicOffset compensates a change of the clock (ms)
 	PkiEnrollmentHandler::MonotonicClock monotonicClock()
 	{
@@ -777,7 +827,9 @@ private Q_SLOTS:
 
 		QTest::ignoreMessage(QtWarningMsg, warning);
 		QCOMPARE(handler.status().status, 500);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
 		QTest::failOnWarning(warning);
+#endif
 		for (int i = 0; i < 5; ++i)
 		{
 			QCOMPARE(handler.status().status, 500);
@@ -1131,6 +1183,12 @@ private Q_SLOTS:
 		const auto approved = pki.approveRequest(1, QStringLiteral("admin"));
 		QVERIFY(approved.has_value());
 		QCOMPARE(approved->revokedSerials, QStringList{old->entry.serial});
+
+		// recorded as revoked in the stored issue log, not only returned
+		const auto log = authority().issueLog();
+		QVERIFY(log.has_value());
+		QCOMPARE(log->entry(old->entry.serial)->state, PkiIssueLogEntry::State::Revoked);
+		QCOMPARE(log->entry(approved->entry.serial)->state, PkiIssueLogEntry::State::Issued);
 	}
 
 	void enrollPreApproval()
@@ -1972,6 +2030,233 @@ private Q_SLOTS:
 		QVERIFY(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 413 || reply->error() != QNetworkReply::NoError);
 
 		server.stop();
+	}
+
+	void serverRefusesTls12_data()
+	{
+		addTransportRows();
+	}
+
+	// only TLS 1.3
+	void serverRefusesTls12()
+	{
+		QFETCH(Transport, transport);
+		m_now = QDateTime::currentDateTimeUtc();
+		setupCa(PkiState::Policy::Approve);
+		PkiEnrollmentServer server(m_resolver, m_settings, clock());
+		const auto caCertificate = startServer(server, transport);
+		QVERIFY(caCertificate.isNull() == false);
+
+		QSslSocket socket;
+		QVERIFY(connectEncrypted(socket, caCertificate, server.serverPort(), QSsl::TlsV1_2) == false);
+
+		QSslSocket tls13;
+		QVERIFY(connectEncrypted(tls13, caCertificate, server.serverPort()));
+		QCOMPARE(tls13.sessionProtocol(), QSsl::TlsV1_3);
+		QCOMPARE(sendStatusRequest(tls13), 200);
+	}
+
+	void serverRequestsPerConnection_data()
+	{
+		addTransportRows();
+	}
+
+	// at most MaximumRequestsPerConnection requests on one connection
+	void serverRequestsPerConnection()
+	{
+		QFETCH(Transport, transport);
+		m_now = QDateTime::currentDateTimeUtc();
+		setupCa(PkiState::Policy::Approve);
+		PkiEnrollmentServer server(m_resolver, m_settings, clock());
+		const auto caCertificate = startServer(server, transport);
+		QVERIFY(caCertificate.isNull() == false);
+
+		QSslSocket socket;
+		QVERIFY(connectEncrypted(socket, caCertificate, server.serverPort()));
+		for (int i = 0; i < PkiEnrollmentListener::MaximumRequestsPerConnection; ++i)
+		{
+			QCOMPARE(sendStatusRequest(socket), 200);
+		}
+		// the connection is closed: the next request gets no answer
+		QCOMPARE(sendStatusRequest(socket), 0);
+		QVERIFY(waitForDisconnect(socket));
+
+		// a new connection may send requests again
+		QSslSocket next;
+		QVERIFY(connectEncrypted(next, caCertificate, server.serverPort()));
+		QCOMPARE(sendStatusRequest(next), 200);
+	}
+
+	void serverConnectionsPerAddress_data()
+	{
+		addTransportRows();
+	}
+
+	// at most MaximumConnectionsPerAddress connections per address (also loopback)
+	void serverConnectionsPerAddress()
+	{
+		QFETCH(Transport, transport);
+		m_now = QDateTime::currentDateTimeUtc();
+		setupCa(PkiState::Policy::Approve);
+		PkiEnrollmentServer server(m_resolver, m_settings, clock());
+		const auto caCertificate = startServer(server, transport);
+		QVERIFY(caCertificate.isNull() == false);
+
+		std::vector<std::unique_ptr<QSslSocket>> sockets;
+		for (int i = 0; i < PkiEnrollmentListener::MaximumConnectionsPerAddress; ++i)
+		{
+			sockets.push_back(std::make_unique<QSslSocket>());
+			QVERIFY(connectEncrypted(*sockets.back(), caCertificate, server.serverPort()));
+		}
+
+		QSslSocket refused;
+		QVERIFY(connectEncrypted(refused, caCertificate, server.serverPort()) == false);
+
+		// the open ones still work
+		QCOMPARE(sendStatusRequest(*sockets.front()), 200);
+
+		// a closed connection frees its place
+		sockets.front()->abort();
+		sockets.erase(sockets.begin());
+		QTest::qWait(200);
+		QSslSocket admitted;
+		QVERIFY(connectEncrypted(admitted, caCertificate, server.serverPort()));
+		QCOMPARE(sendStatusRequest(admitted), 200);
+	}
+
+	void serverClosesSlowConnections_data()
+	{
+		addTransportRows();
+	}
+
+	// the handshake and the first request must arrive within FirstRequestTimeoutMs (slow headers,
+	// no handshake at all)
+	void serverClosesSlowConnections()
+	{
+		QFETCH(Transport, transport);
+		m_now = QDateTime::currentDateTimeUtc();
+		setupCa(PkiState::Policy::Approve);
+		PkiEnrollmentServer server(m_resolver, m_settings, clock());
+		const auto caCertificate = startServer(server, transport);
+		QVERIFY(caCertificate.isNull() == false);
+
+		QElapsedTimer timer;
+		timer.start();
+
+		QSslSocket slowHeaders;
+		QVERIFY(connectEncrypted(slowHeaders, caCertificate, server.serverPort()));
+		slowHeaders.write("GET " + QByteArray(Protocol::StatusPath) + " HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Slow: ");
+
+		QTcpSocket noHandshake;
+		noHandshake.connectToHost(QHostAddress::LocalHost, server.serverPort());
+		QVERIFY(noHandshake.waitForConnected(5000));
+
+		const auto closed = [&]() {
+			return slowHeaders.state() == QAbstractSocket::UnconnectedState &&
+				noHandshake.state() == QAbstractSocket::UnconnectedState;
+		};
+		QVERIFY(QTest::qWaitFor(closed, PkiEnrollmentListener::FirstRequestTimeoutMs + 5000));
+		QVERIFY(timer.elapsed() >= PkiEnrollmentListener::FirstRequestTimeoutMs - 1000);
+		QCOMPARE(slowHeaders.bytesAvailable(), 0);
+	}
+
+	// the outcome of an authenticating request: success frees the pre-authentication slot of the
+	// address and resets its backoff, failure keeps the slot until the connection is closed and
+	// counts for the backoff
+	void listenerAuthResult()
+	{
+		m_now = QDateTime::currentDateTimeUtc();
+		const auto credentials = serverCredentials();
+		QVERIFY(credentials.has_value());
+		PkiEnrollmentListener listener(PkiEnrollmentServer::LimiterConfig);
+		listener.setSslConfiguration(PkiEnrollmentServer::sslConfiguration(credentials->chain, credentials->key));
+		QVERIFY(listener.listen(QHostAddress::LocalHost, 0));
+
+		const auto acceptConnection = [&](QSslSocket& client) -> QTcpSocket* {
+			if (connectEncrypted(client, credentials->chain.constLast(), listener.serverPort()) == false ||
+				QTest::qWaitFor([&]() { return listener.hasPendingConnections(); }, 5000) == false)
+			{
+				return nullptr;
+			}
+			return listener.nextPendingConnection();
+		};
+
+		QSslSocket failing;
+		auto* failingConnection = acceptConnection(failing);
+		QVERIFY(failingConnection);
+		QCOMPARE(listener.limiter().preAuthCount(), 1);
+		QVERIFY(listener.beginRequest(failingConnection->peerAddress(), failingConnection->peerPort()));
+		listener.setAuthResult(failingConnection->peerAddress(), failingConnection->peerPort(), false);
+		QCOMPARE(listener.limiter().preAuthCount(), 1);
+
+		QSslSocket succeeding;
+		auto* succeedingConnection = acceptConnection(succeeding);
+		QVERIFY(succeedingConnection);
+		QCOMPARE(listener.limiter().preAuthCount(), 2);
+		listener.setAuthResult(succeedingConnection->peerAddress(), succeedingConnection->peerPort(), true);
+		QCOMPARE(listener.limiter().preAuthCount(), 1);
+		// a later failure on the authenticated connection doesn't count
+		listener.setAuthResult(succeedingConnection->peerAddress(), succeedingConnection->peerPort(), false);
+		QCOMPARE(listener.limiter().preAuthCount(), 1);
+
+		// the failed connection releases its slot when it's destroyed
+		delete failingConnection;
+		QCOMPARE(listener.limiter().preAuthCount(), 0);
+		QCOMPARE(listener.connectionCount(), 1);
+
+		// unknown connections are ignored
+		QVERIFY(listener.beginRequest(QHostAddress::LocalHost, 1) == false);
+		listener.setAuthResult(QHostAddress::LocalHost, 1, true);
+	}
+
+	// the backoff of the listener's limiter (loopback is exempt from it, see ConnectionLimiter):
+	// doubles with every failed authentication up to 5 minutes, is reset by a successful one and
+	// decays after 15 quiet minutes
+	void listenerBackoff()
+	{
+		qint64 nowMs = 1000000;
+		ConnectionLimiter limiter(PkiEnrollmentServer::LimiterConfig, [&nowMs]() { return nowMs; },
+								  [](const QHostAddress&) { return false; });
+		const QHostAddress peer(QStringLiteral("10.0.0.5"));
+		const auto backoffSeconds = [&]() {
+			int seconds = 0;
+			const auto start = nowMs;
+			while (limiter.admit(peer) == false && seconds <= PkiEnrollmentServer::LimiterConfig.backoffMaxSeconds)
+			{
+				nowMs += 1000;
+				++seconds;
+			}
+			// refill the token bucket on the way: not part of the backoff
+			nowMs = start + seconds * 1000 + PkiEnrollmentServer::LimiterConfig.perIpRefillSeconds * 1000;
+			return seconds;
+		};
+		const auto fail = [&]() {
+			limiter.closed(peer, true);
+			return backoffSeconds();
+		};
+
+		QVERIFY(limiter.admit(peer));
+		QCOMPARE(fail(), 1);
+		QCOMPARE(fail(), 2);
+		QCOMPARE(fail(), 4);
+		limiter.authenticated(peer);
+
+		// reset by a successful authentication, which also exempts the address from the backoff for
+		// a while (other hosts behind the same NAT address)
+		QVERIFY(limiter.admit(peer));
+		QCOMPARE(fail(), 0);
+		nowMs += ConnectionLimiter::TrustedPeerSeconds * 1000;
+		QCOMPARE(fail(), 1);
+		int backoff = 1;
+		while (backoff < PkiEnrollmentServer::LimiterConfig.backoffMaxSeconds)
+		{
+			backoff = fail();
+		}
+		QCOMPARE(backoff, PkiEnrollmentServer::LimiterConfig.backoffMaxSeconds);
+
+		// quiet for 15 minutes: back to 1 s
+		nowMs += PkiEnrollmentServer::LimiterConfig.backoffDecaySeconds * 1000;
+		QCOMPARE(fail(), 1);
 	}
 
 	void serverAbortAndStop_data()
