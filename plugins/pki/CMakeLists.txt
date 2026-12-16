@@ -8,6 +8,8 @@ build_veyon_plugin(pki
 	ConnectionSecurityPage.ui
 	ConnectionSecurityStatus.cpp
 	ConnectionSecurityStatus.h
+	HardenDialog.cpp
+	HardenDialog.h
 	PinCollectDialog.cpp
 	PinCollectDialog.h
 	PinCollectDialog.ui

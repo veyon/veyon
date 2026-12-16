@@ -5,7 +5,9 @@
 #include <QEventLoop>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFormLayout>
 #include <QHeaderView>
+#include <QLabel>
 #include <QMessageBox>
 #include <QSignalBlocker>
 #include <QThread>
@@ -17,6 +19,8 @@
 #include "ObjectDirectoryManager.h"
 #include "PinCollectDialog.h"
 #include "PinEntryDialog.h"
+#include "PkiPlugin.h"
+#include "PluginManager.h"
 #include "SecretStore.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsClientPolicy.h"
@@ -125,6 +129,8 @@ ConnectionSecurityPage::ConnectionSecurityPage() :
 	connect(ui->addPinButton, &QPushButton::clicked, this, &ConnectionSecurityPage::addPin);
 	connect(ui->removePinButton, &QPushButton::clicked, this, &ConnectionSecurityPage::removePins);
 	connect(ui->importRevokedSerialsButton, &QPushButton::clicked, this, &ConnectionSecurityPage::importRevokedSerials);
+	connect(ui->enrollNowButton, &QPushButton::clicked, this, &ConnectionSecurityPage::enrollNow);
+	connect(ui->hardenButton, &QPushButton::clicked, this, &ConnectionSecurityPage::harden);
 	connect(ui->pinnedKeysTable, &QTableWidget::itemSelectionChanged, this, [this]() {
 		ui->removePinButton->setEnabled(m_privileged && ui->pinnedKeysTable->selectedItems().isEmpty() == false);
 	});
@@ -149,6 +155,23 @@ ConnectionSecurityPage::ConnectionSecurityPage() :
 		}
 	});
 
+	ui->caStatusGroupBox->hide();
+
+	// the CA tabs of the authority plugin (loaded in the configurator, 06-pki.md §1)
+	for (auto* object : VeyonCore::pluginManager().pluginObjects())
+	{
+		if (auto* extension = qobject_cast<ConnectionSecurityExtension*>(object); extension && m_extension == nullptr)
+		{
+			m_extension = extension;
+		}
+	}
+
+	m_enrollmentStep = []() {
+		// the saved configuration in a configuration object of the worker thread
+		VeyonConfiguration configuration;
+		return PkiPlugin::runEnrollmentStep(configuration);
+	};
+
 	setPrivileged(SecretStore::isAvailable());
 }
 
@@ -156,6 +179,12 @@ ConnectionSecurityPage::ConnectionSecurityPage() :
 
 ConnectionSecurityPage::~ConnectionSecurityPage()
 {
+	if (m_enrollmentThread)
+	{
+		m_enrollmentThread->wait();
+		delete m_enrollmentThread;
+	}
+
 	delete ui;
 }
 
@@ -184,6 +213,14 @@ void ConnectionSecurityPage::resetWidgets()
 	updatePinnedKeysTable();
 	updateRevokedSerialsList();
 	updateSettingsState();
+
+	for (const auto& tab : std::as_const(m_extensionTabs))
+	{
+		if (tab.resetWidgets)
+		{
+			tab.resetWidgets();
+		}
+	}
 
 	if (isVisible())
 	{
@@ -220,6 +257,134 @@ void ConnectionSecurityPage::showTab(int tab)
 {
 	ui->tabWidget->setCurrentIndex(tab == int(Tab::Settings) ? ui->tabWidget->indexOf(ui->settingsTab) :
 															   ui->tabWidget->indexOf(ui->statusTab));
+}
+
+
+
+void ConnectionSecurityPage::showTabByTitle(const QString& title)
+{
+	for (int index = 0; index < ui->tabWidget->count(); ++index)
+	{
+		if (ui->tabWidget->tabText(index) == title)
+		{
+			ui->tabWidget->setCurrentIndex(index);
+			return;
+		}
+	}
+}
+
+
+
+void ConnectionSecurityPage::setExtension(ConnectionSecurityExtension* extension)
+{
+	m_extension = extension;
+
+	createExtensionTabs();
+	if (isVisible())
+	{
+		updateStatus(true);
+	}
+}
+
+
+
+bool ConnectionSecurityPage::applyPendingChanges()
+{
+	if (m_applyPendingChanges)
+	{
+		return m_applyPendingChanges();
+	}
+
+	// MainWindow of the configurator (not linked into the plugin)
+	bool pending = false;
+	if (QMetaObject::invokeMethod(window(), "hasUnappliedChanges", Q_RETURN_ARG(bool, pending)) == false || pending == false)
+	{
+		return true;
+	}
+
+	if (showPlainTextMessage(this, QMessageBox::Question, tr("Apply pending changes"),
+							 tr("This saves the configuration. There are changes that haven't been applied yet. "
+								"Apply them first?"),
+							 QMessageBox::Yes | QMessageBox::Cancel) != QMessageBox::Yes)
+	{
+		return false;
+	}
+
+	return saveConfiguration();
+}
+
+
+
+bool ConnectionSecurityPage::saveConfiguration()
+{
+	if (QMetaObject::invokeMethod(window(), "apply") == false)
+	{
+		return false;
+	}
+
+	// apply() reports errors itself and keeps the changes pending
+	bool pending = false;
+	QMetaObject::invokeMethod(window(), "hasUnappliedChanges", Q_RETURN_ARG(bool, pending));
+	return pending == false;
+}
+
+
+
+void ConnectionSecurityPage::enrollNow()
+{
+	if (m_privileged == false || m_enrollmentThread || applyPendingChanges() == false)
+	{
+		return;
+	}
+
+	ui->enrollNowButton->setEnabled(false);
+	ui->enrollmentBusyIndicator->show();
+
+	auto step = m_enrollmentStep;
+	m_enrollmentThread = QThread::create([step]() { step(); });
+	connect(m_enrollmentThread, &QThread::finished, this, [this]() {
+		m_enrollmentThread->wait();
+		m_enrollmentThread->deleteLater();
+		m_enrollmentThread = nullptr;
+		ui->enrollNowButton->setEnabled(m_privileged);
+		// the result is in enrollment.json
+		updateStatus(true);
+	});
+	m_enrollmentThread->start();
+}
+
+
+
+void ConnectionSecurityPage::harden()
+{
+	HardenDialog::Dependencies dependencies;
+	dependencies.privileged = m_privileged;
+	dependencies.probe = m_hardenProbe;
+	if (m_extension)
+	{
+		dependencies.issuedHostNames = m_extension->issuedHostNames();
+	}
+	if (dependencies.issuedHostNames.has_value() == false)
+	{
+		dependencies.directory = m_directory ? m_directory : VeyonCore::objectDirectoryManager().configuredDirectory();
+	}
+	dependencies.applyPendingChanges = [this]() { return applyPendingChanges(); };
+	dependencies.saveConfiguration = [this]() { return saveConfiguration(); };
+	if (window()->metaObject()->indexOfMethod("saveSettingsToFile()") >= 0)
+	{
+		dependencies.exportConfiguration = [this]() { QMetaObject::invokeMethod(window(), "saveSettingsToFile"); };
+	}
+
+	auto dialog = new HardenDialog(dependencies, this);
+	if (m_hardenDialogHook)
+	{
+		m_hardenDialogHook(dialog);
+		return;
+	}
+
+	dialog->exec();
+	delete dialog;
+	resetWidgets();
 }
 
 
@@ -262,6 +427,9 @@ void ConnectionSecurityPage::setPrivileged(bool privileged)
 		widget->setEnabled(privileged);
 	}
 	ui->removePinButton->setEnabled(privileged && ui->pinnedKeysTable->selectedItems().isEmpty() == false);
+	ui->enrollNowButton->setEnabled(privileged && m_enrollmentThread == nullptr);
+
+	createExtensionTabs();
 }
 
 
@@ -312,11 +480,111 @@ void ConnectionSecurityPage::updateStatus(bool force)
 	{
 		showRow(ui->enrollmentState, enrollment.state);
 	}
+	// "Enroll now" needs an enrollment address (06-pki.md §11)
+	ui->enrollNowButton->setVisible(configuration.tlsEnrollmentUrl().isEmpty() == false);
+	if (m_enrollmentThread)
+	{
+		ui->enrollmentBusyIndicator->show();
+	}
+
+	updateCaStatus();
+
 	const auto interval = enrollment.busy ? BusyStatusUpdateInterval : StatusUpdateInterval;
 	if (m_statusUpdateTimer && m_statusUpdateTimer->interval() != interval)
 	{
 		m_statusUpdateTimer->setInterval(interval);
 	}
+}
+
+
+
+void ConnectionSecurityPage::createExtensionTabs()
+{
+	for (const auto& tab : std::as_const(m_extensionTabs))
+	{
+		ui->tabWidget->removeTab(ui->tabWidget->indexOf(tab.widget));
+		delete tab.widget;
+	}
+	m_extensionTabs.clear();
+
+	if (m_extension)
+	{
+		ConnectionSecurityExtension::PageCallbacks callbacks;
+		callbacks.caStateChanged = [this]() {
+			// the wizard saved the configuration with its own changes: reset the Apply state of the
+			// configurator (pending changes were applied before the wizard, Q8)
+			bool pending = false;
+			if (m_applyPendingChanges == nullptr &&
+				QMetaObject::invokeMethod(window(), "hasUnappliedChanges", Q_RETURN_ARG(bool, pending)) && pending)
+			{
+				saveConfiguration();
+			}
+			const auto current = ui->tabWidget->tabText(ui->tabWidget->currentIndex());
+			createExtensionTabs();
+			resetWidgets();
+			showTabByTitle(current);
+			updateStatus(true);
+		};
+		callbacks.applyPendingChanges = [this]() { return applyPendingChanges(); };
+		callbacks.showTab = [this](const QString& title) { showTabByTitle(title); };
+		m_extensionTabs = m_extension->createTabs(ui->tabWidget, m_privileged, callbacks);
+	}
+	else
+	{
+		// 09-ui.md §2.3: builds without the authority plugin
+		auto label = new QLabel(tr("This installation of Veyon can't act as certificate authority. Set up the "
+								   "certificate authority on another computer and import its trust bundle on the "
+								   "Status tab."),
+								ui->tabWidget);
+		label->setWordWrap(true);
+		label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+		label->setMargin(12);
+		m_extensionTabs.append({tr("Certificate authority"), label});
+	}
+
+	for (const auto& tab : std::as_const(m_extensionTabs))
+	{
+		ui->tabWidget->addTab(tab.widget, tab.title);
+	}
+}
+
+
+
+void ConnectionSecurityPage::updateCaStatus()
+{
+	const auto rows = m_extension ? m_extension->caStatusRows() : QList<ConnectionSecurityExtension::StatusRow>{};
+
+	auto layout = qobject_cast<QFormLayout*>(ui->caStatusGroupBox->layout());
+	while (layout->rowCount() > 0)
+	{
+		layout->removeRow(0);
+	}
+
+	for (const auto& row : rows)
+	{
+		auto label = new QLabel(row.label + QLatin1Char(':'), ui->caStatusGroupBox);
+		label->setTextFormat(Qt::PlainText);
+		auto text = new QLabel(ui->caStatusGroupBox);
+		text->setWordWrap(true);
+		const auto color = row.level == ConnectionSecurityExtension::StatusRow::Level::Error ?
+			QStringLiteral("#c62828") :
+			(row.level == ConnectionSecurityExtension::StatusRow::Level::Warning ? QStringLiteral("#b35c00") : QString{});
+		auto html = row.text.toHtmlEscaped();
+		if (color.isEmpty() == false)
+		{
+			html = QStringLiteral("<span style=\"color:%1\">%2</span>").arg(color, html);
+		}
+		if (row.tab.isEmpty() == false)
+		{
+			html += QStringLiteral(" <a href=\"tab\">%1</a>").arg(tr("Show").toHtmlEscaped());
+			connect(text, &QLabel::linkActivated, this, [this, tab = row.tab]() { showTabByTitle(tab); });
+		}
+		text->setTextFormat(Qt::RichText);
+		text->setText(html);
+		layout->addRow(label, text);
+	}
+
+	ui->caStatusGroupBox->setVisible(rows.isEmpty() == false);
 }
 
 

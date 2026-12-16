@@ -234,6 +234,14 @@
         </widget>
        </item>
        <item>
+        <widget class="QGroupBox" name="caStatusGroupBox">
+         <property name="title">
+          <string>Certificate authority</string>
+         </property>
+         <layout class="QFormLayout" name="caStatusLayout"/>
+        </widget>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="statusButtonsLayout">
          <item>
           <widget class="QPushButton" name="checkButton">
@@ -246,6 +254,16 @@
           <widget class="QPushButton" name="importTrustBundleButton">
            <property name="text">
             <string>Import trust bundle…</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="enrollNowButton">
+           <property name="toolTip">
+            <string>Request or renew the certificate of this computer now</string>
+           </property>
+           <property name="text">
+            <string>Enroll now</string>
            </property>
           </widget>
          </item>
@@ -332,6 +350,30 @@
              <bool>true</bool>
             </property>
            </widget>
+          </item>
+          <item row="4" column="0" colspan="2">
+           <layout class="QHBoxLayout" name="hardenLayout">
+            <item>
+             <widget class="QPushButton" name="hardenButton">
+              <property name="text">
+               <string>Harden (require verified TLS)…</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="hardenSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
           </item>
          </layout>
         </widget>
@@ -520,9 +562,11 @@
   <tabstop>tabWidget</tabstop>
   <tabstop>checkButton</tabstop>
   <tabstop>importTrustBundleButton</tabstop>
+  <tabstop>enrollNowButton</tabstop>
   <tabstop>tlsServerMode</tabstop>
   <tabstop>tlsClientMode</tabstop>
   <tabstop>tlsAllowCredentialsOverUnverifiedChannel</tabstop>
+  <tabstop>hardenButton</tabstop>
   <tabstop>pinnedKeysTable</tabstop>
   <tabstop>collectPinsButton</tabstop>
   <tabstop>addPinFromCertificateButton</tabstop>
