@@ -1682,6 +1682,8 @@ private Q_SLOTS:
 			QCOMPARE(m_server->count("POST", EnrollPath), 0);
 			QCOMPARE(enrollmentClient.state().installedSerial, TlsClientPolicy::normalizedSerialNumber(m_server->lastIssued.serialNumberHex()));
 			QCOMPARE(enrollmentClient.state().installedHostName, HostName);
+			// not installed by this client: shown with its time of issue
+			QCOMPARE(enrollmentClient.state().installedAt, m_server->lastIssued.notBefore().toSecsSinceEpoch());
 		}
 
 		// names of another computer
@@ -1759,6 +1761,9 @@ private Q_SLOTS:
 		enrollmentClient.step(config());
 		QCOMPARE(authority.issued, 1);
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+		// the status shows when the local CA issued it, without any answer of an enrollment server
+		QCOMPARE(enrollmentClient.state().installedAt, m_now.toSecsSinceEpoch());
+		QCOMPARE(enrollmentClient.state().lastContact, 0);
 
 		// revoked: a new certificate for a new key
 		authority.revoked = QStringList{TlsClientPolicy::normalizedSerialNumber(installedLeaf()->serialNumberHex())};
@@ -2134,6 +2139,7 @@ private Q_SLOTS:
 		state.configurationHash = QStringLiteral("00112233445566778899aabbccddeeff");
 		state.installedSerial = QStringLiteral("1f");
 		state.installedHostName = QStringLiteral("pc01.school.example");
+		state.installedAt = 1798761650;
 		state.foreignCertificate = true;
 		state.foreignSerial = QStringLiteral("1f");
 		state.mismatchSerial = QStringLiteral("20");
@@ -2150,6 +2156,7 @@ private Q_SLOTS:
 		QVERIFY(state.toJson().contains("0123456789abcdef0123456789abcdef") == false);
 		QVERIFY(parsed->pendingId.isEmpty());
 		QCOMPARE(parsed->pendingReference, QStringLiteral("01234567"));
+		QCOMPARE(parsed->installedAt, state.installedAt);
 		QVERIFY(parsed->isPending());
 
 		// the file of an earlier version
