@@ -5,9 +5,14 @@
 #include <QJsonDocument>
 #include <QTextStream>
 
+#include "CertificateAuthorityTab.h"
+#include "EnrollmentRequestsTab.h"
+#include "IssuedCertificatesTab.h"
 #include "PkiAuthorityPlugin.h"
+#include "PkiAuthorityUi.h"
 #include "PkiLocalAuthority.h"
 #include "SecretInputOutput.h"
+#include "TrustSetupWizard.h"
 #include "VeyonConfiguration.h"
 #include "pki/TlsConfiguration.h"
 #include "pki/TlsPeerVerifier.h"
@@ -91,19 +96,54 @@ int PkiAuthorityPlugin::exitCode(RunResult result) const
 
 
 
-QList<ConnectionSecurityExtension::Tab> PkiAuthorityPlugin::createTabs(QWidget* parent, bool privileged)
+QList<ConnectionSecurityExtension::Tab> PkiAuthorityPlugin::createTabs(QWidget* parent, bool privileged,
+																	   const PageCallbacks& callbacks)
 {
-	Q_UNUSED(parent)
-	Q_UNUSED(privileged)
-	return {};
+	if (m_enabled == false)
+	{
+		return {};
+	}
+
+	auto caTab = new CertificateAuthorityTab(*this, privileged, callbacks, parent);
+	QList<Tab> tabs{{tr("Certificate authority"), caTab, [caTab]() { caTab->resetWidgets(); }}};
+
+	// 09-ui.md §2.4, §2.5: CA host only (unknown without privileges)
+	if (privileged && TlsConfiguration::isCaHost().value_or(false))
+	{
+		tabs.append({tr("Enrollment requests"), new EnrollmentRequestsTab(*this, parent)});
+		tabs.append({tr("Issued certificates"), new IssuedCertificatesTab(*this, parent)});
+	}
+
+	return tabs;
 }
 
 
 
-bool PkiAuthorityPlugin::runTrustSetupWizard(QWidget* parent)
+bool PkiAuthorityPlugin::runTrustSetupWizard(QWidget* parent, const PageCallbacks& callbacks)
 {
-	Q_UNUSED(parent)
-	return false;
+	if (m_enabled == false)
+	{
+		return false;
+	}
+
+	const auto check = m_operations.checkCaCreation();
+	if (check.isOk() == false)
+	{
+		PkiAuthorityUi::message(parent, QMessageBox::Critical, tr("Set up classroom trust"), check.error);
+		return false;
+	}
+
+	// Q8: the wizard saves the whole configuration
+	if (callbacks.applyPendingChanges && callbacks.applyPendingChanges() == false)
+	{
+		return false;
+	}
+
+	TrustSetupWizard wizard(*this, parent);
+	wizard.exec();
+
+	// also after Cancel on the Create page: the CA may have been stored
+	return wizard.isCaCreated();
 }
 
 
@@ -167,7 +207,66 @@ PkiEnrollmentClient::LocalAuthority* PkiAuthorityPlugin::localAuthority()
 
 QList<ConnectionSecurityExtension::StatusRow> PkiAuthorityPlugin::caStatusRows()
 {
-	return {};
+	using Level = StatusRow::Level;
+
+	if (m_enabled == false || PkiAuthorityOperations::checkCaHost().isOk() == false)
+	{
+		return {};
+	}
+
+	auto& authority = m_operations.authority();
+	const auto caCertificate = authority.caCertificate();
+	const auto state = authority.state();
+	const auto requests = authority.requestStore();
+	if (caCertificate.has_value() == false || state.has_value() == false || requests.has_value() == false)
+	{
+		return {{tr("Certificate authority"), tr("can't be read: %1").arg(authority.lastError()), Level::Error}};
+	}
+
+	const auto caTab = tr("Certificate authority");
+	QList<StatusRow> rows{
+		{tr("Certificate authority"), tr("this computer (%1)").arg(TlsPinCollector::printable(caCertificate->subject())),
+		 Level::Normal, caTab}};
+
+	const auto isOpen = authority.isEnrollmentWindowOpen();
+	rows.append({tr("Enrollment"),
+				 (isOpen ? tr("open until %1").arg(dateTime(state->openUntil)) : tr("closed")) +
+					 QStringLiteral(" (%1)").arg(tr("policy %1").arg(PkiState::policyName(state->policy))),
+				 Level::Normal, caTab});
+
+	const auto pending = requests->pendingCount();
+	rows.append({tr("Pending requests"), QString::number(pending), pending > 0 ? Level::Warning : Level::Normal,
+				 tr("Enrollment requests")});
+
+	// alarms
+	if (state->caBackupVerifiedAt <= 0)
+	{
+		rows.append({tr("Backup"), tr("no verified backup of the CA key"), Level::Warning, caTab});
+	}
+	if (authority.isClockRolledBack())
+	{
+		rows.append({tr("Clock"),
+					 tr("earlier than the newest issued certificate: no certificates are issued until it is corrected"),
+					 Level::Error});
+	}
+	const auto alarms = IssuedCertificatesTab::renewalAlarms(*requests);
+	if (alarms.isEmpty() == false)
+	{
+		rows.append({tr("Alarm"),
+					 tr("%n computer(s) renewed from different addresses", "", int(alarms.size())), Level::Error,
+					 tr("Issued certificates")});
+	}
+	const auto& configuration = VeyonCore::config();
+	if (state->policy == PkiState::Policy::Auto &&
+		(configuration.tlsEnrollmentAllowMulticastDns() || configuration.tlsEnrollmentAllowReverseDns()))
+	{
+		rows.append({tr("Name check"),
+					 tr("policy Auto accepts mDNS or reverse DNS names, which any device on the local network can "
+						"answer; use policy Approve"),
+					 Level::Warning, caTab});
+	}
+
+	return rows;
 }
 
 
@@ -537,29 +636,10 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_issued(const QS
 
 	if (csv)
 	{
-		// RFC 4180; a leading =, +, - or @ is quoted with ' so spreadsheets don't evaluate it
-		const auto field = [](QString value) {
-			if (value.startsWith(QLatin1Char('=')) || value.startsWith(QLatin1Char('+')) ||
-				value.startsWith(QLatin1Char('-')) || value.startsWith(QLatin1Char('@')))
-			{
-				value.prepend(QLatin1Char('\''));
-			}
-			return QStringLiteral("\"%1\"").arg(value.replace(QLatin1Char('"'), QStringLiteral("\"\"")));
-		};
-		QStringList fields;
-		for (const auto& title : header)
-		{
-			fields.append(field(title));
-		}
-		print(fields.join(QLatin1Char(',')));
+		print(PkiAuthorityOperations::csvLine(header));
 		for (const auto& row : std::as_const(rows))
 		{
-			fields.clear();
-			for (const auto& cell : row)
-			{
-				fields.append(field(cell));
-			}
-			print(fields.join(QLatin1Char(',')));
+			print(PkiAuthorityOperations::csvLine(row));
 		}
 		return NoResult;
 	}
@@ -956,28 +1036,13 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::createBundle(const QSt
 		return check;
 	}
 
-	PkiAuthorityOperations::Result bundleResult;
-	const auto bundle = m_operations.createTrustBundle(options->flags.contains(QStringLiteral("--with-modes")), &bundleResult);
-	if (bundle.has_value() == false)
-	{
-		return result(bundleResult);
-	}
-
-	const auto json = bundle->toJson();
-	if (json.has_value() == false)
-	{
-		error(tr("The trust bundle is not valid."));
-		return Failed;
-	}
-
 	// a private file, never standard output: the bundle contains the enrollment token
 	const auto fileName = options->values.value(QStringLiteral("--out"), {QLatin1String(PkiAuthorityOperations::DefaultBundleFileName)})
 							  .constFirst();
-	QString errorString;
-	if (SecretInputOutput::writeFile(fileName, *json, true, &errorString) == false)
+	const auto written = result(m_operations.writeTrustBundle(fileName, options->flags.contains(QStringLiteral("--with-modes"))));
+	if (written != Successful)
 	{
-		error(tr("Could not write %1: %2").arg(fileName, errorString));
-		return Failed;
+		return written;
 	}
 
 	const auto state = m_operations.authority().state();

@@ -454,7 +454,7 @@ endif()
 # 5.0), pki-authority (plugin with the CA commands and pages of veyon-cli/veyon-configurator,
 # loaded in these components only, WP11f), their unit tests and the issue-log fuzzer.
 include(CheckCapabilityBoundary)
-set(VEYON_PKI_AUTHORITY_CONSUMERS veyon-service veyon-pki pki-authority PkiAuthorityTest PkiAuthorityCommandsTest pkiissuelog
+set(VEYON_PKI_AUTHORITY_CONSUMERS veyon-service veyon-pki pki-authority PkiAuthorityTest PkiAuthorityCommandsTest PkiAuthorityUiTest pkiissuelog
 	veyon-pki-server PkiEnrollmentServerTest PkiEnrollmentClientServerTest pkienrollmenttoken pkirequeststore)
 set(VEYON_CAPABILITY_BOUNDARY_REQUIRED_TARGETS veyon-crypto veyon-core)
 if(NOT WITH_CORE_ONLY)
