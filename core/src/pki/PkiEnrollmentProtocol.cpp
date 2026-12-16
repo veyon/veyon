@@ -138,7 +138,7 @@ bool isValidChain(const QByteArray& chain)
 
 
 // depth counts nested objects and arrays (the top-level object is 1)
-bool checkStructure(const QJsonValue& value, int depth)
+bool checkStructure(const QJsonValue& value, int depth, int maximumMembers)
 {
 	if ((value.isObject() || value.isArray()) && depth > PkiEnrollmentProtocol::MaximumJsonDepth)
 	{
@@ -148,13 +148,13 @@ bool checkStructure(const QJsonValue& value, int depth)
 	if (value.isObject())
 	{
 		const auto object = value.toObject();
-		if (object.size() > PkiEnrollmentProtocol::MaximumJsonMembers)
+		if (object.size() > maximumMembers)
 		{
 			return false;
 		}
 		for (auto it = object.constBegin(); it != object.constEnd(); ++it)
 		{
-			if (checkStructure(it.value(), depth + 1) == false)
+			if (checkStructure(it.value(), depth + 1, maximumMembers) == false)
 			{
 				return false;
 			}
@@ -163,13 +163,13 @@ bool checkStructure(const QJsonValue& value, int depth)
 	else if (value.isArray())
 	{
 		const auto array = value.toArray();
-		if (array.size() > PkiEnrollmentProtocol::MaximumJsonMembers)
+		if (array.size() > maximumMembers)
 		{
 			return false;
 		}
 		for (const auto& element : array)
 		{
-			if (checkStructure(element, depth + 1) == false)
+			if (checkStructure(element, depth + 1, maximumMembers) == false)
 			{
 				return false;
 			}
@@ -464,7 +464,8 @@ QByteArray PkiEnrollmentProtocol::ChallengeResponse::toJson() const
 
 
 
-std::optional<QJsonObject> PkiEnrollmentProtocol::parseJsonObject(const QByteArray& data, qsizetype maximumSize)
+std::optional<QJsonObject> PkiEnrollmentProtocol::parseJsonObject(const QByteArray& data, qsizetype maximumSize,
+																  int maximumMembers)
 {
 	using namespace PkiEnrollmentProtocolPrivate;
 
@@ -481,7 +482,7 @@ std::optional<QJsonObject> PkiEnrollmentProtocol::parseJsonObject(const QByteArr
 	}
 
 	const auto object = document.object();
-	if (checkStructure(object, 1) == false)
+	if (checkStructure(object, 1, maximumMembers) == false)
 	{
 		return std::nullopt;
 	}

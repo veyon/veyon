@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QHostAddress>
@@ -10,6 +11,7 @@
 #include "CertificateRequest.h"
 #include "CryptoError.h"
 #include "Hash.h"
+#include "HostAddress.h"
 #include "PkiEnrollmentClient.h"
 #include "PrivateKey.h"
 #include "SecretStore.h"
@@ -21,6 +23,7 @@
 #include "VeyonConfiguration.h"
 
 #include <algorithm>
+#include <utility>
 
 using Veyon::Crypto::Certificate;
 using Veyon::Crypto::CertificateRequest;
@@ -83,7 +86,18 @@ PkiEnrollmentClient::PkiEnrollmentClient(const Dependencies& dependencies) :
 	}
 	if (m_dependencies.hostIdentity == nullptr)
 	{
-		m_dependencies.hostIdentity = &TlsDefaultHostCertificate::currentHostIdentity;
+		m_dependencies.hostIdentity = &PkiEnrollmentClient::currentHostIdentity;
+	}
+	if (m_dependencies.monotonicClock == nullptr)
+	{
+		m_dependencies.monotonicClock = []() {
+			static QElapsedTimer timer;
+			if (timer.isValid() == false)
+			{
+				timer.start();
+			}
+			return timer.elapsed();
+		};
 	}
 }
 
@@ -247,7 +261,11 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 		return save(configuration);
 	}
 
-	if (installed.action == Action::None)
+	// whether the installed certificate is another computer's isn't decided yet (host name unknown,
+	// or a new mismatch that has to last): a pending request and its key are kept and polled
+	const auto keepPending = installed.foreignUndecided && installed.requestInstalled == false && m_state.isPending();
+
+	if (installed.action == Action::None && keepPending == false)
 	{
 		// a request of an earlier attempt (e.g. installed by `veyon-cli tls enroll` meanwhile)
 		if (m_state.isPending())
@@ -267,7 +285,7 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 
 	const auto isRenewal = installed.action == Action::Renew;
 	const auto renewedSerial = installed.leaf.has_value() ? normalizedSerial(*installed.leaf) : QString{};
-	if (m_state.isPending() && m_state.pendingRenewal != isRenewal)
+	if (m_state.isPending() && keepPending == false && m_state.pendingRenewal != isRenewal)
 	{
 		clearPending();
 		dropNextKey();
@@ -387,6 +405,10 @@ qint64 PkiEnrollmentClient::localStep(const VeyonConfiguration& configuration, b
 	if (chain.has_value() == false)
 	{
 		const auto key = nextKey();
+		if (key.has_value())
+		{
+			rememberRequest(*key, currentHostName());
+		}
 		chain = key.has_value() ? authority.issueLocalHostCertificate(configuration, &*key) : std::nullopt;
 		if (chain.has_value() == false)
 		{
@@ -437,6 +459,9 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 		installed.localError = true;
 		return installed;
 	}
+	// decided anew below; a certificate that isn't usable any more is not another computer's either
+	auto wasForeign = std::exchange(m_state.foreignCertificate, false);
+	const auto foreignSerial = std::exchange(m_state.foreignSerial, QString{});
 	if (TlsHostCredentials::isUsable(status.error) == false || status.kind != TlsHostCredentials::CertificateKind::CaIssued)
 	{
 		return installed;
@@ -466,15 +491,31 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 
 	// a certificate of another computer: a cloned disk image (every clone has the key of the
 	// original) or a renamed computer
-	if (isCertificateForHost(*leaf, m_dependencies.hostIdentity()) == false)
+	// installed from a request of this client, also if the installation was completed by someone else
+	// (TlsHostCredentialInstaller::recover() at service start)
+	if (normalizedSerial(*leaf) != m_state.installedSerial && isRequestedKey(leaf->publicKey()))
+	{
+		recordInstalled(*leaf);
+		installed.requestInstalled = true;
+	}
+	// found foreign earlier, also before a restart: only this certificate
+	wasForeign = wasForeign && foreignSerial == normalizedSerial(*leaf);
+
+	const auto foreign = checkForeignCertificate(*leaf, wasForeign);
+	installed.foreignUndecided = foreign == ForeignCheck::Undecided || foreign == ForeignCheck::Mismatch;
+	installed.foreignMismatch = foreign == ForeignCheck::Mismatch;
+	if (foreign == ForeignCheck::Foreign)
 	{
 		const auto serial = normalizedSerial(*leaf);
 		if (m_foreignCertificateLogged != serial)
 		{
 			vWarning() << "tls: enrollment: the installed host certificate" << serial << "for" << leaf->dnsNames()
-					   << leaf->ipAddresses() << "doesn't name this computer (cloned or renamed?) - enrolling with a new key";
+					   << leaf->ipAddresses() << "belongs to another computer (cloned or renamed) - enrolling with a new key";
 			m_foreignCertificateLogged = serial;
 		}
+		m_state.foreignCertificate = true;
+		m_state.foreignSerial = serial;
+		clearMismatch();
 		return installed;
 	}
 
@@ -497,12 +538,23 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 	const auto renewal = renewalTime(*leaf, TlsConfiguration::enrollmentRenewBeforeDays(configuration));
 	if (now >= renewal)
 	{
+		if (installed.foreignMismatch || (installed.foreignUndecided && isRecorded(*leaf) == false))
+		{
+			// not before it is decided whether the certificate is another computer's: a clone's
+			// renewal would supersede the certificate of the computer it was cloned from, and one
+			// without record would be recorded under the clone's name; only an unknown host name
+			// (e.g. "localhost" for good) doesn't hold up the renewal of a recorded certificate
+			installed.action = Action::None;
+			installed.nextCheck = now.addSecs(NetworkBackoffMaximumSeconds);
+			return installed;
+		}
 		installed.action = Action::Renew;
 		return installed;
 	}
 
 	installed.action = Action::None;
-	installed.nextCheck = std::min(renewal, now.addSecs(EnrolledCheckSeconds));
+	installed.nextCheck =
+		std::min(renewal, now.addSecs(installed.foreignMismatch ? MismatchCheckSeconds : EnrolledCheckSeconds));
 	return installed;
 }
 
@@ -533,6 +585,10 @@ void PkiEnrollmentClient::enroll(const VeyonConfiguration& configuration, const 
 
 	const auto key = nextKey();
 	const auto certificateRequest = key.has_value() ? CertificateRequest::create(*key, commonName(hostName)) : std::nullopt;
+	if (key.has_value())
+	{
+		rememberRequest(*key, currentHostName());
+	}
 	if (certificateRequest.has_value() == false)
 	{
 		setPhase(Phase::Failed);
@@ -569,6 +625,11 @@ void PkiEnrollmentClient::renew(const VeyonConfiguration& configuration, const P
 	}
 	const auto key = nextKey();
 	const auto certificateRequest = key.has_value() ? CertificateRequest::create(*key, commonName(m_dependencies.hostName())) : std::nullopt;
+	if (key.has_value())
+	{
+		// the renewed certificate belongs to the computer the current one was installed on
+		rememberRequest(*key, isRecorded(leaf) ? m_state.installedHostName : currentHostName());
+	}
 	if (currentKey.has_value() == false || certificateRequest.has_value() == false)
 	{
 		setPhase(Phase::Failed);
@@ -874,8 +935,9 @@ bool PkiEnrollmentClient::install(const VeyonConfiguration& configuration, const
 
 	if (const auto leaf = leafOf(certificateChainPem); leaf.has_value() && isCertificateForHost(*leaf, m_dependencies.hostIdentity()) == false)
 	{
-		vWarning() << "tls: enrollment: the issued certificate for" << leaf->dnsNames() << leaf->ipAddresses()
-				   << "doesn't name this computer - check its directory entry";
+		// legitimate behind NAT, with a display name as directory name or with names edited on approval
+		vInfo() << "tls: enrollment: the issued certificate for" << leaf->dnsNames() << leaf->ipAddresses()
+				<< "doesn't name this computer by its host name or addresses - check its directory entry";
 	}
 
 	const auto result = nextKey ? TlsHostCredentialInstaller::installNextKey(configuration, certificateChainPem) : TlsHostCredentialInstaller::installForCurrentKey(configuration, certificateChainPem);
@@ -900,6 +962,10 @@ bool PkiEnrollmentClient::install(const VeyonConfiguration& configuration, const
 	}
 
 	const auto leaf = leafOf(certificateChainPem);
+	if (leaf.has_value())
+	{
+		recordInstalled(*leaf);
+	}
 	vInfo() << "tls: enrollment: installed host certificate" << (leaf ? normalizedSerial(*leaf) : QString{})
 			<< "for" << (leaf ? leaf->dnsNames() : QStringList{}) << "valid until"
 			<< (leaf ? leaf->notAfter().toString(Qt::ISODate) : QString{})
@@ -1219,7 +1285,7 @@ qint64 PkiEnrollmentClient::save(const VeyonConfiguration& configuration)
 
 QString PkiEnrollmentClient::defaultHostName()
 {
-	const auto identity = TlsDefaultHostCertificate::currentHostIdentity();
+	const auto identity = currentHostIdentity();
 	for (const auto& name : {identity.fullyQualifiedDomainName, identity.hostName})
 	{
 		const auto normalized = TlsPeerVerifier::normalizedHost(name);
@@ -1230,6 +1296,249 @@ QString PkiEnrollmentClient::defaultHostName()
 		}
 	}
 	return {};
+}
+
+
+
+TlsDefaultHostCertificate::HostIdentity PkiEnrollmentClient::currentHostIdentity()
+{
+	auto identity = TlsDefaultHostCertificate::currentHostIdentity();
+	// HostAddress::localFQDN() keeps the name of the start of the process (e.g. still "localhost"
+	// before DHCP has set the host name)
+	identity.fullyQualifiedDomainName = HostAddress::resolveLocalFQDN();
+	return identity;
+}
+
+
+
+bool PkiEnrollmentClient::isUnknownHostName(const QString& hostName)
+{
+	const auto normalized = TlsPeerVerifier::normalizedHost(hostName);
+	if (normalized.isEmpty() || QHostAddress(normalized).isNull() == false)
+	{
+		return true;
+	}
+	static const QStringList placeholders{QStringLiteral("localhost"), QStringLiteral("localhost4"),
+										  QStringLiteral("localhost6"), QStringLiteral("ip6-localhost"),
+										  QStringLiteral("ip6-loopback"), QStringLiteral("localdomain"),
+										  QStringLiteral("(none)")};
+	return placeholders.contains(normalized.section(QLatin1Char('.'), 0, 0));
+}
+
+
+
+QStringList PkiEnrollmentClient::knownHostNames(const TlsDefaultHostCertificate::HostIdentity& identity) const
+{
+	QStringList names;
+	for (const auto& name : {m_dependencies.hostName(), identity.fullyQualifiedDomainName, identity.hostName})
+	{
+		const auto recordable = recordableHostName(name);
+		if (recordable.isEmpty() == false && isUnknownHostName(recordable) == false && names.contains(recordable) == false)
+		{
+			names.append(recordable);
+		}
+	}
+	return names;
+}
+
+
+
+PkiEnrollmentClient::ForeignCheck PkiEnrollmentClient::checkForeignCertificate(const Certificate& leaf, bool wasForeign)
+{
+	const auto serial = normalizedSerial(leaf);
+	auto identity = m_dependencies.hostIdentity();
+	const auto hostNames = knownHostNames(identity);
+
+	// a mismatch makes a certificate foreign only once it has lasted; one found foreign earlier
+	// (enrollment.json, also before a restart) stays foreign while the mismatch holds
+	const auto mismatch = [&]() {
+		return wasForeign || isPersistentMismatch(serial, hostNames.isEmpty() ? QString{} : hostNames.constFirst()) ? ForeignCheck::Foreign : ForeignCheck::Mismatch;
+	};
+
+	// installed by this client: only a change of the host name counts, never the names and addresses
+	// of the certificate (the server takes them from the directory: NAT addresses, display names,
+	// names edited on approval, addresses that are missing for a moment)
+	if (serial == m_state.installedSerial && m_state.installedHostName.isEmpty() == false)
+	{
+		if (hostNames.isEmpty())
+		{
+			// no usable host name right now (e.g. "localhost" before DHCP has set it): no decision
+			return wasForeign ? ForeignCheck::Foreign : ForeignCheck::Undecided;
+		}
+		for (const auto& hostName : hostNames)
+		{
+			if (isSameHostName(hostName, m_state.installedHostName))
+			{
+				clearMismatch();
+				return ForeignCheck::NotForeign;
+			}
+		}
+		return mismatch();
+	}
+
+	// installed before this record existed, or by something else: its names
+	if (isUnknownHostName(identity.hostName))
+	{
+		identity.hostName.clear();
+	}
+	if (isUnknownHostName(identity.fullyQualifiedDomainName))
+	{
+		identity.fullyQualifiedDomainName.clear();
+	}
+	if (isCertificateForHost(leaf, identity))
+	{
+		clearMismatch();
+		if (hostNames.isEmpty() == false)
+		{
+			m_state.installedSerial = serial;
+			m_state.installedHostName = hostNames.constFirst();
+		}
+		return ForeignCheck::NotForeign;
+	}
+
+	return mismatch();
+}
+
+
+
+bool PkiEnrollmentClient::isPersistentMismatch(const QString& serial, const QString& hostName)
+{
+	// the uptime between the steps of this process that saw the mismatch, summed over restarts in
+	// enrollment.json (a computer running for less than the period at a time decides as well); a
+	// monotonic clock: setting the clock (NTP after boot) doesn't shorten the period
+	const auto now = m_dependencies.monotonicClock();
+	// the host name by its first label (isSameHostName()): the domain arriving later (DHCP)
+	// doesn't start it again
+	if (m_state.mismatchSerial != serial || isSameHostName(m_state.mismatchHostName, hostName) == false)
+	{
+		m_state.mismatchSerial = serial;
+		m_state.mismatchHostName = hostName;
+		m_state.mismatchSeconds = 0;
+		m_state.mismatchSteps = 0;
+		m_mismatchSeenAt = now;
+	}
+	else if (m_mismatchSeenAt.has_value() == false || now < *m_mismatchSeenAt)
+	{
+		// first step of this process: the time before it isn't known to be uptime with the mismatch
+		m_mismatchSeenAt = now;
+	}
+	else
+	{
+		const auto seconds = (now - *m_mismatchSeenAt) / 1000;
+		m_state.mismatchSeconds = qMin(m_state.mismatchSeconds + seconds, State::MaximumMismatchSeconds);
+		// whole seconds only: the remainder counts towards the next step
+		*m_mismatchSeenAt += seconds * 1000;
+	}
+	m_state.mismatchSteps = qMin(m_state.mismatchSteps + 1, State::MaximumMismatchSteps);
+
+	return m_state.mismatchSteps >= ForeignCertificateSteps && m_state.mismatchSeconds >= ForeignCertificateSeconds;
+}
+
+
+
+void PkiEnrollmentClient::clearMismatch()
+{
+	m_state.mismatchSerial.clear();
+	m_state.mismatchHostName.clear();
+	m_state.mismatchSeconds = 0;
+	m_state.mismatchSteps = 0;
+	m_mismatchSeenAt.reset();
+}
+
+
+
+void PkiEnrollmentClient::rememberRequest(const PrivateKey& key, const QString& hostName)
+{
+	m_state.requestedKey = QString::fromLatin1(key.publicKey().spkiSha256().toHex());
+	m_state.requestedHostName = hostName;
+}
+
+
+
+QString PkiEnrollmentClient::currentHostName() const
+{
+	const auto hostNames = knownHostNames(m_dependencies.hostIdentity());
+	return hostNames.isEmpty() ? QString{} : hostNames.constFirst();
+}
+
+
+
+bool PkiEnrollmentClient::isRecorded(const Certificate& leaf) const
+{
+	return m_state.installedHostName.isEmpty() == false && normalizedSerial(leaf) == m_state.installedSerial;
+}
+
+
+
+bool PkiEnrollmentClient::isRequestedKey(const Veyon::Crypto::PublicKey& key) const
+{
+	return m_state.requestedKey.isEmpty() == false &&
+		m_state.requestedKey == QString::fromLatin1(key.spkiSha256().toHex());
+}
+
+
+
+void PkiEnrollmentClient::recordInstalled(const Certificate& leaf)
+{
+	// the host name the request was sent under; for a certificate of another request (e.g.
+	// `veyon-cli tls enroll`) the current one
+	QString hostName;
+	if (isRequestedKey(leaf.publicKey()))
+	{
+		hostName = m_state.requestedHostName;
+		m_state.requestedKey.clear();
+		m_state.requestedHostName.clear();
+	}
+	else
+	{
+		const auto hostNames = knownHostNames(m_dependencies.hostIdentity());
+		hostName = hostNames.isEmpty() ? QString{} : hostNames.constFirst();
+	}
+
+	if (hostName.isEmpty() == false)
+	{
+		m_state.installedHostName = hostName;
+	}
+	else if (m_state.foreignCertificate || m_state.installedSerial.isEmpty())
+	{
+		// no usable host name: a renewal keeps the name of the earlier certificate, a certificate
+		// replacing another computer's stays without record (checked by its names)
+		m_state.installedHostName.clear();
+	}
+	m_state.installedSerial = normalizedSerial(leaf);
+	m_state.foreignCertificate = false;
+	m_state.foreignSerial.clear();
+	clearMismatch();
+}
+
+
+
+QString PkiEnrollmentClient::recordableHostName(const QString& hostName)
+{
+	const auto normalized = TlsPeerVerifier::normalizedHost(hostName);
+	if (normalized.size() > Protocol::MaximumHostnameSize)
+	{
+		return {};
+	}
+	for (const auto c : normalized)
+	{
+		if (c.unicode() <= 0x20 || c.unicode() > 0x7e)
+		{
+			return {};
+		}
+	}
+	return normalized;
+}
+
+
+
+bool PkiEnrollmentClient::isSameHostName(const QString& name, const QString& otherName)
+{
+	// the first labels: a host name with or without its domain (like the name binding, 06-pki.md §7)
+	const auto firstLabel = [](const QString& hostName) {
+		return TlsPeerVerifier::normalizedHost(hostName).section(QLatin1Char('.'), 0, 0);
+	};
+	return firstLabel(name) == firstLabel(otherName);
 }
 
 

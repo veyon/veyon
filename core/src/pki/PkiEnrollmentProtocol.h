@@ -149,8 +149,9 @@ public:
 	};
 
 	// one JSON object of at most maximumSize bytes, valid UTF-8 (a UTF-8 BOM is refused), depth
-	// ≤ MaximumJsonDepth, ≤ MaximumJsonMembers members per object and elements per array
-	[[nodiscard]] static std::optional<QJsonObject> parseJsonObject(const QByteArray& data, qsizetype maximumSize);
+	// ≤ MaximumJsonDepth, ≤ maximumMembers members per object and elements per array
+	[[nodiscard]] static std::optional<QJsonObject> parseJsonObject(const QByteArray& data, qsizetype maximumSize,
+																	int maximumMembers = MaximumJsonMembers);
 
 	static QString errorCodeName(ErrorCode code);
 	[[nodiscard]] static std::optional<ErrorCode> errorCodeFromName(const QString& name);

@@ -36,6 +36,8 @@ public:
 	static int parsePortNumber(const QString& address);
 
 	static QString localFQDN();
+	// like localFQDN(), but determined anew (the host name may change while a process runs)
+	static QString resolveLocalFQDN();
 
 private:
 	static Type determineType(const QString& address);
@@ -43,7 +45,6 @@ private:
 	static QString toHostName(Type type, const QString& address);
 	static QString toFQDN(Type type, const QString& address);
 	static QString fqdnToHostName(const QString& fqdn);
-	static QString resolveLocalFQDN();
 
 	static QString s_cachedLocalFQDN;
 

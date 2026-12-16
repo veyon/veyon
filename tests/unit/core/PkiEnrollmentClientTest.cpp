@@ -193,7 +193,7 @@ public:
 	{
 		PkiTestCertificates::Specification specification;
 		specification.commonName = HostName;
-		specification.subjectAltNames = QStringLiteral("DNS:") + HostName;
+		specification.subjectAltNames = subjectAltNames;
 		specification.serialNumber = ++m_serial;
 		specification.notBeforeOffsetSeconds = -5 * 60;
 		specification.notAfterOffsetSeconds = validityDays * Day;
@@ -241,6 +241,7 @@ public:
 	std::optional<Protocol::ErrorCode> errorCode = {};
 	std::optional<int> retryAfter = {};
 	int validityDays = 730;
+	QString subjectAltNames = QStringLiteral("DNS:") + HostName; // of issued certificates
 
 	QList<Received> received;
 	QList<Veyon::Crypto::PublicKey> requestedKeys;
@@ -344,12 +345,15 @@ private:
 	int m_installedCount = 0;
 	bool m_filesWritable = false;
 	TlsDefaultHostCertificate::HostIdentity m_hostIdentity;
+	QString m_hostName;
+	qint64 m_monotonicOffset = 0; // monotonic clock = m_now + offset (ms)
 
 	PkiEnrollmentClient client(PkiEnrollmentClient::LocalAuthority* localAuthority = nullptr)
 	{
 		return PkiEnrollmentClient({m_server.get(), localAuthority, [this]() { return m_now; },
-									[this]() { return m_random; }, []() { return HostName; },
-									[this]() { ++m_installedCount; }, [this]() { return m_hostIdentity; }});
+									[this]() { return m_random; }, [this]() { return m_hostName; },
+									[this]() { ++m_installedCount; }, [this]() { return m_hostIdentity; },
+									[this]() { return m_now.toMSecsSinceEpoch() + m_monotonicOffset; }});
 	}
 
 	VeyonConfiguration& config()
@@ -462,6 +466,8 @@ private Q_SLOTS:
 		m_random = 0.5;
 		m_installedCount = 0;
 		m_hostIdentity = {QStringLiteral("pc01"), HostName, {QHostAddress(QStringLiteral("10.0.0.5"))}};
+		m_hostName = HostName;
+		m_monotonicOffset = 0;
 		m_server = std::make_unique<FakeServer>(m_caKey, m_caCertificate, &m_now);
 	}
 
@@ -1196,21 +1202,436 @@ private Q_SLOTS:
 		const auto first = *installedLeaf();
 		const auto firstKey = secretKey(TlsHostCredentials::PrivateKeySecret);
 
-		// still the same computer: by host name only, or with the FQDN as host name
+		QCOMPARE(enrollmentClient.state().installedSerial, TlsClientPolicy::normalizedSerialNumber(first.serialNumberHex()));
+		QCOMPARE(enrollmentClient.state().installedHostName, HostName);
+
+		// still the same computer: the host name without or with another domain
+		m_hostName = QStringLiteral("PC01");
 		m_hostIdentity = {QStringLiteral("pc01"), {}, {}};
 		enrollmentClient.step(config(), true);
-		m_hostIdentity = {HostName, {}, {}};
+		m_hostName = QStringLiteral("pc01.other.example");
 		enrollmentClient.step(config(), true);
 		QCOMPARE(m_server->count("POST", EnrollPath), 1);
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+		QCOMPARE(enrollmentClient.state().foreignCertificate, false);
 
-		// a clone (or the computer renamed): enrolls with a new key
+		// a clone (or the computer renamed): enrolls with a new key once the new name has lasted
+		m_hostName = QStringLiteral("pc02.school.example");
 		m_hostIdentity = {QStringLiteral("pc02"), QStringLiteral("pc02.school.example"), {QHostAddress(QStringLiteral("10.0.0.6"))}};
-		enrollmentClient.step(config(), true);
+		m_server->mode = FakeServer::Mode::Pending;
+		stepUntilForeign(enrollmentClient);
 		QCOMPARE(m_server->count("POST", EnrollPath), 2);
 		QCOMPARE(m_server->count("POST", RenewPath), 0);
+		// shown until an enrollment succeeds, also from the file
+		QCOMPARE(enrollmentClient.state().foreignCertificate, true);
+		QCOMPARE(State::load(State::filePath(config()))->foreignCertificate, true);
+		// not shown any more once the certificate isn't usable anyway
+		const auto foreignChain = certificateFileContent();
+		QVERIFY(writeFile(certificateFile(), QByteArrayLiteral("garbage")));
+		enrollmentClient.step(config(), true);
+		QCOMPARE(enrollmentClient.state().foreignCertificate, false);
+		QVERIFY(writeFile(certificateFile(), foreignChain));
+
+		m_server->mode = FakeServer::Mode::Issue;
+		enrollmentClient.step(config(), true);
 		QVERIFY(secretKey(TlsHostCredentials::PrivateKeySecret)->publicKey() != firstKey->publicKey());
 		QVERIFY(installedLeaf()->serialNumberHex() != first.serialNumberHex());
+		QCOMPARE(enrollmentClient.state().foreignCertificate, false);
+		QCOMPARE(enrollmentClient.state().installedHostName, QStringLiteral("pc02.school.example"));
+
+		// the names of the certificate (still those of pc01) don't matter for a certificate it installed
+		const auto enrollments = m_server->count("POST", EnrollPath);
+		m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+		enrollmentClient.step(config(), true);
+		m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), enrollments);
+		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+	}
+
+	// a host name that is wrong for a while (DHCP sets it after the service has started, a stale cached
+	// FQDN, a short-lived change) doesn't replace the certificate and isn't recorded
+	void transientHostName()
+	{
+		configureEnrollment();
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		const auto serial = installedLeaf()->serialNumberHex();
+
+		// "localhost" at the start of the service: no decision, for any time
+		m_hostName = QStringLiteral("localhost.localdomain");
+		m_hostIdentity = {QStringLiteral("localhost"), QStringLiteral("localhost.localdomain"), {}};
+		for (int i = 0; i < 2 * PkiEnrollmentClient::ForeignCertificateSteps; ++i)
+		{
+			m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+			enrollmentClient.step(config(), true);
+		}
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+		QCOMPARE(enrollmentClient.state().foreignCertificate, false);
+		QCOMPARE(enrollmentClient.state().installedHostName, HostName);
+
+		// a stale FQDN, but the current host name fits
+		m_hostName = QStringLiteral("debian.school.example");
+		m_hostIdentity = {QStringLiteral("pc01"), QStringLiteral("debian.school.example"), {}};
+		for (int i = 0; i < 2 * PkiEnrollmentClient::ForeignCertificateSteps; ++i)
+		{
+			m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+			enrollmentClient.step(config(), true);
+		}
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+
+		// another name for less than the steps and time
+		m_hostName = QStringLiteral("pc02.school.example");
+		m_hostIdentity = {QStringLiteral("pc02"), QStringLiteral("pc02.school.example"), {}};
+		for (int i = 0; i < PkiEnrollmentClient::ForeignCertificateSteps - 1; ++i)
+		{
+			m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+			enrollmentClient.step(config(), true);
+		}
+		m_hostName = HostName;
+		m_hostIdentity = {QStringLiteral("pc01"), HostName, {}};
+		enrollmentClient.step(config(), true);
+		m_hostName = QStringLiteral("pc02.school.example");
+		m_hostIdentity = {QStringLiteral("pc02"), QStringLiteral("pc02.school.example"), {}};
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+		QCOMPARE(installedLeaf()->serialNumberHex(), serial);
+		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+	}
+
+	// installed while the host name is unknown: not recorded under it, checked by its names
+	void installedWithUnknownHostName()
+	{
+		configureEnrollment();
+		m_hostName = QStringLiteral("localhost");
+		m_hostIdentity = {QStringLiteral("localhost"), QStringLiteral("localhost"), {QHostAddress(QStringLiteral("10.0.0.5"))}};
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		QVERIFY(enrollmentClient.state().installedSerial.isEmpty() == false);
+		QVERIFY(enrollmentClient.state().installedHostName.isEmpty());
+
+		// recorded once the name is known and the certificate names it
+		m_hostName = HostName;
+		m_hostIdentity = {QStringLiteral("pc01"), HostName, {}};
+		enrollmentClient.step(config(), true);
+		QCOMPARE(enrollmentClient.state().installedHostName, HostName);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+	}
+
+	// the server takes the names from the directory and the source address: none of them needs to be
+	// a name or address of this computer
+	void installedCertificateWithOtherNames_data()
+	{
+		QTest::addColumn<QString>("subjectAltNames");
+		QTest::newRow("nat") << QStringLiteral("IP:192.0.2.7");
+		QTest::newRow("display name") << QStringLiteral("DNS:room-12-teacher,IP:192.0.2.7");
+		QTest::newRow("edited on approval") << QStringLiteral("DNS:alias.school.example");
+		QTest::newRow("address lost for a moment") << QStringLiteral("IP:10.0.0.5");
+	}
+
+	void installedCertificateWithOtherNames()
+	{
+		QFETCH(QString, subjectAltNames);
+		configureEnrollment();
+		m_server->subjectAltNames = subjectAltNames;
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		const auto serial = installedLeaf()->serialNumberHex();
+
+		m_hostIdentity.ipAddresses.clear();
+		for (int i = 0; i < 2 * PkiEnrollmentClient::ForeignCertificateSteps; ++i)
+		{
+			m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+			enrollmentClient.step(config(), true);
+		}
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+		QCOMPARE(m_server->count("POST", RenewPath), 0);
+		QCOMPARE(installedLeaf()->serialNumberHex(), serial);
+		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+		QCOMPARE(enrollmentClient.state().foreignCertificate, false);
+
+		// also a new instance (service restart) with the state file only
+		auto restarted = client();
+		restarted.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+	}
+
+	// a clone (or renamed host) waiting for the approval of its request: after a restart still
+	// foreign at once, the request is polled and kept, also while the host name is unknown
+	void foreignAfterRestart()
+	{
+		configureEnrollment();
+		{
+			auto enrollmentClient = client();
+			enrollOnce(enrollmentClient);
+			m_hostName = QStringLiteral("pc02.school.example");
+			m_hostIdentity = {QStringLiteral("pc02"), QStringLiteral("pc02.school.example"), {}};
+			m_server->mode = FakeServer::Mode::Pending;
+			m_server->pollResult = FakeServer::Mode::Pending;
+			stepUntilForeign(enrollmentClient);
+			QCOMPARE(enrollmentClient.state().phase, State::Phase::Pending);
+		}
+		const auto enrollments = m_server->count("POST", EnrollPath);
+		const auto nextKey = secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret);
+		QVERIFY(nextKey.has_value());
+
+		auto restarted = client();
+		const auto polls = m_server->count("GET", "/api/v1/pki/requests/");
+		restarted.step(config(), true);
+		QCOMPARE(restarted.state().foreignCertificate, true);
+		QCOMPARE(restarted.state().phase, State::Phase::Pending);
+		QCOMPARE(m_server->count("GET", "/api/v1/pki/requests/"), polls + 1);
+		QCOMPARE(m_server->count("POST", EnrollPath), enrollments);
+
+		// host name unknown after the next restart: no decision, the request and its key are kept
+		m_hostName = QStringLiteral("localhost");
+		m_hostIdentity = {QStringLiteral("localhost"), {}, {}};
+		auto again = client();
+		again.step(config(), true);
+		QVERIFY(again.state().isPending());
+		QCOMPARE(secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret)->publicKey(), nextKey->publicKey());
+
+		// the name back: still the same request
+		m_hostName = QStringLiteral("pc02.school.example");
+		m_hostIdentity = {QStringLiteral("pc02"), QStringLiteral("pc02.school.example"), {}};
+		again.step(config(), true);
+		QVERIFY(again.state().isPending());
+		QCOMPARE(m_server->count("POST", EnrollPath), enrollments);
+	}
+
+	// a new mismatch within the debounce keeps a pending request (e.g. a renewal request)
+	// and the period is measured with a monotonic clock: setting the clock doesn't shorten it
+	void foreignDebounceMonotonic()
+	{
+		configureEnrollment();
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		m_hostName = QStringLiteral("pc02.school.example");
+		m_hostIdentity = {QStringLiteral("pc02"), QStringLiteral("pc02.school.example"), {}};
+		for (int i = 0; i < 2 * PkiEnrollmentClient::ForeignCertificateSteps; ++i)
+		{
+			m_now = m_now.addSecs(2 * PkiEnrollmentClient::ForeignCertificateSeconds);
+			m_monotonicOffset -= 2 * PkiEnrollmentClient::ForeignCertificateSeconds * 1000;
+			enrollmentClient.step(config(), true);
+		}
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+		QCOMPARE(enrollmentClient.state().foreignCertificate, false);
+	}
+
+	// a computer that runs for less than the period at a time (booted for one lesson) decides as
+	// well: while the mismatch is undecided, steps are due every 15 minutes and the uptime is summed
+	// over restarts; the host name counts by its first label (the domain arriving later doesn't
+	// start it again), a matching host name or another one in between starts it again
+	void foreignDecidedAcrossRestarts()
+	{
+		configureEnrollment();
+		{
+			auto enrollmentClient = client();
+			enrollOnce(enrollmentClient);
+		}
+		const auto originalSerial = State::load(State::filePath(config()))->installedSerial;
+		m_server->mode = FakeServer::Mode::Pending;
+		// one lesson: the service steps whenever a step is due, for 20 minutes; the next lesson
+		// starts after the scheduled time of the next step
+		const auto lesson = [this](const QString& hostName) {
+			m_hostName = hostName;
+			m_hostIdentity = {hostName.section(QLatin1Char('.'), 0, 0), {}, {}};
+			const auto end = m_now.addSecs(20 * 60);
+			auto enrollmentClient = client();
+			for (;;)
+			{
+				const auto delay = std::max<qint64>(1, enrollmentClient.step(config()));
+				if (m_now.addSecs(delay) > end)
+				{
+					break;
+				}
+				m_now = m_now.addSecs(delay);
+			}
+			const auto state = enrollmentClient.state();
+			m_now = std::max(end, m_now.addSecs(state.nextAttempt - m_now.toSecsSinceEpoch())).addSecs(60 * 60);
+			return state;
+		};
+
+		// the original name: an enrolled computer is checked every 6 hours only
+		auto state = lesson(HostName);
+		QVERIFY(state.mismatchSerial.isEmpty());
+
+		// another name, also in another form (FQDN once DHCP has set the domain): steps at 0 and
+		// 15 minutes of each lesson
+		const QStringList forms{QStringLiteral("pc02"), QStringLiteral("pc02.lan"), QStringLiteral("PC02.school.example")};
+		for (int i = 0; i < 3; ++i)
+		{
+			state = lesson(forms[i]);
+			QCOMPARE(state.foreignCertificate, false);
+			QCOMPARE(state.mismatchSeconds, (i + 1) * PkiEnrollmentClient::MismatchCheckSeconds);
+			QCOMPARE(state.mismatchHostName, QStringLiteral("pc02"));
+		}
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+
+		// the original name for a moment: starts again
+		QVERIFY(lesson(HostName).mismatchSerial.isEmpty());
+		QVERIFY(State::load(State::filePath(config()))->mismatchSerial.isEmpty());
+
+		// yet another name: starts again as well
+		QCOMPARE(lesson(QStringLiteral("pc03")).mismatchSeconds, PkiEnrollmentClient::MismatchCheckSeconds);
+		for (int i = 0; i < 3; ++i)
+		{
+			QCOMPARE(lesson(QStringLiteral("pc02")).mismatchSeconds, (i + 1) * PkiEnrollmentClient::MismatchCheckSeconds);
+		}
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+
+		// the hour completed: replaced by an enrollment (approved within the lesson)
+		state = lesson(QStringLiteral("pc02"));
+		QCOMPARE(m_server->count("POST", EnrollPath), 2);
+		QVERIFY(state.mismatchSerial.isEmpty());
+		QVERIFY(state.installedSerial != originalSerial);
+		QCOMPARE(state.installedHostName, QStringLiteral("pc02"));
+	}
+
+	// a pending request is still polled while the host name is unknown (no decision whether the
+	// certificate is another computer's), so it doesn't expire at the server
+	void pendingPolledWhileUndecided()
+	{
+		configureEnrollment();
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		m_server->mode = FakeServer::Mode::Pending;
+		m_server->pollResult = FakeServer::Mode::Pending;
+		m_now = installedLeaf()->notAfter().addDays(-30);
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", RenewPath), 1);
+		QCOMPARE(enrollmentClient.state().phase, State::Phase::Pending);
+
+		m_hostName = QStringLiteral("localhost");
+		m_hostIdentity = {QStringLiteral("localhost"), {}, {}};
+		const auto polls = m_server->count("GET", "/api/v1/pki/requests/");
+		for (int i = 0; i < 3; ++i)
+		{
+			m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+			enrollmentClient.step(config(), true);
+			QCOMPARE(enrollmentClient.state().phase, State::Phase::Pending);
+		}
+		QCOMPARE(m_server->count("GET", "/api/v1/pki/requests/"), polls + 3);
+		QCOMPARE(m_server->count("POST", RenewPath), 1);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+
+		// approved: recorded under the host name the renewed certificate was installed under
+		m_server->pollResult = FakeServer::Mode::Issue;
+		enrollmentClient.step(config(), true);
+		QCOMPARE(enrollmentClient.state().lastResult, State::Result::Issued);
+		QCOMPARE(enrollmentClient.state().installedSerial, TlsClientPolicy::normalizedSerialNumber(m_server->lastIssued.serialNumberHex()));
+		QCOMPARE(enrollmentClient.state().installedHostName, HostName);
+	}
+
+	// a clone whose certificate is due for renewal: not renewed while the mismatch of the host name
+	// hasn't lasted long enough (it would supersede the certificate of the computer it was cloned
+	// from), replaced by an enrollment once it has
+	void cloneNotRenewedWhileUndecided()
+	{
+		configureEnrollment();
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		m_now = installedLeaf()->notAfter().addDays(-30);
+		m_hostName = QStringLiteral("pc02.school.example");
+		m_hostIdentity = {QStringLiteral("pc02"), QStringLiteral("pc02.school.example"), {}};
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", RenewPath), 0);
+		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+		QVERIFY(enrollmentClient.state().nextAttempt <= m_now.toSecsSinceEpoch() + PkiEnrollmentClient::NetworkBackoffMaximumSeconds);
+
+		stepUntilForeign(enrollmentClient);
+		QCOMPARE(m_server->count("POST", RenewPath), 0);
+		QCOMPARE(m_server->count("POST", EnrollPath), 2);
+		QCOMPARE(enrollmentClient.state().installedHostName, QStringLiteral("pc02.school.example"));
+	}
+
+	// an unknown host name (e.g. "localhost" for good) doesn't hold up the renewal of a recorded
+	// certificate; the renewed one keeps the recorded host name
+	void renewalWithUnknownHostName()
+	{
+		configureEnrollment();
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		m_now = installedLeaf()->notAfter().addDays(-30);
+		m_hostName = QStringLiteral("localhost");
+		m_hostIdentity = {QStringLiteral("localhost"), {}, {}};
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", RenewPath), 1);
+		QCOMPARE(enrollmentClient.state().lastResult, State::Result::Issued);
+		QCOMPARE(enrollmentClient.state().installedSerial, TlsClientPolicy::normalizedSerialNumber(m_server->lastIssued.serialNumberHex()));
+		QCOMPARE(enrollmentClient.state().installedHostName, HostName);
+	}
+
+	// a certificate without record that doesn't name this computer isn't renewed before it is
+	// decided whether it is another computer's
+	void unrecordedCertificateNotRenewedWhileUndecided()
+	{
+		configureEnrollment();
+		const auto key = installCurrentKey();
+		m_server->subjectAltNames = QStringLiteral("DNS:pc02.school.example,IP:10.0.0.6");
+		QVERIFY(writeFile(certificateFile(), m_server->issue(key.publicKey(), m_caKey, m_caCertificate)));
+		m_now = installedLeaf()->notAfter().addDays(-30);
+		auto enrollmentClient = client();
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", RenewPath), 0);
+		QCOMPARE(m_server->count("POST", EnrollPath), 0);
+		QVERIFY(enrollmentClient.state().nextAttempt <= m_now.toSecsSinceEpoch() + PkiEnrollmentClient::NetworkBackoffMaximumSeconds);
+		QVERIFY(enrollmentClient.state().installedSerial.isEmpty());
+
+		// decided: another computer's, replaced by an enrollment
+		m_server->mode = FakeServer::Mode::Issue;
+		stepUntilForeign(enrollmentClient);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+		QCOMPARE(m_server->count("POST", RenewPath), 0);
+	}
+
+	void stepUntilForeign(PkiEnrollmentClient& enrollmentClient)
+	{
+		const auto enrollments = m_server->count("POST", EnrollPath);
+		for (int i = 0; i < PkiEnrollmentClient::ForeignCertificateSteps - 1; ++i)
+		{
+			enrollmentClient.step(config(), true);
+			QCOMPARE(m_server->count("POST", EnrollPath), enrollments);
+		}
+		m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+		enrollmentClient.step(config(), true);
+	}
+
+	// installed before the installation was recorded (an earlier version): its names decide, but only
+	// once they haven't fit for some steps and some time
+	void unrecordedCertificate()
+	{
+		configureEnrollment();
+		const auto key = installCurrentKey();
+
+		// names of this computer: recorded under the current host name
+		{
+			QVERIFY(writeFile(certificateFile(), m_server->issue(key.publicKey(), m_caKey, m_caCertificate)));
+			auto enrollmentClient = client();
+			enrollmentClient.step(config(), true);
+			QCOMPARE(m_server->count("POST", EnrollPath), 0);
+			QCOMPARE(enrollmentClient.state().installedSerial, TlsClientPolicy::normalizedSerialNumber(m_server->lastIssued.serialNumberHex()));
+			QCOMPARE(enrollmentClient.state().installedHostName, HostName);
+		}
+
+		// names of another computer
+		m_server->subjectAltNames = QStringLiteral("DNS:pc02.school.example,IP:10.0.0.6");
+		QVERIFY(writeFile(certificateFile(), m_server->issue(key.publicKey(), m_caKey, m_caCertificate)));
+		auto enrollmentClient = client();
+		for (int i = 0; i < 2 * PkiEnrollmentClient::ForeignCertificateSteps; ++i)
+		{
+			m_now = m_now.addSecs(60);
+			enrollmentClient.step(config(), true);
+		}
+		QCOMPARE(m_server->count("POST", EnrollPath), 0);
+		QCOMPARE(enrollmentClient.state().foreignCertificate, false);
+
+		m_now = m_now.addSecs(PkiEnrollmentClient::ForeignCertificateSeconds);
+		m_server->mode = FakeServer::Mode::Issue;
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+		QVERIFY(installedLeaf()->publicKey() != key.publicKey());
+		QCOMPARE(enrollmentClient.state().installedHostName, HostName);
 	}
 
 	void certificateForHost()
@@ -1336,6 +1757,8 @@ private Q_SLOTS:
 		const auto nextKey = PkiTestCertificates::generateKey();
 		QVERIFY(SecretStore::write(TlsHostCredentialInstaller::NextPrivateKeySecret, *nextKey.toPkcs8Der()));
 		QVERIFY(SecretStore::write(TlsHostCredentials::PrivateKeySecret, *nextKey.toPkcs8Der()));
+		// names of another computer (a clone of an image captured during an installation)
+		m_server->subjectAltNames = QStringLiteral("DNS:pc09.school.example");
 		const auto chain = m_server->issue(nextKey.publicKey(), m_caKey, m_caCertificate);
 		QVERIFY(writeFile(TlsHostCredentialInstaller::nextCertificateFilePath(certificateFile()), chain));
 
@@ -1345,6 +1768,39 @@ private Q_SLOTS:
 		QCOMPARE(certificateFileContent(), chain);
 		QCOMPARE(m_installedCount, 1);
 		QVERIFY(m_server->received.isEmpty());
+		// not requested by this client (e.g. an image captured during an installation): no record
+		QVERIFY(enrollmentClient.state().installedSerial.isEmpty());
+	}
+
+	// an installation of a requested certificate, interrupted and completed at service start (before
+	// the enrollment client runs): recorded under the host name of the request
+	void recoveredRequestedInstallationRecorded()
+	{
+		configureEnrollment();
+		installCurrentKey();
+		m_server->mode = FakeServer::Mode::Pending;
+		{
+			auto enrollmentClient = client();
+			enrollmentClient.step(config());
+			QCOMPARE(enrollmentClient.state().phase, State::Phase::Pending);
+		}
+		const auto nextKey = secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret);
+		QVERIFY(nextKey.has_value());
+
+		// interrupted after the certificate file and the key were written, completed by the service
+		const auto chain = m_server->issue(nextKey->publicKey(), m_caKey, m_caCertificate);
+		QVERIFY(writeFile(TlsHostCredentialInstaller::nextCertificateFilePath(certificateFile()), chain));
+		QVERIFY(SecretStore::write(TlsHostCredentials::PrivateKeySecret, *nextKey->toPkcs8Der()));
+		QCOMPARE(TlsHostCredentialInstaller::recover(config()), TlsHostCredentialInstaller::Recovery::Completed);
+		QCOMPARE(certificateFileContent(), chain);
+
+		m_hostName = QStringLiteral("localhost");
+		m_hostIdentity = {QStringLiteral("localhost"), {}, {}};
+		auto enrollmentClient = client();
+		enrollmentClient.step(config(), true);
+		QCOMPARE(enrollmentClient.state().installedSerial, TlsClientPolicy::normalizedSerialNumber(m_server->lastIssued.serialNumberHex()));
+		QCOMPARE(enrollmentClient.state().installedHostName, HostName);
+		QVERIFY(enrollmentClient.state().requestedKey.isEmpty());
 	}
 
 	// removed leftovers (recover() reports them as completed too) leave the servers alone: they
@@ -1363,6 +1819,7 @@ private Q_SLOTS:
 		QVERIFY(QFile::exists(nextFile) == false);
 		QCOMPARE(m_installedCount, 0);
 		QCOMPARE(enrollmentClient.state().phase, State::Phase::Pending);
+		QVERIFY(enrollmentClient.state().installedSerial.isEmpty());
 	}
 
 	void caHostUnknown()
@@ -1605,6 +2062,16 @@ private Q_SLOTS:
 		state.pendingRenewal = true;
 		state.renewalDeniedSerial = QStringLiteral("65");
 		state.configurationHash = QStringLiteral("00112233445566778899aabbccddeeff");
+		state.installedSerial = QStringLiteral("1f");
+		state.installedHostName = QStringLiteral("pc01.school.example");
+		state.foreignCertificate = true;
+		state.foreignSerial = QStringLiteral("1f");
+		state.mismatchSerial = QStringLiteral("20");
+		state.mismatchHostName = QStringLiteral("pc02.school.example");
+		state.mismatchSeconds = 1200;
+		state.mismatchSteps = 2;
+		state.requestedKey = QString(64, QLatin1Char('a'));
+		state.requestedHostName = QStringLiteral("pc01.school.example");
 
 		const auto parsed = State::fromJson(state.toJson());
 		QVERIFY(parsed.has_value());
@@ -1635,6 +2102,21 @@ private Q_SLOTS:
 		json = state.toJson();
 		json.replace("\"01234567\"", "\"0123\"");
 		QVERIFY(State::fromJson(json).has_value() == false);
+
+		// the host name mismatch
+		QCOMPARE(parsed->mismatchSerial, QStringLiteral("20"));
+		QCOMPARE(parsed->mismatchHostName, QStringLiteral("pc02.school.example"));
+		QCOMPARE(parsed->mismatchSeconds, 1200);
+		QCOMPARE(parsed->mismatchSteps, 2);
+		for (const auto& [from, to] : {std::pair{"\"seconds\": 1200", "\"seconds\": -1"}, std::pair{"\"seconds\": 1200", "\"seconds\": 1.5"},
+									   std::pair{"\"steps\": 2", "\"steps\": 1001"}, std::pair{"\"serial\": \"20\"", "\"serial\": \"XY\""},
+									   std::pair{"\"steps\": 2", "\"steps\": \"2\""}})
+		{
+			json = state.toJson();
+			QVERIFY(json.contains(from));
+			json.replace(from, to);
+			QVERIFY2(State::fromJson(json).has_value() == false, to);
+		}
 	}
 };
 
