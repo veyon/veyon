@@ -34,6 +34,8 @@ public:
 	{
 		Status status = Status::Ok;
 		QString error = {};
+		// Failed after the configuration was saved (applying it failed, e.g. the firewall exception)
+		bool saved = false;
 
 		bool isOk() const
 		{
@@ -44,6 +46,7 @@ public:
 	// saves the configuration; Written, or an error text and whether it lacked privileges
 	enum class WriteResult {
 		Written,
+		SavedNotApplied,
 		InsufficientPrivileges,
 		Failed,
 	};
@@ -51,6 +54,8 @@ public:
 	// alone (written right away, without the pending changes of other configurator pages)
 	using ConfigurationWriter = std::function<WriteResult(QString& errorString)>;
 	using RevokedSerialsWriter = std::function<WriteResult(const QStringList& serials, QString& errorString)>;
+	// TLS/RevokedSerials as saved (std::nullopt if it can't be read)
+	using RevokedSerialsReader = std::function<std::optional<QStringList>()>;
 
 	static constexpr int MinimumWindowHours = 1;
 	static constexpr int MaximumWindowHours = 168;
@@ -76,6 +81,11 @@ public:
 	void setRevokedSerialsWriter(const RevokedSerialsWriter& writer)
 	{
 		m_revokedSerialsWriter = writer;
+	}
+
+	void setRevokedSerialsReader(const RevokedSerialsReader& reader)
+	{
+		m_revokedSerialsReader = reader;
 	}
 
 	// whether the system configuration is writable (test seam; default: isSystemConfigurationWritable())
@@ -144,6 +154,24 @@ public:
 	// and saves the configuration; the CA stays if saving fails (it is retried by the caller)
 	Result createCa(const PkiAuthority::PreparedCa& prepared, qint64 backupVerifiedAt, PkiState::Policy policy,
 					const QString& enrollmentUrl);
+	struct RestoreResult
+	{
+		Result result = {};
+		bool imported = false;			 // the CA is stored (also if the configuration failed)
+		bool issueLogIncomplete = false; // the backup contains no issue log
+	};
+	// restores the CA from a backup file on a computer without CA (`tls ca import-key`, "Restore CA
+	// from backup"): checkCaCreation(), import, then configureCaHost(effectiveEnrollmentUrl())
+	RestoreResult restoreCaBackup(const QString& fileName, Veyon::Crypto::ByteView passphrase);
+
+	// TLS/CaCertificate contains the stored CA and TLS/Enrollment/Url is a valid address (a CA
+	// creation or restore whose configuration couldn't be saved leaves this incomplete)
+	bool isCaHostConfigured();
+	// a valid TLS/Enrollment/Url, else defaultEnrollmentUrl()
+	static QString effectiveEnrollmentUrl();
+	// what to do after the configuration of a stored CA failed: apply the saved configuration again
+	// (failure.saved, e.g. the firewall exception failed) or run the command again (not saved)
+	static QString configurationRecoveryHint(const Result& failure, const QString& command);
 	// TLS/CaCertificate (the CA, unless it is configured already) and TLS/Enrollment/Url, saved
 	Result configureCaHost(const QString& enrollmentUrl);
 	// saves VeyonCore::config() with the configuration writer (trust setup wizard, harden)
@@ -156,6 +184,7 @@ public:
 								SecretExport::Kdf kdf);
 
 	static WriteResult writeSystemConfiguration(QString& errorString);
+	static std::optional<QStringList> readRevokedSerialsFromSystemConfiguration();
 	static WriteResult writeRevokedSerialsToSystemConfiguration(const QStringList& serials, QString& errorString);
 
 	// RFC 4180 field; a leading =, +, - or @ is quoted with ' so spreadsheets don't evaluate it
@@ -174,5 +203,6 @@ private:
 	PkiAuthority::Clock m_clock;
 	ConfigurationWriter m_configurationWriter;
 	RevokedSerialsWriter m_revokedSerialsWriter;
+	RevokedSerialsReader m_revokedSerialsReader;
 	std::function<bool()> m_configurationWritable;
 };

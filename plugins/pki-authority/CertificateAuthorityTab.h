@@ -5,6 +5,8 @@
 
 #include <QWidget>
 
+#include "Certificate.h"
+#include "SecureBuffer.h"
 #include "pki/ConnectionSecurityExtension.h"
 
 class QCheckBox;
@@ -36,6 +38,10 @@ public:
 	// CA host: CA, window, policy
 	void updateState();
 
+	// no CA: restores the CA from a backup file (dialog: file and passphrase); with test seams
+	void restoreBackup();
+	bool restoreBackup(const QString& fileName, const Veyon::Crypto::SecureBuffer& passphrase);
+
 protected:
 	void showEvent(QShowEvent* event) override;
 
@@ -56,6 +62,8 @@ private:
 	const bool m_privileged;
 	const ConnectionSecurityExtension::PageCallbacks m_callbacks;
 	bool m_caHost = false;
+	// read once: loading it loads the CA key; the page creates the tab again when the CA changes
+	std::optional<Veyon::Crypto::Certificate> m_caCertificate;
 
 	QLabel* m_caSubject = nullptr;
 	QLabel* m_caFingerprint = nullptr;

@@ -22,15 +22,14 @@ QMessageBox::StandardButton PkiAuthorityUi::message(QWidget* parent, QMessageBox
 void PkiAuthorityUi::setWarningStyle(QLabel* label, bool error)
 {
 	const auto isDark = label->palette().color(QPalette::Window).lightness() < 128;
-	if (error)
+	const auto styleSheet = error ? QStringLiteral("QLabel { color: %1; font-weight: bold; }")
+										.arg(isDark ? QStringLiteral("#ff6e6e") : QStringLiteral("#c62828")) :
+									QStringLiteral("QLabel { color: %1; }")
+										.arg(isDark ? QStringLiteral("#ffb74d") : QStringLiteral("#b35c00"));
+	// periodic updates: an unchanged style sheet doesn't repolish the label
+	if (label->styleSheet() != styleSheet)
 	{
-		label->setStyleSheet(QStringLiteral("QLabel { color: %1; font-weight: bold; }")
-								 .arg(isDark ? QStringLiteral("#ff6e6e") : QStringLiteral("#c62828")));
-	}
-	else
-	{
-		label->setStyleSheet(QStringLiteral("QLabel { color: %1; }")
-								 .arg(isDark ? QStringLiteral("#ffb74d") : QStringLiteral("#b35c00")));
+		label->setStyleSheet(styleSheet);
 	}
 }
 

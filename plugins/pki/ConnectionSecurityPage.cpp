@@ -135,6 +135,8 @@ ConnectionSecurityPage::ConnectionSecurityPage() :
 		ui->removePinButton->setEnabled(m_privileged && ui->pinnedKeysTable->selectedItems().isEmpty() == false);
 	});
 
+	connect(ui->tabWidget, &QTabWidget::currentChanged, this, [this]() { updateRevokedSerialsList(); });
+
 	// the status rows follow the (not yet applied) settings
 	connect(&VeyonCore::config(), &VeyonConfiguration::configurationChanged, this, [this]() {
 		updateSettingsState();
@@ -151,6 +153,8 @@ ConnectionSecurityPage::ConnectionSecurityPage() :
 	connect(m_statusUpdateTimer, &QTimer::timeout, this, [this]() {
 		if (isVisible())
 		{
+			// TLS/RevokedSerials is saved by the CA tabs without a configuration change signal
+			updateRevokedSerialsList();
 			updateStatus(false);
 		}
 	});

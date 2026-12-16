@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QTextStream>
 
@@ -295,7 +296,7 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_help(const QStr
 							"computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. "
 							"\"ca export-key\" writes a further verified backup, \"ca import-key\" restores a backup "
 							"on a computer without CA. The passphrase is read from the terminal (without echo) or "
-							"from the first line of the passphrase file, which must not be readable by other users. "
+							"from the first line of the passphrase file, which must be accessible by its owner only. "
 							"Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not "
 							"the CA host."));
 		return NoResult;
@@ -828,6 +829,21 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::createCa(const QString
 		return InvalidArguments;
 	}
 
+	// the same command again after the configuration could not be saved: complete it, the stored CA
+	// and its backup stay as they are
+	if (TlsConfiguration::isCaHost().value_or(false) && PkiAuthorityOperations::checkPrivileges().isOk() &&
+		m_operations.isCaHostConfigured() == false)
+	{
+		const auto configured = m_operations.configureCaHost(url);
+		if (configured.isOk() == false)
+		{
+			return result(configured);
+		}
+		print(tr("The configuration of the existing certificate authority has been completed; no new certificate "
+				 "authority and no backup were created."));
+		return issueLocalCertificateAfterCreation();
+	}
+
 	const auto check = checked(m_operations.checkCaCreation());
 	if (check != Successful)
 	{
@@ -864,7 +880,7 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::createCa(const QString
 			// the CA exists, only the configuration failed: never remove a CA whose backup exists
 			error(tr("The certificate authority has been created, but the configuration could not be saved: %1")
 					  .arg(created.error));
-			error(tr("Fix the problem and run \"veyon-cli config set TLS/Enrollment/Url %1\".").arg(url));
+			error(PkiAuthorityOperations::configurationRecoveryHint(created, QStringLiteral("veyon-cli tls ca create")));
 			return created.status == PkiAuthorityOperations::Status::InsufficientPrivileges ? InsufficientPrivileges : Failed;
 		}
 		return result(created);
@@ -876,6 +892,13 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::createCa(const QString
 	print(tr("Next steps: open the enrollment window (\"veyon-cli tls enrollment open\"), create the trust bundle "
 			 "(\"veyon-cli tls bundle create\") and import it on all computers."));
 
+	return issueLocalCertificateAfterCreation();
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::issueLocalCertificateAfterCreation()
+{
 	if (TlsConfiguration::serverMode(VeyonCore::config()) == VeyonCore::TlsServerMode::Disabled)
 	{
 		print(tr("TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate "
@@ -972,18 +995,32 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::importCaKey(const QStr
 		return options.has_value() && options->positional.isEmpty() ? NotEnoughArguments : InvalidArguments;
 	}
 
-	const auto check = checked(PkiAuthorityOperations::checkPrivileges());
+	// the same command again after the configuration could not be saved: complete it
+	if (TlsConfiguration::isCaHost().value_or(false) && PkiAuthorityOperations::checkPrivileges().isOk() &&
+		m_operations.isCaHostConfigured() == false)
+	{
+		const auto configured = m_operations.configureCaHost(PkiAuthorityOperations::effectiveEnrollmentUrl());
+		if (configured.isOk() == false)
+		{
+			return result(configured);
+		}
+		print(tr("The configuration of the restored certificate authority has been completed; nothing was "
+				 "imported."));
+		print(tr("Enrollment address: %1").arg(VeyonCore::config().tlsEnrollmentUrl()));
+		return Successful;
+	}
+
+	const auto check = checked(m_operations.checkCaCreation());
 	if (check != Successful)
 	{
 		return check;
 	}
 
+	// before the passphrase prompt
 	const auto fileName = options->positional.constFirst();
-	QString errorString;
-	const auto document = PkiAuthorityOperations::readJsonObjectFile(fileName, PkiAuthorityOperations::MaximumBackupFileSize, &errorString);
-	if (document.has_value() == false)
+	if (QFileInfo(fileName).isFile() == false || QFileInfo(fileName).isReadable() == false)
 	{
-		error(tr("Could not read %1: %2").arg(fileName, errorString));
+		error(tr("Could not read %1.").arg(fileName));
 		return Failed;
 	}
 
@@ -993,28 +1030,29 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::importCaKey(const QStr
 		return Failed;
 	}
 
-	auto& authority = m_operations.authority();
-	if (authority.importCaBackup(*document, *passphrase) == false)
+	const auto restored = m_operations.restoreCaBackup(fileName, *passphrase);
+	if (restored.imported == false)
 	{
-		error(tr("Could not restore the certificate authority: %1").arg(authority.lastError()));
-		return Failed;
+		return result(restored.result);
 	}
 
-	const auto caCertificate = authority.caCertificate();
+	const auto caCertificate = m_operations.authority().caCertificate();
 	print(tr("The certificate authority has been restored: %1").arg(caCertificate.has_value() ? caCertificate->subject() : QString{}));
-	const auto state = authority.state();
-	if (state.has_value() && state->issueLogIncompleteSince > 0)
+	if (restored.issueLogIncomplete)
 	{
 		warning(tr("The backup contains no issue log: renewals of earlier certificates need approval."));
 	}
-	print(tr("If this computer has a new name or address, set TLS/Enrollment/Url and distribute a new trust bundle."));
-
-	// applying the configuration adds the firewall exception of the enrollment server (Windows)
-	const auto saved = m_operations.saveConfiguration();
-	if (saved.isOk() == false)
+	if (restored.result.isOk() == false)
 	{
-		warning(tr("The configuration could not be applied: %1").arg(saved.error));
+		// restored, only the configuration failed: the CA stays
+		error(tr("The configuration could not be saved: %1").arg(restored.result.error));
+		error(PkiAuthorityOperations::configurationRecoveryHint(restored.result, QStringLiteral("veyon-cli tls ca import-key")));
+		return restored.result.status == PkiAuthorityOperations::Status::InsufficientPrivileges ? InsufficientPrivileges : Failed;
 	}
+
+	print(tr("Enrollment address: %1").arg(VeyonCore::config().tlsEnrollmentUrl()));
+	print(tr("If this computer has a new name or address, change the enrollment address (TLS/Enrollment/Url) and "
+			 "distribute a new trust bundle."));
 
 	return Successful;
 }
