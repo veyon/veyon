@@ -56,6 +56,12 @@ public:
 	static constexpr qint64 RenewalNotBeforeToleranceSeconds = 5 * 60;
 	static constexpr qint64 RenewalGraceSeconds = 180LL * 24 * 60 * 60; // 06-pki.md §9
 	static constexpr qint64 TheftAlarmSeconds = 24 * 60 * 60;
+	// repeated renewals with the key of a superseded certificate: the alarm is logged at once,
+	// then at most hourly per serial; the alarm in pki/state is updated at most every 10 minutes
+	// (lastTime, count), unless it has been acknowledged
+	static constexpr qint64 KeyTheftAlarmLogSeconds = 60 * 60;
+	static constexpr qint64 KeyTheftAlarmWriteSeconds = 10 * 60;
+	static constexpr int MaximumThrottledKeyTheftAlarms = 64;
 	// a renewal earlier than the enrollment client ever renews (renewalEarliestTime()) is answered
 	// with 429/Retry-After, never denied (two denials make the client request a replacement)
 	static constexpr qint64 RenewalEarlinessMarginSeconds = 7LL * 24 * 60 * 60;
@@ -142,6 +148,8 @@ private:
 	};
 	Response renewDenied(const QString& serial, const QString& reason, const QString& source, RenewDenial denial);
 	void checkRenewalTheft(const QStringList& names, const QString& source);
+	// logs and records a renewal with the key of a superseded certificate (throttled)
+	void raiseKeyTheftAlarm(const PkiIssueLogEntry& entry, const QString& currentSerial, const QHostAddress& source);
 	// seconds until another renewal of the names is allowed (MaximumRenewalsPerNames,
 	// MaximumRenewalsPerDay), 0 if it is allowed now
 	qint64 renewalCapDelay(const PkiIssueLog& log, const QStringList& dnsNames, const QStringList& ipAddresses,
@@ -157,6 +165,14 @@ private:
 	QHash<QString, std::deque<qint64>> m_automaticIssuancesPerSource;
 	std::deque<qint64> m_automaticIssuances;
 	bool m_issueLogWarningLogged = false;
+	struct KeyTheftAlarmThrottle
+	{
+		qint64 loggedAt = 0;
+		qint64 writtenAt = 0;
+		int unloggedAttempts = 0;
+		int unwrittenAttempts = 0;
+	};
+	QHash<QString, KeyTheftAlarmThrottle> m_keyTheftAlarmThrottles; // by superseded serial
 	std::optional<Veyon::Crypto::PublicKey> m_tokenKey;
 	qint64 m_tokenKeyGeneration = -1;
 	bool m_tokenKeyReloaded = false;

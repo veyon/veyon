@@ -239,6 +239,16 @@ public:
 	// (window changes go through openEnrollmentWindow()/closeEnrollmentWindow(); a modifier that
 	// changes openUntil without changing tokenGeneration gets it incremented as well)
 	[[nodiscard]] bool updateState(const std::function<bool(PkiState&)>& modifier);
+	// key-theft alarms (PkiState::KeyTheftAlarm, 06-pki.md §9, T-PKI-06): raised by the enrollment
+	// server for a renewal with a valid proof of the key of a superseded certificate, shown by the
+	// configurator and the CLI until an admin acknowledges them; nothing is blocked automatically
+	[[nodiscard]] std::optional<QList<PkiState::KeyTheftAlarm>> keyTheftAlarms();
+	// records the attempts (a further attempt with the key of an alarm updates it), now as their time
+	[[nodiscard]] bool raiseKeyTheftAlarm(const QStringList& names, const QString& serial, const QString& currentSerial,
+										  const QHostAddress& sourceAddress, int attempts = 1);
+	// removes the alarm of the superseded serial (e.g. after the host has been revoked and reset,
+	// or the admin knows the host lost a renewal answer); false on errors or if there is no such alarm
+	[[nodiscard]] bool acknowledgeKeyTheftAlarm(const QString& serial);
 	// 06-pki.md §3: now earlier than the newest issue-log entry minus 5 minutes; true (fail closed)
 	// if the issue log can't be read
 	[[nodiscard]] bool isClockRolledBack();

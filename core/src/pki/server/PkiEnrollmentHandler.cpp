@@ -648,11 +648,16 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 
 	if (entry->state != PkiIssueLogEntry::State::Issued)
 	{
-		// a valid proof for a superseded or revoked certificate: a lost response with a regenerated
-		// key, or a copy of the old key in other hands
-		vWarning() << "pki: renewal of" << PkiIssueLogEntry::stateName(entry->state) << "serial" << serial << "from"
-				   << sourceText << "with a valid proof of its key - if this host didn't lose a renewal response,"
-				   << "its old key may be stolen";
+		// a valid proof for a superseded certificate: a copy of the old key in other hands, unless
+		// the host lost a renewal answer and renewed with another key since (a retry with the same new
+		// key gets the stored answer above). An alarm for the admin, nothing is blocked automatically.
+		if (entry->state == PkiIssueLogEntry::State::Superseded)
+		{
+			const auto* current = log->latestEntryForNames(entry->dnsNames, entry->ipAddresses);
+			const auto currentSerial =
+				current && current != entry && current->state == PkiIssueLogEntry::State::Issued ? current->serial : QString{};
+			raiseKeyTheftAlarm(*entry, currentSerial, sourceAddress);
+		}
 		return renewDenied(serial, QStringLiteral("serial is %1").arg(PkiIssueLogEntry::stateName(entry->state)), sourceText,
 						   RenewDenial::AfterProof);
 	}
@@ -1094,6 +1099,66 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renewDenied(const QString& 
 	// backoff only for a failed proof, never for state-dependent answers (hosts behind one NAT address)
 	response.authFailed = denial == RenewDenial::ProofFailed;
 	return response;
+}
+
+
+
+void PkiEnrollmentHandler::raiseKeyTheftAlarm(const PkiIssueLogEntry& entry, const QString& currentSerial,
+											  const QHostAddress& source)
+{
+	const auto currentTime = now();
+	const auto names = entry.dnsNames + entry.ipAddresses;
+
+	auto throttle = m_keyTheftAlarmThrottles.find(entry.serial);
+	const auto known = throttle != m_keyTheftAlarmThrottles.end();
+	if (known == false)
+	{
+		if (m_keyTheftAlarmThrottles.size() >= MaximumThrottledKeyTheftAlarms)
+		{
+			// forget the one written longest ago (its next attempt is logged and written again)
+			const auto oldest = std::min_element(m_keyTheftAlarmThrottles.begin(), m_keyTheftAlarmThrottles.end(),
+												 [](const KeyTheftAlarmThrottle& a, const KeyTheftAlarmThrottle& b) {
+				return a.writtenAt < b.writtenAt;
+			});
+			m_keyTheftAlarmThrottles.erase(oldest);
+		}
+		throttle = m_keyTheftAlarmThrottles.insert(entry.serial, {});
+	}
+	++throttle->unloggedAttempts;
+	++throttle->unwrittenAttempts;
+
+	if (known == false || currentTime - throttle->loggedAt >= KeyTheftAlarmLogSeconds)
+	{
+		vWarning() << "pki: KEY THEFT ALARM: renewal of superseded serial" << entry.serial << "of" << names
+				   << "(current serial" << currentSerial << ") from" << source.toString()
+				   << "with a valid proof of its key - unless this host lost a renewal answer,"
+				   << "its old key is in other hands: revoke and reset the host;" << throttle->unloggedAttempts
+				   << "attempt(s) since the last warning";
+		throttle->loggedAt = currentTime;
+		throttle->unloggedAttempts = 0;
+	}
+
+	// only lastTime and count would change: written in batches, unless the alarm has been acknowledged
+	if (known && currentTime - throttle->writtenAt < KeyTheftAlarmWriteSeconds)
+	{
+		const auto alarms = m_authority.keyTheftAlarms();
+		if (alarms.has_value() && std::any_of(alarms->cbegin(), alarms->cend(), [&entry](const PkiState::KeyTheftAlarm& alarm) {
+			return alarm.serial == entry.serial;
+		}))
+		{
+			return;
+		}
+	}
+
+	if (m_authority.raiseKeyTheftAlarm(names, entry.serial, currentSerial, source, throttle->unwrittenAttempts))
+	{
+		throttle->writtenAt = currentTime;
+		throttle->unwrittenAttempts = 0;
+	}
+	else
+	{
+		vCritical() << "pki: can't record the key-theft alarm:" << m_authority.lastError();
+	}
 }
 
 

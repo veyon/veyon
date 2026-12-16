@@ -1330,13 +1330,63 @@ private Q_SLOTS:
 		QCOMPARE(repeated->state, Protocol::State::Issued);
 		QCOMPARE(repeated->certificateChain, response->certificateChain);
 
-		// another new key for the superseded certificate
-		QCOMPARE(issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate, *currentKey,
+		QCOMPARE(pki.keyTheftAlarms()->size(), 0);
+
+		// another new key for the superseded certificate: denied, and an alarm for the admin
+		m_now = m_now.addSecs(60);
+		QCOMPARE(issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.7")), current->certificate, *currentKey,
 												  newKey().csr),
-										address("10.0.0.5")),
+										address("10.0.0.7")),
 						  Protocol::Endpoint::Renew)
 					 ->state,
 				 Protocol::State::Denied);
+		const auto alarms = *pki.keyTheftAlarms();
+		QCOMPARE(alarms.size(), 1);
+		QCOMPARE(alarms.constFirst().serial, current->entry.serial);
+		QCOMPARE(alarms.constFirst().currentSerial, PkiIssueLog::normalizedSerial(renewed.serialNumberHex()));
+		QCOMPARE(alarms.constFirst().names, QStringList({QStringLiteral("pc01.school.example"), QStringLiteral("10.0.0.5")}));
+		QCOMPARE(alarms.constFirst().sourceAddress, QStringLiteral("10.0.0.7"));
+		QCOMPARE(alarms.constFirst().time, m_now.toSecsSinceEpoch());
+
+		// further attempts: logged at most hourly, the alarm updated at most every 10 minutes
+		const auto theftAttempt = [&]() {
+			return issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.7")), current->certificate,
+													*currentKey, newKey().csr),
+										  address("10.0.0.7")),
+							Protocol::Endpoint::Renew)
+				->state;
+		};
+		const QRegularExpression theftWarning(QStringLiteral("KEY THEFT ALARM"));
+#if QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
+		QTest::failOnWarning(theftWarning);
+#endif
+		const auto firstAttempt = m_now.toSecsSinceEpoch();
+		for (int i = 0; i < 3; ++i)
+		{
+			m_now = m_now.addSecs(60);
+			QCOMPARE(theftAttempt(), Protocol::State::Denied);
+		}
+		QCOMPARE(pki.keyTheftAlarms()->constFirst().count, 1);
+		QCOMPARE(pki.keyTheftAlarms()->constFirst().lastTime, firstAttempt);
+		m_now = m_now.addSecs(PkiEnrollmentHandler::KeyTheftAlarmWriteSeconds);
+		QCOMPARE(theftAttempt(), Protocol::State::Denied);
+		QCOMPARE(pki.keyTheftAlarms()->constFirst().count, 5);
+		QCOMPARE(pki.keyTheftAlarms()->constFirst().lastTime, m_now.toSecsSinceEpoch());
+
+		// an acknowledged alarm is raised again at once
+		QVERIFY(pki.acknowledgeKeyTheftAlarm(current->entry.serial));
+		m_now = m_now.addSecs(60);
+		QCOMPARE(theftAttempt(), Protocol::State::Denied);
+		QCOMPARE(pki.keyTheftAlarms()->size(), 1);
+		QCOMPARE(pki.keyTheftAlarms()->constFirst().count, 1);
+
+		m_now = m_now.addSecs(PkiEnrollmentHandler::KeyTheftAlarmLogSeconds);
+		QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("KEY THEFT ALARM.* 6 attempt")));
+		QCOMPARE(theftAttempt(), Protocol::State::Denied);
+
+		// nothing is blocked: the current certificate is renewed as usual
+		QCOMPARE(pki.issueLog()->entry(PkiIssueLog::normalizedSerial(renewed.serialNumberHex()))->state,
+				 PkiIssueLogEntry::State::Issued);
 	}
 
 	void renewWithoutStaticAddress()

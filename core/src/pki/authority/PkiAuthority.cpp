@@ -918,6 +918,74 @@ bool PkiAuthority::updateState(const std::function<bool(PkiState&)>& modifier)
 
 
 
+std::optional<QList<PkiState::KeyTheftAlarm>> PkiAuthority::keyTheftAlarms()
+{
+	const auto currentState = state();
+	if (currentState.has_value() == false)
+	{
+		return std::nullopt;
+	}
+	return currentState->keyTheftAlarms;
+}
+
+
+
+bool PkiAuthority::raiseKeyTheftAlarm(const QStringList& names, const QString& serial, const QString& currentSerial,
+									  const QHostAddress& sourceAddress, int attempts)
+{
+	PkiState::KeyTheftAlarm alarm;
+	alarm.count = attempts;
+	for (const auto& name : names)
+	{
+		const auto dnsName = PkiIssueLog::normalizedDnsName(name);
+		const auto address = PkiIssueLog::normalizedIpAddress(name);
+		const auto normalized = dnsName.isEmpty() ? address : dnsName;
+		if (normalized.isEmpty() == false && alarm.names.contains(normalized) == false &&
+			alarm.names.size() < PkiState::MaximumKeyTheftAlarmNames)
+		{
+			alarm.names.append(normalized);
+		}
+	}
+	alarm.serial = PkiIssueLog::normalizedSerial(serial);
+	alarm.currentSerial = PkiIssueLog::normalizedSerial(currentSerial);
+	alarm.sourceAddress = PkiIssueLog::normalizedIpAddress(sourceAddress.toString());
+	alarm.time = now().toSecsSinceEpoch();
+	alarm.lastTime = alarm.time;
+	if (alarm.serial.isEmpty())
+	{
+		fail(QStringLiteral("invalid serial"));
+		return false;
+	}
+
+	return updateState([&alarm](PkiState& state) {
+		state.addKeyTheftAlarm(alarm);
+		return true;
+	});
+}
+
+
+
+bool PkiAuthority::acknowledgeKeyTheftAlarm(const QString& serial)
+{
+	const auto normalized = PkiIssueLog::normalizedSerial(serial);
+	auto found = false;
+	const auto updated = updateState([&](PkiState& state) {
+		const auto count = state.keyTheftAlarms.size();
+		state.keyTheftAlarms.erase(std::remove_if(state.keyTheftAlarms.begin(), state.keyTheftAlarms.end(),
+												  [&normalized](const PkiState::KeyTheftAlarm& alarm) { return alarm.serial == normalized; }),
+								   state.keyTheftAlarms.end());
+		found = state.keyTheftAlarms.size() != count;
+		return found;
+	});
+	if (found == false)
+	{
+		fail(QStringLiteral("no key-theft alarm for serial %1").arg(serial));
+	}
+	return updated && found;
+}
+
+
+
 std::optional<QByteArray> PkiAuthority::openEnrollmentWindow(qint64 durationSeconds)
 {
 	if (durationSeconds < 1 || durationSeconds > MaximumEnrollmentWindowSeconds)
