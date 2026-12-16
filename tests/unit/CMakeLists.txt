@@ -58,6 +58,11 @@ if(WITH_TESTS)
 		)
 
 		add_test(NAME FileCollectTest COMMAND FileCollectTest)
+		if(VEYON_BUILD_WINDOWS)
+			# filetransfer.dll is not next to the test executable
+			set_tests_properties(FileCollectTest PROPERTIES
+				ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:filetransfer>")
+		endif()
 	endif()
 
 endif()
