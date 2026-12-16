@@ -42,6 +42,17 @@ if(WITH_TESTS)
 	target_link_libraries(PkiAuthorityTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-authority)
 	add_test(NAME PkiAuthorityTest COMMAND PkiAuthorityTest)
 
+	# `veyon-cli tls` commands of the authority plugin (06-pki.md §12, 09-ui.md §8, WP11f)
+	add_executable(PkiAuthorityCommandsTest PkiAuthorityCommandsTest.cpp MemorySecretStorage.h
+		${CMAKE_SOURCE_DIR}/plugins/pki-authority/PkiAuthorityOperations.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki-authority/PkiAuthorityOperations.h
+		${CMAKE_SOURCE_DIR}/plugins/pki-authority/PkiAuthorityPlugin.cpp
+		${CMAKE_SOURCE_DIR}/plugins/pki-authority/PkiAuthorityPlugin.h)
+	set_default_target_properties(PkiAuthorityCommandsTest)
+	target_include_directories(PkiAuthorityCommandsTest PRIVATE ${CMAKE_SOURCE_DIR}/plugins/pki-authority)
+	target_link_libraries(PkiAuthorityCommandsTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-pki-authority)
+	add_test(NAME PkiAuthorityCommandsTest COMMAND PkiAuthorityCommandsTest)
+
 	# wire format of the PKI enrollment API (06-pki.md §6, §9) against the vectors in
 	# data/pki-enrollment (shared with the enrollment client tests)
 	add_executable(PkiEnrollmentProtocolTest PkiEnrollmentProtocolTest.cpp PkiEnrollmentVectors.qrc)
