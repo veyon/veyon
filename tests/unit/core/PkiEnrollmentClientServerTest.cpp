@@ -252,7 +252,8 @@ private Q_SLOTS:
 		QCOMPARE(enrollmentClient.step(*m_configuration), PkiEnrollmentClient::EnrolledCheckSeconds);
 
 		// renewal at half of the 60 days (RenewBeforeDays 180)
-		m_clientOffset = 31 * Day;
+		m_clientOffset = 0;
+		m_serverTime = m_serverTime.addSecs(31 * Day);
 		enrollmentClient.step(*m_configuration);
 		QCOMPARE(enrollmentClient.state().lastError, QString());
 		QCOMPARE(enrollmentClient.state().lastResult, State::Result::Issued);

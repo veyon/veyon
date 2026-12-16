@@ -727,6 +727,58 @@ std::optional<QStringList> PkiAuthority::revokeHost(const QString& name)
 
 
 
+std::optional<PkiAuthority::Compaction> PkiAuthority::compactIssueLog(const QString& name)
+{
+	auto ipAddress = PkiIssueLog::normalizedIpAddress(name);
+	if (ipAddress.isEmpty() == false && ipAddress != name.trimmed().toLower())
+	{
+		return fail(QStringLiteral("invalid host name or address"));
+	}
+	const auto dnsName = ipAddress.isEmpty() ? PkiIssueLog::normalizedDnsName(name) : QString{};
+	if (ipAddress.isEmpty() && dnsName.isEmpty())
+	{
+		return fail(QStringLiteral("invalid host name or address"));
+	}
+
+	const auto lock = SecretStore::lockScope(QLatin1String(Scope));
+	if (lock == nullptr)
+	{
+		return fail(QStringLiteral("can't lock the PKI state"));
+	}
+
+	auto log = loadIssueLog();
+	if (log.has_value() == false)
+	{
+		return std::nullopt;
+	}
+
+	const auto removed = log->removeSupersededEntries(dnsName.isEmpty() ? QStringList{} : QStringList{dnsName},
+													  ipAddress.isEmpty() ? QStringList{} : QStringList{ipAddress});
+	Compaction compaction;
+	compaction.removedEntries = int(removed.size());
+	const auto currentSeconds = now().toSecsSinceEpoch();
+	for (const auto& entry : removed)
+	{
+		if (entry.notAfter >= currentSeconds)
+		{
+			compaction.unexpiredSerials.append(entry.serial);
+		}
+	}
+
+	if (removed.isEmpty() == false)
+	{
+		if (writeIssueLog(*log) == false)
+		{
+			return std::nullopt;
+		}
+		vInfo() << "pki: removed" << removed.size() << "superseded issue-log entries of" << name;
+	}
+
+	return compaction;
+}
+
+
+
 std::optional<QStringList> PkiAuthority::effectiveRevokedSerials(const QStringList& configured)
 {
 	const auto log = loadIssueLog();
@@ -1258,6 +1310,11 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::approveRequest(int number
 																	  const std::optional<QList<QHostAddress>>& ipAddresses,
 																	  int validityDays)
 {
+	if (isReservedApprover(approver))
+	{
+		return fail(QStringLiteral("reserved approver name"));
+	}
+
 	auto store = requestStore();
 	if (store.has_value() == false)
 	{
@@ -1349,8 +1406,28 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::approveRequest(int number
 
 
 
+bool PkiAuthority::isReservedApprover(const QString& approver)
+{
+	for (const auto reserved : {QLatin1String("auto"), QLatin1String("renew"), QLatin1String("local")})
+	{
+		if (approver.trimmed().compare(reserved, Qt::CaseInsensitive) == 0)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
 bool PkiAuthority::denyRequest(int number, const QString& approver)
 {
+	if (isReservedApprover(approver))
+	{
+		fail(QStringLiteral("reserved approver name"));
+		return false;
+	}
+
 	const auto currentSeconds = now().toSecsSinceEpoch();
 	return updateRequestStore([&](PkiRequestStore& requests) {
 		auto* request = requests.requestByNumber(number);
@@ -1371,6 +1448,12 @@ bool PkiAuthority::denyRequest(int number, const QString& approver)
 
 bool PkiAuthority::addPreApproval(const QString& name, const QString& approver)
 {
+	if (isReservedApprover(approver))
+	{
+		fail(QStringLiteral("reserved approver name"));
+		return false;
+	}
+
 	auto normalized = PkiIssueLog::normalizedDnsName(name);
 	if (normalized.isEmpty())
 	{

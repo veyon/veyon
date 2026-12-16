@@ -14,6 +14,7 @@
 #include "PkiEnrollmentToken.h"
 #include "PkiNameBinding.h"
 #include "PkiRequestStore.h"
+#include "pki/PkiEnrollmentClient.h"
 
 using Veyon::Crypto::Certificate;
 using Veyon::Crypto::CertificateRequest;
@@ -199,6 +200,23 @@ private:
 		const auto object = Protocol::parseJsonObject(response.body, Protocol::MaximumResponseBodySize);
 		const auto challenge = object.has_value() ? Protocol::ChallengeResponse::fromJson(*object) : std::nullopt;
 		return challenge.has_value() ? challenge->nonce : QByteArray{};
+	}
+
+	// the earliest time the server renews the certificate
+	static QDateTime dueTime(const Certificate& certificate)
+	{
+		return QDateTime::fromSecsSinceEpoch(PkiEnrollmentHandler::renewalEarliestTime(certificate)).toUTC();
+	}
+
+	// renews the certificate with a new key; the response and the new key
+	std::pair<PkiEnrollmentHandler::Response, PrivateKey> renewWithNewKey(PkiEnrollmentHandler& handler,
+																		  const Certificate& certificate,
+																		  const PrivateKey& currentKey)
+	{
+		auto next = newKey();
+		const auto response = handler.renew(renewBody(nonce(handler, address("10.0.0.5")), certificate, currentKey, next.csr),
+											address("10.0.0.5"));
+		return {response, std::move(next.key)};
 	}
 
 	// certificate of the CA for pc01 with the given key
@@ -855,6 +873,13 @@ private Q_SLOTS:
 		QCOMPARE(request.kind, PkiRequest::Kind::Replace);
 		QCOMPARE(request.affectedSerials, QStringList{old->entry.serial});
 
+		// the approvers of the server are reserved: an admin can't pass for a renewal
+		QVERIFY(pki.approveRequest(1, QStringLiteral("Renew")).has_value() == false);
+		QVERIFY(pki.approveRequest(1, QStringLiteral("auto")).has_value() == false);
+		QVERIFY(pki.denyRequest(1, QStringLiteral("local")) == false);
+		QVERIFY(pki.addPreApproval(QStringLiteral("pc01.school.example"), QStringLiteral("renew")) == false);
+		QVERIFY(PkiAuthority::isReservedApprover(QStringLiteral("renewer")) == false);
+
 		const auto approved = pki.approveRequest(1, QStringLiteral("admin"));
 		QVERIFY(approved.has_value());
 		QCOMPARE(approved->revokedSerials, QStringList{old->entry.serial});
@@ -1019,6 +1044,7 @@ private Q_SLOTS:
 		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
 		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")}, {address("10.0.0.5")});
 		QVERIFY(current.has_value());
+		m_now = dueTime(current->certificate);
 
 		auto pki = authority();
 		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
@@ -1064,6 +1090,7 @@ private Q_SLOTS:
 		setupCa();
 		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
 		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")}, {address("10.0.0.5")});
+		m_now = dueTime(current->certificate);
 		auto pki = authority();
 		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
 		const auto response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate,
@@ -1072,6 +1099,164 @@ private Q_SLOTS:
 									   Protocol::Endpoint::Renew);
 		QCOMPARE(response->state, Protocol::State::Issued);
 		QVERIFY(Certificate::chainFromPem(response->certificateChain)->constFirst().ipAddresses().isEmpty());
+	}
+
+	// renewals earlier than the client would renew are answered with 429, never denied
+	void renewTooEarly()
+	{
+		setupCa();
+		addKnownHost();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
+		QVERIFY(current.has_value());
+		const auto& certificate = current->certificate;
+
+		// default validity 730 days: renewed by the client 180 days before notAfter, accepted from
+		// 7 days before half the lifetime
+		const auto lifetime = certificate.notBefore().secsTo(certificate.notAfter());
+		QCOMPARE(PkiEnrollmentHandler::renewalEarliestTime(certificate),
+				 certificate.notBefore().toSecsSinceEpoch() + lifetime / 2 - PkiEnrollmentHandler::RenewalEarlinessMarginSeconds);
+		QVERIFY(PkiEnrollmentHandler::renewalEarliestTime(certificate) <
+				PkiEnrollmentClient::renewalTime(certificate, 180).toSecsSinceEpoch());
+		// the shortest validity
+		const auto shortKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		PkiAuthority::IssueRequest shortRequest;
+		shortRequest.request = CertificateRequest::create(*shortKey, QStringLiteral("x")).value_or(CertificateRequest{});
+		shortRequest.dnsNames = QStringList{QStringLiteral("pc02.school.example")};
+		shortRequest.sourceAddress = address("10.0.0.6");
+		shortRequest.approver = QStringLiteral("admin");
+		shortRequest.validityDays = PkiAuthority::MinimumValidityDays;
+		auto pki = authority();
+		const auto shortLived = pki.issue(shortRequest);
+		QVERIFY(shortLived.has_value());
+		const auto shortLifetime = shortLived->certificate.notBefore().secsTo(shortLived->certificate.notAfter());
+		QCOMPARE(PkiEnrollmentHandler::renewalEarliestTime(shortLived->certificate),
+				 shortLived->certificate.notBefore().toSecsSinceEpoch() + shortLifetime / 2 -
+					 std::min(shortLifetime / 4, PkiEnrollmentHandler::RenewalEarlinessMarginSeconds));
+		for (int renewBeforeDays : {1, 10, 180, 3650})
+		{
+			QVERIFY(PkiEnrollmentHandler::renewalEarliestTime(shortLived->certificate) <
+					PkiEnrollmentClient::renewalTime(shortLived->certificate, renewBeforeDays).toSecsSinceEpoch());
+		}
+
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto earliest = dueTime(certificate);
+		for (const auto& time : {m_now, earliest.addSecs(-1)})
+		{
+			m_now = time;
+			const auto [response, key] = renewWithNewKey(handler, certificate, *currentKey);
+			QCOMPARE(response.status, 429);
+			QCOMPARE(errorCode(response), QStringLiteral("rate-limited"));
+			QCOMPARE(response.retryAfter, int(std::min<qint64>(earliest.toSecsSinceEpoch() - m_now.toSecsSinceEpoch(), Protocol::MaximumRetryAfterSeconds)));
+			QVERIFY(response.authFailed == false);
+		}
+		QCOMPARE(pki.issueLog()->entries().size(), 2);
+		QVERIFY(store()->requests().isEmpty());
+
+		m_now = earliest;
+		QCOMPARE(issuance(renewWithNewKey(handler, certificate, *currentKey).first, Protocol::Endpoint::Renew)->state,
+				 Protocol::State::Issued);
+	}
+
+	// a holder of a host key renewing in a loop doesn't fill the issue log
+	void renewLoop()
+	{
+		setupCa();
+		addKnownHost();
+		auto currentKey = *PrivateKey::generate(KeyAlgorithm::EcP256);
+		auto current = issueFor(currentKey, {QStringLiteral("pc01.school.example")})->certificate;
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+
+		for (int i = 0; i < 50; ++i)
+		{
+			auto [response, key] = renewWithNewKey(handler, current, currentKey);
+			QCOMPARE(response.status, 429);
+			m_now = m_now.addSecs(Protocol::NonceLifetimeSeconds);
+		}
+		QCOMPARE(pki.issueLog()->entries().size(), 1);
+
+		// renewed when due, then refused again for the new certificate
+		m_now = dueTime(current);
+		auto [renewed, renewedKey] = renewWithNewKey(handler, current, currentKey);
+		QCOMPARE(issuance(renewed, Protocol::Endpoint::Renew)->state, Protocol::State::Issued);
+		current = Certificate::chainFromPem(issuance(renewed, Protocol::Endpoint::Renew)->certificateChain)->constFirst();
+		currentKey = std::move(renewedKey);
+		for (int i = 0; i < 50; ++i)
+		{
+			QCOMPARE(renewWithNewKey(handler, current, currentKey).first.status, 429);
+		}
+		QCOMPARE(pki.issueLog()->entries().size(), 2);
+	}
+
+	// at most MaximumRenewalsPerNames renewals of a name set within 30 days, and at most
+	// MaximumRenewalsPerDay of all hosts (e.g. after the clock of the CA host was far behind)
+	void renewalCaps()
+	{
+		const auto issueTime = m_now;
+		m_now = issueTime.addSecs(-365 * Day);
+		setupCa();
+		addKnownHost();
+
+		// earlier renewals of the names, followed by the current certificate (issued a year ago)
+		const auto addRenewals = [this](const QString& name, int count, qint64 issuedAt) {
+			auto pki = authority();
+			auto log = *pki.issueLog();
+			for (int i = 0; i < count; ++i)
+			{
+				PkiIssueLogEntry entry;
+				entry.serial = QString::number(quint64(0x100000 + log.entries().size()), 16);
+				entry.issuer = QString(64, QLatin1Char('a'));
+				entry.commonName = name;
+				entry.dnsNames = QStringList{name};
+				entry.spki = QString::number(quint64(0x100000 + log.entries().size()), 16).rightJustified(64, QLatin1Char('b'));
+				entry.notBefore = issuedAt;
+				entry.notAfter = issuedAt + 730 * Day;
+				entry.issuedAt = issuedAt;
+				entry.state = PkiIssueLogEntry::State::Superseded;
+				entry.stateChangedAt = issuedAt;
+				entry.approver = QStringLiteral("renew");
+				entry.sourceAddress = QStringLiteral("10.0.0.5");
+				QVERIFY(log.append(entry));
+			}
+			QVERIFY(m_storage.writeSecret(QLatin1String(PkiAuthority::IssueLogSecret),
+										  Veyon::Crypto::SecureBuffer::fromByteArray(log.toJson())));
+		};
+		addRenewals(QStringLiteral("pc01.school.example"), PkiEnrollmentHandler::MaximumRenewalsPerNames,
+					issueTime.toSecsSinceEpoch() - 20 * Day);
+		m_now = issueTime.addSecs(-365 * Day);
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
+		const auto otherKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto other = issueFor(*otherKey, {QStringLiteral("pc02.school.example")});
+		QVERIFY(current.has_value() && other.has_value());
+		m_now = issueTime;
+
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto refused = renewWithNewKey(handler, current->certificate, *currentKey).first;
+		QCOMPARE(refused.status, 429);
+		// 10 days, limited to the maximum of the protocol
+		QCOMPARE(refused.retryAfter, Protocol::MaximumRetryAfterSeconds);
+		QCOMPARE(pki.issueLog()->entries().size(), PkiEnrollmentHandler::MaximumRenewalsPerNames + 2);
+
+		// 30 days after the earlier renewals
+		m_now = issueTime.addSecs(10 * Day);
+		const auto renewed = renewWithNewKey(handler, current->certificate, *currentKey).first;
+		QCOMPARE(issuance(renewed, Protocol::Endpoint::Renew)->state, Protocol::State::Issued);
+
+		// all hosts: with this renewal, MaximumRenewalsPerDay within 24 hours
+		addRenewals(QStringLiteral("pc03.school.example"), PkiEnrollmentHandler::MaximumRenewalsPerDay - 1,
+					m_now.toSecsSinceEpoch() + 3600);
+		m_now = m_now.addSecs(2 * 3600);
+		const auto refusedOther = renewWithNewKey(handler, other->certificate, *otherKey).first;
+		QCOMPARE(refusedOther.status, 429);
+		QCOMPARE(refusedOther.retryAfter, int(Day - 2 * 3600));
+
+		// a day after the renewal of pc01
+		m_now = issueTime.addSecs(11 * Day);
+		const auto allowed = renewWithNewKey(handler, other->certificate, *otherKey).first;
+		QCOMPARE(issuance(allowed, Protocol::Endpoint::Renew)->state, Protocol::State::Issued);
 	}
 
 	void renewRefused()
@@ -1152,6 +1337,15 @@ private Q_SLOTS:
 			state.issueLogIncompleteSince = m_now.toSecsSinceEpoch();
 			return true;
 		}));
+		// too early
+		response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate, *currentKey,
+													newKey().csr),
+										  address("10.0.0.5")),
+							Protocol::Endpoint::Renew);
+		QVERIFY(response.has_value() == false);
+		QVERIFY(store()->requests().isEmpty());
+
+		m_now = dueTime(current->certificate);
 		response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate, *currentKey,
 													newKey().csr),
 										  address("10.0.0.5")),
@@ -1203,6 +1397,9 @@ private Q_SLOTS:
 	void challengeLimits()
 	{
 		setupCa();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
+		m_now = dueTime(current->certificate);
 		auto pki = authority();
 		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
 		QSet<QByteArray> nonces;
@@ -1226,8 +1423,6 @@ private Q_SLOTS:
 			QVERIFY(i < PkiEnrollmentHandler::MaximumNonces);
 		}
 		QCOMPARE(handler.challenge(address("10.0.0.7")).status, 429);
-		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
-		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
 		QCOMPARE(issuance(handler.renew(renewBody(renewing, current->certificate, *currentKey, newKey().csr), address("10.0.0.6")),
 						  Protocol::Endpoint::Renew)
 					 ->state,

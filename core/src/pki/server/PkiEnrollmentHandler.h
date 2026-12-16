@@ -53,6 +53,14 @@ public:
 	static constexpr qint64 RenewalNotBeforeToleranceSeconds = 5 * 60;
 	static constexpr qint64 RenewalGraceSeconds = 180LL * 24 * 60 * 60; // 06-pki.md §9
 	static constexpr qint64 TheftAlarmSeconds = 24 * 60 * 60;
+	// a renewal earlier than the enrollment client ever renews (renewalEarliestTime()) is answered
+	// with 429/Retry-After, never denied (two denials make the client request a replacement)
+	static constexpr qint64 RenewalEarlinessMarginSeconds = 7LL * 24 * 60 * 60;
+	// renewals per name set (issue-log entries of the names with approver "renew") and in total;
+	// the client renews about twice per certificate lifetime (at least 30 days, 06-pki.md §11.2)
+	static constexpr int MaximumRenewalsPerNames = 4;
+	static constexpr qint64 RenewalsPerNamesPeriodSeconds = 30LL * 24 * 60 * 60;
+	static constexpr int MaximumRenewalsPerDay = 2000;
 	static constexpr qint64 HourSeconds = 60 * 60;
 	static constexpr qint64 DaySeconds = 24 * 60 * 60;
 	static constexpr int DirectoryRetrySeconds = 60;
@@ -81,6 +89,12 @@ public:
 	Response renew(const QByteArray& body, const QHostAddress& source);
 
 	static Response error(Protocol::ErrorCode code, const QString& message, int retryAfter = 0);
+
+	// the earliest time the server accepts a renewal of the certificate: the client renews at
+	// notAfter - min(TLS/Enrollment/RenewBeforeDays, lifetime / 2) (PkiEnrollmentClient::renewalTime()),
+	// so never before half the lifetime; minus a margin of a quarter of the lifetime, at most
+	// RenewalEarlinessMarginSeconds, for clocks ahead of the CA host's clock
+	static qint64 renewalEarliestTime(const Veyon::Crypto::Certificate& certificate);
 
 	// accepted CSR keys (06-pki.md §9 step 4; Ed25519 is reserved for 5.0)
 	static bool isAcceptedKey(const Veyon::Crypto::PublicKey& key);
@@ -122,6 +136,10 @@ private:
 	};
 	Response renewDenied(const QString& serial, const QString& reason, const QString& source, RenewDenial denial);
 	void checkRenewalTheft(const QStringList& names, const QString& source);
+	// seconds until another renewal of the names is allowed (MaximumRenewalsPerNames,
+	// MaximumRenewalsPerDay), 0 if it is allowed now
+	qint64 renewalCapDelay(const PkiIssueLog& log, const QStringList& dnsNames, const QStringList& ipAddresses,
+						   const QString& source) const;
 
 	PkiAuthority& m_authority;
 	PkiNameResolver& m_resolver;

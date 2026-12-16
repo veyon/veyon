@@ -109,6 +109,9 @@ public:
 	// entries
 	int applyRetention(qint64 now);
 
+	// removes the superseded entries sharing a name with the given names; returns them
+	QList<PkiIssueLogEntry> removeSupersededEntries(const QStringList& dnsNames, const QStringList& ipAddresses);
+
 	// lower-case hex without leading zeros (TlsClientPolicy::normalizedSerialNumber() without
 	// separators); empty for anything else
 	static QString normalizedSerial(const QString& serial);
