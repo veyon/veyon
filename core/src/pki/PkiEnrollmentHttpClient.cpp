@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QHostAddress>
+#include <QHostInfo>
 #include <QNetworkProxy>
 #include <QSslSocket>
 #include <QTimer>
@@ -14,6 +15,10 @@
 #include "TlsConfiguration.h"
 #include "TrustBundle.h"
 #include "VeyonConfiguration.h"
+
+#include <functional>
+#include <memory>
+#include <vector>
 
 namespace {
 
@@ -64,12 +69,6 @@ PkiEnrollmentHttpClient::Result PkiEnrollmentHttpClient::exchange(const Request&
 {
 	Result result;
 
-	QSslSocket socket;
-	socket.setProxy(QNetworkProxy::NoProxy);
-	auto sslConfiguration = socket.sslConfiguration();
-	sslConfiguration.setProtocol(QSsl::TlsV1_3OrLater);
-	socket.setSslConfiguration(sslConfiguration);
-
 	QEventLoop eventLoop;
 	QByteArray received;
 	bool verified = false;
@@ -86,87 +85,204 @@ PkiEnrollmentHttpClient::Result PkiEnrollmentHttpClient::exchange(const Request&
 		eventLoop.quit();
 	};
 
-	TlsPeerVerifier(m_endpoint.policy).attach(&socket, m_endpoint.target, [&](const TlsPeerVerifier::Result& verification) {
-		// with a CA (TlsClientPolicy::hasCaCertificates()) only Verified is good enough
-		if (verification.status != TlsPeerVerifier::Status::Verified)
-		{
-			result.tlsError = verification.error;
-			finish(verification.error == TlsError::HandshakeFailed ? Error::Unreachable : Error::Verification,
-				   verification.reason.isEmpty() ? tlsErrorCode(verification.error) : verification.reason);
-			// not from within the socket's signal (like TlsPeerVerifier::attach()); the socket
-			// outlives the queued call, exchange() aborts it on return anyway
-			QMetaObject::invokeMethod(&socket, [&socket]() { socket.abort(); }, Qt::QueuedConnection);
-			return;
-		}
-		verified = true;
-		socket.write(encodeRequest(m_endpoint, request));
-	});
+	// every address of the host is tried in turn, with a socket and a timeout of its own, until one
+	// accepts the TCP connection and doesn't close it before the TLS handshake is complete (e.g. a
+	// name with an IPv6 and an IPv4 address of which only one is reachable, or a port forwarder
+	// without its target); then that connection decides, and the server is verified for the URL host
+	// (target): a verification failure or a handshake timeout is final
+	QList<QHostAddress> addresses;
+	qsizetype nextAddress = 0;
+	auto lastConnectError = Error::Unreachable;
+	QString lastConnectErrorString = QStringLiteral("no address");
 
-	QObject::connect(&socket, &QSslSocket::readyRead, &socket, [&]() {
-		if (verified == false)
-		{
-			// nothing is accepted before the server has been verified
-			socket.readAll();
-			return;
-		}
-		received += socket.read(MaximumHeaderSize + PkiEnrollmentProtocol::MaximumResponseBodySize + 1 - received.size());
-		const auto parsed = parseResponse(received);
-		if (parsed.status == ParseStatus::Invalid ||
-			(parsed.status == ParseStatus::Incomplete &&
-			 received.size() > MaximumHeaderSize + PkiEnrollmentProtocol::MaximumResponseBodySize))
-		{
-			finish(Error::InvalidResponse, QStringLiteral("invalid response"));
-			socket.abort();
-		}
-		else if (parsed.status == ParseStatus::Complete)
-		{
-			result.response = parsed.response;
-			finish(Error::None, {});
-			socket.abort();
-		}
-	});
-
-	QObject::connect(&socket, &QSslSocket::disconnected, &socket, [&]() {
-		const auto parsed = parseResponse(received);
-		if (parsed.status == ParseStatus::Complete)
-		{
-			result.response = parsed.response;
-			finish(Error::None, {});
-		}
-		else
-		{
-			finish(verified ? Error::InvalidResponse : Error::Unreachable, QStringLiteral("connection closed"));
-		}
-	});
-
-	QObject::connect(&socket, &QAbstractSocket::errorOccurred, &socket, [&](QAbstractSocket::SocketError error) {
-		if (error == QAbstractSocket::RemoteHostClosedError)
-		{
-			return; // disconnected() decides
-		}
-		finish(verified ? Error::InvalidResponse : Error::Unreachable, socket.errorString());
-	});
+	// the socket of the current attempt; those of failed attempts are kept until the end, so that
+	// none is deleted while one of its signals is being emitted
+	QSslSocket* socket = nullptr;
+	std::vector<std::unique_ptr<QSslSocket>> sockets;
+	bool tcpConnected = false;
 
 	QTimer connectTimer;
 	connectTimer.setSingleShot(true);
-	QObject::connect(&connectTimer, &QTimer::timeout, &socket, [&]() {
-		if (verified == false)
+
+	std::function<void()> connectNext;
+
+	const auto connectFailed = [&](Error error, const QString& errorString) {
+		connectTimer.stop();
+		lastConnectError = error;
+		lastConnectErrorString = errorString;
+		socket->disconnect();
+		// not from within a signal of the socket (like TlsPeerVerifier::attach()); the socket is kept
+		// until exchange() returns
+		QMetaObject::invokeMethod(socket, [failed = socket]() { failed->abort(); }, Qt::QueuedConnection);
+		socket = nullptr;
+		QMetaObject::invokeMethod(&eventLoop, connectNext, Qt::QueuedConnection);
+	};
+
+	connectNext = [&]() {
+		if (finished)
 		{
-			finish(Error::Timeout, QStringLiteral("connection timed out"));
-			socket.abort();
+			return;
 		}
+		if (nextAddress >= addresses.size())
+		{
+			finish(lastConnectError, lastConnectErrorString);
+			return;
+		}
+		const auto address = addresses.at(nextAddress++);
+
+		sockets.push_back(std::make_unique<QSslSocket>());
+		socket = sockets.back().get();
+		tcpConnected = false;
+
+		socket->setProxy(QNetworkProxy::NoProxy);
+		auto sslConfiguration = socket->sslConfiguration();
+		sslConfiguration.setProtocol(QSsl::TlsV1_3OrLater);
+		socket->setSslConfiguration(sslConfiguration);
+
+		TlsPeerVerifier(m_endpoint.policy).attach(socket, m_endpoint.target, [&, socket = socket](const TlsPeerVerifier::Result& verification) {
+			if (tcpConnected == false)
+			{
+				return; // errorOccurred() below tries the next address
+			}
+			// closed or reset by the peer during the handshake (before any verification): next address
+			if (verification.status == TlsPeerVerifier::Status::Rejected &&
+				verification.error == TlsError::HandshakeFailed &&
+				(socket->error() == QAbstractSocket::RemoteHostClosedError ||
+				 socket->error() == QAbstractSocket::NetworkError))
+			{
+				connectFailed(Error::Unreachable, socket->errorString());
+				return;
+			}
+			// with a CA (TlsClientPolicy::hasCaCertificates()) only Verified is good enough
+			if (verification.status != TlsPeerVerifier::Status::Verified)
+			{
+				result.tlsError = verification.error;
+				finish(verification.error == TlsError::HandshakeFailed ? Error::Unreachable : Error::Verification,
+					   verification.reason.isEmpty() ? tlsErrorCode(verification.error) : verification.reason);
+				// not from within the socket's signal (like TlsPeerVerifier::attach()); the socket
+				// outlives the queued call, exchange() aborts it on return anyway
+				QMetaObject::invokeMethod(socket, [socket]() { socket->abort(); }, Qt::QueuedConnection);
+				return;
+			}
+			verified = true;
+			connectTimer.stop();
+			socket->write(encodeRequest(m_endpoint, request));
+		});
+
+		QObject::connect(socket, &QAbstractSocket::connected, socket, [&]() {
+			tcpConnected = true;
+			connectTimer.start(ConnectTimeoutMs);
+		});
+
+		QObject::connect(socket, &QSslSocket::readyRead, socket, [&, socket = socket]() {
+			if (verified == false)
+			{
+				// nothing is accepted before the server has been verified
+				socket->readAll();
+				return;
+			}
+			received += socket->read(MaximumHeaderSize + PkiEnrollmentProtocol::MaximumResponseBodySize + 1 - received.size());
+			const auto parsed = parseResponse(received);
+			if (parsed.status == ParseStatus::Invalid ||
+				(parsed.status == ParseStatus::Incomplete &&
+				 received.size() > MaximumHeaderSize + PkiEnrollmentProtocol::MaximumResponseBodySize))
+			{
+				finish(Error::InvalidResponse, QStringLiteral("invalid response"));
+				socket->abort();
+			}
+			else if (parsed.status == ParseStatus::Complete)
+			{
+				result.response = parsed.response;
+				finish(Error::None, {});
+				socket->abort();
+			}
+		});
+
+		QObject::connect(socket, &QSslSocket::disconnected, socket, [&]() {
+			const auto parsed = parseResponse(received);
+			if (parsed.status == ParseStatus::Complete)
+			{
+				result.response = parsed.response;
+				finish(Error::None, {});
+			}
+			else if (verified == false && tcpConnected)
+			{
+				// closed during the handshake without an error (a verification failure has finished already)
+				connectFailed(Error::Unreachable, QStringLiteral("connection closed"));
+			}
+			else
+			{
+				finish(verified ? Error::InvalidResponse : Error::Unreachable, QStringLiteral("connection closed"));
+			}
+		});
+
+		QObject::connect(socket, &QAbstractSocket::errorOccurred, socket,
+						 [&, socket = socket](QAbstractSocket::SocketError error) {
+			if (tcpConnected == false)
+			{
+				connectFailed(Error::Unreachable, socket->errorString());
+				return;
+			}
+			if (error == QAbstractSocket::RemoteHostClosedError)
+			{
+				return; // disconnected() decides
+			}
+			finish(verified ? Error::InvalidResponse : Error::Unreachable, socket->errorString());
+		});
+
+		connectTimer.start(AddressConnectTimeoutMs);
+		// SNI with the URL host; Qt's own name check is replaced by TlsPeerVerifier
+		socket->connectToHostEncrypted(address.toString(), m_endpoint.port, m_endpoint.host);
+	};
+
+	QObject::connect(&connectTimer, &QTimer::timeout, &eventLoop, [&]() {
+		if (verified || socket == nullptr)
+		{
+			return;
+		}
+		if (tcpConnected == false)
+		{
+			connectFailed(Error::Timeout, QStringLiteral("connection timed out"));
+			return;
+		}
+		finish(Error::Timeout, QStringLiteral("TLS handshake timed out"));
+		socket->abort();
 	});
 
 	QTimer exchangeTimer;
 	exchangeTimer.setSingleShot(true);
-	QObject::connect(&exchangeTimer, &QTimer::timeout, &socket, [&]() {
-		finish(Error::Timeout, QStringLiteral("request timed out"));
-		socket.abort();
+	QObject::connect(&exchangeTimer, &QTimer::timeout, &eventLoop, [&]() {
+		finish(Error::Timeout, tcpConnected ? QStringLiteral("request timed out") : lastConnectErrorString);
+		if (socket)
+		{
+			socket->abort();
+		}
 	});
-
-	connectTimer.start(ConnectTimeoutMs);
 	exchangeTimer.start(ExchangeTimeoutMs);
-	socket.connectToHostEncrypted(m_endpoint.host, m_endpoint.port);
+
+	int lookupId = -1;
+	if (m_endpoint.addresses.isEmpty() == false)
+	{
+		addresses = m_endpoint.addresses;
+		connectNext();
+	}
+	else if (const QHostAddress address(m_endpoint.host); address.isNull() == false)
+	{
+		addresses = {address};
+		connectNext();
+	}
+	else
+	{
+		lookupId = QHostInfo::lookupHost(m_endpoint.host, &eventLoop, [&](const QHostInfo& hostInfo) {
+			lookupId = -1;
+			addresses = hostInfo.addresses();
+			if (hostInfo.error() != QHostInfo::NoError || addresses.isEmpty())
+			{
+				lastConnectErrorString = hostInfo.errorString();
+			}
+			connectNext();
+		});
+	}
 
 	if (finished == false)
 	{
@@ -178,10 +294,17 @@ PkiEnrollmentHttpClient::Result PkiEnrollmentHttpClient::exchange(const Request&
 		result.error = Error::Timeout;
 		result.errorString = QStringLiteral("aborted");
 	}
+	if (lookupId >= 0)
+	{
+		QHostInfo::abortHostLookup(lookupId);
+	}
 
 	// nothing may reach the handlers above after this function returned
-	socket.disconnect();
-	socket.abort();
+	for (const auto& attempt : sockets)
+	{
+		attempt->disconnect();
+		attempt->abort();
+	}
 
 	return result;
 }

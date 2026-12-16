@@ -4,6 +4,8 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHostAddress>
+#include <QList>
 #include <QString>
 
 #include "TlsClientPolicy.h"
@@ -26,8 +28,9 @@ class VEYON_CORE_EXPORT PkiEnrollmentHttpClient
 {
 public:
 	static constexpr int DefaultPort = 11010;
-	static constexpr int ConnectTimeoutMs = 10 * 1000;	// TCP + TLS handshake
-	static constexpr int ExchangeTimeoutMs = 30 * 1000; // whole exchange
+	static constexpr int AddressConnectTimeoutMs = 5 * 1000; // TCP, per address of the host
+	static constexpr int ConnectTimeoutMs = 10 * 1000;		 // TLS handshake
+	static constexpr int ExchangeTimeoutMs = 30 * 1000;		 // whole exchange, including all addresses
 	static constexpr qsizetype MaximumHeaderSize = 8 * 1024;
 	static constexpr int MaximumHeaderFields = 32;
 	static constexpr int MaximumRetryAfterDigits = 9;
@@ -37,6 +40,8 @@ public:
 	{
 		QString host; // as in the URL (normalised), IP literals without brackets
 		quint16 port = DefaultPort;
+		// tried in this order instead of the addresses host resolves to (tests)
+		QList<QHostAddress> addresses = {};
 		TlsClientPolicy policy;
 		TlsPeerVerifier::Target target;
 	};

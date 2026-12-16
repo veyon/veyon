@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QElapsedTimer>
 #include <QSslKey>
 #include <QSslSocket>
 #include <QTcpServer>
@@ -334,6 +335,90 @@ private Q_SLOTS:
 		QVERIFY(server);
 		server->response = response;
 		QCOMPARE(Http(endpoint(*server)).exchange({"GET", "/api/v1/pki/challenge"}).error, error);
+	}
+
+	// every address of the host gets a connection timeout of its own; the server is still verified
+	// for the URL host
+	void exchangeTriesEveryAddress()
+	{
+		auto server = startServer(m_serverCertificate);
+		QVERIFY(server);
+		server->response = json("{}");
+
+		auto target = endpoint(*server, QStringLiteral("ca.school.example"));
+		// a black hole (or an unreachable network), a refused connection, the server
+		target.addresses = {QHostAddress(QStringLiteral("192.0.2.1")), QHostAddress(QStringLiteral("127.0.0.2")),
+							QHostAddress(QHostAddress::LocalHost)};
+		QElapsedTimer timer;
+		timer.start();
+		const auto result = Http(target).exchange({"GET", "/api/v1/pki/challenge"});
+		QCOMPARE(result.error, Http::Error::None);
+		QVERIFY(timer.elapsed() < Http::ExchangeTimeoutMs);
+		QCOMPARE(server->connections, 1);
+
+		// the URL host decides about the name, whichever address answered
+		target.target.host = QStringLiteral("other.school.example");
+		target.addresses = {QHostAddress(QHostAddress::LocalHost)};
+		QCOMPARE(Http(target).exchange({"GET", "/api/v1/pki/challenge"}).error, Http::Error::Verification);
+
+		// no address answers
+		target.addresses = {QHostAddress(QStringLiteral("127.0.0.2"))};
+		const auto error = Http(target).exchange({"GET", "/api/v1/pki/challenge"}).error;
+		QVERIFY(error == Http::Error::Unreachable || error == Http::Error::Timeout);
+	}
+
+	// an address that accepts the connection but closes it during the TLS handshake (e.g. a port
+	// forwarder without its target) is skipped as well, a verification failure is not
+	void exchangeSkipsClosedConnection()
+	{
+		auto server = startServer(m_serverCertificate);
+		QVERIFY(server);
+		server->response = json("{}");
+
+		QTcpServer closing;
+		if (closing.listen(QHostAddress(QStringLiteral("127.0.0.2")), server->serverPort()) == false)
+		{
+			QSKIP("can't listen on 127.0.0.2");
+		}
+		int closed = 0;
+		connect(&closing, &QTcpServer::newConnection, &closing, [&]() {
+			while (auto connection = closing.nextPendingConnection())
+			{
+				++closed;
+				connection->close();
+				connection->deleteLater();
+			}
+		});
+
+		auto target = endpoint(*server, QStringLiteral("ca.school.example"));
+		target.addresses = {QHostAddress(QStringLiteral("127.0.0.2")), QHostAddress(QHostAddress::LocalHost)};
+		const auto result = Http(target).exchange({"GET", "/api/v1/pki/challenge"});
+		QCOMPARE(result.error, Http::Error::None);
+		QCOMPARE(closed, 1);
+		QCOMPARE(server->connections, 1);
+
+		// a server that fails the verification ends the exchange
+		target.target.host = QStringLiteral("other.school.example");
+		target.addresses = {QHostAddress(QHostAddress::LocalHost), QHostAddress(QStringLiteral("127.0.0.2"))};
+		QCOMPARE(Http(target).exchange({"GET", "/api/v1/pki/challenge"}).error, Http::Error::Verification);
+		QCOMPARE(closed, 1);
+	}
+
+	// a host name is resolved by the client itself: "localhost" (IPv6 and IPv4) for a server that
+	// listens on IPv4 only
+	void exchangeResolvesHostName()
+	{
+		auto server = startServer(m_serverCertificate);
+		QVERIFY(server);
+		server->response = json("{}");
+
+		auto target = endpoint(*server);
+		target.host = QStringLiteral("localhost");
+		const auto result = Http(target).exchange({"GET", "/api/v1/pki/challenge"});
+		QCOMPARE(result.error, Http::Error::None);
+
+		target.host = QStringLiteral("unresolvable.invalid");
+		QCOMPARE(Http(target).exchange({"GET", "/api/v1/pki/challenge"}).error, Http::Error::Unreachable);
 	}
 
 	void exchangeUnreachable()
