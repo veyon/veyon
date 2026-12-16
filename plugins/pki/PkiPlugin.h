@@ -128,6 +128,10 @@ public:
 
 	static WriteResult writeSystemConfiguration(QString& errorString);
 
+	// one enrollment client step (forced), with the local authority on the CA host; also "Enroll
+	// now" of the configurator page
+	static PkiEnrollmentClientState runEnrollmentStep(VeyonConfiguration& configuration);
+
 public Q_SLOTS:
 	CommandLinePluginInterface::RunResult handle_help(const QStringList& arguments);
 	CommandLinePluginInterface::RunResult handle_pins(const QStringList& arguments);
@@ -141,7 +145,6 @@ private:
 	CommandLinePluginInterface::RunResult listPins(const QStringList& arguments);
 	// the certificates of a PEM or DER file; std::nullopt (error printed) if there are none
 	std::optional<QList<Veyon::Crypto::Certificate>> readCertificates(const QString& fileName);
-	static PkiEnrollmentClientState runEnrollmentStep(VeyonConfiguration& configuration);
 	CommandLinePluginInterface::RunResult removePins(const QStringList& arguments);
 	CommandLinePluginInterface::RunResult writeConfiguration();
 	static void printEntries(const QList<TlsPinCollector::Entry>& entries);
