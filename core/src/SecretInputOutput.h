@@ -3,16 +3,19 @@
 
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 
 #include "SecureBuffer.h"
+#include "VeyonCore.h"
 
 #include <optional>
 
 // Reading secrets from the terminal, standard input or files and writing files with secret
-// content for veyon-cli
-class SecretInputOutput
+// content for veyon-cli and its plugins
+class VEYON_CORE_EXPORT SecretInputOutput
 {
+	Q_DECLARE_TR_FUNCTIONS(SecretInputOutput)
 public:
 	enum class LineResult {
 		Read,	 // a line terminated by a newline or the end of input
@@ -41,4 +44,14 @@ public:
 	// followed, an existing file keeps its mode, the umask applies).
 	[[nodiscard]] static bool writeFile(const QString& fileName, const QByteArray& data, bool isPrivate,
 										QString* errorString);
+
+	// a non-empty secret from standard input (prompt without echo on a terminal); with confirm, a
+	// terminal user has to repeat it; prints the error (CommandLineIO) and returns std::nullopt
+	[[nodiscard]] static std::optional<Veyon::Crypto::SecureBuffer> readSecretInput(const QString& prompt, bool confirm);
+
+	// a passphrase for an encrypted export or backup (at least SecretExport::MinimumPassphraseLength
+	// characters): the first line of passphraseFile, which must not be accessible by other users
+	// (Unix), or else from standard input (readSecretInput()); prints the error and returns
+	// std::nullopt
+	[[nodiscard]] static std::optional<Veyon::Crypto::SecureBuffer> readPassphrase(const QString& passphraseFile, bool confirm);
 };

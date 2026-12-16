@@ -13,15 +13,10 @@
 #include "Configuration/LegacySecretMigration.h"
 #include "Configuration/SecretPropertyRegistry.h"
 #include "ConfigurationManager.h"
-#include "ConstantTime.h"
 #include "CryptoCore.h"
 #include "SecretExport.h"
 #include "SecretInputOutput.h"
 #include "SecretStore.h"
-
-#ifndef Q_OS_WIN
-#include <sys/stat.h>
-#endif
 
 namespace ConfigCommandOptions {
 inline constexpr auto IncludeSecrets = QLatin1String("--include-secrets");
@@ -620,76 +615,14 @@ QStringList ConfigCommands::unregisteredSecretReferences(const QString& fullKey)
 
 std::optional<Veyon::Crypto::SecureBuffer> ConfigCommands::readSecretInput(const QString& prompt, bool confirm)
 {
-	Veyon::Crypto::SecureBuffer secret;
-	const auto result = SecretInputOutput::readStandardInput(prompt, secret);
-	if (result == SecretInputOutput::LineResult::Invalid)
-	{
-		CommandLineIO::error(tr("Could not read the input."));
-		return {};
-	}
-	// removing a secret is done with "config unset" only
-	if (result == SecretInputOutput::LineResult::NoInput || secret.isEmpty())
-	{
-		CommandLineIO::error(tr("No value given."));
-		return {};
-	}
-
-	if (confirm && SecretInputOutput::isStandardInputTerminal())
-	{
-		Veyon::Crypto::SecureBuffer confirmation;
-		if (SecretInputOutput::readStandardInput(tr("Repeat: "), confirmation) != SecretInputOutput::LineResult::Read ||
-			Veyon::Crypto::constantTimeEquals(secret, confirmation) == false)
-		{
-			CommandLineIO::error(tr("The entered values do not match."));
-			return {};
-		}
-	}
-
-	return secret;
+	return SecretInputOutput::readSecretInput(prompt, confirm);
 }
 
 
 
 std::optional<Veyon::Crypto::SecureBuffer> ConfigCommands::readPassphrase(const Options& options, bool confirm)
 {
-	std::optional<Veyon::Crypto::SecureBuffer> passphrase;
-
-	if (options.passphraseFile.isEmpty())
-	{
-		passphrase = readSecretInput(tr("Passphrase: "), confirm);
-	}
-	else
-	{
-		QFile passphraseFile(options.passphraseFile);
-#ifndef Q_OS_WIN
-		struct stat status{};
-		if (stat(QFile::encodeName(options.passphraseFile).constData(), &status) != 0 || (status.st_mode & 0007) != 0)
-		{
-			CommandLineIO::error(tr("The passphrase file must exist and must not be accessible by other users."));
-			return {};
-		}
-#endif
-		if (passphraseFile.open(QFile::ReadOnly) == false)
-		{
-			CommandLineIO::error(tr("Could not open the passphrase file."));
-			return {};
-		}
-		Veyon::Crypto::SecureBuffer line;
-		if (SecretInputOutput::readLine(int(passphraseFile.handle()), line) != SecretInputOutput::LineResult::Read)
-		{
-			CommandLineIO::error(tr("Could not read the passphrase file."));
-			return {};
-		}
-		passphrase = std::move(line);
-	}
-
-	if (passphrase.has_value() && SecretExport::isAcceptablePassphrase(*passphrase) == false)
-	{
-		CommandLineIO::error(tr("The passphrase must have at least %1 characters.").arg(SecretExport::MinimumPassphraseLength));
-		return {};
-	}
-
-	return passphrase;
+	return SecretInputOutput::readPassphrase(options.passphraseFile, confirm);
 }
 
 
