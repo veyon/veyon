@@ -205,6 +205,15 @@ TlsPeerVerifier::Result TlsPeerVerifier::verify(const QList<QSslCertificate>& pe
 			{
 				if (applicablePins.at(index) == leaf->spkiSha256())
 				{
+					// a host pin ignores the validity, but not the revocation of a certificate issued by
+					// a CA (a pin collected before the host got it, 05-tls.md §5.1); bare pins (demo,
+					// loopback) are taken from the server's current key
+					if (applicablePinHosts.at(index).isEmpty() == false && leaf->isSelfSigned() == false &&
+						m_policy.revokedSerials.contains(TlsClientPolicy::normalizedSerialNumber(leaf->serialNumberHex())))
+					{
+						return rejected(TlsError::Revoked, QStringLiteral("pinned key %1 belongs to the revoked certificate %2").arg(leaf->spkiFingerprint(), leaf->serialNumberHex()));
+					}
+
 					Result result{Status::Verified, TlsError::None, 0,
 								  QStringLiteral("pinned key %1").arg(leaf->spkiFingerprint())};
 					if (target.addressIsAuthoritative == false)

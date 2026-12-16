@@ -881,6 +881,55 @@ private Q_SLOTS:
 				 Protocol::State::Denied);
 	}
 
+	// the stored answer never hands out a certificate revoked in the meantime
+	void enrollApprovedThenRevoked()
+	{
+		setupCa(PkiState::Policy::Approve);
+		addKnownHost();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		const auto key = newKey();
+
+		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), key.csr), address("10.0.0.5")),
+									   Protocol::Endpoint::Enroll);
+		QCOMPARE(response->state, Protocol::State::Pending);
+		const auto approved = pki.approveRequest(1, QStringLiteral("admin"));
+		QVERIFY(approved.has_value());
+		QCOMPARE(issuance(handler.request(response->id, address("10.0.0.5")), Protocol::Endpoint::Request)->state,
+				 Protocol::State::Issued);
+
+		QVERIFY(pki.revokeHost(QStringLiteral("pc01.school.example")).has_value());
+		QCOMPARE(issuance(handler.request(response->id, address("10.0.0.5")), Protocol::Endpoint::Request)->state,
+				 Protocol::State::Denied);
+		QCOMPARE(issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), key.csr), address("10.0.0.5")),
+						  Protocol::Endpoint::Enroll)
+					 ->state,
+				 Protocol::State::Denied);
+	}
+
+	void enrollRevokedByConfiguration()
+	{
+		setupCa(PkiState::Policy::Auto);
+		addKnownHost();
+		auto pki = authority();
+		auto settings = m_settings;
+		const auto key = newKey();
+		std::optional<Protocol::IssuanceResponse> response;
+		{
+			PkiEnrollmentHandler handler(pki, m_resolver, settings, clock());
+			response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), key.csr), address("10.0.0.5")),
+								Protocol::Endpoint::Enroll);
+			QCOMPARE(response->state, Protocol::State::Issued);
+		}
+		const auto serial = pki.issueLog()->entries().constLast().serial;
+		settings.configuredRevokedSerials = QStringList{serial.toUpper()};
+		PkiEnrollmentHandler handler(pki, m_resolver, settings, clock());
+		QCOMPARE(issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), key.csr), address("10.0.0.5")),
+						  Protocol::Endpoint::Enroll)
+					 ->state,
+				 Protocol::State::Denied);
+	}
+
 	void enrollPendingExpires()
 	{
 		setupCa(PkiState::Policy::Approve);
