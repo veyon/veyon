@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QLockFile>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -931,6 +934,73 @@ private Q_SLOTS:
 		enrollmentClient.step(config());
 		QCOMPARE(enrollmentClient.state().lastResult, State::Result::InvalidCertificate);
 		QVERIFY(certificateFileContent().isEmpty());
+	}
+
+	// one step at a time per computer (WP11f review L11): a step of another process blocks the step
+	void stepLockOfAnotherProcess()
+	{
+		configureEnrollment();
+		installCurrentKey();
+		const auto stateFilePath = State::filePath(config());
+		QVERIFY(QDir().mkpath(QFileInfo(stateFilePath).absolutePath()));
+
+		auto dependencies = PkiEnrollmentClient::Dependencies{m_server.get(), nullptr, [this]() { return m_now; },
+															  [this]() { return m_random; }, []() { return HostName; },
+															  [this]() { ++m_installedCount; }};
+		dependencies.stepLockTimeoutMs = 0;
+		PkiEnrollmentClient enrollmentClient(dependencies);
+
+		{
+			QLockFile otherProcess(stateFilePath + QStringLiteral(".lock"));
+			QVERIFY(otherProcess.tryLock(0));
+			QCOMPARE(enrollmentClient.step(config(), true), PkiEnrollmentClient::BusyRetrySeconds);
+			QVERIFY(enrollmentClient.wasBusy());
+			QVERIFY(m_server->received.isEmpty());
+			QVERIFY(QFile::exists(stateFilePath) == false);
+		}
+
+		enrollmentClient.step(config(), true);
+		QVERIFY(enrollmentClient.wasBusy() == false);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
+		QCOMPARE(enrollmentClient.state().phase, State::Phase::Enrolled);
+		// released after the step
+		QLockFile afterwards(stateFilePath + QStringLiteral(".lock"));
+		QVERIFY(afterwards.tryLock(0));
+	}
+
+	// a lock file without readable owner (crash while it was written) blocks only for a while
+	void abandonedStepLock()
+	{
+		configureEnrollment();
+		installCurrentKey();
+		const auto stateFilePath = State::filePath(config());
+		QVERIFY(QDir().mkpath(QFileInfo(stateFilePath).absolutePath()));
+		const QString lockFilePath = stateFilePath + QStringLiteral(".lock");
+		{
+			QFile lockFile(lockFilePath);
+			QVERIFY(lockFile.open(QFile::WriteOnly));
+		}
+
+		auto dependencies = PkiEnrollmentClient::Dependencies{m_server.get(), nullptr, [this]() { return m_now; },
+															  [this]() { return m_random; }, []() { return HostName; },
+															  [this]() { ++m_installedCount; }};
+		dependencies.stepLockTimeoutMs = 0;
+		PkiEnrollmentClient enrollmentClient(dependencies);
+
+		// recent: possibly being written right now
+		enrollmentClient.step(config(), true);
+		QVERIFY(enrollmentClient.wasBusy());
+		QVERIFY(m_server->received.isEmpty());
+
+		{
+			QFile lockFile(lockFilePath);
+			QVERIFY(lockFile.open(QFile::ReadWrite));
+			QVERIFY(lockFile.setFileTime(QDateTime::currentDateTimeUtc().addSecs(-2 * PkiEnrollmentClient::AbandonedLockSeconds),
+										 QFileDevice::FileModificationTime));
+		}
+		enrollmentClient.step(config(), true);
+		QVERIFY(enrollmentClient.wasBusy() == false);
+		QCOMPARE(m_server->count("POST", EnrollPath), 1);
 	}
 
 	void corruptStateFile()

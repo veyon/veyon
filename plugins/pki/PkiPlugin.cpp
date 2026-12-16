@@ -36,7 +36,7 @@ PkiPlugin::PkiPlugin(QObject* parent) :
 	m_configurationWriter(&PkiPlugin::writeSystemConfiguration),
 	m_probe([](const QString& host, int port) { return TlsPinCollector::probe(host, port); }),
 	m_directoryProvider([]() { return VeyonCore::objectDirectoryManager().configuredDirectory(); }),
-	m_enrollmentStep(&PkiPlugin::runEnrollmentStep),
+	m_enrollmentStep([](VeyonConfiguration& configuration) { return runEnrollmentStep(configuration); }),
 	m_localServerProbe([](int port) {
 		return TlsPinCollector::probe(QStringLiteral("localhost"), port, ConnectionSecurityPage::LocalServerProbeTimeout);
 	})
@@ -572,7 +572,7 @@ PkiPlugin::RunResult PkiPlugin::enrollmentResult(const PkiEnrollmentClientState&
 
 
 
-PkiEnrollmentClientState PkiPlugin::runEnrollmentStep(VeyonConfiguration& configuration)
+PkiEnrollmentClientState PkiPlugin::runEnrollmentStep(VeyonConfiguration& configuration, int lockTimeoutMs)
 {
 	// on the CA host, the certificate comes from the local authority in this process (06-pki.md §11.1)
 	PkiEnrollmentClient::LocalAuthority* localAuthority = nullptr;
@@ -588,9 +588,19 @@ PkiEnrollmentClientState PkiPlugin::runEnrollmentStep(VeyonConfiguration& config
 	PkiEnrollmentClient::Dependencies dependencies;
 	dependencies.transport = &transport;
 	dependencies.localAuthority = localAuthority;
+	dependencies.stepLockTimeoutMs = lockTimeoutMs;
 
 	PkiEnrollmentClient client(dependencies);
 	client.step(configuration, true);
+	if (client.wasBusy())
+	{
+		// the step of the other process (usually veyon-service) took longer than the lock timeout
+		auto state = PkiEnrollmentClientState::load(PkiEnrollmentClientState::filePath(configuration)).value_or(PkiEnrollmentClientState{});
+		state.phase = PkiEnrollmentClientState::Phase::Failed;
+		state.lastResult = PkiEnrollmentClientState::Result::LocalError;
+		state.lastError = enrollmentBusyError();
+		return state;
+	}
 
 	return client.state();
 }

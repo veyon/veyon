@@ -32,6 +32,9 @@ class ConnectionSecurityPage : public ConfigurationPage
 {
 	Q_OBJECT
 public:
+	// "Enroll now" waits at most this long for a step of veyon-service (the page waits for it on close)
+	static constexpr int EnrollNowLockTimeoutMs = 30 * 1000;
+
 	static constexpr int StatusUpdateInterval = 10000;
 	// while the enrollment client is working (09-ui.md §2.1)
 	static constexpr int BusyStatusUpdateInterval = 2000;
