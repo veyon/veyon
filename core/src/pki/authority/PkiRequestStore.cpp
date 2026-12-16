@@ -534,6 +534,49 @@ int PkiRequestStore::pendingCountForSource(const QString& sourceAddress) const
 
 
 
+int PkiRequestStore::pendingCountForPrefix(const QString& prefix) const
+{
+	if (prefix.isEmpty())
+	{
+		return 0;
+	}
+	return int(std::count_if(m_requests.begin(), m_requests.end(), [&prefix](const PkiRequest& request) {
+		return request.state == PkiRequest::State::Pending && prefixKey(request.sourceAddress) == prefix;
+	}));
+}
+
+
+
+QString PkiRequestStore::prefixKey(const QString& sourceAddress, const QString& scopeId)
+{
+	QHostAddress address(sourceAddress);
+	address.setScopeId({});
+	if (address.protocol() != QAbstractSocket::IPv6Protocol)
+	{
+		return {};
+	}
+
+	bool isMappedIpv4 = false;
+	if (address.toIPv4Address(&isMappedIpv4); isMappedIpv4)
+	{
+		return {};
+	}
+
+	if (address.isLinkLocal())
+	{
+		return scopeId.isEmpty() ? QStringLiteral("fe80::/64") : QStringLiteral("fe80::/64%") + scopeId;
+	}
+
+	auto bytes = address.toIPv6Address();
+	for (int i = 8; i < 16; ++i)
+	{
+		bytes[i] = 0;
+	}
+	return QHostAddress(bytes).toString() + QStringLiteral("/64");
+}
+
+
+
 std::optional<int> PkiRequestStore::addRequest(PkiRequest request)
 {
 	using namespace PkiRequestStorePrivate;
@@ -545,7 +588,8 @@ std::optional<int> PkiRequestStore::addRequest(PkiRequest request)
 
 	if (request.state == PkiRequest::State::Pending &&
 		(pendingCount() >= MaximumPendingRequests ||
-		 pendingCountForSource(request.sourceAddress) >= MaximumPendingRequestsPerSource))
+		 pendingCountForSource(request.sourceAddress) >= MaximumPendingRequestsPerSource ||
+		 pendingCountForPrefix(prefixKey(request.sourceAddress)) >= MaximumPendingRequestsPerPrefix))
 	{
 		return std::nullopt;
 	}

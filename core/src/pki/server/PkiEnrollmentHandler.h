@@ -51,6 +51,12 @@ public:
 	static constexpr int MaximumAutomaticIssuancesPerSourcePerDay = 4;
 	static constexpr int MaximumAutomaticIssuancesPerDay = 2000;
 	static constexpr int MaximumTrackedSources = 4096;
+	// per IPv6 /64 or link (PkiRequestStore::prefixKey()), besides the per-address limits: a host
+	// chooses its IPv6 interface identifiers freely, a classroom shares one prefix
+	static constexpr int MaximumNoncesPerPrefix = 32 * MaximumNoncesPerSource;
+	static constexpr int MaximumEnrollmentsPerPrefixPerHour = 64 * MaximumEnrollmentsPerSourcePerHour;
+	static constexpr int MaximumAutomaticIssuancesPerPrefixPerDay = 64 * MaximumAutomaticIssuancesPerSourcePerDay;
+	static constexpr int MaximumTrackedPrefixes = 1024;
 	static constexpr int IssueLogAutomaticIssuanceLimitPercent = 90;
 	static constexpr int IssueLogWarningPercent = 80;
 	static constexpr qint64 RenewalNotBeforeToleranceSeconds = 5 * 60;
@@ -118,8 +124,22 @@ private:
 	{
 		QByteArray value;
 		QString source;
+		QString prefix;
 		qint64 expiresAt = 0;
 	};
+
+	// what the per-source limits count: the normalized address and its prefix
+	// (PkiRequestStore::prefixKey(), empty for IPv4)
+	struct LimitKeys
+	{
+		QString address;
+		QString prefix;
+	};
+	static LimitKeys limitKeys(const QHostAddress& source);
+	using EventTable = QHash<QString, std::deque<qint64>>;
+	// whether one more event of key fits into its window (limit) and the table of tracked keys
+	// (maximumTracked; fails closed instead of forgetting other keys)
+	static bool hasRoom(EventTable& table, const QString& key, qint64 since, int limit, int maximumTracked);
 
 	qint64 now() const;
 	static Response issuance(const Protocol::IssuanceResponse& response, Endpoint endpoint);
@@ -129,12 +149,13 @@ private:
 	// the stored answer of a key with a request (F14); std::nullopt if there is none
 	std::optional<Response> storedAnswer(const PkiRequest& request, const QString& id, Endpoint endpoint);
 
-	// sliding windows of timestamps per source; prune() drops entries older than the window
+	// sliding windows of timestamps per address and per prefix; prune() drops entries older than
+	// the window
 	static void prune(std::deque<qint64>& events, qint64 since);
-	bool isEnrollmentRateExceeded(const QString& source);
-	void uncountEnrollment(const QString& source);
-	bool isAutomaticIssuanceAllowed(const QString& source);
-	void recordAutomaticIssuance(const QString& source);
+	bool isEnrollmentRateExceeded(const LimitKeys& keys);
+	void uncountEnrollment(const LimitKeys& keys);
+	bool isAutomaticIssuanceAllowed(const LimitKeys& keys);
+	void recordAutomaticIssuance(const LimitKeys& keys);
 	bool isIssueLogNearlyFull(const PkiIssueLog& log) const;
 
 	// adds the request (pending or issued) to pki/requests; the request id, empty on errors,
@@ -161,8 +182,10 @@ private:
 	Clock m_clock;
 
 	std::deque<Nonce> m_nonces;
-	QHash<QString, std::deque<qint64>> m_enrollments;
-	QHash<QString, std::deque<qint64>> m_automaticIssuancesPerSource;
+	EventTable m_enrollments;
+	EventTable m_enrollmentsPerPrefix;
+	EventTable m_automaticIssuancesPerSource;
+	EventTable m_automaticIssuancesPerPrefix;
 	std::deque<qint64> m_automaticIssuances;
 	bool m_issueLogWarningLogged = false;
 	struct KeyTheftAlarmThrottle

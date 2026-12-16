@@ -105,6 +105,8 @@ public:
 	static constexpr int MaximumRequests = 4096;
 	static constexpr int MaximumPendingRequests = 256;		  // 06-pki.md §6
 	static constexpr int MaximumPendingRequestsPerSource = 4; // 06-pki.md §6
+	// per IPv6 /64 or link (prefixKey()): a classroom fits, one prefix can't fill the whole queue
+	static constexpr int MaximumPendingRequestsPerPrefix = 64;
 	static constexpr int MaximumPreApprovals = 256;
 	static constexpr int MaximumRenewalRecords = 4096;
 	static constexpr qint64 PendingLifetimeSeconds = 14LL * 24 * 60 * 60; // 06-pki.md §6
@@ -135,7 +137,16 @@ public:
 	PkiRequest* requestBySpki(const QString& spki);
 
 	int pendingCount() const;
+	// pending requests of the source address
 	int pendingCountForSource(const QString& sourceAddress) const;
+	// pending requests of the prefix (prefixKey())
+	int pendingCountForPrefix(const QString& prefix) const;
+
+	// the prefix that the per-prefix limits of the enrollment server count (06-pki.md §6), besides
+	// the per-address ones (a host chooses its IPv6 interface identifiers freely): the /64 of an
+	// IPv6 address ("2001:db8:1:2::/64"), the link of a link-local one ("fe80::/64%eth0"; the
+	// scope isn't stored with requests: "fe80::/64" for them), empty for IPv4 (also mapped)
+	static QString prefixKey(const QString& sourceAddress, const QString& scopeId = {});
 
 	// adds the request with the next number (returned); removes the oldest final requests if the
 	// store is full (count or encoded size); std::nullopt if it is full of pending requests, a

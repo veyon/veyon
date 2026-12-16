@@ -70,6 +70,8 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 
 	const auto sourceAddress = PkiNameBinding::normalizedSourceAddress(source);
 	const auto sourceText = PkiIssueLog::normalizedIpAddress(sourceAddress.toString());
+	// per-address and per-prefix limits
+	const auto keys = limitKeys(source);
 
 	const auto object = Protocol::parseJsonObject(body, Protocol::MaximumRequestBodySize);
 	const auto request = object.has_value() ? Protocol::EnrollRequest::fromJson(*object) : std::nullopt;
@@ -210,7 +212,7 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 		}
 	}
 
-	if (isEnrollmentRateExceeded(sourceText))
+	if (isEnrollmentRateExceeded(keys))
 	{
 		vDebug() << "pki: enrollment rate of" << sourceText << "exceeded";
 		return error(Protocol::ErrorCode::RateLimited, QStringLiteral("too many requests"), int(HourSeconds));
@@ -222,7 +224,7 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 	{
 		// no record: a pending request would stick to the key (F14) although the host may be known
 		vWarning() << "pki: enrollment from" << sourceText << "postponed: directory unavailable";
-		uncountEnrollment(sourceText);
+		uncountEnrollment(keys);
 		return error(Protocol::ErrorCode::RateLimited, QStringLiteral("directory unavailable, retry later"),
 					 DirectoryRetrySeconds);
 	}
@@ -309,16 +311,16 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 				 isIssueLogNearlyFull(*log) == false)
 		{
 			// limits of automatic issuance (design §8, decision Q4): 429, no sticky pending record
-			if (isAutomaticIssuanceAllowed(sourceText) == false)
+			if (isAutomaticIssuanceAllowed(keys) == false)
 			{
-				uncountEnrollment(sourceText);
+				uncountEnrollment(keys);
 				return error(Protocol::ErrorCode::RateLimited, QStringLiteral("too many automatic issuances"),
 							 int(HourSeconds));
 			}
 			result = issue(IssueKind::New, QStringLiteral("auto"));
 			if (result.has_value())
 			{
-				recordAutomaticIssuance(sourceText);
+				recordAutomaticIssuance(keys);
 			}
 		}
 	}
@@ -402,7 +404,9 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::request(const QString& id, 
 
 PkiEnrollmentHandler::Response PkiEnrollmentHandler::challenge(const QHostAddress& source)
 {
-	const auto sourceText = PkiIssueLog::normalizedIpAddress(PkiNameBinding::normalizedSourceAddress(source).toString());
+	// per address and per prefix
+	const auto keys = limitKeys(source);
+	const auto& sourceText = keys.address;
 	const auto currentTime = now();
 
 	m_nonces.erase(std::remove_if(m_nonces.begin(), m_nonces.end(),
@@ -411,9 +415,12 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::challenge(const QHostAddres
 
 	const auto perSource = std::count_if(m_nonces.begin(), m_nonces.end(),
 										 [&sourceText](const Nonce& nonce) { return nonce.source == sourceText; });
-	if (perSource >= MaximumNoncesPerSource)
+	const auto perPrefix = keys.prefix.isEmpty() ? 0 : std::count_if(m_nonces.begin(), m_nonces.end(), [&keys](const Nonce& nonce) {
+		return nonce.prefix == keys.prefix;
+	});
+	if (perSource >= MaximumNoncesPerSource || perPrefix >= MaximumNoncesPerPrefix)
 	{
-		vDebug() << "pki: nonce limit of" << sourceText << "reached";
+		vDebug() << "pki: nonce limit of" << sourceText << keys.prefix << "reached";
 		return error(Protocol::ErrorCode::RateLimited, QStringLiteral("too many challenges"), Protocol::NonceLifetimeSeconds);
 	}
 
@@ -432,7 +439,7 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::challenge(const QHostAddres
 	}
 
 	const auto nonce = QByteArray(bytes->data(), bytes->size());
-	m_nonces.push_back({nonce, sourceText, currentTime + Protocol::NonceLifetimeSeconds});
+	m_nonces.push_back({nonce, sourceText, keys.prefix, currentTime + Protocol::NonceLifetimeSeconds});
 
 	return {200, Protocol::ChallengeResponse{nonce, Protocol::NonceLifetimeSeconds}.toJson()};
 }
@@ -937,50 +944,78 @@ void PkiEnrollmentHandler::prune(std::deque<qint64>& events, qint64 since)
 
 
 
-bool PkiEnrollmentHandler::isEnrollmentRateExceeded(const QString& source)
+PkiEnrollmentHandler::LimitKeys PkiEnrollmentHandler::limitKeys(const QHostAddress& source)
 {
-	const auto currentTime = now();
+	const auto address = PkiIssueLog::normalizedIpAddress(PkiNameBinding::normalizedSourceAddress(source).toString());
+	return {address, PkiRequestStore::prefixKey(address, source.scopeId())};
+}
 
-	if (m_enrollments.contains(source) == false && m_enrollments.size() >= MaximumTrackedSources)
+
+
+bool PkiEnrollmentHandler::hasRoom(EventTable& table, const QString& key, qint64 since, int limit, int maximumTracked)
+{
+	if (table.contains(key) == false && table.size() >= maximumTracked)
 	{
-		for (auto it = m_enrollments.begin(); it != m_enrollments.end();)
+		for (auto it = table.begin(); it != table.end();)
 		{
-			prune(it.value(), currentTime - HourSeconds);
-			it = it.value().empty() ? m_enrollments.erase(it) : std::next(it);
+			prune(it.value(), since);
+			it = it.value().empty() ? table.erase(it) : std::next(it);
 		}
-		if (m_enrollments.size() >= MaximumTrackedSources)
+		if (table.size() >= maximumTracked)
 		{
-			// fail closed instead of forgetting the counters of other sources
-			return true;
+			return false;
 		}
 	}
 
-	auto& events = m_enrollments[source];
-	prune(events, currentTime - HourSeconds);
-	if (int(events.size()) >= MaximumEnrollmentsPerSourcePerHour)
+	const auto it = table.find(key);
+	if (it == table.end())
+	{
+		return limit > 0;
+	}
+	prune(it.value(), since);
+	return int(it.value().size()) < limit;
+}
+
+
+
+bool PkiEnrollmentHandler::isEnrollmentRateExceeded(const LimitKeys& keys)
+{
+	const auto currentTime = now();
+	const auto since = currentTime - HourSeconds;
+
+	if (hasRoom(m_enrollments, keys.address, since, MaximumEnrollmentsPerSourcePerHour, MaximumTrackedSources) == false ||
+		(keys.prefix.isEmpty() == false &&
+		 hasRoom(m_enrollmentsPerPrefix, keys.prefix, since, MaximumEnrollmentsPerPrefixPerHour, MaximumTrackedPrefixes) == false))
 	{
 		return true;
 	}
 
-	events.push_back(currentTime);
+	m_enrollments[keys.address].push_back(currentTime);
+	if (keys.prefix.isEmpty() == false)
+	{
+		m_enrollmentsPerPrefix[keys.prefix].push_back(currentTime);
+	}
 	return false;
 }
 
 
 
-void PkiEnrollmentHandler::uncountEnrollment(const QString& source)
+void PkiEnrollmentHandler::uncountEnrollment(const LimitKeys& keys)
 {
 	// postponed requests (429) are retried by the client: they don't use up the hourly budget
-	const auto it = m_enrollments.find(source);
-	if (it != m_enrollments.end() && it.value().empty() == false)
+	for (auto [table, key] : {std::pair{&m_enrollments, keys.address}, std::pair{&m_enrollmentsPerPrefix, keys.prefix}})
 	{
-		it.value().pop_back();
+		const auto it = table->find(key);
+		if (it != table->end() && it.value().empty() == false)
+		{
+			it.value().pop_back();
+		}
 	}
 }
 
 
 
-bool PkiEnrollmentHandler::isAutomaticIssuanceAllowed(const QString& source)
+bool PkiEnrollmentHandler::isAutomaticIssuanceAllowed(const LimitKeys& keys)
 {
 	const auto since = now() - DaySeconds;
 
@@ -991,24 +1026,13 @@ bool PkiEnrollmentHandler::isAutomaticIssuanceAllowed(const QString& source)
 		return false;
 	}
 
-	if (m_automaticIssuancesPerSource.contains(source) == false && m_automaticIssuancesPerSource.size() >= MaximumTrackedSources)
+	if (hasRoom(m_automaticIssuancesPerSource, keys.address, since, MaximumAutomaticIssuancesPerSourcePerDay,
+				MaximumTrackedSources) == false ||
+		(keys.prefix.isEmpty() == false &&
+		 hasRoom(m_automaticIssuancesPerPrefix, keys.prefix, since, MaximumAutomaticIssuancesPerPrefixPerDay,
+				 MaximumTrackedPrefixes) == false))
 	{
-		for (auto it = m_automaticIssuancesPerSource.begin(); it != m_automaticIssuancesPerSource.end();)
-		{
-			prune(it.value(), since);
-			it = it.value().empty() ? m_automaticIssuancesPerSource.erase(it) : std::next(it);
-		}
-		if (m_automaticIssuancesPerSource.size() >= MaximumTrackedSources)
-		{
-			return false;
-		}
-	}
-
-	auto& events = m_automaticIssuancesPerSource[source];
-	prune(events, since);
-	if (int(events.size()) >= MaximumAutomaticIssuancesPerSourcePerDay)
-	{
-		vInfo() << "pki: limit of automatic issuances for" << source << "reached, requests are postponed (429)";
+		vInfo() << "pki: limit of automatic issuances for" << keys.address << keys.prefix << "reached, requests are postponed (429)";
 		return false;
 	}
 
@@ -1017,11 +1041,15 @@ bool PkiEnrollmentHandler::isAutomaticIssuanceAllowed(const QString& source)
 
 
 
-void PkiEnrollmentHandler::recordAutomaticIssuance(const QString& source)
+void PkiEnrollmentHandler::recordAutomaticIssuance(const LimitKeys& keys)
 {
 	const auto currentTime = now();
 	m_automaticIssuances.push_back(currentTime);
-	m_automaticIssuancesPerSource[source].push_back(currentTime);
+	m_automaticIssuancesPerSource[keys.address].push_back(currentTime);
+	if (keys.prefix.isEmpty() == false)
+	{
+		m_automaticIssuancesPerPrefix[keys.prefix].push_back(currentTime);
+	}
 }
 
 
@@ -1061,7 +1089,9 @@ std::optional<QString> PkiEnrollmentHandler::recordRequest(PkiRequest& request)
 			// a refused record (e.g. too large) is an internal error, a full store a limit
 			limitReached = request.state == PkiRequest::State::Pending &&
 				(store.pendingCount() >= PkiRequestStore::MaximumPendingRequests ||
-				 store.pendingCountForSource(request.sourceAddress) >= PkiRequestStore::MaximumPendingRequestsPerSource);
+				 store.pendingCountForSource(request.sourceAddress) >= PkiRequestStore::MaximumPendingRequestsPerSource ||
+				 store.pendingCountForPrefix(PkiRequestStore::prefixKey(request.sourceAddress)) >=
+					 PkiRequestStore::MaximumPendingRequestsPerPrefix);
 			return false;
 		}
 		request.number = *number;
