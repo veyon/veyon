@@ -681,8 +681,9 @@ PkiAuthorityOperations::WriteResult PkiAuthorityOperations::writeSystemConfigura
 		return WriteResult::InsufficientPrivileges;
 	}
 
+	// applied like `veyon-cli config set`: e.g. the firewall exception of the enrollment server
 	ConfigurationManager configurationManager;
-	if (configurationManager.saveConfiguration() == false)
+	if (configurationManager.saveConfiguration() == false || configurationManager.applyConfiguration() == false)
 	{
 		errorString = configurationManager.errorString();
 		return WriteResult::Failed;
