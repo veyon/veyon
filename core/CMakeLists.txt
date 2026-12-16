@@ -127,6 +127,8 @@ set(veyoncore_SOURCES
 	src/Screenshot.h
 	src/SecretExport.cpp
 	src/SecretExport.h
+	src/SecretInputOutput.cpp
+	src/SecretInputOutput.h
 	src/SecretStore.cpp
 	src/SecretStore.h
 	src/ServiceController.cpp
@@ -465,6 +467,9 @@ set(core_RESOURCES
 	)
 
 add_library(veyon-core SHARED ${veyoncore_SOURCES} ${core_RESOURCES} ${libvncclient_SOURCES})
+
+# file-scope state of the terminal/console echo handling; on Windows <windows.h>
+set_source_files_properties(src/SecretInputOutput.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)
 
 if(VEYON_BUILD_WINDOWS)
 	# includes <windows.h>, whose macros must not leak into other sources
