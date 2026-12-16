@@ -351,16 +351,21 @@ private Q_SLOTS:
 		auto& pki = authority->operations().authority();
 
 		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+		// opening and closing invalidate the tokens of earlier windows (06-pki.md §5)
+		auto generation = pki.state()->tokenGeneration;
 		QCOMPARE(authority->handle_enrollment({QStringLiteral("open")}), RunResult::Successful);
 		QVERIFY(pki.isEnrollmentWindowOpen());
 		QCOMPARE(pki.state()->openUntil, m_now.toSecsSinceEpoch() + 24 * 60 * 60);
+		QCOMPARE(pki.state()->tokenGeneration, ++generation);
 
 		QCOMPARE(authority->handle_enrollment({QStringLiteral("open"), QStringLiteral("--hours=2")}), RunResult::Successful);
 		QCOMPARE(pki.state()->openUntil, m_now.toSecsSinceEpoch() + 2 * 60 * 60);
+		QCOMPARE(pki.state()->tokenGeneration, ++generation);
 		QCOMPARE(authority->handle_enrollment({QStringLiteral("status")}), RunResult::NoResult);
 
 		QCOMPARE(authority->handle_enrollment({QStringLiteral("close")}), RunResult::Successful);
 		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+		QCOMPARE(pki.state()->tokenGeneration, ++generation);
 
 		QCOMPARE(authority->handle_policy({QStringLiteral("set"), QStringLiteral("Closed")}), RunResult::Successful);
 		QCOMPARE(pki.state()->policy, PkiState::Policy::Closed);
@@ -368,9 +373,8 @@ private Q_SLOTS:
 		QCOMPARE(pki.state()->policy, PkiState::Policy::Approve);
 		QCOMPARE(authority->handle_policy({QStringLiteral("show")}), RunResult::NoResult);
 
-		const auto generation = pki.state()->tokenGeneration;
 		QCOMPARE(authority->handle_token({QStringLiteral("revoke-all")}), RunResult::Successful);
-		QCOMPARE(pki.state()->tokenGeneration, generation + 1);
+		QCOMPARE(pki.state()->tokenGeneration, ++generation);
 
 		// no configuration writes besides the one of `ca create` (maintainer decision Q5)
 		QCOMPARE(m_configurationWrites, 1);
@@ -529,6 +533,123 @@ private Q_SLOTS:
 		QCOMPARE(authority->handle_issued({QStringLiteral("list"), QStringLiteral("--state"), QStringLiteral("revoked")}),
 				 RunResult::NoResult);
 		QCOMPARE(m_configurationWrites, 1);
+	}
+
+	// pins of the names of revoked certificates are pointed at (06-pki.md §11.3)
+	void revokePinnedHost()
+	{
+		const auto authority = plugin();
+		createCa(*authority);
+		addPendingRequest(*authority, QStringLiteral("pc01.school.example"));
+		QCOMPARE(authority->handle_requests({QStringLiteral("approve"), QStringLiteral("1"), QStringLiteral("--dns"),
+											 QStringLiteral("pc01.school.example"), QStringLiteral("--ip"),
+											 QStringLiteral("10.0.0.9")}),
+				 RunResult::Successful);
+		const auto serial = authority->operations().authority().issueLog()->entries().constFirst().serial;
+
+		const QString fingerprint = QStringLiteral("sha256:") + QString(64, QLatin1Char('a'));
+		const QStringList pins{QStringLiteral("10.0.0.9=") + fingerprint, QStringLiteral("pc02.school.example=") + fingerprint,
+							   QStringLiteral("pc01.school.example=") + fingerprint};
+		VeyonCore::config().setTlsPinnedFingerprints(pins);
+
+		auto& operations = authority->operations();
+		QCOMPARE(operations.namesOfSerials({serial}), (QStringList{QStringLiteral("pc01.school.example"), QStringLiteral("10.0.0.9")}));
+		QCOMPARE(PkiAuthorityOperations::pinnedEntriesForNames(operations.namesOfSerials({serial})),
+				 (QStringList{pins.at(0), pins.at(2)}));
+		QCOMPARE(PkiAuthorityOperations::pinnedEntriesForNames({QStringLiteral("pc03.school.example")}), QStringList{});
+
+		// the pins are only pointed at, never removed
+		QCOMPARE(authority->handle_revoke({QStringLiteral("pc01.school.example")}), RunResult::Successful);
+		QCOMPARE(VeyonCore::config().tlsPinnedFingerprints(), pins);
+		QCOMPARE(VeyonCore::config().tlsRevokedSerials(), QStringList{serial});
+	}
+
+	// 06-pki.md §11.2
+	void compactIssueLog()
+	{
+		const auto authority = plugin();
+		createCa(*authority);
+		addPendingRequest(*authority, QStringLiteral("pc01.school.example"));
+		QCOMPARE(authority->handle_requests({QStringLiteral("approve"), QStringLiteral("1")}), RunResult::Successful);
+		auto& pki = authority->operations().authority();
+		QStringList serials{pki.issueLog()->entries().constFirst().serial};
+
+		// two renewals: two superseded certificates that are still valid
+		for (int i = 0; i < 2; ++i)
+		{
+			m_now = m_now.addDays(200);
+			const auto key = PrivateKey::generate(Veyon::Crypto::KeyAlgorithm::EcP256);
+			QVERIFY(key.has_value());
+			const auto csr = CertificateRequest::create(*key, QStringLiteral("pc01.school.example"));
+			QVERIFY(csr.has_value());
+			PkiAuthority::IssueRequest renewal;
+			renewal.kind = PkiAuthority::IssueKind::Renew;
+			renewal.request = *csr;
+			renewal.dnsNames = QStringList{QStringLiteral("pc01.school.example")};
+			renewal.sourceAddress = QHostAddress(QStringLiteral("10.0.0.9"));
+			renewal.approver = QStringLiteral("renew");
+			renewal.renewedSerial = serials.constLast();
+			const auto renewed = pki.issue(renewal);
+			QVERIFY(renewed.has_value());
+			serials.append(renewed->entry.serial);
+		}
+		QCOMPARE(pki.issueLog()->entries().size(), 3);
+
+		QCOMPARE(authority->handle_issued({QStringLiteral("compact")}), RunResult::NotEnoughArguments);
+		QCOMPARE(authority->handle_issued({QStringLiteral("compact"), QStringLiteral("not a host")}), RunResult::InvalidArguments);
+		QCOMPARE(authority->handle_issued({QStringLiteral("compact"), QStringLiteral("a"), QStringLiteral("b")}),
+				 RunResult::InvalidArguments);
+
+		// without --revoke-unexpired: removed, the valid ones are only named
+		QCOMPARE(authority->handle_issued({QStringLiteral("compact"), QStringLiteral("PC01.school.example")}), RunResult::NoResult);
+		QCOMPARE(pki.issueLog()->entries().size(), 1);
+		QCOMPARE(pki.issueLog()->entries().constFirst().serial, serials.constLast());
+		QVERIFY(m_revokedSerialsWrites.isEmpty());
+
+		// nothing left to remove
+		QCOMPARE(authority->handle_issued({QStringLiteral("compact"), QStringLiteral("pc01.school.example"),
+										   QStringLiteral("--revoke-unexpired")}),
+				 RunResult::NoResult);
+		QVERIFY(m_revokedSerialsWrites.isEmpty());
+
+		// with --revoke-unexpired: the still valid removed serials go into TLS/RevokedSerials
+		PkiAuthority::Compaction compaction;
+		m_now = m_now.addDays(200);
+		const auto key = PrivateKey::generate(Veyon::Crypto::KeyAlgorithm::EcP256);
+		const auto csr = CertificateRequest::create(*key, QStringLiteral("pc01.school.example"));
+		PkiAuthority::IssueRequest renewal;
+		renewal.kind = PkiAuthority::IssueKind::Renew;
+		renewal.request = *csr;
+		renewal.dnsNames = QStringList{QStringLiteral("pc01.school.example")};
+		renewal.sourceAddress = QHostAddress(QStringLiteral("10.0.0.9"));
+		renewal.approver = QStringLiteral("renew");
+		renewal.renewedSerial = serials.constLast();
+		QVERIFY(pki.issue(renewal).has_value());
+		// configuration not writable: nothing is removed, so the serials don't get lost
+		m_writable = false;
+		QVERIFY(authority->operations().compactIssueLog(QStringLiteral("pc01.school.example"), true, &compaction).isOk() == false);
+		QCOMPARE(pki.issueLog()->entries().size(), 2);
+		QVERIFY(m_revokedSerialsWrites.isEmpty());
+		m_writable = true;
+		QVERIFY(authority->operations().compactIssueLog(QStringLiteral("pc01.school.example"), true, &compaction).isOk());
+		QCOMPARE(compaction.removedEntries, 1);
+		QCOMPARE(compaction.unexpiredSerials, QStringList{serials.constLast()});
+		QCOMPARE(m_revokedSerialsWrites.size(), 1);
+		QCOMPARE(m_revokedSerialsWrites.constFirst(), QStringList{serials.constLast()});
+		QCOMPARE(VeyonCore::config().tlsRevokedSerials(), QStringList{serials.constLast()});
+		QCOMPARE(m_configurationWrites, 1);
+	}
+
+	// approvals under a name of the enrollment server are refused (06-pki.md §9)
+	void reservedApprover()
+	{
+		for (const auto& name : {QStringLiteral("auto"), QStringLiteral("Renew"), QStringLiteral("LOCAL")})
+		{
+			QVERIFY(PkiAuthority::isReservedApprover(name));
+		}
+		// the logged-on user of the test is no reserved name
+		QVERIFY(PkiAuthority::isReservedApprover(PkiAuthorityOperations::approver()) == false);
+		QVERIFY(plugin()->operations().checkApprover().isOk());
 	}
 
 	void resetHost()

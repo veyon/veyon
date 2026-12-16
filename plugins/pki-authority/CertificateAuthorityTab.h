@@ -64,6 +64,9 @@ private:
 	bool m_caHost = false;
 	// read once: loading it loads the CA key; the page creates the tab again when the CA changes
 	std::optional<Veyon::Crypto::Certificate> m_caCertificate;
+	// PkiAuthority::checkCaKey() for m_caCertificate, and its error
+	std::optional<bool> m_caKeyMatches;
+	QString m_caKeyError;
 
 	QLabel* m_caSubject = nullptr;
 	QLabel* m_caFingerprint = nullptr;

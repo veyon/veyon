@@ -363,11 +363,26 @@ private Q_SLOTS:
 		tab.setStateFilter(-1);
 
 		tab.view()->selectRow(0);
+		QVERIFY(tab.findChild<QPushButton*>(QStringLiteral("compactButton"))->isEnabled());
+		{
+			// nothing superseded: nothing removed, nothing offered for revocation
+			MessageBoxAnswerer answerer(QMessageBox::Yes);
+			tab.compactSelected();
+			QCOMPARE(answerer.texts.size(), 2);
+		}
+		QVERIFY(m_revokedSerialsWrites.isEmpty());
+		QCOMPARE(tab.model()->rowCount(), 1);
+
+		// the confirmation points at pins of the names (06-pki.md §11.3)
+		const QString pin = QStringLiteral("pc01.school.example=sha256:") + QString(64, QLatin1Char('b'));
+		VeyonCore::config().setTlsPinnedFingerprints({pin});
+		tab.view()->selectRow(0);
 		QSignalSpy configurationChanged(&VeyonCore::config(), &Configuration::Object::configurationChanged);
 		{
 			MessageBoxAnswerer answerer(QMessageBox::Yes);
 			tab.revokeSelected();
 			QCOMPARE(answerer.texts.size(), 2);
+			QVERIFY(answerer.texts.constFirst().contains(pin));
 		}
 		QCOMPARE(m_revokedSerialsWrites.size(), 1);
 		// saved at once: no pending change for the configurator (Q5)
@@ -444,8 +459,14 @@ private Q_SLOTS:
 
 		auto hours = tab.findChild<QSpinBox*>(QStringLiteral("windowHoursSpinBox"));
 		hours->setValue(4);
-		tab.findChild<QPushButton*>(QStringLiteral("openWindowButton"))->click();
+		const auto generation = authority->operations().authority().state()->tokenGeneration;
+		{
+			// "Export a new trust bundle now?" (06-pki.md §5: earlier bundles are invalid now)
+			MessageBoxAnswerer answerer(QMessageBox::No);
+			tab.findChild<QPushButton*>(QStringLiteral("openWindowButton"))->click();
+		}
 		QVERIFY(authority->operations().authority().isEnrollmentWindowOpen());
+		QCOMPARE(authority->operations().authority().state()->tokenGeneration, generation + 1);
 		QVERIFY(tab.findChild<QLabel*>(QStringLiteral("windowStateLabel"))->text().isEmpty() == false);
 		figure(&tab, QStringLiteral("ca-tab-ca-host"));
 

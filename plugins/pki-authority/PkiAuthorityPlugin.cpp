@@ -229,6 +229,19 @@ QList<ConnectionSecurityExtension::StatusRow> PkiAuthorityPlugin::caStatusRows()
 	QList<StatusRow> rows{
 		{tr("Certificate authority"), tr("this computer (%1)").arg(TlsPinCollector::printable(caCertificate->subject())),
 		 Level::Normal, caTab}};
+	const auto caPem = caCertificate->toPem();
+	if (m_caKeyMatchingCertificate != caPem)
+	{
+		if (authority.checkCaKey())
+		{
+			m_caKeyMatchingCertificate = caPem;
+		}
+	}
+	if (m_caKeyMatchingCertificate != caPem)
+	{
+		rows.append({tr("CA key"), tr("missing or doesn't match the CA certificate: restore the CA from its backup"),
+					 Level::Error, caTab});
+	}
 
 	const auto isOpen = authority.isEnrollmentWindowOpen();
 	rows.append({tr("Enrollment"),
@@ -354,6 +367,10 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_help(const QStr
 	{
 		printUsage(module, command, {{QStringLiteral("list"), {}}},
 				   {{QStringLiteral("issued|superseded|revoked"), QStringLiteral("--state")}, {QStringLiteral("--csv"), {}}});
+		printUsage(module, command, {{tr("NAME"), QStringLiteral("compact")}}, {{QStringLiteral("--revoke-unexpired"), {}}});
+		printDescription(tr("\"compact\" removes the superseded certificates of a computer (name or address) from the "
+							"issue log, e.g. after many renewals filled it. They can't be revoked through the issue log "
+							"any more: --revoke-unexpired adds those that are still valid to TLS/RevokedSerials."));
 		return NoResult;
 	}
 	if (command == QLatin1String("reset-host"))
@@ -475,6 +492,8 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_enrollment(cons
 		{
 			const auto state = m_operations.authority().state();
 			print(tr("The enrollment window is open until %1.").arg(dateTime(state.has_value() ? state->openUntil : 0)));
+			print(tr("Trust bundles exported earlier are no longer valid for enrollment: create a new one (veyon-cli tls "
+					 "bundle create)."));
 		}
 		return opened;
 	}
@@ -575,6 +594,11 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_requests(const 
 
 CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_issued(const QStringList& arguments)
 {
+	if (arguments.value(0) == QLatin1String("compact"))
+	{
+		return compactIssueLog(arguments.mid(1));
+	}
+
 	if (arguments.value(0) != QLatin1String("list"))
 	{
 		return arguments.isEmpty() ? NotEnoughArguments : InvalidCommand;
@@ -698,6 +722,7 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_revoke(const QS
 			print(tr("The certificates were revoked already."));
 		}
 		printRevokedSerials(revokedSerials);
+		printPinnedEntries(m_operations.namesOfSerials(revokedSerials));
 	}
 	return revoked;
 }
@@ -943,13 +968,19 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::showCa()
 	print(tr("Subject: %1").arg(caCertificate->subject()));
 	print(tr("Key fingerprint (SHA-256): %1").arg(caCertificate->spkiFingerprint()));
 	print(tr("Valid until: %1").arg(caCertificate->notAfter().toString(Qt::ISODate)));
+	const auto caKeyOk = authority.checkCaKey();
+	if (caKeyOk == false)
+	{
+		error(tr("The CA key is missing or doesn't match the CA certificate (%1). Restore the CA from its backup.")
+				  .arg(authority.lastError()));
+	}
 	print(tr("Backup verified: %1").arg(state->caBackupVerifiedAt > 0 ? dateTime(state->caBackupVerifiedAt) : tr("never")));
 	if (state->issueLogIncompleteSince > 0)
 	{
 		warning(tr("The issue log is incomplete since %1 (restored without issue log).").arg(dateTime(state->issueLogIncompleteSince)));
 	}
 
-	return NoResult;
+	return caKeyOk ? NoResult : Failed;
 }
 
 
@@ -1426,6 +1457,77 @@ QString PkiAuthorityPlugin::policyText(PkiState::Policy policy)
 	}
 
 	return {};
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::compactIssueLog(const QStringList& arguments)
+{
+	const auto options = parseOptions(arguments, {}, {QStringLiteral("--revoke-unexpired")});
+	if (options.has_value() == false || options->positional.size() > 1)
+	{
+		return InvalidArguments;
+	}
+	if (options->positional.isEmpty())
+	{
+		return NotEnoughArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto revokeUnexpired = options->flags.contains(QStringLiteral("--revoke-unexpired"));
+	PkiAuthority::Compaction compaction;
+	const auto compacted = result(m_operations.compactIssueLog(options->positional.constFirst(), revokeUnexpired, &compaction));
+	if (compacted != Successful)
+	{
+		// removed, but not added to TLS/RevokedSerials: they are no longer in the issue log
+		if (compaction.unexpiredSerials.isEmpty() == false)
+		{
+			error(tr("Removed %n superseded certificate(s) from the issue log. Add these serial numbers to "
+					 "TLS/RevokedSerials by hand (page Connection security): %1",
+					 nullptr, compaction.removedEntries)
+					  .arg(compaction.unexpiredSerials.join(QStringLiteral(", "))));
+		}
+		return compacted;
+	}
+
+	print(tr("Removed %n superseded certificate(s) from the issue log.", nullptr, compaction.removedEntries));
+	if (compaction.unexpiredSerials.isEmpty() == false)
+	{
+		if (revokeUnexpired)
+		{
+			printRevokedSerials(compaction.unexpiredSerials);
+		}
+		else
+		{
+			warning(tr("These removed certificates are still valid: %1. If their keys may be in other hands, add "
+					   "them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue "
+					   "log, so --revoke-unexpired can't do it any more) or revoke the computer.")
+						.arg(compaction.unexpiredSerials.join(QStringLiteral(", "))));
+		}
+	}
+
+	return NoResult;
+}
+
+
+
+void PkiAuthorityPlugin::printPinnedEntries(const QStringList& names)
+{
+	const auto pins = PkiAuthorityOperations::pinnedEntriesForNames(names);
+	if (pins.isEmpty())
+	{
+		return;
+	}
+
+	warning(tr("TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn't affect a pin of a self-signed "
+			   "key: remove or replace these pins (veyon-cli tls pins remove <NAME>) and distribute the "
+			   "configuration.")
+				.arg(TlsPinCollector::printable(pins.join(QStringLiteral(", ")))));
 }
 
 

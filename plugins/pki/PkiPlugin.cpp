@@ -638,10 +638,16 @@ CommandLinePluginInterface::RunResult PkiPlugin::handle_enroll(const QStringList
 		print(tr("Result: %1").arg(PkiEnrollmentClientState::resultName(state.lastResult)));
 	}
 
+	if (state.foreignCertificate && state.phase != Phase::Enrolled)
+	{
+		warning(tr("The installed certificate belongs to another computer (cloned or renamed). This computer "
+				   "requests a new one with a new key."));
+	}
+
 	const auto result = enrollmentResult(state);
 	if (state.phase == Phase::Pending)
 	{
-		print(tr("The request %1… waits for approval on the certificate authority.").arg(state.pendingId.left(8)));
+		print(tr("The request %1… waits for approval on the certificate authority.").arg(state.pendingReference));
 	}
 	else if (result == Successful)
 	{
