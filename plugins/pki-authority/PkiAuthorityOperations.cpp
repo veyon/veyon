@@ -3,6 +3,8 @@
 
 #include <QFile>
 #include <QJsonDocument>
+#include <QSettings>
+#include <QSignalBlocker>
 
 #include "Configuration/LocalStore.h"
 #include "Configuration/Property.h"
@@ -27,6 +29,7 @@ PkiAuthorityOperations::PkiAuthorityOperations(PkiAuthority::Clock clock) :
 	m_clock(clock),
 	m_configurationWriter(&PkiAuthorityOperations::writeSystemConfiguration),
 	m_revokedSerialsWriter(&PkiAuthorityOperations::writeRevokedSerialsToSystemConfiguration),
+	m_revokedSerialsReader(&PkiAuthorityOperations::readRevokedSerialsFromSystemConfiguration),
 	m_configurationWritable(&PkiAuthorityOperations::isSystemConfigurationWritable)
 {
 }
@@ -299,26 +302,43 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::revoke(const QString& ser
 
 PkiAuthorityOperations::Result PkiAuthorityOperations::writeRevokedSerials()
 {
+	// the saved list plus the serials revoked in the issue log: serials added on the page but not
+	// applied yet stay pending (Q5)
+	const auto stored = m_revokedSerialsReader();
+	const auto toStore = stored.has_value() ? m_authority.effectiveRevokedSerials(*stored) : std::nullopt;
 	auto& configuration = VeyonCore::config();
-	const auto serials = m_authority.effectiveRevokedSerials(configuration.tlsRevokedSerials());
-	if (serials.has_value() == false)
+	const auto configured = configuration.tlsRevokedSerials();
+	const auto inMemory = m_authority.effectiveRevokedSerials(configured);
+	if (toStore.has_value() == false || inMemory.has_value() == false)
 	{
 		return authorityError(tr("Could not read the revoked certificates"));
 	}
 
-	if (*serials == configuration.tlsRevokedSerials())
+	if (*toStore != *stored)
 	{
-		return {};
+		QString errorString;
+		const auto writeResult = m_revokedSerialsWriter(*toStore, errorString);
+		if (writeResult != WriteResult::Written)
+		{
+			return write(writeResult, errorString);
+		}
 	}
 
-	QString errorString;
-	const auto writeResult = m_revokedSerialsWriter(*serials, errorString);
-	if (writeResult == WriteResult::Written)
+	if (*inMemory != configured)
 	{
-		configuration.setTlsRevokedSerials(*serials);
+		if (configured == *stored)
+		{
+			// saved already: no pending change for the configurator (the page refreshes its list itself)
+			const QSignalBlocker blocker(&configuration);
+			configuration.setTlsRevokedSerials(*inMemory);
+		}
+		else
+		{
+			configuration.setTlsRevokedSerials(*inMemory);
+		}
 	}
 
-	return write(writeResult, errorString);
+	return {};
 }
 
 
@@ -582,6 +602,79 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::createCa(const PkiAuthori
 
 
 
+PkiAuthorityOperations::RestoreResult PkiAuthorityOperations::restoreCaBackup(const QString& fileName,
+																			  Veyon::Crypto::ByteView passphrase)
+{
+	RestoreResult restore;
+	restore.result = checkCaCreation();
+	if (restore.result.isOk() == false)
+	{
+		return restore;
+	}
+
+	QString errorString;
+	const auto document = readJsonObjectFile(fileName, MaximumBackupFileSize, &errorString);
+	if (document.has_value() == false)
+	{
+		restore.result = fail(Status::Failed, tr("Could not read %1: %2").arg(fileName, errorString));
+		return restore;
+	}
+
+	if (m_authority.importCaBackup(*document, passphrase) == false)
+	{
+		restore.result = authorityError(tr("Could not restore the certificate authority"));
+		return restore;
+	}
+	restore.imported = true;
+
+	const auto state = m_authority.state();
+	restore.issueLogIncomplete = state.has_value() && state->issueLogIncompleteSince > 0;
+
+	// this computer trusts its CA; saving also adds the firewall exception of the enrollment server
+	restore.result = configureCaHost(effectiveEnrollmentUrl());
+	return restore;
+}
+
+
+
+QString PkiAuthorityOperations::effectiveEnrollmentUrl()
+{
+	const auto configuredUrl = VeyonCore::config().tlsEnrollmentUrl();
+	return TrustBundle::normalizedEnrollmentUrl(configuredUrl).isEmpty() ? defaultEnrollmentUrl() : configuredUrl;
+}
+
+
+
+QString PkiAuthorityOperations::configurationRecoveryHint(const Result& failure, const QString& command)
+{
+	if (failure.saved)
+	{
+		return tr("The configuration has been saved, but could not be applied completely (e.g. the firewall "
+				  "exception of the enrollment server): fix the problem and apply the configuration again in "
+				  "Veyon Configurator.");
+	}
+
+	return tr("Fix the problem and run \"%1\" again: it completes the configuration of this certificate "
+			  "authority.")
+		.arg(command);
+}
+
+
+
+bool PkiAuthorityOperations::isCaHostConfigured()
+{
+	auto& configuration = VeyonCore::config();
+	if (TrustBundle::normalizedEnrollmentUrl(configuration.tlsEnrollmentUrl()).isEmpty())
+	{
+		return false;
+	}
+	const auto caCertificate = m_authority.caCertificate();
+	const auto configured = Veyon::Crypto::Certificate::chainFromPem(configuration.tlsCaCertificate().toUtf8());
+	return caCertificate.has_value() && configured.has_value() && configured->contains(*caCertificate);
+}
+
+
+
 PkiAuthorityOperations::Result PkiAuthorityOperations::configureCaHost(const QString& enrollmentUrl)
 {
 	const auto url = TrustBundle::normalizedEnrollmentUrl(enrollmentUrl);
@@ -634,6 +727,11 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::issueLocalCertificate(Vey
 
 	PkiEnrollmentClient client(dependencies);
 	client.step(configuration, true);
+	if (client.wasBusy())
+	{
+		return fail(Status::Failed, tr("The certificate of this computer is being requested by another process "
+									   "(Veyon Service); it will be installed shortly."));
+	}
 
 	const auto& state = client.state();
 	if (state.phase == PkiEnrollmentClientState::Phase::Enrolled)
@@ -691,13 +789,28 @@ PkiAuthorityOperations::WriteResult PkiAuthorityOperations::writeSystemConfigura
 
 	// applied like `veyon-cli config set`: e.g. the firewall exception of the enrollment server
 	ConfigurationManager configurationManager;
-	if (configurationManager.saveConfiguration() == false || configurationManager.applyConfiguration() == false)
+	if (configurationManager.saveConfiguration() == false)
 	{
 		errorString = configurationManager.errorString();
 		return WriteResult::Failed;
 	}
+	if (configurationManager.applyConfiguration() == false)
+	{
+		errorString = configurationManager.errorString();
+		return WriteResult::SavedNotApplied;
+	}
 
 	return WriteResult::Written;
+}
+
+
+
+std::optional<QStringList> PkiAuthorityOperations::readRevokedSerialsFromSystemConfiguration()
+{
+	Configuration::LocalStore store(Configuration::Store::Scope::System);
+	VeyonConfiguration storedConfiguration(&store);
+	storedConfiguration.reloadFromStore();
+	return storedConfiguration.tlsRevokedSerials();
 }
 
 
@@ -718,6 +831,17 @@ PkiAuthorityOperations::WriteResult PkiAuthorityOperations::writeRevokedSerialsT
 	storedConfiguration.reloadFromStore();
 	storedConfiguration.setTlsRevokedSerials(serials);
 	store.flush(&storedConfiguration);
+
+	// LocalStore::flush() reports no errors, and settings objects of one file share a cache in this
+	// process: write the cache once more and check its status
+	const std::unique_ptr<QSettings> settings(store.createSettingsObject());
+	settings->sync();
+	const auto stored = readRevokedSerialsFromSystemConfiguration();
+	if (settings->status() != QSettings::NoError || stored.has_value() == false || *stored != serials)
+	{
+		errorString = tr("The revoked certificates could not be saved in the configuration.");
+		return WriteResult::Failed;
+	}
 
 	return WriteResult::Written;
 }
@@ -776,6 +900,7 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::write(WriteResult writeRe
 	{
 	case WriteResult::Written: return {};
 	case WriteResult::InsufficientPrivileges: return {Status::InsufficientPrivileges, errorString};
+	case WriteResult::SavedNotApplied: return {Status::Failed, errorString, true};
 	case WriteResult::Failed: break;
 	}
 

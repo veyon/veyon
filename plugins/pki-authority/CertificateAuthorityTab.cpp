@@ -94,25 +94,33 @@ void CertificateAuthorityTab::updateState()
 	}
 
 	auto& authority = m_plugin.operations().authority();
-	const auto caCertificate = authority.caCertificate();
+	if (m_caCertificate.has_value() == false)
+	{
+		m_caCertificate = authority.caCertificate();
+		if (m_caCertificate.has_value())
+		{
+			m_caSubject->setText(m_caCertificate->subject());
+			m_caFingerprint->setText(m_caCertificate->spkiFingerprint());
+			m_caValidUntil->setText(PkiAuthorityPlugin::dateTime(m_caCertificate->notAfter().toSecsSinceEpoch()));
+		}
+	}
 	const auto state = authority.state();
-	if (caCertificate.has_value() == false || state.has_value() == false)
+	if (m_caCertificate.has_value() == false || state.has_value() == false)
 	{
 		m_alarms->setText(tr("The certificate authority can't be read: %1").arg(authority.lastError()));
 		PkiAuthorityUi::setWarningStyle(m_alarms, true);
 		m_alarms->show();
 		return;
 	}
-
-	m_caSubject->setText(caCertificate->subject());
-	m_caFingerprint->setText(caCertificate->spkiFingerprint());
-	m_caValidUntil->setText(PkiAuthorityPlugin::dateTime(caCertificate->notAfter().toSecsSinceEpoch()));
 	m_backupVerified->setText(state->caBackupVerifiedAt > 0 ?
 								  tr("yes, %1").arg(PkiAuthorityPlugin::dateTime(state->caBackupVerifiedAt)) :
 								  tr("no"));
 	if (state->caBackupVerifiedAt > 0)
 	{
-		m_backupVerified->setStyleSheet({});
+		if (m_backupVerified->styleSheet().isEmpty() == false)
+		{
+			m_backupVerified->setStyleSheet({});
+		}
 	}
 	else
 	{
@@ -214,8 +222,15 @@ void CertificateAuthorityTab::createNoCaWidgets()
 	setUpButton->setEnabled(reason->text().isEmpty());
 	reason->setVisible(reason->text().isEmpty() == false);
 
+	auto restoreButton = new QPushButton(tr("Restore CA from backup…"), this);
+	restoreButton->setObjectName(QStringLiteral("restoreBackupButton"));
+	restoreButton->setIcon(QIcon::fromTheme(QStringLiteral("document-open")));
+	restoreButton->setEnabled(setUpButton->isEnabled());
+	connect(restoreButton, &QPushButton::clicked, this, qOverload<>(&CertificateAuthorityTab::restoreBackup));
+
 	auto buttonLayout = new QHBoxLayout;
 	buttonLayout->addWidget(setUpButton);
+	buttonLayout->addWidget(restoreButton);
 	buttonLayout->addStretch();
 	layout->addLayout(buttonLayout);
 	layout->addWidget(reason);
@@ -362,6 +377,117 @@ void CertificateAuthorityTab::setUpTrust()
 		// deletes this tab: nothing may follow
 		QMetaObject::invokeMethod(this, m_callbacks.caStateChanged, Qt::QueuedConnection);
 	}
+}
+
+
+
+void CertificateAuthorityTab::restoreBackup()
+{
+	// saving the restored CA's configuration would save them along (Q8)
+	if (m_callbacks.applyPendingChanges && m_callbacks.applyPendingChanges() == false)
+	{
+		return;
+	}
+
+	QDialog dialog(this);
+	dialog.setWindowTitle(tr("Restore CA from backup"));
+	auto layout = new QVBoxLayout(&dialog);
+	auto explanation = new QLabel(tr("Makes this computer the certificate authority again, e.g. after a reinstallation "
+									 "or on a new computer. Use a backup written by the trust setup or by \"Export "
+									 "CA key backup\" and its passphrase."),
+								  &dialog);
+	explanation->setWordWrap(true);
+	layout->addWidget(explanation);
+
+	auto form = new QFormLayout;
+	auto fileName = new QLineEdit(&dialog);
+	fileName->setObjectName(QStringLiteral("backupFileLineEdit"));
+	// room for a full path (e.g. on a USB stick)
+	fileName->setMinimumWidth(fileName->fontMetrics().averageCharWidth() * 50);
+	auto browse = new QPushButton(tr("Browse…"), &dialog);
+	auto fileLayout = new QHBoxLayout;
+	fileLayout->addWidget(fileName);
+	fileLayout->addWidget(browse);
+	form->addRow(tr("Backup file"), fileLayout);
+	auto passphrase = new QLineEdit(&dialog);
+	passphrase->setObjectName(QStringLiteral("backupPassphraseLineEdit"));
+	passphrase->setEchoMode(QLineEdit::Password);
+	form->addRow(tr("Passphrase"), passphrase);
+	layout->addLayout(form);
+
+	auto buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+	buttons->button(QDialogButtonBox::Ok)->setText(tr("Restore"));
+	layout->addWidget(buttons);
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	connect(browse, &QPushButton::clicked, &dialog, [&dialog, fileName]() {
+		const auto selected = QFileDialog::getOpenFileName(&dialog, tr("Restore CA from backup"), fileName->text(),
+														   tr("CA key backups (*.json);;All files (*)"));
+		if (selected.isEmpty() == false)
+		{
+			fileName->setText(selected);
+		}
+	});
+	const auto updateButtons = [=]() {
+		buttons->button(QDialogButtonBox::Ok)->setEnabled(fileName->text().isEmpty() == false && passphrase->text().isEmpty() == false);
+	};
+	connect(fileName, &QLineEdit::textChanged, &dialog, updateButtons);
+	connect(passphrase, &QLineEdit::textChanged, &dialog, updateButtons);
+	updateButtons();
+	dialog.setMinimumWidth(dialog.sizeHint().width());
+	dialog.resize(dialog.fontMetrics().averageCharWidth() * 80, dialog.sizeHint().height());
+
+	const auto accepted = dialog.exec() == QDialog::Accepted;
+	auto utf8 = passphrase->text().toUtf8();
+	const auto buffer = Veyon::Crypto::SecureBuffer::fromByteArray(utf8);
+	utf8.fill(0);
+	passphrase->clear();
+
+	if (accepted && restoreBackup(fileName->text(), buffer) && m_callbacks.caStateChanged)
+	{
+		// deletes this tab: nothing may follow
+		QMetaObject::invokeMethod(this, m_callbacks.caStateChanged, Qt::QueuedConnection);
+	}
+}
+
+
+
+bool CertificateAuthorityTab::restoreBackup(const QString& fileName, const Veyon::Crypto::SecureBuffer& passphrase)
+{
+	auto& operations = m_plugin.operations();
+
+	QApplication::setOverrideCursor(Qt::WaitCursor);
+	const auto restored = operations.restoreCaBackup(fileName, passphrase);
+	QApplication::restoreOverrideCursor();
+	const auto& result = restored.result;
+
+	if (restored.imported == false)
+	{
+		PkiAuthorityUi::message(this, QMessageBox::Critical, tr("Restore CA from backup"), result.error);
+		return false;
+	}
+
+	QStringList text{tr("The certificate authority has been restored.")};
+	if (restored.issueLogIncomplete)
+	{
+		text.append(tr("The backup contains no issue log: renewals of earlier certificates need approval."));
+	}
+	if (result.isOk())
+	{
+		text.append(tr("Enrollment address: %1\nIf this computer has a new name or address, change it "
+					   "(\"veyon-cli config set TLS/Enrollment/Url\") and distribute a new trust bundle.")
+						.arg(VeyonCore::config().tlsEnrollmentUrl()));
+	}
+	else
+	{
+		// restored, only the configuration failed (Q1: never removed again)
+		text.append(tr("The configuration could not be saved: %1").arg(result.error));
+		text.append(PkiAuthorityOperations::configurationRecoveryHint(result, QStringLiteral("veyon-cli tls ca import-key")));
+	}
+	PkiAuthorityUi::message(this, result.isOk() ? QMessageBox::Information : QMessageBox::Warning,
+							tr("Restore CA from backup"), text.join(QStringLiteral("\n\n")));
+
+	return true;
 }
 
 

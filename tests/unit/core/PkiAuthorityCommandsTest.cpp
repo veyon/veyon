@@ -48,18 +48,33 @@ private:
 	int m_configurationWrites = 0;
 	QList<QStringList> m_revokedSerialsWrites;
 	bool m_writable = true;
+	bool m_failConfigurationWrites = false;
+	bool m_failConfigurationApply = false;
 
 	std::unique_ptr<PkiAuthorityPlugin> plugin()
 	{
 		auto plugin = std::make_unique<PkiAuthorityPlugin>([this]() { return m_now; });
 		auto& operations = plugin->operations();
-		operations.setConfigurationWriter([this](QString&) {
+		operations.setConfigurationWriter([this](QString& errorString) {
+			if (m_failConfigurationWrites)
+			{
+				errorString = QStringLiteral("not writable");
+				return PkiAuthorityOperations::WriteResult::Failed;
+			}
+			if (m_failConfigurationApply)
+			{
+				errorString = QStringLiteral("firewall");
+				return PkiAuthorityOperations::WriteResult::SavedNotApplied;
+			}
 			++m_configurationWrites;
 			return PkiAuthorityOperations::WriteResult::Written;
 		});
 		operations.setRevokedSerialsWriter([this](const QStringList& serials, QString&) {
 			m_revokedSerialsWrites.append(serials);
 			return PkiAuthorityOperations::WriteResult::Written;
+		});
+		operations.setRevokedSerialsReader([this]() {
+			return std::optional<QStringList>(m_revokedSerialsWrites.isEmpty() ? QStringList{} : m_revokedSerialsWrites.constLast());
 		});
 		operations.setConfigurationWritableCheck([this]() { return m_writable; });
 		plugin->setPassphraseReader([](const QString&, bool) {
@@ -122,6 +137,8 @@ private Q_SLOTS:
 		m_configurationWrites = 0;
 		m_revokedSerialsWrites.clear();
 		m_writable = true;
+		m_failConfigurationWrites = false;
+		m_failConfigurationApply = false;
 
 		// defaults only, never saved; no TLS listener, so no local certificate is issued
 		VeyonCore::config().clear();
@@ -271,6 +288,49 @@ private Q_SLOTS:
 
 		QCOMPARE(authority->handle_ca({QStringLiteral("show")}), RunResult::NoResult);
 		QVERIFY(authority->localAuthority() != nullptr);
+	}
+
+	// the configuration could not be saved: the same command again completes it (keeps CA and backup)
+	void createCaCompletesConfiguration()
+	{
+		const auto authority = plugin();
+		const QStringList arguments{QStringLiteral("create"), QStringLiteral("--name"), QStringLiteral("Test School"),
+									QStringLiteral("--backup"), path(QStringLiteral("ca-backup.json")),
+									QStringLiteral("--url"), QLatin1String(EnrollmentUrl)};
+		m_failConfigurationWrites = true;
+		QCOMPARE(authority->handle_ca(arguments), RunResult::Failed);
+		QCOMPARE(PkiAuthority::isCaHost(), std::optional<bool>(true));
+		const auto caCertificate = authority->operations().authority().caCertificate();
+		QVERIFY(caCertificate.has_value());
+		const auto backup = QFileInfo(path(QStringLiteral("ca-backup.json"))).lastModified();
+
+		// a new process: nothing of the configuration has been saved
+		VeyonCore::config().setTlsCaCertificate({});
+		VeyonCore::config().setTlsEnrollmentUrl({});
+		QVERIFY(authority->operations().isCaHostConfigured() == false);
+
+		m_failConfigurationWrites = false;
+		QCOMPARE(authority->handle_ca(arguments), RunResult::Successful);
+		QCOMPARE(m_configurationWrites, 1);
+		QCOMPARE(VeyonCore::config().tlsEnrollmentUrl(), QLatin1String(EnrollmentUrl));
+		QCOMPARE(VeyonCore::config().tlsCaCertificate(), QString::fromUtf8(caCertificate->toPem()));
+		QCOMPARE(authority->operations().authority().caCertificate(), caCertificate);
+		QCOMPARE(QFileInfo(path(QStringLiteral("ca-backup.json"))).lastModified(), backup);
+		QVERIFY(authority->operations().isCaHostConfigured());
+
+		// complete now: a further run is refused as before
+		QCOMPARE(authority->handle_ca(arguments), RunResult::Failed);
+
+		// the recovery hint follows what failed: not saved (run again) or saved, not applied
+		m_failConfigurationWrites = true;
+		const auto notSaved = authority->operations().configureCaHost(QLatin1String(EnrollmentUrl));
+		QVERIFY(notSaved.isOk() == false && notSaved.saved == false);
+		m_failConfigurationWrites = false;
+		m_failConfigurationApply = true;
+		const auto notApplied = authority->operations().configureCaHost(QLatin1String(EnrollmentUrl));
+		QVERIFY(notApplied.isOk() == false && notApplied.saved);
+		QVERIFY(PkiAuthorityOperations::configurationRecoveryHint(notSaved, QStringLiteral("cmd")).contains(QStringLiteral("\"cmd\"")));
+		QVERIFY(PkiAuthorityOperations::configurationRecoveryHint(notApplied, QStringLiteral("cmd")).contains(QStringLiteral("cmd")) == false);
 	}
 
 	void createCaWithApprovePolicy()
@@ -451,10 +511,15 @@ private Q_SLOTS:
 		{
 			printedSerial.insert(i, QLatin1Char(':'));
 		}
+		// a serial added on the configurator page, not applied yet: stays pending, never saved along
+		const auto pendingSerial = QStringLiteral("0abcdef1");
+		VeyonCore::config().setTlsRevokedSerials({serial1, pendingSerial});
 		QCOMPARE(authority->handle_revoke({printedSerial}), RunResult::Successful);
 		QCOMPARE(m_revokedSerialsWrites.size(), 2);
+		QCOMPARE(m_revokedSerialsWrites.constLast(), (QStringList{serial1, serial2}));
 		QVERIFY(VeyonCore::config().tlsRevokedSerials().contains(serial1));
 		QVERIFY(VeyonCore::config().tlsRevokedSerials().contains(serial2));
+		QVERIFY(VeyonCore::config().tlsRevokedSerials().contains(pendingSerial));
 
 		// again: nothing new, nothing written
 		QCOMPARE(authority->handle_revoke({serial2}), RunResult::Successful);
@@ -505,9 +570,22 @@ private Q_SLOTS:
 		QCOMPARE(restored->handle_ca({QStringLiteral("import-key"), backupFile}), RunResult::Failed);
 		QCOMPARE(PkiAuthority::isCaHost(), std::optional<bool>(false));
 
+		// a reinstalled computer: the configuration is completed after the import
+		VeyonCore::config().setTlsCaCertificate({});
+		VeyonCore::config().setTlsEnrollmentUrl({});
+		m_failConfigurationWrites = true;
 		const auto restoredWithPassphrase = plugin();
-		QCOMPARE(restoredWithPassphrase->handle_ca({QStringLiteral("import-key"), backupFile}), RunResult::Successful);
+		QCOMPARE(restoredWithPassphrase->handle_ca({QStringLiteral("import-key"), backupFile}), RunResult::Failed);
 		QCOMPARE(PkiAuthority::isCaHost(), std::optional<bool>(true));
+		// a new process (nothing saved): the same command again completes it without importing
+		VeyonCore::config().setTlsCaCertificate({});
+		VeyonCore::config().setTlsEnrollmentUrl({});
+		m_failConfigurationWrites = false;
+		QCOMPARE(restoredWithPassphrase->handle_ca({QStringLiteral("import-key"), backupFile}), RunResult::Successful);
+		QVERIFY(restoredWithPassphrase->operations().isCaHostConfigured());
+		QCOMPARE(VeyonCore::config().tlsCaCertificate(), QString::fromUtf8(caCertificate->toPem()));
+		QCOMPARE(VeyonCore::config().tlsEnrollmentUrl(),
+				 TrustBundle::normalizedEnrollmentUrl(PkiAuthorityOperations::defaultEnrollmentUrl()));
 		QCOMPARE(restoredWithPassphrase->operations().authority().caCertificate(), caCertificate);
 		QCOMPARE(restoredWithPassphrase->operations().authority().issueLog()->entries().size(), 1);
 

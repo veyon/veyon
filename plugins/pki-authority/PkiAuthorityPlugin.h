@@ -152,6 +152,7 @@ private:
 	RunResult checked(const PkiAuthorityOperations::Result& check);
 
 	RunResult createCa(const QStringList& arguments);
+	RunResult issueLocalCertificateAfterCreation();
 	RunResult showCa();
 	RunResult exportCaKey(const QStringList& arguments);
 	RunResult importCaKey(const QStringList& arguments);
