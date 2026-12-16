@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QElapsedTimer>
 #include <QNetworkInterface>
 
 #include "ConstantTime.h"
@@ -40,12 +41,24 @@ QStringList addressStrings(const QList<QHostAddress>& addresses)
 
 
 PkiEnrollmentHandler::PkiEnrollmentHandler(PkiAuthority& authority, PkiNameResolver& resolver, const Settings& settings,
-										   const Clock& clock) :
+										   const Clock& clock, const MonotonicClock& monotonicClock) :
 	m_authority(authority),
 	m_resolver(resolver),
 	m_settings(settings),
-	m_clock(clock)
+	m_clock(clock),
+	m_monotonicClock(monotonicClock)
 {
+	if (m_monotonicClock == nullptr)
+	{
+		m_monotonicClock = []() {
+			static const QElapsedTimer timer = []() {
+				QElapsedTimer started;
+				started.start();
+				return started;
+			}();
+			return timer.elapsed();
+		};
+	}
 }
 
 
@@ -407,7 +420,7 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::challenge(const QHostAddres
 	// per address and per prefix
 	const auto keys = limitKeys(source);
 	const auto& sourceText = keys.address;
-	const auto currentTime = now();
+	const auto currentTime = monotonicNow();
 
 	m_nonces.erase(std::remove_if(m_nonces.begin(), m_nonces.end(),
 								  [currentTime](const Nonce& nonce) { return nonce.expiresAt <= currentTime; }),
@@ -470,7 +483,7 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 	{
 		return renewDenied({}, QStringLiteral("unknown nonce"), sourceText, RenewDenial::Unverified);
 	}
-	const auto nonceExpired = nonce->expiresAt <= currentTime;
+	const auto nonceExpired = nonce->expiresAt <= monotonicNow();
 	m_nonces.erase(nonce);
 	if (nonceExpired)
 	{
@@ -856,6 +869,13 @@ qint64 PkiEnrollmentHandler::now() const
 
 
 
+qint64 PkiEnrollmentHandler::monotonicNow() const
+{
+	return m_monotonicClock() / 1000;
+}
+
+
+
 PkiEnrollmentHandler::Response PkiEnrollmentHandler::issuance(const Protocol::IssuanceResponse& response, Endpoint endpoint)
 {
 	return {200, response.toJson(endpoint)};
@@ -980,7 +1000,7 @@ bool PkiEnrollmentHandler::hasRoom(EventTable& table, const QString& key, qint64
 
 bool PkiEnrollmentHandler::isEnrollmentRateExceeded(const LimitKeys& keys)
 {
-	const auto currentTime = now();
+	const auto currentTime = monotonicNow();
 	const auto since = currentTime - HourSeconds;
 
 	if (hasRoom(m_enrollments, keys.address, since, MaximumEnrollmentsPerSourcePerHour, MaximumTrackedSources) == false ||
@@ -1017,7 +1037,7 @@ void PkiEnrollmentHandler::uncountEnrollment(const LimitKeys& keys)
 
 bool PkiEnrollmentHandler::isAutomaticIssuanceAllowed(const LimitKeys& keys)
 {
-	const auto since = now() - DaySeconds;
+	const auto since = monotonicNow() - DaySeconds;
 
 	prune(m_automaticIssuances, since);
 	if (int(m_automaticIssuances.size()) >= MaximumAutomaticIssuancesPerDay)
@@ -1043,7 +1063,7 @@ bool PkiEnrollmentHandler::isAutomaticIssuanceAllowed(const LimitKeys& keys)
 
 void PkiEnrollmentHandler::recordAutomaticIssuance(const LimitKeys& keys)
 {
-	const auto currentTime = now();
+	const auto currentTime = monotonicNow();
 	m_automaticIssuances.push_back(currentTime);
 	m_automaticIssuancesPerSource[keys.address].push_back(currentTime);
 	if (keys.prefix.isEmpty() == false)
@@ -1136,7 +1156,7 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renewDenied(const QString& 
 void PkiEnrollmentHandler::raiseKeyTheftAlarm(const PkiIssueLogEntry& entry, const QString& currentSerial,
 											  const QHostAddress& source)
 {
-	const auto currentTime = now();
+	const auto currentTime = monotonicNow();
 	const auto names = entry.dnsNames + entry.ipAddresses;
 
 	auto throttle = m_keyTheftAlarmThrottles.find(entry.serial);

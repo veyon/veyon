@@ -88,6 +88,7 @@ class PkiEnrollmentServerTest : public QObject
 private:
 	MemorySecretStorage m_storage;
 	QDateTime m_now;
+	qint64 m_monotonicOffset = 0;
 	FakeResolver m_resolver;
 	PkiEnrollmentHandler::Settings m_settings;
 
@@ -99,6 +100,12 @@ private:
 	PkiEnrollmentHandler::Clock clock()
 	{
 		return [this]() { return m_now; };
+	}
+
+	// follows m_now unless m_monotonicOffset compensates a change of the clock (ms)
+	PkiEnrollmentHandler::MonotonicClock monotonicClock()
+	{
+		return [this]() { return m_now.toMSecsSinceEpoch() + m_monotonicOffset; };
 	}
 
 	static QHostAddress address(const char* text)
@@ -350,6 +357,7 @@ private Q_SLOTS:
 		m_storage.m_failWrites = false;
 		SecretStore::setTestBackend(&m_storage, VeyonCore::InitializationFlag::SecretStore);
 		m_now = QDateTime::fromSecsSinceEpoch(1798761600).toUTC();
+		m_monotonicOffset = 0;
 		m_resolver = FakeResolver{};
 		m_settings = {};
 		// 10.0.0.254 is the CA host; the HTTPS tests connect through loopback
@@ -748,7 +756,7 @@ private Q_SLOTS:
 	{
 		setupCa(PkiState::Policy::Approve);
 		auto pki = authority();
-		PkiEnrollmentHandler statusHandler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler statusHandler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto response = statusHandler.status();
 		QCOMPARE(response.status, 200);
 		const auto object = Protocol::parseJsonObject(response.body, Protocol::MaximumResponseBodySize);
@@ -762,7 +770,7 @@ private Q_SLOTS:
 	{
 		setupCa();
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto source = address("10.0.0.5");
 		const auto validToken = token();
 
@@ -787,7 +795,7 @@ private Q_SLOTS:
 	{
 		setupCa();
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 
 		const auto response = handler.enroll(enrollBody("a.b.c", QStringLiteral("pc01"), newKey().csr), address("10.0.0.5"));
 		QCOMPARE(response.status, 401);
@@ -810,7 +818,7 @@ private Q_SLOTS:
 		setupCa(PkiState::Policy::Auto);
 		m_resolver.addHost(QStringLiteral("ca-display-name"), QStringLiteral("10.0.0.254"));
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 
 		auto response = handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.254"));
 		QCOMPARE(response.status, 403);
@@ -844,7 +852,7 @@ private Q_SLOTS:
 		setupCa(PkiState::Policy::Auto);
 		const auto validToken = token();
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 
 		QVERIFY(pki.updateState([](PkiState& state) {
 			state.policy = PkiState::Policy::Closed;
@@ -870,7 +878,7 @@ private Q_SLOTS:
 		setupCa(PkiState::Policy::Auto);
 		addKnownHost();
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto key = newKey();
 		const auto body = enrollBody(token(), QStringLiteral("pc01"), key.csr);
 
@@ -918,7 +926,7 @@ private Q_SLOTS:
 	{
 		setupCa(PkiState::Policy::Auto);
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto key = newKey();
 		const auto body = enrollBody(token(), QStringLiteral("pc09.school.example"), key.csr);
 
@@ -963,7 +971,7 @@ private Q_SLOTS:
 		auto pki = authority();
 		auto settings = m_settings;
 		settings.suggestSourceAddressForUnknownHosts = true;
-		PkiEnrollmentHandler handler(pki, m_resolver, settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, settings, clock(), monotonicClock());
 
 		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc09"), newKey().csr),
 													  address("::ffff:10.0.0.9")),
@@ -985,7 +993,7 @@ private Q_SLOTS:
 		setupCa(PkiState::Policy::Approve);
 		addKnownHost();
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 
 		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
 									   Protocol::Endpoint::Enroll);
@@ -1005,7 +1013,7 @@ private Q_SLOTS:
 		setupCa(PkiState::Policy::Approve);
 		addKnownHost();
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto key = newKey();
 
 		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), key.csr), address("10.0.0.5")),
@@ -1034,14 +1042,14 @@ private Q_SLOTS:
 		const auto key = newKey();
 		std::optional<Protocol::IssuanceResponse> response;
 		{
-			PkiEnrollmentHandler handler(pki, m_resolver, settings, clock());
+			PkiEnrollmentHandler handler(pki, m_resolver, settings, clock(), monotonicClock());
 			response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), key.csr), address("10.0.0.5")),
 								Protocol::Endpoint::Enroll);
 			QCOMPARE(response->state, Protocol::State::Issued);
 		}
 		const auto serial = pki.issueLog()->entries().constLast().serial;
 		settings.configuredRevokedSerials = QStringList{serial.toUpper()};
-		PkiEnrollmentHandler handler(pki, m_resolver, settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, settings, clock(), monotonicClock());
 		QCOMPARE(issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), key.csr), address("10.0.0.5")),
 						  Protocol::Endpoint::Enroll)
 					 ->state,
@@ -1052,7 +1060,7 @@ private Q_SLOTS:
 	{
 		setupCa(PkiState::Policy::Approve);
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
 									   Protocol::Endpoint::Enroll);
 		m_now = m_now.addSecs(PkiRequestStore::PendingLifetimeSeconds + 1);
@@ -1070,7 +1078,7 @@ private Q_SLOTS:
 		QVERIFY(old.has_value());
 
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
 									   Protocol::Endpoint::Enroll);
 		QCOMPARE(response->state, Protocol::State::Pending);
@@ -1100,7 +1108,7 @@ private Q_SLOTS:
 		auto pki = authority();
 		QVERIFY(pki.addPreApproval(QStringLiteral("pc01.school.example"), QStringLiteral("admin")));
 
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 
 		// not for an unknown host claiming the name
 		auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01.school.example"), newKey().csr),
@@ -1129,7 +1137,7 @@ private Q_SLOTS:
 		m_resolver.addHost(QStringLiteral("pc03"), QStringLiteral("pc03.school.example"));
 		m_resolver.dns.insert(QStringLiteral("pc03.school.example"), {address("10.0.0.7")});
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto key = newKey();
 		const auto body = enrollBody(token(), QStringLiteral("pc01"), key.csr);
 
@@ -1188,7 +1196,7 @@ private Q_SLOTS:
 		QVERIFY(issueFor(*key, {QStringLiteral("pc01.school.example")}).has_value());
 
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto csr = CertificateRequest::create(*key, QStringLiteral("x"));
 		const auto response = issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc02"), *csr), address("10.0.0.6")),
 									   Protocol::Endpoint::Enroll);
@@ -1200,7 +1208,7 @@ private Q_SLOTS:
 	{
 		setupCa(PkiState::Policy::Approve);
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto validToken = token();
 
 		// pending requests per source
@@ -1243,7 +1251,7 @@ private Q_SLOTS:
 
 		setupCa(PkiState::Policy::Approve);
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto validToken = token();
 		const auto prefixAddress = [](int index, const char* prefix = "2001:db8:1:2::") {
 			return QHostAddress(QLatin1String(prefix) + QString::number(index + 1, 16));
@@ -1299,11 +1307,54 @@ private Q_SLOTS:
 				64 * PkiEnrollmentHandler::MaximumAutomaticIssuancesPerSourcePerDay);
 	}
 
+	// the limits kept in memory follow a monotonic clock: setting the clock forward lifts none of
+	// them, and doesn't expire a nonce either
+	void limitsFollowMonotonicClock()
+	{
+		setupCa(PkiState::Policy::Approve);
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
+		m_now = dueTime(current->certificate);
+		auto pki = authority();
+		QVERIFY(pki.openEnrollmentWindow(Day).has_value());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		const auto validToken = token();
+		const auto setClockForward = [this](qint64 seconds) {
+			m_now = m_now.addSecs(seconds);
+			m_monotonicOffset -= seconds * 1000;
+		};
+
+		for (int i = 0; i < PkiEnrollmentHandler::MaximumEnrollmentsPerSourcePerHour; ++i)
+		{
+			(void)handler.enroll(enrollBody(validToken, QStringLiteral("pc%1").arg(i + 10), newKey().csr), address("10.0.0.5"));
+		}
+		const auto renewalNonce = nonce(handler, address("10.0.0.6"));
+		for (int i = 1; i < PkiEnrollmentHandler::MaximumNoncesPerSource; ++i)
+		{
+			QCOMPARE(handler.challenge(address("10.0.0.6")).status, 200);
+		}
+
+		setClockForward(PkiEnrollmentHandler::HourSeconds + 1);
+		auto response = handler.enroll(enrollBody(token(), QStringLiteral("pcx"), newKey().csr), address("10.0.0.5"));
+		QCOMPARE(response.status, 429);
+		QVERIFY(response.body.contains("pending") == false);
+		QCOMPARE(handler.challenge(address("10.0.0.6")).status, 429);
+		QCOMPARE(issuance(handler.renew(renewBody(renewalNonce, current->certificate, *currentKey, newKey().csr), address("10.0.0.6")),
+						  Protocol::Endpoint::Renew)
+					 ->state,
+				 Protocol::State::Issued);
+
+		// an hour of the monotonic clock
+		m_monotonicOffset += (PkiEnrollmentHandler::HourSeconds + 1) * 1000;
+		QVERIFY(pki.denyRequest(1, QStringLiteral("admin")));
+		QCOMPARE(handler.enroll(enrollBody(token(), QStringLiteral("pcy"), newKey().csr), address("10.0.0.5")).status, 200);
+	}
+
 	void enrollAutomaticIssuanceLimit()
 	{
 		setupCa(PkiState::Policy::Auto);
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto validToken = token();
 
 		// several known hosts behind one address (NAT): only 4 automatic issuances per day
@@ -1335,7 +1386,7 @@ private Q_SLOTS:
 		setupCa(PkiState::Policy::Auto);
 		addKnownHost();
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto body = enrollBody(token(), QStringLiteral("pc01"), newKey().csr);
 
 		m_resolver.directoryAvailable = false;
@@ -1356,7 +1407,7 @@ private Q_SLOTS:
 		addKnownHost();
 		auto pki = authority();
 		QVERIFY(pki.addPreApproval(QStringLiteral("pc01.school.example"), QStringLiteral("admin")));
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 
 		m_storage.m_failWrites = true;
 		QVERIFY(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")).status != 200 ||
@@ -1381,7 +1432,7 @@ private Q_SLOTS:
 		m_now = dueTime(current->certificate);
 
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto next = newKey();
 		const auto body = renewBody(nonce(handler, address("10.0.0.5")), current->certificate, *currentKey, next.csr);
 
@@ -1476,7 +1527,7 @@ private Q_SLOTS:
 		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")}, {address("10.0.0.5")});
 		m_now = dueTime(current->certificate);
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate,
 															   *currentKey, newKey().csr),
 													 address("10.0.0.5")),
@@ -1523,7 +1574,7 @@ private Q_SLOTS:
 					PkiEnrollmentClient::renewalTime(shortLived->certificate, renewBeforeDays).toSecsSinceEpoch());
 		}
 
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto earliest = dueTime(certificate);
 		for (const auto& time : {m_now, earliest.addSecs(-1)})
 		{
@@ -1550,7 +1601,7 @@ private Q_SLOTS:
 		auto currentKey = *PrivateKey::generate(KeyAlgorithm::EcP256);
 		auto current = issueFor(currentKey, {QStringLiteral("pc01.school.example")})->certificate;
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 
 		for (int i = 0; i < 50; ++i)
 		{
@@ -1617,7 +1668,7 @@ private Q_SLOTS:
 		m_now = issueTime;
 
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto refused = renewWithNewKey(handler, current->certificate, *currentKey).first;
 		QCOMPARE(refused.status, 429);
 		// 10 days, limited to the maximum of the protocol
@@ -1649,7 +1700,7 @@ private Q_SLOTS:
 		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
 		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		const auto source = address("10.0.0.5");
 		// backs off only for failed proofs (forged certificate, wrong key)
 		const auto denied = [&](const QByteArray& body, bool proofFailed = false) {
@@ -1709,7 +1760,7 @@ private Q_SLOTS:
 		QVERIFY(m_storage.writeSecret(QLatin1String(PkiAuthority::IssueLogSecret),
 									  Veyon::Crypto::SecureBuffer::fromByteArray(PkiIssueLog{}.toJson())));
 
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		auto response = issuance(handler.renew(renewBody(nonce(handler, address("10.0.0.5")), current->certificate,
 														 *currentKey, newKey().csr),
 											   address("10.0.0.5")),
@@ -1767,7 +1818,7 @@ private Q_SLOTS:
 	{
 		setupCa(PkiState::Policy::Approve);
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		QCOMPARE(issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc09"), newKey().csr), address("10.0.0.9")),
 						  Protocol::Endpoint::Enroll)
 					 ->state,
@@ -1785,7 +1836,7 @@ private Q_SLOTS:
 		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")});
 		m_now = dueTime(current->certificate);
 		auto pki = authority();
-		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
 		QSet<QByteArray> nonces;
 		for (int i = 0; i < PkiEnrollmentHandler::MaximumNoncesPerSource; ++i)
 		{
