@@ -209,6 +209,21 @@ QObject* PluginManager::loadPluginInstance(QPluginLoader& pluginLoader)
 
 
 
+bool PluginManager::isLoadableInComponent(const QString& fileName, std::optional<VeyonCore::Component> component)
+{
+	// file name without directory and suffix, e.g. "pki-authority" for pki-authority.dll
+	const auto baseName = fileName.section(QLatin1Char('/'), -1).section(QLatin1Char('\\'), -1).section(QLatin1Char('.'), 0, 0);
+	if (baseName.compare(QLatin1String("pki-authority"), Qt::CaseInsensitive) == 0)
+	{
+		return component.has_value() &&
+			(*component == VeyonCore::Component::CLI || *component == VeyonCore::Component::Configurator);
+	}
+
+	return true;
+}
+
+
+
 QString PluginManager::buildVersion()
 {
 	return QVersionNumber(VEYON_VERSION_MAJOR, VEYON_VERSION_MINOR, VEYON_VERSION_PATCH).toString();
@@ -346,6 +361,16 @@ void PluginManager::loadPlugins(const QString& nameFilter)
 			if (m_noDebugMessages == false)
 			{
 				vDebug() << "ignoring obsolete platform plugin" << fileInfo.filePath();
+			}
+			continue;
+		}
+
+		const auto component = VeyonCore::instance() ? std::optional(VeyonCore::component()) : std::nullopt;
+		if (isLoadableInComponent(fileName, component) == false)
+		{
+			if (m_noDebugMessages == false)
+			{
+				vDebug() << "not loading plugin" << fileInfo.filePath() << "in this component";
 			}
 			continue;
 		}

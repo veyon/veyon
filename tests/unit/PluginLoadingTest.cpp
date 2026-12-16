@@ -74,6 +74,44 @@ private Q_SLOTS:
 		qInstallMessageHandler(m_previousMessageHandler);
 	}
 
+	// capability boundary (06-pki.md §1): the authority plugin is loaded by veyon-cli and
+	// veyon-configurator only, decided by file name before the library is loaded
+	void authorityPluginOnlyInCliAndConfigurator_data()
+	{
+		QTest::addColumn<QString>("fileName");
+
+		QTest::newRow("linux") << QStringLiteral("pki-authority.so");
+		QTest::newRow("windows") << QStringLiteral("pki-authority.dll");
+		QTest::newRow("macos") << QStringLiteral("pki-authority.dylib");
+		QTest::newRow("path") << QStringLiteral("/usr/lib/veyon/pki-authority.so");
+		QTest::newRow("windows path") << QStringLiteral("C:\\Program Files\\Veyon\\plugins\\PKI-Authority.DLL");
+	}
+
+	void authorityPluginOnlyInCliAndConfigurator()
+	{
+		QFETCH(QString, fileName);
+
+		using Component = VeyonCore::Component;
+		QVERIFY(PluginManager::isLoadableInComponent(fileName, Component::CLI));
+		QVERIFY(PluginManager::isLoadableInComponent(fileName, Component::Configurator));
+		for (const auto component : {Component::Service, Component::Server, Component::Worker, Component::Master,
+									 Component::AuthHelper, Component::CaptureHelper})
+		{
+			QVERIFY(PluginManager::isLoadableInComponent(fileName, component) == false);
+		}
+		QVERIFY(PluginManager::isLoadableInComponent(fileName, std::nullopt) == false);
+	}
+
+	void otherPluginsInEveryComponent()
+	{
+		for (const auto& fileName : {QStringLiteral("pki.so"), QStringLiteral("pki-authority-extra.so"),
+									 QStringLiteral("authkeys.dll")})
+		{
+			QVERIFY(PluginManager::isLoadableInComponent(fileName, VeyonCore::Component::Master));
+			QVERIFY(PluginManager::isLoadableInComponent(fileName, std::nullopt));
+		}
+	}
+
 	void buildVersionIsMajorMinorPatch()
 	{
 		const auto version = QVersionNumber::fromString(PluginManager::buildVersion());
