@@ -33,11 +33,23 @@ struct PkiState
 	// set when the CA key was restored without an issue log (06-pki.md §11.1): renewals of serials
 	// missing from the log can't be checked against it (WP11d treats them as `replace`), 0 = complete
 	qint64 issueLogIncompleteSince = 0;
+	// new members: extend operator==, parse() and toJson()
 
 	[[nodiscard]] static std::optional<PkiState> parse(Veyon::Crypto::ByteView json);
 	QByteArray toJson() const;
 
 	static QString policyName(Policy policy);
 
-	bool operator==(const PkiState& other) const = default;
+	// spelled out instead of defaulted: GCC 8 (RHEL 8, Qt 5 builds) has no defaulted comparisons
+	bool operator==(const PkiState& other) const
+	{
+		return policy == other.policy && openUntil == other.openUntil && tokenGeneration == other.tokenGeneration &&
+			caBackupVerifiedAt == other.caBackupVerifiedAt &&
+			issueLogIncompleteSince == other.issueLogIncompleteSince;
+	}
+
+	bool operator!=(const PkiState& other) const
+	{
+		return (*this == other) == false;
+	}
 };
