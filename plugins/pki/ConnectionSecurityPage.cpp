@@ -446,36 +446,7 @@ void ConnectionSecurityPage::runCheck()
 	const auto& configuration = VeyonCore::config();
 	updateStatus(true);
 
-	QList<QPair<Level, QString>> results;
-	const auto addRow = [&results](const QString& title, const ConnectionSecurityStatus::Row& row) {
-		results.append({row.level, QStringLiteral("%1 %2").arg(title, row.text)});
-	};
-
-	const auto hostCertificate = ConnectionSecurityStatus::hostCertificate(configuration, m_hostCertificateStatus);
-	addRow(tr("Host certificate:"), hostCertificate.state);
-	if (m_hostCertificateStatus.keyChecked == false && m_hostCertificateStatus.error != TlsHostCredentials::Error::MissingCertificate)
-	{
-		results.append({Level::Warning, tr("The host key could not be checked (requires administrator privileges).")});
-	}
-	addRow(tr("Incoming connections:"), ConnectionSecurityStatus::serverMode(configuration));
-	addRow(tr("Outgoing connections:"), ConnectionSecurityStatus::clientMode(configuration));
-	addRow(tr("Trust anchors:"), ConnectionSecurityStatus::trustAnchors(configuration));
-	addRow(tr("Pinned server keys:"), ConnectionSecurityStatus::pins(configuration));
-
-	// the same condition as the warning of the Settings tab, and only where Logon passwords are sent at all
-	const auto credentialPolicy = TlsConfiguration::credentialPolicy(configuration);
-	if (configuration.authenticationMethod() == VeyonCore::AuthenticationMethod::LogonAuthentication &&
-		(credentialPolicy == VeyonCore::TlsCredentialPolicy::Always ||
-		 (credentialPolicy == VeyonCore::TlsCredentialPolicy::Auto &&
-		  ConnectionSecurityStatus::hasTrustAnchor(configuration) == false)))
-	{
-		results.append({Level::Warning, tr("Logon passwords are sent to computers without verified identity.")});
-	}
-
-	// the own Veyon Server presents this computer's certificate (05-tls.md §4.6a)
-	if (TlsConfiguration::serverMode(configuration) != VeyonCore::TlsServerMode::Disabled)
-	{
-		const auto port = configuration.veyonServerPort();
+	const auto results = ConnectionSecurityStatus::check(configuration, m_hostCertificateStatus, [](int port) {
 		TlsPinCollector::Entry entry;
 		std::unique_ptr<QThread> thread(QThread::create([&entry, port]() {
 			entry = TlsPinCollector::probe(QStringLiteral("localhost"), port, LocalServerProbeTimeout);
@@ -487,49 +458,17 @@ void ConnectionSecurityPage::runCheck()
 		eventLoop.exec(QEventLoop::ExcludeUserInputEvents);
 		thread->wait();
 		QApplication::restoreOverrideCursor();
-
-		const auto ownKey = TlsHostCredentials::leafSpkiSha256(TlsHostCredentials::certificateFilePath(configuration));
-		switch (entry.state)
-		{
-		case TlsPinCollector::State::Unreachable:
-			results.append({Level::Warning, tr("The Veyon Server of this computer is not reachable. Please check "
-											   "whether the Veyon Service is running.")});
-			break;
-		case TlsPinCollector::State::NoTls:
-			results.append({Level::Warning, tr("The Veyon Server of this computer does not use TLS (TLS disabled, "
-											   "or Veyon older than 4.12).")});
-			break;
-		case TlsPinCollector::State::Unusable:
-			if (entry.kind == TlsPinCollector::CertificateKind::Ephemeral)
-			{
-				results.append({Level::Warning, tr("The Veyon Server of this computer uses a temporary key (no usable "
-												   "host certificate, or the host key is withheld from it – see the log "
-												   "file). Masters can't verify this computer.")});
-				break;
-			}
-			[[fallthrough]];
-		default:
-			if (ownKey.has_value() && entry.spkiSha256 == *ownKey)
-			{
-				results.append({Level::Normal, tr("The Veyon Server of this computer uses this computer's certificate.")});
-			}
-			else
-			{
-				results.append({Level::Error, tr("The Veyon Server of this computer presents a different key than this "
-												 "computer's certificate. Please restart the Veyon Service.")});
-			}
-			break;
-		}
-	}
+		return entry;
+	});
 
 	auto worstLevel = Level::Normal;
 	QString text = QStringLiteral("<ul>");
 	for (const auto& result : std::as_const(results))
 	{
-		worstLevel = std::max(worstLevel, result.first);
-		const auto color = result.first == Level::Error ? QStringLiteral("#c62828") :
-														  (result.first == Level::Warning ? QStringLiteral("#b35c00") : QString{});
-		const auto line = result.second.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>"));
+		worstLevel = std::max(worstLevel, result.level);
+		const auto color = result.level == Level::Error ? QStringLiteral("#c62828") :
+														  (result.level == Level::Warning ? QStringLiteral("#b35c00") : QString{});
+		const auto line = result.text.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>"));
 		text += color.isEmpty() ? QStringLiteral("<li>%1</li>").arg(line) :
 								  QStringLiteral("<li><span style=\"color:%1\">%2</span></li>").arg(color, line);
 	}
