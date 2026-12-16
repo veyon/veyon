@@ -192,6 +192,71 @@ private Q_SLOTS:
 		QVERIFY(pki.caCertificate() == caCertificate);
 	}
 
+	// trust setup wizard / `tls ca create` (09-ui.md §3): backup made and verified before the CA is
+	// stored, nothing stored before createCa(prepared)
+	void preparedCa()
+	{
+		auto pki = authority();
+		QVERIFY(pki.prepareCa({QStringLiteral(" "), {}}).has_value() == false);
+
+		const auto prepared = pki.prepareCa({QStringLiteral("Test School"), QStringLiteral("Test Org")});
+		QVERIFY(prepared.has_value());
+		QVERIFY(m_storage.m_secrets.empty());
+		QCOMPARE(prepared->certificate.subjectCommonName(), QStringLiteral("Veyon CA Test School"));
+		QVERIFY(prepared->certificate.isCa());
+		QVERIFY(prepared->certificate.publicKey() == prepared->key.publicKey());
+
+		QVERIFY(pki.exportCaBackup(*prepared, QByteArray("short")).has_value() == false);
+		const auto backup = pki.exportCaBackup(*prepared, QByteArray(Passphrase));
+		QVERIFY(backup.has_value());
+		QVERIFY(m_storage.m_secrets.empty());
+		QVERIFY(pki.verifyCaBackup(*prepared, *backup, QByteArray(Passphrase)));
+		QVERIFY(pki.verifyCaBackup(*prepared, *backup, QByteArray("wrong passphrase!")) == false);
+		const auto other = pki.prepareCa({QStringLiteral("Other"), {}});
+		QVERIFY(other.has_value());
+		QVERIFY(pki.verifyCaBackup(*other, *backup, QByteArray(Passphrase)) == false);
+		QVERIFY(m_storage.m_secrets.empty());
+
+		m_now = m_now.addSecs(30);
+		const auto caCertificate = pki.createCa(*prepared, m_now.toSecsSinceEpoch(), PkiState::Policy::Approve);
+		QVERIFY(caCertificate.has_value());
+		QVERIFY(*caCertificate == prepared->certificate);
+		QVERIFY(PkiAuthority::isCaHost() == true);
+		QVERIFY(pki.caCertificate() == caCertificate);
+		QCOMPARE(pki.state()->caBackupVerifiedAt, m_now.toSecsSinceEpoch());
+		QCOMPARE(pki.state()->policy, PkiState::Policy::Approve);
+		QVERIFY(storedLog().isEmpty());
+
+		// the backup restores exactly this CA
+		QVERIFY(pki.verifyCaBackup(*backup, QByteArray(Passphrase)));
+
+		// never a second CA, also not the same one again
+		QVERIFY(pki.createCa(*other, 0, PkiState::Policy::Auto).has_value() == false);
+		QVERIFY(pki.createCa(*prepared, 0, PkiState::Policy::Auto).has_value() == false);
+		QVERIFY(pki.caCertificate() == caCertificate);
+	}
+
+	void preparedCaRejectsInvalidMaterial()
+	{
+		auto pki = authority();
+		auto prepared = pki.prepareCa({QStringLiteral("School"), {}});
+		QVERIFY(prepared.has_value());
+		QVERIFY(pki.createCa(*prepared, -1, PkiState::Policy::Auto).has_value() == false);
+
+		// key not matching the certificate
+		auto otherKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		QVERIFY(otherKey.has_value());
+		PkiAuthority::PreparedCa mismatch{std::move(*otherKey), prepared->certificate};
+		QVERIFY(pki.createCa(mismatch, 0, PkiState::Policy::Auto).has_value() == false);
+		QVERIFY(m_storage.m_secrets.empty());
+
+		// write failure: no CA
+		m_storage.m_failWrites = true;
+		QVERIFY(pki.createCa(*prepared, 0, PkiState::Policy::Auto).has_value() == false);
+		m_storage.m_failWrites = false;
+		QVERIFY(PkiAuthority::isCaHost() == false);
+	}
+
 	void createCaRejectsInvalidNames_data()
 	{
 		QTest::addColumn<QString>("name");
