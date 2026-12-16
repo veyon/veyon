@@ -20,6 +20,7 @@
 #include <QVBoxLayout>
 
 #include "CertificateAuthorityTab.h"
+#include "IssuedCertificatesTab.h"
 #include "Configuration/UiMapping.h"
 #include "PkiAuthorityPlugin.h"
 #include "PkiAuthorityUi.h"
@@ -119,6 +120,8 @@ void CertificateAuthorityTab::updateState()
 		m_alarms->setText(tr("The certificate authority can't be read: %1").arg(authority.lastError()));
 		PkiAuthorityUi::setWarningStyle(m_alarms, true);
 		m_alarms->show();
+		// no actions on alarms that may be gone
+		updateKeyTheftAlarms({});
 		return;
 	}
 	m_backupVerified->setText(state->caBackupVerifiedAt > 0 ?
@@ -167,7 +170,123 @@ void CertificateAuthorityTab::updateState()
 	PkiAuthorityUi::setWarningStyle(m_alarms, true);
 	m_alarms->setVisible(alarms.isEmpty() == false);
 
+	updateKeyTheftAlarms(state->keyTheftAlarms);
 	updateNameBindingWarning();
+}
+
+
+
+void CertificateAuthorityTab::updateKeyTheftAlarms(const QList<PkiState::KeyTheftAlarm>& alarms)
+{
+	if (m_shownKeyTheftAlarms == alarms)
+	{
+		return;
+	}
+	m_shownKeyTheftAlarms = alarms;
+
+	const auto children = m_keyTheftAlarms->findChildren<QWidget*>(QString{}, Qt::FindDirectChildrenOnly);
+	for (auto child : children)
+	{
+		child->hide();
+		child->deleteLater();
+	}
+
+	auto layout = static_cast<QVBoxLayout*>(m_keyTheftAlarms->layout());
+	for (const auto& alarm : alarms)
+	{
+		auto row = new QWidget(m_keyTheftAlarms);
+		row->setObjectName(QStringLiteral("keyTheftAlarm"));
+		row->setProperty("serial", alarm.serial);
+		auto rowLayout = new QHBoxLayout(row);
+		rowLayout->setContentsMargins(0, 0, 0, 0);
+
+		auto label = new QLabel(PkiAuthorityPlugin::keyTheftAlarmText(alarm), row);
+		label->setObjectName(QStringLiteral("keyTheftAlarmLabel"));
+		label->setWordWrap(true);
+		label->setTextFormat(Qt::PlainText);
+		label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+		PkiAuthorityUi::setWarningStyle(label, true);
+		rowLayout->addWidget(label, 1);
+
+		auto buttons = new QVBoxLayout;
+		auto revokeButton = new QPushButton(tr("Revoke and reset host…"), row);
+		revokeButton->setObjectName(QStringLiteral("keyTheftRevokeButton"));
+		revokeButton->setEnabled(alarm.names.isEmpty() == false);
+		connect(revokeButton, &QPushButton::clicked, this, [this, alarm]() { revokeAndResetHost(alarm); });
+		auto acknowledgeButton = new QPushButton(tr("Acknowledge…"), row);
+		acknowledgeButton->setObjectName(QStringLiteral("keyTheftAcknowledgeButton"));
+		connect(acknowledgeButton, &QPushButton::clicked, this,
+				[this, serial = alarm.serial]() { acknowledgeKeyTheftAlarm(serial); });
+		buttons->addWidget(revokeButton);
+		buttons->addWidget(acknowledgeButton);
+		buttons->addStretch();
+		rowLayout->addLayout(buttons);
+
+		layout->addWidget(row);
+	}
+	m_keyTheftAlarms->setVisible(alarms.isEmpty() == false);
+}
+
+
+
+void CertificateAuthorityTab::acknowledgeKeyTheftAlarm(const QString& serial)
+{
+	if (PkiAuthorityUi::message(this, QMessageBox::Warning, tr("Acknowledge key-theft alarm"),
+								tr("Acknowledge the alarm for the replaced certificate %1? Do this only after checking "
+								   "the computer, e.g. if it is known to have lost the answer of a renewal, or after "
+								   "revoking and resetting it. A further renewal with this key raises the alarm again.")
+									.arg(serial),
+								QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
+	{
+		return;
+	}
+
+	const auto result = m_plugin.operations().acknowledgeKeyTheftAlarm(serial);
+	if (result.isOk() == false)
+	{
+		PkiAuthorityUi::message(this, QMessageBox::Critical, tr("Acknowledge key-theft alarm"), result.error);
+	}
+	updateState();
+}
+
+
+
+void CertificateAuthorityTab::revokeAndResetHost(const PkiState::KeyTheftAlarm& alarm)
+{
+	const auto name = alarm.names.value(0);
+	if (name.isEmpty())
+	{
+		return;
+	}
+
+	if (PkiAuthorityUi::message(this, QMessageBox::Warning, tr("Revoke and reset host"),
+								tr("Revoke all certificates of %1 and the replaced certificate %2, and pre-approve the "
+								   "next request of %3? Check the computer first, then reinstall Veyon on it or let it "
+								   "request a new certificate. The alarm is acknowledged afterwards.")
+										.arg(TlsPinCollector::printable(alarm.names.join(QStringLiteral(", "))),
+											 alarm.serial, TlsPinCollector::printable(name)) +
+									IssuedCertificatesTab::pinsNote(alarm.names),
+								QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
+	{
+		return;
+	}
+
+	QStringList revokedSerials;
+	const auto result = m_plugin.operations().revokeAndResetKeyTheftHost(alarm, &revokedSerials);
+	if (result.isOk() == false)
+	{
+		PkiAuthorityUi::message(this, QMessageBox::Critical, tr("Revoke and reset host"), result.error);
+	}
+	// also after a later step failed: the serials are revoked and saved (set only then)
+	if (revokedSerials.isEmpty() == false)
+	{
+		PkiAuthorityUi::message(this, QMessageBox::Information, tr("Certificates revoked"),
+								tr("Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated "
+								   "configuration (export) so that Veyon Master on other computers rejects the "
+								   "certificate.")
+									.arg(revokedSerials.join(QStringLiteral(", "))));
+	}
+	updateState();
 }
 
 
@@ -264,6 +383,13 @@ void CertificateAuthorityTab::createCaHostWidgets()
 	m_alarms->setTextFormat(Qt::PlainText);
 	m_alarms->hide();
 	layout->addWidget(m_alarms);
+
+	m_keyTheftAlarms = new QWidget(this);
+	m_keyTheftAlarms->setObjectName(QStringLiteral("keyTheftAlarms"));
+	auto keyTheftLayout = new QVBoxLayout(m_keyTheftAlarms);
+	keyTheftLayout->setContentsMargins(0, 0, 0, 0);
+	m_keyTheftAlarms->hide();
+	layout->addWidget(m_keyTheftAlarms);
 
 	// CA
 	auto caGroup = new QGroupBox(tr("Certificate authority on this computer"), this);

@@ -3,7 +3,9 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QTextStream>
 
 #include "CertificateAuthorityTab.h"
@@ -264,6 +266,13 @@ QList<ConnectionSecurityExtension::StatusRow> PkiAuthorityPlugin::caStatusRows()
 					 tr("earlier than the newest issued certificate: no certificates are issued until it is corrected"),
 					 Level::Error});
 	}
+	if (state->keyTheftAlarms.isEmpty() == false)
+	{
+		rows.append({tr("Alarm"),
+					 tr("possible key theft (%n alarm(s)): renewal attempted with the key of a replaced certificate",
+						"", int(state->keyTheftAlarms.size())),
+					 Level::Error, caTab});
+	}
 	const auto alarms = IssuedCertificatesTab::renewalAlarms(*requests);
 	if (alarms.isEmpty() == false)
 	{
@@ -299,7 +308,8 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_help(const QStr
 					{QStringLiteral("https://<%1>:<%2>").arg(tr("HOST"), tr("PORT")), QStringLiteral("--url")},
 					{QStringLiteral("Auto|Approve"), QStringLiteral("--policy")},
 					{tr("FILE"), passphraseFile}});
-		printUsage(module, command, {{QStringLiteral("show"), {}}});
+		printUsage(module, command, {{QStringLiteral("show"), {}}}, {{QStringLiteral("--json"), {}}});
+		printUsage(module, command, {{tr("SERIAL"), QStringLiteral("acknowledge-alarm")}});
 		printUsage(module, command, {{tr("FILE"), QStringLiteral("export-key")}},
 				   {{QStringLiteral("--with-issue-log"), {}}, {tr("FILE"), passphraseFile}});
 		printUsage(module, command, {{tr("FILE"), QStringLiteral("import-key")}}, {{tr("FILE"), passphraseFile}});
@@ -310,7 +320,10 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_help(const QStr
 							"computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. "
 							"\"ca export-key\" writes a further verified backup, \"ca import-key\" restores a backup "
 							"on a computer without CA; on a CA whose configuration couldn't be saved it completes "
-							"the configuration with a backup of this CA (other backups are refused). The passphrase is read from the terminal (without echo) or "
+							"the configuration with a backup of this CA (other backups are refused). \"ca show\" "
+							"also lists the key-theft alarms (a renewal with the key of a replaced certificate) and "
+							"exits with 1 while there are any or the CA key doesn't match; \"ca acknowledge-alarm\" "
+							"removes an alarm once the computer has been checked. The passphrase is read from the terminal (without echo) or "
 							"from the first line of the passphrase file, which must be accessible by its owner only. "
 							"Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not "
 							"the CA host."));
@@ -402,9 +415,13 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_ca(const QStrin
 	{
 		return createCa(arguments.mid(1));
 	}
-	if (subCommand == QLatin1String("show") && arguments.size() == 1)
+	if (subCommand == QLatin1String("show"))
 	{
-		return showCa();
+		return showCa(arguments.mid(1));
+	}
+	if (subCommand == QLatin1String("acknowledge-alarm"))
+	{
+		return acknowledgeKeyTheftAlarm(arguments.mid(1));
 	}
 	if (subCommand == QLatin1String("export-key"))
 	{
@@ -949,8 +966,14 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::issueLocalCertificateA
 
 
 
-CommandLinePluginInterface::RunResult PkiAuthorityPlugin::showCa()
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::showCa(const QStringList& arguments)
 {
+	const auto json = arguments == QStringList{QStringLiteral("--json")};
+	if (arguments.isEmpty() == false && json == false)
+	{
+		return InvalidArguments;
+	}
+
 	const auto check = checked(PkiAuthorityOperations::checkCaHost());
 	if (check != Successful)
 	{
@@ -964,6 +987,39 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::showCa()
 	{
 		error(authority.lastError());
 		return Failed;
+	}
+
+	const auto utc = [](qint64 seconds) {
+		return seconds > 0 ? QDateTime::fromSecsSinceEpoch(seconds).toUTC().toString(Qt::ISODate) : QString{};
+	};
+
+	if (json)
+	{
+		const auto caKeyOk = authority.checkCaKey();
+		QJsonArray alarms;
+		for (const auto& alarm : std::as_const(state->keyTheftAlarms))
+		{
+			alarms.append(QJsonObject{{QStringLiteral("names"), QJsonArray::fromStringList(alarm.names)},
+									  {QStringLiteral("serial"), alarm.serial},
+									  {QStringLiteral("currentSerial"), alarm.currentSerial},
+									  {QStringLiteral("sourceAddress"), alarm.sourceAddress},
+									  {QStringLiteral("firstAttempt"), utc(alarm.time)},
+									  {QStringLiteral("lastAttempt"), utc(alarm.lastTime)},
+									  {QStringLiteral("attempts"), alarm.count}});
+		}
+		QJsonObject object{{QStringLiteral("subject"), caCertificate->subject()},
+						   {QStringLiteral("keyFingerprint"), caCertificate->spkiFingerprint()},
+						   {QStringLiteral("validUntil"), caCertificate->notAfter().toUTC().toString(Qt::ISODate)},
+						   {QStringLiteral("caKeyMatches"), caKeyOk},
+						   {QStringLiteral("backupVerified"), utc(state->caBackupVerifiedAt)},
+						   {QStringLiteral("issueLogIncompleteSince"), utc(state->issueLogIncompleteSince)},
+						   {QStringLiteral("keyTheftAlarms"), alarms}};
+		if (caKeyOk == false)
+		{
+			object[QStringLiteral("caKeyError")] = authority.lastError();
+		}
+		print(QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Indented)).trimmed());
+		return caKeyOk && alarms.isEmpty() ? NoResult : Failed;
 	}
 
 	print(tr("Subject: %1").arg(caCertificate->subject()));
@@ -980,8 +1036,55 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::showCa()
 	{
 		warning(tr("The issue log is incomplete since %1 (restored without issue log).").arg(dateTime(state->issueLogIncompleteSince)));
 	}
+	for (const auto& alarm : std::as_const(state->keyTheftAlarms))
+	{
+		QStringList commands;
+		for (const auto& name : alarm.names)
+		{
+			commands.append(QStringLiteral("\"veyon-cli tls revoke %1\"").arg(TlsPinCollector::printable(name)));
+		}
+		// also if the issue log lacks them
+		commands.append(QStringLiteral("\"veyon-cli tls revoke %1\"").arg(alarm.serial));
+		if (alarm.currentSerial.isEmpty() == false)
+		{
+			commands.append(QStringLiteral("\"veyon-cli tls revoke %1\"").arg(alarm.currentSerial));
+		}
+		if (alarm.names.isEmpty() == false)
+		{
+			commands.append(QStringLiteral("\"veyon-cli tls reset-host %1\"").arg(TlsPinCollector::printable(alarm.names.constFirst())));
+		}
+		commands.append(QStringLiteral("\"veyon-cli tls ca acknowledge-alarm %1\"").arg(alarm.serial));
+		error(keyTheftAlarmText(alarm) + QLatin1Char(' ') + tr("Commands: %1.").arg(commands.join(QStringLiteral(", "))));
+	}
 
-	return caKeyOk ? NoResult : Failed;
+	return caKeyOk && state->keyTheftAlarms.isEmpty() ? NoResult : Failed;
+}
+
+
+
+CommandLinePluginInterface::RunResult PkiAuthorityPlugin::acknowledgeKeyTheftAlarm(const QStringList& arguments)
+{
+	if (arguments.isEmpty())
+	{
+		return NotEnoughArguments;
+	}
+	if (arguments.size() > 1)
+	{
+		return InvalidArguments;
+	}
+
+	const auto check = checked(PkiAuthorityOperations::checkCaHost());
+	if (check != Successful)
+	{
+		return check;
+	}
+
+	const auto acknowledged = result(m_operations.acknowledgeKeyTheftAlarm(arguments.constFirst()));
+	if (acknowledged == Successful)
+	{
+		print(tr("The key-theft alarm has been acknowledged. A further renewal with this key raises it again."));
+	}
+	return acknowledged;
 }
 
 
@@ -1404,6 +1507,29 @@ bool PkiAuthorityPlugin::confirmOnTerminal(const QString& question)
 
 	const auto text = QString::fromUtf8(answer.constData(), answer.size()).trimmed().toLower();
 	return text == QLatin1String("y") || text == QLatin1String("yes");
+}
+
+
+
+QString PkiAuthorityPlugin::keyTheftAlarmText(const PkiState::KeyTheftAlarm& alarm)
+{
+	const auto names = alarm.names.isEmpty() ? tr("an unknown computer")
+											 : TlsPinCollector::printable(alarm.names.join(QStringLiteral(", ")));
+	const auto source = alarm.sourceAddress.isEmpty() ? tr("unknown address")
+													  : TlsPinCollector::printable(alarm.sourceAddress);
+	auto text = tr("Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced "
+				   "certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has "
+				   "a copy of the key of this computer, unless the computer lost the answer of a renewal.",
+				   "", alarm.count)
+					.arg(names, alarm.serial, source, dateTime(alarm.time),
+						 dateTime(alarm.lastTime));
+	text += QLatin1Char(' ');
+	text += alarm.currentSerial.isEmpty() ?
+		tr("Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.") :
+		tr("Check the computer, then revoke its current certificate %1 and reset the host so it enrolls with a "
+		   "new key.")
+			.arg(alarm.currentSerial);
+	return text;
 }
 
 

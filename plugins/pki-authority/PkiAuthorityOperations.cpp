@@ -295,6 +295,151 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::resetHost(const QString& 
 
 
 
+PkiAuthorityOperations::Result PkiAuthorityOperations::revokeAndResetHost(const QString& name, QStringList* revokedSerials)
+{
+	auto result = checkApprover();
+	if (result.isOk())
+	{
+		result = revoke(name, revokedSerials);
+	}
+	if (result.isOk())
+	{
+		result = resetHost(name);
+	}
+	return result;
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::revokeAndResetKeyTheftHost(const PkiState::KeyTheftAlarm& alarm,
+																				  QStringList* revokedSerials)
+{
+	const auto name = TlsPeerVerifier::normalizedHost(alarm.names.value(0));
+	if (name.isEmpty())
+	{
+		return fail(Status::InvalidArguments, tr("The alarm names no computer."));
+	}
+
+	// before revoking: a refused approver would leave the host revoked without pre-approval
+	if (const auto check = checkApprover(); check.isOk() == false)
+	{
+		return check;
+	}
+
+	const auto log = m_authority.issueLog();
+	if (log.has_value() == false)
+	{
+		return authorityError(tr("Could not read the issue log"));
+	}
+	const auto inLog = [&log](const std::function<bool(const PkiIssueLogEntry&)>& predicate) {
+		return std::any_of(log->entries().cbegin(), log->entries().cend(), predicate);
+	};
+
+	QStringList revoked;
+	const auto add = [&revoked](const QStringList& serials) {
+		for (const auto& serial : serials)
+		{
+			if (serial.isEmpty() == false && revoked.contains(serial) == false)
+			{
+				revoked.append(serial);
+			}
+		}
+	};
+	for (const auto& alarmName : alarm.names)
+	{
+		const auto host = TlsPeerVerifier::normalizedHost(alarmName);
+		if (host.isEmpty() || inLog([&host](const PkiIssueLogEntry& entry) {
+				return entry.dnsNames.contains(host) || entry.ipAddresses.contains(host);
+			}) == false)
+		{
+			continue;
+		}
+		const auto newlyRevoked = m_authority.revokeHost(host);
+		if (newlyRevoked.has_value() == false)
+		{
+			const auto error = authorityError(tr("Could not revoke %1").arg(host));
+			// what has been revoked so far reaches the masters anyway
+			writeRevokedSerials({alarm.serial, alarm.currentSerial});
+			return error;
+		}
+		add(*newlyRevoked);
+	}
+	for (const auto& serial : {alarm.serial, alarm.currentSerial})
+	{
+		if (serial.isEmpty() == false && inLog([&serial](const PkiIssueLogEntry& entry) { return entry.serial == serial; }))
+		{
+			const auto newlyRevoked = m_authority.revokeSerial(serial);
+			if (newlyRevoked.has_value() == false)
+			{
+				const auto error = authorityError(tr("Could not revoke %1").arg(serial));
+				writeRevokedSerials({alarm.serial, alarm.currentSerial});
+				return error;
+			}
+			add(*newlyRevoked);
+		}
+	}
+
+	const QStringList alarmSerials{alarm.serial, alarm.currentSerial};
+	if (auto result = writeRevokedSerials(alarmSerials); result.isOk() == false)
+	{
+		return result;
+	}
+	add(alarmSerials);
+	if (revokedSerials)
+	{
+		*revokedSerials = revoked;
+	}
+
+	if (auto result = resetHost(name); result.isOk() == false)
+	{
+		return result;
+	}
+
+	const auto alarms = m_authority.keyTheftAlarms();
+	const auto stillRaised = alarms.has_value() == false ||
+		std::any_of(alarms->cbegin(), alarms->cend(),
+					[&alarm](const PkiState::KeyTheftAlarm& other) { return other.serial == alarm.serial; });
+	if (stillRaised)
+	{
+		return acknowledgeKeyTheftAlarm(alarm.serial);
+	}
+
+	return {};
+}
+
+
+
+PkiAuthorityOperations::Result PkiAuthorityOperations::acknowledgeKeyTheftAlarm(const QString& serial)
+{
+	const auto normalized = PkiIssueLog::normalizedSerial(TlsClientPolicy::normalizedSerialNumber(serial));
+	if (normalized.isEmpty())
+	{
+		return fail(Status::InvalidArguments, tr("Invalid serial \"%1\".").arg(TlsPinCollector::printable(serial)));
+	}
+
+	const auto alarms = m_authority.keyTheftAlarms();
+	if (alarms.has_value() == false)
+	{
+		return authorityError(tr("Could not read the key-theft alarms"));
+	}
+	if (std::none_of(alarms->cbegin(), alarms->cend(),
+					 [&normalized](const PkiState::KeyTheftAlarm& alarm) { return alarm.serial == normalized; }))
+	{
+		return fail(Status::Failed, tr("There is no key-theft alarm for the serial %1.").arg(normalized));
+	}
+
+	if (m_authority.acknowledgeKeyTheftAlarm(normalized) == false)
+	{
+		return authorityError(tr("Could not acknowledge the key-theft alarm"));
+	}
+
+	vInfo() << "pki: key-theft alarm for serial" << normalized << "acknowledged by" << approver();
+
+	return {};
+}
+
+
+
 PkiAuthorityOperations::Result PkiAuthorityOperations::revoke(const QString& serialOrHost, QStringList* revokedSerials)
 {
 	const auto log = m_authority.issueLog();
@@ -316,6 +461,19 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::revoke(const QString& ser
 	if (isSerial)
 	{
 		newlyRevoked = m_authority.revokeSerial(serial);
+	}
+	else if (const auto alarms = m_authority.keyTheftAlarms();
+			 alarms.has_value() && std::any_of(alarms->cbegin(), alarms->cend(), [&serial](const PkiState::KeyTheftAlarm& alarm) {
+				 return alarm.serial == serial || alarm.currentSerial == serial;
+			 }))
+	{
+		// the superseded or the current serial of a key-theft alarm that the issue log lacks
+		// (compacted, restored without issue log): into TLS/RevokedSerials (06-pki.md §9)
+		if (revokedSerials)
+		{
+			*revokedSerials = QStringList{serial};
+		}
+		return writeRevokedSerials({serial});
 	}
 	else
 	{

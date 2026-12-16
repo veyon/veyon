@@ -113,6 +113,8 @@ public:
 	static QString age(qint64 seconds, qint64 now);
 	static std::optional<PkiState::Policy> policyFromName(const QString& name);
 	static QString policyText(PkiState::Policy policy);
+	// what a key-theft alarm (06-pki.md §9) means and what to do, for the CA tab and `tls ca show`
+	static QString keyTheftAlarmText(const PkiState::KeyTheftAlarm& alarm);
 	SecretExport::Kdf kdf() const
 	{
 		return m_kdf;
@@ -153,7 +155,8 @@ private:
 
 	RunResult createCa(const QStringList& arguments);
 	RunResult issueLocalCertificateAfterCreation();
-	RunResult showCa();
+	RunResult showCa(const QStringList& arguments);
+	RunResult acknowledgeKeyTheftAlarm(const QStringList& arguments);
 	RunResult exportCaKey(const QStringList& arguments);
 	RunResult importCaKey(const QStringList& arguments);
 	RunResult createBundle(const QStringList& arguments);

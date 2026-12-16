@@ -353,17 +353,8 @@ void IssuedCertificatesTab::revokeAndResetHost()
 		return;
 	}
 
-	// before revoking: a refused approver would leave the host revoked without pre-approval
-	auto result = m_plugin.operations().checkApprover();
 	QStringList revokedSerials;
-	if (result.isOk())
-	{
-		result = m_plugin.operations().revoke(name, &revokedSerials);
-	}
-	if (result.isOk())
-	{
-		result = m_plugin.operations().resetHost(name);
-	}
+	const auto result = m_plugin.operations().revokeAndResetHost(name, &revokedSerials);
 	if (result.isOk() == false)
 	{
 		PkiAuthorityUi::message(this, QMessageBox::Critical, tr("Revoke and reset host"), result.error);

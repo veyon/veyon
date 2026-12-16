@@ -6,6 +6,7 @@
 // the PKI itself is tested in PkiAuthorityTest
 
 #include <QFile>
+#include <QHostAddress>
 #include <QJsonDocument>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -664,6 +665,42 @@ private Q_SLOTS:
 		QVERIFY(store.has_value());
 		QCOMPARE(store->preApprovals().size(), 1);
 		QCOMPARE(store->preApprovals().constFirst().name, QStringLiteral("pc01.school.example"));
+	}
+
+	// 06-pki.md §9: shown by "ca show" (exit code 1 while there are any), removed by "ca acknowledge-alarm"
+	void keyTheftAlarms()
+	{
+		const auto authority = plugin();
+		createCa(*authority);
+		auto& pkiAuthority = authority->operations().authority();
+		QCOMPARE(authority->handle_ca({QStringLiteral("show"), QStringLiteral("--json")}), RunResult::NoResult);
+		QCOMPARE(authority->handle_ca({QStringLiteral("show"), QStringLiteral("--yaml")}), RunResult::InvalidArguments);
+
+		QVERIFY(pkiAuthority.raiseKeyTheftAlarm({QStringLiteral("pc01.school.example")}, QStringLiteral("1f"),
+												QStringLiteral("2e"), QHostAddress(QStringLiteral("10.0.0.99"))));
+		QCOMPARE(authority->handle_ca({QStringLiteral("show")}), RunResult::Failed);
+		QCOMPARE(authority->handle_ca({QStringLiteral("show"), QStringLiteral("--json")}), RunResult::Failed);
+
+		QCOMPARE(authority->handle_ca({QStringLiteral("acknowledge-alarm")}), RunResult::NotEnoughArguments);
+		QCOMPARE(authority->handle_ca({QStringLiteral("acknowledge-alarm"), QStringLiteral("1f"), QStringLiteral("2e")}),
+				 RunResult::InvalidArguments);
+		QCOMPARE(authority->handle_ca({QStringLiteral("acknowledge-alarm"), QStringLiteral("xyz")}), RunResult::InvalidArguments);
+		QCOMPARE(authority->handle_ca({QStringLiteral("acknowledge-alarm"), QStringLiteral("2e")}), RunResult::Failed);
+		QCOMPARE(pkiAuthority.keyTheftAlarms()->size(), 1);
+
+		// the superseded serial of an alarm can be revoked without an issue-log entry (compacted)
+		QCOMPARE(authority->handle_revoke({QStringLiteral("1f")}), RunResult::Successful);
+		QVERIFY(VeyonCore::config().tlsRevokedSerials().contains(QStringLiteral("1f")));
+		// as does the current serial of the alarm
+		QCOMPARE(authority->handle_revoke({QStringLiteral("2e")}), RunResult::Successful);
+		QVERIFY(VeyonCore::config().tlsRevokedSerials().contains(QStringLiteral("2e")));
+		// not an alarm serial: taken for a host name without certificate
+		QCOMPARE(authority->handle_revoke({QStringLiteral("3c")}), RunResult::Failed);
+
+		// as printed by other tools
+		QCOMPARE(authority->handle_ca({QStringLiteral("acknowledge-alarm"), QStringLiteral("00:1F")}), RunResult::Successful);
+		QVERIFY(pkiAuthority.keyTheftAlarms()->isEmpty());
+		QCOMPARE(authority->handle_ca({QStringLiteral("show")}), RunResult::NoResult);
 	}
 
 	void exportAndImportKey()
