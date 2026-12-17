@@ -212,6 +212,18 @@ ${If} $R1 != ""
 	   SetErrorLevel 1
   ${EndIf}
 ${EndIf}
+# trust bundle of the certificate authority (after /ApplyConfig, so that the modes of the bundle win;
+# the service enrolls automatically once started)
+${GetOptions} $R0 "/TrustBundle=" $R1
+${If} $R1 != ""
+  ClearErrors
+  ExecWait '"$INSTDIR\veyon-wcli.exe" tls bundle import --yes "$R1"' $0
+  ${If} $0 != 0
+	   DetailPrint "Importing the trust bundle $R1 failed with exit code $0"
+	   MessageBox MB_OK|MB_ICONSTOP "Could not import specified trust bundle!" /SD IDOK
+	   SetErrorLevel 1
+  ${EndIf}
+${EndIf}
 ExecWait '"$INSTDIR\veyon-wcli.exe" service start'
 SectionEnd
 
