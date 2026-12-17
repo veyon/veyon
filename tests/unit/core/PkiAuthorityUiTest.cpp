@@ -10,6 +10,7 @@
 #include <QCheckBox>
 #include <QCryptographicHash>
 #include <QFile>
+#include <QFormLayout>
 #include <QHostAddress>
 #include <QLabel>
 #include <QLineEdit>
@@ -43,6 +44,8 @@ using RunResult = CommandLinePluginInterface::RunResult;
 
 static constexpr auto Passphrase = "correct horse battery staple";
 static constexpr auto EnrollmentUrl = "https://ca.school.example:11443";
+// enrollment address in the figure of the CA host page (default port, matches the firewall hint)
+static constexpr auto FigureEnrollmentUrl = "https://ca.school.example:11010";
 
 // answers every message box shown while it exists with the given button (Ok if the box has none)
 // and records the texts
@@ -647,8 +650,20 @@ private Q_SLOTS:
 		auto url = wizard.findChild<QLineEdit*>(QStringLiteral("enrollmentUrlLineEdit"));
 		url->setText(QStringLiteral("https://10.0.0.1:11443"));
 		QVERIFY(wizard.findChild<QLabel*>(QStringLiteral("nameWarningLabel"))->text().contains(QStringLiteral("IP")));
-		url->setText(QLatin1String(EnrollmentUrl));
+		// the figure shows example names instead of the names and addresses of the build computer
+		// (rows of the form: computer name, addresses, enrollment address)
+		url->setText(QLatin1String(FigureEnrollmentUrl));
+		const auto hostForm = wizard.currentPage()->layout()->findChild<QFormLayout*>(QString{}, Qt::FindDirectChildrenOnly);
+		QVERIFY(hostForm != nullptr);
+		const auto hostFormLabel = [hostForm](int row) {
+			const auto item = hostForm->itemAt(row, QFormLayout::FieldRole);
+			return item ? qobject_cast<QLabel*>(item->widget()) : nullptr;
+		};
+		QVERIFY(hostFormLabel(0) != nullptr && hostFormLabel(1) != nullptr);
+		hostFormLabel(0)->setText(QStringLiteral("ca.school.example"));
+		hostFormLabel(1)->setText(QStringLiteral("10.0.0.1"));
 		figure(&wizard, QStringLiteral("wizard-2-ca-host"));
+		url->setText(QLatin1String(EnrollmentUrl));
 		next->click();
 
 		QCOMPARE(wizard.currentId(), int(TrustSetupWizard::BackupPage));
@@ -668,7 +683,26 @@ private Q_SLOTS:
 		QVERIFY(next->isEnabled() == false);
 		wizard.findChild<QCheckBox*>(QStringLiteral("backupStoredCheckBox"))->setChecked(true);
 		QVERIFY(next->isEnabled());
-		figure(&wizard, QStringLiteral("wizard-3-backup"));
+		{
+			// the figure shows an example path instead of the temporary one; without signals the verified
+			// backup stays valid, so the warning for the temporary path (system drive or not) is hidden
+			// explicitly (rows of the form: passphrase, backup file, warning)
+			auto backupFile = wizard.findChild<QLineEdit*>(QStringLiteral("backupFileLineEdit"));
+			const auto backupForm = wizard.currentPage()->layout()->findChild<QFormLayout*>(QString{}, Qt::FindDirectChildrenOnly);
+			QVERIFY(backupForm != nullptr);
+			const auto warningItem = backupForm->itemAt(2, QFormLayout::FieldRole);
+			const auto warning = warningItem ? qobject_cast<QLabel*>(warningItem->widget()) : nullptr;
+			QVERIFY(warning != nullptr);
+			const QSignalBlocker blocker(backupFile);
+			const auto fileName = backupFile->text();
+			const auto warningVisible = warning->isVisibleTo(warning->parentWidget());
+			backupFile->setText(QStringLiteral("/media/usb-stick/veyon-ca-backup.json"));
+			warning->hide();
+			figure(&wizard, QStringLiteral("wizard-3-backup"));
+			backupFile->setText(fileName);
+			warning->setVisible(warningVisible);
+		}
+		QVERIFY(next->isEnabled());
 
 		// Back discards the key: a new one is created, its backup isn't verified yet
 		const auto firstKey = wizard.preparedCa()->certificate;
@@ -812,9 +846,10 @@ private Q_SLOTS:
 		next->click();
 
 		QCOMPARE(wizard.currentId(), int(TrustSetupWizard::RolloutPage));
+		// the figure shows the default option
+		figure(&wizard, QStringLiteral("wizard-5-rollout"));
 		// no TLS listener in the test: no local certificate
 		wizard.findChild<QRadioButton*>(QStringLiteral("keepModesRadioButton"))->setChecked(true);
-		figure(&wizard, QStringLiteral("wizard-5-rollout"));
 		// commit page: the CA is stored on the next page
 		QVERIFY(wizard.button(QWizard::CommitButton)->isVisible());
 		wizard.button(QWizard::CommitButton)->click();

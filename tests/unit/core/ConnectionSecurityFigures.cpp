@@ -12,6 +12,7 @@
 #include <QApplication>
 #include <QCryptographicHash>
 #include <QDir>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QLabel>
 #include <QLayout>
@@ -26,9 +27,11 @@
 #include "Configuration/UiMapping.h"
 #include "ConnectionSecurityInfoBar.h"
 #include "ConnectionSecurityPage.h"
+#include "ConnectionSecurityStatus.h"
 #include "PinCollectDialog.h"
 #include "PinEntryDialog.h"
 #include "SecretStore.h"
+#include "TlsHostCredentials.h"
 #include "TlsTestHostCredentials.h"
 #include "VeyonConfiguration.h"
 
@@ -135,9 +138,14 @@ QString sampleFingerprint(const QString& name)
 class FigureRenderer
 {
 public:
-	FigureRenderer(const QString& outputDirectory, const QString& scheme) :
+	// replacements: texts shown in labels and what the figures show instead;
+	// forbiddenTexts: texts no figure may show (e.g. temporary paths), checked before each figure is saved
+	FigureRenderer(const QString& outputDirectory, const QString& scheme, const QList<QPair<QString, QString>>& replacements,
+				   const QStringList& forbiddenTexts) :
 		m_outputDirectory(outputDirectory),
-		m_scheme(scheme)
+		m_scheme(scheme),
+		m_replacements(replacements),
+		m_forbiddenTexts(forbiddenTexts)
 	{
 	}
 
@@ -146,6 +154,8 @@ public:
 		widget->resize(width, widget->sizeHint().height());
 		widget->show();
 		QApplication::processEvents();
+		replaceTexts(widget);
+		QApplication::processEvents();
 		auto height = widget->sizeHint().height();
 		if (widget->layout() && widget->layout()->hasHeightForWidth())
 		{
@@ -153,6 +163,9 @@ public:
 		}
 		widget->resize(width, std::max(height, widget->minimumSizeHint().height()));
 		QApplication::processEvents();
+		replaceTexts(widget);
+		QApplication::processEvents();
+		checkTexts(widget, name);
 		const auto fileName = QDir(m_outputDirectory).filePath(QStringLiteral("%1-%2.png").arg(name, m_scheme));
 		if (widget->grab().save(fileName) == false)
 		{
@@ -162,8 +175,42 @@ public:
 	}
 
 private:
+	void replaceTexts(QWidget* widget) const
+	{
+		const auto labels = widget->findChildren<QLabel*>();
+		for (auto label : labels)
+		{
+			auto text = label->text();
+			for (const auto& [from, to] : m_replacements)
+			{
+				text.replace(from, to);
+			}
+			if (text != label->text())
+			{
+				label->setText(text);
+			}
+		}
+	}
+
+	void checkTexts(QWidget* widget, const QString& name) const
+	{
+		const auto labels = widget->findChildren<QLabel*>();
+		for (auto label : labels)
+		{
+			for (const auto& text : m_forbiddenTexts)
+			{
+				if (label->text().contains(text))
+				{
+					qFatal("figure %s would show \"%s\"", qUtf8Printable(name), qUtf8Printable(text));
+				}
+			}
+		}
+	}
+
 	const QString m_outputDirectory;
 	const QString m_scheme;
+	const QList<QPair<QString, QString>> m_replacements;
+	const QStringList m_forbiddenTexts;
 };
 
 struct HostCredentials
@@ -362,7 +409,16 @@ int main(int argc, char** argv)
 	for (const auto& scheme : {QStringLiteral("light"), QStringLiteral("dark")})
 	{
 		QApplication::setPalette(scheme == QLatin1String("dark") ? darkPalette() : QApplication::style()->standardPalette());
-		const FigureRenderer renderer(outputDirectory, scheme);
+		// the certificate files are written to a temporary directory, so the status shows them as a custom
+		// path ("File: …"): the figures show the default location, for which this line doesn't appear
+		const auto fileLine = [](const HostCredentials& credentials) {
+			return ConnectionSecurityStatus::tr("File: %1")
+					   .arg(QDir::toNativeSeparators(QFileInfo(credentials.certificateFile).absoluteFilePath())) +
+				QLatin1Char('\n');
+		};
+		const FigureRenderer renderer(outputDirectory, scheme, {{fileLine(selfSigned), {}}, {fileLine(enrolled), {}}},
+									  {QDir::toNativeSeparators(QFileInfo(directory.path()).absoluteFilePath()),
+									   QDir::toNativeSeparators(directory.path())});
 
 		VeyonCore::config().clear();
 		VeyonCore::config().setTlsHostCertificateFile(selfSigned.certificateFile);
