@@ -144,6 +144,46 @@ RequestExecutionLevel admin
 
 ######################################################################
 
+# whether the installer's command line ($R0) contains the string on the stack (case-insensitive) at the
+# start of an argument, i.e. at the beginning or after a space or quote (not within e.g. a path); pushes 1 or 0
+Function ParametersContain
+	Exch $R9
+	Push $R8
+	Push $R7
+	Push $R6
+	Push $R5
+	StrLen $R8 $R9
+	StrCpy $R7 0
+	StrCpy $R6 0
+	${Do}
+		StrCpy $R5 $R0 $R8 $R7
+		${If} $R5 == ""
+			${ExitDo}
+		${EndIf}
+		${If} $R5 == $R9
+			${If} $R7 == 0
+				StrCpy $R6 1
+				${ExitDo}
+			${EndIf}
+			IntOp $R5 $R7 - 1
+			StrCpy $R5 $R0 1 $R5
+			${If} $R5 == " "
+			${OrIf} $R5 == '"'
+			${OrIf} $R5 == "'"
+				StrCpy $R6 1
+				${ExitDo}
+			${EndIf}
+		${EndIf}
+		IntOp $R7 $R7 + 1
+	${Loop}
+	StrCpy $R9 $R6
+	Pop $R5
+	Pop $R6
+	Pop $R7
+	Pop $R8
+	Exch $R9
+FunctionEnd
+
 Section "Veyon Service" SEC_SERVICE
 SectionIn RO
 ${INSTALL_TYPE}
@@ -203,12 +243,55 @@ ExecWait '"$INSTDIR\veyon-wcli.exe" config set Windows/SoftwareSASEnabled 1'
 # disable forced guest logon as otherwise logon authentication fails
 WriteRegDWORD ${REG_ROOT} "SYSTEM\CurrentControlSet\Control\Lsa"  "ForceGuest" "0"
 ${GetParameters} $R0
+# an option given with an empty value (e.g. an unquoted path starting with "/") is an error, as is an
+# option that GetOptions doesn't find although it's there: without "=" (e.g. "/ApplyConfig C:\config.json")
+# or quoted as a whole ("/ApplyConfig=C:\config.json" with the quotes, GetOptions skips quoted text)
 ${GetOptions} $R0 "/ApplyConfig=" $R1
-${If} $R1 != ""
+${If} ${Errors}
+  Push "/ApplyConfig"
+  Call ParametersContain
+  Pop $R1
+  ${If} $R1 == 1
+	   DetailPrint "/ApplyConfig given without =<file> or with quotes around the whole option"
+	   MessageBox MB_OK|MB_ICONSTOP "The option /ApplyConfig requires a file: /ApplyConfig=<file> (quote only the file name)" /SD IDOK
+	   SetErrorLevel 1
+  ${EndIf}
+${Else}
   ClearErrors
-  ExecWait '"$INSTDIR\veyon-wcli.exe" config import "$R1"' $0
-  ${If} $0 != 0
+  # ExecWait leaves $0 unchanged if veyon-wcli.exe can't be started
+  StrCpy $0 -1
+  ${If} $R1 != ""
+    ExecWait '"$INSTDIR\veyon-wcli.exe" config import "$R1"' $0
+  ${EndIf}
+  ${If} ${Errors}
+  ${OrIf} $0 != 0
+	   DetailPrint "Applying the configuration file $R1 failed with exit code $0"
 	   MessageBox MB_OK|MB_ICONSTOP "Could not apply specified configuration file!" /SD IDOK
+	   SetErrorLevel 1
+  ${EndIf}
+${EndIf}
+# trust bundle of the certificate authority (after /ApplyConfig, so that the modes of the bundle win;
+# the service enrolls automatically once started)
+${GetOptions} $R0 "/TrustBundle=" $R1
+${If} ${Errors}
+  Push "/TrustBundle"
+  Call ParametersContain
+  Pop $R1
+  ${If} $R1 == 1
+	   DetailPrint "/TrustBundle given without =<file> or with quotes around the whole option"
+	   MessageBox MB_OK|MB_ICONSTOP "The option /TrustBundle requires a file: /TrustBundle=<file> (quote only the file name)" /SD IDOK
+	   SetErrorLevel 1
+  ${EndIf}
+${Else}
+  ClearErrors
+  StrCpy $0 -1
+  ${If} $R1 != ""
+    ExecWait '"$INSTDIR\veyon-wcli.exe" tls bundle import --yes "$R1"' $0
+  ${EndIf}
+  ${If} ${Errors}
+  ${OrIf} $0 != 0
+	   DetailPrint "Importing the trust bundle $R1 failed with exit code $0"
+	   MessageBox MB_OK|MB_ICONSTOP "Could not import specified trust bundle!" /SD IDOK
 	   SetErrorLevel 1
   ${EndIf}
 ${EndIf}

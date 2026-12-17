@@ -130,6 +130,11 @@ QString TransportStateInfo::localServerProblem(VncConnection::State state, TlsEr
 		return tr("Access to the Veyon Server on this computer was denied by the access control rules. "
 				  "Until this is fixed the directory service and the demo are not available.");
 	case VncConnection::State::TransportSecurityFailed:
+		if (error == TlsError::None)
+		{
+			// a retry after a failure has just succeeded, the state follows with the authentication
+			return {};
+		}
 		return tr("%1 (%2). Until this is fixed the directory service and the demo are not available.")
 			.arg(failureText(error), tlsErrorCode(error));
 	case VncConnection::State::None:

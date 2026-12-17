@@ -6,6 +6,7 @@
 #include <QImageWriter>
 #include <QNetworkProxy>
 #include <QTcpSocket>
+#include <QTimer>
 
 #include "ComputerController.h"
 #include "FeatureManager.h"
@@ -221,6 +222,8 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 			checkState); // clazy:exclude=lambda-in-connect
 
 	authenticationTimeoutTimer.start(authTimeout);
+	// also a state reached before the signals were connected
+	QTimer::singleShot(0, &eventLoop, checkState);
 
 	const auto result = eventLoop.exec() == ResultAuthSucceeded;
 
