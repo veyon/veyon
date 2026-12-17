@@ -514,6 +514,8 @@ private Q_SLOTS:
 		tab.resize(800, 800);
 		tab.updateState();
 		const auto shownAlarms = [&tab]() {
+			// once the tab has been rendered (figure()), the layout shows new rows with a queued call
+			QCoreApplication::processEvents();
 			QList<QWidget*> shown;
 			const auto rows = tab.findChildren<QWidget*>(QStringLiteral("keyTheftAlarm"));
 			for (auto row : rows)
