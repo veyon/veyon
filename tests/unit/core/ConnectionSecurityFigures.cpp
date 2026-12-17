@@ -71,6 +71,12 @@ public:
 		return keys;
 	}
 
+	// like the real backends: the default can't report absence (shown as "stored, but not readable")
+	std::optional<bool> secretExists(const QString& key) override
+	{
+		return m_secrets.find(key) != m_secrets.end();
+	}
+
 	bool prepareStorage() override
 	{
 		return true;
