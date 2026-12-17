@@ -14,6 +14,7 @@
 #include <QHostAddress>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QRadioButton>
@@ -185,6 +186,9 @@ private:
 private Q_SLOTS:
 	void initTestCase()
 	{
+		// dates in the figures as in the English documentation, independent of the locale of the build
+		// environment (e.g. C); stays in effect as VeyonCore is initialized without translations
+		QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
 		new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::Configurator,
 					  QStringLiteral("PkiAuthorityUiTest"), VeyonCore::minimalInitialization());
 		QVERIFY(m_directory.isValid());
@@ -535,6 +539,15 @@ private Q_SLOTS:
 		QVERIFY(text.contains(QStringLiteral("pc01.school.example")));
 		QVERIFY(text.contains(currentSerial));
 		QVERIFY(text.contains(QStringLiteral("10.0.0.9")));
+		// the configurator shows the short format of the locale (en_US in this test), the CLI ISO 8601,
+		// both in local time
+		const auto localDate = m_now.toLocalTime().date();
+		const auto isoDate = localDate.toString(Qt::ISODate) + QLatin1Char('T');
+		QVERIFY(text.contains(QLocale().toString(localDate, QStringLiteral("M/d/yyyy"))));
+		QVERIFY(text.contains(isoDate) == false);
+		QVERIFY(PkiAuthorityPlugin::keyTheftAlarmText(pkiAuthority.keyTheftAlarms()->constFirst()).contains(isoDate));
+		QCOMPARE(PkiAuthorityPlugin::displayDateTime(0), QStringLiteral("-"));
+		QCOMPARE(PkiAuthorityPlugin::dateTime(0), QStringLiteral("-"));
 		figure(&tab, QStringLiteral("ca-tab-key-theft-alarm"));
 
 		// unchanged alarms: the rows are kept (no flicker every StateUpdateInterval)

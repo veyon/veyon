@@ -102,7 +102,7 @@ void CertificateAuthorityTab::updateState()
 		{
 			m_caSubject->setText(m_caCertificate->subject());
 			m_caFingerprint->setText(m_caCertificate->spkiFingerprint());
-			m_caValidUntil->setText(PkiAuthorityPlugin::dateTime(m_caCertificate->notAfter().toSecsSinceEpoch()));
+			m_caValidUntil->setText(PkiAuthorityPlugin::displayDateTime(m_caCertificate->notAfter().toSecsSinceEpoch()));
 		}
 	}
 	if (m_caCertificate.has_value() && m_caKeyMatches.value_or(false) == false)
@@ -125,7 +125,7 @@ void CertificateAuthorityTab::updateState()
 		return;
 	}
 	m_backupVerified->setText(state->caBackupVerifiedAt > 0 ?
-								  tr("yes, %1").arg(PkiAuthorityPlugin::dateTime(state->caBackupVerifiedAt)) :
+								  tr("yes, %1").arg(PkiAuthorityPlugin::displayDateTime(state->caBackupVerifiedAt)) :
 								  tr("no"));
 	if (state->caBackupVerifiedAt > 0)
 	{
@@ -140,7 +140,7 @@ void CertificateAuthorityTab::updateState()
 	}
 
 	const auto isOpen = authority.isEnrollmentWindowOpen();
-	m_windowState->setText(isOpen ? tr("open until %1").arg(PkiAuthorityPlugin::dateTime(state->openUntil)) : tr("closed"));
+	m_windowState->setText(isOpen ? tr("open until %1").arg(PkiAuthorityPlugin::displayDateTime(state->openUntil)) : tr("closed"));
 	m_closeWindowButton->setEnabled(isOpen);
 
 	{
@@ -164,7 +164,7 @@ void CertificateAuthorityTab::updateState()
 	if (state->issueLogIncompleteSince > 0)
 	{
 		alarms.append(tr("The issue log is incomplete since %1 (restored without issue log).")
-						  .arg(PkiAuthorityPlugin::dateTime(state->issueLogIncompleteSince)));
+						  .arg(PkiAuthorityPlugin::displayDateTime(state->issueLogIncompleteSince)));
 	}
 	m_alarms->setText(alarms.join(QLatin1Char('\n')));
 	PkiAuthorityUi::setWarningStyle(m_alarms, true);
@@ -200,7 +200,7 @@ void CertificateAuthorityTab::updateKeyTheftAlarms(const QList<PkiState::KeyThef
 		auto rowLayout = new QHBoxLayout(row);
 		rowLayout->setContentsMargins(0, 0, 0, 0);
 
-		auto label = new QLabel(PkiAuthorityPlugin::keyTheftAlarmText(alarm), row);
+		auto label = new QLabel(PkiAuthorityPlugin::keyTheftAlarmText(alarm, PkiAuthorityPlugin::DateTimeFormat::Display), row);
 		label->setObjectName(QStringLiteral("keyTheftAlarmLabel"));
 		label->setWordWrap(true);
 		label->setTextFormat(Qt::PlainText);
@@ -736,7 +736,7 @@ void CertificateAuthorityTab::exportBundle()
 							tr("The trust bundle %1 has been written. It is valid for enrollment until %2.\n\nIt contains "
 							   "the enrollment token: distribute it through a channel students can't read (configurator "
 							   "import, \"veyon-cli tls bundle import\", software distribution).")
-								.arg(fileName, PkiAuthorityPlugin::dateTime(state.has_value() ? state->openUntil : 0)));
+								.arg(fileName, PkiAuthorityPlugin::displayDateTime(state.has_value() ? state->openUntil : 0)));
 }
 
 
@@ -756,7 +756,7 @@ void CertificateAuthorityTab::openWindow()
 	if (PkiAuthorityUi::message(this, QMessageBox::Question, tr("Enrollment window"),
 								tr("The enrollment window is open until %1. Trust bundles exported earlier are no longer "
 								   "valid for enrollment. Export a new trust bundle now?")
-									.arg(PkiAuthorityPlugin::dateTime(state.has_value() ? state->openUntil : 0)),
+									.arg(PkiAuthorityPlugin::displayDateTime(state.has_value() ? state->openUntil : 0)),
 								QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes)
 	{
 		exportBundle();

@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QTextStream>
 
 #include "CertificateAuthorityTab.h"
@@ -247,7 +248,7 @@ QList<ConnectionSecurityExtension::StatusRow> PkiAuthorityPlugin::caStatusRows()
 
 	const auto isOpen = authority.isEnrollmentWindowOpen();
 	rows.append({tr("Enrollment"),
-				 (isOpen ? tr("open until %1").arg(dateTime(state->openUntil)) : tr("closed")) +
+				 (isOpen ? tr("open until %1").arg(displayDateTime(state->openUntil)) : tr("closed")) +
 					 QStringLiteral(" (%1)").arg(tr("policy %1").arg(PkiState::policyName(state->policy))),
 				 Level::Normal, caTab});
 
@@ -1511,7 +1512,7 @@ bool PkiAuthorityPlugin::confirmOnTerminal(const QString& question)
 
 
 
-QString PkiAuthorityPlugin::keyTheftAlarmText(const PkiState::KeyTheftAlarm& alarm)
+QString PkiAuthorityPlugin::keyTheftAlarmText(const PkiState::KeyTheftAlarm& alarm, DateTimeFormat format)
 {
 	const auto names = alarm.names.isEmpty() ? tr("an unknown computer")
 											 : TlsPinCollector::printable(alarm.names.join(QStringLiteral(", ")));
@@ -1521,8 +1522,8 @@ QString PkiAuthorityPlugin::keyTheftAlarmText(const PkiState::KeyTheftAlarm& ala
 				   "certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has "
 				   "a copy of the key of this computer, unless the computer lost the answer of a renewal.",
 				   "", alarm.count)
-					.arg(names, alarm.serial, source, dateTime(alarm.time),
-						 dateTime(alarm.lastTime));
+					.arg(names, alarm.serial, source, dateTime(alarm.time, format),
+						 dateTime(alarm.lastTime, format));
 	text += QLatin1Char(' ');
 	text += alarm.currentSerial.isEmpty() ?
 		tr("Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.") :
@@ -1534,14 +1535,26 @@ QString PkiAuthorityPlugin::keyTheftAlarmText(const PkiState::KeyTheftAlarm& ala
 
 
 
-QString PkiAuthorityPlugin::dateTime(qint64 seconds)
+QString PkiAuthorityPlugin::dateTime(qint64 seconds, DateTimeFormat format)
 {
 	if (seconds <= 0)
 	{
 		return QStringLiteral("-");
 	}
 
-	return QDateTime::fromSecsSinceEpoch(seconds).toString(Qt::ISODate);
+	if (format == DateTimeFormat::Iso)
+	{
+		return QDateTime::fromSecsSinceEpoch(seconds).toString(Qt::ISODate);
+	}
+
+	// the short format of many locales has a two-digit year, which is ambiguous for validity dates
+	const QLocale locale;
+	auto localeFormat = locale.dateTimeFormat(QLocale::ShortFormat);
+	if (localeFormat.contains(QLatin1String("yyyy")) == false)
+	{
+		localeFormat.replace(QLatin1String("yy"), QLatin1String("yyyy"));
+	}
+	return locale.toString(QDateTime::fromSecsSinceEpoch(seconds), localeFormat);
 }
 
 

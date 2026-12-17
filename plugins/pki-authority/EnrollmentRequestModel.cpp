@@ -124,7 +124,7 @@ QVariant EnrollmentRequestModel::data(const QModelIndex& index, int role) const
 	switch (column)
 	{
 	case Column::Number: return request->number;
-	case Column::Requested: return PkiAuthorityPlugin::dateTime(request->createdAt);
+	case Column::Requested: return PkiAuthorityPlugin::displayDateTime(request->createdAt);
 	case Column::ClaimedName:
 	{
 		const auto name = TlsPinCollector::printable(request->hostname);

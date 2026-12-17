@@ -108,13 +108,25 @@ public:
 		m_kdf = kdf;
 	}
 
-	// shared with the configurator tabs
-	static QString dateTime(qint64 seconds);
+	// helpers shared with the configurator tabs
+
+	enum class DateTimeFormat {
+		// for the CLI and exports: ISO 8601 in local time
+		Iso,
+		// for the configurator: short format of the locale with a four-digit year, like the status of the
+		// connection security page
+		Display,
+	};
+	static QString dateTime(qint64 seconds, DateTimeFormat format = DateTimeFormat::Iso);
+	static QString displayDateTime(qint64 seconds)
+	{
+		return dateTime(seconds, DateTimeFormat::Display);
+	}
 	static QString age(qint64 seconds, qint64 now);
 	static std::optional<PkiState::Policy> policyFromName(const QString& name);
 	static QString policyText(PkiState::Policy policy);
 	// what a key-theft alarm (06-pki.md §9) means and what to do, for the CA tab and `tls ca show`
-	static QString keyTheftAlarmText(const PkiState::KeyTheftAlarm& alarm);
+	static QString keyTheftAlarmText(const PkiState::KeyTheftAlarm& alarm, DateTimeFormat format = DateTimeFormat::Iso);
 	SecretExport::Kdf kdf() const
 	{
 		return m_kdf;

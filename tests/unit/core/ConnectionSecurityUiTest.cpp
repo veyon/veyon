@@ -121,7 +121,7 @@ public:
 	QList<StatusRow> caStatusRows() override
 	{
 		return {{QStringLiteral("Certificate authority"), QStringLiteral("this computer (CN=Veyon CA Test School)")},
-				{QStringLiteral("Enrollment"), QStringLiteral("open until 2027-03-01T13:00:00 (policy Approve)")},
+				{QStringLiteral("Enrollment"), QStringLiteral("open until 3/1/2027 1:00 PM (policy Approve)")},
 				{QStringLiteral("Pending requests"), QStringLiteral("2"), StatusRow::Level::Warning,
 				 QStringLiteral("Enrollment requests")}};
 	}

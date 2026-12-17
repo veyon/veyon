@@ -92,11 +92,11 @@ QVariant IssuedCertificateModel::data(const QModelIndex& index, int role) const
 	case Column::Names: return TlsPinCollector::printable((entry->dnsNames + entry->ipAddresses).join(QLatin1Char(' ')));
 	case Column::Serial: return entry->serial;
 	case Column::ValidUntil:
-		return expired ? tr("%1 (expired)").arg(PkiAuthorityPlugin::dateTime(entry->notAfter)) : PkiAuthorityPlugin::dateTime(entry->notAfter);
+		return expired ? tr("%1 (expired)").arg(PkiAuthorityPlugin::displayDateTime(entry->notAfter)) : PkiAuthorityPlugin::displayDateTime(entry->notAfter);
 	case Column::State: return stateText(entry->state);
 	case Column::Issued:
 		// renewals are issued by "renew" (06-pki.md §9)
-		return entry->approver == QLatin1String("renew") ? tr("%1 (renewal)").arg(PkiAuthorityPlugin::dateTime(entry->issuedAt)) : PkiAuthorityPlugin::dateTime(entry->issuedAt);
+		return entry->approver == QLatin1String("renew") ? tr("%1 (renewal)").arg(PkiAuthorityPlugin::displayDateTime(entry->issuedAt)) : PkiAuthorityPlugin::displayDateTime(entry->issuedAt);
 	case Column::NameSource: return PkiIssueLogEntry::nameSourceName(entry->nameSource);
 	case Column::Count: break;
 	}

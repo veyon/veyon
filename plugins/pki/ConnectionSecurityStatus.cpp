@@ -26,6 +26,18 @@ static QString shortDateWithFullYear(const QDate& date)
 
 
 
+static QString shortDateTimeWithFullYear(const QDateTime& dateTime)
+{
+	auto format = QLocale().dateTimeFormat(QLocale::ShortFormat);
+	if (format.contains(QLatin1String("yyyy")) == false)
+	{
+		format.replace(QLatin1String("yy"), QLatin1String("yyyy"));
+	}
+	return QLocale().toString(dateTime, format);
+}
+
+
+
 ConnectionSecurityStatus::HostCertificate ConnectionSecurityStatus::hostCertificate(
 	const VeyonConfiguration& configuration, const TlsHostCredentials::CredentialStatus& status, const QDateTime& now)
 {
@@ -403,8 +415,7 @@ ConnectionSecurityStatus::Enrollment ConnectionSecurityStatus::enrollment(
 			// enrollment server only for a state of an earlier version
 			const auto receivedAt = state->installedAt > 0 ? state->installedAt : state->lastContact;
 			enrollment.state = {receivedAt > 0 ? tr("certificate received on %1")
-													 .arg(QLocale().toString(QDateTime::fromSecsSinceEpoch(receivedAt).toLocalTime(),
-																			 QLocale::ShortFormat)) :
+													 .arg(shortDateTimeWithFullYear(QDateTime::fromSecsSinceEpoch(receivedAt).toLocalTime())) :
 												 tr("certificate installed")};
 		}
 		break;
