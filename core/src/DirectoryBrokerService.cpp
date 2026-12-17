@@ -9,6 +9,7 @@
 #include <QMutex>
 #include <QPointer>
 #include <QRandomGenerator>
+#include <QScopedValueRollback>
 #include <QTimer>
 
 #include "DirectoryBrokerService.h"
@@ -25,6 +26,33 @@ using namespace DirectoryBrokerProtocol;
 // thread
 static thread_local const std::atomic<bool>* currentRequestCancelled = nullptr;
 static thread_local QDeadlineTimer currentRequestDeadline;
+
+// makes a request the current one of the calling thread for its lifetime and restores the previous
+// state afterwards, so that nothing executed within (e.g. in a nested event loop of a backend) can
+// clear the cancellation flag or the deadline of the request
+class DirectoryBrokerCurrentRequestScope
+{
+public:
+	DirectoryBrokerCurrentRequestScope(const std::atomic<bool>* cancelled, QDeadlineTimer deadline) :
+		m_previousCancelled(currentRequestCancelled),
+		m_previousDeadline(currentRequestDeadline)
+	{
+		currentRequestCancelled = cancelled;
+		currentRequestDeadline = deadline;
+	}
+
+	~DirectoryBrokerCurrentRequestScope()
+	{
+		currentRequestCancelled = m_previousCancelled;
+		currentRequestDeadline = m_previousDeadline;
+	}
+
+	Q_DISABLE_COPY_MOVE(DirectoryBrokerCurrentRequestScope)
+
+private:
+	const std::atomic<bool>* const m_previousCancelled;
+	const QDeadlineTimer m_previousDeadline;
+};
 
 
 
@@ -195,6 +223,15 @@ private:
 
 	void processNextJob()
 	{
+		// a backend waiting in a nested event loop (e.g. for a network reply) lets further queued
+		// invocations run within the current job: never start another job there (it would delay the
+		// current one and could take a forwarded request ahead of own requests queued later), the
+		// next job is taken (in priority order) once the current one has finished
+		if (m_jobRunning)
+		{
+			return;
+		}
+
 		Job job;
 
 		m_queueMutex.lock();
@@ -207,19 +244,31 @@ private:
 		const auto hasJob = takeJob(m_ownQueues, m_ownOrder, job) || takeJob(m_forwardedQueues, m_forwardedOrder, job);
 		m_queueMutex.unlock();
 
-		if (hasJob == false || job.cancelled->load())
+		if (hasJob == false)
 		{
 			return;
 		}
 
-		// forwarded requests get a shorter execution budget, as they delay the session servers'
-		// own requests (access control) queued behind them
-		currentRequestCancelled = job.cancelled.get();
-		currentRequestDeadline = DirectoryBrokerMessage::isForwarded(job.request) ? QDeadlineTimer(m_forwardedExecutionBudget) : QDeadlineTimer(QDeadlineTimer::Forever);
-		const auto result = execute(job);
-		currentRequestCancelled = nullptr;
+		if (job.cancelled->load() == false)
+		{
+			const QScopedValueRollback<bool> jobRunning(m_jobRunning, true);
+			// forwarded requests get a shorter execution budget, as they delay the session servers'
+			// own requests (access control) queued behind them
+			const DirectoryBrokerCurrentRequestScope currentRequest(
+				job.cancelled.get(), DirectoryBrokerMessage::isForwarded(job.request) ? QDeadlineTimer(m_forwardedExecutionBudget)
+																					 : QDeadlineTimer(QDeadlineTimer::Forever));
+			const auto result = execute(job);
+			m_resultHandler(job.jobId, result);
+		}
 
-		m_resultHandler(job.jobId, result);
+		// invocations for jobs queued meanwhile may have been skipped above
+		m_queueMutex.lock();
+		const auto hasMoreJobs = m_ownOrder.empty() == false || m_forwardedOrder.empty() == false;
+		m_queueMutex.unlock();
+		if (hasMoreJobs)
+		{
+			QMetaObject::invokeMethod(this, [this]() { processNextJob(); }, Qt::QueuedConnection);
+		}
 	}
 
 	Reply execute(const Job& job)
@@ -477,6 +526,7 @@ private:
 	quint64 m_lastUpdateFinishSerial = 0;
 
 	// accessed in the worker thread only
+	bool m_jobRunning = false;
 	ObjectDirectory* m_directory = nullptr;
 	QElapsedTimer m_directoryFailure;
 	UserGroupsBackendInterface* m_userGroupsBackend = nullptr;

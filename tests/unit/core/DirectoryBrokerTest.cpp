@@ -957,6 +957,89 @@ private Q_SLOTS:
 		QCOMPARE(directory->abortedQueries.load(), 1);
 	}
 
+	// a backend waiting in a nested event loop (e.g. for a network reply) does not let other jobs
+	// run within its job: they run after it in priority order, and the waiting job keeps its
+	// cancellation and execution deadline
+	void serviceNestedEventLoop()
+	{
+		DummyDirectoryPlugin plugin(2, 3);
+		DummyObjectDirectory* directory = nullptr;
+		auto service = createService(plugin, &directory);
+		QVERIFY(call(*service, Command::DirectoryUpdate).isError() == false);
+
+		directory->nestedEventLoop = true;
+		directory->gatedValue = QStringLiteral("own1");
+		directory->delayByValue = {{QStringLiteral("own1"), 0}, {QStringLiteral("forwarded"), 100}, {QStringLiteral("own2"), 100},
+								   {QStringLiteral("timeout"), 8000}, {QStringLiteral("next1"), 0},
+								   {QStringLiteral("budget"), 8000}, {QStringLiteral("next2"), 0}};
+
+		QHash<QString, Reply> replies;
+		const auto request = [&service, &replies](const QString& value, bool forwarded) {
+			static quint32 requestId = 1000;
+			QVariantMap arguments{{Key::Type, QStringLiteral("Host")}, {Key::Attribute, QStringLiteral("Name")}, {Key::Value, value}};
+			if (forwarded)
+			{
+				arguments[Key::Forwarded] = true;
+			}
+			service->handleRequest(QStringLiteral("session1"), {++requestId, QString(Command::DirectoryQueryObjects), arguments},
+								   [&replies, value](const Reply& reply) { replies[value] = reply; });
+		};
+		const auto waitForLogEntry = [directory](const QString& entry) {
+			return QTest::qWaitFor([directory, entry]() { return directory->executionLog().contains(entry); }, 5000);
+		};
+		const auto logIndex = [directory](const QString& entry) {
+			return directory->executionLog().indexOf(entry);
+		};
+
+		// jobs queued while a job waits run after it, own requests before forwarded ones
+		request(QStringLiteral("own1"), false);
+		QVERIFY(waitForLogEntry(QStringLiteral("start:own1")));
+		request(QStringLiteral("forwarded"), true);
+		request(QStringLiteral("own2"), false);
+		// let the worker process the invocations of the queued jobs while own1 waits
+		QTest::qWait(100);
+		directory->gateReleased = true;
+		QVERIFY(QTest::qWaitFor([&replies]() { return replies.size() == 3; }, 5000));
+		QCOMPARE(directory->executionLog(),
+				 (QStringList{QStringLiteral("start:own1"), QStringLiteral("end:own1"), QStringLiteral("start:own2"),
+							  QStringLiteral("end:own2"), QStringLiteral("start:forwarded"), QStringLiteral("end:forwarded")}));
+		for (const auto& reply : std::as_const(replies))
+		{
+			QVERIFY2(reply.isError() == false, describe(reply).constData());
+		}
+
+		// a job that ran meanwhile cannot clear the cancellation (timeout) of the waiting job
+		QElapsedTimer timer;
+		timer.start();
+		service->setRequestTimeout(1000);
+		request(QStringLiteral("timeout"), false);
+		service->setRequestTimeout(DirectoryBrokerLimits::RequestTimeout);
+		QVERIFY(waitForLogEntry(QStringLiteral("start:timeout")));
+		request(QStringLiteral("next1"), false);
+		QVERIFY(waitForLogEntry(QStringLiteral("end:next1")));
+		QVERIFY(logIndex(QStringLiteral("aborted:timeout")) >= 0);
+		QVERIFY(timer.elapsed() < 5000);
+		QVERIFY(logIndex(QStringLiteral("aborted:timeout")) < logIndex(QStringLiteral("start:next1")));
+		QVERIFY(QTest::qWaitFor([&replies]() { return replies.contains(QStringLiteral("next1")); }, 5000));
+		QCOMPARE(replies.value(QStringLiteral("timeout")).errorCode(), QString(Error::Timeout));
+		QVERIFY(replies.value(QStringLiteral("next1")).isError() == false);
+
+		// nor the execution deadline of a waiting forwarded job
+		service->setForwardedExecutionBudget(1000);
+		timer.restart();
+		request(QStringLiteral("budget"), true);
+		QVERIFY(waitForLogEntry(QStringLiteral("start:budget")));
+		request(QStringLiteral("next2"), false);
+		QVERIFY(waitForLogEntry(QStringLiteral("end:next2")));
+		QVERIFY(logIndex(QStringLiteral("aborted:budget")) >= 0);
+		QVERIFY(timer.elapsed() < 5000);
+		QVERIFY(logIndex(QStringLiteral("aborted:budget")) < logIndex(QStringLiteral("start:next2")));
+		QVERIFY(QTest::qWaitFor([&replies]() { return replies.contains(QStringLiteral("budget")) && replies.contains(QStringLiteral("next2")); }, 5000));
+		QCOMPARE(replies.value(QStringLiteral("budget")).errorCode(), QString(Error::Unavailable));
+		QVERIFY(replies.value(QStringLiteral("next2")).isError() == false);
+		QCOMPARE(directory->abortedQueries.load(), 2);
+	}
+
 	// a backend that could not be created is tried again later (no latched failure)
 	void serviceBackendRetry()
 	{
