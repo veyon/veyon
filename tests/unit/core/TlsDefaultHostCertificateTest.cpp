@@ -731,10 +731,19 @@ private Q_SLOTS:
 	}
 
 #if !defined(Q_OS_WIN)
-	// directories 0755 and file 0644 regardless of a restrictive umask
-	void restrictiveUmask()
+	// directories 0755 and file 0644 regardless of the umask
+	void umaskIndependence_data()
 	{
-		const auto previousUmask = umask(0077);
+		QTest::addColumn<int>("mask");
+		QTest::newRow("restrictive") << 0077;
+		QTest::newRow("group-writable") << 0002;
+		QTest::newRow("none") << 0;
+	}
+
+	void umaskIndependence()
+	{
+		QFETCH(int, mask);
+		const auto previousUmask = umask(mode_t(mask));
 		const auto result = TlsDefaultHostCertificate::provision(*m_configuration, m_hostIdentity, m_now);
 		umask(previousUmask);
 		QCOMPARE(result, Result::Created);

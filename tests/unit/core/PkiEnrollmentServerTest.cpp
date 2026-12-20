@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <atomic>
+
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -71,13 +73,26 @@ public:
 		return objects.last();
 	}
 
+	void reset()
+	{
+		objects.clear();
+		dns.clear();
+		ptr.clear();
+		directoryAvailable = true;
+		directoryQueries = 0;
+		completedQueries = 0;
+		delayMs = 0;
+	}
+
+	// restored by reset()
 	DirectoryObjectList objects;
 	QHash<QString, QList<QHostAddress>> dns;
 	QHash<QString, QString> ptr;
 	bool directoryAvailable = true;
-	int directoryQueries = 0;
-	int completedQueries = 0;
-	int delayMs = 0;
+	// counted in the worker threads of the server
+	std::atomic<int> directoryQueries = 0;
+	std::atomic<int> completedQueries = 0;
+	std::atomic<int> delayMs = 0;
 };
 
 
@@ -408,7 +423,7 @@ private Q_SLOTS:
 		SecretStore::setTestBackend(&m_storage, VeyonCore::InitializationFlag::SecretStore);
 		m_now = QDateTime::fromSecsSinceEpoch(1798761600).toUTC();
 		m_monotonicOffset = 0;
-		m_resolver = FakeResolver{};
+		m_resolver.reset();
 		m_settings = {};
 		// 10.0.0.254 is the CA host; the HTTPS tests connect through loopback
 		m_settings.isLocalAddress = [](const QHostAddress& address) { return address == QHostAddress(QStringLiteral("10.0.0.254")); };
@@ -717,7 +732,7 @@ private Q_SLOTS:
 		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01.school.example"), address("10.0.0.5"), {}).known == false);
 
 		// two entries with the same address
-		m_resolver = FakeResolver{};
+		m_resolver.reset();
 		addKnownHost();
 		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("10.0.0.5"));
 		QVERIFY(PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {}).known == false);
@@ -733,7 +748,7 @@ private Q_SLOTS:
 		QCOMPARE(result.dnsNames, QStringList{QStringLiteral("pc01.school.example")});
 
 		// ... and neither is a display name that is another host's DNS name
-		m_resolver = FakeResolver{};
+		m_resolver.reset();
 		m_resolver.addHost(QStringLiteral("server.school.example"), QStringLiteral("10.0.0.5"))
 			.setDnsHostName(QStringLiteral("pc01.school.example"));
 		m_resolver.addHost(QStringLiteral("Server"), QStringLiteral("server.school.example"));
@@ -744,7 +759,7 @@ private Q_SLOTS:
 					.value_or(true) == false);
 
 		// ... nor a single label that is the first label of another host's FQDN
-		m_resolver = FakeResolver{};
+		m_resolver.reset();
 		m_resolver.addHost(QStringLiteral("pc01"), QStringLiteral("10.0.0.5"));
 		m_resolver.addHost(QStringLiteral("Other"), QStringLiteral("10.0.1.5")).setDnsHostName(QStringLiteral("pc01.school.example"));
 		result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc02"), address("10.0.0.5"), {});
@@ -753,7 +768,7 @@ private Q_SLOTS:
 		QCOMPARE(result.ipAddresses, QList<QHostAddress>{address("10.0.0.5")});
 
 		// the first label of a declared DNS name matches the claimed hostname
-		m_resolver = FakeResolver{};
+		m_resolver.reset();
 		m_resolver.addHost(QStringLiteral("Room 1 PC 1"), QStringLiteral("pc01.school.example"));
 		m_resolver.dns.insert(QStringLiteral("pc01.school.example"), {address("10.0.0.5")});
 		result = PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {});
@@ -763,7 +778,7 @@ private Q_SLOTS:
 		// one directory query per binding
 		m_resolver.directoryQueries = 0;
 		(void)PkiNameBinding::bind(m_resolver, QStringLiteral("pc01"), address("10.0.0.5"), {});
-		QCOMPARE(m_resolver.directoryQueries, 1);
+		QCOMPARE(m_resolver.directoryQueries.load(), 1);
 	}
 
 	void nameBindingDirectoryUnavailable()
@@ -2299,26 +2314,28 @@ private Q_SLOTS:
 		{
 			QSslSocket socket;
 			QVERIFY(sendRequest(socket));
-			// let the server read the request and hand it to the worker, then vanish
+			// let the server read the request, then vanish: the first one while in the worker, the
+			// others while queued behind it (one worker thread)
 			QTest::qWait(50);
 			socket.abort();
 		}
-		// the worker answers for connections that are gone
-		QTest::qWait(1500);
+		// the worker answers for connections that are gone (best effort: a following request queues
+		// behind any leftovers anyway)
+		QTRY_COMPARE_WITH_TIMEOUT(m_resolver.completedQueries.load(), m_resolver.directoryQueries.load(), 5000);
 
 		// the server still works
 		QSslSocket socket;
 		QVERIFY(sendRequest(socket));
 		QTRY_VERIFY_WITH_TIMEOUT(socket.bytesAvailable() > 0 && socket.peek(12).startsWith("HTTP/1.1 200"), 10000);
 
-		// stop and destroy with a request in the worker
+		// stop and destroy with a request in the worker, long enough for a busy computer
+		m_resolver.delayMs = 1000;
 		QSslSocket pending;
 		QVERIFY(sendRequest(pending));
-		// in the worker for the delay of the name binding (also on a busy computer)
 		QTRY_VERIFY_WITH_TIMEOUT(m_resolver.directoryQueries > m_resolver.completedQueries, 5000);
 		server.reset();
 		// waited for the worker (the handler and the CA are destroyed after the request)
-		QCOMPARE(m_resolver.completedQueries, m_resolver.directoryQueries);
+		QCOMPARE(m_resolver.completedQueries.load(), m_resolver.directoryQueries.load());
 		QTest::qWait(100);
 		m_resolver.delayMs = 0;
 	}
