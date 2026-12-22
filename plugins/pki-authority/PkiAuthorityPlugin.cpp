@@ -1668,7 +1668,7 @@ void PkiAuthorityPlugin::printPinnedEntries(const QStringList& names)
 	}
 
 	warning(tr("TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn't affect a pin of a self-signed "
-			   "key: remove or replace these pins (veyon-cli tls pins remove <NAME>) and distribute the "
+			   "key: remove or replace these pins (veyon-cli tls pins remove <HOST>) and distribute the "
 			   "configuration.")
 				.arg(TlsPinCollector::printable(pins.join(QStringLiteral(", ")))));
 }
