@@ -85,7 +85,8 @@ bool ScreenshotFeaturePlugin::startFeature(VeyonMasterInterface& master, const F
 	{
 		QMessageBox::information(master.mainWindow(),
 								 tr("Screenshots taken"),
-								 tr("Screenshot of %1 computer have been taken successfully.").arg(computerControllers.count()));
+								 tr("Screenshots of %n computer(s) have been taken successfully.", nullptr,
+									 int(computerControllers.count())));
 
 		return true;
 	}
