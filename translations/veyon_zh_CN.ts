@@ -6709,8 +6709,24 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>注册窗口：已关闭</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>策略：%1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>策略：%1（%2）</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>已知计算机立即获得证书。</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>每个请求都等待管理员处理。</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>不颁发新证书，续订继续进行。</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints 中有以下名称的固定项：%1。吊销不会影响自签名密钥的固定项：请移除或替换这些固定项（veyon-cli tls pins remove &lt;HOST&gt;），并分发配置。</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6812,18 +6828,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
             <numerusform>%n 天</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto（已知计算机立即获得证书）</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve（每个请求都等待管理员处理）</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed（不颁发新证书，续订继续进行）</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6839,10 +6843,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>这些已移除的证书仍然有效：%1。如果它们的密钥可能落入他人之手，请在“连接安全”页面上将它们添加到 TLS/RevokedSerials（它们已不在颁发日志中，因此 --revoke-unexpired 无法再执行此操作），或吊销该计算机。</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints 中有以下名称的固定项：%1。吊销不会影响自签名密钥的固定项：请移除或替换这些固定项（veyon-cli tls pins remove &lt;NAME&gt;）并分发配置。</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7531,9 +7531,11 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation>已截图</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>%1 计算机屏幕已成功截图。</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>已成功截取 %n 台计算机的屏幕。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

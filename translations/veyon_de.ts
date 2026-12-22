@@ -3130,7 +3130,7 @@ Schlüssel-Fingerabdruck (SHA-256): %2</translation>
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation>Startet die angegebene Funktion auf dem angegebenen Computer, indem eine Verbindung zum entfernt laufenden Veyon Server hergestellt wird. Die Funktion kann mittels Name oder UID angegeben werden. Benutzen Sie den ``show``-Befehl, um alle verfügbaren Funktionen zu sehen. Abhängig von der Funktion müssen zusätzliche Argumente (wie z.B. die anzuzeigende Textnachricht), kodiert als einzelner JSON-String, angegeben werden. Weitere Informationen entnehmen Sie bitte der Entwicklerdokumentation.</translation>
+        <translation>Startet die angegebene Funktion auf dem angegebenen Computer, indem eine Verbindung zum entfernt laufenden Veyon-Server hergestellt wird. Die Funktion kann mittels Name oder UID angegeben werden. Benutzen Sie den ``show``-Befehl, um alle verfügbaren Funktionen zu sehen. Abhängig von der Funktion müssen zusätzliche Argumente (wie z.B. die anzuzeigende Textnachricht), kodiert als einzelner JSON-String, angegeben werden. Weitere Informationen entnehmen Sie bitte der Entwicklerdokumentation.</translation>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -3150,7 +3150,7 @@ Schlüssel-Fingerabdruck (SHA-256): %2</translation>
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation>Stoppt die angegebene Funktion auf dem angegebenen Computer, indem eine Verbindung zum entfernt laufenden Veyon Server hergestellt wird. Die Funktion kann mittels Name oder UID angegeben werden. Verwenden Sie den Befehl ``show``, um alle verfügbaren Funktionen zu sehen.</translation>
+        <translation>Stoppt die angegebene Funktion auf dem angegebenen Computer, indem eine Verbindung zum entfernt laufenden Veyon-Server hergestellt wird. Die Funktion kann mittels Name oder UID angegeben werden. Verwenden Sie den Befehl ``show``, um alle verfügbaren Funktionen zu sehen.</translation>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -6723,8 +6723,24 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
         <translation>Registrierungsfenster: geschlossen</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Richtlinie: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Richtlinie: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Bekannte Computer erhalten ihre Zertifikate sofort.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Jede Anfrage wartet auf einen Administrator.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Keine neuen Zertifikate, Erneuerungen laufen weiter.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints enthält Pins für diese Namen: %1. Ein Widerruf wirkt sich nicht auf einen Pin eines selbstsignierten Schlüssels aus: Entfernen oder ersetzen Sie diese Pins (veyon-cli tls pins remove &lt;HOST&gt;) und verteilen Sie die Konfiguration.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6830,18 +6846,6 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
             <numerusform>%n Tage</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (bekannte Computer erhalten ihre Zertifikate sofort)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (jede Anfrage wartet auf einen Administrator)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (keine neuen Zertifikate, Erneuerungen laufen weiter)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6859,10 +6863,6 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Diese entfernten Zertifikate sind noch gültig: %1. Wenn sich ihre Schlüssel in fremden Händen befinden könnten, fügen Sie sie auf der Seite Verbindungssicherheit zu TLS/RevokedSerials hinzu (sie sind nicht mehr im Ausstellungsprotokoll, daher kann --revoke-unexpired dies nicht mehr tun) oder widerrufen Sie den Computer.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints enthält Pins für diese Namen: %1. Ein Widerruf wirkt sich nicht auf einen Pin eines selbstsignierten Schlüssels aus: Entfernen oder ersetzen Sie diese Pins (veyon-cli tls pins remove &lt;NAME&gt;) und verteilen Sie die Konfiguration.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7552,9 +7552,12 @@ Bitte speichern Sie Ihre Arbeiten und schließen alle Programme.</translation>
         <source>Screenshots taken</source>
         <translation>Bildschirmfotos aufgenommen</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Bildschirmfotos von %1 Computern wurden erfolgreich aufgenommen.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Das Bildschirmfoto von %n Computer wurde erfolgreich aufgenommen.</numerusform>
+            <numerusform>Bildschirmfotos von %n Computern wurden erfolgreich aufgenommen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>
@@ -7915,7 +7918,7 @@ Beispiel: HKEY_CURRENT_USER\Software\Beispiel\Wertname</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
-        <translation>Aktivieren, wenn eine einzelne Veyon Server-Instanz für die gerade aktive Sitzung gestartet werden soll, egal ob lokal oder remote.</translation>
+        <translation>Aktivieren, wenn eine einzelne Veyon-Server-Instanz für die gerade aktive Sitzung gestartet werden soll, egal ob lokal oder remote.</translation>
     </message>
     <message>
         <source>Environment variable name</source>

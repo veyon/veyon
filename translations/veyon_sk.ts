@@ -6743,8 +6743,24 @@ Stlačením a podržaním načítate usporiadanie zo súboru alebo uložíte akt
         <translation>Registračné okno: zatvorené</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Politika: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Politika: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Známe počítače dostanú svoje certifikáty okamžite.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Každá žiadosť čaká na správcu.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Žiadne nové certifikáty, obnovenia pokračujú.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints obsahuje pripnutia pre tieto názvy: %1. Odvolanie neovplyvní pripnutie kľúča podpísaného sebou samým: odstráňte alebo nahraďte tieto pripnutia (veyon-cli tls pins remove &lt;HOST&gt;) a distribuujte konfiguráciu.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6854,18 +6870,6 @@ Stlačením a podržaním načítate usporiadanie zo súboru alebo uložíte akt
             <numerusform>%n dní</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (známe počítače dostanú svoje certifikáty okamžite)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (každá žiadosť čaká na správcu)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (žiadne nové certifikáty, obnovenia pokračujú)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6885,10 +6889,6 @@ Stlačením a podržaním načítate usporiadanie zo súboru alebo uložíte akt
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Tieto odstránené certifikáty sú stále platné: %1. Ak sa ich kľúče môžu nachádzať v cudzích rukách, pridajte ich do TLS/RevokedSerials na stránke Zabezpečenie pripojenia (už nie sú v zázname o vydaní, takže --revoke-unexpired to už nedokáže) alebo odvolajte počítač.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints obsahuje pripnutia pre tieto názvy: %1. Odvolanie neovplyvní pripnutie kľúča podpísaného sebou samým: odstráňte alebo nahraďte tieto pripnutia (veyon-cli tls pins remove &lt;NAME&gt;) a distribuujte konfiguráciu.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7579,9 +7579,13 @@ Uložte svoju prácu a zatvorte všetky programy.</translation>
         <source>Screenshots taken</source>
         <translation>Snímky obrazovky boli vytvorené</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Snímky obrazovky počítačov (%1) boli úspešne vytvorené.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Snímky obrazovky %n počítača boli úspešne vytvorené.</numerusform>
+            <numerusform>Snímky obrazovky %n počítačov boli úspešne vytvorené.</numerusform>
+            <numerusform>Snímky obrazovky %n počítačov boli úspešne vytvorené.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

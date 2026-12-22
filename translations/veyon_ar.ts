@@ -6794,8 +6794,24 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>نافذة التسجيل: مغلقة</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>السياسة: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>السياسة: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>تحصل الحواسيب المعروفة على شهاداتها فورًا.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>ينتظر كل طلب موافقة المسؤول.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>لا شهادات جديدة، وتستمر التجديدات.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>يحتوي TLS/PinnedFingerprints على تثبيتات لهذه الأسماء: %1. لا يؤثر الإبطال على تثبيت مفتاح موقّع ذاتيًا: أزل هذه التثبيتات أو استبدلها (veyon-cli tls pins remove &lt;HOST&gt;) ووزّع الإعدادات.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6917,18 +6933,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
             <numerusform>%n يوم</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (تحصل الحواسيب المعروفة على شهاداتها فورًا)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (ينتظر كل طلب موافقة المسؤول)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (لا شهادات جديدة، وتستمر التجديدات)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6954,10 +6958,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>هذه الشهادات المُزالة لا تزال صالحة: %1. إذا كانت مفاتيحها قد تكون في أيدٍ أخرى، فأضفها إلى TLS/RevokedSerials في صفحة أمان الاتصال (لم تعد موجودة في سجل الإصدار، لذا لم يعد بإمكان --revoke-unexpired القيام بذلك) أو أبطل الحاسوب.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>يحتوي TLS/PinnedFingerprints على تثبيتات لهذه الأسماء: %1. لا يؤثر الإبطال على تثبيت مفتاح موقّع ذاتيًا: أزل هذه التثبيتات أو استبدلها (veyon-cli tls pins remove &lt;NAME&gt;) ووزّع الإعدادات.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7651,9 +7651,16 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation>تم التقاط لقطات الشاشة</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>تم التقاط لقطات شاشة %1 حاسوب بنجاح.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>تم التقاط لقطات شاشة لـ %n حاسوب بنجاح.</numerusform>
+            <numerusform>تم التقاط لقطة شاشة لحاسوب واحد (%n) بنجاح.</numerusform>
+            <numerusform>تم التقاط لقطات شاشة لحاسوبين (%n) بنجاح.</numerusform>
+            <numerusform>تم التقاط لقطات شاشة لـ %n حواسيب بنجاح.</numerusform>
+            <numerusform>تم التقاط لقطات شاشة لـ %n حاسوبًا بنجاح.</numerusform>
+            <numerusform>تم التقاط لقطات شاشة لـ %n حاسوب بنجاح.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

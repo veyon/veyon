@@ -6709,8 +6709,24 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>등록 기간: 닫힘</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>정책: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>정책: %1(%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>알려진 컴퓨터는 즉시 인증서를 받습니다.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>모든 요청은 관리자를 기다립니다.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>새 인증서는 발급되지 않으며 갱신은 계속됩니다.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints에 다음 이름에 대한 고정 항목이 있습니다: %1. 해지는 자체 서명 키의 고정 항목에 영향을 주지 않습니다. 이 고정 항목을 제거하거나 교체하고(veyon-cli tls pins remove &lt;HOST&gt;) 설정을 배포하세요.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6812,18 +6828,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
             <numerusform>%n일</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto(알려진 컴퓨터는 즉시 인증서를 받음)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve(모든 요청이 관리자를 기다림)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed(새 인증서 없음, 갱신은 계속됨)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6839,10 +6843,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>제거된 다음 인증서는 아직 유효합니다: %1. 키가 다른 사람의 손에 있을 수 있다면 &quot;연결 보안&quot; 페이지에서 TLS/RevokedSerials에 추가하거나(더 이상 발급 기록에 없으므로 --revoke-unexpired로는 할 수 없음) 해당 컴퓨터를 해지하세요.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints에 다음 이름에 대한 고정 항목이 있습니다: %1. 해지는 자체 서명 키의 고정 항목에 영향을 주지 않습니다. 이 고정 항목을 제거하거나 교체하고(veyon-cli tls pins remove &lt;NAME&gt;) 설정을 배포하세요.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7531,9 +7531,11 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation>화면 캡쳐됨</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>%1대 컴퓨터의 화면캡쳐를 성공적으로 찍었습니다.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>컴퓨터 %n대의 화면캡쳐를 성공적으로 찍었습니다.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

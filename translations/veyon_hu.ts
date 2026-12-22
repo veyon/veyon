@@ -6709,8 +6709,24 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
         <translation>Regisztrációs időablak: zárva</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Házirend: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Házirend: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Az ismert számítógépek azonnal megkapják a tanúsítványaikat.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Minden kérelem egy rendszergazdára vár.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Nincsenek új tanúsítványok, a megújítások folytatódnak.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>A TLS/PinnedFingerprints rögzítéseket tartalmaz ezekhez a nevekhez: %1. A visszavonás nem érinti egy önaláírt kulcs rögzítését: távolítsd el vagy cseréld le ezeket a rögzítéseket (veyon-cli tls pins remove &lt;HOST&gt;), és terjeszd a konfigurációt.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6812,18 +6828,6 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
             <numerusform>%n nap</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (az ismert számítógépek azonnal megkapják a tanúsítványaikat)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (minden kérelem egy rendszergazdára vár)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (nincsenek új tanúsítványok, a megújítások folytatódnak)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6839,10 +6843,6 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Ezek az eltávolított tanúsítványok még érvényesek: %1. Ha a kulcsaik illetéktelen kezekbe kerülhettek, add hozzá őket a TLS/RevokedSerials beállításhoz a Kapcsolatbiztonság oldalon (már nincsenek a kiadási naplóban, így a --revoke-unexpired már nem tudja megtenni), vagy vond vissza a számítógép tanúsítványait.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>A TLS/PinnedFingerprints rögzítéseket tartalmaz ezekhez a nevekhez: %1. A visszavonás nem érinti egy önaláírt kulcs rögzítését: távolítsd el vagy cseréld le ezeket a rögzítéseket (veyon-cli tls pins remove &lt;NÉV&gt;), és terjeszd a konfigurációt.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7531,9 +7531,11 @@ Mentsd a munkádat, és zárd be az összes programot.</translation>
         <source>Screenshots taken</source>
         <translation>Elkészített képernyőképek</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>%1 számítógépről sikeresen készítettél képernyőképet.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>%n számítógépről sikeresen elkészültek a képernyőképek.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

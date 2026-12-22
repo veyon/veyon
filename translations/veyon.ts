@@ -6668,7 +6668,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Policy: %1</source>
+        <source>Policy: %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6771,18 +6787,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
             <numerusform></numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation type="unfinished">
@@ -6797,10 +6801,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7488,9 +7488,11 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

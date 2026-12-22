@@ -6709,8 +6709,24 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>ช่วงเวลาการลงทะเบียน: ปิด</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>นโยบาย: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>นโยบาย: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>คอมพิวเตอร์ที่รู้จักจะได้รับใบรับรองทันที</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>ทุกคำขอต้องรอผู้ดูแลระบบ</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>ไม่มีใบรับรองใหม่ การต่ออายุยังคงดำเนินต่อไป</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints มีการปักหมุดสำหรับชื่อเหล่านี้: %1 การเพิกถอนไม่มีผลกับการปักหมุดของกุญแจที่ลงนามด้วยตนเอง: กรุณาลบหรือแทนที่การปักหมุดเหล่านี้ (veyon-cli tls pins remove &lt;HOST&gt;) และแจกจ่ายการตั้งค่า</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6812,18 +6828,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
             <numerusform>%n วัน</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (คอมพิวเตอร์ที่รู้จักจะได้รับใบรับรองทันที)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (ทุกคำขอต้องรอผู้ดูแลระบบ)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (ไม่มีใบรับรองใหม่ การต่ออายุยังคงดำเนินต่อไป)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6839,10 +6843,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>ใบรับรองที่ถูกลบเหล่านี้ยังใช้ได้อยู่: %1 หากกุญแจอาจตกอยู่ในมือผู้อื่น ให้เพิ่มลงใน TLS/RevokedSerials ในหน้าความปลอดภัยของการเชื่อมต่อ (ใบรับรองเหล่านี้ไม่อยู่ในบันทึกการออกใบรับรองแล้ว --revoke-unexpired จึงทำให้ไม่ได้อีก) หรือเพิกถอนคอมพิวเตอร์</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints มีการปักหมุดสำหรับชื่อเหล่านี้: %1 การเพิกถอนไม่มีผลกับการปักหมุดของกุญแจที่ลงนามด้วยตนเอง: กรุณาลบหรือแทนที่การปักหมุดเหล่านี้ (veyon-cli tls pins remove &lt;NAME&gt;) และแจกจ่ายการตั้งค่า</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7531,9 +7531,11 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation>ถ่ายภาพหน้าจอแล้ว</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>ถ่ายภาพหน้าจอของคอมพิวเตอร์ %1 เครื่องสำเร็จแล้ว</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>ถ่ายภาพหน้าจอของคอมพิวเตอร์ %n เครื่องสำเร็จแล้ว</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

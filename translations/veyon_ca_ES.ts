@@ -6728,8 +6728,24 @@ Manteniu premut per a carregar la disposició des d&apos;un fitxer o desar la di
         <translation>Finestra d&apos;inscripció: tancada</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Política: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Política: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Els ordinadors coneguts obtenen els seus certificats immediatament.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Cada sol·licitud espera un administrador.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Cap certificat nou, les renovacions continuen.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints té fixacions per a aquests noms: %1. La revocació no afecta la fixació d&apos;una clau autosignada: suprimiu o reemplaceu aquestes fixacions (veyon-cli tls pins remove &lt;HOST&gt;) i distribuïu la configuració.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6835,18 +6851,6 @@ Manteniu premut per a carregar la disposició des d&apos;un fitxer o desar la di
             <numerusform>%n dies</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (els ordinadors coneguts obtenen els seus certificats immediatament)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (cada sol·licitud espera un administrador)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (cap certificat nou, les renovacions continuen)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6864,10 +6868,6 @@ Manteniu premut per a carregar la disposició des d&apos;un fitxer o desar la di
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Aquests certificats suprimits encara són vàlids: %1. Si les seves claus poden estar en altres mans, afegiu-los a TLS/RevokedSerials a la pàgina Seguretat de la connexió (ja no són al registre d&apos;emissió, de manera que --revoke-unexpired ja no ho pot fer) o revoqueu l&apos;ordinador.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints té fixacions per a aquests noms: %1. La revocació no afecta la fixació d&apos;una clau autosignada: suprimiu o reemplaceu aquestes fixacions (veyon-cli tls pins remove &lt;NOM&gt;) i distribuïu la configuració.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7557,9 +7557,12 @@ Deseu la vostra feina i tanqueu tots els programes.</translation>
         <source>Screenshots taken</source>
         <translation>Captures de pantalla</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>S&apos;han fet correctament les captures de pantalla de %1 ordinadors.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>S&apos;ha fet correctament la captura de pantalla de %n ordinador.</numerusform>
+            <numerusform>S&apos;han fet correctament les captures de pantalla de %n ordinadors.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

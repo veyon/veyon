@@ -6709,8 +6709,24 @@ Nhấn và giữ để tải cách sắp xếp từ tập tin hoặc lưu cách 
         <translation>Khoảng thời gian đăng ký: đã đóng</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Chính sách: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Chính sách: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Các máy tính đã biết nhận chứng chỉ ngay lập tức.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Mọi yêu cầu đều chờ quản trị viên.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Không cấp chứng chỉ mới, việc gia hạn vẫn tiếp tục.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints có các khóa ghim cho các tên này: %1. Việc thu hồi không ảnh hưởng đến khóa ghim của một khóa tự ký: hãy xóa hoặc thay thế các khóa ghim này (veyon-cli tls pins remove &lt;HOST&gt;) và phân phối cấu hình.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6812,18 +6828,6 @@ Nhấn và giữ để tải cách sắp xếp từ tập tin hoặc lưu cách 
             <numerusform>%n ngày</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (các máy tính đã biết nhận chứng chỉ ngay lập tức)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (mọi yêu cầu đều chờ quản trị viên)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (không cấp chứng chỉ mới, việc gia hạn vẫn tiếp tục)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6839,10 +6843,6 @@ Nhấn và giữ để tải cách sắp xếp từ tập tin hoặc lưu cách 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Các chứng chỉ đã xóa này vẫn còn hiệu lực: %1. Nếu khóa của chúng có thể đã rơi vào tay người khác, hãy thêm chúng vào TLS/RevokedSerials trên trang Bảo mật kết nối (chúng không còn trong nhật ký cấp chứng chỉ nên --revoke-unexpired không thể làm việc này nữa) hoặc thu hồi máy tính.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints có các khóa ghim cho các tên này: %1. Việc thu hồi không ảnh hưởng đến khóa ghim của một khóa tự ký: hãy xóa hoặc thay thế các khóa ghim này (veyon-cli tls pins remove &lt;TÊN&gt;) và phân phối cấu hình.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7531,9 +7531,11 @@ Vui lòng lưu công việc của bạn và đóng tất cả các chương trì
         <source>Screenshots taken</source>
         <translation>Đã chụp màn hình</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Đã chụp màn hình %1 máy tính thành công.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Đã chụp màn hình %n máy tính thành công.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

@@ -6726,8 +6726,24 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <translation>Inschrijvingsvenster: gesloten</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Beleid: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Beleid: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Bekende computers krijgen direct hun certificaten.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Elk verzoek wacht op een beheerder.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Geen nieuwe certificaten, vernieuwingen gaan door.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints bevat pins voor deze namen: %1. Intrekken heeft geen invloed op een pin van een zelfondertekende sleutel: verwijder of vervang deze pins (veyon-cli tls pins remove &lt;HOST&gt;) en verspreid de configuratie.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6833,18 +6849,6 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
             <numerusform>%n dagen</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (bekende computers krijgen direct hun certificaten)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (elk verzoek wacht op een beheerder)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (geen nieuwe certificaten, vernieuwingen gaan door)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6862,10 +6866,6 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Deze verwijderde certificaten zijn nog geldig: %1. Als hun sleutels mogelijk in andere handen zijn, voeg ze dan toe aan TLS/RevokedSerials op de pagina Verbindingsbeveiliging (ze staan niet meer in het uitgifteregister, dus --revoke-unexpired kan dit niet meer doen) of trek de certificaten van de computer in.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints bevat pins voor deze namen: %1. Intrekken heeft geen invloed op een pin van een zelfondertekende sleutel: verwijder of vervang deze pins (veyon-cli tls pins remove &lt;NAAM&gt;) en verspreid de configuratie.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7555,9 +7555,12 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
         <source>Screenshots taken</source>
         <translation>Schermafbeeldingen gemaakt</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Schermafbeelding van %1 computer is gemaakt.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Schermafbeelding van %n computer is succesvol gemaakt.</numerusform>
+            <numerusform>Schermafbeeldingen van %n computers zijn succesvol gemaakt.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

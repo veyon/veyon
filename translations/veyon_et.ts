@@ -6726,8 +6726,24 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
         <translation>Registreerimisaken: suletud</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Poliitika: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Poliitika: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Tuntud arvutid saavad oma sertifikaadid kohe.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Iga taotlus ootab administraatorit.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Uusi sertifikaate ei väljastata, uuendamised jätkuvad.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints sisaldab kinnistusi nendele nimedele: %1. Tühistamine ei mõjuta iseallkirjastatud võtme kinnistust: eemaldage või asendage need kinnistused (veyon-cli tls pins remove &lt;HOST&gt;) ja levitage konfiguratsiooni.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6833,18 +6849,6 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
             <numerusform>%n päeva</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (tuntud arvutid saavad oma sertifikaadid kohe)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (iga taotlus ootab administraatorit)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (uusi sertifikaate ei väljastata, uuendamised jätkuvad)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6862,10 +6866,6 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Need eemaldatud sertifikaadid on endiselt kehtivad: %1. Kui nende võtmed võivad olla võõrastes kätes, lisage need lehel Ühenduse turvalisus TLS/RevokedSerials hulka (neid pole enam väljastamislogis, seega --revoke-unexpired ei saa seda enam teha) või tühistage arvuti.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints sisaldab kinnistusi nendele nimedele: %1. Tühistamine ei mõjuta iseallkirjastatud võtme kinnistust: eemaldage või asendage need kinnistused (veyon-cli tls pins remove &lt;NIMI&gt;) ja levitage konfiguratsiooni.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7555,9 +7555,12 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
         <source>Screenshots taken</source>
         <translation>Tehtud ekraanipildid</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>%1 arvuti ekraanipilt on edukalt tehtud.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>%n arvuti ekraanipilt on edukalt tehtud.</numerusform>
+            <numerusform>%n arvuti ekraanipildid on edukalt tehtud.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

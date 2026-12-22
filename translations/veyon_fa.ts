@@ -6709,8 +6709,24 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>بازه ثبت‌نام: بسته</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>سیاست: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>سیاست: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>کامپیوترهای شناخته‌شده بلافاصله گواهی خود را دریافت می‌کنند.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>هر درخواست منتظر مدیر می‌ماند.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>گواهی جدیدی صادر نمی‌شود، تمدیدها ادامه می‌یابند.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints برای این نام‌ها سنجاق دارد: %1. ابطال روی سنجاق یک کلید خودامضا اثری ندارد: این سنجاق‌ها را حذف یا جایگزین کنید (veyon-cli tls pins remove &lt;HOST&gt;) و پیکربندی را توزیع کنید.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6812,18 +6828,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
             <numerusform>%n روز</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (کامپیوترهای شناخته‌شده بلافاصله گواهی خود را دریافت می‌کنند)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (هر درخواست منتظر مدیر می‌ماند)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (گواهی جدیدی صادر نمی‌شود، تمدیدها ادامه می‌یابند)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6839,10 +6843,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>این گواهی‌های حذف‌شده هنوز معتبرند: %1. اگر ممکن است کلیدهای آن‌ها در دست دیگران باشد، آن‌ها را در صفحه امنیت اتصال به TLS/RevokedSerials اضافه کنید (دیگر در گزارش صدور نیستند، بنابراین --revoke-unexpired دیگر نمی‌تواند این کار را انجام دهد) یا گواهی‌های کامپیوتر را باطل کنید.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints برای این نام‌ها سنجاق دارد: %1. ابطال روی سنجاق یک کلید خودامضا اثری ندارد: این سنجاق‌ها را حذف یا جایگزین کنید (veyon-cli tls pins remove &lt;NAME&gt;) و پیکربندی را توزیع کنید.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7531,9 +7531,11 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation>اسکرین‌شات‌ها گرفته شدند</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>اسکرین‌شات از %1 کامپیوتر با موفقیت گرفته شد.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>اسکرین‌شات از %n کامپیوتر با موفقیت گرفته شد.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

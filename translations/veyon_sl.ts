@@ -6760,8 +6760,24 @@ Pritisnite in držite, da naložite razporeditev iz datoteke ali shranite trenut
         <translation>Časovno okno za včlanitev: zaprto</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Pravilnik: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Pravilnik: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Znani računalniki takoj dobijo svoja potrdila.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Vsaka zahteva čaka na skrbnika.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Ni novih potrdil, obnovitve se nadaljujejo.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints vsebuje pripetja za ta imena: %1. Preklic ne vpliva na pripetje samopodpisanega ključa: ta pripetja odstranite ali zamenjajte (veyon-cli tls pins remove &lt;HOST&gt;) in razdelite konfiguracijo.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6875,18 +6891,6 @@ Pritisnite in držite, da naložite razporeditev iz datoteke ali shranite trenut
             <numerusform>%n dni</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (znani računalniki takoj dobijo svoja potrdila)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (vsaka zahteva čaka na skrbnika)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (ni novih potrdil, obnovitve se nadaljujejo)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6908,10 +6912,6 @@ Pritisnite in držite, da naložite razporeditev iz datoteke ali shranite trenut
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Ta odstranjena potrdila so še veljavna: %1. Če so njihovi ključi morda v drugih rokah, jih dodajte v TLS/RevokedSerials na strani Varnost povezave (niso več v dnevniku izdaj, zato tega --revoke-unexpired ne more več storiti) ali prekličite računalnik.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints vsebuje pripetja za ta imena: %1. Preklic ne vpliva na pripetje samopodpisanega ključa: ta pripetja odstranite ali zamenjajte (veyon-cli tls pins remove &lt;IME&gt;) in razdelite konfiguracijo.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7603,9 +7603,14 @@ Shranite svoje delo in zaprite vse programe.</translation>
         <source>Screenshots taken</source>
         <translation>Posnetki zaslona narejeni</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Posnetki zaslona so bili uspešno narejeni (število računalnikov: %1).</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Posnetki zaslona so bili uspešno narejeni (število računalnikov: %n).</numerusform>
+            <numerusform>Posnetki zaslona so bili uspešno narejeni (število računalnikov: %n).</numerusform>
+            <numerusform>Posnetki zaslona so bili uspešno narejeni (število računalnikov: %n).</numerusform>
+            <numerusform>Posnetki zaslona so bili uspešno narejeni (število računalnikov: %n).</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

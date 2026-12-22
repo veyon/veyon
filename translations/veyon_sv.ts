@@ -6726,8 +6726,24 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
         <translation>Registreringsfönster: stängt</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Policy: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Policy: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Kända datorer får sina certifikat direkt.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Varje begäran väntar på en administratör.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Inga nya certifikat, förnyelser fortsätter.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints har fästningar för dessa namn: %1. Återkallelse påverkar inte en fästning av en självsignerad nyckel: ta bort eller ersätt dessa fästningar (veyon-cli tls pins remove &lt;HOST&gt;) och distribuera konfigurationen.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6833,18 +6849,6 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
             <numerusform>%n dagar</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (kända datorer får sina certifikat direkt)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (Godkänn – varje begäran väntar på en administratör)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (Stängd – inga nya certifikat, förnyelser fortsätter)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6862,10 +6866,6 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Dessa borttagna certifikat är fortfarande giltiga: %1. Om deras nycklar kan ha hamnat i andras händer, lägg till dem i TLS/RevokedSerials på sidan Anslutningssäkerhet (de finns inte längre i utfärdandeloggen, så --revoke-unexpired kan inte göra det längre) eller återkalla datorn.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints har fästningar för dessa namn: %1. Återkallelse påverkar inte en fästning av en självsignerad nyckel: ta bort eller ersätt dessa fästningar (veyon-cli tls pins remove &lt;NAMN&gt;) och distribuera konfigurationen.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7555,9 +7555,12 @@ Spara ditt arbete och stäng alla program.</translation>
         <source>Screenshots taken</source>
         <translation>Skärmbilder tagna</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Skärmbilder av %1 datorer har tagits.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Skärmbild av %n dator har tagits.</numerusform>
+            <numerusform>Skärmbilder av %n datorer har tagits.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

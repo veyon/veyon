@@ -6743,8 +6743,24 @@ Naciśnij i przytrzymaj, aby wczytać rozmieszczenie z pliku lub zapisać bież�
         <translation>Okno rejestracji: zamknięte</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Zasady: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Zasady: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Znane komputery od razu otrzymują certyfikaty.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Każde żądanie czeka na administratora.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Brak nowych certyfikatów, odnowienia są kontynuowane.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints zawiera przypięcia dla tych nazw: %1. Unieważnienie nie wpływa na przypięcie samopodpisanego klucza: usuń lub zastąp te przypięcia (veyon-cli tls pins remove &lt;HOST&gt;) i roześlij konfigurację.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6854,18 +6870,6 @@ Naciśnij i przytrzymaj, aby wczytać rozmieszczenie z pliku lub zapisać bież�
             <numerusform>%n dni</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (znane komputery od razu otrzymują certyfikaty)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (każde żądanie czeka na administratora)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (brak nowych certyfikatów, odnowienia są kontynuowane)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6885,10 +6889,6 @@ Naciśnij i przytrzymaj, aby wczytać rozmieszczenie z pliku lub zapisać bież�
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Te usunięte certyfikaty są nadal ważne: %1. Jeśli ich klucze mogą być w niepowołanych rękach, dodaj je do TLS/RevokedSerials na stronie Bezpieczeństwo połączeń (nie ma ich już w dzienniku wystawień, więc --revoke-unexpired nie może już tego zrobić) lub unieważnij certyfikaty komputera.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints zawiera przypięcia dla tych nazw: %1. Unieważnienie nie wpływa na przypięcie samopodpisanego klucza: usuń lub zastąp te przypięcia (veyon-cli tls pins remove &lt;NAZWA&gt;) i roześlij konfigurację.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7579,9 +7579,13 @@ Zapisz swoją pracę i zamknij wszystkie programy.</translation>
         <source>Screenshots taken</source>
         <translation>Wykonane zrzuty ekranu</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Wykonano zrzut ekranu komputera %1.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Pomyślnie wykonano zrzuty ekranu %n komputera.</numerusform>
+            <numerusform>Pomyślnie wykonano zrzuty ekranu %n komputerów.</numerusform>
+            <numerusform>Pomyślnie wykonano zrzuty ekranu %n komputerów.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

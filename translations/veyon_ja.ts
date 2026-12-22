@@ -6709,8 +6709,24 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>登録受付期間: 受付停止</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>ポリシー: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>ポリシー: %1（%2）</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>既知のコンピューターは直ちに証明書を取得します。</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>すべての要求は管理者の承認を待ちます。</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>新しい証明書は発行されず、更新は継続されます。</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints に以下の名前のピンがあります: %1。失効は自己署名キーのピンには影響しません: これらのピンを削除または置き換えて（veyon-cli tls pins remove &lt;HOST&gt;）、設定を配布してください。</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6812,18 +6828,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
             <numerusform>%n 日</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto（既知のコンピューターは直ちに証明書を取得します）</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve（すべての要求は管理者の承認を待ちます）</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed（新しい証明書は発行されず、更新は継続されます）</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6839,10 +6843,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>削除された以下の証明書はまだ有効です: %1。キーが他者の手に渡っている可能性がある場合は、「接続のセキュリティ」ページで TLS/RevokedSerials に追加するか（発行ログにはもう存在しないため、--revoke-unexpired では追加できません）、コンピューターの証明書を失効させてください。</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints に以下の名前のピンがあります: %1。失効は自己署名キーのピンには影響しません: これらのピンを削除または置き換えて（veyon-cli tls pins remove &lt;名前&gt;）、設定を配布してください。</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7532,9 +7532,11 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation>スクリーンショット取得</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>%1 台のコンピューターのスクリーンショットを正常に取得しました</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>%n 台のコンピューターのスクリーンショットを正常に取得しました。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

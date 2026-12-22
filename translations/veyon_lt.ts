@@ -6743,8 +6743,24 @@ Paspauskite ir palaikykite, kad įkeltumėte išdėstymą iš failo arba įrašy
         <translation>Registracijos laikotarpis: uždarytas</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Politika: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Politika: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Žinomi kompiuteriai sertifikatus gauna iškart.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Kiekviena užklausa laukia administratoriaus.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Nauji sertifikatai neišduodami, atnaujinimai tęsiami.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints turi įtvirtinimų šiems vardams: %1. Atšaukimas neturi įtakos savarankiškai pasirašyto rakto įtvirtinimui: pašalinkite arba pakeiskite šiuos įtvirtinimus (veyon-cli tls pins remove &lt;HOST&gt;) ir išplatinkite konfigūraciją.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6854,18 +6870,6 @@ Paspauskite ir palaikykite, kad įkeltumėte išdėstymą iš failo arba įrašy
             <numerusform>%n dienų</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (žinomi kompiuteriai sertifikatus gauna iškart)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (kiekviena užklausa laukia administratoriaus)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (nauji sertifikatai neišduodami, atnaujinimai tęsiami)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6885,10 +6889,6 @@ Paspauskite ir palaikykite, kad įkeltumėte išdėstymą iš failo arba įrašy
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Šie pašalinti sertifikatai vis dar galioja: %1. Jei jų raktai gali būti kitų rankose, pridėkite juos prie TLS/RevokedSerials puslapyje „Ryšio saugumas“ (jų nebėra išdavimo žurnale, todėl --revoke-unexpired to nebegali padaryti) arba atšaukite kompiuterio sertifikatus.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints turi įtvirtinimų šiems vardams: %1. Atšaukimas neturi įtakos savarankiškai pasirašyto rakto įtvirtinimui: pašalinkite arba pakeiskite šiuos įtvirtinimus (veyon-cli tls pins remove &lt;VARDAS&gt;) ir išplatinkite konfigūraciją.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7579,9 +7579,13 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation>Ekrano vaizdai užfiksuoti</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Sėkmingai užfiksuoti %1 kompiuterių ekranų vaizdai.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Sėkmingai užfiksuoti %n kompiuterio ekrano vaizdai.</numerusform>
+            <numerusform>Sėkmingai užfiksuoti %n kompiuterių ekranų vaizdai.</numerusform>
+            <numerusform>Sėkmingai užfiksuoti %n kompiuterių ekranų vaizdai.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

@@ -6709,8 +6709,24 @@ Düzenlemeyi bir dosyadan yüklemek veya mevcut düzenlemeyi bir dosyaya kaydetm
         <translation>Kayıt penceresi: kapalı</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>İlke: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>İlke: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Bilinen bilgisayarlar sertifikalarını hemen alır.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Her istek bir yöneticiyi bekler.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Yeni sertifika yok, yenilemeler devam eder.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints bu adlar için sabitlemeler içeriyor: %1. İptal, kendinden imzalı bir anahtarın sabitlemesini etkilemez: bu sabitlemeleri kaldırın veya değiştirin (veyon-cli tls pins remove &lt;HOST&gt;) ve yapılandırmayı dağıtın.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6812,18 +6828,6 @@ Düzenlemeyi bir dosyadan yüklemek veya mevcut düzenlemeyi bir dosyaya kaydetm
             <numerusform>%n gün</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (bilinen bilgisayarlar sertifikalarını hemen alır)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (her istek bir yöneticiyi bekler)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (yeni sertifika yok, yenilemeler devam eder)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6839,10 +6843,6 @@ Düzenlemeyi bir dosyadan yüklemek veya mevcut düzenlemeyi bir dosyaya kaydetm
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Kaldırılan bu sertifikalar hâlâ geçerli: %1. Anahtarları başkalarının elinde olabilirse, bunları Bağlantı güvenliği sayfasında TLS/RevokedSerials&apos;a ekleyin (artık verme günlüğünde olmadıklarından --revoke-unexpired bunu yapamaz) veya bilgisayarı iptal edin.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints bu adlar için sabitlemeler içeriyor: %1. İptal, kendinden imzalı bir anahtarın sabitlemesini etkilemez: bu sabitlemeleri kaldırın veya değiştirin (veyon-cli tls pins remove &lt;İSİM&gt;) ve yapılandırmayı dağıtın.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7531,9 +7531,11 @@ Lütfen çalışmalarınızı kaydedip tüm açık pencereleri kapatın.</transl
         <source>Screenshots taken</source>
         <translation>Ekran görüntüleri alındı</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>%1 bilgisayarının ekran görüntüsü başarıyla alındı.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>%n bilgisayarın ekran görüntüsü başarıyla alındı.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

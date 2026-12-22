@@ -6726,8 +6726,24 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Прозорец за регистрация: затворен</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Политика: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Политика: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Познатите компютри получават сертификатите си веднага.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Всяка заявка изчаква администратор.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Няма нови сертификати, подновяванията продължават.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints съдържа закрепвания за тези имена: %1. Отмяната не засяга закрепването на самоподписан ключ: премахнете или заменете тези закрепвания (veyon-cli tls pins remove &lt;HOST&gt;) и разпространете конфигурацията.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6833,18 +6849,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
             <numerusform>%n дни</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (познатите компютри получават сертификатите си веднага)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (всяка заявка изчаква администратор)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (няма нови сертификати, подновяванията продължават)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6862,10 +6866,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Тези премахнати сертификати все още са валидни: %1. Ако ключовете им може да са в чужди ръце, добавете ги към TLS/RevokedSerials на страницата &quot;Сигурност на връзката&quot; (те вече не са в регистъра на издадените сертификати, така че --revoke-unexpired вече не може да го направи) или отменете сертификатите на компютъра.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints съдържа закрепвания за тези имена: %1. Отмяната не засяга закрепването на самоподписан ключ: премахнете или заменете тези закрепвания (veyon-cli tls pins remove &lt;NAME&gt;) и разпространете конфигурацията.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7555,9 +7555,12 @@ Please save your work and close all programs.</source>
         <source>Screenshots taken</source>
         <translation>Екранните снимки са направени</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Екранните снимки на %1 компютъра бяха направени успешно.</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Екранната снимка на %n компютър беше направена успешно.</numerusform>
+            <numerusform>Екранните снимки на %n компютъра бяха направени успешно.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>

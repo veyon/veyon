@@ -6743,8 +6743,24 @@ Nospiediet un turiet, lai ielādētu izkārtojumu no faila vai saglabātu pašre
         <translation>Reģistrācijas logs: slēgts</translation>
     </message>
     <message>
-        <source>Policy: %1</source>
-        <translation>Politika: %1</translation>
+        <source>Policy: %1 (%2)</source>
+        <translation>Politika: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Known computers get their certificates right away.</source>
+        <translation>Zināmi datori saņem savus sertifikātus uzreiz.</translation>
+    </message>
+    <message>
+        <source>Every request waits for an administrator.</source>
+        <translation>Katrs pieprasījums gaida administratoru.</translation>
+    </message>
+    <message>
+        <source>No new certificates, renewals continue.</source>
+        <translation>Nav jaunu sertifikātu, atjaunošana turpinās.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;HOST&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints satur piespraudumus šiem nosaukumiem: %1. Atsaukšana neietekmē pašparakstītas atslēgas piespraudumu: noņemiet vai aizstājiet šos piespraudumus (veyon-cli tls pins remove &lt;HOST&gt;) un izplatiet konfigurāciju.</translation>
     </message>
     <message>
         <source>Pending requests: %1</source>
@@ -6854,18 +6870,6 @@ Nospiediet un turiet, lai ielādētu izkārtojumu no faila vai saglabātu pašre
             <numerusform>%n dienas</numerusform>
         </translation>
     </message>
-    <message>
-        <source>Auto (known computers get their certificates right away)</source>
-        <translation>Auto (zināmi datori saņem savus sertifikātus uzreiz)</translation>
-    </message>
-    <message>
-        <source>Approve (every request waits for an administrator)</source>
-        <translation>Approve (katrs pieprasījums gaida administratoru)</translation>
-    </message>
-    <message>
-        <source>Closed (no new certificates, renewals continue)</source>
-        <translation>Closed (nav jaunu sertifikātu, atjaunošana turpinās)</translation>
-    </message>
     <message numerus="yes">
         <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
         <translation>
@@ -6885,10 +6889,6 @@ Nospiediet un turiet, lai ielādētu izkārtojumu no faila vai saglabātu pašre
     <message>
         <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
         <translation>Šie noņemtie sertifikāti joprojām ir derīgi: %1. Ja to atslēgas var būt citu rokās, pievienojiet tos TLS/RevokedSerials lapā &quot;Savienojuma drošība&quot; (tie vairs nav izsniegšanas žurnālā, tāpēc --revoke-unexpired to vairs nevar izdarīt) vai atsauciet datoru.</translation>
-    </message>
-    <message>
-        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
-        <translation>TLS/PinnedFingerprints satur piespraudumus šiem nosaukumiem: %1. Atsaukšana neietekmē pašparakstītas atslēgas piespraudumu: noņemiet vai aizstājiet šos piespraudumus (veyon-cli tls pins remove &lt;NOSAUKUMS&gt;) un izplatiet konfigurāciju.</translation>
     </message>
     <message>
         <source>Revoked: %1</source>
@@ -7579,9 +7579,13 @@ Lūdzu, saglabājiet savu darbu un aizveriet visas programmas.</translation>
         <source>Screenshots taken</source>
         <translation>Ekrānšāviņi uzņemti</translation>
     </message>
-    <message>
-        <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation>Ekrānšāviņi veiksmīgi uzņemti (datoru skaits: %1).</translation>
+    <message numerus="yes">
+        <source>Screenshots of %n computer(s) have been taken successfully.</source>
+        <translation>
+            <numerusform>Ekrānšāviņi veiksmīgi uzņemti (datoru skaits: %n).</numerusform>
+            <numerusform>Ekrānšāviņi veiksmīgi uzņemti (datoru skaits: %n).</numerusform>
+            <numerusform>Ekrānšāviņi veiksmīgi uzņemti (datoru skaits: %n).</numerusform>
+        </translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>
