@@ -11,7 +11,7 @@
     </message>
     <message>
         <source>Version:</source>
-        <translation>Versie</translation>
+        <translation>Versie:</translation>
     </message>
     <message>
         <source>Website:</source>
@@ -33,9 +33,9 @@
         <source>Current language not translated yet (or native English).
 
 If you&apos;re interested in translating Veyon into your local or another language or want to improve an existing translation, please contact a Veyon developer!</source>
-        <translation>Huidige taal is nog niet vertaald (of in moedertaal English).
+        <translation>Huidige taal is nog niet vertaald (of in moedertaal Engels).
 
-Als je geïnteresseerd bent in het vertalen van Veyon in je eigen taal of een andere taal of de vertaling wilt verbeteren, neem dan contact op met een Veyon ontwikkelaar!</translation>
+Als u geïnteresseerd bent in het vertalen van Veyon in uw eigen taal of een andere taal of de vertaling wilt verbeteren, neem dan contact op met een Veyon-ontwikkelaar!</translation>
     </message>
     <message>
         <source>License</source>
@@ -90,7 +90,7 @@ Als je geïnteresseerd bent in het vertalen van Veyon in je eigen taal of een an
     </message>
     <message>
         <source>Move selected rule up</source>
-        <translation>Verplaatsde de geselecteerde regel naar boven</translation>
+        <translation>Verplaats de geselecteerde regel naar boven</translation>
     </message>
     <message>
         <source>Edit selected rule</source>
@@ -98,11 +98,11 @@ Als je geïnteresseerd bent in het vertalen van Veyon in je eigen taal of een an
     </message>
     <message>
         <source>Add access control rule</source>
-        <translation>Voeg toegangsregelregel toe</translation>
+        <translation>Voeg toegangscontroleregel toe</translation>
     </message>
     <message>
         <source>Remove access control rule</source>
-        <translation>Verwijder toegangsregelregel</translation>
+        <translation>Verwijder toegangscontroleregel</translation>
     </message>
     <message>
         <source>Move selected rule down</source>
@@ -263,7 +263,7 @@ Als je geïnteresseerd bent in het vertalen van Veyon in je eigen taal of een an
     </message>
     <message>
         <source>Accessing user:</source>
-        <translation>Toegang tot gebruiker:</translation>
+        <translation>Toegangzoekende gebruiker:</translation>
     </message>
     <message>
         <source>Local computer:</source>
@@ -271,7 +271,7 @@ Als je geïnteresseerd bent in het vertalen van Veyon in je eigen taal of een an
     </message>
     <message>
         <source>Accessing computer:</source>
-        <translation>Computer benaderen:</translation>
+        <translation>Toegangzoekende computer:</translation>
     </message>
     <message>
         <source>Please enter the following user and computer information in order to test the configured ruleset.</source>
@@ -322,15 +322,15 @@ Als je geïnteresseerd bent in het vertalen van Veyon in je eigen taal of een an
     </message>
     <message>
         <source>1) Create a key pair on the master computer.</source>
-        <translation>1) Maak een key pair op de master computer.</translation>
+        <translation>1) Maak een sleutelpaar aan op de mastercomputer.</translation>
     </message>
     <message>
         <source>2) Set an access group whose members should be allowed to access other computers.</source>
-        <translation> Stel een toegangsgroep in waarvan de leden toegang moeten krijgen tot andere computers.</translation>
+        <translation>2) Stel een toegangsgroep in waarvan de leden toegang moeten krijgen tot andere computers.</translation>
     </message>
     <message>
         <source>3) Export the public key and import it on all client computers with the same name.</source>
-        <translation>3) Exporteer de publieke key en importeer deze op alle client computers met dezelfde naam.</translation>
+        <translation>3) Exporteer de publieke sleutel en importeer deze op alle clientcomputers met dezelfde naam.</translation>
     </message>
     <message>
         <source>Please refer to the &lt;a href=&quot;https://veyon.readthedocs.io/en/latest/admin/index.html&quot;&gt;Veyon Administrator Manual&lt;/a&gt; for more information.</source>
@@ -338,15 +338,15 @@ Als je geïnteresseerd bent in het vertalen van Veyon in je eigen taal of een an
     </message>
     <message>
         <source>Key file directories</source>
-        <translation>Sleutelbestand folder</translation>
+        <translation>Mappen voor sleutelbestanden</translation>
     </message>
     <message>
         <source>Public key file base directory</source>
-        <translation>Publieke sleutel basis bestands folder</translation>
+        <translation>Basismap voor publieke sleutelbestanden</translation>
     </message>
     <message>
         <source>Private key file base directory</source>
-        <translation>Privé sleutel basis bestands folder</translation>
+        <translation>Basismap voor private sleutelbestanden</translation>
     </message>
     <message>
         <source>Available authentication keys</source>
@@ -364,19 +364,19 @@ De publieke sleutel wordt gebruikt op clientcomputers om inkomende verbindingsaa
     </message>
     <message>
         <source>Create key pair</source>
-        <translation>key pair aanmaken</translation>
+        <translation>Sleutelpaar aanmaken</translation>
     </message>
     <message>
         <source>Delete key</source>
-        <translation>Verwijder key</translation>
+        <translation>Verwijder sleutel</translation>
     </message>
     <message>
         <source>Import key</source>
-        <translation>Importeer key</translation>
+        <translation>Importeer sleutel</translation>
     </message>
     <message>
         <source>Export key</source>
-        <translation>Exporteer key</translation>
+        <translation>Exporteer sleutel</translation>
     </message>
     <message>
         <source>Set access group</source>
@@ -384,7 +384,7 @@ De publieke sleutel wordt gebruikt op clientcomputers om inkomende verbindingsaa
     </message>
     <message>
         <source>Key files (*.pem)</source>
-        <translation>Key bestanden (*.pem)</translation>
+        <translation>Sleutelbestanden (*.pem)</translation>
     </message>
     <message>
         <source>Authentication key name</source>
@@ -408,7 +408,7 @@ De publieke sleutel wordt gebruikt op clientcomputers om inkomende verbindingsaa
     </message>
     <message>
         <source>Please select a user group which to grant access to key &quot;%1&quot;:</source>
-        <translation>Selecteer een gebruikersgroep die je toegang wil geven tot key &quot;%1&quot;:</translation>
+        <translation>Selecteer een gebruikersgroep die toegang moet krijgen tot sleutel &quot;%1&quot;:</translation>
     </message>
     <message>
         <source>Please select a key which to set the access group for!</source>
@@ -503,7 +503,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Failed to set permissions for key file &quot;%1&quot;!</source>
-        <translation>Het instellen van machtigingen voor sleutelbestand &quot;%1&quot;! is mislukt!</translation>
+        <translation>Het instellen van machtigingen voor sleutelbestand &quot;%1&quot; is mislukt!</translation>
     </message>
     <message>
         <source>Key &quot;%1/%2&quot; has been imported successfully. Please check file permissions of &quot;%3&quot; in order to prevent unauthorized accesses.</source>
@@ -562,15 +562,15 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     <name>AuthKeysPlugin</name>
     <message>
         <source>Create new authentication key pair</source>
-        <translation>Maak nieuw verificatiesleutelpaar aan</translation>
+        <translation>Maak nieuw authenticatiesleutelpaar aan</translation>
     </message>
     <message>
         <source>Delete authentication key</source>
-        <translation>Verwijder verificatiesleutel</translation>
+        <translation>Verwijder authenticatiesleutel</translation>
     </message>
     <message>
         <source>List authentication keys</source>
-        <translation>Lijst van verificatiesleutels</translation>
+        <translation>Authenticatiesleutels weergeven</translation>
     </message>
     <message>
         <source>Import public or private key</source>
@@ -598,7 +598,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>This command creates a new authentication key pair with name &lt;NAME&gt; and saves private and public key to the configured key directories. The parameter must be a name for the key, which may only contain letters.</source>
-        <translation>Dit commando maakt een nieuw authenticatiesleutelpaar met de naam &lt;NAME&gt; en slaat de private en publieke sleutel op in de geconfigureerde sleutelmappen. De parameter moet een naam voor de sleutel zijn, die alleen letters mag bevatten.</translation>
+        <translation>Dit commando maakt een nieuw authenticatiesleutelpaar met de naam &lt;NAAM&gt; en slaat de private en publieke sleutel op in de geconfigureerde sleutelmappen. De parameter moet een naam voor de sleutel zijn, die alleen letters mag bevatten.</translation>
     </message>
     <message>
         <source>KEY</source>
@@ -606,7 +606,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
-        <translation>Dit commando verwijdert de authenticatiesleutel &lt;KEY&gt; uit de geconfigureerde sleutelmap. Merk op dat een sleutel&apos;niet kan worden hersteld als hij eenmaal is verwijderd.</translation>
+        <translation>Dit commando verwijdert de authenticatiesleutel &lt;SLEUTEL&gt; uit de geconfigureerde sleutelmap. Merk op dat een sleutel niet kan worden hersteld als hij eenmaal is verwijderd.</translation>
     </message>
     <message>
         <source>FILE</source>
@@ -614,15 +614,15 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>This command exports the authentication key &lt;KEY&gt; to &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>Dit commando exporteert de authenticatiesleutel &lt;KEY&gt; naar &lt;FILE&gt;. Als &lt;FILE&gt; niet is opgegeven, wordt een naam samengesteld uit de naam en het type van &lt;KEY&gt;.</translation>
+        <translation>Dit commando exporteert de authenticatiesleutel &lt;SLEUTEL&gt; naar &lt;BESTAND&gt;. Als &lt;BESTAND&gt; niet is opgegeven, wordt een naam samengesteld uit de naam en het type van &lt;SLEUTEL&gt;.</translation>
     </message>
     <message>
         <source>This command extracts the public key part from the private key &lt;KEY&gt; and saves it as the corresponding public key. When setting up another master computer, it is therefore sufficient to transfer the private key only. The public key can then be extracted.</source>
-        <translation>Dit commando haalt het openbare sleutelgedeelte uit de private sleutel &lt;KEY&gt; en slaat het op als de corresponderende publieke sleutel. Bij het opzetten van een andere mastercomputer is het daarom voldoende om alleen de private sleutel over te dragen. De openbare sleutel kan dan worden uitgepakt.</translation>
+        <translation>Dit commando haalt het publieke sleutelgedeelte uit de private sleutel &lt;SLEUTEL&gt; en slaat het op als de corresponderende publieke sleutel. Bij het opzetten van een andere mastercomputer is het daarom voldoende om alleen de private sleutel over te dragen. De publieke sleutel kan dan worden uitgepakt.</translation>
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>Dit commando importeert de authenticatiesleutel &lt;KEY&gt; uit &lt;FILE&gt;. Als &lt;FILE&gt; niet is opgegeven, wordt een naam samengesteld uit de naam en het type van &lt;KEY&gt;.</translation>
+        <translation>Dit commando importeert de authenticatiesleutel &lt;SLEUTEL&gt; uit &lt;BESTAND&gt;. Als &lt;BESTAND&gt; niet is opgegeven, wordt een naam samengesteld uit de naam en het type van &lt;SLEUTEL&gt;.</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
@@ -630,11 +630,11 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>ACCESS GROUP</source>
-        <translation>TOEGANGS GROEP</translation>
+        <translation>TOEGANGSGROEP</translation>
     </message>
     <message>
         <source>This command adjusts file access permissions to &lt;KEY&gt; such that only the user group &lt;ACCESS GROUP&gt; has read access to it.</source>
-        <translation>Dit commando past de bestandstoegangsrechten aan op &lt;KEY&gt; zodat alleen de gebruikersgroep &lt;ACCESS GROUP&gt; leestoegang heeft.</translation>
+        <translation>Dit commando past de bestandstoegangsrechten aan op &lt;SLEUTEL&gt; zodat alleen de gebruikersgroep &lt;TOEGANGSGROEP&gt; leestoegang heeft.</translation>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
@@ -708,11 +708,11 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Move selected computer up</source>
-        <translation>Selecteerde computer omhoog verplaatsen</translation>
+        <translation>Geselecteerde computer omhoog verplaatsen</translation>
     </message>
     <message>
         <source>Move selected computer down</source>
-        <translation>Selecteerde computer omlaag verplaatsen</translation>
+        <translation>Geselecteerde computer omlaag verplaatsen</translation>
     </message>
     <message>
         <source>Name</source>
@@ -725,6 +725,14 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     <message>
         <source>MAC address</source>
         <translation>MAC adres</translation>
+    </message>
+    <message>
+        <source>DNS name</source>
+        <translation>DNS-naam</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s DNS name verifies its identity when the host address is an IP address (connection security).</source>
+        <translation>De DNS-naam van de computer verifieert zijn identiteit wanneer het hostadres een IP-adres is (verbindingsbeveiliging).</translation>
     </message>
     <message>
         <source>Add new location</source>
@@ -744,7 +752,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
-        <translation>The import of CSV files is possible through the command line interface. For more information, raadpleeg de &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentatie&lt;/a&gt;.</translation>
+        <translation>Het importeren van CSV-bestanden is mogelijk via de opdrachtregelinterface. Raadpleeg voor meer informatie de &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentatie&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>New location</source>
@@ -753,6 +761,14 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     <message>
         <source>New computer</source>
         <translation>Nieuwe computer</translation>
+    </message>
+    <message>
+        <source>Invalid DNS name</source>
+        <translation>Ongeldige DNS-naam</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; is geen DNS-naam (IP-adressen en jokertekens zijn niet toegestaan).</translation>
     </message>
 </context>
 <context>
@@ -803,7 +819,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>REGULAR-EXPRESSION-WITH-PLACEHOLDER</source>
-        <translation>REGELMATIG-EXPRESSIE-MET-PLAATSHOUDER</translation>
+        <translation>REGULIERE-EXPRESSIE-MET-PLAATSHOUDER</translation>
     </message>
     <message>
         <source>Imports objects from the specified text file using the given format string or regular expression containing one or multiple placeholders. Valid placeholders are: %1</source>
@@ -858,8 +874,16 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>OUDER</translation>
     </message>
     <message>
+        <source>DNS NAME</source>
+        <translation>DNS-NAAM</translation>
+    </message>
+    <message>
         <source>Adds an object where %1 can be one of &quot;%2&quot; or &quot;%3&quot;. %4 can be specified by name or UUID.</source>
         <translation>Voegt een object toe waarbij %1 een van &quot;%2&quot; of &quot;%3&quot; kan zijn. %4 kan worden gespecificeerd met naam of UUID.</translation>
+    </message>
+    <message>
+        <source>%1 is the computer&apos;s DNS name, which verifies its identity when %2 is an IP address (connection security).</source>
+        <translation>%1 is de DNS-naam van de computer, die zijn identiteit verifieert wanneer %2 een IP-adres is (verbindingsbeveiliging).</translation>
     </message>
     <message>
         <source>Add a room</source>
@@ -890,6 +914,10 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>De opgegeven opdracht bestaat niet of er is geen hulp voor beschikbaar.</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; is geen DNS-naam (IP-adressen en jokertekens zijn niet toegestaan).</translation>
+    </message>
+    <message>
         <source>Invalid type specified. Valid values are &quot;%1&quot; or &quot;%2&quot;.</source>
         <translation>Ongeldig type opgegeven. Geldige waarden zijn &quot;%1&quot; of &quot;%2&quot;.</translation>
     </message>
@@ -918,6 +946,10 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>MAC adres</translation>
     </message>
     <message>
+        <source>DNS name</source>
+        <translation>DNS-naam</translation>
+    </message>
+    <message>
         <source>Specified object not found.</source>
         <translation>Het opgegeven object is niet gevonden.</translation>
     </message>
@@ -939,7 +971,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Can&apos;t open file &quot;%1&quot; for writing!</source>
-        <translation>Can&apos;t open bestand &quot;%1&quot; om te schrijven!</translation>
+        <translation>Kan bestand &quot;%1&quot; niet openen om te schrijven!</translation>
     </message>
     <message>
         <source>No format string specified!</source>
@@ -970,6 +1002,10 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>Fout tijdens het ontleden van regel %1.</translation>
     </message>
     <message>
+        <source>Ignoring invalid DNS name &quot;%1&quot; of computer &quot;%2&quot;.</source>
+        <translation>Ongeldige DNS-naam &quot;%1&quot; van computer &quot;%2&quot; wordt genegeerd.</translation>
+    </message>
+    <message>
         <source>Network object directory which stores objects in local configuration</source>
         <translation>Netwerk object map die objecten opslaat in lokale configuratie</translation>
     </message>
@@ -995,7 +1031,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>&quot;Room 01&quot;</source>
-        <translation>&quot; Ruimte 01&quot;</translation>
+        <translation>&quot;Ruimte 01&quot;</translation>
     </message>
     <message>
         <source>&quot;Computer 01&quot;</source>
@@ -1018,6 +1054,352 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     <message>
         <source>Builtin VNC server (x11vnc)</source>
         <translation>Ingebouwde VNC server (x11vnc)</translation>
+    </message>
+</context>
+<context>
+    <name>CertificateAuthorityTab</name>
+    <message>
+        <source>The certificate authority can&apos;t be read: %1</source>
+        <translation>De certificeringsinstantie kan niet worden gelezen: %1</translation>
+    </message>
+    <message>
+        <source>yes, %1</source>
+        <translation>ja, %1</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>nee</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>open tot %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>gesloten</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1): no certificates are issued. Restore the CA from its backup.</source>
+        <translation>De CA-sleutel ontbreekt of komt niet overeen met het CA-certificaat (%1): er worden geen certificaten uitgegeven. Herstel de CA vanuit de back-up.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>De klok van deze computer loopt achter op het nieuwste uitgegeven certificaat: er worden geen certificaten uitgegeven totdat dit is gecorrigeerd.</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>Het uitgifteregister is onvolledig sinds %1 (hersteld zonder uitgifteregister).</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Intrekken en host resetten…</translation>
+    </message>
+    <message>
+        <source>Acknowledge…</source>
+        <translation>Bevestigen…</translation>
+    </message>
+    <message>
+        <source>Acknowledge key-theft alarm</source>
+        <translation>Sleuteldiefstalalarm bevestigen</translation>
+    </message>
+    <message>
+        <source>Acknowledge the alarm for the replaced certificate %1? Do this only after checking the computer, e.g. if it is known to have lost the answer of a renewal, or after revoking and resetting it. A further renewal with this key raises the alarm again.</source>
+        <translation>Het alarm voor het vervangen certificaat %1 bevestigen? Doe dit alleen nadat u de computer hebt gecontroleerd, bijv. als bekend is dat deze het antwoord op een vernieuwing is kwijtgeraakt, of nadat u de certificaten hebt ingetrokken en de host hebt gereset. Een nieuwe vernieuwing met deze sleutel activeert het alarm opnieuw.</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Intrekken en host resetten</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and the replaced certificate %2, and pre-approve the next request of %3? Check the computer first, then reinstall Veyon on it or let it request a new certificate. The alarm is acknowledged afterwards.</source>
+        <translation>Alle certificaten van %1 en het vervangen certificaat %2 intrekken en het volgende verzoek van %3 vooraf goedkeuren? Controleer eerst de computer en installeer daarna Veyon opnieuw of laat de computer een nieuw certificaat aanvragen. Het alarm wordt daarna bevestigd.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Certificaten ingetrokken</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Ingetrokken: %1. TLS/RevokedSerials is opgeslagen. Verspreid de bijgewerkte configuratie (export) zodat Veyon Master op andere computers het certificaat weigert.</translation>
+    </message>
+    <message>
+        <source>One computer, usually the computer of the administrator or a teacher, issues certificates for all Veyon computers. With these certificates Veyon Master verifies that it is connected to the right computer, and logon passwords are only sent to verified computers.
+
+The trust setup creates the certificate authority (CA) on this computer, a backup of its key and a trust bundle for the other computers.</source>
+        <translation>Eén computer, meestal de computer van de beheerder of een leraar, geeft certificaten uit voor alle Veyon-computers. Met deze certificaten controleert Veyon Master of het met de juiste computer is verbonden, en aanmeldingswachtwoorden worden alleen naar geverifieerde computers verzonden.
+
+De vertrouwensinstelling maakt de certificeringsinstantie (CA) op deze computer aan, een back-up van de sleutel en een vertrouwensbundel voor de andere computers.</translation>
+    </message>
+    <message>
+        <source>This computer trusts an existing certificate authority (%1); set up a new one only if you want to replace it.</source>
+        <translation>Deze computer vertrouwt een bestaande certificeringsinstantie (%1); stel alleen een nieuwe in als u deze wilt vervangen.</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust…</source>
+        <translation>Klaslokaalvertrouwen instellen…</translation>
+    </message>
+    <message>
+        <source>This build of Veyon contains no enrollment server and therefore cannot act as certificate authority.</source>
+        <translation>Deze build van Veyon bevat geen inschrijvingsserver en kan daarom niet als certificeringsinstantie fungeren.</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to set up a certificate authority.</source>
+        <translation>Beheerdersrechten zijn vereist om een certificeringsinstantie in te stellen.</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup…</source>
+        <translation>CA herstellen vanuit back-up…</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Certificeringsinstantie op deze computer</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Onderwerp</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256)</source>
+        <translation>Sleutelvingerafdruk (SHA-256)</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Geldig tot</translation>
+    </message>
+    <message>
+        <source>Backup verified</source>
+        <translation>Back-up geverifieerd</translation>
+    </message>
+    <message>
+        <source>Export CA key backup…</source>
+        <translation>Back-up van CA-sleutel exporteren…</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Vertrouwensbundel exporteren…</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Inschrijving</translation>
+    </message>
+    <message>
+        <source>Enrollment window</source>
+        <translation>Inschrijvingsvenster</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> uur</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Openen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sluiten</translation>
+    </message>
+    <message>
+        <source>Open for</source>
+        <translation>Openen voor</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation>Goedkeuren</translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation>Gesloten</translation>
+    </message>
+    <message>
+        <source>Policy</source>
+        <translation>Beleid</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens…</source>
+        <translation>Alle inschrijvingstokens intrekken…</translation>
+    </message>
+    <message>
+        <source>Advanced enrollment settings</source>
+        <translation>Geavanceerde inschrijvingsinstellingen</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> dagen</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>mDNS-namen (.local) accepteren</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Reverse-DNS-namen accepteren</translation>
+    </message>
+    <message>
+        <source>Suggest the source address for unknown computers</source>
+        <translation>Het bronadres voorstellen voor onbekende computers</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>Elk apparaat op het lokale netwerk kan deze naamopvragingen beantwoorden. Gebruik het beleid Goedkeuren.</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Geldigheid van certificaten</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Vernieuwing vóór verlopen</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup</source>
+        <translation>CA herstellen vanuit back-up</translation>
+    </message>
+    <message>
+        <source>Makes this computer the certificate authority again, e.g. after a reinstallation or on a new computer. Use a backup written by the trust setup or by &quot;Export CA key backup&quot; and its passphrase.</source>
+        <translation>Maakt van deze computer opnieuw de certificeringsinstantie, bijv. na een herinstallatie of op een nieuwe computer. Gebruik een back-up die is geschreven door de vertrouwensinstelling of door &quot;Back-up van CA-sleutel exporteren&quot;, en de bijbehorende wachtwoordzin.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Bladeren…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>Back-upbestand</translation>
+    </message>
+    <message>
+        <source>Passphrase</source>
+        <translation>Wachtwoordzin</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Herstellen</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>Back-ups van CA-sleutels (*.json);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored.</source>
+        <translation>De certificeringsinstantie is hersteld.</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>De back-up bevat geen uitgifteregister: vernieuwingen van eerdere certificaten vereisen goedkeuring.</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1
+If this computer has a new name or address, change it (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) and distribute a new trust bundle.</source>
+        <translation>Inschrijvingsadres: %1
+Als deze computer een nieuwe naam of een nieuw adres heeft, wijzig dit dan (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) en verspreid een nieuwe vertrouwensbundel.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>De configuratie kon niet worden opgeslagen: %1</translation>
+    </message>
+    <message>
+        <source>Export CA key backup</source>
+        <translation>Back-up van CA-sleutel exporteren</translation>
+    </message>
+    <message>
+        <source>The backup contains the key of the certificate authority, encrypted with the passphrase. Keep the file and the passphrase in a safe place, e.g. on a USB stick in a locked drawer.</source>
+        <translation>De back-up bevat de sleutel van de certificeringsinstantie, versleuteld met de wachtwoordzin. Bewaar het bestand en de wachtwoordzin op een veilige plaats, bijv. op een USB-stick in een afgesloten lade.</translation>
+    </message>
+    <message>
+        <source>Include the issue log (the list of issued certificates)</source>
+        <translation>Het uitgifteregister opnemen (de lijst met uitgegeven certificaten)</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>De back-up %1 is geschreven en geverifieerd.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Vertrouwensbundel exporteren</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first: the trust bundle is valid for enrollment while the window is open.</source>
+        <translation>Het inschrijvingsvenster is gesloten. Open het eerst: de vertrouwensbundel is geldig voor inschrijving zolang het venster open is.</translation>
+    </message>
+    <message>
+        <source>Should the trust bundle also set the TLS modes of this computer on the other computers?
+
+Incoming connections: %1
+Outgoing connections: %2</source>
+        <translation>Moet de vertrouwensbundel de TLS-modi van deze computer ook op de andere computers instellen?
+
+Inkomende verbindingen: %1
+Uitgaande verbindingen: %2</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Vertrouwensbundels (*.json);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.
+
+It contains the enrollment token: distribute it through a channel students can&apos;t read (configurator import, &quot;veyon-cli tls bundle import&quot;, software distribution).</source>
+        <translation>De vertrouwensbundel %1 is geschreven. Deze is geldig voor inschrijving tot %2.
+
+De bundel bevat het inschrijvingstoken: verspreid hem via een kanaal dat leerlingen niet kunnen lezen (import in de configurator, &quot;veyon-cli tls bundle import&quot;, softwaredistributie).</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1. Trust bundles exported earlier are no longer valid for enrollment. Export a new trust bundle now?</source>
+        <translation>Het inschrijvingsvenster is open tot %1. Eerder geëxporteerde vertrouwensbundels zijn niet meer geldig voor inschrijving. Nu een nieuwe vertrouwensbundel exporteren?</translation>
+    </message>
+    <message>
+        <source>Enrollment policy</source>
+        <translation>Inschrijvingsbeleid</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Alle inschrijvingstokens intrekken</translation>
+    </message>
+    <message>
+        <source>All trust bundles exported so far can no longer be used to request certificates. Computers with certificates are not affected. Continue?</source>
+        <translation>Alle tot nu toe geëxporteerde vertrouwensbundels kunnen niet meer worden gebruikt om certificaten aan te vragen. Computers met certificaten worden niet beïnvloed. Doorgaan?</translation>
+    </message>
+    <message>
+        <source>All enrollment tokens have been revoked. Export a new trust bundle for computers that still need a certificate.</source>
+        <translation>Alle inschrijvingstokens zijn ingetrokken. Exporteer een nieuwe vertrouwensbundel voor computers die nog een certificaat nodig hebben.</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerControlServer</name>
+    <message>
+        <source>Authentication error</source>
+        <translation>Authenticatie fout</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
+        <translation>Gebruiker &quot;%1&quot; op host &quot;%2&quot; probeerde toegang te krijgen tot deze computer maar kon zich niet met succes aanmelden.</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Toegang op afstand</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
+        <translation>Gebruiker &quot;%1&quot; op host &quot;%2&quot; benadert nu deze computer.</translation>
+    </message>
+    <message>
+        <source>Access control error</source>
+        <translation>Fout bij toegangscontrole</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
+        <translation>Gebruiker &quot;%1&quot; op host &quot;%2&quot; heeft geprobeerd toegang te krijgen tot deze computer, maar is geblokkeerd vanwege de instellingen voor toegangscontrole.</translation>
+    </message>
+    <message>
+        <source>Veyon Service %1 at %2:%3</source>
+        <translation>Veyon Service %1 op %2:%3</translation>
+    </message>
+    <message>
+        <source>Active connections:</source>
+        <translation>Actieve verbindingen:</translation>
     </message>
 </context>
 <context>
@@ -1092,41 +1474,6 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
 </context>
 <context>
-    <name>ComputerControlServer</name>
-    <message>
-        <source>Authentication error</source>
-        <translation>Authenticatie fout</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
-        <translation>Gebruiker &quot;%1&quot; op host &quot;%2&quot; probeerde toegang te krijgen tot deze computer maar kon zich niet met succes aanmelden.</translation>
-    </message>
-    <message>
-        <source>Remote access</source>
-        <translation>Toegang op afstand</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
-        <translation>Gebruiker &quot;%1&quot; op host &quot;%2&quot; benadert nu deze computer.</translation>
-    </message>
-    <message>
-        <source>Access control error</source>
-        <translation>Fout bij toegangscontrole</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
-        <translation>Gebruiker &quot;%1&quot; op host &quot;%2&quot; heeft geprobeerd toegang te krijgen tot deze computer, maar is geblokkeerd vanwege de instellingen voor toegangscontrole.</translation>
-    </message>
-    <message>
-        <source>Veyon Service %1 at %2:%3</source>
-        <translation>Veyon Service 1% bij 2%:3%</translation>
-    </message>
-    <message>
-        <source>Active connections:</source>
-        <translation>Actieve verbindingen:</translation>
-    </message>
-</context>
-<context>
     <name>ComputerManager</name>
     <message>
         <source>User</source>
@@ -1172,6 +1519,10 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
 <context>
     <name>ComputerSelectPanel</name>
     <message>
+        <source>Retry</source>
+        <translation>Opnieuw proberen</translation>
+    </message>
+    <message>
         <source>Search computers</source>
         <translation>Zoek computers</translation>
     </message>
@@ -1203,20 +1554,24 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
 <context>
     <name>ConfigCommands</name>
     <message>
-        <source>Clear system-wide Veyon configuration</source>
-        <translation>Veyon-configuratie voor het hele systeem wissen</translation>
-    </message>
-    <message>
         <source>List all configuration keys and values</source>
         <translation>Alle configuratiesleutels en -waarden weergeven</translation>
     </message>
     <message>
-        <source>Import configuration from given file</source>
-        <translation>Importeer configuratie uit opgegeven bestand</translation>
+        <source>Clear system-wide Veyon configuration and all stored secrets except host keys, CA keys and the pre-migration backup</source>
+        <translation>Systeembrede Veyon-configuratie en alle opgeslagen geheimen wissen, behalve hostsleutels, CA-sleutels en de back-up van vóór de migratie</translation>
     </message>
     <message>
-        <source>Export configuration to given file</source>
-        <translation>Exporteer configuratie naar opgegeven bestand</translation>
+        <source>Import configuration from given file (secrets with --include-secrets [--passphrase-file FILE])</source>
+        <translation>Configuratie importeren uit opgegeven bestand (geheimen met --include-secrets [--passphrase-file BESTAND])</translation>
+    </message>
+    <message>
+        <source>Export configuration to given file (secrets with --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</source>
+        <translation>Configuratie exporteren naar opgegeven bestand (geheimen met --include-secrets [--kdf scrypt|argon2id] [--passphrase-file BESTAND])</translation>
+    </message>
+    <message>
+        <source>Export the configuration saved before the migration of legacy passwords (for downgrades, contains these passwords)</source>
+        <translation>De configuratie exporteren die vóór de migratie van verouderde wachtwoorden is opgeslagen (voor downgrades, bevat deze wachtwoorden)</translation>
     </message>
     <message>
         <source>Read and output configuration value for given key</source>
@@ -1235,12 +1590,64 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>Configuratie van programma en plugins upgraden en opslaan</translation>
     </message>
     <message>
+        <source>Could not remove secret %1.</source>
+        <translation>Kon geheim %1 niet verwijderen.</translation>
+    </message>
+    <message>
+        <source>Removed secrets: %1</source>
+        <translation>Verwijderde geheimen: %1</translation>
+    </message>
+    <message>
+        <source>The pre-migration configuration backup (secret %1) has been kept for a downgrade to Veyon 4.11. It is not a configuration property and can&apos;t be removed with &apos;config unset&apos;. If it is no longer needed, save it with &apos;config export-premigration&apos; if desired and delete it from the secret storage manually.</source>
+        <translation>De configuratieback-up van vóór de migratie (geheim %1) is bewaard voor een downgrade naar Veyon 4.11. Het is geen configuratie-eigenschap en kan niet worden verwijderd met &apos;config unset&apos;. Als deze niet meer nodig is, sla hem desgewenst op met &apos;config export-premigration&apos; en verwijder hem handmatig uit de geheimenopslag.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>Opgeslagen geheimen zijn niet verwijderd (vereist beheerdersrechten).</translation>
+    </message>
+    <message>
         <source>Please specify an existing configuration file to import.</source>
         <translation>Geef een bestaand configuratiebestand op om te importeren.</translation>
     </message>
     <message>
         <source>Configuration file is not readable!</source>
         <translation>Configuratiebestand is niet leesbaar!</translation>
+    </message>
+    <message>
+        <source>Could not read the configuration file.</source>
+        <translation>Kon het configuratiebestand niet lezen.</translation>
+    </message>
+    <message>
+        <source>The configuration file is invalid.</source>
+        <translation>Het configuratiebestand is ongeldig.</translation>
+    </message>
+    <message>
+        <source>Ignoring the encrypted secrets of the configuration file (use %1 to import them).</source>
+        <translation>De versleutelde geheimen van het configuratiebestand worden genegeerd (gebruik %1 om ze te importeren).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains no secrets.</source>
+        <translation>Het configuratiebestand bevat geen geheimen.</translation>
+    </message>
+    <message>
+        <source>The configuration file contains legacy encrypted passwords. Importing it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>Het configuratiebestand bevat verouderde versleutelde wachtwoorden. Voor het importeren zijn beheerdersrechten vereist, zodat ze naar de beveiligde geheimenopslag kunnen worden verplaatst.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>De volgende opgeslagen geheimen zijn vervangen door de geïmporteerde waarden: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the configuration file.</source>
+        <translation>Kon de verouderde versleutelde wachtwoorden van het configuratiebestand niet migreren.</translation>
+    </message>
+    <message>
+        <source>Could not store secret %1.</source>
+        <translation>Kon geheim %1 niet opslaan.</translation>
+    </message>
+    <message>
+        <source>The configuration references secrets that are not stored: %1 - import them with %2 or set them with &apos;config set&apos;</source>
+        <translation>De configuratie verwijst naar geheimen die niet zijn opgeslagen: %1 - importeer ze met %2 of stel ze in met &apos;config set&apos;</translation>
     </message>
     <message>
         <source>Please specify a valid filename for the configuration export.</source>
@@ -1255,6 +1662,26 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>Uitvoermap is niet beschrijfbaar!</translation>
     </message>
     <message>
+        <source>Legacy encrypted passwords have not been exported. Run Veyon with administrator privileges once to move them to the secure secret storage.</source>
+        <translation>Verouderde versleutelde wachtwoorden zijn niet geëxporteerd. Voer Veyon eenmaal uit met beheerdersrechten om ze naar de beveiligde geheimenopslag te verplaatsen.</translation>
+    </message>
+    <message>
+        <source>Could not write the configuration file: %1</source>
+        <translation>Kon het configuratiebestand niet schrijven: %1</translation>
+    </message>
+    <message>
+        <source>Exporting the pre-migration configuration requires administrator privileges.</source>
+        <translation>Voor het exporteren van de configuratie van vóór de migratie zijn beheerdersrechten vereist.</translation>
+    </message>
+    <message>
+        <source>No configuration has been saved before a migration of legacy passwords.</source>
+        <translation>Er is geen configuratie opgeslagen vóór een migratie van verouderde wachtwoorden.</translation>
+    </message>
+    <message>
+        <source>The file contains the legacy encrypted passwords - delete it after restoring.</source>
+        <translation>Het bestand bevat de verouderde versleutelde wachtwoorden - verwijder het na het herstellen.</translation>
+    </message>
+    <message>
         <source>Please specify a valid key.</source>
         <translation>Geef een geldige sleutel op.</translation>
     </message>
@@ -1267,12 +1694,107 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>Geef een geldige waarde op.</translation>
     </message>
     <message>
+        <source>The specified key is not a secret property of a loaded plugin.</source>
+        <translation>De opgegeven sleutel is geen geheime eigenschap van een geladen plugin.</translation>
+    </message>
+    <message>
+        <source>The specified key is not a secret configuration property. Passwords can&apos;t be stored in the configuration.</source>
+        <translation>De opgegeven sleutel is geen geheime configuratie-eigenschap. Wachtwoorden kunnen niet in de configuratie worden opgeslagen.</translation>
+    </message>
+    <message>
+        <source>%1 refers to a secret of a plugin which is not loaded. Load the plugin to unset it together with its secret, or remove all secrets with &apos;config clear&apos;.</source>
+        <translation>%1 verwijst naar een geheim van een plugin die niet is geladen. Laad de plugin om de sleutel samen met het geheim te verwijderen, of verwijder alle geheimen met &apos;config clear&apos;.</translation>
+    </message>
+    <message>
+        <source>Removing secrets requires administrator privileges.</source>
+        <translation>Voor het verwijderen van geheimen zijn beheerdersrechten vereist.</translation>
+    </message>
+    <message>
+        <source>Argon2id requires OpenSSL 3.2 or newer.</source>
+        <translation>Argon2id vereist OpenSSL 3.2 of nieuwer.</translation>
+    </message>
+    <message>
+        <source>Invalid key derivation function %1 (supported: scrypt, argon2id).</source>
+        <translation>Ongeldige sleutelafleidingsfunctie %1 (ondersteund: scrypt, argon2id).</translation>
+    </message>
+    <message>
+        <source>Invalid argument %1.</source>
+        <translation>Ongeldig argument %1.</translation>
+    </message>
+    <message>
+        <source>Exporting secrets requires administrator privileges.</source>
+        <translation>Voor het exporteren van geheimen zijn beheerdersrechten vereist.</translation>
+    </message>
+    <message>
+        <source>The secrets of %1 are not exported (no loaded plugin declares them).</source>
+        <translation>De geheimen van %1 worden niet geëxporteerd (geen geladen plugin declareert ze).</translation>
+    </message>
+    <message>
+        <source>No secrets are stored.</source>
+        <translation>Er zijn geen geheimen opgeslagen.</translation>
+    </message>
+    <message>
+        <source>Could not encrypt the secrets.</source>
+        <translation>Kon de geheimen niet versleutelen.</translation>
+    </message>
+    <message>
+        <source>Importing secrets requires administrator privileges.</source>
+        <translation>Voor het importeren van geheimen zijn beheerdersrechten vereist.</translation>
+    </message>
+    <message>
+        <source>Could not decrypt the secrets (wrong passphrase or damaged file).</source>
+        <translation>Kon de geheimen niet ontsleutelen (verkeerde wachtwoordzin of beschadigd bestand).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains an unexpected secret %1 (no loaded plugin declares it).</source>
+        <translation>Het configuratiebestand bevat een onverwacht geheim %1 (geen geladen plugin declareert het).</translation>
+    </message>
+    <message>
+        <source>Writing secrets requires administrator privileges.</source>
+        <translation>Voor het schrijven van geheimen zijn beheerdersrechten vereist.</translation>
+    </message>
+    <message>
+        <source>Value for %1: </source>
+        <translation>Waarde voor %1: </translation>
+    </message>
+    <message>
+        <source>No value given. Use &quot;config unset&quot; to remove a secret.</source>
+        <translation>Geen waarde opgegeven. Gebruik &quot;config unset&quot; om een geheim te verwijderen.</translation>
+    </message>
+    <message>
+        <source>Secrets passed on the command line are visible to other processes. Omit the value to enter it interactively or via standard input.</source>
+        <translation>Geheimen die op de opdrachtregel worden doorgegeven, zijn zichtbaar voor andere processen. Laat de waarde weg om deze interactief of via standaardinvoer in te voeren.</translation>
+    </message>
+    <message>
+        <source>Could not store the secret.</source>
+        <translation>Kon het geheim niet opslaan.</translation>
+    </message>
+    <message>
         <source>Configure Veyon at command line</source>
         <translation>Configureer Veyon via de opdrachtregel</translation>
     </message>
     <message>
         <source>Commands for managing the configuration of Veyon</source>
         <translation>Commando&apos;s voor het beheer van de configuratie van Veyon</translation>
+    </message>
+</context>
+<context>
+    <name>Configuration::UiMapping</name>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>vereist beheerdersrechten</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>niet beschikbaar</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Deze geheime eigenschap is niet geregistreerd met de bijbehorende geheimsleutel. Zie het logbestand voor details.</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>veilig opgeslagen</translation>
     </message>
 </context>
 <context>
@@ -1290,12 +1812,642 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>De firewallinstellingen voor de Veyon Worker konden niet worden geconfigureerd.</translation>
     </message>
     <message>
+        <source>Could not configure the firewall configuration for the Veyon Service.</source>
+        <translation>De firewallinstellingen voor de Veyon Service konden niet worden geconfigureerd.</translation>
+    </message>
+    <message>
         <source>Could not apply platform-specific configuration settings.</source>
         <translation>Kon platform-specifieke configuratie-instellingen niet toepassen.</translation>
     </message>
     <message>
+        <source>A central directory broker (DirectoryBroker/Host &quot;%1&quot;) is not supported by this version. Please use localhost.</source>
+        <translation>Een centrale directorybroker (DirectoryBroker/Host &quot;%1&quot;) wordt door deze versie niet ondersteund. Gebruik localhost.</translation>
+    </message>
+    <message>
         <source>Configuration is not writable. Please check your permissions!</source>
         <translation>Configuratie is niet beschrijfbaar. Controleer uw rechten!</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityInfoBar</name>
+    <message>
+        <source>Set up…</source>
+        <translation>Instellen…</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Niet nu</translation>
+    </message>
+    <message>
+        <source>Connection security is not set up. Veyon connections are not protected against eavesdropping and fake computers.</source>
+        <translation>Verbindingsbeveiliging is niet ingesteld. Veyon-verbindingen zijn niet beschermd tegen afluisteren en nepcomputers.</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers whose identity has not been verified until the setup is done.</source>
+        <translation>Aanmeldingswachtwoorden worden naar computers verzonden waarvan de identiteit niet is geverifieerd, totdat de instelling is voltooid.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityPage</name>
+    <message>
+        <source>Connection security</source>
+        <translation>Verbindingsbeveiliging</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to change connection security settings.</source>
+        <translation>Beheerdersrechten zijn vereist om de instellingen voor verbindingsbeveiliging te wijzigen.</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Deze computer</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Hostcertificaat:</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate:</source>
+        <translation>Certificaat van deze computer:</translation>
+    </message>
+    <message>
+        <source>Enrollment:</source>
+        <translation>Inschrijving:</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Verbindingen</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Inkomende verbindingen:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Uitgaande verbindingen:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Vertrouwensankers:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Vastgepinde serversleutels:</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Certificeringsinstantie</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Controleren</translation>
+    </message>
+    <message>
+        <source>Import trust bundle…</source>
+        <translation>Vertrouwensbundel importeren…</translation>
+    </message>
+    <message>
+        <source>Request or renew the certificate of this computer now</source>
+        <translation>Het certificaat van deze computer nu aanvragen of vernieuwen</translation>
+    </message>
+    <message>
+        <source>Enroll now</source>
+        <translation>Nu inschrijven</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Instellingen</translation>
+    </message>
+    <message>
+        <source>Incoming connections (this computer):</source>
+        <translation>Inkomende verbindingen (deze computer):</translation>
+    </message>
+    <message>
+        <source>Outgoing connections (Veyon Master):</source>
+        <translation>Uitgaande verbindingen (Veyon Master):</translation>
+    </message>
+    <message>
+        <source>Send logon passwords to computers without verified identity:</source>
+        <translation>Aanmeldingswachtwoorden verzenden naar computers zonder geverifieerde identiteit:</translation>
+    </message>
+    <message>
+        <source>Passwords can be intercepted by a fake computer on the network.</source>
+        <translation>Wachtwoorden kunnen worden onderschept door een nepcomputer op het netwerk.</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)…</source>
+        <translation>Aanscherpen (geverifieerde TLS vereisen)…</translation>
+    </message>
+    <message>
+        <source>Pinned server keys</source>
+        <translation>Vastgepinde serversleutels</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Vingerafdruk</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Collect from computers…</source>
+        <translation>Van computers verzamelen…</translation>
+    </message>
+    <message>
+        <source>Add from certificate file…</source>
+        <translation>Toevoegen uit certificaatbestand…</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Toevoegen…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>Een vastgepinde sleutel wordt alleen voor deze computer vertrouwd; verwijder de vermelding om hem in te trekken.</translation>
+    </message>
+    <message>
+        <source>Revoked certificates</source>
+        <translation>Ingetrokken certificaten</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>Importeren…</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Geavanceerd</translation>
+    </message>
+    <message>
+        <source>Connecting by IP address:</source>
+        <translation>Verbinden via IP-adres:</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Het bestand is te groot.</translation>
+    </message>
+    <message>
+        <source>Apply pending changes</source>
+        <translation>Openstaande wijzigingen toepassen</translation>
+    </message>
+    <message>
+        <source>This saves the configuration. There are changes that haven&apos;t been applied yet. Apply them first?</source>
+        <translation>Hiermee wordt de configuratie opgeslagen. Er zijn wijzigingen die nog niet zijn toegepast. Deze eerst toepassen?</translation>
+    </message>
+    <message>
+        <source>The Veyon Service is requesting this computer&apos;s certificate right now. Please try again in a minute.</source>
+        <translation>De Veyon Service vraagt op dit moment het certificaat van deze computer aan. Probeer het over een minuut opnieuw.</translation>
+    </message>
+    <message>
+        <source>This installation of Veyon can&apos;t act as certificate authority. Set up the certificate authority on another computer and import its trust bundle on the Status tab.</source>
+        <translation>Deze installatie van Veyon kan niet als certificeringsinstantie fungeren. Stel de certificeringsinstantie in op een andere computer en importeer de vertrouwensbundel ervan op het tabblad Status.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Toon</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Uitgeschakeld</translation>
+    </message>
+    <message>
+        <source>Optional – accept TLS and unencrypted</source>
+        <translation>Optioneel – TLS en onversleuteld accepteren</translation>
+    </message>
+    <message>
+        <source>Required – TLS only</source>
+        <translation>Vereist – alleen TLS</translation>
+    </message>
+    <message>
+        <source>TLS (default)</source>
+        <translation>TLS (standaard)</translation>
+    </message>
+    <message>
+        <source>Required – verified TLS only</source>
+        <translation>Vereist – alleen geverifieerde TLS</translation>
+    </message>
+    <message>
+        <source>Automatic – until connection security is set up</source>
+        <translation>Automatisch – totdat verbindingsbeveiliging is ingesteld</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Nooit</translation>
+    </message>
+    <message>
+        <source>Always (insecure)</source>
+        <translation>Altijd (onveilig)</translation>
+    </message>
+    <message>
+        <source>Require IP address in certificate</source>
+        <translation>IP-adres in certificaat vereisen</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the host name from the directory</source>
+        <translation>Certificaat van de hostnaam uit de directory accepteren</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the reverse DNS name (insecure in networks without DNS)</source>
+        <translation>Certificaat van de reverse-DNS-naam accepteren (onveilig in netwerken zonder DNS)</translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation>geldig</translation>
+    </message>
+    <message>
+        <source>ignored: no computer</source>
+        <translation>genegeerd: geen computer</translation>
+    </message>
+    <message>
+        <source>ignored: invalid entry</source>
+        <translation>genegeerd: ongeldige vermelding</translation>
+    </message>
+    <message>
+        <source>%1 (invalid)</source>
+        <translation>%1 (ongeldig)</translation>
+    </message>
+    <message>
+        <source>Connection security check</source>
+        <translation>Controle van verbindingsbeveiliging</translation>
+    </message>
+    <message>
+        <source>Import trust bundle</source>
+        <translation>Vertrouwensbundel importeren</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Vertrouwensbundels (*.json);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>Could not read the file %1: %2</source>
+        <translation>Kon het bestand %1 niet lezen: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 is not a valid trust bundle.</source>
+        <translation>Het bestand %1 is geen geldige vertrouwensbundel.</translation>
+    </message>
+    <message>
+        <source>%1
+Key fingerprint (SHA-256): %2</source>
+        <translation>%1
+Sleutelvingerafdruk (SHA-256): %2</translation>
+    </message>
+    <message>
+        <source>Do you want to trust the following certificate authority? Please compare the fingerprint with the one shown on the CA host.</source>
+        <translation>Wilt u de volgende certificeringsinstantie vertrouwen? Vergelijk de vingerafdruk met de vingerafdruk die op de CA-host wordt weergegeven.</translation>
+    </message>
+    <message>
+        <source>Incoming connections: %1</source>
+        <translation>Inkomende verbindingen: %1</translation>
+    </message>
+    <message>
+        <source>less secure than the current setting (%1)</source>
+        <translation>minder veilig dan de huidige instelling (%1)</translation>
+    </message>
+    <message>
+        <source>Outgoing connections: %1</source>
+        <translation>Uitgaande verbindingen: %1</translation>
+    </message>
+    <message>
+        <source>The bundle also changes the TLS modes of this computer:</source>
+        <translation>De bundel wijzigt ook de TLS-modi van deze computer:</translation>
+    </message>
+    <message>
+        <source>This computer will request a certificate from the enrollment service %1.</source>
+        <translation>Deze computer zal een certificaat aanvragen bij de inschrijvingsservice %1.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>Het inschrijvingstoken kan niet in de beveiligde geheimenopslag worden opgeslagen. Controleer het logbestand voor details.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it.</source>
+        <translation>De vertrouwensbundel is geïmporteerd. Pas de configuratie toe om deze op te slaan.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it. This computer then requests its certificate; the progress is shown on the Status tab.</source>
+        <translation>De vertrouwensbundel is geïmporteerd. Pas de configuratie toe om deze op te slaan. Deze computer vraagt dan zijn certificaat aan; de voortgang wordt weergegeven op het tabblad Status.</translation>
+    </message>
+    <message>
+        <source>Add from certificate file</source>
+        <translation>Toevoegen uit certificaatbestand</translation>
+    </message>
+    <message>
+        <source>Certificates (*.pem *.crt *.cer *.der);;All files (*)</source>
+        <translation>Certificaten (*.pem *.crt *.cer *.der);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain a valid certificate.</source>
+        <translation>Het bestand %1 bevat geen geldig certificaat.</translation>
+    </message>
+    <message>
+        <source>The certificate in the file %1 cannot be pinned (CA certificate or unsupported critical extension).</source>
+        <translation>Het certificaat in het bestand %1 kan niet worden vastgepind (CA-certificaat of niet-ondersteunde kritieke extensie).</translation>
+    </message>
+    <message>
+        <source>Add pinned server key</source>
+        <translation>Vastgepinde serversleutel toevoegen</translation>
+    </message>
+    <message>
+        <source>A different key is pinned for %1. Do you want to replace it?</source>
+        <translation>Er is een andere sleutel vastgepind voor %1. Wilt u deze vervangen?</translation>
+    </message>
+    <message>
+        <source>Import revoked certificates</source>
+        <translation>Ingetrokken certificaten importeren</translation>
+    </message>
+    <message>
+        <source>Certificates or lists of serial numbers (*.pem *.crt *.cer *.txt);;All files (*)</source>
+        <translation>Certificaten of lijsten met serienummers (*.pem *.crt *.cer *.txt);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 contains invalid certificates.</source>
+        <translation>Het bestand %1 bevat ongeldige certificaten.</translation>
+    </message>
+    <message>
+        <source>Line %1 of the file %2 is not a valid serial number.</source>
+        <translation>Regel %1 van het bestand %2 is geen geldig serienummer.</translation>
+    </message>
+    <message>
+        <source>The file contains no new serial numbers.</source>
+        <translation>Het bestand bevat geen nieuwe serienummers.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n serial number(s) to the revoked certificates?</source>
+        <translation>
+            <numerusform>%n serienummer aan de ingetrokken certificaten toevoegen?</numerusform>
+            <numerusform>%n serienummers aan de ingetrokken certificaten toevoegen?</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityStatus</name>
+    <message>
+        <source>File: %1</source>
+        <translation>Bestand: %1</translation>
+    </message>
+    <message>
+        <source>not signed by a trusted CA</source>
+        <translation>niet ondertekend door een vertrouwde CA</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>verlopen</translation>
+    </message>
+    <message>
+        <source>expires today</source>
+        <translation>verloopt vandaag</translation>
+    </message>
+    <message numerus="yes">
+        <source>expires in %n day(s)</source>
+        <translation>
+            <numerusform>verloopt over %n dag</numerusform>
+            <numerusform>verloopt over %n dagen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>valid until %1</source>
+        <translation>geldig tot %1</translation>
+    </message>
+    <message>
+        <source>not configured (file not found)</source>
+        <translation>niet geconfigureerd (bestand niet gevonden)</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>niet geconfigureerd</translation>
+    </message>
+    <message>
+        <source>host key missing or invalid</source>
+        <translation>hostsleutel ontbreekt of is ongeldig</translation>
+    </message>
+    <message>
+        <source>invalid</source>
+        <translation>ongeldig</translation>
+    </message>
+    <message>
+        <source>does not match key</source>
+        <translation>komt niet overeen met sleutel</translation>
+    </message>
+    <message>
+        <source>not yet valid</source>
+        <translation>nog niet geldig</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: %1</source>
+        <translation>Sleutelvingerafdruk: %1</translation>
+    </message>
+    <message>
+        <source>The host key can only be checked with administrator privileges.</source>
+        <translation>De hostsleutel kan alleen met beheerdersrechten worden gecontroleerd.</translation>
+    </message>
+    <message>
+        <source>self-signed (created automatically)</source>
+        <translation>zelfondertekend (automatisch aangemaakt)</translation>
+    </message>
+    <message>
+        <source>self-signed, followed by further or damaged content in the file</source>
+        <translation>zelfondertekend, gevolgd door verdere of beschadigde inhoud in het bestand</translation>
+    </message>
+    <message>
+        <source>issued by %1</source>
+        <translation>uitgegeven door %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>geen</translation>
+    </message>
+    <message>
+        <source>Connections are encrypted but other computers cannot verify this computer until its key is pinned or a certificate authority is set up.</source>
+        <translation>Verbindingen zijn versleuteld, maar andere computers kunnen deze computer niet verifiëren totdat de sleutel ervan is vastgepind of een certificeringsinstantie is ingesteld.</translation>
+    </message>
+    <message>
+        <source>The configured certificate file does not exist. The Veyon Service creates a self-signed certificate there only if the directory and all of its parent directories belong to the system administrator and cannot be modified by other users. Clear the certificate file setting to use the default location %1.</source>
+        <translation>Het geconfigureerde certificaatbestand bestaat niet. De Veyon Service maakt daar alleen een zelfondertekend certificaat aan als de map en alle bovenliggende mappen eigendom zijn van de systeembeheerder en niet door andere gebruikers kunnen worden gewijzigd. Maak de instelling voor het certificaatbestand leeg om de standaardlocatie %1 te gebruiken.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service creates a self-signed certificate when it starts.</source>
+        <translation>De Veyon Service maakt bij het starten een zelfondertekend certificaat aan.</translation>
+    </message>
+    <message>
+        <source>With a certificate authority configured, this computer needs a certificate issued by it. Until then it accepts unencrypted connections only (or none if TLS is required).</source>
+        <translation>Als er een certificeringsinstantie is geconfigureerd, heeft deze computer een certificaat nodig dat door die instantie is uitgegeven. Tot die tijd accepteert hij alleen onversleutelde verbindingen (of geen, als TLS vereist is).</translation>
+    </message>
+    <message>
+        <source>The Veyon Service does not replace a certificate file with unexpected content. Remove the file to let the service create a new certificate.</source>
+        <translation>De Veyon Service vervangt geen certificaatbestand met onverwachte inhoud. Verwijder het bestand zodat de service een nieuw certificaat kan aanmaken.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service never replaces a certificate issued by a certificate authority. Enroll this computer again or remove the certificate file to let the service create a self-signed certificate.</source>
+        <translation>De Veyon Service vervangt nooit een certificaat dat door een certificeringsinstantie is uitgegeven. Schrijf deze computer opnieuw in of verwijder het certificaatbestand zodat de service een zelfondertekend certificaat kan aanmaken.</translation>
+    </message>
+    <message>
+        <source>Disabled – this computer accepts unencrypted connections only</source>
+        <translation>Uitgeschakeld – deze computer accepteert alleen onversleutelde verbindingen</translation>
+    </message>
+    <message>
+        <source>Optional – this computer accepts TLS and unencrypted connections (e.g. from Veyon 4.11)</source>
+        <translation>Optioneel – deze computer accepteert TLS- en onversleutelde verbindingen (bijv. van Veyon 4.11)</translation>
+    </message>
+    <message>
+        <source>Required – this computer accepts TLS connections only</source>
+        <translation>Vereist – deze computer accepteert alleen TLS-verbindingen</translation>
+    </message>
+    <message>
+        <source>invalid value, handled as &quot;Required&quot;</source>
+        <translation>ongeldige waarde, behandeld als &quot;Vereist&quot;</translation>
+    </message>
+    <message>
+        <source>Disabled – Veyon Master connects without encryption</source>
+        <translation>Uitgeschakeld – Veyon Master maakt verbinding zonder versleuteling</translation>
+    </message>
+    <message>
+        <source>TLS – Veyon Master connects with encryption only; identity is verified where possible</source>
+        <translation>TLS – Veyon Master maakt alleen versleuteld verbinding; de identiteit wordt waar mogelijk geverifieerd</translation>
+    </message>
+    <message>
+        <source>Required – Veyon Master connects only to computers with verified identity</source>
+        <translation>Vereist – Veyon Master maakt alleen verbinding met computers met geverifieerde identiteit</translation>
+    </message>
+    <message>
+        <source>Required, but no trust anchor is configured – Veyon Master cannot connect to other computers</source>
+        <translation>Vereist, maar er is geen vertrouwensanker geconfigureerd – Veyon Master kan geen verbinding maken met andere computers</translation>
+    </message>
+    <message>
+        <source>invalid CA certificate configuration – the identity of other computers cannot be verified</source>
+        <translation>ongeldige configuratie van CA-certificaten – de identiteit van andere computers kan niet worden geverifieerd</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n CA certificate(s)</source>
+        <translation>
+            <numerusform>%n CA-certificaat</numerusform>
+            <numerusform>%n CA-certificaten</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pinned key(s)</source>
+        <translation>
+            <numerusform>%n vastgepinde sleutel</numerusform>
+            <numerusform>%n vastgepinde sleutels</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entry/entries ignored (no computer or invalid fingerprint)</source>
+        <translation>
+            <numerusform>%n vermelding genegeerd (geen computer of ongeldige vingerafdruk)</numerusform>
+            <numerusform>%n vermeldingen genegeerd (geen computer of ongeldige vingerafdruk)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>state of the enrollment unknown (can&apos;t read %1)</source>
+        <translation>status van de inschrijving onbekend (kan %1 niet lezen)</translation>
+    </message>
+    <message>
+        <source>next attempt at %1</source>
+        <translation>volgende poging om %1</translation>
+    </message>
+    <message>
+        <source>%1 – %2</source>
+        <translation>%1 – %2</translation>
+    </message>
+    <message>
+        <source>waiting for the Veyon Service to request a certificate from %1 (applies the configuration within a minute)</source>
+        <translation>wachten tot de Veyon Service een certificaat aanvraagt bij %1 (past de configuratie binnen een minuut toe)</translation>
+    </message>
+    <message>
+        <source>renewing the certificate</source>
+        <translation>vernieuwen van het certificaat</translation>
+    </message>
+    <message>
+        <source>requesting a certificate</source>
+        <translation>aanvragen van een certificaat</translation>
+    </message>
+    <message>
+        <source>%1…</source>
+        <translation>%1…</translation>
+    </message>
+    <message>
+        <source>%1 failed: %2</source>
+        <translation>%1 mislukt: %2</translation>
+    </message>
+    <message>
+        <source>waiting for the administrator to approve request %1 on the CA computer</source>
+        <translation>wachten tot de beheerder verzoek %1 goedkeurt op de CA-computer</translation>
+    </message>
+    <message>
+        <source>certificate received on %1</source>
+        <translation>certificaat ontvangen op %1</translation>
+    </message>
+    <message>
+        <source>certificate installed</source>
+        <translation>certificaat geïnstalleerd</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>mislukt: %1</translation>
+    </message>
+    <message>
+        <source>the installed certificate belongs to another computer (cloned or renamed), a new one is needed: %1</source>
+        <translation>het geïnstalleerde certificaat hoort bij een andere computer (gekloond of hernoemd), er is een nieuw nodig: %1</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Hostcertificaat:</translation>
+    </message>
+    <message>
+        <source>The host key could not be checked (requires administrator privileges).</source>
+        <translation>De hostsleutel kon niet worden gecontroleerd (vereist beheerdersrechten).</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Inkomende verbindingen:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Uitgaande verbindingen:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Vertrouwensankers:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Vastgepinde serversleutels:</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers without verified identity.</source>
+        <translation>Aanmeldingswachtwoorden worden verzonden naar computers zonder geverifieerde identiteit.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer is not reachable. Please check whether the Veyon Service is running.</source>
+        <translation>De Veyon Server van deze computer is niet bereikbaar. Controleer of de Veyon Service actief is.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer does not use TLS (TLS disabled, or Veyon older than 4.12).</source>
+        <translation>De Veyon Server van deze computer gebruikt geen TLS (TLS uitgeschakeld, of Veyon ouder dan 4.12).</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses a temporary key (no usable host certificate, or the host key is withheld from it – see the log file). Masters can&apos;t verify this computer.</source>
+        <translation>De Veyon Server van deze computer gebruikt een tijdelijke sleutel (geen bruikbaar hostcertificaat, of de hostsleutel wordt hem onthouden – zie het logbestand). Masters kunnen deze computer niet verifiëren.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses this computer&apos;s certificate.</source>
+        <translation>De Veyon Server van deze computer gebruikt het certificaat van deze computer.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer presents a different key than this computer&apos;s certificate. Please restart the Veyon Service.</source>
+        <translation>De Veyon Server van deze computer presenteert een andere sleutel dan het certificaat van deze computer. Start de Veyon Service opnieuw.</translation>
     </message>
 </context>
 <context>
@@ -1313,7 +2465,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Tunables</source>
-        <translation>Afstembare</translation>
+        <translation>Fijnafstelling</translation>
     </message>
     <message>
         <source> s</source>
@@ -1392,7 +2544,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Share selected user&apos;s screen in fullscreen mode</source>
-        <translation>Deel het scherm van geselecteerde gebruiker&apos;s op volledig scherm</translation>
+        <translation>Deel het scherm van de geselecteerde gebruiker op volledig scherm</translation>
     </message>
     <message>
         <source>In this mode the screen of the selected user is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
@@ -1400,7 +2552,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Share selected user&apos;s screen in a window</source>
-        <translation>Deel het scherm van geselecteerde gebruiker&apos;s in een venster</translation>
+        <translation>Deel het scherm van de geselecteerde gebruiker in een venster</translation>
     </message>
     <message>
         <source>In this mode the screen of the selected user being displayed in a window on all computers. The users are able to switch to other windows as needed.</source>
@@ -1419,8 +2571,63 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
         <translation>Alle schermen</translation>
     </message>
     <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>Demo niet mogelijk zonder TLS op %1. Versleutelde verbindingen zijn vereist door de configuratie.</translation>
+    </message>
+    <message>
+        <source>The demo can&apos;t be shown since the identity of the demo server can&apos;t be verified.</source>
+        <translation>De demo kan niet worden weergegeven omdat de identiteit van de demoserver niet kan worden geverifieerd.</translation>
+    </message>
+    <message>
+        <source>Veyon Demo</source>
+        <translation>Veyon Demo</translation>
+    </message>
+    <message>
         <source>Give a demonstration by screen broadcasting</source>
         <translation>Geef een demonstratie door middel van schermuitzendingen</translation>
+    </message>
+</context>
+<context>
+    <name>DemoServerPinRequest</name>
+    <message>
+        <source>The demo server did not respond in time.</source>
+        <translation>De demoserver reageerde niet op tijd.</translation>
+    </message>
+    <message>
+        <source>The computer that shares its screen could not be reached in time.</source>
+        <translation>De computer die zijn scherm deelt, kon niet op tijd worden bereikt.</translation>
+    </message>
+    <message>
+        <source>The demo server reported an invalid identity.</source>
+        <translation>De demoserver meldde een ongeldige identiteit.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on the computer that shares its screen. Encrypted connections are required by the configuration.</source>
+        <translation>Demo niet mogelijk zonder TLS op de computer die zijn scherm deelt. Versleutelde verbindingen zijn vereist door de configuratie.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>Demo niet mogelijk zonder TLS op %1. Versleutelde verbindingen zijn vereist door de configuratie.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: the computer that shares its screen does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>Demo niet mogelijk: de computer die zijn scherm deelt, ondersteunt geen versleutelde verbindingen. Werk Veyon op die computer bij naar 4.12.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: %1 does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>Demo niet mogelijk: %1 ondersteunt geen versleutelde verbindingen. Werk Veyon op die computer bij naar 4.12.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since it requires encrypted connections.</source>
+        <translation>De demoserver kon niet worden gestart omdat deze versleutelde verbindingen vereist.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since its network port is not available.</source>
+        <translation>De demoserver kon niet worden gestart omdat de netwerkpoort niet beschikbaar is.</translation>
+    </message>
+    <message>
+        <source>The demo server could not set up encrypted connections.</source>
+        <translation>De demoserver kon geen versleutelde verbindingen opzetten.</translation>
     </message>
 </context>
 <context>
@@ -1537,6 +2744,47 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
 </context>
 <context>
+    <name>DirectoryBrokerConnectionClient</name>
+    <message>
+        <source>directory host identity not verified</source>
+        <translation>identiteit van de directoryhost niet geverifieerd</translation>
+    </message>
+    <message>
+        <source>no reply from the directory broker</source>
+        <translation>geen antwoord van de directorybroker</translation>
+    </message>
+    <message>
+        <source>the Veyon Server of this computer is not running</source>
+        <translation>de Veyon Server van deze computer is niet actief</translation>
+    </message>
+    <message>
+        <source>authentication at the Veyon Server of this computer failed</source>
+        <translation>authenticatie bij de Veyon Server van deze computer mislukt</translation>
+    </message>
+    <message>
+        <source>access to the Veyon Server of this computer denied by access control</source>
+        <translation>toegang tot de Veyon Server van deze computer geweigerd door toegangscontrole</translation>
+    </message>
+    <message>
+        <source>no connection to the Veyon Server of this computer</source>
+        <translation>geen verbinding met de Veyon Server van deze computer</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerFeaturePlugin</name>
+    <message>
+        <source>Directory and user groups broker</source>
+        <translation>Broker voor directory en gebruikersgroepen</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryTreeModel</name>
+    <message>
+        <source>Locations/Computers</source>
+        <translation>Locaties/Computers</translation>
+    </message>
+</context>
+<context>
     <name>DocumentationFigureCreator</name>
     <message>
         <source>Teacher</source>
@@ -1544,7 +2792,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Room %1</source>
-        <translation>Room %1</translation>
+        <translation>Ruimte %1</translation>
     </message>
     <message>
         <source>generic-student-user</source>
@@ -1576,11 +2824,247 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Handout</source>
-        <translation>Uitreiking</translation>
+        <translation>Hand-out</translation>
     </message>
     <message>
         <source>Texts to read</source>
         <translation>Te lezen teksten</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestModel</name>
+    <message>
+        <source>Serial %1: sha256:%2</source>
+        <translation>Serienummer %1: sha256:%2</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>onbekend</translation>
+    </message>
+    <message>
+        <source>The computer presents a new key. Approving revokes the certificates of the earlier key:</source>
+        <translation>De computer presenteert een nieuwe sleutel. Goedkeuren trekt de certificaten van de eerdere sleutel in:</translation>
+    </message>
+    <message>
+        <source>New key: sha256:%1</source>
+        <translation>Nieuwe sleutel: sha256:%1</translation>
+    </message>
+    <message>
+        <source>The name could not be verified (unknown computer): check it before approving.</source>
+        <translation>De naam kon niet worden geverifieerd (onbekende computer): controleer deze voordat u goedkeurt.</translation>
+    </message>
+    <message>
+        <source>%1 (unverified)</source>
+        <translation>%1 (niet geverifieerd)</translation>
+    </message>
+    <message>
+        <source>pending</source>
+        <translation>in behandeling</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>uitgegeven</translation>
+    </message>
+    <message>
+        <source>denied</source>
+        <translation>geweigerd</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>verlopen</translation>
+    </message>
+    <message>
+        <source>No.</source>
+        <translation>Nr.</translation>
+    </message>
+    <message>
+        <source>Requested</source>
+        <translation>Aangevraagd</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Opgegeven naam</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Certificaatnamen</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Bronadres</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Sleutelvingerafdruk</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Ouderdom</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>known – pending by policy</source>
+        <translation>bekend – in behandeling volgens beleid</translation>
+    </message>
+    <message>
+        <source>new unknown computer</source>
+        <translation>nieuwe onbekende computer</translation>
+    </message>
+    <message>
+        <source>replace – key changed</source>
+        <translation>vervanging – sleutel gewijzigd</translation>
+    </message>
+    <message>
+        <source>renewal (incomplete issue log)</source>
+        <translation>vernieuwing (onvolledig uitgifteregister)</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestsTab</name>
+    <message>
+        <source>Show all requests (also issued, denied and expired)</source>
+        <translation>Alle verzoeken tonen (ook uitgegeven, geweigerde en verlopen)</translation>
+    </message>
+    <message>
+        <source>Approve…</source>
+        <translation>Goedkeuren…</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Weigeren</translation>
+    </message>
+    <message>
+        <source>Reset host…</source>
+        <translation>Host resetten…</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next request of a reinstalled computer (valid for 24 hours)</source>
+        <translation>Het volgende verzoek van een opnieuw geïnstalleerde computer vooraf goedkeuren (24 uur geldig)</translation>
+    </message>
+    <message>
+        <source>Computers that can&apos;t be identified, computers with a new key and, with policy Approve, all computers wait here until you approve or deny their request.</source>
+        <translation>Computers die niet kunnen worden geïdentificeerd, computers met een nieuwe sleutel en, bij het beleid Goedkeuren, alle computers wachten hier totdat u hun verzoek goedkeurt of weigert.</translation>
+    </message>
+    <message>
+        <source>Approve request</source>
+        <translation>Verzoek goedkeuren</translation>
+    </message>
+    <message numerus="yes">
+        <source>Issue certificates for the %n selected request(s) with the names as shown?</source>
+        <translation>
+            <numerusform>Certificaten uitgeven voor het %n geselecteerde verzoek met de weergegeven namen?</numerusform>
+            <numerusform>Certificaten uitgeven voor de %n geselecteerde verzoeken met de weergegeven namen?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time; these are skipped: %1</source>
+        <translation>Verzoeken met een gewijzigde sleutel of een niet-geverifieerde naam moeten één voor één worden goedgekeurd; deze worden overgeslagen: %1</translation>
+    </message>
+    <message>
+        <source>Approve requests</source>
+        <translation>Verzoeken goedkeuren</translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time.</source>
+        <translation>Verzoeken met een gewijzigde sleutel of een niet-geverifieerde naam moeten één voor één worden goedgekeurd.</translation>
+    </message>
+    <message>
+        <source>Request %1: %2</source>
+        <translation>Verzoek %1: %2</translation>
+    </message>
+    <message>
+        <source>Deny requests</source>
+        <translation>Verzoeken weigeren</translation>
+    </message>
+    <message numerus="yes">
+        <source>Deny the %n selected request(s)?</source>
+        <translation>
+            <numerusform>Het %n geselecteerde verzoek weigeren?</numerusform>
+            <numerusform>De %n geselecteerde verzoeken weigeren?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Reset host</source>
+        <translation>Host resetten</translation>
+    </message>
+    <message>
+        <source>The next request of this computer (DNS name or IP address) is issued without waiting for approval, also with a new key. Use this after reinstalling a computer. The pre-approval is valid for 24 hours.</source>
+        <translation>Het volgende verzoek van deze computer (DNS-naam of IP-adres) wordt uitgegeven zonder op goedkeuring te wachten, ook met een nieuwe sleutel. Gebruik dit na het opnieuw installeren van een computer. De voorafgaande goedkeuring is 24 uur geldig.</translation>
+    </message>
+    <message>
+        <source>The next request of %1 will be issued without approval.</source>
+        <translation>Het volgende verzoek van %1 wordt zonder goedkeuring uitgegeven.</translation>
+    </message>
+    <message>
+        <source>Approve request %1</source>
+        <translation>Verzoek %1 goedkeuren</translation>
+    </message>
+    <message>
+        <source>Claimed name: %1</source>
+        <translation>Opgegeven naam: %1</translation>
+    </message>
+    <message>
+        <source>Identity: %1</source>
+        <translation>Identiteit: %1</translation>
+    </message>
+    <message>
+        <source>known computer</source>
+        <translation>bekende computer</translation>
+    </message>
+    <message>
+        <source>unknown computer, the name is not verified</source>
+        <translation>onbekende computer, de naam is niet geverifieerd</translation>
+    </message>
+    <message>
+        <source>Source address: %1</source>
+        <translation>Bronadres: %1</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>Type: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: sha256:%1</source>
+        <translation>Sleutelvingerafdruk: sha256:%1</translation>
+    </message>
+    <message>
+        <source>This computer presents a new key. Approve only if you know why (e.g. it was reinstalled). The certificates of the earlier key are revoked: %1</source>
+        <translation>Deze computer presenteert een nieuwe sleutel. Keur alleen goed als u weet waarom (bijv. omdat hij opnieuw is geïnstalleerd). De certificaten van de eerdere sleutel worden ingetrokken: %1</translation>
+    </message>
+    <message>
+        <source>DNS names (one per line)</source>
+        <translation>DNS-namen (één per regel)</translation>
+    </message>
+    <message>
+        <source>IP addresses (one per line)</source>
+        <translation>IP-adressen (één per regel)</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>Uitgeven</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Ongeldig IP-adres &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>The certificate needs at least one DNS name or IP address.</source>
+        <translation>Het certificaat heeft ten minste één DNS-naam of IP-adres nodig.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Certificaten ingetrokken</translation>
+    </message>
+    <message>
+        <source>The earlier certificates of the computer have been revoked (%1) and TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects them.</source>
+        <translation>De eerdere certificaten van de computer zijn ingetrokken (%1) en TLS/RevokedSerials is opgeslagen. Verspreid de bijgewerkte configuratie (export) zodat Veyon Master op andere computers ze weigert.</translation>
     </message>
 </context>
 <context>
@@ -1645,13 +3129,11 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>ARGUMENTS</source>
-        <translation>STANDPUNTEN</translation>
+        <translation>ARGUMENTEN</translation>
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation>Start de opgegeven functie op de opgegeven host door verbinding te maken met de Veyon Server die extern draait. De functie kan op naam of UID worden opgegeven. Gebruik het ``show`` commando om alle beschikbare functies te zien. Afhankelijk van het kenmerk moeten extra argumenten (zoals de weer te geven tekstboodschap) gecodeerd als een enkele JSON string worden opgegeven. Raadpleeg de documentatie voor ontwikkelaars voor meer informatie
-
-Translated with DeepL</translation>
+        <translation>Start de opgegeven functie op de opgegeven host door verbinding te maken met de Veyon Server die extern draait. De functie kan op naam of UID worden opgegeven. Gebruik het ``show`` commando om alle beschikbare functies te zien. Afhankelijk van de functie moeten extra argumenten (zoals de weer te geven tekstboodschap) gecodeerd als een enkele JSON-string worden opgegeven. Raadpleeg de documentatie voor ontwikkelaars voor meer informatie</translation>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -1699,7 +3181,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Worker</source>
-        <translation>Werknemer</translation>
+        <translation>Worker</translation>
     </message>
     <message>
         <source>UID</source>
@@ -1722,8 +3204,20 @@ Translated with DeepL</translation>
         <translation>Initialisatie van referenties mislukt</translation>
     </message>
     <message>
+        <source>The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. Please check the installation of Veyon.</source>
+        <translation>De TLS-bibliotheken (OpenSSL) zijn niet beschikbaar, dus er is geen versleutelde verbinding mogelijk. Controleer de installatie van Veyon.</translation>
+    </message>
+    <message>
+        <source>Could not establish a connection to host %1: %2 (%3)</source>
+        <translation>Kon geen verbinding maken met host %1: %2 (%3)</translation>
+    </message>
+    <message>
         <source>Could not establish a connection to host %1</source>
         <translation>Kon geen verbinding maken met host %1</translation>
+    </message>
+    <message>
+        <source>Feature %1 was not applied to host %2: %3</source>
+        <translation>Functie %1 is niet toegepast op host %2: %3</translation>
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
@@ -1736,6 +3230,61 @@ Translated with DeepL</translation>
     <message>
         <source>Commands for controlling features</source>
         <translation>Commando&apos;s voor het bedienen van functies</translation>
+    </message>
+</context>
+<context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>Het verzamelen is geannuleerd.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>De bestandsoverdracht is onderbroken.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>De aangekondigde bestandsgrootte is ongeldig.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>De bestandsnaam wordt op deze computer niet ondersteund.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>Het uitvoerpad bevat een verborgen map.</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>De uitvoermap kon niet worden aangemaakt.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Het uitvoerpad ligt buiten de verzamelmap.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Het uitvoerbestand bestaat al.</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Het uitvoerbestand kon niet worden geopend om te schrijven. Het kan een koppeling zijn of van een andere gebruiker zijn.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Het bestand is groter dan aangekondigd.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Het uitvoerbestand kon niet worden geschreven.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Het bestand is op de computer overgeslagen omdat het nog geopend is in een toepassing.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>De bestandsoverdracht is niet gestart.</translation>
     </message>
 </context>
 <context>
@@ -1820,6 +3369,18 @@ Translated with DeepL</translation>
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>De uitvoermap “%1” bestaat niet en kan niet worden aangemaakt. Controleer de configuratie en de bestandsrechten voor de geconfigureerde bestemmingsmap.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Waarschuwing:&lt;/b&gt; Het verzamelen is geannuleerd. Bestanden die niet zijn verzameld, zijn gemarkeerd in de lijst hierboven.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Waarschuwing:&lt;/b&gt; 1 bestand kon niet worden verzameld. Het is gemarkeerd in de lijst hierboven, de reden wordt als tooltip weergegeven.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Waarschuwing:&lt;/b&gt; %1 bestanden konden niet worden verzameld. Ze zijn gemarkeerd in de lijst hierboven, de reden wordt als tooltip weergegeven.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1835,6 +3396,18 @@ Translated with DeepL</translation>
         <source>Number of files</source>
         <translation>Aantal bestanden</translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>1 bestand kon niet worden verzameld.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>%1 bestanden konden niet worden verzameld.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (%2 niet verzameld)</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1845,6 +3418,10 @@ Translated with DeepL</translation>
     <message>
         <source>Settings for distributing files</source>
         <translation>Instellingen voor distributie van bestanden</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Veyon Master toestaan de doelmap te kiezen</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -1884,7 +3461,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Prompt user for files to collect</source>
-        <translation>Vraag gebruiker om map voor bestanden</translation>
+        <translation>Vraag gebruiker om te verzamelen bestanden</translation>
     </message>
     <message>
         <source>Grouping attribute 3:</source>
@@ -1924,7 +3501,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Files to collect:</source>
-        <translation>Te verzamelen bestanden</translation>
+        <translation>Te verzamelen bestanden:</translation>
     </message>
     <message>
         <source>Files to exclude:</source>
@@ -1936,7 +3513,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation>Bestanden terugkerend verzamelen</translation>
+        <translation>Bestanden recursief verzamelen</translation>
     </message>
     <message>
         <source>Destination directory (remote):</source>
@@ -1975,7 +3552,7 @@ Translated with DeepL</translation>
     <name>FileTransferController</name>
     <message>
         <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
-        <translation type="unfinished"/>
+        <translation>Kon bestand %1 niet openen om te lezen. Controleer uw rechten. Het bestand wordt overgeslagen, de overige bestanden worden nog steeds overgedragen.</translation>
     </message>
 </context>
 <context>
@@ -2022,7 +3599,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>File transfer error</source>
-        <translation type="unfinished"/>
+        <translation>Fout bij bestandsoverdracht</translation>
     </message>
 </context>
 <context>
@@ -2072,6 +3649,18 @@ Translated with DeepL</translation>
         <translation>Weet je zeker dat je het overzetten van het bestand %1 wilt overslaan?</translation>
     </message>
     <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Kon het bestand niet ontvangen omdat de doelmap ongeldig is.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Kon het bestand niet ontvangen omdat de doelmap niet kon worden aangemaakt.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Kon het bestand niet ontvangen omdat de naam ongeldig is.</translation>
+    </message>
+    <message>
         <source>Could not receive file %1 as it already exists.</source>
         <translation>Kon bestand %1 niet ontvangen omdat het al bestaat.</translation>
     </message>
@@ -2116,15 +3705,19 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Logon authentication</source>
-        <translation>Aanmeldingsverificatie</translation>
+        <translation>Aanmeldingsauthenticatie</translation>
     </message>
     <message>
         <source>Key file authentication</source>
-        <translation>Sleutel bestand authenticatie</translation>
+        <translation>Sleutelbestandauthenticatie</translation>
     </message>
     <message>
         <source>Test</source>
         <translation>Test</translation>
+    </message>
+    <message>
+        <source>Logon authentication requires verified connection security; see &lt;a href=&quot;#connection-security&quot;&gt;Connection security&lt;/a&gt;.</source>
+        <translation>Aanmeldingsauthenticatie vereist geverifieerde verbindingsbeveiliging; zie &lt;a href=&quot;#connection-security&quot;&gt;Verbindingsbeveiliging&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>Network object directory</source>
@@ -2140,7 +3733,39 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source> seconds</source>
-        <translation>seconden</translation>
+        <translation> seconden</translation>
+    </message>
+    <message>
+        <source>Directory access</source>
+        <translation>Directorytoegang</translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation>Modus:</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Always via Veyon Service (recommended for LDAP)</source>
+        <translation>Altijd via Veyon Service (aanbevolen voor LDAP)</translation>
+    </message>
+    <message>
+        <source>Disabled (legacy)</source>
+        <translation>Uitgeschakeld (verouderd)</translation>
+    </message>
+    <message>
+        <source>Veyon Service host:</source>
+        <translation>Veyon Service-host:</translation>
+    </message>
+    <message>
+        <source>localhost</source>
+        <translation>localhost</translation>
+    </message>
+    <message>
+        <source>Programs without administrator privileges such as Veyon Master query the directory and the user groups through the Veyon Service, so that they never need the directory credentials. Veyon Master therefore needs access to the local Veyon Service.</source>
+        <translation>Programma&apos;s zonder beheerdersrechten, zoals Veyon Master, vragen de directory en de gebruikersgroepen op via de Veyon Service, zodat ze nooit de aanmeldingsgegevens van de directory nodig hebben. Veyon Master heeft daarom toegang nodig tot de lokale Veyon Service.</translation>
     </message>
     <message>
         <source>Logging</source>
@@ -2211,8 +3836,24 @@ Translated with DeepL</translation>
         <translation>Authenticatie is correct ingesteld op deze computer.</translation>
     </message>
     <message>
+        <source>Logon failed with given username and password.</source>
+        <translation>Aanmelden mislukt met de opgegeven gebruikersnaam en het opgegeven wachtwoord.</translation>
+    </message>
+    <message>
+        <source>Logon authentication can only be tested while Veyon Server is running on this computer.</source>
+        <translation>Aanmeldingsauthenticatie kan alleen worden getest terwijl Veyon Server op deze computer actief is.</translation>
+    </message>
+    <message>
+        <source>Logon authentication could not be tested since the Veyon Server on this computer did not prove the host certificate of this computer. The password was not sent.</source>
+        <translation>Aanmeldingsauthenticatie kon niet worden getest omdat de Veyon Server op deze computer het hostcertificaat van deze computer niet heeft aangetoond. Het wachtwoord is niet verzonden.</translation>
+    </message>
+    <message>
         <source>Authentication keys are not set up properly on this computer.</source>
         <translation>Verificatiesleutels zijn niet goed ingesteld op deze computer.</translation>
+    </message>
+    <message>
+        <source>Log files of the Veyon Service and other privileged processes are written to %1, log files of processes of logged on users to %2.</source>
+        <translation>Logbestanden van de Veyon Service en andere geprivilegieerde processen worden geschreven naar %1, logbestanden van processen van aangemelde gebruikers naar %2.</translation>
     </message>
     <message>
         <source>Veyon service</source>
@@ -2272,10 +3913,288 @@ Translated with DeepL</translation>
     </message>
 </context>
 <context>
+    <name>HardenDialog</name>
+    <message>
+        <source>Test connections</source>
+        <translation>Verbindingen testen</translation>
+    </message>
+    <message>
+        <source>Require verified TLS</source>
+        <translation>Geverifieerde TLS vereisen</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)</source>
+        <translation>Aanscherpen (geverifieerde TLS vereisen)</translation>
+    </message>
+    <message>
+        <source>Tests whether Veyon Master can verify the computers once only verified TLS connections are allowed. No logon data is sent. One computer per line:</source>
+        <translation>Test of Veyon Master de computers kan verifiëren zodra alleen geverifieerde TLS-verbindingen zijn toegestaan. Er worden geen aanmeldingsgegevens verzonden. Eén computer per regel:</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Resultaat</translation>
+    </message>
+    <message>
+        <source>Logon data over unverified connections: %1 (unchanged).</source>
+        <translation>Aanmeldingsgegevens via niet-geverifieerde verbindingen: %1 (ongewijzigd).</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>nooit</translation>
+    </message>
+    <message>
+        <source>always (insecure)</source>
+        <translation>altijd (onveilig)</translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation>automatisch</translation>
+    </message>
+    <message>
+        <source>Requiring TLS for incoming connections locks out Veyon Master 4.11, which only connects without TLS. Harden once the last Veyon Master 4.11 has been updated.</source>
+        <translation>TLS vereisen voor inkomende verbindingen sluit Veyon Master 4.11 buiten, die alleen zonder TLS verbinding maakt. Scherp de instellingen pas aan nadat de laatste Veyon Master 4.11 is bijgewerkt.</translation>
+    </message>
+    <message>
+        <source>testing…</source>
+        <translation>testen…</translation>
+    </message>
+    <message>
+        <source>%1 of %2 computers verified</source>
+        <translation>%1 van %2 computers geverifieerd</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n not reachable</source>
+        <translation>
+            <numerusform>%n niet bereikbaar</numerusform>
+            <numerusform>%n niet bereikbaar</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These computers were reached but not verified. Veyon Master won&apos;t connect to them after hardening:
+
+%1
+
+Require verified TLS anyway?</source>
+        <translation>Deze computers zijn bereikt, maar niet geverifieerd. Veyon Master maakt na het aanscherpen geen verbinding meer met ze:
+
+%1
+
+Toch geverifieerde TLS vereisen?</translation>
+    </message>
+    <message>
+        <source>This computer now only accepts and makes verified TLS connections. Distribute the configuration (export, group policy or software distribution) so that it takes effect on the other computers.</source>
+        <translation>Deze computer accepteert en maakt nu alleen geverifieerde TLS-verbindingen. Verspreid de configuratie (export, groepsbeleid of softwaredistributie) zodat deze ook op de andere computers van kracht wordt.</translation>
+    </message>
+    <message>
+        <source>Export configuration…</source>
+        <translation>Configuratie exporteren…</translation>
+    </message>
+    <message>
+        <source>The directory doesn&apos;t know the addresses of the computers; enter them manually.</source>
+        <translation>De directory kent de adressen van de computers niet; voer ze handmatig in.</translation>
+    </message>
+</context>
+<context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
-        <translation>VNC-server zonder hoofd</translation>
+        <translation>Headless VNC-server</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificateModel</name>
+    <message>
+        <source>Key fingerprint: sha256:%1
+Approver: %2
+Source address: %3</source>
+        <translation>Sleutelvingerafdruk: sha256:%1
+Goedgekeurd door: %2
+Bronadres: %3</translation>
+    </message>
+    <message>
+        <source>this computer</source>
+        <translation>deze computer</translation>
+    </message>
+    <message>
+        <source>%1 (expired)</source>
+        <translation>%1 (verlopen)</translation>
+    </message>
+    <message>
+        <source>%1 (renewal)</source>
+        <translation>%1 (vernieuwing)</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Host</translation>
+    </message>
+    <message>
+        <source>Names/addresses</source>
+        <translation>Namen/adressen</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Serienummer</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Geldig tot</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Issued / last renewal</source>
+        <translation>Uitgegeven / laatste vernieuwing</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Naambron</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Namen</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Uitgegeven</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Goedgekeurd door</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Bronadres</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Sleutelvingerafdruk</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>uitgegeven</translation>
+    </message>
+    <message>
+        <source>superseded</source>
+        <translation>vervangen</translation>
+    </message>
+    <message>
+        <source>revoked</source>
+        <translation>ingetrokken</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificatesTab</name>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Intrekken en host resetten…</translation>
+    </message>
+    <message>
+        <source>Revoke…</source>
+        <translation>Intrekken…</translation>
+    </message>
+    <message>
+        <source>Remove superseded…</source>
+        <translation>Vervangen certificaten verwijderen…</translation>
+    </message>
+    <message>
+        <source>Removes the superseded certificates of the selected computer from the issue log</source>
+        <translation>Verwijdert de vervangen certificaten van de geselecteerde computer uit het uitgifteregister</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>All states</source>
+        <translation>Alle statussen</translation>
+    </message>
+    <message>
+        <source>Export list (CSV)…</source>
+        <translation>Lijst exporteren (CSV)…</translation>
+    </message>
+    <message>
+        <source>Export list</source>
+        <translation>Lijst exporteren</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv);;All files (*)</source>
+        <translation>CSV-bestanden (*.csv);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>The issue log can&apos;t be read: %1</source>
+        <translation>Het uitgifteregister kan niet worden gelezen: %1</translation>
+    </message>
+    <message>
+        <source>%1 renewed its certificate from different addresses (%2): the key of the computer may have been copied. Revoke its certificates and reset the host if you don&apos;t know why.</source>
+        <translation>%1 heeft zijn certificaat vanaf verschillende adressen vernieuwd (%2): de sleutel van de computer is mogelijk gekopieerd. Trek de certificaten in en reset de host als u niet weet waarom.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) expire within %1 days. Computers renew their certificates automatically; check computers that are switched off for a long time.</source>
+        <translation>
+            <numerusform>%n certificaat verloopt binnen %1 dagen. Computers vernieuwen hun certificaten automatisch; controleer computers die lange tijd uitgeschakeld zijn.</numerusform>
+            <numerusform>%n certificaten verlopen binnen %1 dagen. Computers vernieuwen hun certificaten automatisch; controleer computers die lange tijd uitgeschakeld zijn.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Revoke certificate</source>
+        <translation>Certificaat intrekken</translation>
+    </message>
+    <message>
+        <source>Revoke the certificate %1 of %2? Veyon Master rejects the computer with this certificate once the updated configuration has been distributed; the computer needs a new certificate (reset host).</source>
+        <translation>Het certificaat %1 van %2 intrekken? Veyon Master weigert de computer met dit certificaat zodra de bijgewerkte configuratie is verspreid; de computer heeft een nieuw certificaat nodig (host resetten).</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Kon %1 niet schrijven: %2</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Intrekken en host resetten</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and pre-approve its next request? Reinstall Veyon on the computer or let it request a new certificate.</source>
+        <translation>Alle certificaten van %1 intrekken en het volgende verzoek ervan vooraf goedkeuren? Installeer Veyon opnieuw op de computer of laat de computer een nieuw certificaat aanvragen.</translation>
+    </message>
+    <message>
+        <source>Remove superseded certificates</source>
+        <translation>Vervangen certificaten verwijderen</translation>
+    </message>
+    <message>
+        <source>Remove all superseded certificates with the name %1 from the issue log, e.g. after many renewals filled it? They can&apos;t be revoked through the issue log afterwards.</source>
+        <translation>Alle vervangen certificaten met de naam %1 uit het uitgifteregister verwijderen, bijv. nadat veel vernieuwingen het hebben gevuld? Ze kunnen daarna niet meer via het uitgifteregister worden ingetrokken.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n superseded certificate(s) removed from the issue log.</source>
+        <translation>
+            <numerusform>%n vervangen certificaat verwijderd uit het uitgifteregister.</numerusform>
+            <numerusform>%n vervangen certificaten verwijderd uit het uitgifteregister.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These of them are still valid: %1. Add them to TLS/RevokedSerials? Do so if their keys may be in other hands (renewals the computer didn&apos;t make).</source>
+        <translation>Hiervan zijn de volgende nog geldig: %1. Toevoegen aan TLS/RevokedSerials? Doe dit als hun sleutels mogelijk in andere handen zijn (vernieuwingen die de computer niet zelf heeft uitgevoerd).</translation>
+    </message>
+    <message>
+        <source>Add these serial numbers to TLS/RevokedSerials on the page Connection security: %1</source>
+        <translation>Voeg deze serienummers toe aan TLS/RevokedSerials op de pagina Verbindingsbeveiliging: %1</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins on the page Connection security (pinned keys) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints bevat pins voor deze namen: %1. Intrekken heeft geen invloed op een pin van een zelfondertekende sleutel: verwijder of vervang deze pins op de pagina Verbindingsbeveiliging (vastgepinde sleutels) en verspreid de configuratie.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Certificaten ingetrokken</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Ingetrokken: %1. TLS/RevokedSerials is opgeslagen. Verspreid de bijgewerkte configuratie (export) zodat Veyon Master op andere computers het certificaat weigert.</translation>
     </message>
 </context>
 <context>
@@ -2320,7 +4239,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <source>LDAP server and port</source>
@@ -2436,7 +4355,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>e.g. name, ou or description</source>
-        <translation type="unfinished"/>
+        <translation>bv. name, ou of description</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2444,7 +4363,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>e.g. room or computerLab</source>
-        <translation>bv. lokaal of computerlabo</translation>
+        <translation>bv. room of computerLab</translation>
     </message>
     <message>
         <source>User login name attribute</source>
@@ -2493,6 +4412,14 @@ Translated with DeepL</translation>
     <message>
         <source>e.g. cn or displayName</source>
         <translation>bijv. cn of displayName</translation>
+    </message>
+    <message>
+        <source>Computer DNS name attribute</source>
+        <translation>Attribuut DNS-naam computer</translation>
+    </message>
+    <message>
+        <source>Holds the computer&apos;s DNS name. It is used to verify the identity of computers whose hostname attribute contains an IP address (connection security).</source>
+        <translation>Bevat de DNS-naam van de computer. Deze wordt gebruikt om de identiteit te verifiëren van computers waarvan het hostnaamattribuut een IP-adres bevat (verbindingsbeveiliging).</translation>
     </message>
     <message>
         <source>Advanced settings</source>
@@ -2548,7 +4475,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>Gebruikersgroepen opvragen uit gebruikersattribuut</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -2588,7 +4515,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Integration tests</source>
-        <translation>Intregatietests</translation>
+        <translation>Integratietests</translation>
     </message>
     <message>
         <source>User groups</source>
@@ -2596,7 +4523,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>List all user groups</source>
-        <translation type="unfinished"/>
+        <translation>Alle gebruikersgroepen weergeven</translation>
     </message>
     <message>
         <source>List all groups of a user</source>
@@ -2608,7 +4535,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>List all computers at a specific location</source>
-        <translation type="unfinished"/>
+        <translation>Alle computers op een specifieke locatie weergeven</translation>
     </message>
     <message>
         <source>Computers</source>
@@ -2694,7 +4621,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>computer group tree</source>
-        <translation>computer groep structuur </translation>
+        <translation>computer groep structuur</translation>
     </message>
     <message>
         <source>Enter username</source>
@@ -2714,7 +4641,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Please enter a group name whose members to query:</source>
-        <translation>Vul alstublieft een groepsnaam in waarvan de leden bevraagd moeten worden: </translation>
+        <translation>Vul alstublieft een groepsnaam in waarvan de leden bevraagd moeten worden:</translation>
     </message>
     <message>
         <source>group members</source>
@@ -2763,6 +4690,14 @@ Translated with DeepL</translation>
     <message>
         <source>Enter computer DN</source>
         <translation>Voer de computer DN in</translation>
+    </message>
+    <message>
+        <source>Please enter the DN of a computer whose DNS name to query:</source>
+        <translation>Voer de DN in van een computer waarvan de DNS-naam moet worden opgevraagd:</translation>
+    </message>
+    <message>
+        <source>computer DNS names</source>
+        <translation>DNS-namen van computers</translation>
     </message>
     <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
@@ -2873,6 +4808,14 @@ Translated with DeepL</translation>
         <translation>Certificaatbestanden (*.pem)</translation>
     </message>
     <message>
+        <source>LDAP test</source>
+        <translation>LDAP-test</translation>
+    </message>
+    <message>
+        <source>The bind password has been changed. Please apply the configuration first to test with the new password.</source>
+        <translation>Het bindwachtwoord is gewijzigd. Pas eerst de configuratie toe om met het nieuwe wachtwoord te testen.</translation>
+    </message>
+    <message>
         <source>LDAP connection failed</source>
         <translation>LDAP connectie mislukt</translation>
     </message>
@@ -2922,7 +4865,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>The %1 has been queried successfully and %2 entries were found.</source>
-        <translation>De %1  is met succes opgevraagd en %2 ingaven zijn gevonden.</translation>
+        <translation>De %1 is met succes opgevraagd en %2 vermeldingen zijn gevonden.</translation>
     </message>
     <message>
         <source>LDAP test failed</source>
@@ -2960,7 +4903,7 @@ Translated with DeepL</translation>
         <source>Could not query any %1 using the configured filter. Please check the LDAP filter for %1.
 
 %2</source>
-        <translation>Kon geen %1 opvragen met behulp van de ingestelde filter. Kontroleer de LDAP-filter op %1.
+        <translation>Kon geen %1 opvragen met behulp van de ingestelde filter. Controleer de LDAP-filter op %1.
 
 %2</translation>
     </message>
@@ -2974,7 +4917,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation>Kaartcontainer/OU-structuur 1:1 naar locaties</translation>
+        <translation>Container-/OU-structuur 1:1 toewijzen aan locaties</translation>
     </message>
 </context>
 <context>
@@ -3068,13 +5011,6 @@ Translated with DeepL</translation>
     </message>
 </context>
 <context>
-    <name>LinuxPlatformPlugin</name>
-    <message>
-        <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation>Plugin uitvoering van abstracte functies voor Linux</translation>
-    </message>
-</context>
-<context>
     <name>LocationDialog</name>
     <message>
         <source>Select location</source>
@@ -3132,7 +5068,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>&amp;View</source>
-        <translation>&amp;Bekijken</translation>
+        <translation>Be&amp;kijken</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -3151,8 +5087,8 @@ Translated with DeepL</translation>
         <translation>Instellingen opslaan naar bestand</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3231,6 +5167,14 @@ Translated with DeepL</translation>
         <translation>Veyon Configurator %1</translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Configuratie toepassen (%1)</translation>
+    </message>
+    <message>
+        <source>Could not save a secret in the secure secret storage. Secrets changed before it may already have been saved, the configuration was not saved. Please check the log file for details.</source>
+        <translation>Kon een geheim niet opslaan in de beveiligde geheimenopslag. Eerder gewijzigde geheimen zijn mogelijk al opgeslagen; de configuratie is niet opgeslagen. Controleer het logbestand voor details.</translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation>Instellingen uit bestand laden</translation>
     </message>
@@ -3239,8 +5183,44 @@ Translated with DeepL</translation>
         <translation>JSON bestanden (*.json)</translation>
     </message>
     <message>
-        <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
-        <translation>Wilt u echt de lokale configuratie resetten en alle instellingen terugzetten naar hun standaardinstellingen?</translation>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Kon het bestand %1 niet openen om te lezen: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Het bestand %1 bevat geen geldige instellingen.</translation>
+    </message>
+    <message>
+        <source>The file contains legacy encrypted passwords. Loading it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>Het bestand bevat verouderde versleutelde wachtwoorden. Voor het laden zijn beheerdersrechten vereist, zodat ze naar de beveiligde geheimenopslag kunnen worden verplaatst.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>De volgende opgeslagen geheimen zijn vervangen door de geïmporteerde waarden: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the file.</source>
+        <translation>Kon de verouderde versleutelde wachtwoorden van het bestand niet migreren.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Kon het bestand %1 niet openen om te schrijven: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Kon de instellingen niet naar het bestand %1 schrijven.</translation>
+    </message>
+    <message>
+        <source>Do you really want to reset the local configuration and revert all settings to their defaults? All stored secrets such as the LDAP bind password are deleted as well, except host keys, CA keys and the backup of the configuration before the migration of legacy passwords.</source>
+        <translation>Wilt u de lokale configuratie echt resetten en alle instellingen terugzetten naar de standaardwaarden? Alle opgeslagen geheimen, zoals het LDAP-bindwachtwoord, worden ook verwijderd, behalve hostsleutels, CA-sleutels en de back-up van de configuratie van vóór de migratie van verouderde wachtwoorden.</translation>
+    </message>
+    <message>
+        <source>Could not remove secret %1.</source>
+        <translation>Kon geheim %1 niet verwijderen.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>Opgeslagen geheimen zijn niet verwijderd (vereist beheerdersrechten).</translation>
     </message>
     <message>
         <source>Unsaved settings</source>
@@ -3331,7 +5311,7 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
     <message>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <source>Background color</source>
@@ -3503,11 +5483,11 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
     <message>
         <source>Features</source>
-        <translation>Kenmerken</translation>
+        <translation>Functies</translation>
     </message>
     <message>
         <source>All features</source>
-        <translation>Alle kenmerken</translation>
+        <translation>Alle functies</translation>
     </message>
     <message>
         <source>Disabled features</source>
@@ -3515,7 +5495,7 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
     <message>
         <source>&lt;no feature&gt;</source>
-        <translation>&lt;no feature&gt;</translation>
+        <translation>&lt;geen functie&gt;</translation>
     </message>
     <message>
         <source>Always expand all locations</source>
@@ -3527,31 +5507,31 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>Toezichtweergave</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>Zichtbaarheidsmodus</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>Beeldverhouding</translation>
     </message>
     <message>
         <source>Normal</source>
-        <translation type="unfinished"/>
+        <translation>Normaal</translation>
     </message>
     <message>
         <source>Blurred</source>
-        <translation type="unfinished"/>
+        <translation>Vervaagd</translation>
     </message>
     <message>
         <source>Hidden</source>
-        <translation type="unfinished"/>
+        <translation>Verborgen</translation>
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>Roosterafstand</translation>
     </message>
     <message>
         <source>Image quality</source>
@@ -3559,23 +5539,23 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>Weergavelabel</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>Verversingsfrequentie</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>Roostergroottemodus</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
-        <translation type="unfinished"/>
+        <translation>Volledige labels (verkleint alle thumbnails)</translation>
     </message>
     <message>
         <source>Maximized thumbnails (truncated labels)</source>
-        <translation type="unfinished"/>
+        <translation>Gemaximaliseerde thumbnails (afgekapte labels)</translation>
     </message>
     <message>
         <source>Remote access</source>
@@ -3631,6 +5611,73 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
 </context>
 <context>
+    <name>MasterScreenshotsTest</name>
+    <message>
+        <source>Online and connected</source>
+        <translation>Online en verbonden</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Naam: %1</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>Locatie: %1</translation>
+    </message>
+    <message>
+        <source>IP address: %1</source>
+        <translation>IP-adres: %1</translation>
+    </message>
+    <message>
+        <source>pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 temporary key, pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, pc09 plain own computer (no icon), pc10 not connected (no icon)</source>
+        <translation>pc01 geverifieerd, pc02 versleuteld niet geverifieerd, pc03 onversleuteld, pc04 tijdelijke sleutel, pc05 heeft een update nodig, pc06 wachtwoord niet verzonden, pc07 pin komt niet overeen, pc08 verlopen, pc09 gewone eigen computer (geen pictogram), pc10 niet verbonden (geen pictogram)</translation>
+    </message>
+    <message>
+        <source>no unverified computers: hidden</source>
+        <translation>geen niet-geverifieerde computers: verborgen</translation>
+    </message>
+    <message>
+        <source>unverified computers, passwords are sent</source>
+        <translation>niet-geverifieerde computers, wachtwoorden worden verzonden</translation>
+    </message>
+    <message>
+        <source>unverified computers, some refuse passwords</source>
+        <translation>niet-geverifieerde computers, sommige weigeren wachtwoorden</translation>
+    </message>
+    <message>
+        <source>filter active</source>
+        <translation>filter actief</translation>
+    </message>
+    <message>
+        <source>[computer filter and size controls]</source>
+        <translation>[computerfilter en grootte-instellingen]</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Vereist geverifieerde verbindingsbeveiliging</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Aanmelden</translation>
+    </message>
+    <message>
+        <source>Click this button to log in a specific user on all computers.</source>
+        <translation>Klik op deze knop om een specifieke gebruiker op alle computers aan te melden.</translation>
+    </message>
+    <message>
+        <source>Log off</source>
+        <translation>Afmelden</translation>
+    </message>
+    <message>
+        <source>Click this button to log off users from all computers.</source>
+        <translation>Klik op deze knop om gebruikers op alle computers af te melden.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Opnieuw proberen</translation>
+    </message>
+</context>
+<context>
     <name>MonitoringMode</name>
     <message>
         <source>Monitoring</source>
@@ -3653,8 +5700,12 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <translation>Eigenschappen opvragen van schermen die op afstand beschikbaar zijn</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation>Gebruikers in gastsessies identificeren</translation>
+        <source>Identify users</source>
+        <translation>Gebruikers identificeren</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Klik op deze knop om de gebruikers in gastsessies op de geselecteerde computers te vragen hun naam opnieuw in te voeren.</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3671,13 +5722,6 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     <message>
         <source>Builtin monitoring mode</source>
         <translation>Ingebouwde monitoring modus</translation>
-    </message>
-</context>
-<context>
-    <name>DirectoryTreeModel</name>
-    <message>
-        <source>Locations/Computers</source>
-        <translation>Locaties/Computers</translation>
     </message>
 </context>
 <context>
@@ -3708,6 +5752,40 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
 </context>
 <context>
+    <name>PassphraseWidget</name>
+    <message>
+        <source>Passphrase</source>
+        <translation>Wachtwoordzin</translation>
+    </message>
+    <message>
+        <source>Confirmation</source>
+        <translation>Bevestiging</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n characters</source>
+        <translation>
+            <numerusform>Ten minste %n teken</numerusform>
+            <numerusform>Ten minste %n tekens</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Weak – use a longer passphrase, e.g. several words</source>
+        <translation>Zwak – gebruik een langere wachtwoordzin, bijv. meerdere woorden</translation>
+    </message>
+    <message>
+        <source>Fair – a longer passphrase is stronger</source>
+        <translation>Redelijk – een langere wachtwoordzin is sterker</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Sterk</translation>
+    </message>
+    <message>
+        <source>The passphrases differ.</source>
+        <translation>De wachtwoordzinnen verschillen.</translation>
+    </message>
+</context>
+<context>
     <name>PasswordDialog</name>
     <message>
         <source>Veyon Logon</source>
@@ -3715,7 +5793,7 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
     <message>
         <source>Please enter your username and password in order to access computers.</source>
-        <translation>Geef uw gebruikersnaam en paswoord in om toegang tot de computers te krijgen.</translation>
+        <translation>Geef uw gebruikersnaam en wachtwoord in om toegang tot de computers te krijgen.</translation>
     </message>
     <message>
         <source>Username</source>
@@ -3733,20 +5811,236 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Inloggen mislukt met de opgegeven gebruikersnaam en wachtwoord. Probeer het opnieuw!</translation>
     </message>
+    <message>
+        <source>Authentication</source>
+        <translation>Authenticatie</translation>
+    </message>
+    <message>
+        <source>The password of the account &quot;%1&quot; cannot be verified on this computer. It will be verified by the computers you connect to. If it is wrong, access will be denied and the account may get locked. Continue?</source>
+        <translation>Het wachtwoord van het account &quot;%1&quot; kan op deze computer niet worden geverifieerd. Het wordt geverifieerd door de computers waarmee u verbinding maakt. Als het onjuist is, wordt de toegang geweigerd en kan het account worden geblokkeerd. Doorgaan?</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectDialog</name>
+    <message>
+        <source>Collect keys from computers</source>
+        <translation>Sleutels van computers verzamelen</translation>
+    </message>
+    <message>
+        <source>Veyon connects to the selected computers and shows the key each one presents. Collect keys at a trusted moment, e.g. right after imaging: the accepted keys identify these computers from now on.</source>
+        <translation>Veyon maakt verbinding met de geselecteerde computers en toont de sleutel die elke computer presenteert. Verzamel sleutels op een vertrouwd moment, bijv. direct na het installeren van een image: de geaccepteerde sleutels identificeren deze computers vanaf nu.</translation>
+    </message>
+    <message>
+        <source>Locations:</source>
+        <translation>Locaties:</translation>
+    </message>
+    <message>
+        <source>Computers (one name or address per line):</source>
+        <translation>Computers (één naam of adres per regel):</translation>
+    </message>
+    <message>
+        <source>Network ranges:</source>
+        <translation>Netwerkbereiken:</translation>
+    </message>
+    <message>
+        <source>e.g. 192.168.1.0/24 or 10.0.0.10-10.0.0.50</source>
+        <translation>bijv. 192.168.1.0/24 of 10.0.0.10-10.0.0.50</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>Scannen</translation>
+    </message>
+    <message>
+        <source>Accept selected</source>
+        <translation>Selectie accepteren</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) with a changed key.</source>
+        <translation>
+            <numerusform>%n computer met een gewijzigde sleutel.</numerusform>
+            <numerusform>%n computers met een gewijzigde sleutel.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) found.</source>
+        <translation>
+            <numerusform>%n computer gevonden.</numerusform>
+            <numerusform>%n computers gevonden.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n address(es) of the network ranges did not answer.</source>
+        <translation>
+            <numerusform>%n adres van de netwerkbereiken heeft niet geantwoord.</numerusform>
+            <numerusform>%n adressen van de netwerkbereiken hebben niet geantwoord.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Please select locations, enter computers or network ranges.</source>
+        <translation>Selecteer locaties of voer computers of netwerkbereiken in.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Connecting to %n computer(s)…</source>
+        <translation>
+            <numerusform>Verbinding maken met %n computer…</numerusform>
+            <numerusform>Verbinding maken met %n computers…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Connecting to computers… %1 of %2 done</source>
+        <translation>Verbinding maken met computers… %1 van %2 voltooid</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectModel</name>
+    <message>
+        <source>new</source>
+        <translation>nieuw</translation>
+    </message>
+    <message>
+        <source>matches</source>
+        <translation>komt overeen</translation>
+    </message>
+    <message>
+        <source>differs</source>
+        <translation>verschilt</translation>
+    </message>
+    <message>
+        <source>conflict</source>
+        <translation>conflict</translation>
+    </message>
+    <message>
+        <source>cannot be pinned</source>
+        <translation>kan niet worden vastgepind</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>geen TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>onbereikbaar</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>zelfondertekend</translation>
+    </message>
+    <message>
+        <source>CA-issued</source>
+        <translation>uitgegeven door CA</translation>
+    </message>
+    <message>
+        <source>temporary</source>
+        <translation>tijdelijk</translation>
+    </message>
+    <message>
+        <source>The key of this computer changed – reinstalled or attack? Accept only if you know why.</source>
+        <translation>De sleutel van deze computer is gewijzigd – opnieuw geïnstalleerd of een aanval? Accepteer alleen als u weet waarom.</translation>
+    </message>
+    <message>
+        <source>Directory name: %1</source>
+        <translation>Naam in directory: %1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Vingerafdruk</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Certificaat</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Status</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectTargets</name>
+    <message>
+        <source>the directory could not be queried, check the computer name</source>
+        <translation>de directory kon niet worden opgevraagd, controleer de computernaam</translation>
+    </message>
+    <message>
+        <source>no name for this address, the pin applies only if Veyon Master connects to the address</source>
+        <translation>geen naam voor dit adres, de pin geldt alleen als Veyon Master verbinding maakt met het adres</translation>
+    </message>
+    <message>
+        <source>several computers of the directory have this name</source>
+        <translation>meerdere computers in de directory hebben deze naam</translation>
+    </message>
+    <message>
+        <source>the directory does not list this name</source>
+        <translation>de directory bevat deze naam niet</translation>
+    </message>
+    <message>
+        <source>the certificate is not issued for %1</source>
+        <translation>het certificaat is niet uitgegeven voor %1</translation>
+    </message>
+    <message>
+        <source>Invalid network range &quot;%1&quot;</source>
+        <translation>Ongeldig netwerkbereik &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>The network range &quot;%1&quot; contains more than %2 addresses.</source>
+        <translation>Het netwerkbereik &quot;%1&quot; bevat meer dan %2 adressen.</translation>
+    </message>
+    <message>
+        <source>The network ranges contain more than %1 addresses.</source>
+        <translation>De netwerkbereiken bevatten meer dan %1 adressen.</translation>
+    </message>
+</context>
+<context>
+    <name>PinEntryDialog</name>
+    <message>
+        <source>Pinned server key</source>
+        <translation>Vastgepinde serversleutel</translation>
+    </message>
+    <message>
+        <source>Computer:</source>
+        <translation>Computer:</translation>
+    </message>
+    <message>
+        <source>DNS name or IP address the master connects to</source>
+        <translation>DNS-naam of IP-adres waarmee de master verbinding maakt</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Sleutelvingerafdruk:</translation>
+    </message>
+    <message>
+        <source>sha256:…</source>
+        <translation>sha256:…</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>Een vastgepinde sleutel wordt alleen voor deze computer vertrouwd; verwijder de vermelding om hem in te trekken.</translation>
+    </message>
+    <message>
+        <source>Please enter the DNS name or IP address of the computer.</source>
+        <translation>Voer de DNS-naam of het IP-adres van de computer in.</translation>
+    </message>
+    <message>
+        <source>Please enter the key fingerprint as sha256: followed by 64 hexadecimal digits.</source>
+        <translation>Voer de sleutelvingerafdruk in als sha256: gevolgd door 64 hexadecimale cijfers.</translation>
+    </message>
 </context>
 <context>
     <name>PipeWireVncConfigurationWidget</name>
     <message>
         <source>PipeWire VNC server configuration</source>
-        <translation type="unfinished"/>
+        <translation>PipeWire VNC server configuratie</translation>
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>Goedkeuring voor scherm delen onthouden na herstarten</translation>
     </message>
     <message>
-        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation type="unfinished"/>
+        <source>The approval is remembered where the portal supports it (xdg-desktop-portal 1.17 or newer, e.g. GNOME 45 or newer). Its token is kept in the user&apos;s state directory and readable only by the user, but like the approval the portal stores itself, any program running as the same user can use it to share the screen without asking.</source>
+        <translation>De goedkeuring wordt onthouden waar het portaal dit ondersteunt (xdg-desktop-portal 1.17 of nieuwer, bijv. GNOME 45 of nieuwer). Het token ervan wordt bewaard in de statusmap van de gebruiker en is alleen leesbaar voor de gebruiker, maar net als bij de goedkeuring die het portaal zelf opslaat, kan elk programma dat als dezelfde gebruiker draait het gebruiken om het scherm te delen zonder te vragen.</translation>
     </message>
 </context>
 <context>
@@ -3754,6 +6048,1130 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     <message>
         <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
         <translation>Wayland VNC-server (PipeWire/XDG Desktop Portaal)</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityOperations</name>
+    <message>
+        <source>The certificate authority can only be managed with administrator privileges.</source>
+        <translation>De certificeringsinstantie kan alleen met beheerdersrechten worden beheerd.</translation>
+    </message>
+    <message>
+        <source>The secure secret storage can&apos;t be read. Please check the log file for details.</source>
+        <translation>De beveiligde geheimenopslag kan niet worden gelezen. Controleer het logbestand voor details.</translation>
+    </message>
+    <message>
+        <source>This computer is not the certificate authority.</source>
+        <translation>Deze computer is niet de certificeringsinstantie.</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>Voor het schrijven van de configuratie zijn beheerdersrechten vereist.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>Het inschrijvingsvenster kan voor %1 tot %2 uur worden geopend.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate. Correct the clock before opening the enrollment window.</source>
+        <translation>De klok van deze computer loopt achter op het nieuwste uitgegeven certificaat. Corrigeer de klok voordat u het inschrijvingsvenster opent.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open, but no enrollment token could be created (trust bundles can&apos;t be exported until this is fixed)</source>
+        <translation>Het inschrijvingsvenster is open, maar er kon geen inschrijvingstoken worden aangemaakt (vertrouwensbundels kunnen pas worden geëxporteerd als dit is opgelost)</translation>
+    </message>
+    <message>
+        <source>Could not open the enrollment window</source>
+        <translation>Kon het inschrijvingsvenster niet openen</translation>
+    </message>
+    <message>
+        <source>Could not close the enrollment window</source>
+        <translation>Kon het inschrijvingsvenster niet sluiten</translation>
+    </message>
+    <message>
+        <source>Could not change the enrollment policy</source>
+        <translation>Kon het inschrijvingsbeleid niet wijzigen</translation>
+    </message>
+    <message>
+        <source>No further token generation is available.</source>
+        <translation>Er is geen verdere tokengeneratie beschikbaar.</translation>
+    </message>
+    <message>
+        <source>Could not revoke the enrollment tokens</source>
+        <translation>Kon de inschrijvingstokens niet intrekken</translation>
+    </message>
+    <message>
+        <source>The user name &quot;%1&quot; is reserved for the certificates the enrollment server issues itself. Log on with another user account to approve, deny or pre-approve requests.</source>
+        <translation>De gebruikersnaam &quot;%1&quot; is gereserveerd voor de certificaten die de inschrijvingsserver zelf uitgeeft. Meld u aan met een ander gebruikersaccount om verzoeken goed te keuren, te weigeren of vooraf goed te keuren.</translation>
+    </message>
+    <message>
+        <source>Could not approve request %1</source>
+        <translation>Kon verzoek %1 niet goedkeuren</translation>
+    </message>
+    <message>
+        <source>Could not deny request %1</source>
+        <translation>Kon verzoek %1 niet weigeren</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Ongeldige computernaam of ongeldig adres &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Could not pre-approve %1</source>
+        <translation>Kon %1 niet vooraf goedkeuren</translation>
+    </message>
+    <message>
+        <source>The alarm names no computer.</source>
+        <translation>Het alarm noemt geen computer.</translation>
+    </message>
+    <message>
+        <source>Could not read the issue log</source>
+        <translation>Kon het uitgifteregister niet lezen</translation>
+    </message>
+    <message>
+        <source>Could not revoke %1</source>
+        <translation>Kon %1 niet intrekken</translation>
+    </message>
+    <message>
+        <source>Invalid serial &quot;%1&quot;.</source>
+        <translation>Ongeldig serienummer &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Could not read the key-theft alarms</source>
+        <translation>Kon de sleuteldiefstalalarmen niet lezen</translation>
+    </message>
+    <message>
+        <source>There is no key-theft alarm for the serial %1.</source>
+        <translation>Er is geen sleuteldiefstalalarm voor het serienummer %1.</translation>
+    </message>
+    <message>
+        <source>Could not acknowledge the key-theft alarm</source>
+        <translation>Kon het sleuteldiefstalalarm niet bevestigen</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is neither a serial of the issue log nor a computer name or address.</source>
+        <translation>&quot;%1&quot; is geen serienummer uit het uitgifteregister en ook geen computernaam of adres.</translation>
+    </message>
+    <message>
+        <source>No certificate has been issued for %1.</source>
+        <translation>Er is geen certificaat uitgegeven voor %1.</translation>
+    </message>
+    <message>
+        <source>Could not read the revoked certificates</source>
+        <translation>Kon de ingetrokken certificaten niet lezen</translation>
+    </message>
+    <message>
+        <source>Could not remove the superseded certificates of %1 from the issue log</source>
+        <translation>Kon de vervangen certificaten van %1 niet uit het uitgifteregister verwijderen</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate; restore the CA from its backup</source>
+        <translation>De CA-sleutel ontbreekt of komt niet overeen met het CA-certificaat; herstel de CA vanuit de back-up</translation>
+    </message>
+    <message>
+        <source>TLS/CaCertificate is not valid.</source>
+        <translation>TLS/CaCertificate is niet geldig.</translation>
+    </message>
+    <message>
+        <source>Could not read the CA certificate</source>
+        <translation>Kon het CA-certificaat niet lezen</translation>
+    </message>
+    <message>
+        <source>The enrollment address (TLS/Enrollment/Url) is not set or not valid.</source>
+        <translation>Het inschrijvingsadres (TLS/Enrollment/Url) is niet ingesteld of niet geldig.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first; the bundle is valid while the window is open.</source>
+        <translation>Het inschrijvingsvenster is gesloten. Open het eerst; de bundel is geldig zolang het venster open is.</translation>
+    </message>
+    <message>
+        <source>Could not create the enrollment token</source>
+        <translation>Kon het inschrijvingstoken niet aanmaken</translation>
+    </message>
+    <message>
+        <source>The trust bundle is not valid.</source>
+        <translation>De vertrouwensbundel is niet geldig.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage.</source>
+        <translation>Het inschrijvingstoken kan niet in de beveiligde geheimenopslag worden opgeslagen.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>Het inschrijvingstoken kan niet in de beveiligde geheimenopslag worden opgeslagen. Controleer het logbestand voor details.</translation>
+    </message>
+    <message>
+        <source>This build of Veyon can&apos;t act as certificate authority: it contains no enrollment server.</source>
+        <translation>Deze build van Veyon kan niet als certificeringsinstantie fungeren: deze bevat geen inschrijvingsserver.</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already.</source>
+        <translation>Deze computer is al de certificeringsinstantie.</translation>
+    </message>
+    <message>
+        <source>Could not create the backup</source>
+        <translation>Kon de back-up niet aanmaken</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Kon %1 niet schrijven: %2</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified: %2</source>
+        <translation>De back-up %1 kon niet worden geverifieerd: %2</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid.</source>
+        <translation>Het inschrijvingsadres &quot;%1&quot; is niet geldig.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority</source>
+        <translation>Kon de certificeringsinstantie niet aanmaken</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Kon %1 niet lezen: %2</translation>
+    </message>
+    <message>
+        <source>Could not restore the certificate authority</source>
+        <translation>Kon de certificeringsinstantie niet herstellen</translation>
+    </message>
+    <message>
+        <source>%1 could not be verified as a backup of the certificate authority of this computer (%2). Nothing has been changed.</source>
+        <translation>%1 kon niet worden geverifieerd als back-up van de certificeringsinstantie van deze computer (%2). Er is niets gewijzigd.</translation>
+    </message>
+    <message>
+        <source>The configuration has been saved, but could not be applied completely (e.g. the firewall exception of the enrollment server): fix the problem and apply the configuration again in Veyon Configurator.</source>
+        <translation>De configuratie is opgeslagen, maar kon niet volledig worden toegepast (bijv. de firewall-uitzondering van de inschrijvingsserver): los het probleem op en pas de configuratie opnieuw toe in Veyon Configurator.</translation>
+    </message>
+    <message>
+        <source>Fix the problem and run &quot;%1&quot; again: it completes the configuration of this certificate authority.</source>
+        <translation>Los het probleem op en voer &quot;%1&quot; opnieuw uit: dit voltooit de configuratie van deze certificeringsinstantie.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer is being requested by another process (Veyon Service); it will be installed shortly.</source>
+        <translation>Het certificaat van deze computer wordt door een ander proces (Veyon Service) aangevraagd; het wordt binnenkort geïnstalleerd.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>Deze computer vraagt geen certificaat aan: TLS is uitgeschakeld voor inkomende verbindingen (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer could not be issued: %1</source>
+        <translation>Het certificaat van deze computer kon niet worden uitgegeven: %1</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified</source>
+        <translation>De back-up %1 kon niet worden geverifieerd</translation>
+    </message>
+    <message>
+        <source>The revoked certificates could not be saved in the configuration.</source>
+        <translation>De ingetrokken certificaten konden niet in de configuratie worden opgeslagen.</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Het bestand is te groot.</translation>
+    </message>
+    <message>
+        <source>The file is not a valid JSON document.</source>
+        <translation>Het bestand is geen geldig JSON-document.</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityPlugin</name>
+    <message>
+        <source>Create, show, back up and restore the certificate authority</source>
+        <translation>De certificeringsinstantie aanmaken, weergeven, back-uppen en herstellen</translation>
+    </message>
+    <message>
+        <source>Create and import trust bundles</source>
+        <translation>Vertrouwensbundels aanmaken en importeren</translation>
+    </message>
+    <message>
+        <source>Open, close and show the enrollment window</source>
+        <translation>Het inschrijvingsvenster openen, sluiten en weergeven</translation>
+    </message>
+    <message>
+        <source>Show and set the enrollment policy (Auto, Approve, Closed)</source>
+        <translation>Het inschrijvingsbeleid weergeven en instellen (Auto, Approve, Closed)</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Alle inschrijvingstokens intrekken</translation>
+    </message>
+    <message>
+        <source>List, approve and deny enrollment requests</source>
+        <translation>Inschrijvingsverzoeken weergeven, goedkeuren en weigeren</translation>
+    </message>
+    <message>
+        <source>List the issued certificates</source>
+        <translation>De uitgegeven certificaten weergeven</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next enrollment request of a reinstalled computer</source>
+        <translation>Het volgende inschrijvingsverzoek van een opnieuw geïnstalleerde computer vooraf goedkeuren</translation>
+    </message>
+    <message>
+        <source>Revoke a certificate or all certificates of a computer</source>
+        <translation>Een certificaat of alle certificaten van een computer intrekken</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Certificeringsinstantie</translation>
+    </message>
+    <message>
+        <source>Enrollment requests</source>
+        <translation>Inschrijvingsverzoeken</translation>
+    </message>
+    <message>
+        <source>Issued certificates</source>
+        <translation>Uitgegeven certificaten</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Klaslokaalvertrouwen instellen</translation>
+    </message>
+    <message>
+        <source>can&apos;t be read: %1</source>
+        <translation>kan niet worden gelezen: %1</translation>
+    </message>
+    <message>
+        <source>this computer (%1)</source>
+        <translation>deze computer (%1)</translation>
+    </message>
+    <message>
+        <source>CA key</source>
+        <translation>CA-sleutel</translation>
+    </message>
+    <message>
+        <source>missing or doesn&apos;t match the CA certificate: restore the CA from its backup</source>
+        <translation>ontbreekt of komt niet overeen met het CA-certificaat: herstel de CA vanuit de back-up</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Inschrijving</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>open tot %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>gesloten</translation>
+    </message>
+    <message>
+        <source>policy %1</source>
+        <translation>beleid %1</translation>
+    </message>
+    <message>
+        <source>Pending requests</source>
+        <translation>Openstaande verzoeken</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>Back-up</translation>
+    </message>
+    <message>
+        <source>no verified backup of the CA key</source>
+        <translation>geen geverifieerde back-up van de CA-sleutel</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Klok</translation>
+    </message>
+    <message>
+        <source>earlier than the newest issued certificate: no certificates are issued until it is corrected</source>
+        <translation>loopt achter op het nieuwste uitgegeven certificaat: er worden geen certificaten uitgegeven totdat dit is gecorrigeerd</translation>
+    </message>
+    <message>
+        <source>Alarm</source>
+        <translation>Alarm</translation>
+    </message>
+    <message numerus="yes">
+        <source>possible key theft (%n alarm(s)): renewal attempted with the key of a replaced certificate</source>
+        <translation>
+            <numerusform>mogelijke sleuteldiefstal (%n alarm): vernieuwing geprobeerd met de sleutel van een vervangen certificaat</numerusform>
+            <numerusform>mogelijke sleuteldiefstal (%n alarmen): vernieuwing geprobeerd met de sleutel van een vervangen certificaat</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) renewed from different addresses</source>
+        <translation>
+            <numerusform>%n computer vernieuwd vanaf verschillende adressen</numerusform>
+            <numerusform>%n computers vernieuwd vanaf verschillende adressen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Name check</source>
+        <translation>Naamcontrole</translation>
+    </message>
+    <message>
+        <source>policy Auto accepts mDNS or reverse DNS names, which any device on the local network can answer; use policy Approve</source>
+        <translation>beleid Auto accepteert mDNS- of reverse-DNS-namen, die elk apparaat op het lokale netwerk kan beantwoorden; gebruik beleid Approve</translation>
+    </message>
+    <message>
+        <source>NAME</source>
+        <translation>NAAM</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>BESTAND</translation>
+    </message>
+    <message>
+        <source>ORGANIZATION</source>
+        <translation>ORGANISATIE</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>HOST</translation>
+    </message>
+    <message>
+        <source>PORT</source>
+        <translation>POORT</translation>
+    </message>
+    <message>
+        <source>SERIAL</source>
+        <translation>SERIENUMMER</translation>
+    </message>
+    <message>
+        <source>&quot;ca create&quot; makes this computer the certificate authority (CA) of the classroom network. The CA key is written to the encrypted backup file and verified before anything is stored; keep the backup and its passphrase in a safe place, without it all computers have to enroll again when this computer is lost. Afterwards this computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. &quot;ca export-key&quot; writes a further verified backup, &quot;ca import-key&quot; restores a backup on a computer without CA; on a CA whose configuration couldn&apos;t be saved it completes the configuration with a backup of this CA (other backups are refused). &quot;ca show&quot; also lists the key-theft alarms (a renewal with the key of a replaced certificate) and exits with 1 while there are any or the CA key doesn&apos;t match; &quot;ca acknowledge-alarm&quot; removes an alarm once the computer has been checked. The passphrase is read from the terminal (without echo) or from the first line of the passphrase file, which must be accessible by its owner only. Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not the CA host.</source>
+        <translation>&quot;ca create&quot; maakt van deze computer de certificeringsinstantie (CA) van het klaslokaalnetwerk. De CA-sleutel wordt naar het versleutelde back-upbestand geschreven en geverifieerd voordat er iets wordt opgeslagen; bewaar de back-up en de wachtwoordzin op een veilige plaats, want zonder back-up moeten alle computers zich opnieuw inschrijven als deze computer verloren gaat. Daarna krijgt deze computer een eigen certificaat en worden TLS/CaCertificate en TLS/Enrollment/Url ingesteld. &quot;ca export-key&quot; schrijft een extra geverifieerde back-up, &quot;ca import-key&quot; herstelt een back-up op een computer zonder CA; op een CA waarvan de configuratie niet kon worden opgeslagen, voltooit het de configuratie met een back-up van deze CA (andere back-ups worden geweigerd). &quot;ca show&quot; toont ook de sleuteldiefstalalarmen (een vernieuwing met de sleutel van een vervangen certificaat) en eindigt met 1 zolang die er zijn of de CA-sleutel niet overeenkomt; &quot;ca acknowledge-alarm&quot; verwijdert een alarm nadat de computer is gecontroleerd. De wachtwoordzin wordt gelezen van de terminal (zonder echo) of uit de eerste regel van het wachtwoordzinbestand, dat alleen toegankelijk mag zijn voor de eigenaar. Afsluitcodes: 0 succes, 1 fout, 2 ongeldige argumenten, 3 onvoldoende rechten, 4 niet de CA-host.</translation>
+    </message>
+    <message>
+        <source>&quot;bundle create&quot; writes the trust bundle for the current enrollment window (default file name %1): the CA certificates, the enrollment address and an enrollment token, which is valid while the window is open. The file is readable by the current user only; it is a secret like a password. --with-modes adds the TLS modes of this computer. &quot;bundle import&quot; shows the CA and asks before applying a bundle to this computer (--yes for unattended use).</source>
+        <translation>&quot;bundle create&quot; schrijft de vertrouwensbundel voor het huidige inschrijvingsvenster (standaardbestandsnaam %1): de CA-certificaten, het inschrijvingsadres en een inschrijvingstoken, dat geldig is zolang het venster open is. Het bestand is alleen leesbaar voor de huidige gebruiker; het is geheim, net als een wachtwoord. --with-modes voegt de TLS-modi van deze computer toe. &quot;bundle import&quot; toont de CA en vraagt om bevestiging voordat een bundel op deze computer wordt toegepast (--yes voor onbeheerd gebruik).</translation>
+    </message>
+    <message>
+        <source>While the enrollment window is open (default 24 hours), computers with a trust bundle can request their certificates.</source>
+        <translation>Zolang het inschrijvingsvenster open is (standaard 24 uur), kunnen computers met een vertrouwensbundel hun certificaten aanvragen.</translation>
+    </message>
+    <message>
+        <source>Auto issues certificates to known computers right away, Approve waits for an administrator, Closed refuses all new requests (renewals continue).</source>
+        <translation>Auto geeft direct certificaten uit aan bekende computers, Approve wacht op een beheerder, Closed weigert alle nieuwe verzoeken (vernieuwingen gaan door).</translation>
+    </message>
+    <message>
+        <source>Makes every trust bundle created so far useless for enrollment.</source>
+        <translation>Maakt elke tot nu toe aangemaakte vertrouwensbundel onbruikbaar voor inschrijving.</translation>
+    </message>
+    <message>
+        <source>NUMBER</source>
+        <translation>NUMMER</translation>
+    </message>
+    <message>
+        <source>ADDRESS</source>
+        <translation>ADRES</translation>
+    </message>
+    <message>
+        <source>Names claimed by unknown computers are unverified: compare the key fingerprint with the one shown on the computer before approving. --dns and --ip replace the names of the certificate (repeatable).</source>
+        <translation>Namen die door onbekende computers worden opgegeven, zijn niet geverifieerd: vergelijk de sleutelvingerafdruk met die op de computer voordat u goedkeurt. --dns en --ip vervangen de namen van het certificaat (herhaalbaar).</translation>
+    </message>
+    <message>
+        <source>&quot;compact&quot; removes the superseded certificates of a computer (name or address) from the issue log, e.g. after many renewals filled it. They can&apos;t be revoked through the issue log any more: --revoke-unexpired adds those that are still valid to TLS/RevokedSerials.</source>
+        <translation>&quot;compact&quot; verwijdert de vervangen certificaten van een computer (naam of adres) uit het uitgifteregister, bijv. nadat veel vernieuwingen het hebben gevuld. Ze kunnen daarna niet meer via het uitgifteregister worden ingetrokken: --revoke-unexpired voegt de certificaten die nog geldig zijn toe aan TLS/RevokedSerials.</translation>
+    </message>
+    <message>
+        <source>Issues the next certificate request for this name within 24 hours without approval, e.g. after reinstalling the computer.</source>
+        <translation>Geeft het volgende certificaatverzoek voor deze naam binnen 24 uur zonder goedkeuring uit, bijv. na het opnieuw installeren van de computer.</translation>
+    </message>
+    <message>
+        <source>Revokes a certificate (serial of the issue log) or all certificates of a computer and adds them to TLS/RevokedSerials. Distribute the configuration afterwards.</source>
+        <translation>Trekt een certificaat (serienummer uit het uitgifteregister) of alle certificaten van een computer in en voegt ze toe aan TLS/RevokedSerials. Verspreid daarna de configuratie.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Geef het commando op waarvoor hulp moet worden weergegeven.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed.</source>
+        <translation>Het inschrijvingsvenster is gesloten.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>Het inschrijvingsvenster kan voor %1 tot %2 uur worden geopend.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1.</source>
+        <translation>Het inschrijvingsvenster is open tot %1.</translation>
+    </message>
+    <message>
+        <source>Trust bundles exported earlier are no longer valid for enrollment: create a new one (veyon-cli tls bundle create).</source>
+        <translation>Eerder geëxporteerde vertrouwensbundels zijn niet meer geldig voor inschrijving: maak een nieuwe aan (veyon-cli tls bundle create).</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto, Approve or Closed.</source>
+        <translation>Ongeldig beleid &quot;%1&quot;: gebruik Auto, Approve of Closed.</translation>
+    </message>
+    <message>
+        <source>All trust bundles created so far are no longer valid for enrollment. Create a new bundle for computers which still have to enroll.</source>
+        <translation>Alle tot nu toe aangemaakte vertrouwensbundels zijn niet meer geldig voor inschrijving. Maak een nieuwe bundel aan voor computers die zich nog moeten inschrijven.</translation>
+    </message>
+    <message>
+        <source>Invalid state &quot;%1&quot;: use issued, superseded or revoked.</source>
+        <translation>Ongeldige status &quot;%1&quot;: gebruik issued, superseded of revoked.</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Serienummer</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Namen</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Geldig tot</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Uitgegeven</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Goedgekeurd door</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Naambron</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Bronadres</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Sleutelvingerafdruk</translation>
+    </message>
+    <message>
+        <source>The next certificate request of %1 within 24 hours is issued without approval.</source>
+        <translation>Het volgende certificaatverzoek van %1 binnen 24 uur wordt zonder goedkeuring uitgegeven.</translation>
+    </message>
+    <message>
+        <source>The certificates were revoked already.</source>
+        <translation>De certificaten waren al ingetrokken.</translation>
+    </message>
+    <message>
+        <source>Option %1 requires a value.</source>
+        <translation>Optie %1 vereist een waarde.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Onbekende optie %1</translation>
+    </message>
+    <message>
+        <source>--name and --backup are required: the CA is created only with a verified backup of its key.</source>
+        <translation>--name en --backup zijn vereist: de CA wordt alleen aangemaakt met een geverifieerde back-up van de sleutel.</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto or Approve.</source>
+        <translation>Ongeldig beleid &quot;%1&quot;: gebruik Auto of Approve.</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid; use --url https://&lt;host&gt;:&lt;port&gt;.</source>
+        <translation>Het inschrijvingsadres &quot;%1&quot; is niet geldig; gebruik --url https://&lt;host&gt;:&lt;poort&gt;.</translation>
+    </message>
+    <message>
+        <source>The configuration of the existing certificate authority has been completed; no new certificate authority and no backup were created.</source>
+        <translation>De configuratie van de bestaande certificeringsinstantie is voltooid; er zijn geen nieuwe certificeringsinstantie en geen back-up aangemaakt.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority: %1</source>
+        <translation>Kon de certificeringsinstantie niet aanmaken: %1</translation>
+    </message>
+    <message>
+        <source>Writing and verifying the backup %1 …</source>
+        <translation>De back-up %1 wordt geschreven en geverifieerd …</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been created, but the configuration could not be saved: %1</source>
+        <translation>De certificeringsinstantie is aangemaakt, maar de configuratie kon niet worden opgeslagen: %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority created: %1</source>
+        <translation>Certificeringsinstantie aangemaakt: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256): %1</source>
+        <translation>Sleutelvingerafdruk (SHA-256): %1</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1</source>
+        <translation>Inschrijvingsadres: %1</translation>
+    </message>
+    <message>
+        <source>Next steps: open the enrollment window (&quot;veyon-cli tls enrollment open&quot;), create the trust bundle (&quot;veyon-cli tls bundle create&quot;) and import it on all computers.</source>
+        <translation>Volgende stappen: open het inschrijvingsvenster (&quot;veyon-cli tls enrollment open&quot;), maak de vertrouwensbundel aan (&quot;veyon-cli tls bundle create&quot;) en importeer deze op alle computers.</translation>
+    </message>
+    <message>
+        <source>TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate when it is enabled.</source>
+        <translation>TLS is uitgeschakeld voor inkomende verbindingen (TLS/ServerMode): deze computer krijgt zijn certificaat zodra TLS is ingeschakeld.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service of this computer retries it within a minute.</source>
+        <translation>De Veyon Service van deze computer probeert het binnen een minuut opnieuw.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate has been issued.</source>
+        <translation>Het certificaat van deze computer is uitgegeven.</translation>
+    </message>
+    <message>
+        <source>Subject: %1</source>
+        <translation>Onderwerp: %1</translation>
+    </message>
+    <message>
+        <source>Valid until: %1</source>
+        <translation>Geldig tot: %1</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1). Restore the CA from its backup.</source>
+        <translation>De CA-sleutel ontbreekt of komt niet overeen met het CA-certificaat (%1). Herstel de CA vanuit de back-up.</translation>
+    </message>
+    <message>
+        <source>Backup verified: %1</source>
+        <translation>Back-up geverifieerd: %1</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>nooit</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>Het uitgifteregister is onvolledig sinds %1 (hersteld zonder uitgifteregister).</translation>
+    </message>
+    <message>
+        <source>Commands: %1.</source>
+        <translation>Commando&apos;s: %1.</translation>
+    </message>
+    <message>
+        <source>The key-theft alarm has been acknowledged. A further renewal with this key raises it again.</source>
+        <translation>Het sleuteldiefstalalarm is bevestigd. Een nieuwe vernieuwing met deze sleutel activeert het opnieuw.</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>De back-up %1 is geschreven en geverifieerd.</translation>
+    </message>
+    <message>
+        <source>Could not read %1.</source>
+        <translation>Kon %1 niet lezen.</translation>
+    </message>
+    <message>
+        <source>The configuration of the restored certificate authority has been completed; nothing was imported.</source>
+        <translation>De configuratie van de herstelde certificeringsinstantie is voltooid; er is niets geïmporteerd.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored: %1</source>
+        <translation>De certificeringsinstantie is hersteld: %1</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>De back-up bevat geen uitgifteregister: vernieuwingen van eerdere certificaten vereisen goedkeuring.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>De configuratie kon niet worden opgeslagen: %1</translation>
+    </message>
+    <message>
+        <source>If this computer has a new name or address, change the enrollment address (TLS/Enrollment/Url) and distribute a new trust bundle.</source>
+        <translation>Als deze computer een nieuwe naam of een nieuw adres heeft, wijzig dan het inschrijvingsadres (TLS/Enrollment/Url) en verspreid een nieuwe vertrouwensbundel.</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.</source>
+        <translation>De vertrouwensbundel %1 is geschreven. Deze is geldig voor inschrijving tot %2.</translation>
+    </message>
+    <message>
+        <source>Import it on all computers (&quot;veyon-cli tls bundle import&quot;, the configurator or the installer). Treat it like a password.</source>
+        <translation>Importeer deze op alle computers (&quot;veyon-cli tls bundle import&quot;, de configurator of het installatieprogramma). Behandel de bundel als een wachtwoord.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Kon %1 niet lezen: %2</translation>
+    </message>
+    <message>
+        <source>%1 is not a valid trust bundle.</source>
+        <translation>%1 is geen geldige vertrouwensbundel.</translation>
+    </message>
+    <message>
+        <source>Certificate authority:</source>
+        <translation>Certificeringsinstantie:</translation>
+    </message>
+    <message>
+        <source>%1: %2 (less secure than the current setting)</source>
+        <translation>%1: %2 (minder veilig dan de huidige instelling)</translation>
+    </message>
+    <message>
+        <source>Trust this certificate authority? [y/N] </source>
+        <translation>Deze certificeringsinstantie vertrouwen? [y/N] </translation>
+    </message>
+    <message>
+        <source>Confirm with --yes when not running on a terminal.</source>
+        <translation>Bevestig met --yes wanneer het programma niet in een terminal draait.</translation>
+    </message>
+    <message>
+        <source>Not imported.</source>
+        <translation>Niet geïmporteerd.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported.</source>
+        <translation>De vertrouwensbundel is geïmporteerd.</translation>
+    </message>
+    <message>
+        <source>Enrollment window: open until %1</source>
+        <translation>Inschrijvingsvenster: open tot %1</translation>
+    </message>
+    <message>
+        <source>Enrollment window: closed</source>
+        <translation>Inschrijvingsvenster: gesloten</translation>
+    </message>
+    <message>
+        <source>Policy: %1</source>
+        <translation>Beleid: %1</translation>
+    </message>
+    <message>
+        <source>Pending requests: %1</source>
+        <translation>Openstaande verzoeken: %1</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>De klok van deze computer loopt achter op het nieuwste uitgegeven certificaat: er worden geen certificaten uitgegeven totdat dit is gecorrigeerd.</translation>
+    </message>
+    <message>
+        <source>known</source>
+        <translation>bekend</translation>
+    </message>
+    <message>
+        <source>unverified</source>
+        <translation>niet geverifieerd</translation>
+    </message>
+    <message>
+        <source>There are no enrollment requests.</source>
+        <translation>Er zijn geen inschrijvingsverzoeken.</translation>
+    </message>
+    <message>
+        <source>There are no pending enrollment requests.</source>
+        <translation>Er zijn geen openstaande inschrijvingsverzoeken.</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Nummer</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Soort</translation>
+    </message>
+    <message>
+        <source>Identity</source>
+        <translation>Identiteit</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Opgegeven naam</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Certificaatnamen</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Ouderdom</translation>
+    </message>
+    <message>
+        <source>Invalid request number &quot;%1&quot;.</source>
+        <translation>Ongeldig verzoeknummer &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Ongeldig IP-adres &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Request %1 has been approved; the computer gets its certificate with its next attempt.</source>
+        <translation>Verzoek %1 is goedgekeurd; de computer krijgt zijn certificaat bij de volgende poging.</translation>
+    </message>
+    <message>
+        <source>an unknown computer</source>
+        <translation>een onbekende computer</translation>
+    </message>
+    <message>
+        <source>unknown address</source>
+        <translation>onbekend adres</translation>
+    </message>
+    <message numerus="yes">
+        <source>Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has a copy of the key of this computer, unless the computer lost the answer of a renewal.</source>
+        <translation>
+            <numerusform>Mogelijke sleuteldiefstal: er is geprobeerd een certificaat voor %1 te vernieuwen met de sleutel van het vervangen certificaat %2 (vanaf %3, eerste keer %4, laatste keer %5, ten minste %n poging). Waarschijnlijk heeft iemand anders een kopie van de sleutel van deze computer, tenzij de computer het antwoord op een vernieuwing is kwijtgeraakt.</numerusform>
+            <numerusform>Mogelijke sleuteldiefstal: er is geprobeerd een certificaat voor %1 te vernieuwen met de sleutel van het vervangen certificaat %2 (vanaf %3, eerste keer %4, laatste keer %5, ten minste %n pogingen). Waarschijnlijk heeft iemand anders een kopie van de sleutel van deze computer, tenzij de computer het antwoord op een vernieuwing is kwijtgeraakt.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.</source>
+        <translation>Controleer de computer, trek daarna de certificaten in en reset de host, zodat deze zich met een nieuwe sleutel inschrijft.</translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its current certificate %1 and reset the host so it enrolls with a new key.</source>
+        <translation>Controleer de computer, trek daarna het huidige certificaat %1 in en reset de host, zodat deze zich met een nieuwe sleutel inschrijft.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation>
+            <numerusform>%n minuut</numerusform>
+            <numerusform>%n minuten</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s)</source>
+        <translation>
+            <numerusform>%n uur</numerusform>
+            <numerusform>%n uur</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n dag</numerusform>
+            <numerusform>%n dagen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Auto (known computers get their certificates right away)</source>
+        <translation>Auto (bekende computers krijgen direct hun certificaten)</translation>
+    </message>
+    <message>
+        <source>Approve (every request waits for an administrator)</source>
+        <translation>Approve (elk verzoek wacht op een beheerder)</translation>
+    </message>
+    <message>
+        <source>Closed (no new certificates, renewals continue)</source>
+        <translation>Closed (geen nieuwe certificaten, vernieuwingen gaan door)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
+        <translation>
+            <numerusform>%n vervangen certificaat uit het uitgifteregister verwijderd. Voeg deze serienummers handmatig toe aan TLS/RevokedSerials (pagina Verbindingsbeveiliging): %1</numerusform>
+            <numerusform>%n vervangen certificaten uit het uitgifteregister verwijderd. Voeg deze serienummers handmatig toe aan TLS/RevokedSerials (pagina Verbindingsbeveiliging): %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log.</source>
+        <translation>
+            <numerusform>%n vervangen certificaat uit het uitgifteregister verwijderd.</numerusform>
+            <numerusform>%n vervangen certificaten uit het uitgifteregister verwijderd.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
+        <translation>Deze verwijderde certificaten zijn nog geldig: %1. Als hun sleutels mogelijk in andere handen zijn, voeg ze dan toe aan TLS/RevokedSerials op de pagina Verbindingsbeveiliging (ze staan niet meer in het uitgifteregister, dus --revoke-unexpired kan dit niet meer doen) of trek de certificaten van de computer in.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints bevat pins voor deze namen: %1. Intrekken heeft geen invloed op een pin van een zelfondertekende sleutel: verwijder of vervang deze pins (veyon-cli tls pins remove &lt;NAAM&gt;) en verspreid de configuratie.</translation>
+    </message>
+    <message>
+        <source>Revoked: %1</source>
+        <translation>Ingetrokken: %1</translation>
+    </message>
+    <message>
+        <source>TLS/RevokedSerials has been updated. Distribute the configuration to all computers (e.g. export and import it, or GPO), so that they reject the revoked certificates.</source>
+        <translation>TLS/RevokedSerials is bijgewerkt. Verspreid de configuratie naar alle computers (bijv. exporteren en importeren, of via GPO), zodat ze de ingetrokken certificaten weigeren.</translation>
+    </message>
+    <message>
+        <source>Certificate authority for TLS connection security</source>
+        <translation>Certificeringsinstantie voor TLS-verbindingsbeveiliging</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Commando&apos;s voor TLS-verbindingsbeveiliging</translation>
+    </message>
+</context>
+<context>
+    <name>PkiPlugin</name>
+    <message>
+        <source>Collect, list and remove pinned server keys (TLS/PinnedFingerprints)</source>
+        <translation>Vastgepinde serversleutels verzamelen, weergeven en verwijderen (TLS/PinnedFingerprints)</translation>
+    </message>
+    <message>
+        <source>Request this computer&apos;s certificate from the enrollment server now</source>
+        <translation>Het certificaat van deze computer nu aanvragen bij de inschrijvingsserver</translation>
+    </message>
+    <message>
+        <source>Show the certificates of a file</source>
+        <translation>De certificaten van een bestand weergeven</translation>
+    </message>
+    <message>
+        <source>Print the key fingerprint (pin) of a certificate file</source>
+        <translation>De sleutelvingerafdruk (pin) van een certificaatbestand weergeven</translation>
+    </message>
+    <message>
+        <source>Check the connection security of this computer</source>
+        <translation>De verbindingsbeveiliging van deze computer controleren</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>Voor het schrijven van de configuratie zijn beheerdersrechten vereist.</translation>
+    </message>
+    <message>
+        <source>Requests this computer&apos;s certificate from the enrollment server (TLS/Enrollment/Url) now instead of waiting for the Veyon Service; on the certificate authority it is issued directly. Exit codes: 0 certificate installed or request waiting for approval, 1 error (e.g. denied, enrollment window closed, invalid token), 3 insufficient privileges, 5 enrollment server not reachable.</source>
+        <translation>Vraagt het certificaat van deze computer nu aan bij de inschrijvingsserver (TLS/Enrollment/Url) in plaats van te wachten op de Veyon Service; op de certificeringsinstantie wordt het direct uitgegeven. Afsluitcodes: 0 certificaat geïnstalleerd of verzoek wacht op goedkeuring, 1 fout (bijv. geweigerd, inschrijvingsvenster gesloten, ongeldig token), 3 onvoldoende rechten, 5 inschrijvingsserver niet bereikbaar.</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>BESTAND</translation>
+    </message>
+    <message>
+        <source>Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of each certificate in a PEM or DER file.</source>
+        <translation>Toont onderwerp, uitgever, serienummer, geldigheid, namen, uitgebreid sleutelgebruik en sleutelvingerafdruk van elk certificaat in een PEM- of DER-bestand.</translation>
+    </message>
+    <message>
+        <source>Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER file, in the format of TLS/PinnedFingerprints.</source>
+        <translation>Geeft de sleutelvingerafdruk (SHA-256 van de publieke sleutel) van het eerste certificaat in een PEM- of DER-bestand weer, in de notatie van TLS/PinnedFingerprints.</translation>
+    </message>
+    <message>
+        <source>Checks this computer&apos;s certificate, the TLS settings, the trust anchors and whether the own Veyon Server uses this computer&apos;s certificate. Without administrator privileges the host key can&apos;t be checked. Exit codes: 0 no errors (warnings possible), 1 errors.</source>
+        <translation>Controleert het certificaat van deze computer, de TLS-instellingen, de vertrouwensankers en of de eigen Veyon Server het certificaat van deze computer gebruikt. Zonder beheerdersrechten kan de hostsleutel niet worden gecontroleerd. Afsluitcodes: 0 geen fouten (waarschuwingen mogelijk), 1 fouten.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Geef het commando op waarvoor hulp moet worden weergegeven.</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>HOST</translation>
+    </message>
+    <message>
+        <source>LOCATION</source>
+        <translation>LOCATIE</translation>
+    </message>
+    <message>
+        <source>FINGERPRINT</source>
+        <translation>VINGERAFDRUK</translation>
+    </message>
+    <message>
+        <source>&quot;pins collect&quot; connects to the given computers (host names, addresses or locations of the configured directory) with TLS and shows the key of each computer&apos;s certificate and how it relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without pin) and/or --accept-changed (computers whose key differs from their pin). --accept-changed replaces a pin only if the key was reviewed beforehand and given with --expect, e.g. --expect pc01=sha256:… from an earlier run; --expect also applies to new pins, and nothing is written if a key differs from its expectation. Collect pins at a trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers sharing a name or a key are reported as conflict and never pinned. &quot;pins list&quot; shows the configured pins, &quot;pins remove&quot; removes all pins of a computer (this revokes its key), &quot;pins remove --invalid&quot; removes the entries that can&apos;t be parsed. Computers without TLS (Veyon 4.11, or TLS disabled on them) are listed as &quot;no TLS&quot;; Veyon Master doesn&apos;t connect to them unless TLS/ClientMode is &quot;Disabled&quot;. Computers without host key answer with a temporary key, which is never pinned. Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, 3 insufficient privileges, 5 no computer reachable. Computers that can&apos;t be reached while others can don&apos;t change the exit code; they are listed as unreachable.</source>
+        <translation>&quot;pins collect&quot; maakt via TLS verbinding met de opgegeven computers (hostnamen, adressen of locaties van de geconfigureerde directory) en toont de sleutel van het certificaat van elke computer en hoe deze zich verhoudt tot TLS/PinnedFingerprints. Pins worden alleen geschreven met --accept-new (computers zonder pin) en/of --accept-changed (computers waarvan de sleutel afwijkt van hun pin). --accept-changed vervangt een pin alleen als de sleutel vooraf is gecontroleerd en met --expect is opgegeven, bijv. --expect pc01=sha256:… uit een eerdere uitvoering; --expect geldt ook voor nieuwe pins, en er wordt niets geschreven als een sleutel afwijkt van de verwachting. Verzamel pins op een vertrouwd moment, bijv. direct na het installeren van een image: wie nu antwoordt, wordt daarna vertrouwd. Computers die een naam of een sleutel delen, worden als &quot;conflict&quot; gemeld en nooit vastgepind. &quot;pins list&quot; toont de geconfigureerde pins, &quot;pins remove&quot; verwijdert alle pins van een computer (dit trekt de sleutel ervan in), &quot;pins remove --invalid&quot; verwijdert de vermeldingen die niet kunnen worden verwerkt. Computers zonder TLS (Veyon 4.11, of TLS daarop uitgeschakeld) worden vermeld als &quot;no TLS&quot; (geen TLS); Veyon Master maakt er geen verbinding mee, tenzij TLS/ClientMode &quot;Disabled&quot; is. Computers zonder hostsleutel antwoorden met een tijdelijke sleutel, die nooit wordt vastgepind. Afsluitcodes: 0 succes, 1 fout (ook als een computer waarop een --accept-*-optie van toepassing is niet is vastgepind, bijv. zonder --expect of vanwege een conflict), 2 ongeldige argumenten, 3 onvoldoende rechten, 5 geen computer bereikbaar. Computers die niet bereikbaar zijn terwijl andere wel bereikbaar zijn, veranderen de afsluitcode niet; ze worden als &quot;unreachable&quot; (onbereikbaar) vermeld.</translation>
+    </message>
+    <message>
+        <source>Show the keys of all computers of a location</source>
+        <translation>De sleutels van alle computers van een locatie tonen</translation>
+    </message>
+    <message>
+        <source>Pin all new computers</source>
+        <translation>Alle nieuwe computers vastpinnen</translation>
+    </message>
+    <message>
+        <source>Accept the reviewed new key of a reinstalled computer</source>
+        <translation>De gecontroleerde nieuwe sleutel van een opnieuw geïnstalleerde computer accepteren</translation>
+    </message>
+    <message>
+        <source>Remove the pin of a computer</source>
+        <translation>De pin van een computer verwijderen</translation>
+    </message>
+    <message>
+        <source>Invalid expected key &quot;%1&quot;: use &lt;host&gt;=sha256:&lt;64 hex digits&gt;.</source>
+        <translation>Ongeldige verwachte sleutel &quot;%1&quot;: gebruik &lt;host&gt;=sha256:&lt;64 hexadecimale cijfers&gt;.</translation>
+    </message>
+    <message>
+        <source>Different keys expected for %1.</source>
+        <translation>Verschillende sleutels verwacht voor %1.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Onbekende optie %1</translation>
+    </message>
+    <message>
+        <source>No computers found.</source>
+        <translation>Geen computers gevonden.</translation>
+    </message>
+    <message>
+        <source>No computer could be reached.</source>
+        <translation>Er kon geen computer worden bereikt.</translation>
+    </message>
+    <message>
+        <source>The key of %1 (%2) is not the expected one.</source>
+        <translation>De sleutel van %1 (%2) is niet de verwachte sleutel.</translation>
+    </message>
+    <message>
+        <source>A key is expected for %1, but the computer is not among the given ones.</source>
+        <translation>Er wordt een sleutel verwacht voor %1, maar de computer behoort niet tot de opgegeven computers.</translation>
+    </message>
+    <message>
+        <source>No key of %1 was collected.</source>
+        <translation>Er is geen sleutel van %1 verzameld.</translation>
+    </message>
+    <message>
+        <source>No pins written.</source>
+        <translation>Geen pins geschreven.</translation>
+    </message>
+    <message>
+        <source>Not replacing the pin of %1: review the new key and confirm it with --expect %2.</source>
+        <translation>De pin van %1 wordt niet vervangen: controleer de nieuwe sleutel en bevestig deze met --expect %2.</translation>
+    </message>
+    <message>
+        <source>No pins written: confirm with --accept-new and/or --accept-changed.</source>
+        <translation>Geen pins geschreven: bevestig met --accept-new en/of --accept-changed.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) not pinned although requested, see above.</source>
+        <translation>
+            <numerusform>%n computer niet vastgepind hoewel dit werd gevraagd, zie hierboven.</numerusform>
+            <numerusform>%n computers niet vastgepind hoewel dit werd gevraagd, zie hierboven.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No pins to write.</source>
+        <translation>Geen pins om te schrijven.</translation>
+    </message>
+    <message>
+        <source>would pin %1</source>
+        <translation>zou %1 vastpinnen</translation>
+    </message>
+    <message>
+        <source>pinning %1</source>
+        <translation>%1 wordt vastgepind</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Ongeldige computernaam of ongeldig adres &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>There are no invalid pin entries.</source>
+        <translation>Er zijn geen ongeldige pinvermeldingen.</translation>
+    </message>
+    <message>
+        <source>There is no pin for %1.</source>
+        <translation>Er is geen pin voor %1.</translation>
+    </message>
+    <message>
+        <source>removing %1</source>
+        <translation>%1 wordt verwijderd</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>Directory name</source>
+        <translation>Naam in directory</translation>
+    </message>
+    <message>
+        <source>Pin name</source>
+        <translation>Pinnaam</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Sleutelvingerafdruk</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Certificaat</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Details</translation>
+    </message>
+    <message>
+        <source>Requesting this computer&apos;s certificate requires administrator privileges.</source>
+        <translation>Voor het aanvragen van het certificaat van deze computer zijn beheerdersrechten vereist.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: no enrollment address (TLS/Enrollment/Url) is configured or TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>Deze computer vraagt geen certificaat aan: er is geen inschrijvingsadres (TLS/Enrollment/Url) geconfigureerd of TLS is uitgeschakeld voor inkomende verbindingen (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>State: %1</source>
+        <translation>Status: %1</translation>
+    </message>
+    <message>
+        <source>Result: %1</source>
+        <translation>Resultaat: %1</translation>
+    </message>
+    <message>
+        <source>The installed certificate belongs to another computer (cloned or renamed). This computer requests a new one with a new key.</source>
+        <translation>Het geïnstalleerde certificaat hoort bij een andere computer (gekloond of hernoemd). Deze computer vraagt een nieuw certificaat aan met een nieuwe sleutel.</translation>
+    </message>
+    <message>
+        <source>The request %1… waits for approval on the certificate authority.</source>
+        <translation>Het verzoek %1… wacht op goedkeuring bij de certificeringsinstantie.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate is installed.</source>
+        <translation>Het certificaat van deze computer is geïnstalleerd.</translation>
+    </message>
+    <message>
+        <source>The enrollment server %1 is not reachable.</source>
+        <translation>De inschrijvingsserver %1 is niet bereikbaar.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Kon %1 niet lezen: %2</translation>
+    </message>
+    <message>
+        <source>%1 is too large.</source>
+        <translation>%1 is te groot.</translation>
+    </message>
+    <message>
+        <source>%1 contains no valid certificate (PEM or DER).</source>
+        <translation>%1 bevat geen geldig certificaat (PEM of DER).</translation>
+    </message>
+    <message>
+        <source>certificate authority</source>
+        <translation>certificeringsinstantie</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>zelfondertekend</translation>
+    </message>
+    <message>
+        <source>Certificate %1 of %2</source>
+        <translation>Certificaat %1 van %2</translation>
+    </message>
+    <message>
+        <source>Subject:</source>
+        <translation>Onderwerp:</translation>
+    </message>
+    <message>
+        <source>Issuer:</source>
+        <translation>Uitgever:</translation>
+    </message>
+    <message>
+        <source>Serial:</source>
+        <translation>Serienummer:</translation>
+    </message>
+    <message>
+        <source>Valid:</source>
+        <translation>Geldig:</translation>
+    </message>
+    <message>
+        <source>Names:</source>
+        <translation>Namen:</translation>
+    </message>
+    <message>
+        <source>Extended key usage:</source>
+        <translation>Uitgebreid sleutelgebruik:</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Sleutelvingerafdruk:</translation>
+    </message>
+    <message>
+        <source>Kind:</source>
+        <translation>Soort:</translation>
+    </message>
+    <message>
+        <source>Enrollment: %1</source>
+        <translation>Inschrijving: %1</translation>
+    </message>
+    <message>
+        <source>Connection security (TLS) settings and commands</source>
+        <translation>Instellingen en commando&apos;s voor verbindingsbeveiliging (TLS)</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Commando&apos;s voor TLS-verbindingsbeveiliging</translation>
     </message>
 </context>
 <context>
@@ -3765,6 +7183,10 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     <message>
         <source>Show table with details of all installed plugins</source>
         <translation>Tabel weergeven met details van alle geïnstalleerde plugins</translation>
+    </message>
+    <message>
+        <source>Revert changes of the system state made by plugins at runtime (e.g. before uninstalling)</source>
+        <translation>Wijzigingen in de systeemstatus terugdraaien die plugins tijdens de uitvoering hebben aangebracht (bijv. vóór het verwijderen)</translation>
     </message>
     <message>
         <source>Name</source>
@@ -3781,6 +7203,14 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     <message>
         <source>UID</source>
         <translation>UID</translation>
+    </message>
+    <message>
+        <source>Reverted runtime state of plugin &quot;%1&quot;</source>
+        <translation>Runtimestatus van plugin &quot;%1&quot; teruggedraaid</translation>
+    </message>
+    <message>
+        <source>Failed to revert runtime state of plugin &quot;%1&quot;</source>
+        <translation>Terugdraaien van de runtimestatus van plugin &quot;%1&quot; is mislukt</translation>
     </message>
     <message>
         <source>Plugin-related CLI operations</source>
@@ -3859,7 +7289,7 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
     <message>
         <source>Confirm power down</source>
-        <translation>Bevestig uischakelen</translation>
+        <translation>Bevestig uitschakelen</translation>
     </message>
     <message>
         <source>Do you really want to power down &lt;b&gt;ALL&lt;/b&gt; computers?</source>
@@ -3921,7 +7351,7 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     </message>
     <message>
         <source>Open a remote view for a computer without interaction.</source>
-        <translation>Open een remote view zonder interactie voor een computer.</translation>
+        <translation>Open een weergave op afstand van een computer zonder interactie.</translation>
     </message>
     <message>
         <source>Remote control</source>
@@ -3929,7 +7359,7 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     </message>
     <message>
         <source>Open a remote control window for a computer.</source>
-        <translation>Open een remote control venster voor een computer.</translation>
+        <translation>Open een venster om een computer op afstand over te nemen.</translation>
     </message>
     <message>
         <source>Exchange clipboard contents</source>
@@ -4040,6 +7470,25 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     <message>
         <source>All screens</source>
         <translation>Alle schermen</translation>
+    </message>
+</context>
+<context>
+    <name>RemoteObjectDirectory</name>
+    <message>
+        <source>Connecting to directory service…</source>
+        <translation>Verbinding maken met de directoryservice…</translation>
+    </message>
+    <message>
+        <source>invalid reply</source>
+        <translation>ongeldig antwoord</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>onbekende fout</translation>
+    </message>
+    <message>
+        <source>Directory not available: %1</source>
+        <translation>Directory niet beschikbaar: %1</translation>
     </message>
 </context>
 <context>
@@ -4155,6 +7604,120 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     </message>
 </context>
 <context>
+    <name>SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Wijzigen…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>niet ingesteld</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>veilig opgeslagen</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>verouderde waarde, wordt gemigreerd</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>vereist beheerdersrechten</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>opgeslagen, maar niet leesbaar</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>niet beschikbaar</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Geheim wijzigen</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>De waarden komen niet overeen.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nieuwe waarde:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Bevestiging:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Geheim verwijderen</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Wilt u het opgeslagen geheim echt verwijderen? Het wordt verwijderd wanneer de configuratie wordt toegepast.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>gewijzigd, wordt bij toepassen veilig opgeslagen</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>wordt bij toepassen verwijderd</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Beheerdersrechten vereist</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Deze geheime eigenschap is niet geregistreerd met de bijbehorende geheimsleutel. Zie het logbestand voor details.</translation>
+    </message>
+</context>
+<context>
+    <name>SecretInputOutput</name>
+    <message>
+        <source>Could not read the input.</source>
+        <translation>Kon de invoer niet lezen.</translation>
+    </message>
+    <message>
+        <source>No value given.</source>
+        <translation>Geen waarde opgegeven.</translation>
+    </message>
+    <message>
+        <source>Repeat: </source>
+        <translation>Herhalen: </translation>
+    </message>
+    <message>
+        <source>The entered values do not match.</source>
+        <translation>De ingevoerde waarden komen niet overeen.</translation>
+    </message>
+    <message>
+        <source>Passphrase: </source>
+        <translation>Wachtwoordzin: </translation>
+    </message>
+    <message>
+        <source>Could not open the passphrase file.</source>
+        <translation>Kon het wachtwoordzinbestand niet openen.</translation>
+    </message>
+    <message>
+        <source>The passphrase file must belong to you and must be accessible by its owner only (e.g. chmod 600).</source>
+        <translation>Het wachtwoordzinbestand moet van u zijn en mag alleen toegankelijk zijn voor de eigenaar (bijv. chmod 600).</translation>
+    </message>
+    <message>
+        <source>Could not read the passphrase file.</source>
+        <translation>Kon het wachtwoordzinbestand niet lezen.</translation>
+    </message>
+    <message>
+        <source>The passphrase must have at least %1 characters.</source>
+        <translation>De wachtwoordzin moet ten minste %1 tekens bevatten.</translation>
+    </message>
+</context>
+<context>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
@@ -4174,7 +7737,11 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     </message>
     <message>
         <source>Accessing user not member of an authorized user group</source>
-        <translation>Toegang voor gebruiker die geen lid is van een geautoriseerde gebruikersgroep</translation>
+        <translation>Toegangzoekende gebruiker is geen lid van een geautoriseerde gebruikersgroep</translation>
+    </message>
+    <message>
+        <source>Directory for access control not available</source>
+        <translation>Directory voor toegangscontrole niet beschikbaar</translation>
     </message>
     <message>
         <source>User has denied access</source>
@@ -4201,11 +7768,11 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation type="unfinished"/>
+        <translation>Maximaal aantal gelijktijdige serververbindingen</translation>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
-        <translation type="unfinished"/>
+        <translation>Beperkt het aantal gelijktijdige externe verbindingen om de server te beschermen tegen uitputting van systeembronnen.</translation>
     </message>
     <message>
         <source>Hide tray icon</source>
@@ -4217,7 +7784,7 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     </message>
     <message>
         <source>State:</source>
-        <translation>Staat:</translation>
+        <translation>Status:</translation>
     </message>
     <message>
         <source>Stopped</source>
@@ -4244,6 +7811,14 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
 Typically this is required to support terminal servers.</source>
         <translation>Het inschakelen van deze optie zorgt ervoor dat de service een serverproces start voor elke interactieve sessie op een computer.
 Dit is meestal nodig om terminalservers te ondersteunen.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Voer het volledige pad in van een registerwaarde die in de context van de sessiegebruiker moet worden gelezen.
+
+Voorbeeld: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4276,6 +7851,14 @@ Dit is meestal nodig om terminalservers te ondersteunen.</translation>
     <message>
         <source>Demo server</source>
         <translation>Demo server</translation>
+    </message>
+    <message>
+        <source>Enrollment (certificate authority)</source>
+        <translation>Inschrijving (certificeringsinstantie)</translation>
+    </message>
+    <message>
+        <source>Port of the enrollment server, which issues certificates on the computer with the certificate authority (see Connection security)</source>
+        <translation>Poort van de inschrijvingsserver, die certificaten uitgeeft op de computer met de certificeringsinstantie (zie Verbindingsbeveiliging)</translation>
     </message>
     <message>
         <source>Miscellaneous settings</source>
@@ -4334,14 +7917,6 @@ Dit is meestal nodig om terminalservers te ondersteunen.</translation>
         <translation>Waarde van een registersleutel</translation>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Voer optioneel een reguliere expressie met een capture in om een deel van de computernaam te extraheren en te gebruiken als weergavenaam voor de computer.
-
-Voorbeeld: [^-]*-(PC[0-9]*)</translation>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation>Schakel deze optie in als één Veyon Server-instantie moet worden gestart voor de momenteel actieve sessie, ongeacht of deze lokaal of op afstand is.</translation>
     </message>
@@ -4352,33 +7927,6 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Registry key name</source>
         <translation>Naam registersleutel</translation>
-    </message>
-</context>
-<context>
-    <name>ServiceController</name>
-    <message>
-        <source>Service control</source>
-        <translation>Servicecontrole</translation>
-    </message>
-    <message>
-        <source>Starting %1</source>
-        <translation>Beginnen met %1</translation>
-    </message>
-    <message>
-        <source>Stopping %1</source>
-        <translation>Stoppen met %1</translation>
-    </message>
-    <message>
-        <source>Restarting %1</source>
-        <translation>%1 Opnieuw starten</translation>
-    </message>
-    <message>
-        <source>Registering %1</source>
-        <translation>Registreren %1</translation>
-    </message>
-    <message>
-        <source>Unregistering %1</source>
-        <translation>Registratie van %1 ongedaan maken</translation>
     </message>
 </context>
 <context>
@@ -4422,6 +7970,33 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Commands for configuring and controlling Veyon Service</source>
         <translation>Commando&apos;s voor het configureren en besturen van Veyon Service</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceController</name>
+    <message>
+        <source>Service control</source>
+        <translation>Servicecontrole</translation>
+    </message>
+    <message>
+        <source>Starting %1</source>
+        <translation>Beginnen met %1</translation>
+    </message>
+    <message>
+        <source>Stopping %1</source>
+        <translation>Stoppen met %1</translation>
+    </message>
+    <message>
+        <source>Restarting %1</source>
+        <translation>%1 Opnieuw starten</translation>
+    </message>
+    <message>
+        <source>Registering %1</source>
+        <translation>Registreren %1</translation>
+    </message>
+    <message>
+        <source>Unregistering %1</source>
+        <translation>Registratie van %1 ongedaan maken</translation>
     </message>
 </context>
 <context>
@@ -4569,11 +8144,11 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Title:</source>
-        <translation type="unfinished"/>
+        <translation>Titel:</translation>
     </message>
     <message>
         <source>Optional custom title for the message window</source>
-        <translation type="unfinished"/>
+        <translation>Optionele aangepaste titel voor het berichtvenster</translation>
     </message>
     <message>
         <source>Message from teacher</source>
@@ -4604,6 +8179,576 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
+    <name>TlsError</name>
+    <message>
+        <source>certificate expired</source>
+        <translation>certificaat verlopen</translation>
+    </message>
+    <message>
+        <source>certificate not yet valid</source>
+        <translation>certificaat nog niet geldig</translation>
+    </message>
+    <message>
+        <source>system clock differs from the clock of the peer</source>
+        <translation>systeemklok wijkt af van de klok van de tegenpartij</translation>
+    </message>
+    <message>
+        <source>system clock differs by %1 min from peer</source>
+        <translation>systeemklok wijkt %1 min af van de tegenpartij</translation>
+    </message>
+    <message>
+        <source>certificate does not match the computer name or address</source>
+        <translation>certificaat komt niet overeen met de computernaam of het adres</translation>
+    </message>
+    <message>
+        <source>certificate not issued by a trusted certificate authority</source>
+        <translation>certificaat niet uitgegeven door een vertrouwde certificeringsinstantie</translation>
+    </message>
+    <message>
+        <source>certificate revoked</source>
+        <translation>certificaat ingetrokken</translation>
+    </message>
+    <message>
+        <source>server key does not match the pinned fingerprint</source>
+        <translation>serversleutel komt niet overeen met de vastgepinde vingerafdruk</translation>
+    </message>
+    <message>
+        <source>TLS handshake failed</source>
+        <translation>TLS-handshake mislukt</translation>
+    </message>
+    <message>
+        <source>the computer does not support encrypted connections (Veyon older than 4.12, or encryption disabled on it)</source>
+        <translation>de computer ondersteunt geen versleutelde verbindingen (Veyon ouder dan 4.12, of versleuteling daarop uitgeschakeld)</translation>
+    </message>
+    <message>
+        <source>possible downgrade attack</source>
+        <translation>mogelijke downgrade-aanval</translation>
+    </message>
+    <message>
+        <source>credentials not sent: server identity not verified</source>
+        <translation>aanmeldingsgegevens niet verzonden: identiteit van de server niet geverifieerd</translation>
+    </message>
+    <message>
+        <source>the Veyon Server on this computer answered without its host key although this computer has a host certificate - it did not get the host key (key missing or not matching, Veyon Service not reachable, or certificate enrolled while it was running; restart Veyon Service) or another program uses its port</source>
+        <translation>de Veyon Server op deze computer antwoordde zonder zijn hostsleutel, hoewel deze computer een hostcertificaat heeft - hij heeft de hostsleutel niet gekregen (sleutel ontbreekt of komt niet overeen, Veyon Service niet bereikbaar, of certificaat ingeschreven terwijl hij actief was; start Veyon Service opnieuw) of een ander programma gebruikt zijn poort</translation>
+    </message>
+</context>
+<context>
+    <name>TlsPinCollector</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>ongeldige hostnaam</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>geannuleerd</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>Time-out bij socketbewerking</translation>
+    </message>
+    <message>
+        <source>invalid peer certificate</source>
+        <translation>ongeldig certificaat van de tegenpartij</translation>
+    </message>
+    <message>
+        <source>temporary key (the computer has no host key)</source>
+        <translation>tijdelijke sleutel (de computer heeft geen hostsleutel)</translation>
+    </message>
+    <message>
+        <source>CA certificate</source>
+        <translation>CA-certificaat</translation>
+    </message>
+    <message>
+        <source>unsupported critical extension</source>
+        <translation>niet-ondersteunde kritieke extensie</translation>
+    </message>
+    <message>
+        <source>no name to bind the pin to</source>
+        <translation>geen naam om de pin aan te koppelen</translation>
+    </message>
+    <message>
+        <source>give the computer name explicitly to pin it</source>
+        <translation>geef de computernaam expliciet op om hem vast te pinnen</translation>
+    </message>
+    <message>
+        <source>certificate is not issued for %1</source>
+        <translation>certificaat is niet uitgegeven voor %1</translation>
+    </message>
+    <message>
+        <source>temporary key, but a key is pinned for %1 (host key lost, or another computer answers) - refused by Veyon Master</source>
+        <translation>tijdelijke sleutel, maar er is een sleutel vastgepind voor %1 (hostsleutel verloren, of een andere computer antwoordt) - geweigerd door Veyon Master</translation>
+    </message>
+    <message>
+        <source>several keys for %1</source>
+        <translation>meerdere sleutels voor %1</translation>
+    </message>
+    <message>
+        <source>the same key on several computers (cloned image?)</source>
+        <translation>dezelfde sleutel op meerdere computers (gekloonde image?)</translation>
+    </message>
+    <message>
+        <source>the key is already pinned for %1</source>
+        <translation>de sleutel is al vastgepind voor %1</translation>
+    </message>
+</context>
+<context>
+    <name>TlsVerificationProbe</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>ongeldige hostnaam</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>geannuleerd</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>Time-out bij socketbewerking</translation>
+    </message>
+    <message>
+        <source>The TLS handshake did not complete in time.</source>
+        <translation>De TLS-handshake is niet op tijd voltooid.</translation>
+    </message>
+    <message>
+        <source>verified</source>
+        <translation>geverifieerd</translation>
+    </message>
+    <message>
+        <source>not verified</source>
+        <translation>niet geverifieerd</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>geen TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>onbereikbaar</translation>
+    </message>
+    <message>
+        <source>timed out</source>
+        <translation>time-out</translation>
+    </message>
+</context>
+<context>
+    <name>TransportStateInfo</name>
+    <message>
+        <source>encrypted, identity verified</source>
+        <translation>versleuteld, identiteit geverifieerd</translation>
+    </message>
+    <message>
+        <source>encrypted, identity not verified</source>
+        <translation>versleuteld, identiteit niet geverifieerd</translation>
+    </message>
+    <message>
+        <source>encrypted with a temporary key, identity not verifiable</source>
+        <translation>versleuteld met een tijdelijke sleutel, identiteit niet verifieerbaar</translation>
+    </message>
+    <message>
+        <source>unencrypted</source>
+        <translation>onversleuteld</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>mislukt</translation>
+    </message>
+    <message>
+        <source>Connection: %1</source>
+        <translation>Verbinding: %1</translation>
+    </message>
+    <message>
+        <source>Workaround until the update: TLS/ClientMode &quot;Disabled&quot; in the configuration of Veyon Master (unencrypted connections to all computers)</source>
+        <translation>Tijdelijke oplossing tot de update: TLS/ClientMode &quot;Disabled&quot; in de configuratie van Veyon Master (onversleutelde verbindingen met alle computers)</translation>
+    </message>
+    <message>
+        <source>Password not sent: identity of this computer not verified</source>
+        <translation>Wachtwoord niet verzonden: identiteit van deze computer niet geverifieerd</translation>
+    </message>
+    <message>
+        <source>No encrypted connection – update Veyon on this computer to 4.12</source>
+        <translation>Geen versleutelde verbinding – werk Veyon op deze computer bij naar 4.12</translation>
+    </message>
+    <message>
+        <source>Security problem – please contact your administrator</source>
+        <translation>Beveiligingsprobleem – neem contact op met uw beheerder</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer is not running or not reachable. Please start Veyon Service. Until then the directory service and the demo are not available.</source>
+        <translation>De Veyon Server op deze computer is niet actief of niet bereikbaar. Start de Veyon Service. Tot die tijd zijn de directoryservice en de demo niet beschikbaar.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer did not accept the authentication. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>De Veyon Server op deze computer heeft de authenticatie niet geaccepteerd. Totdat dit is opgelost, zijn de directoryservice en de demo niet beschikbaar.</translation>
+    </message>
+    <message>
+        <source>Access to the Veyon Server on this computer was denied by the access control rules. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>Toegang tot de Veyon Server op deze computer is geweigerd door de toegangscontroleregels. Totdat dit is opgelost, zijn de directoryservice en de demo niet beschikbaar.</translation>
+    </message>
+    <message>
+        <source>%1 (%2). Until this is fixed the directory service and the demo are not available.</source>
+        <translation>%1 (%2). Totdat dit is opgelost, zijn de directoryservice en de demo niet beschikbaar.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) without verified identity</source>
+        <translation>
+            <numerusform>%n computer zonder geverifieerde identiteit</numerusform>
+            <numerusform>%n computers zonder geverifieerde identiteit</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>status bar: joins the counts of computers (without verified identity, refusing logon passwords, without encryption support)</comment>
+        <translation>%1, %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n refuse logon passwords</source>
+        <translation>
+            <numerusform>%n weigert aanmeldingswachtwoorden</numerusform>
+            <numerusform>%n weigeren aanmeldingswachtwoorden</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n without encryption support</source>
+        <translation>
+            <numerusform>%n zonder ondersteuning voor versleuteling</numerusform>
+            <numerusform>%n zonder ondersteuning voor versleuteling</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The TLS (OpenSSL) libraries are not available, so Veyon Master can&apos;t connect to any computer. Please check the installation of Veyon or set TLS/ClientMode to &quot;Disabled&quot; (not recommended).</source>
+        <translation>De TLS-bibliotheken (OpenSSL) zijn niet beschikbaar, dus Veyon Master kan met geen enkele computer verbinding maken. Controleer de installatie van Veyon of stel TLS/ClientMode in op &quot;Disabled&quot; (niet aanbevolen).</translation>
+    </message>
+</context>
+<context>
+    <name>TransportSummaryButton</name>
+    <message>
+        <source>Show only computers without verified identity</source>
+        <translation>Alleen computers zonder geverifieerde identiteit tonen</translation>
+    </message>
+</context>
+<context>
+    <name>TrustSetupWizard</name>
+    <message>
+        <source>Scope</source>
+        <translation>Bereik</translation>
+    </message>
+    <message>
+        <source>Which computers should trust this certificate authority?</source>
+        <translation>Welke computers moeten deze certificeringsinstantie vertrouwen?</translation>
+    </message>
+    <message>
+        <source>One class / room</source>
+        <translation>Eén klas / ruimte</translation>
+    </message>
+    <message>
+        <source>Any number of teacher computers can use the certificate authority of one room.</source>
+        <translation>Een willekeurig aantal lerarencomputers kan de certificeringsinstantie van één ruimte gebruiken.</translation>
+    </message>
+    <message>
+        <source>Whole school</source>
+        <translation>Hele school</translation>
+    </message>
+    <message>
+        <source>One certificate authority for all rooms; a dedicated administrator computer is recommended.</source>
+        <translation>Eén certificeringsinstantie voor alle ruimtes; een aparte beheerderscomputer wordt aanbevolen.</translation>
+    </message>
+    <message>
+        <source>Several schools (authority)</source>
+        <translation>Meerdere scholen (bestuur)</translation>
+    </message>
+    <message>
+        <source>Set up the certificate authority on a dedicated administrator computer that is backed up and reachable from all schools.</source>
+        <translation>Stel de certificeringsinstantie in op een aparte beheerderscomputer waarvan een back-up wordt gemaakt en die vanaf alle scholen bereikbaar is.</translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation>Organisatie</translation>
+    </message>
+    <message>
+        <source>CA name</source>
+        <translation>CA-naam</translation>
+    </message>
+    <message>
+        <source>Certificate name: Veyon CA %1</source>
+        <translation>Certificaatnaam: Veyon CA %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Certificeringsinstantie op deze computer</translation>
+    </message>
+    <message>
+        <source>This computer will issue certificates. The other computers request them from the enrollment address.</source>
+        <translation>Deze computer zal certificaten uitgeven. De andere computers vragen ze aan via het inschrijvingsadres.</translation>
+    </message>
+    <message>
+        <source>Computer name</source>
+        <translation>Computernaam</translation>
+    </message>
+    <message>
+        <source>Addresses</source>
+        <translation>Adressen</translation>
+    </message>
+    <message>
+        <source>Enrollment address</source>
+        <translation>Inschrijvingsadres</translation>
+    </message>
+    <message>
+        <source>The Windows firewall exception of the Veyon Service is added for the enrollment port when the settings are saved.</source>
+        <translation>De Windows-firewalluitzondering van de Veyon Service wordt voor de inschrijvingspoort toegevoegd wanneer de instellingen worden opgeslagen.</translation>
+    </message>
+    <message>
+        <source>Allow incoming connections to TCP port %1 (enrollment) in the firewall of this computer.</source>
+        <translation>Inkomende verbindingen naar TCP-poort %1 (inschrijving) toestaan in de firewall van deze computer.</translation>
+    </message>
+    <message>
+        <source>Create backup</source>
+        <translation>Back-up maken</translation>
+    </message>
+    <message>
+        <source>I have stored the backup and the passphrase in a safe place</source>
+        <translation>Ik heb de back-up en de wachtwoordzin op een veilige plaats bewaard</translation>
+    </message>
+    <message>
+        <source>Backup of the CA key</source>
+        <translation>Back-up van de CA-sleutel</translation>
+    </message>
+    <message>
+        <source>Without the backup a lost or reinstalled computer means setting up trust again on all computers. The key is created now and stored only after the backup has been verified.</source>
+        <translation>Zonder de back-up betekent een verloren of opnieuw geïnstalleerde computer dat het vertrouwen op alle computers opnieuw moet worden ingesteld. De sleutel wordt nu aangemaakt en pas opgeslagen nadat de back-up is geverifieerd.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Bladeren…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>Back-upbestand</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>Back-ups van CA-sleutels (*.json);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>The file is on the system drive of this computer. Copy it to a USB stick or another computer afterwards.</source>
+        <translation>Het bestand staat op het systeemstation van deze computer. Kopieer het daarna naar een USB-stick of een andere computer.</translation>
+    </message>
+    <message>
+        <source>The key could not be created: %1</source>
+        <translation>De sleutel kon niet worden aangemaakt: %1</translation>
+    </message>
+    <message>
+        <source>The file %1 exists. Replace it?</source>
+        <translation>Het bestand %1 bestaat al. Vervangen?</translation>
+    </message>
+    <message>
+        <source>Backup verified ✓</source>
+        <translation>Back-up geverifieerd ✓</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Inschrijving</translation>
+    </message>
+    <message>
+        <source>How computers get their certificates.</source>
+        <translation>Hoe computers hun certificaten krijgen.</translation>
+    </message>
+    <message>
+        <source>Auto – computers known from the directory or DNS get their certificates right away</source>
+        <translation>Automatisch – computers die bekend zijn uit de directory of DNS krijgen direct hun certificaten</translation>
+    </message>
+    <message>
+        <source>Approve – every request waits for an administrator</source>
+        <translation>Goedkeuren – elk verzoek wacht op een beheerder</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> uur</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Geavanceerd</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> dagen</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>mDNS-namen (.local) accepteren</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Reverse-DNS-namen accepteren</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>Elk apparaat op het lokale netwerk kan deze naamopvragingen beantwoorden. Gebruik het beleid Goedkeuren.</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Geldigheid van certificaten</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Vernieuwing vóór verlopen</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window for</source>
+        <translation>Het inschrijvingsvenster openen voor</translation>
+    </message>
+    <message>
+        <source>Computers can request certificates while the window is open. Renewals work at any time.</source>
+        <translation>Computers kunnen certificaten aanvragen zolang het venster open is. Vernieuwingen werken altijd.</translation>
+    </message>
+    <message>
+        <source>Rollout</source>
+        <translation>Uitrol</translation>
+    </message>
+    <message>
+        <source>Introduce connection security without disrupting lessons.</source>
+        <translation>Verbindingsbeveiliging invoeren zonder de lessen te verstoren.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Aanmaken</translation>
+    </message>
+    <message>
+        <source>Recommended: accept TLS and unencrypted connections (Optional) and connect with TLS (default)</source>
+        <translation>Aanbevolen: TLS- en onversleutelde verbindingen accepteren (Optioneel) en verbinden met TLS (standaard)</translation>
+    </message>
+    <message>
+        <source>Keep the current settings</source>
+        <translation>De huidige instellingen behouden</translation>
+    </message>
+    <message>
+        <source>Now the computers request their certificates while all connections keep working. Once all computers are enrolled, use &quot;Harden (require verified TLS)…&quot; on the Settings tab.</source>
+        <translation>Nu vragen de computers hun certificaten aan terwijl alle verbindingen blijven werken. Zodra alle computers zijn ingeschreven, gebruikt u &quot;Aanscherpen (geverifieerde TLS vereisen)…&quot; op het tabblad Instellingen.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Opnieuw proberen</translation>
+    </message>
+    <message>
+        <source>The certificate authority is stored and the settings are saved.</source>
+        <translation>De certificeringsinstantie is opgeslagen en de instellingen zijn bewaard.</translation>
+    </message>
+    <message>
+        <source>Store the certificate authority</source>
+        <translation>De certificeringsinstantie opslaan</translation>
+    </message>
+    <message>
+        <source>Issue the certificate of this computer</source>
+        <translation>Het certificaat van deze computer uitgeven</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window</source>
+        <translation>Het inschrijvingsvenster openen</translation>
+    </message>
+    <message>
+        <source>Save the settings</source>
+        <translation>De instellingen opslaan</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been set up.</source>
+        <translation>De certificeringsinstantie is ingesteld.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but a step failed. Fix the cause and retry; the certificate authority and its backup stay valid.</source>
+        <translation>De certificeringsinstantie is opgeslagen, maar een stap is mislukt. Los de oorzaak op en probeer het opnieuw; de certificeringsinstantie en de back-up ervan blijven geldig.</translation>
+    </message>
+    <message>
+        <source>The certificate authority could not be stored. Nothing has been changed.</source>
+        <translation>De certificeringsinstantie kon niet worden opgeslagen. Er is niets gewijzigd.</translation>
+    </message>
+    <message>
+        <source>Distribute</source>
+        <translation>Verspreiden</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on all Veyon computers.</source>
+        <translation>Importeer de vertrouwensbundel op alle Veyon-computers.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Vertrouwensbundel exporteren…</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on the other computers in one of these ways:
+• Veyon Configurator: Connection security → Status → Import trust bundle…
+• veyon-cli tls bundle import &lt;file&gt;
+• your software distribution or group policy (installer option /TrustBundle=)
+
+The bundle contains the enrollment token: distribute it through a channel students can&apos;t read, like a password.
+
+Start with the controlled computers and update the teacher computers (Veyon Master) last: logon passwords are then only sent to verified computers.
+
+Enrolled computers need no further steps; they renew their certificates automatically.</source>
+        <translation>Importeer de vertrouwensbundel op een van deze manieren op de andere computers:
+• Veyon Configurator: Verbindingsbeveiliging → Status → Vertrouwensbundel importeren…
+• veyon-cli tls bundle import &lt;bestand&gt;
+• uw softwaredistributie of groepsbeleid (installatieoptie /TrustBundle=)
+
+De bundel bevat het inschrijvingstoken: verspreid hem via een kanaal dat leerlingen niet kunnen lezen, net als een wachtwoord.
+
+Begin met de beheerde computers en werk de lerarencomputers (Veyon Master) als laatste bij: aanmeldingswachtwoorden worden dan alleen naar geverifieerde computers verzonden.
+
+Ingeschreven computers hebben geen verdere stappen nodig; ze vernieuwen hun certificaten automatisch.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Vertrouwensbundel exporteren</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Vertrouwensbundels (*.json);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>Geschreven: %1</translation>
+    </message>
+    <message>
+        <source>No trust bundle has been exported. You can export it later on the tab &quot;Certificate authority&quot;. Finish anyway?</source>
+        <translation>Er is geen vertrouwensbundel geëxporteerd. U kunt deze later exporteren op het tabblad &quot;Certificeringsinstantie&quot;. Toch voltooien?</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Klaslokaalvertrouwen instellen</translation>
+    </message>
+    <message>
+        <source>The enrollment address must have the form https://&lt;host name&gt;:&lt;port&gt;.</source>
+        <translation>Het inschrijvingsadres moet de vorm https://&lt;hostnaam&gt;:&lt;poort&gt; hebben.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer contains no IP addresses: the other computers can&apos;t verify the enrollment server at an IP address. Use the DNS name of this computer.</source>
+        <translation>Het certificaat van deze computer bevat geen IP-adressen: de andere computers kunnen de inschrijvingsserver niet verifiëren via een IP-adres. Gebruik de DNS-naam van deze computer.</translation>
+    </message>
+    <message>
+        <source>Names ending in .local are resolved by mDNS, which any device on the local network can answer. Use a DNS name if possible.</source>
+        <translation>Namen die eindigen op .local worden omgezet via mDNS, wat elk apparaat op het lokale netwerk kan beantwoorden. Gebruik indien mogelijk een DNS-naam.</translation>
+    </message>
+    <message>
+        <source>A name without domain only works if all computers resolve it (e.g. same DNS search domain). Use the full DNS name if possible.</source>
+        <translation>Een naam zonder domein werkt alleen als alle computers deze kunnen omzetten (bijv. hetzelfde DNS-zoekdomein). Gebruik indien mogelijk de volledige DNS-naam.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but the setup isn&apos;t complete. You can finish it later (veyon-cli tls). Close the wizard anyway?</source>
+        <translation>De certificeringsinstantie is opgeslagen, maar de instelling is niet voltooid. U kunt deze later voltooien (veyon-cli tls). De wizard toch sluiten?</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already, with another key than the one of the backup.</source>
+        <translation>Deze computer is al de certificeringsinstantie, met een andere sleutel dan die van de back-up.</translation>
+    </message>
+    <message>
+        <source>The backup has not been verified.</source>
+        <translation>De back-up is niet geverifieerd.</translation>
+    </message>
+    <message>
+        <source>skipped: TLS is disabled for incoming connections</source>
+        <translation>overgeslagen: TLS is uitgeschakeld voor inkomende verbindingen</translation>
+    </message>
+</context>
+<context>
     <name>UltraVncConfigurationWidget</name>
     <message>
         <source>Builtin UltraVNC server configuration</source>
@@ -4619,7 +8764,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Poll full screen (leave this enabled per default)</source>
-        <translation>Start het volledige scherm (laat dit standaard ingeschakeld)</translation>
+        <translation>Volledig scherm pollen (standaard ingeschakeld laten)</translation>
     </message>
     <message>
         <source>Enable Desktop Duplication Engine on Windows 8 and newer</source>
@@ -4672,6 +8817,30 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
         <translation>Klik op deze knop om gebruikers van alle computers uit te loggen.</translation>
     </message>
     <message>
+        <source>Computer does not support encrypted connections</source>
+        <translation>Computer ondersteunt geen versleutelde verbindingen</translation>
+    </message>
+    <message>
+        <source>Computer has no host key (temporary key)</source>
+        <translation>Computer heeft geen hostsleutel (tijdelijke sleutel)</translation>
+    </message>
+    <message>
+        <source>Computer not connected</source>
+        <translation>Computer niet verbonden</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Vereist geverifieerde verbindingsbeveiliging</translation>
+    </message>
+    <message>
+        <source>For security reasons the login credentials are not sent to the following computers because their connection is not encrypted or their identity could not be verified:
+
+%1</source>
+        <translation>Om veiligheidsredenen worden de aanmeldingsgegevens niet naar de volgende computers verzonden, omdat hun verbinding niet versleuteld is of hun identiteit niet kon worden geverifieerd:
+
+%1</translation>
+    </message>
+    <message>
         <source>Confirm user logoff</source>
         <translation>Bevestig uitloggen gebruiker</translation>
     </message>
@@ -4708,11 +8877,11 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>No command given</source>
-        <translation type="unfinished"/>
+        <translation>Geen commando opgegeven</translation>
     </message>
     <message>
         <source>Invalid command given</source>
-        <translation type="unfinished"/>
+        <translation>Ongeldig commando opgegeven</translation>
     </message>
     <message>
         <source>Plugin not licensed</source>
@@ -4724,7 +8893,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Unknown command result</source>
-        <translation type="unfinished"/>
+        <translation>Onbekend commandoresultaat</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4777,6 +8946,14 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
         <translation>Je persoonlijke instellingen konden niet worden opgeslagen! Controleer het pad naar het gebruikersconfiguratiebestand via Veyon Configurator.</translation>
     </message>
+    <message>
+        <source>Connection security</source>
+        <translation>Verbindingsbeveiliging</translation>
+    </message>
+    <message>
+        <source>Veyon Server on this computer</source>
+        <translation>Veyon Server op deze computer</translation>
+    </message>
 </context>
 <context>
     <name>VeyonServiceController</name>
@@ -4809,7 +8986,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation>Levenslang</translation>
+        <translation>Levensduur</translation>
     </message>
     <message>
         <source> h</source>
@@ -4817,7 +8994,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source> s</source>
-        <translation>s</translation>
+        <translation> s</translation>
     </message>
     <message>
         <source>Idle timeout</source>
@@ -4855,8 +9032,16 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Toon hulp over commando</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>WebAPI-server uitvoeren</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Voert de WebAPI-server op de voorgrond uit met de geconfigureerde instellingen totdat het programma wordt beëindigd.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -4982,10 +9167,6 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Internal display</source>
         <translation>Intern scherm</translation>
-    </message>
-    <message>
-        <source>Plugin implementing abstract functions for the Windows platform</source>
-        <translation>Uitvoering plugin abstracte functies voor Windows</translation>
     </message>
 </context>
 <context>

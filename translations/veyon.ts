@@ -722,6 +722,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>DNS name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The computer&apos;s DNS name verifies its identity when the host address is an IP address (connection security).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add new location</source>
         <translation type="unfinished"></translation>
     </message>
@@ -747,6 +755,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>New computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid DNS name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -853,7 +869,15 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>DNS NAME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Adds an object where %1 can be one of &quot;%2&quot; or &quot;%3&quot;. %4 can be specified by name or UUID.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is the computer&apos;s DNS name, which verifies its identity when %2 is an IP address (connection security).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -885,6 +909,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid type specified. Valid values are &quot;%1&quot; or &quot;%2&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -910,6 +938,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>MAC address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DNS name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -965,6 +997,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Ignoring invalid DNS name &quot;%1&quot; of computer &quot;%2&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Network object directory which stores objects in local configuration</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1012,6 +1048,344 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>BuiltinX11VncServer</name>
     <message>
         <source>Builtin VNC server (x11vnc)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CertificateAuthorityTab</name>
+    <message>
+        <source>The certificate authority can&apos;t be read: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>yes, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1): no certificates are issued. Restore the CA from its backup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Acknowledge…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Acknowledge key-theft alarm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Acknowledge the alarm for the replaced certificate %1? Do this only after checking the computer, e.g. if it is known to have lost the answer of a renewal, or after revoking and resetting it. A further renewal with this key raises the alarm again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and the replaced certificate %2, and pre-approve the next request of %3? Check the computer first, then reinstall Veyon on it or let it request a new certificate. The alarm is acknowledged afterwards.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One computer, usually the computer of the administrator or a teacher, issues certificates for all Veyon computers. With these certificates Veyon Master verifies that it is connected to the right computer, and logon passwords are only sent to verified computers.
+
+The trust setup creates the certificate authority (CA) on this computer, a backup of its key and a trust bundle for the other computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer trusts an existing certificate authority (%1); set up a new one only if you want to replace it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up classroom trust…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This build of Veyon contains no enrollment server and therefore cannot act as certificate authority.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to set up a certificate authority.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore CA from backup…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export CA key backup…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Policy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced enrollment settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggest the source address for unknown computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore CA from backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes this computer the certificate authority again, e.g. after a reinstallation or on a new computer. Use a backup written by the trust setup or by &quot;Export CA key backup&quot; and its passphrase.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Passphrase</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1
+If this computer has a new name or address, change it (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) and distribute a new trust bundle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export CA key backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup contains the key of the certificate authority, encrypted with the passphrase. Keep the file and the passphrase in a safe place, e.g. on a USB stick in a locked drawer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include the issue log (the list of issued certificates)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first: the trust bundle is valid for enrollment while the window is open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Should the trust bundle also set the TLS modes of this computer on the other computers?
+
+Incoming connections: %1
+Outgoing connections: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.
+
+It contains the enrollment token: distribute it through a channel students can&apos;t read (configurator import, &quot;veyon-cli tls bundle import&quot;, software distribution).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1. Trust bundles exported earlier are no longer valid for enrollment. Export a new trust bundle now?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment policy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All trust bundles exported so far can no longer be used to request certificates. Computers with certificates are not affected. Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All enrollment tokens have been revoked. Export a new trust bundle for computers that still need a certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ComputerControlServer</name>
+    <message>
+        <source>Authentication error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Access control error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Veyon Service %1 at %2:%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active connections:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1087,41 +1461,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>ComputerControlServer</name>
-    <message>
-        <source>Authentication error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Remote access</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Access control error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Veyon Service %1 at %2:%3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Active connections:</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>ComputerManager</name>
     <message>
         <source>User</source>
@@ -1167,6 +1506,10 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>ComputerSelectPanel</name>
     <message>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Search computers</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1198,19 +1541,23 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>ConfigCommands</name>
     <message>
-        <source>Clear system-wide Veyon configuration</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>List all configuration keys and values</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Import configuration from given file</source>
+        <source>Clear system-wide Veyon configuration and all stored secrets except host keys, CA keys and the pre-migration backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Export configuration to given file</source>
+        <source>Import configuration from given file (secrets with --include-secrets [--passphrase-file FILE])</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export configuration to given file (secrets with --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export the configuration saved before the migration of legacy passwords (for downgrades, contains these passwords)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1230,11 +1577,63 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Could not remove secret %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removed secrets: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pre-migration configuration backup (secret %1) has been kept for a downgrade to Veyon 4.11. It is not a configuration property and can&apos;t be removed with &apos;config unset&apos;. If it is no longer needed, save it with &apos;config export-premigration&apos; if desired and delete it from the secret storage manually.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Please specify an existing configuration file to import.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Configuration file is not readable!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the configuration file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration file is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignoring the encrypted secrets of the configuration file (use %1 to import them).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration file contains no secrets.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration file contains legacy encrypted passwords. Importing it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the configuration file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not store secret %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration references secrets that are not stored: %1 - import them with %2 or set them with &apos;config set&apos;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1250,6 +1649,26 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Legacy encrypted passwords have not been exported. Run Veyon with administrator privileges once to move them to the secure secret storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write the configuration file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exporting the pre-migration configuration requires administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No configuration has been saved before a migration of legacy passwords.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file contains the legacy encrypted passwords - delete it after restoring.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Please specify a valid key.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1262,11 +1681,106 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The specified key is not a secret property of a loaded plugin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The specified key is not a secret configuration property. Passwords can&apos;t be stored in the configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 refers to a secret of a plugin which is not loaded. Load the plugin to unset it together with its secret, or remove all secrets with &apos;config clear&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removing secrets requires administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Argon2id requires OpenSSL 3.2 or newer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid key derivation function %1 (supported: scrypt, argon2id).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid argument %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exporting secrets requires administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The secrets of %1 are not exported (no loaded plugin declares them).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No secrets are stored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not encrypt the secrets.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importing secrets requires administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not decrypt the secrets (wrong passphrase or damaged file).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration file contains an unexpected secret %1 (no loaded plugin declares it).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writing secrets requires administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value for %1: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No value given. Use &quot;config unset&quot; to remove a secret.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Secrets passed on the command line are visible to other processes. Omit the value to enter it interactively or via standard input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not store the secret.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Configure Veyon at command line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Commands for managing the configuration of Veyon</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Configuration::UiMapping</name>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>stored securely</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1285,11 +1799,635 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Could not configure the firewall configuration for the Veyon Service.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Could not apply platform-specific configuration settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A central directory broker (DirectoryBroker/Host &quot;%1&quot;) is not supported by this version. Please use localhost.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Configuration is not writable. Please check your permissions!</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityInfoBar</name>
+    <message>
+        <source>Set up…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection security is not set up. Veyon connections are not protected against eavesdropping and fake computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers whose identity has not been verified until the setup is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityPage</name>
+    <message>
+        <source>Connection security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to change connection security settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import trust bundle…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Request or renew the certificate of this computer now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enroll now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incoming connections (this computer):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outgoing connections (Veyon Master):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send logon passwords to computers without verified identity:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Passwords can be intercepted by a fake computer on the network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pinned server keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Collect from computers…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add from certificate file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoked certificates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connecting by IP address:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply pending changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This saves the configuration. There are changes that haven&apos;t been applied yet. Apply them first?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Service is requesting this computer&apos;s certificate right now. Please try again in a minute.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This installation of Veyon can&apos;t act as certificate authority. Set up the certificate authority on another computer and import its trust bundle on the Status tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optional – accept TLS and unencrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Required – TLS only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS (default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Required – verified TLS only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic – until connection security is set up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Always (insecure)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Require IP address in certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept certificate of the host name from the directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept certificate of the reverse DNS name (insecure in networks without DNS)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ignored: no computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ignored: invalid entry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (invalid)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection security check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import trust bundle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the file %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file %1 is not a valid trust bundle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+Key fingerprint (SHA-256): %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Do you want to trust the following certificate authority? Please compare the fingerprint with the one shown on the CA host.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incoming connections: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>less secure than the current setting (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outgoing connections: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bundle also changes the TLS modes of this computer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer will request a certificate from the enrollment service %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it. This computer then requests its certificate; the progress is shown on the Status tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add from certificate file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificates (*.pem *.crt *.cer *.der);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain a valid certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate in the file %1 cannot be pinned (CA certificate or unsupported critical extension).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add pinned server key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A different key is pinned for %1. Do you want to replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import revoked certificates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificates or lists of serial numbers (*.pem *.crt *.cer *.txt);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file %1 contains invalid certificates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1 of the file %2 is not a valid serial number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file contains no new serial numbers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n serial number(s) to the revoked certificates?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityStatus</name>
+    <message>
+        <source>File: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not signed by a trusted CA</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>expires today</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>expires in %n day(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>valid until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not configured (file not found)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>host key missing or invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>does not match key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not yet valid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The host key can only be checked with administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>self-signed (created automatically)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>self-signed, followed by further or damaged content in the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>issued by %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connections are encrypted but other computers cannot verify this computer until its key is pinned or a certificate authority is set up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configured certificate file does not exist. The Veyon Service creates a self-signed certificate there only if the directory and all of its parent directories belong to the system administrator and cannot be modified by other users. Clear the certificate file setting to use the default location %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Service creates a self-signed certificate when it starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With a certificate authority configured, this computer needs a certificate issued by it. Until then it accepts unencrypted connections only (or none if TLS is required).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Service does not replace a certificate file with unexpected content. Remove the file to let the service create a new certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Service never replaces a certificate issued by a certificate authority. Enroll this computer again or remove the certificate file to let the service create a self-signed certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disabled – this computer accepts unencrypted connections only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optional – this computer accepts TLS and unencrypted connections (e.g. from Veyon 4.11)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Required – this computer accepts TLS connections only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>invalid value, handled as &quot;Required&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disabled – Veyon Master connects without encryption</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS – Veyon Master connects with encryption only; identity is verified where possible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Required – Veyon Master connects only to computers with verified identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Required, but no trust anchor is configured – Veyon Master cannot connect to other computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>invalid CA certificate configuration – the identity of other computers cannot be verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n CA certificate(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pinned key(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entry/entries ignored (no computer or invalid fingerprint)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>state of the enrollment unknown (can&apos;t read %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>next attempt at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 – %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>waiting for the Veyon Service to request a certificate from %1 (applies the configuration within a minute)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>renewing the certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>requesting a certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 failed: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>waiting for the administrator to approve request %1 on the CA computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>certificate received on %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>certificate installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the installed certificate belongs to another computer (cloned or renamed), a new one is needed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The host key could not be checked (requires administrator privileges).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers without verified identity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer is not reachable. Please check whether the Veyon Service is running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer does not use TLS (TLS disabled, or Veyon older than 4.12).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses a temporary key (no usable host certificate, or the host key is withheld from it – see the log file). Masters can&apos;t verify this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses this computer&apos;s certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer presents a different key than this computer&apos;s certificate. Please restart the Veyon Service.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1414,7 +2552,62 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The demo can&apos;t be shown since the identity of the demo server can&apos;t be verified.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Veyon Demo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Give a demonstration by screen broadcasting</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DemoServerPinRequest</name>
+    <message>
+        <source>The demo server did not respond in time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The computer that shares its screen could not be reached in time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The demo server reported an invalid identity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on the computer that shares its screen. Encrypted connections are required by the configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Demo not possible: the computer that shares its screen does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Demo not possible: %1 does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since it requires encrypted connections.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since its network port is not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The demo server could not set up encrypted connections.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1532,6 +2725,47 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>DirectoryBrokerConnectionClient</name>
+    <message>
+        <source>directory host identity not verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no reply from the directory broker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the Veyon Server of this computer is not running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>authentication at the Veyon Server of this computer failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>access to the Veyon Server of this computer denied by access control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no connection to the Veyon Server of this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerFeaturePlugin</name>
+    <message>
+        <source>Directory and user groups broker</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryTreeModel</name>
+    <message>
+        <source>Locations/Computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DocumentationFigureCreator</name>
     <message>
         <source>Teacher</source>
@@ -1575,6 +2809,240 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Texts to read</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestModel</name>
+    <message>
+        <source>Serial %1: sha256:%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The computer presents a new key. Approving revokes the certificates of the earlier key:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New key: sha256:%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name could not be verified (unknown computer): check it before approving.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (unverified)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>denied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>known – pending by policy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>new unknown computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>replace – key changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>renewal (incomplete issue log)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestsTab</name>
+    <message>
+        <source>Show all requests (also issued, denied and expired)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset host…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pre-approve the next request of a reinstalled computer (valid for 24 hours)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computers that can&apos;t be identified, computers with a new key and, with policy Approve, all computers wait here until you approve or deny their request.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Issue certificates for the %n selected request(s) with the names as shown?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time; these are skipped: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Request %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deny requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Deny the %n selected request(s)?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Reset host</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next request of this computer (DNS name or IP address) is issued without waiting for approval, also with a new key. Use this after reinstalling a computer. The pre-approval is valid for 24 hours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next request of %1 will be issued without approval.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve request %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claimed name: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Identity: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>known computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unknown computer, the name is not verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source address: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint: sha256:%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer presents a new key. Approve only if you know why (e.g. it was reinstalled). The certificates of the earlier key are revoked: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DNS names (one per line)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IP addresses (one per line)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate needs at least one DNS name or IP address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The earlier certificates of the computer have been revoked (%1) and TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects them.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1715,7 +3183,19 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. Please check the installation of Veyon.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not establish a connection to host %1: %2 (%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Could not establish a connection to host %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Feature %1 was not applied to host %2: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1728,6 +3208,61 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Commands for controlling features</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1813,6 +3348,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1828,6 +3375,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1837,6 +3396,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2065,6 +3628,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Could not receive file %1 as it already exists.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2120,6 +3695,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Logon authentication requires verified connection security; see &lt;a href=&quot;#connection-security&quot;&gt;Connection security&lt;/a&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Network object directory</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2133,6 +3712,38 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Directory access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Always via Veyon Service (recommended for LDAP)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disabled (legacy)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Veyon Service host:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>localhost</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Programs without administrator privileges such as Veyon Master query the directory and the user groups through the Veyon Service, so that they never need the directory credentials. Veyon Master therefore needs access to the local Veyon Service.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2204,7 +3815,23 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Logon failed with given username and password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logon authentication can only be tested while Veyon Server is running on this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logon authentication could not be tested since the Veyon Server on this computer did not prove the host certificate of this computer. The password was not sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Authentication keys are not set up properly on this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log files of the Veyon Service and other privileged processes are written to %1, log files of processes of logged on users to %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2265,9 +3892,278 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>HardenDialog</name>
+    <message>
+        <source>Test connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Require verified TLS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tests whether Veyon Master can verify the computers once only verified TLS connections are allowed. No logon data is sent. One computer per line:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logon data over unverified connections: %1 (unchanged).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>always (insecure)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requiring TLS for incoming connections locks out Veyon Master 4.11, which only connects without TLS. Harden once the last Veyon Master 4.11 has been updated.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>testing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 computers verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n not reachable</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These computers were reached but not verified. Veyon Master won&apos;t connect to them after hardening:
+
+%1
+
+Require verified TLS anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer now only accepts and makes verified TLS connections. Distribute the configuration (export, group policy or software distribution) so that it takes effect on the other computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export configuration…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The directory doesn&apos;t know the addresses of the computers; enter them manually.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificateModel</name>
+    <message>
+        <source>Key fingerprint: sha256:%1
+Approver: %2
+Source address: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (expired)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (renewal)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Names/addresses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issued / last renewal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>superseded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>revoked</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificatesTab</name>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove superseded…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removes the superseded certificates of the selected computer from the issue log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All states</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export list (CSV)…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The issue log can&apos;t be read: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 renewed its certificate from different addresses (%2): the key of the computer may have been copied. Revoke its certificates and reset the host if you don&apos;t know why.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) expire within %1 days. Computers renew their certificates automatically; check computers that are switched off for a long time.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Revoke certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke the certificate %1 of %2? Veyon Master rejects the computer with this certificate once the updated configuration has been distributed; the computer needs a new certificate (reset host).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and pre-approve its next request? Reinstall Veyon on the computer or let it request a new certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove superseded certificates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove all superseded certificates with the name %1 from the issue log, e.g. after many renewals filled it? They can&apos;t be revoked through the issue log afterwards.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n superseded certificate(s) removed from the issue log.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These of them are still valid: %1. Add them to TLS/RevokedSerials? Do so if their keys may be in other hands (renewals the computer didn&apos;t make).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add these serial numbers to TLS/RevokedSerials on the page Connection security: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins on the page Connection security (pinned keys) and distribute the configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2485,6 +4381,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>e.g. cn or displayName</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer DNS name attribute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holds the computer&apos;s DNS name. It is used to verify the identity of computers whose hostname attribute contains an IP address (connection security).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2751,6 +4655,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Please enter the DN of a computer whose DNS name to query:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>computer DNS names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2856,6 +4768,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Certificate files (*.pem)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>LDAP test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bind password has been changed. Please apply the configuration first to test with the new password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3042,13 +4962,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>LinuxPlatformPlugin</name>
-    <message>
-        <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>LocationDialog</name>
     <message>
         <source>Select location</source>
@@ -3125,7 +5038,7 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
+        <source>Ctrl+Shift+S</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3205,6 +5118,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save a secret in the secure secret storage. Secrets changed before it may already have been saved, the configuration was not saved. Please check the log file for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3213,7 +5134,43 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file contains legacy encrypted passwords. Loading it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Do you really want to reset the local configuration and revert all settings to their defaults? All stored secrets such as the LDAP bind password are deleted as well, except host keys, CA keys and the backup of the configuration before the migration of legacy passwords.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not remove secret %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3603,6 +5560,73 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
+    <name>MasterScreenshotsTest</name>
+    <message>
+        <source>Online and connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IP address: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 temporary key, pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, pc09 plain own computer (no icon), pc10 not connected (no icon)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no unverified computers: hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unverified computers, passwords are sent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unverified computers, some refuse passwords</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>filter active</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>[computer filter and size controls]</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click this button to log in a specific user on all computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click this button to log off users from all computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MonitoringMode</name>
     <message>
         <source>Monitoring</source>
@@ -3625,7 +5649,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
+        <source>Identify users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3642,13 +5670,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Builtin monitoring mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>DirectoryTreeModel</name>
-    <message>
-        <source>Locations/Computers</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3680,6 +5701,39 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
+    <name>PassphraseWidget</name>
+    <message>
+        <source>Passphrase</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Confirmation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n characters</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Weak – use a longer passphrase, e.g. several words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fair – a longer passphrase is stronger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The passphrases differ.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PasswordDialog</name>
     <message>
         <source>Veyon Logon</source>
@@ -3705,6 +5759,218 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <source>Logon failed with given username and password. Please try again!</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Authentication</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The password of the account &quot;%1&quot; cannot be verified on this computer. It will be verified by the computers you connect to. If it is wrong, access will be denied and the account may get locked. Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectDialog</name>
+    <message>
+        <source>Collect keys from computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Veyon connects to the selected computers and shows the key each one presents. Collect keys at a trusted moment, e.g. right after imaging: the accepted keys identify these computers from now on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locations:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computers (one name or address per line):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network ranges:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. 192.168.1.0/24 or 10.0.0.10-10.0.0.50</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) with a changed key.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) found.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n address(es) of the network ranges did not answer.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Please select locations, enter computers or network ranges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Connecting to %n computer(s)…</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Connecting to computers… %1 of %2 done</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectModel</name>
+    <message>
+        <source>new</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>matches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>differs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>conflict</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cannot be pinned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA-issued</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>temporary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The key of this computer changed – reinstalled or attack? Accept only if you know why.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Directory name: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectTargets</name>
+    <message>
+        <source>the directory could not be queried, check the computer name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no name for this address, the pin applies only if Veyon Master connects to the address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>several computers of the directory have this name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the directory does not list this name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the certificate is not issued for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid network range &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The network range &quot;%1&quot; contains more than %2 addresses.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The network ranges contain more than %1 addresses.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PinEntryDialog</name>
+    <message>
+        <source>Pinned server key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DNS name or IP address the master connects to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>sha256:…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Please enter the DNS name or IP address of the computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Please enter the key fingerprint as sha256: followed by 64 hexadecimal digits.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PipeWireVncConfigurationWidget</name>
@@ -3717,7 +5983,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
+        <source>The approval is remembered where the portal supports it (xdg-desktop-portal 1.17 or newer, e.g. GNOME 45 or newer). Its token is kept in the user&apos;s state directory and readable only by the user, but like the approval the portal stores itself, any program running as the same user can use it to share the screen without asking.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3729,6 +5995,1121 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
+    <name>PkiAuthorityOperations</name>
+    <message>
+        <source>The certificate authority can only be managed with administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The secure secret storage can&apos;t be read. Please check the log file for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer is not the certificate authority.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate. Correct the clock before opening the enrollment window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment window is open, but no enrollment token could be created (trust bundles can&apos;t be exported until this is fixed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open the enrollment window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not close the enrollment window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not change the enrollment policy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No further token generation is available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not revoke the enrollment tokens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The user name &quot;%1&quot; is reserved for the certificates the enrollment server issues itself. Log on with another user account to approve, deny or pre-approve requests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not approve request %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not deny request %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not pre-approve %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The alarm names no computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the issue log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not revoke %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid serial &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the key-theft alarms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no key-theft alarm for the serial %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not acknowledge the key-theft alarm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is neither a serial of the issue log nor a computer name or address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No certificate has been issued for %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the revoked certificates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not remove the superseded certificates of %1 from the issue log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate; restore the CA from its backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS/CaCertificate is not valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the CA certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment address (TLS/Enrollment/Url) is not set or not valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first; the bundle is valid while the window is open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the enrollment token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The trust bundle is not valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This build of Veyon can&apos;t act as certificate authority: it contains no enrollment server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not restore the certificate authority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 could not be verified as a backup of the certificate authority of this computer (%2). Nothing has been changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration has been saved, but could not be applied completely (e.g. the firewall exception of the enrollment server): fix the problem and apply the configuration again in Veyon Configurator.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fix the problem and run &quot;%1&quot; again: it completes the configuration of this certificate authority.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate of this computer is being requested by another process (Veyon Service); it will be installed shortly.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate of this computer could not be issued: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The revoked certificates could not be saved in the configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is not a valid JSON document.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityPlugin</name>
+    <message>
+        <source>Create, show, back up and restore the certificate authority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create and import trust bundles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open, close and show the enrollment window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show and set the enrollment policy (Auto, Approve, Closed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List, approve and deny enrollment requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List the issued certificates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pre-approve the next enrollment request of a reinstalled computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoke a certificate or all certificates of a computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issued certificates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>can&apos;t be read: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>this computer (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>missing or doesn&apos;t match the CA certificate: restore the CA from its backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>policy %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pending requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no verified backup of the CA key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>earlier than the newest issued certificate: no certificates are issued until it is corrected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alarm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>possible key theft (%n alarm(s)): renewal attempted with the key of a replaced certificate</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) renewed from different addresses</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Name check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>policy Auto accepts mDNS or reverse DNS names, which any device on the local network can answer; use policy Approve</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NAME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ORGANIZATION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PORT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SERIAL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;ca create&quot; makes this computer the certificate authority (CA) of the classroom network. The CA key is written to the encrypted backup file and verified before anything is stored; keep the backup and its passphrase in a safe place, without it all computers have to enroll again when this computer is lost. Afterwards this computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. &quot;ca export-key&quot; writes a further verified backup, &quot;ca import-key&quot; restores a backup on a computer without CA; on a CA whose configuration couldn&apos;t be saved it completes the configuration with a backup of this CA (other backups are refused). &quot;ca show&quot; also lists the key-theft alarms (a renewal with the key of a replaced certificate) and exits with 1 while there are any or the CA key doesn&apos;t match; &quot;ca acknowledge-alarm&quot; removes an alarm once the computer has been checked. The passphrase is read from the terminal (without echo) or from the first line of the passphrase file, which must be accessible by its owner only. Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not the CA host.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;bundle create&quot; writes the trust bundle for the current enrollment window (default file name %1): the CA certificates, the enrollment address and an enrollment token, which is valid while the window is open. The file is readable by the current user only; it is a secret like a password. --with-modes adds the TLS modes of this computer. &quot;bundle import&quot; shows the CA and asks before applying a bundle to this computer (--yes for unattended use).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>While the enrollment window is open (default 24 hours), computers with a trust bundle can request their certificates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto issues certificates to known computers right away, Approve waits for an administrator, Closed refuses all new requests (renewals continue).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes every trust bundle created so far useless for enrollment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NUMBER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADDRESS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Names claimed by unknown computers are unverified: compare the key fingerprint with the one shown on the computer before approving. --dns and --ip replace the names of the certificate (repeatable).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;compact&quot; removes the superseded certificates of a computer (name or address) from the issue log, e.g. after many renewals filled it. They can&apos;t be revoked through the issue log any more: --revoke-unexpired adds those that are still valid to TLS/RevokedSerials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issues the next certificate request for this name within 24 hours without approval, e.g. after reinstalling the computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revokes a certificate (serial of the issue log) or all certificates of a computer and adds them to TLS/RevokedSerials. Distribute the configuration afterwards.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trust bundles exported earlier are no longer valid for enrollment: create a new one (veyon-cli tls bundle create).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto, Approve or Closed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All trust bundles created so far are no longer valid for enrollment. Create a new bundle for computers which still have to enroll.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid state &quot;%1&quot;: use issued, superseded or revoked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next certificate request of %1 within 24 hours is issued without approval.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificates were revoked already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Option %1 requires a value.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>--name and --backup are required: the CA is created only with a verified backup of its key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto or Approve.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid; use --url https://&lt;host&gt;:&lt;port&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration of the existing certificate authority has been completed; no new certificate authority and no backup were created.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writing and verifying the backup %1 …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate authority has been created, but the configuration could not be saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate authority created: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256): %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next steps: open the enrollment window (&quot;veyon-cli tls enrollment open&quot;), create the trust bundle (&quot;veyon-cli tls bundle create&quot;) and import it on all computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate when it is enabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Service of this computer retries it within a minute.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate has been issued.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subject: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Valid until: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1). Restore the CA from its backup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup verified: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Commands: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The key-theft alarm has been acknowledged. A further renewal with this key raises it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration of the restored certificate authority has been completed; nothing was imported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>If this computer has a new name or address, change the enrollment address (TLS/Enrollment/Url) and distribute a new trust bundle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import it on all computers (&quot;veyon-cli tls bundle import&quot;, the configurator or the installer). Treat it like a password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a valid trust bundle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate authority:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 (less secure than the current setting)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trust this certificate authority? [y/N] </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Confirm with --yes when not running on a terminal.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not imported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment window: open until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment window: closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Policy: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pending requests: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unverified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are no enrollment requests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are no pending enrollment requests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid request number &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Request %1 has been approved; the computer gets its certificate with its next attempt.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>an unknown computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unknown address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has a copy of the key of this computer, unless the computer lost the answer of a renewal.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its current certificate %1 and reset the host so it enrolls with a new key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Auto (known computers get their certificates right away)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve (every request waits for an administrator)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closed (no new certificates, renewals continue)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revoked: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS/RevokedSerials has been updated. Distribute the configuration to all computers (e.g. export and import it, or GPO), so that they reject the revoked certificates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate authority for TLS connection security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PkiPlugin</name>
+    <message>
+        <source>Collect, list and remove pinned server keys (TLS/PinnedFingerprints)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Request this computer&apos;s certificate from the enrollment server now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the certificates of a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print the key fingerprint (pin) of a certificate file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the connection security of this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requests this computer&apos;s certificate from the enrollment server (TLS/Enrollment/Url) now instead of waiting for the Veyon Service; on the certificate authority it is issued directly. Exit codes: 0 certificate installed or request waiting for approval, 1 error (e.g. denied, enrollment window closed, invalid token), 3 insufficient privileges, 5 enrollment server not reachable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of each certificate in a PEM or DER file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER file, in the format of TLS/PinnedFingerprints.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checks this computer&apos;s certificate, the TLS settings, the trust anchors and whether the own Veyon Server uses this computer&apos;s certificate. Without administrator privileges the host key can&apos;t be checked. Exit codes: 0 no errors (warnings possible), 1 errors.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>LOCATION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FINGERPRINT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;pins collect&quot; connects to the given computers (host names, addresses or locations of the configured directory) with TLS and shows the key of each computer&apos;s certificate and how it relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without pin) and/or --accept-changed (computers whose key differs from their pin). --accept-changed replaces a pin only if the key was reviewed beforehand and given with --expect, e.g. --expect pc01=sha256:… from an earlier run; --expect also applies to new pins, and nothing is written if a key differs from its expectation. Collect pins at a trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers sharing a name or a key are reported as conflict and never pinned. &quot;pins list&quot; shows the configured pins, &quot;pins remove&quot; removes all pins of a computer (this revokes its key), &quot;pins remove --invalid&quot; removes the entries that can&apos;t be parsed. Computers without TLS (Veyon 4.11, or TLS disabled on them) are listed as &quot;no TLS&quot;; Veyon Master doesn&apos;t connect to them unless TLS/ClientMode is &quot;Disabled&quot;. Computers without host key answer with a temporary key, which is never pinned. Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, 3 insufficient privileges, 5 no computer reachable. Computers that can&apos;t be reached while others can don&apos;t change the exit code; they are listed as unreachable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the keys of all computers of a location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin all new computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept the reviewed new key of a reinstalled computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the pin of a computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid expected key &quot;%1&quot;: use &lt;host&gt;=sha256:&lt;64 hex digits&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Different keys expected for %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No computers found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No computer could be reached.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The key of %1 (%2) is not the expected one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A key is expected for %1, but the computer is not among the given ones.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No key of %1 was collected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No pins written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not replacing the pin of %1: review the new key and confirm it with --expect %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No pins written: confirm with --accept-new and/or --accept-changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) not pinned although requested, see above.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No pins to write.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>would pin %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pinning %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are no invalid pin entries.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no pin for %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>removing %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Directory name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requesting this computer&apos;s certificate requires administrator privileges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: no enrollment address (TLS/Enrollment/Url) is configured or TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The installed certificate belongs to another computer (cloned or renamed). This computer requests a new one with a new key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The request %1… waits for approval on the certificate authority.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate is installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment server %1 is not reachable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is too large.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 contains no valid certificate (PEM or DER).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>certificate authority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subject:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issuer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Serial:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Valid:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Names:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extended key usage:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kind:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection security (TLS) settings and commands</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PluginCommands</name>
     <message>
         <source>List names of all installed plugins</source>
@@ -3736,6 +7117,10 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Show table with details of all installed plugins</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revert changes of the system state made by plugins at runtime (e.g. before uninstalling)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3752,6 +7137,14 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>UID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reverted runtime state of plugin &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed to revert runtime state of plugin &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4013,6 +7406,25 @@ Please save your work and close all programs.</source>
     </message>
 </context>
 <context>
+    <name>RemoteObjectDirectory</name>
+    <message>
+        <source>Connecting to directory service…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>invalid reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Directory not available: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ScreenLockFeaturePlugin</name>
     <message>
         <source>Lock</source>
@@ -4125,6 +7537,120 @@ Please save your work and close all programs.</source>
     </message>
 </context>
 <context>
+    <name>SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SecretInputOutput</name>
+    <message>
+        <source>Could not read the input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No value given.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The entered values do not match.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Passphrase: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open the passphrase file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The passphrase file must belong to you and must be accessible by its owner only (e.g. chmod 600).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the passphrase file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The passphrase must have at least %1 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
@@ -4144,6 +7670,10 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Accessing user not member of an authorized user group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Directory for access control not available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4215,6 +7745,12 @@ Typically this is required to support terminal servers.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4244,6 +7780,14 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Demo server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment (certificate authority)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Port of the enrollment server, which issues certificates on the computer with the certificate authority (see Connection security)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4303,12 +7847,6 @@ Typically this is required to support terminal servers.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4318,33 +7856,6 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>ServiceController</name>
-    <message>
-        <source>Service control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Starting %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Stopping %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Restarting %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Registering %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Unregistering %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4388,6 +7899,33 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Commands for configuring and controlling Veyon Service</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ServiceController</name>
+    <message>
+        <source>Service control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopping %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restarting %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Registering %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unregistering %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4571,6 +8109,564 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
 </context>
 <context>
+    <name>TlsError</name>
+    <message>
+        <source>certificate expired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>certificate not yet valid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>system clock differs from the clock of the peer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>system clock differs by %1 min from peer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>certificate does not match the computer name or address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>certificate not issued by a trusted certificate authority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>certificate revoked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>server key does not match the pinned fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS handshake failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the computer does not support encrypted connections (Veyon older than 4.12, or encryption disabled on it)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>possible downgrade attack</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>credentials not sent: server identity not verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the Veyon Server on this computer answered without its host key although this computer has a host certificate - it did not get the host key (key missing or not matching, Veyon Service not reachable, or certificate enrolled while it was running; restart Veyon Service) or another program uses its port</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TlsPinCollector</name>
+    <message>
+        <source>invalid host name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>invalid peer certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>temporary key (the computer has no host key)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unsupported critical extension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no name to bind the pin to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>give the computer name explicitly to pin it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>certificate is not issued for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>temporary key, but a key is pinned for %1 (host key lost, or another computer answers) - refused by Veyon Master</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>several keys for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the same key on several computers (cloned image?)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the key is already pinned for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TlsVerificationProbe</name>
+    <message>
+        <source>invalid host name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The TLS handshake did not complete in time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>timed out</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TransportStateInfo</name>
+    <message>
+        <source>encrypted, identity verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>encrypted, identity not verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>encrypted with a temporary key, identity not verifiable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unencrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workaround until the update: TLS/ClientMode &quot;Disabled&quot; in the configuration of Veyon Master (unencrypted connections to all computers)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Password not sent: identity of this computer not verified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No encrypted connection – update Veyon on this computer to 4.12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Security problem – please contact your administrator</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer is not running or not reachable. Please start Veyon Service. Until then the directory service and the demo are not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer did not accept the authentication. Until this is fixed the directory service and the demo are not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Access to the Veyon Server on this computer was denied by the access control rules. Until this is fixed the directory service and the demo are not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2). Until this is fixed the directory service and the demo are not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) without verified identity</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>status bar: joins the counts of computers (without verified identity, refusing logon passwords, without encryption support)</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n refuse logon passwords</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n without encryption support</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The TLS (OpenSSL) libraries are not available, so Veyon Master can&apos;t connect to any computer. Please check the installation of Veyon or set TLS/ClientMode to &quot;Disabled&quot; (not recommended).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TransportSummaryButton</name>
+    <message>
+        <source>Show only computers without verified identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TrustSetupWizard</name>
+    <message>
+        <source>Scope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Which computers should trust this certificate authority?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One class / room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Any number of teacher computers can use the certificate authority of one room.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whole school</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One certificate authority for all rooms; a dedicated administrator computer is recommended.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Several schools (authority)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up the certificate authority on a dedicated administrator computer that is backed up and reachable from all schools.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate name: Veyon CA %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer will issue certificates. The other computers request them from the enrollment address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Addresses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Windows firewall exception of the Veyon Service is added for the enrollment port when the settings are saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow incoming connections to TCP port %1 (enrollment) in the firewall of this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>I have stored the backup and the passphrase in a safe place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup of the CA key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Without the backup a lost or reinstalled computer means setting up trust again on all computers. The key is created now and stored only after the backup has been verified.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is on the system drive of this computer. Copy it to a USB stick or another computer afterwards.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The key could not be created: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file %1 exists. Replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup verified ✓</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How computers get their certificates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto – computers known from the directory or DNS get their certificates right away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approve – every request waits for an administrator</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the enrollment window for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computers can request certificates while the window is open. Renewals work at any time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rollout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Introduce connection security without disrupting lessons.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recommended: accept TLS and unencrypted connections (Optional) and connect with TLS (default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the current settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now the computers request their certificates while all connections keep working. Once all computers are enrolled, use &quot;Harden (require verified TLS)…&quot; on the Settings tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate authority is stored and the settings are saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Store the certificate authority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issue the certificate of this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the enrollment window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate authority has been set up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but a step failed. Fix the cause and retry; the certificate authority and its backup stay valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate authority could not be stored. Nothing has been changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distribute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on all Veyon computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on the other computers in one of these ways:
+• Veyon Configurator: Connection security → Status → Import trust bundle…
+• veyon-cli tls bundle import &lt;file&gt;
+• your software distribution or group policy (installer option /TrustBundle=)
+
+The bundle contains the enrollment token: distribute it through a channel students can&apos;t read, like a password.
+
+Start with the controlled computers and update the teacher computers (Veyon Master) last: logon passwords are then only sent to verified computers.
+
+Enrolled computers need no further steps; they renew their certificates automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No trust bundle has been exported. You can export it later on the tab &quot;Certificate authority&quot;. Finish anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The enrollment address must have the form https://&lt;host name&gt;:&lt;port&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate of this computer contains no IP addresses: the other computers can&apos;t verify the enrollment server at an IP address. Use the DNS name of this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Names ending in .local are resolved by mDNS, which any device on the local network can answer. Use a DNS name if possible.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A name without domain only works if all computers resolve it (e.g. same DNS search domain). Use the full DNS name if possible.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but the setup isn&apos;t complete. You can finish it later (veyon-cli tls). Close the wizard anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already, with another key than the one of the backup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup has not been verified.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>skipped: TLS is disabled for incoming connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>UltraVncConfigurationWidget</name>
     <message>
         <source>Builtin UltraVNC server configuration</source>
@@ -4636,6 +8732,28 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Click this button to log off users from all computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer does not support encrypted connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer has no host key (temporary key)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer not connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For security reasons the login credentials are not sent to the following computers because their connection is not encrypted or their identity could not be verified:
+
+%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4744,6 +8862,14 @@ Example: [^-]*-(PC[0-9]*)</source>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Connection security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Veyon Server on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>VeyonServiceController</name>
@@ -4822,7 +8948,15 @@ Example: [^-]*-(PC[0-9]*)</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4948,10 +9082,6 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>WindowsPlatformPlugin</name>
     <message>
         <source>Internal display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Plugin implementing abstract functions for the Windows platform</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

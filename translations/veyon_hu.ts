@@ -33,9 +33,9 @@
         <source>Current language not translated yet (or native English).
 
 If you&apos;re interested in translating Veyon into your local or another language or want to improve an existing translation, please contact a Veyon developer!</source>
-        <translation>A Veyon esetleges fordítási hibáit kérem, jelezd a kisskalmandaniel@gmail.hu címre.
+        <translation>Az aktuális nyelv még nincs lefordítva (vagy eredetileg is angol).
 
-Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő fordítást szeretnél továbbfejleszteni, vedd fel a kapcsolatot a Veyon fejlesztőivel.</translation>
+Ha érdekel a Veyon lefordítása a saját vagy egy másik nyelvre, vagy egy meglévő fordítást szeretnél továbbfejleszteni, vedd fel a kapcsolatot a Veyon egyik fejlesztőjével!</translation>
     </message>
     <message>
         <source>License</source>
@@ -54,7 +54,7 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     </message>
     <message>
         <source>Restrict access to members of specific user groups</source>
-        <translation>Hozzáférés tiltása meghatározott felhasználói csoport tagjainak</translation>
+        <translation>Hozzáférés korlátozása meghatározott felhasználói csoportok tagjaira</translation>
     </message>
     <message>
         <source>Test</source>
@@ -78,7 +78,7 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     </message>
     <message>
         <source>Authorized user groups</source>
-        <translation>Hitelesített felhasználói csoportok</translation>
+        <translation>Jogosult felhasználói csoportok</translation>
     </message>
     <message>
         <source>All groups</source>
@@ -208,7 +208,7 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     </message>
     <message>
         <source>Accessing user is logged on user</source>
-        <translation>A hozzáférő felhasználó már bejelentkezett</translation>
+        <translation>A hozzáférő felhasználó a bejelentkezett felhasználó</translation>
     </message>
     <message>
         <source>Accessing user is already connected</source>
@@ -232,7 +232,7 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     </message>
     <message>
         <source>None (rule disabled)</source>
-        <translation>Egyik sem (egyik szabály sincs bekapcsolva)</translation>
+        <translation>Egyik sem (szabály kikapcsolva)</translation>
     </message>
     <message>
         <source>Accessing user</source>
@@ -252,7 +252,7 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     </message>
     <message>
         <source>Local computer is already being accessed</source>
-        <translation>A helyi számítógép már elérhető</translation>
+        <translation>A helyi számítógéphez már hozzáférnek</translation>
     </message>
 </context>
 <context>
@@ -283,7 +283,7 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     </message>
     <message>
         <source>Connected users:</source>
-        <translation>Csatlakozott felhasználó:</translation>
+        <translation>Csatlakozott felhasználók:</translation>
     </message>
     <message>
         <source>The access in the given scenario is allowed.</source>
@@ -299,7 +299,7 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     </message>
     <message>
         <source>Test result</source>
-        <translation>Teszt eredménye:</translation>
+        <translation>Teszt eredménye</translation>
     </message>
     <message>
         <source>There is no matching rule with a valid action. The access is therefore denied.</source>
@@ -310,7 +310,7 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     <name>AuthKeysConfigurationPage</name>
     <message>
         <source>Authentication keys</source>
-        <translation>Hitelesítési kulcs</translation>
+        <translation>Hitelesítési kulcsok</translation>
     </message>
     <message>
         <source>Introduction</source>
@@ -330,11 +330,11 @@ Ha érdekel a Veyon fordítása (saját vagy egyéb nyelvre), esetleg meglévő 
     </message>
     <message>
         <source>3) Export the public key and import it on all client computers with the same name.</source>
-        <translation>3) Exportáld a nyilvános kulcsot , majd importáld ugyanazon a néven az összes számítógépre.</translation>
+        <translation>3) Exportáld a nyilvános kulcsot, majd importáld ugyanazon a néven az összes kliens számítógépre.</translation>
     </message>
     <message>
         <source>Please refer to the &lt;a href=&quot;https://veyon.readthedocs.io/en/latest/admin/index.html&quot;&gt;Veyon Administrator Manual&lt;/a&gt; for more information.</source>
-        <translation>Kérem, további információkért olvassa le a &lt;a href=&quot;https://veyon.readthedocs.io/en/latest/admin/index.html&quot;&gt; Veyon üzemeltetői leírást &lt;/a&gt;.</translation>
+        <translation>További információkért olvasd el a &lt;a href=&quot;https://veyon.readthedocs.io/en/latest/admin/index.html&quot;&gt;Veyon rendszergazdai kézikönyvet&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>Key file directories</source>
@@ -396,7 +396,7 @@ A nyilvános kulcsrészt a kliens számítógépen használjuk a bejövő kapcso
     </message>
     <message>
         <source>Do you really want to delete authentication key &quot;%1/%2&quot;?</source>
-        <translation>Biztos, hogy törli &quot;%1%2&quot; hitelesítési kulcsot?</translation>
+        <translation>Biztos, hogy törlöd a(z) &quot;%1/%2&quot; hitelesítési kulcsot?</translation>
     </message>
     <message>
         <source>Please select a key to delete!</source>
@@ -404,7 +404,7 @@ A nyilvános kulcsrészt a kliens számítógépen használjuk a bejövő kapcso
     </message>
     <message>
         <source>Please select a key to export!</source>
-        <translation>Kérem, válaszd ki az importálandó kulcsot!</translation>
+        <translation>Kérem, válaszd ki az exportálandó kulcsot!</translation>
     </message>
     <message>
         <source>Please select a user group which to grant access to key &quot;%1&quot;:</source>
@@ -451,7 +451,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Failed to create public or private key!</source>
-        <translation>Publikus vagy privát kulcs importálási hiba!</translation>
+        <translation>Nem sikerült létrehozni a publikus vagy a privát kulcsot!</translation>
     </message>
     <message>
         <source>Newly created key pair has been saved to &quot;%1&quot; and &quot;%2&quot;.</source>
@@ -479,7 +479,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Key &quot;%1/%2&quot; has been exported to &quot;%3&quot; successfully.</source>
-        <translation>&quot;%1/%2&quot; kulcsot sikeresen importáltuk ide: &quot;%3&quot;.</translation>
+        <translation>&quot;%1/%2&quot; kulcsot sikeresen exportáltuk ide: &quot;%3&quot;.</translation>
     </message>
     <message>
         <source>Failed read input file.</source>
@@ -511,7 +511,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Failed to convert private key to public key</source>
-        <translation>Privát kulcs importálása publikus kulcsból sikertelen</translation>
+        <translation>Nem sikerült a privát kulcsot publikus kulccsá alakítani</translation>
     </message>
     <message>
         <source>Failed to create directory for private key file &quot;%1&quot;.</source>
@@ -539,7 +539,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Failed to set owner of key file &quot;%1&quot; to &quot;%2&quot;.</source>
-        <translation>&quot;%1&quot; -&gt; &quot;%2&quot; kulcsfájl tulajdonosának beállítása sikertelen. </translation>
+        <translation>Nem sikerült a(z) &quot;%1&quot; kulcsfájl tulajdonosát erre beállítani: &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Failed to set permissions for key file &quot;%1&quot;.</source>
@@ -566,7 +566,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Delete authentication key</source>
-        <translation>Hitelesítési kulcs törlése </translation>
+        <translation>Hitelesítési kulcs törlése</translation>
     </message>
     <message>
         <source>List authentication keys</source>
@@ -586,7 +586,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Set user group allowed to access a key</source>
-        <translation>Felhasználói csoport hozzáférésének beállítása egy kulcshoz </translation>
+        <translation>Felhasználói csoport hozzáférésének beállítása egy kulcshoz</translation>
     </message>
     <message>
         <source>Please specify the command to display help for.</source>
@@ -598,7 +598,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>This command creates a new authentication key pair with name &lt;NAME&gt; and saves private and public key to the configured key directories. The parameter must be a name for the key, which may only contain letters.</source>
-        <translation>Ez a parancs egy új &lt;NAME&gt; nevű hitelesítési kulcspárt hoz létre és menti a privát és a publikus kulcsot a beállított kulcskönyvtárakba. A paraméter a kulcs megnevezése, ami csak betűket tartalmazhat.</translation>
+        <translation>Ez a parancs egy új &lt;NÉV&gt; nevű hitelesítési kulcspárt hoz létre és menti a privát és a publikus kulcsot a beállított kulcskönyvtárakba. A paraméter a kulcs megnevezése, ami csak betűket tartalmazhat.</translation>
     </message>
     <message>
         <source>KEY</source>
@@ -606,7 +606,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
-        <translation>Ez a parancs törli &lt;KEY&gt; hitelesítési kulcsot a beállított kulcskönyvtárból. Kérem, figyelj arra, hogy törlés után a kulcs már nem állítható vissza. </translation>
+        <translation>Ez a parancs törli &lt;KULCS&gt; hitelesítési kulcsot a beállított kulcskönyvtárból. Kérem, figyelj arra, hogy törlés után a kulcs már nem állítható vissza.</translation>
     </message>
     <message>
         <source>FILE</source>
@@ -614,15 +614,15 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>This command exports the authentication key &lt;KEY&gt; to &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>Ez a parancs exportálja &lt;KEY&gt; hitelesítési kulcsot &lt;FILE&gt; fájlba. Ha &lt;FILE&gt; nincs megadva, akkor &lt;KEY&gt; nevéből és típusából állítunk elő egy nevet.</translation>
+        <translation>Ez a parancs exportálja &lt;KULCS&gt; hitelesítési kulcsot &lt;FÁJL&gt; fájlba. Ha &lt;FÁJL&gt; nincs megadva, akkor &lt;KULCS&gt; nevéből és típusából állítunk elő egy nevet.</translation>
     </message>
     <message>
         <source>This command extracts the public key part from the private key &lt;KEY&gt; and saves it as the corresponding public key. When setting up another master computer, it is therefore sufficient to transfer the private key only. The public key can then be extracted.</source>
-        <translation>Ez a parancs kicsomagolja a nyilvános kulcsrészt &lt;KEY&gt; privát kulcsból és a megfelelő nyilvános kulcsként menti. Amikor egy másik mesterszámítógépet állítasz be, elegendő csak a privát kulcsot átmásolni. A publikus kulcs ebből már előállítható.</translation>
+        <translation>Ez a parancs kicsomagolja a nyilvános kulcsrészt &lt;KULCS&gt; privát kulcsból és a megfelelő nyilvános kulcsként menti. Amikor egy másik mesterszámítógépet állítasz be, elegendő csak a privát kulcsot átmásolni. A publikus kulcs ebből már előállítható.</translation>
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>Ez a parancs importálja &lt;KEY&gt; hitelesítési kulcsot &lt;FILE&gt; fájlból. Ha &lt;FILE&gt; nincs megadva, akkor &lt;KEY&gt; nevéből és típusából állítunk elő egy nevet.</translation>
+        <translation>Ez a parancs importálja &lt;KULCS&gt; hitelesítési kulcsot &lt;FÁJL&gt; fájlból. Ha &lt;FÁJL&gt; nincs megadva, akkor &lt;KULCS&gt; nevéből és típusából állítunk elő egy nevet.</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
@@ -634,7 +634,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>This command adjusts file access permissions to &lt;KEY&gt; such that only the user group &lt;ACCESS GROUP&gt; has read access to it.</source>
-        <translation>Ez a parancs beállítja a fájlhozzáférési jogosultságot&lt;KEY&gt;értékre, így csak&lt;ACCESS GROUP&gt;felhasználói csoportnak van olvasási hozzáférése a fájlhoz. </translation>
+        <translation>Ez a parancs úgy állítja be a(z) &lt;KULCS&gt; fájlhozzáférési jogosultságait, hogy csak a(z) &lt;HOZZÁFÉRÉSI CSOPORT&gt; felhasználói csoportnak legyen olvasási hozzáférése hozzá.</translation>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
@@ -688,7 +688,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Builtin directory</source>
-        <translation>Beépített mappa</translation>
+        <translation>Beépített címtár</translation>
     </message>
     <message>
         <source>Computers</source>
@@ -727,6 +727,14 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Fizikai cím</translation>
     </message>
     <message>
+        <source>DNS name</source>
+        <translation>DNS-név</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s DNS name verifies its identity when the host address is an IP address (connection security).</source>
+        <translation>A számítógép DNS-neve igazolja a számítógép identitását, ha a kiszolgáló címe IP-cím (kapcsolatbiztonság).</translation>
+    </message>
+    <message>
         <source>Add new location</source>
         <translation>Új helyszín hozzáadása</translation>
     </message>
@@ -754,6 +762,14 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <source>New computer</source>
         <translation>Új számítógép</translation>
     </message>
+    <message>
+        <source>Invalid DNS name</source>
+        <translation>Érvénytelen DNS-név</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; nem DNS-név (IP-címek és helyettesítő karakterek nem engedélyezettek).</translation>
+    </message>
 </context>
 <context>
     <name>BuiltinDirectoryPlugin</name>
@@ -771,7 +787,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Dump all or individual locations and computers</source>
-        <translation>Az összes vagy néhány helyszín és számítógép mentése </translation>
+        <translation>Az összes vagy néhány helyszín és számítógép mentése</translation>
     </message>
     <message>
         <source>List all locations and computers</source>
@@ -847,7 +863,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>HOST ADDRESS</source>
-        <translation>HOST ADDRESS</translation>
+        <translation>KISZOLGÁLÓCÍM</translation>
     </message>
     <message>
         <source>MAC ADDRESS</source>
@@ -858,8 +874,16 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>SZÜLŐ</translation>
     </message>
     <message>
+        <source>DNS NAME</source>
+        <translation>DNS-NÉV</translation>
+    </message>
+    <message>
         <source>Adds an object where %1 can be one of &quot;%2&quot; or &quot;%3&quot;. %4 can be specified by name or UUID.</source>
         <translation>Egy objektumot ad hozzá, ahol %1 &quot;%2&quot; vagy &quot;%3&quot; egyike lehet. %4 értékét név vagy UUID határozhatja meg.</translation>
+    </message>
+    <message>
+        <source>%1 is the computer&apos;s DNS name, which verifies its identity when %2 is an IP address (connection security).</source>
+        <translation>%1 a számítógép DNS-neve, amely igazolja a számítógép identitását, ha %2 IP-cím (kapcsolatbiztonság).</translation>
     </message>
     <message>
         <source>Add a room</source>
@@ -875,7 +899,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Removes the specified object from the directory. %1 can be specified by name or UUID. Removing a location will also remove all related computers.</source>
-        <translation>Eltávolítja a meghatározott objektumot a mappából. %1 értékét a név vagy az UUID határozhatja meg. Egy helyszín eltávolítása a hozzá tartozó összes számítógépet is eltávolítja.</translation>
+        <translation>Eltávolítja a meghatározott objektumot a címtárból. %1 értékét a név vagy az UUID határozhatja meg. Egy helyszín eltávolítása a hozzá tartozó összes számítógépet is eltávolítja.</translation>
     </message>
     <message>
         <source>Remove a computer by name</source>
@@ -888,6 +912,10 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
         <translation>A megadott parancs nem létezik vagy nincs hozzá segítség.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; nem DNS-név (IP-címek és helyettesítő karakterek nem engedélyezettek).</translation>
     </message>
     <message>
         <source>Invalid type specified. Valid values are &quot;%1&quot; or &quot;%2&quot;.</source>
@@ -916,6 +944,10 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>MAC address</source>
         <translation>Fizikai cím</translation>
+    </message>
+    <message>
+        <source>DNS name</source>
+        <translation>DNS-név</translation>
     </message>
     <message>
         <source>Specified object not found.</source>
@@ -970,8 +1002,12 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>%1. sor feldolgozásakor hiba keletkezett.</translation>
     </message>
     <message>
+        <source>Ignoring invalid DNS name &quot;%1&quot; of computer &quot;%2&quot;.</source>
+        <translation>&quot;%2&quot; számítógép érvénytelen &quot;%1&quot; DNS-nevének figyelmen kívül hagyása.</translation>
+    </message>
+    <message>
         <source>Network object directory which stores objects in local configuration</source>
-        <translation>Hálózatobjektum-mappa, ami objektumokat tároló a helyi konfigurációban</translation>
+        <translation>Hálózatobjektum-címtár, amely a helyi konfigurációban tárolja az objektumokat</translation>
     </message>
     <message>
         <source>Builtin (computers and locations in local configuration)</source>
@@ -979,7 +1015,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Commands for managing the builtin network object directory</source>
-        <translation>A beépített hálózatobjektum-mappát kezelő parancsok</translation>
+        <translation>A beépített hálózatobjektum-címtárat kezelő parancsok</translation>
     </message>
     <message>
         <source>Location</source>
@@ -991,7 +1027,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Root</source>
-        <translation>Root</translation>
+        <translation>Gyökér</translation>
     </message>
     <message>
         <source>&quot;Room 01&quot;</source>
@@ -1021,6 +1057,352 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
 </context>
 <context>
+    <name>CertificateAuthorityTab</name>
+    <message>
+        <source>The certificate authority can&apos;t be read: %1</source>
+        <translation>A hitelesítésszolgáltató nem olvasható: %1</translation>
+    </message>
+    <message>
+        <source>yes, %1</source>
+        <translation>igen, %1</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>nem</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>nyitva eddig: %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>zárva</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1): no certificates are issued. Restore the CA from its backup.</source>
+        <translation>A CA-kulcs hiányzik, vagy nem egyezik a CA-tanúsítvánnyal (%1): nem adható ki tanúsítvány. Állítsd vissza a hitelesítésszolgáltatót a biztonsági mentéséből.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>A számítógép órája korábbi időt mutat, mint a legutóbb kiadott tanúsítvány: amíg nem javítod, nem adható ki tanúsítvány.</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>A kiadási napló %1 óta hiányos (kiadási napló nélkül visszaállítva).</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Kiszolgáló visszavonása és alaphelyzetbe állítása…</translation>
+    </message>
+    <message>
+        <source>Acknowledge…</source>
+        <translation>Nyugtázás…</translation>
+    </message>
+    <message>
+        <source>Acknowledge key-theft alarm</source>
+        <translation>Kulcslopási riasztás nyugtázása</translation>
+    </message>
+    <message>
+        <source>Acknowledge the alarm for the replaced certificate %1? Do this only after checking the computer, e.g. if it is known to have lost the answer of a renewal, or after revoking and resetting it. A further renewal with this key raises the alarm again.</source>
+        <translation>Nyugtázod a lecserélt %1 tanúsítványhoz tartozó riasztást? Csak a számítógép ellenőrzése után tedd meg, pl. ha ismert, hogy elveszítette egy megújítás válaszát, vagy miután visszavontad és alaphelyzetbe állítottad. Ezzel a kulccsal végzett további megújítás ismét kiváltja a riasztást.</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Kiszolgáló visszavonása és alaphelyzetbe állítása</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and the replaced certificate %2, and pre-approve the next request of %3? Check the computer first, then reinstall Veyon on it or let it request a new certificate. The alarm is acknowledged afterwards.</source>
+        <translation>Visszavonod %1 összes tanúsítványát és a lecserélt %2 tanúsítványt, és előre jóváhagyod %3 következő kérelmét? Előbb ellenőrizd a számítógépet, majd telepítsd újra rajta a Veyont, vagy hagyd, hogy új tanúsítványt kérjen. A riasztás ezután nyugtázásra kerül.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Tanúsítványok visszavonva</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Visszavonva: %1. A TLS/RevokedSerials mentésre került. Terjeszd a frissített konfigurációt (exportálás), hogy a többi számítógépen futó Veyon Master elutasítsa a tanúsítványt.</translation>
+    </message>
+    <message>
+        <source>One computer, usually the computer of the administrator or a teacher, issues certificates for all Veyon computers. With these certificates Veyon Master verifies that it is connected to the right computer, and logon passwords are only sent to verified computers.
+
+The trust setup creates the certificate authority (CA) on this computer, a backup of its key and a trust bundle for the other computers.</source>
+        <translation>Egy számítógép – általában a rendszergazda vagy egy tanár számítógépe – adja ki a tanúsítványokat az összes Veyon-számítógép számára. Ezekkel a tanúsítványokkal a Veyon Master ellenőrzi, hogy a megfelelő számítógéphez csatlakozik, és a bejelentkezési jelszavak csak ellenőrzött számítógépekre kerülnek elküldésre.
+
+A bizalom beállítása létrehozza ezen a számítógépen a hitelesítésszolgáltatót (CA), a kulcsának biztonsági mentését és egy bizalmi csomagot a többi számítógép számára.</translation>
+    </message>
+    <message>
+        <source>This computer trusts an existing certificate authority (%1); set up a new one only if you want to replace it.</source>
+        <translation>Ez a számítógép egy meglévő hitelesítésszolgáltatóban (%1) bízik meg; csak akkor állíts be újat, ha le szeretnéd cserélni.</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust…</source>
+        <translation>Tantermi bizalom beállítása…</translation>
+    </message>
+    <message>
+        <source>This build of Veyon contains no enrollment server and therefore cannot act as certificate authority.</source>
+        <translation>A Veyon ezen buildje nem tartalmaz regisztrációs szervert, ezért nem működhet hitelesítésszolgáltatóként.</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to set up a certificate authority.</source>
+        <translation>A hitelesítésszolgáltató beállításához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup…</source>
+        <translation>Hitelesítésszolgáltató visszaállítása biztonsági mentésből…</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Hitelesítésszolgáltató ezen a számítógépen</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Tárgy</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256)</source>
+        <translation>Kulcs ujjlenyomata (SHA-256)</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Érvényes eddig</translation>
+    </message>
+    <message>
+        <source>Backup verified</source>
+        <translation>Biztonsági mentés ellenőrizve</translation>
+    </message>
+    <message>
+        <source>Export CA key backup…</source>
+        <translation>CA-kulcs biztonsági mentésének exportálása…</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Bizalmi csomag exportálása…</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Regisztráció</translation>
+    </message>
+    <message>
+        <source>Enrollment window</source>
+        <translation>Regisztrációs időablak</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> óra</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Megnyitás</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Bezárás</translation>
+    </message>
+    <message>
+        <source>Open for</source>
+        <translation>Nyitva tartás időtartama</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Automatikus</translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation>Jóváhagyás</translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation>Zárva</translation>
+    </message>
+    <message>
+        <source>Policy</source>
+        <translation>Házirend</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens…</source>
+        <translation>Összes regisztrációs token visszavonása…</translation>
+    </message>
+    <message>
+        <source>Advanced enrollment settings</source>
+        <translation>Haladó regisztrációs beállítások</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> nap</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>mDNS-nevek (.local) elfogadása</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Fordított DNS-nevek elfogadása</translation>
+    </message>
+    <message>
+        <source>Suggest the source address for unknown computers</source>
+        <translation>Forráscím javaslata ismeretlen számítógépekhez</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>A helyi hálózat bármely eszköze válaszolhat ezekre a lekérdezésekre. Használd a Jóváhagyás házirendet.</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Tanúsítvány érvényessége</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Megújítás a lejárat előtt</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup</source>
+        <translation>Hitelesítésszolgáltató visszaállítása biztonsági mentésből</translation>
+    </message>
+    <message>
+        <source>Makes this computer the certificate authority again, e.g. after a reinstallation or on a new computer. Use a backup written by the trust setup or by &quot;Export CA key backup&quot; and its passphrase.</source>
+        <translation>Ezt a számítógépet ismét hitelesítésszolgáltatóvá teszi, pl. újratelepítés után vagy egy új számítógépen. Használj a bizalom beállítása vagy a &quot;CA-kulcs biztonsági mentésének exportálása&quot; által írt biztonsági mentést és annak jelmondatát.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Tallózás…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>Biztonsági mentés fájlja</translation>
+    </message>
+    <message>
+        <source>Passphrase</source>
+        <translation>Jelmondat</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Visszaállítás</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>CA-kulcs biztonsági mentései (*.json);;Minden fájl (*)</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored.</source>
+        <translation>A hitelesítésszolgáltató visszaállításra került.</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>A biztonsági mentés nem tartalmaz kiadási naplót: a korábbi tanúsítványok megújításához jóváhagyás szükséges.</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1
+If this computer has a new name or address, change it (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) and distribute a new trust bundle.</source>
+        <translation>Regisztrációs cím: %1
+Ha ennek a számítógépnek új neve vagy címe van, módosítsd (&quot;veyon-cli config set TLS/Enrollment/Url&quot;), és terjessz egy új bizalmi csomagot.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>A konfiguráció nem menthető: %1</translation>
+    </message>
+    <message>
+        <source>Export CA key backup</source>
+        <translation>CA-kulcs biztonsági mentésének exportálása</translation>
+    </message>
+    <message>
+        <source>The backup contains the key of the certificate authority, encrypted with the passphrase. Keep the file and the passphrase in a safe place, e.g. on a USB stick in a locked drawer.</source>
+        <translation>A biztonsági mentés a hitelesítésszolgáltató kulcsát tartalmazza, a jelmondattal titkosítva. A fájlt és a jelmondatot biztonságos helyen őrizd, pl. egy USB-kulcson egy zárt fiókban.</translation>
+    </message>
+    <message>
+        <source>Include the issue log (the list of issued certificates)</source>
+        <translation>Kiadási napló hozzáadása (a kiadott tanúsítványok listája)</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>A(z) %1 biztonsági mentés kiírásra és ellenőrzésre került.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Bizalmi csomag exportálása</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first: the trust bundle is valid for enrollment while the window is open.</source>
+        <translation>A regisztrációs időablak zárva van. Előbb nyisd meg: a bizalmi csomag addig érvényes regisztrációhoz, amíg az időablak nyitva van.</translation>
+    </message>
+    <message>
+        <source>Should the trust bundle also set the TLS modes of this computer on the other computers?
+
+Incoming connections: %1
+Outgoing connections: %2</source>
+        <translation>A bizalmi csomag a többi számítógépen is beállítsa ennek a számítógépnek a TLS-módjait?
+
+Bejövő kapcsolatok: %1
+Kimenő kapcsolatok: %2</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Bizalmi csomagok (*.json);;Minden fájl (*)</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.
+
+It contains the enrollment token: distribute it through a channel students can&apos;t read (configurator import, &quot;veyon-cli tls bundle import&quot;, software distribution).</source>
+        <translation>A(z) %1 bizalmi csomag kiírásra került. Regisztrációhoz eddig érvényes: %2.
+
+Tartalmazza a regisztrációs tokent: olyan csatornán terjeszd, amelyet a tanulók nem tudnak olvasni (importálás a konfigurátorban, &quot;veyon-cli tls bundle import&quot;, szoftvertelepítő rendszer).</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1. Trust bundles exported earlier are no longer valid for enrollment. Export a new trust bundle now?</source>
+        <translation>A regisztrációs időablak nyitva van eddig: %1. A korábban exportált bizalmi csomagok már nem érvényesek regisztrációhoz. Exportálsz most egy új bizalmi csomagot?</translation>
+    </message>
+    <message>
+        <source>Enrollment policy</source>
+        <translation>Regisztrációs házirend</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Összes regisztrációs token visszavonása</translation>
+    </message>
+    <message>
+        <source>All trust bundles exported so far can no longer be used to request certificates. Computers with certificates are not affected. Continue?</source>
+        <translation>Az eddig exportált bizalmi csomagok egyike sem használható többé tanúsítványok kérésére. A tanúsítvánnyal rendelkező számítógépeket ez nem érinti. Folytatod?</translation>
+    </message>
+    <message>
+        <source>All enrollment tokens have been revoked. Export a new trust bundle for computers that still need a certificate.</source>
+        <translation>Az összes regisztrációs token visszavonásra került. Exportálj új bizalmi csomagot azoknak a számítógépeknek, amelyeknek még szükségük van tanúsítványra.</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerControlServer</name>
+    <message>
+        <source>Authentication error</source>
+        <translation>Hitelesítési hiba</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
+        <translation>&quot;%1&quot; felhasználó &quot;%2&quot; kiszolgálóról megpróbálta elérni ezt a számítógépet, de nem sikerült hitelesítenie magát.</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Távoli elérés</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
+        <translation>&quot;%1&quot; felhasználó &quot;%2&quot; kiszolgálóról éppen hozzáfér ehhez a számítógéphez.</translation>
+    </message>
+    <message>
+        <source>Access control error</source>
+        <translation>Hozzáférés-vezérlési hiba</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
+        <translation>&quot;%1&quot; felhasználó &quot;%2&quot; kiszolgálóról megpróbálta elérni ezt a számítógépet, de a hozzáférés-vezérlési beállítások miatt letiltottuk.</translation>
+    </message>
+    <message>
+        <source>Veyon Service %1 at %2:%3</source>
+        <translation>Veyon szolgáltatás %1 – %2:%3</translation>
+    </message>
+    <message>
+        <source>Active connections:</source>
+        <translation>Aktív kapcsolatok:</translation>
+    </message>
+</context>
+<context>
     <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
@@ -1032,7 +1414,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Active features: %1</source>
-        <translation>Aktív szolgáltatások: %1</translation>
+        <translation>Aktív funkciók: %1</translation>
     </message>
     <message>
         <source>[no user]</source>
@@ -1092,41 +1474,6 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
 </context>
 <context>
-    <name>ComputerControlServer</name>
-    <message>
-        <source>Authentication error</source>
-        <translation>Hitelesítési hiba</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
-        <translation>&quot;%1%&quot; felhasználó &quot;%2&quot; kiszolgálóról megpróbálta eléri ezt a számítógépet, de nem sikerült hitelesítenie magát.</translation>
-    </message>
-    <message>
-        <source>Remote access</source>
-        <translation>Távoli elérés</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
-        <translation>&quot;%1&quot; felhasználó &quot;%2&quot; kiszolgálóról éppen most eléri ezt a számítógépet.</translation>
-    </message>
-    <message>
-        <source>Access control error</source>
-        <translation>Hozzáférés-vezérlési hiba</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
-        <translation>&quot;%1%&quot; felhasználó &quot;%2&quot; kiszolgálóról megpróbálta eléri ezt a számítógépet, de letiltottuk hozzáférés-hitelesítési beállítások miatt.</translation>
-    </message>
-    <message>
-        <source>Veyon Service %1 at %2:%3</source>
-        <translation>%1 Veyon szolgáltatás: 2%:%3</translation>
-    </message>
-    <message>
-        <source>Active connections:</source>
-        <translation>Aktív kapcsolatok</translation>
-    </message>
-</context>
-<context>
     <name>ComputerManager</name>
     <message>
         <source>User</source>
@@ -1138,11 +1485,11 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Missing network object directory plugin</source>
-        <translation>Hiányzik a hálózatobjektummappa-bővítmény</translation>
+        <translation>Hiányzik a hálózatobjektumcímtár-bővítmény</translation>
     </message>
     <message>
         <source>No default network object directory plugin was found. Please check your installation or configure a different network object directory backend via Veyon Configurator.</source>
-        <translation>Nem található alapértelmezett hálózati objektumkönyvtár bővítmény. Kérjük, ellenőrizd a telepítést, vagy konfigurálj egy másik hálózati objektumkönyvtár-háttérprogramot a Veyon Konfigurátor segítségével.</translation>
+        <translation>Nem található alapértelmezett hálózatobjektumcímtár-bővítmény. Kérjük, ellenőrizd a telepítést, vagy konfigurálj egy másik hálózatobjektumcímtár-háttérrendszert a Veyon Konfigurátor segítségével.</translation>
     </message>
     <message>
         <source>Computer name;Hostname;User</source>
@@ -1162,7 +1509,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>The location of this computer could not be determined. This indicates a problem with the system configuration. No locations and computers will be displayed in the &quot;Locations &amp; computers&quot; panel.</source>
-        <translation>A számítógép helyét nem sikerült meghatározni. Ez a rendszerkonfiguráció problémájára utal. A &quot;Helyek és számítógépek&quot; panelen nem jelennek meg helyek és számítógépek.</translation>
+        <translation>A számítógép helyszínét nem sikerült meghatározni. Ez a rendszerkonfiguráció problémájára utal. A &quot;Helyszínek és számítógépek&quot; panelen nem jelennek meg helyszínek és számítógépek.</translation>
     </message>
     <message>
         <source>Unknown location</source>
@@ -1172,12 +1519,16 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
 <context>
     <name>ComputerSelectPanel</name>
     <message>
+        <source>Retry</source>
+        <translation>Újra</translation>
+    </message>
+    <message>
         <source>Search computers</source>
         <translation>Számítógépek keresése</translation>
     </message>
     <message>
         <source>Add location</source>
-        <translation>Helyszín hozzáadása:</translation>
+        <translation>Helyszín hozzáadása</translation>
     </message>
     <message>
         <source>Save computer/user list</source>
@@ -1203,20 +1554,24 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
 <context>
     <name>ConfigCommands</name>
     <message>
-        <source>Clear system-wide Veyon configuration</source>
-        <translation>Az egész rendszerre kiterjedő Veyon konfiguráció törlése</translation>
-    </message>
-    <message>
         <source>List all configuration keys and values</source>
         <translation>Összes konfigurációs kulcs és és értékének felsorolása</translation>
     </message>
     <message>
-        <source>Import configuration from given file</source>
-        <translation>Konfiguráció importálása adott fájlból</translation>
+        <source>Clear system-wide Veyon configuration and all stored secrets except host keys, CA keys and the pre-migration backup</source>
+        <translation>A rendszerszintű Veyon-konfiguráció és az összes tárolt titkos adat törlése, kivéve a kiszolgálókulcsokat, a CA-kulcsokat és a migráció előtti biztonsági mentést</translation>
     </message>
     <message>
-        <source>Export configuration to given file</source>
-        <translation>Konfiguráció exportálása adott fájlba</translation>
+        <source>Import configuration from given file (secrets with --include-secrets [--passphrase-file FILE])</source>
+        <translation>Konfiguráció importálása a megadott fájlból (titkos adatok: --include-secrets [--passphrase-file FÁJL])</translation>
+    </message>
+    <message>
+        <source>Export configuration to given file (secrets with --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</source>
+        <translation>Konfiguráció exportálása a megadott fájlba (titkos adatok: --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FÁJL])</translation>
+    </message>
+    <message>
+        <source>Export the configuration saved before the migration of legacy passwords (for downgrades, contains these passwords)</source>
+        <translation>A régi jelszavak migrációja előtt mentett konfiguráció exportálása (visszaálláshoz régebbi verzióra; ezeket a jelszavakat tartalmazza)</translation>
     </message>
     <message>
         <source>Read and output configuration value for given key</source>
@@ -1235,12 +1590,64 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>A program és bővítmények frissítése és konfigurációjuk mentése</translation>
     </message>
     <message>
+        <source>Could not remove secret %1.</source>
+        <translation>A(z) %1 titkos adat nem távolítható el.</translation>
+    </message>
+    <message>
+        <source>Removed secrets: %1</source>
+        <translation>Eltávolított titkos adatok: %1</translation>
+    </message>
+    <message>
+        <source>The pre-migration configuration backup (secret %1) has been kept for a downgrade to Veyon 4.11. It is not a configuration property and can&apos;t be removed with &apos;config unset&apos;. If it is no longer needed, save it with &apos;config export-premigration&apos; if desired and delete it from the secret storage manually.</source>
+        <translation>A migráció előtti konfigurációs biztonsági mentés (%1 titkos adat) megmaradt a Veyon 4.11-re való visszaálláshoz. Ez nem konfigurációs tulajdonság, ezért nem távolítható el a &apos;config unset&apos; paranccsal. Ha már nincs rá szükség, igény szerint mentsd el a &apos;config export-premigration&apos; paranccsal, és töröld kézzel a titoktárolóból.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>A tárolt titkos adatok nem kerültek eltávolításra (rendszergazdai jogosultság szükséges).</translation>
+    </message>
+    <message>
         <source>Please specify an existing configuration file to import.</source>
         <translation>Létező konfigurációs fájlt adj meg importáláshoz.</translation>
     </message>
     <message>
         <source>Configuration file is not readable!</source>
         <translation>Konfigurációs fájl nem olvasható!</translation>
+    </message>
+    <message>
+        <source>Could not read the configuration file.</source>
+        <translation>A konfigurációs fájl nem olvasható.</translation>
+    </message>
+    <message>
+        <source>The configuration file is invalid.</source>
+        <translation>A konfigurációs fájl érvénytelen.</translation>
+    </message>
+    <message>
+        <source>Ignoring the encrypted secrets of the configuration file (use %1 to import them).</source>
+        <translation>A konfigurációs fájl titkosított titkos adatainak figyelmen kívül hagyása (importálásukhoz használd ezt: %1).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains no secrets.</source>
+        <translation>A konfigurációs fájl nem tartalmaz titkos adatokat.</translation>
+    </message>
+    <message>
+        <source>The configuration file contains legacy encrypted passwords. Importing it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>A konfigurációs fájl régi, titkosított jelszavakat tartalmaz. Importálásához rendszergazdai jogosultság szükséges, hogy ezek áthelyezhetők legyenek a biztonságos titoktárolóba.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>A következő tárolt titkos adatok lecserélésre kerültek az importált értékekre: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the configuration file.</source>
+        <translation>A konfigurációs fájl régi, titkosított jelszavai nem migrálhatók.</translation>
+    </message>
+    <message>
+        <source>Could not store secret %1.</source>
+        <translation>A(z) %1 titkos adat nem tárolható.</translation>
+    </message>
+    <message>
+        <source>The configuration references secrets that are not stored: %1 - import them with %2 or set them with &apos;config set&apos;</source>
+        <translation>A konfiguráció olyan titkos adatokra hivatkozik, amelyek nincsenek tárolva: %1 – importáld őket ezzel: %2, vagy állítsd be őket a &apos;config set&apos; paranccsal</translation>
     </message>
     <message>
         <source>Please specify a valid filename for the configuration export.</source>
@@ -1255,6 +1662,26 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Kimeneti mappa nem írható!</translation>
     </message>
     <message>
+        <source>Legacy encrypted passwords have not been exported. Run Veyon with administrator privileges once to move them to the secure secret storage.</source>
+        <translation>A régi, titkosított jelszavak nem kerültek exportálásra. Futtasd egyszer a Veyont rendszergazdai jogosultsággal, hogy áthelyezze őket a biztonságos titoktárolóba.</translation>
+    </message>
+    <message>
+        <source>Could not write the configuration file: %1</source>
+        <translation>A konfigurációs fájl nem írható: %1</translation>
+    </message>
+    <message>
+        <source>Exporting the pre-migration configuration requires administrator privileges.</source>
+        <translation>A migráció előtti konfiguráció exportálásához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>No configuration has been saved before a migration of legacy passwords.</source>
+        <translation>A régi jelszavak migrációja előtt nem került mentésre konfiguráció.</translation>
+    </message>
+    <message>
+        <source>The file contains the legacy encrypted passwords - delete it after restoring.</source>
+        <translation>A fájl a régi, titkosított jelszavakat tartalmazza – a visszaállítás után töröld.</translation>
+    </message>
+    <message>
         <source>Please specify a valid key.</source>
         <translation>Valós kulcsot adj meg.</translation>
     </message>
@@ -1267,12 +1694,107 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Kérem, valós értéket adj meg.</translation>
     </message>
     <message>
+        <source>The specified key is not a secret property of a loaded plugin.</source>
+        <translation>A megadott kulcs nem egy betöltött bővítmény titkos tulajdonsága.</translation>
+    </message>
+    <message>
+        <source>The specified key is not a secret configuration property. Passwords can&apos;t be stored in the configuration.</source>
+        <translation>A megadott kulcs nem titkos konfigurációs tulajdonság. Jelszavak nem tárolhatók a konfigurációban.</translation>
+    </message>
+    <message>
+        <source>%1 refers to a secret of a plugin which is not loaded. Load the plugin to unset it together with its secret, or remove all secrets with &apos;config clear&apos;.</source>
+        <translation>%1 egy nem betöltött bővítmény titkos adatára hivatkozik. Töltsd be a bővítményt, hogy a titkos adatával együtt törölhesd, vagy távolítsd el az összes titkos adatot a &apos;config clear&apos; paranccsal.</translation>
+    </message>
+    <message>
+        <source>Removing secrets requires administrator privileges.</source>
+        <translation>A titkos adatok eltávolításához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>Argon2id requires OpenSSL 3.2 or newer.</source>
+        <translation>Az Argon2id használatához OpenSSL 3.2 vagy újabb szükséges.</translation>
+    </message>
+    <message>
+        <source>Invalid key derivation function %1 (supported: scrypt, argon2id).</source>
+        <translation>Érvénytelen kulcsszármaztató függvény: %1 (támogatott: scrypt, argon2id).</translation>
+    </message>
+    <message>
+        <source>Invalid argument %1.</source>
+        <translation>Érvénytelen argumentum: %1.</translation>
+    </message>
+    <message>
+        <source>Exporting secrets requires administrator privileges.</source>
+        <translation>A titkos adatok exportálásához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>The secrets of %1 are not exported (no loaded plugin declares them).</source>
+        <translation>%1 titkos adatai nem kerülnek exportálásra (egyetlen betöltött bővítmény sem deklarálja őket).</translation>
+    </message>
+    <message>
+        <source>No secrets are stored.</source>
+        <translation>Nincsenek tárolt titkos adatok.</translation>
+    </message>
+    <message>
+        <source>Could not encrypt the secrets.</source>
+        <translation>A titkos adatok nem titkosíthatók.</translation>
+    </message>
+    <message>
+        <source>Importing secrets requires administrator privileges.</source>
+        <translation>A titkos adatok importálásához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>Could not decrypt the secrets (wrong passphrase or damaged file).</source>
+        <translation>A titkos adatok nem fejthetők vissza (hibás jelmondat vagy sérült fájl).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains an unexpected secret %1 (no loaded plugin declares it).</source>
+        <translation>A konfigurációs fájl egy nem várt titkos adatot tartalmaz: %1 (egyetlen betöltött bővítmény sem deklarálja).</translation>
+    </message>
+    <message>
+        <source>Writing secrets requires administrator privileges.</source>
+        <translation>A titkos adatok írásához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>Value for %1: </source>
+        <translation>%1 értéke: </translation>
+    </message>
+    <message>
+        <source>No value given. Use &quot;config unset&quot; to remove a secret.</source>
+        <translation>Nincs megadva érték. Titkos adat eltávolításához használd a &quot;config unset&quot; parancsot.</translation>
+    </message>
+    <message>
+        <source>Secrets passed on the command line are visible to other processes. Omit the value to enter it interactively or via standard input.</source>
+        <translation>A parancssorban átadott titkos adatokat más folyamatok is láthatják. Hagyd el az értéket, hogy interaktívan vagy a szabványos bemeneten keresztül add meg.</translation>
+    </message>
+    <message>
+        <source>Could not store the secret.</source>
+        <translation>A titkos adat nem tárolható.</translation>
+    </message>
+    <message>
         <source>Configure Veyon at command line</source>
         <translation>Veyon konfigurálása parancssorból</translation>
     </message>
     <message>
         <source>Commands for managing the configuration of Veyon</source>
         <translation>Veyon konfigurálásához parancsok</translation>
+    </message>
+</context>
+<context>
+    <name>Configuration::UiMapping</name>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>rendszergazdai jogosultság szükséges</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nem érhető el</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Ez a titkos tulajdonság nincs regisztrálva a titkos adat kulcsával. A részletekért lásd a naplófájlt.</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>biztonságosan tárolva</translation>
     </message>
 </context>
 <context>
@@ -1287,15 +1809,640 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Worker.</source>
-        <translation>Nem sikerült konfigurálni a Veyon worker tűzfalkonfigurációját.</translation>
+        <translation>Nem sikerült konfigurálni a Veyon Worker tűzfalkonfigurációját.</translation>
+    </message>
+    <message>
+        <source>Could not configure the firewall configuration for the Veyon Service.</source>
+        <translation>Nem sikerült konfigurálni a Veyon szolgáltatás tűzfalkonfigurációját.</translation>
     </message>
     <message>
         <source>Could not apply platform-specific configuration settings.</source>
         <translation>A platformfüggő konfigurációs beállítások nem alkalmazhatóak.</translation>
     </message>
     <message>
+        <source>A central directory broker (DirectoryBroker/Host &quot;%1&quot;) is not supported by this version. Please use localhost.</source>
+        <translation>Ez a verzió nem támogatja a központi címtárközvetítőt (DirectoryBroker/Host &quot;%1&quot;). Használd a localhost értéket.</translation>
+    </message>
+    <message>
         <source>Configuration is not writable. Please check your permissions!</source>
-        <translation>A konfiguráció nem írható. Kérem, ellenőrizd a jogosultságaidat. </translation>
+        <translation>A konfiguráció nem írható. Kérem, ellenőrizd a jogosultságaidat.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityInfoBar</name>
+    <message>
+        <source>Set up…</source>
+        <translation>Beállítás…</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Most nem</translation>
+    </message>
+    <message>
+        <source>Connection security is not set up. Veyon connections are not protected against eavesdropping and fake computers.</source>
+        <translation>A kapcsolatbiztonság nincs beállítva. A Veyon-kapcsolatok nem védettek a lehallgatás és a hamis számítógépek ellen.</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers whose identity has not been verified until the setup is done.</source>
+        <translation>Amíg a beállítás nem készül el, a bejelentkezési jelszavak olyan számítógépekre is elküldésre kerülnek, amelyek identitása nincs ellenőrizve.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityPage</name>
+    <message>
+        <source>Connection security</source>
+        <translation>Kapcsolatbiztonság</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to change connection security settings.</source>
+        <translation>A kapcsolatbiztonsági beállítások módosításához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Állapot</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Ez a számítógép</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Kiszolgálótanúsítvány:</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate:</source>
+        <translation>A számítógép tanúsítványa:</translation>
+    </message>
+    <message>
+        <source>Enrollment:</source>
+        <translation>Regisztráció:</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Kapcsolatok</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Bejövő kapcsolatok:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Kimenő kapcsolatok:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Bizalmi horgonyok:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Rögzített szerverkulcsok:</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Hitelesítésszolgáltató</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Ellenőrzés</translation>
+    </message>
+    <message>
+        <source>Import trust bundle…</source>
+        <translation>Bizalmi csomag importálása…</translation>
+    </message>
+    <message>
+        <source>Request or renew the certificate of this computer now</source>
+        <translation>A számítógép tanúsítványának igénylése vagy megújítása most</translation>
+    </message>
+    <message>
+        <source>Enroll now</source>
+        <translation>Regisztráció most</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
+        <source>Incoming connections (this computer):</source>
+        <translation>Bejövő kapcsolatok (ez a számítógép):</translation>
+    </message>
+    <message>
+        <source>Outgoing connections (Veyon Master):</source>
+        <translation>Kimenő kapcsolatok (Veyon Master):</translation>
+    </message>
+    <message>
+        <source>Send logon passwords to computers without verified identity:</source>
+        <translation>Bejelentkezési jelszavak küldése nem ellenőrzött identitású számítógépekre:</translation>
+    </message>
+    <message>
+        <source>Passwords can be intercepted by a fake computer on the network.</source>
+        <translation>A jelszavakat egy hálózaton lévő hamis számítógép elfoghatja.</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)…</source>
+        <translation>Szigorítás (ellenőrzött TLS megkövetelése)…</translation>
+    </message>
+    <message>
+        <source>Pinned server keys</source>
+        <translation>Rögzített szerverkulcsok</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Számítógép</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Ujjlenyomat</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Állapot</translation>
+    </message>
+    <message>
+        <source>Collect from computers…</source>
+        <translation>Begyűjtés a számítógépekről…</translation>
+    </message>
+    <message>
+        <source>Add from certificate file…</source>
+        <translation>Hozzáadás tanúsítványfájlból…</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Hozzáadás…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eltávolítás</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>A rögzített kulcs csak ennél a számítógépnél megbízható; a visszavonásához távolítsd el a bejegyzést.</translation>
+    </message>
+    <message>
+        <source>Revoked certificates</source>
+        <translation>Visszavont tanúsítványok</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>Importálás…</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Haladó</translation>
+    </message>
+    <message>
+        <source>Connecting by IP address:</source>
+        <translation>Csatlakozás IP-cím alapján:</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>A fájl túl nagy.</translation>
+    </message>
+    <message>
+        <source>Apply pending changes</source>
+        <translation>Függőben lévő módosítások alkalmazása</translation>
+    </message>
+    <message>
+        <source>This saves the configuration. There are changes that haven&apos;t been applied yet. Apply them first?</source>
+        <translation>Ez menti a konfigurációt. Vannak még nem alkalmazott módosítások. Előbb alkalmazod őket?</translation>
+    </message>
+    <message>
+        <source>The Veyon Service is requesting this computer&apos;s certificate right now. Please try again in a minute.</source>
+        <translation>A Veyon szolgáltatás éppen most kéri le a számítógép tanúsítványát. Próbáld újra egy perc múlva.</translation>
+    </message>
+    <message>
+        <source>This installation of Veyon can&apos;t act as certificate authority. Set up the certificate authority on another computer and import its trust bundle on the Status tab.</source>
+        <translation>A Veyon ezen telepítése nem működhet hitelesítésszolgáltatóként. Állítsd be a hitelesítésszolgáltatót egy másik számítógépen, és importáld annak bizalmi csomagját az Állapot lapon.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Megjelenítés</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Kikapcsolva</translation>
+    </message>
+    <message>
+        <source>Optional – accept TLS and unencrypted</source>
+        <translation>Opcionális – TLS és titkosítatlan elfogadása</translation>
+    </message>
+    <message>
+        <source>Required – TLS only</source>
+        <translation>Kötelező – csak TLS</translation>
+    </message>
+    <message>
+        <source>TLS (default)</source>
+        <translation>TLS (alapértelmezett)</translation>
+    </message>
+    <message>
+        <source>Required – verified TLS only</source>
+        <translation>Kötelező – csak ellenőrzött TLS</translation>
+    </message>
+    <message>
+        <source>Automatic – until connection security is set up</source>
+        <translation>Automatikus – amíg a kapcsolatbiztonság nincs beállítva</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Soha</translation>
+    </message>
+    <message>
+        <source>Always (insecure)</source>
+        <translation>Mindig (nem biztonságos)</translation>
+    </message>
+    <message>
+        <source>Require IP address in certificate</source>
+        <translation>IP-cím megkövetelése a tanúsítványban</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the host name from the directory</source>
+        <translation>A címtárban szereplő kiszolgálónév tanúsítványának elfogadása</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the reverse DNS name (insecure in networks without DNS)</source>
+        <translation>A fordított DNS-név tanúsítványának elfogadása (DNS nélküli hálózatokban nem biztonságos)</translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation>érvényes</translation>
+    </message>
+    <message>
+        <source>ignored: no computer</source>
+        <translation>figyelmen kívül hagyva: nincs számítógép</translation>
+    </message>
+    <message>
+        <source>ignored: invalid entry</source>
+        <translation>figyelmen kívül hagyva: érvénytelen bejegyzés</translation>
+    </message>
+    <message>
+        <source>%1 (invalid)</source>
+        <translation>%1 (érvénytelen)</translation>
+    </message>
+    <message>
+        <source>Connection security check</source>
+        <translation>Kapcsolatbiztonság ellenőrzése</translation>
+    </message>
+    <message>
+        <source>Import trust bundle</source>
+        <translation>Bizalmi csomag importálása</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Bizalmi csomagok (*.json);;Minden fájl (*)</translation>
+    </message>
+    <message>
+        <source>Could not read the file %1: %2</source>
+        <translation>A(z) %1 fájl nem olvasható: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 is not a valid trust bundle.</source>
+        <translation>A(z) %1 fájl nem érvényes bizalmi csomag.</translation>
+    </message>
+    <message>
+        <source>%1
+Key fingerprint (SHA-256): %2</source>
+        <translation>%1
+Kulcs ujjlenyomata (SHA-256): %2</translation>
+    </message>
+    <message>
+        <source>Do you want to trust the following certificate authority? Please compare the fingerprint with the one shown on the CA host.</source>
+        <translation>Megbízol a következő hitelesítésszolgáltatóban? Hasonlítsd össze az ujjlenyomatot a CA-kiszolgálón megjelenítettel.</translation>
+    </message>
+    <message>
+        <source>Incoming connections: %1</source>
+        <translation>Bejövő kapcsolatok: %1</translation>
+    </message>
+    <message>
+        <source>less secure than the current setting (%1)</source>
+        <translation>kevésbé biztonságos, mint a jelenlegi beállítás (%1)</translation>
+    </message>
+    <message>
+        <source>Outgoing connections: %1</source>
+        <translation>Kimenő kapcsolatok: %1</translation>
+    </message>
+    <message>
+        <source>The bundle also changes the TLS modes of this computer:</source>
+        <translation>A csomag ennek a számítógépnek a TLS-módjait is módosítja:</translation>
+    </message>
+    <message>
+        <source>This computer will request a certificate from the enrollment service %1.</source>
+        <translation>Ez a számítógép tanúsítványt fog kérni a(z) %1 regisztrációs szolgáltatástól.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>A regisztrációs token nem menthető a biztonságos titoktárolóba. A részletekért nézd meg a naplófájlt.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it.</source>
+        <translation>A bizalmi csomag importálásra került. A mentéséhez alkalmazd a konfigurációt.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it. This computer then requests its certificate; the progress is shown on the Status tab.</source>
+        <translation>A bizalmi csomag importálásra került. A mentéséhez alkalmazd a konfigurációt. Ezután ez a számítógép kéri a tanúsítványát; a folyamat az Állapot lapon látható.</translation>
+    </message>
+    <message>
+        <source>Add from certificate file</source>
+        <translation>Hozzáadás tanúsítványfájlból</translation>
+    </message>
+    <message>
+        <source>Certificates (*.pem *.crt *.cer *.der);;All files (*)</source>
+        <translation>Tanúsítványok (*.pem *.crt *.cer *.der);;Minden fájl (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain a valid certificate.</source>
+        <translation>A(z) %1 fájl nem tartalmaz érvényes tanúsítványt.</translation>
+    </message>
+    <message>
+        <source>The certificate in the file %1 cannot be pinned (CA certificate or unsupported critical extension).</source>
+        <translation>A(z) %1 fájlban lévő tanúsítvány nem rögzíthető (CA-tanúsítvány vagy nem támogatott kritikus kiterjesztés).</translation>
+    </message>
+    <message>
+        <source>Add pinned server key</source>
+        <translation>Rögzített szerverkulcs hozzáadása</translation>
+    </message>
+    <message>
+        <source>A different key is pinned for %1. Do you want to replace it?</source>
+        <translation>%1 számára egy másik kulcs van rögzítve. Lecseréled?</translation>
+    </message>
+    <message>
+        <source>Import revoked certificates</source>
+        <translation>Visszavont tanúsítványok importálása</translation>
+    </message>
+    <message>
+        <source>Certificates or lists of serial numbers (*.pem *.crt *.cer *.txt);;All files (*)</source>
+        <translation>Tanúsítványok vagy sorozatszámlisták (*.pem *.crt *.cer *.txt);;Minden fájl (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 contains invalid certificates.</source>
+        <translation>A(z) %1 fájl érvénytelen tanúsítványokat tartalmaz.</translation>
+    </message>
+    <message>
+        <source>Line %1 of the file %2 is not a valid serial number.</source>
+        <translation>A(z) %2 fájl %1. sora nem érvényes sorozatszám.</translation>
+    </message>
+    <message>
+        <source>The file contains no new serial numbers.</source>
+        <translation>A fájl nem tartalmaz új sorozatszámokat.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n serial number(s) to the revoked certificates?</source>
+        <translation>
+            <numerusform>Hozzáadsz %n sorozatszámot a visszavont tanúsítványokhoz?</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityStatus</name>
+    <message>
+        <source>File: %1</source>
+        <translation>Fájl: %1</translation>
+    </message>
+    <message>
+        <source>not signed by a trusted CA</source>
+        <translation>nem megbízható hitelesítésszolgáltató írta alá</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>lejárt</translation>
+    </message>
+    <message>
+        <source>expires today</source>
+        <translation>ma lejár</translation>
+    </message>
+    <message numerus="yes">
+        <source>expires in %n day(s)</source>
+        <translation>
+            <numerusform>%n nap múlva lejár</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>valid until %1</source>
+        <translation>érvényes eddig: %1</translation>
+    </message>
+    <message>
+        <source>not configured (file not found)</source>
+        <translation>nincs konfigurálva (a fájl nem található)</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>nincs konfigurálva</translation>
+    </message>
+    <message>
+        <source>host key missing or invalid</source>
+        <translation>a kiszolgálókulcs hiányzik vagy érvénytelen</translation>
+    </message>
+    <message>
+        <source>invalid</source>
+        <translation>érvénytelen</translation>
+    </message>
+    <message>
+        <source>does not match key</source>
+        <translation>nem egyezik a kulccsal</translation>
+    </message>
+    <message>
+        <source>not yet valid</source>
+        <translation>még nem érvényes</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: %1</source>
+        <translation>Kulcs ujjlenyomata: %1</translation>
+    </message>
+    <message>
+        <source>The host key can only be checked with administrator privileges.</source>
+        <translation>A kiszolgálókulcs csak rendszergazdai jogosultsággal ellenőrizhető.</translation>
+    </message>
+    <message>
+        <source>self-signed (created automatically)</source>
+        <translation>önaláírt (automatikusan létrehozva)</translation>
+    </message>
+    <message>
+        <source>self-signed, followed by further or damaged content in the file</source>
+        <translation>önaláírt, a fájlban további vagy sérült tartalom követi</translation>
+    </message>
+    <message>
+        <source>issued by %1</source>
+        <translation>kiállító: %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>nincs</translation>
+    </message>
+    <message>
+        <source>Connections are encrypted but other computers cannot verify this computer until its key is pinned or a certificate authority is set up.</source>
+        <translation>A kapcsolatok titkosítottak, de a többi számítógép nem tudja ellenőrizni ezt a számítógépet, amíg a kulcsa nincs rögzítve, vagy nincs beállítva hitelesítésszolgáltató.</translation>
+    </message>
+    <message>
+        <source>The configured certificate file does not exist. The Veyon Service creates a self-signed certificate there only if the directory and all of its parent directories belong to the system administrator and cannot be modified by other users. Clear the certificate file setting to use the default location %1.</source>
+        <translation>A konfigurált tanúsítványfájl nem létezik. A Veyon szolgáltatás csak akkor hoz létre ott önaláírt tanúsítványt, ha a mappa és az összes szülőmappája a rendszergazdához tartozik, és más felhasználók nem módosíthatják. Az alapértelmezett hely (%1) használatához töröld a tanúsítványfájl beállítását.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service creates a self-signed certificate when it starts.</source>
+        <translation>A Veyon szolgáltatás indításkor önaláírt tanúsítványt hoz létre.</translation>
+    </message>
+    <message>
+        <source>With a certificate authority configured, this computer needs a certificate issued by it. Until then it accepts unencrypted connections only (or none if TLS is required).</source>
+        <translation>Ha hitelesítésszolgáltató van konfigurálva, ennek a számítógépnek egy általa kiadott tanúsítványra van szüksége. Addig csak titkosítatlan kapcsolatokat fogad el (vagy egyet sem, ha TLS kötelező).</translation>
+    </message>
+    <message>
+        <source>The Veyon Service does not replace a certificate file with unexpected content. Remove the file to let the service create a new certificate.</source>
+        <translation>A Veyon szolgáltatás nem cseréli le a nem várt tartalmú tanúsítványfájlt. Távolítsd el a fájlt, hogy a szolgáltatás új tanúsítványt hozhasson létre.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service never replaces a certificate issued by a certificate authority. Enroll this computer again or remove the certificate file to let the service create a self-signed certificate.</source>
+        <translation>A Veyon szolgáltatás soha nem cseréli le a hitelesítésszolgáltató által kiadott tanúsítványt. Regisztráld újra ezt a számítógépet, vagy távolítsd el a tanúsítványfájlt, hogy a szolgáltatás önaláírt tanúsítványt hozhasson létre.</translation>
+    </message>
+    <message>
+        <source>Disabled – this computer accepts unencrypted connections only</source>
+        <translation>Kikapcsolva – ez a számítógép csak titkosítatlan kapcsolatokat fogad el</translation>
+    </message>
+    <message>
+        <source>Optional – this computer accepts TLS and unencrypted connections (e.g. from Veyon 4.11)</source>
+        <translation>Opcionális – ez a számítógép TLS- és titkosítatlan kapcsolatokat is elfogad (pl. Veyon 4.11-től)</translation>
+    </message>
+    <message>
+        <source>Required – this computer accepts TLS connections only</source>
+        <translation>Kötelező – ez a számítógép csak TLS-kapcsolatokat fogad el</translation>
+    </message>
+    <message>
+        <source>invalid value, handled as &quot;Required&quot;</source>
+        <translation>érvénytelen érték, &quot;Kötelező&quot;-ként kezelve</translation>
+    </message>
+    <message>
+        <source>Disabled – Veyon Master connects without encryption</source>
+        <translation>Kikapcsolva – a Veyon Master titkosítás nélkül csatlakozik</translation>
+    </message>
+    <message>
+        <source>TLS – Veyon Master connects with encryption only; identity is verified where possible</source>
+        <translation>TLS – a Veyon Master csak titkosítással csatlakozik; az identitás ellenőrzése, ahol lehetséges</translation>
+    </message>
+    <message>
+        <source>Required – Veyon Master connects only to computers with verified identity</source>
+        <translation>Kötelező – a Veyon Master csak ellenőrzött identitású számítógépekhez csatlakozik</translation>
+    </message>
+    <message>
+        <source>Required, but no trust anchor is configured – Veyon Master cannot connect to other computers</source>
+        <translation>Kötelező, de nincs bizalmi horgony konfigurálva – a Veyon Master nem tud más számítógépekhez csatlakozni</translation>
+    </message>
+    <message>
+        <source>invalid CA certificate configuration – the identity of other computers cannot be verified</source>
+        <translation>érvénytelen CA-tanúsítvány-konfiguráció – a többi számítógép identitása nem ellenőrizhető</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n CA certificate(s)</source>
+        <translation>
+            <numerusform>%n CA-tanúsítvány</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pinned key(s)</source>
+        <translation>
+            <numerusform>%n rögzített kulcs</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entry/entries ignored (no computer or invalid fingerprint)</source>
+        <translation>
+            <numerusform>%n bejegyzés figyelmen kívül hagyva (nincs számítógép vagy érvénytelen ujjlenyomat)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>state of the enrollment unknown (can&apos;t read %1)</source>
+        <translation>a regisztráció állapota ismeretlen (%1 nem olvasható)</translation>
+    </message>
+    <message>
+        <source>next attempt at %1</source>
+        <translation>következő próbálkozás: %1</translation>
+    </message>
+    <message>
+        <source>%1 – %2</source>
+        <translation>%1 – %2</translation>
+    </message>
+    <message>
+        <source>waiting for the Veyon Service to request a certificate from %1 (applies the configuration within a minute)</source>
+        <translation>várakozás arra, hogy a Veyon szolgáltatás tanúsítványt kérjen innen: %1 (egy percen belül alkalmazza a konfigurációt)</translation>
+    </message>
+    <message>
+        <source>renewing the certificate</source>
+        <translation>a tanúsítvány megújítása</translation>
+    </message>
+    <message>
+        <source>requesting a certificate</source>
+        <translation>tanúsítvány kérése</translation>
+    </message>
+    <message>
+        <source>%1…</source>
+        <translation>%1…</translation>
+    </message>
+    <message>
+        <source>%1 failed: %2</source>
+        <translation>%1 sikertelen: %2</translation>
+    </message>
+    <message>
+        <source>waiting for the administrator to approve request %1 on the CA computer</source>
+        <translation>várakozás arra, hogy a rendszergazda jóváhagyja a(z) %1 kérelmet a CA-számítógépen</translation>
+    </message>
+    <message>
+        <source>certificate received on %1</source>
+        <translation>tanúsítvány fogadva: %1</translation>
+    </message>
+    <message>
+        <source>certificate installed</source>
+        <translation>tanúsítvány telepítve</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>sikertelen: %1</translation>
+    </message>
+    <message>
+        <source>the installed certificate belongs to another computer (cloned or renamed), a new one is needed: %1</source>
+        <translation>a telepített tanúsítvány egy másik számítógéphez tartozik (klónozott vagy átnevezett), újra van szükség: %1</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Kiszolgálótanúsítvány:</translation>
+    </message>
+    <message>
+        <source>The host key could not be checked (requires administrator privileges).</source>
+        <translation>A kiszolgálókulcs nem ellenőrizhető (rendszergazdai jogosultság szükséges).</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Bejövő kapcsolatok:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Kimenő kapcsolatok:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Bizalmi horgonyok:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Rögzített szerverkulcsok:</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers without verified identity.</source>
+        <translation>A bejelentkezési jelszavak nem ellenőrzött identitású számítógépekre is elküldésre kerülnek.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer is not reachable. Please check whether the Veyon Service is running.</source>
+        <translation>A számítógép Veyon szervere nem érhető el. Ellenőrizd, hogy fut-e a Veyon szolgáltatás.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer does not use TLS (TLS disabled, or Veyon older than 4.12).</source>
+        <translation>A számítógép Veyon szervere nem használ TLS-t (a TLS ki van kapcsolva, vagy a Veyon 4.12-nél régebbi).</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses a temporary key (no usable host certificate, or the host key is withheld from it – see the log file). Masters can&apos;t verify this computer.</source>
+        <translation>A számítógép Veyon szervere ideiglenes kulcsot használ (nincs használható kiszolgálótanúsítvány, vagy a kiszolgálókulcs nem elérhető számára – lásd a naplófájlt). A Master nem tudja ellenőrizni ezt a számítógépet.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses this computer&apos;s certificate.</source>
+        <translation>A számítógép Veyon szervere a számítógép tanúsítványát használja.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer presents a different key than this computer&apos;s certificate. Please restart the Veyon Service.</source>
+        <translation>A számítógép Veyon szervere más kulcsot mutat be, mint a számítógép tanúsítványa. Indítsd újra a Veyon szolgáltatást.</translation>
     </message>
 </context>
 <context>
@@ -1317,7 +2464,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source> s</source>
-        <translation>mp</translation>
+        <translation> mp</translation>
     </message>
     <message>
         <source>Update interval</source>
@@ -1325,11 +2472,11 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source> MB</source>
-        <translation>MB</translation>
+        <translation> MB</translation>
     </message>
     <message>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <source>Slow down thumbnail updates while demo is running</source>
@@ -1356,7 +2503,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <name>DemoFeaturePlugin</name>
     <message>
         <source>Demo</source>
-        <translation>Demo</translation>
+        <translation>Demó</translation>
     </message>
     <message>
         <source>Stop demo</source>
@@ -1419,8 +2566,63 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Összes képernyő</translation>
     </message>
     <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>A demó nem lehetséges TLS nélkül itt: %1. A konfiguráció titkosított kapcsolatokat követel meg.</translation>
+    </message>
+    <message>
+        <source>The demo can&apos;t be shown since the identity of the demo server can&apos;t be verified.</source>
+        <translation>A demó nem jeleníthető meg, mert a demószerver identitása nem ellenőrizhető.</translation>
+    </message>
+    <message>
+        <source>Veyon Demo</source>
+        <translation>Veyon Demó</translation>
+    </message>
+    <message>
         <source>Give a demonstration by screen broadcasting</source>
-        <translation>Bemutató megjelenítése képernyőbroadcasttal</translation>
+        <translation>Bemutató tartása a képernyő közvetítésével</translation>
+    </message>
+</context>
+<context>
+    <name>DemoServerPinRequest</name>
+    <message>
+        <source>The demo server did not respond in time.</source>
+        <translation>A demószerver nem válaszolt időben.</translation>
+    </message>
+    <message>
+        <source>The computer that shares its screen could not be reached in time.</source>
+        <translation>A képernyőjét megosztó számítógép nem volt időben elérhető.</translation>
+    </message>
+    <message>
+        <source>The demo server reported an invalid identity.</source>
+        <translation>A demószerver érvénytelen identitást jelzett.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on the computer that shares its screen. Encrypted connections are required by the configuration.</source>
+        <translation>A demó nem lehetséges TLS nélkül a képernyőjét megosztó számítógépen. A konfiguráció titkosított kapcsolatokat követel meg.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>A demó nem lehetséges TLS nélkül itt: %1. A konfiguráció titkosított kapcsolatokat követel meg.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: the computer that shares its screen does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>A demó nem lehetséges: a képernyőjét megosztó számítógép nem támogatja a titkosított kapcsolatokat. Frissítsd a Veyont azon a számítógépen 4.12-re.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: %1 does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>A demó nem lehetséges: %1 nem támogatja a titkosított kapcsolatokat. Frissítsd a Veyont azon a számítógépen 4.12-re.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since it requires encrypted connections.</source>
+        <translation>A demószerver nem indítható el, mert titkosított kapcsolatokat igényel.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since its network port is not available.</source>
+        <translation>A demószerver nem indítható el, mert a hálózati portja nem érhető el.</translation>
+    </message>
+    <message>
+        <source>The demo server could not set up encrypted connections.</source>
+        <translation>A demószerver nem tudta beállítani a titkosított kapcsolatokat.</translation>
     </message>
 </context>
 <context>
@@ -1525,7 +2727,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Open website &quot;%1&quot;</source>
-        <translation>&quot;%1&quot; weboldal megnyitása </translation>
+        <translation>&quot;%1&quot; weboldal megnyitása</translation>
     </message>
     <message>
         <source>Custom website</source>
@@ -1534,6 +2736,47 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>Start apps and open websites in user sessions</source>
         <translation>Alkalmazások indítása és a weboldalak megnyitása felhasználói munkamenetekben</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerConnectionClient</name>
+    <message>
+        <source>directory host identity not verified</source>
+        <translation>a címtárkiszolgáló identitása nincs ellenőrizve</translation>
+    </message>
+    <message>
+        <source>no reply from the directory broker</source>
+        <translation>nincs válasz a címtárközvetítőtől</translation>
+    </message>
+    <message>
+        <source>the Veyon Server of this computer is not running</source>
+        <translation>a számítógép Veyon szervere nem fut</translation>
+    </message>
+    <message>
+        <source>authentication at the Veyon Server of this computer failed</source>
+        <translation>a hitelesítés a számítógép Veyon szerverén sikertelen</translation>
+    </message>
+    <message>
+        <source>access to the Veyon Server of this computer denied by access control</source>
+        <translation>a hozzáférés-vezérlés megtagadta a hozzáférést a számítógép Veyon szerveréhez</translation>
+    </message>
+    <message>
+        <source>no connection to the Veyon Server of this computer</source>
+        <translation>nincs kapcsolat a számítógép Veyon szerverével</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerFeaturePlugin</name>
+    <message>
+        <source>Directory and user groups broker</source>
+        <translation>Címtár- és felhasználóicsoport-közvetítő</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryTreeModel</name>
+    <message>
+        <source>Locations/Computers</source>
+        <translation>Helyszínek/számítógépek</translation>
     </message>
 </context>
 <context>
@@ -1552,7 +2795,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Please complete all tasks within the next 5 minutes.</source>
-        <translation>Kérjük, fejezze be az összes feladatot a következő 5 percen belül. </translation>
+        <translation>Kérjük, fejezze be az összes feladatot a következő 5 percen belül.</translation>
     </message>
     <message>
         <source>Custom website</source>
@@ -1581,6 +2824,240 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>Texts to read</source>
         <translation>Olvasandó szövegek</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestModel</name>
+    <message>
+        <source>Serial %1: sha256:%2</source>
+        <translation>Sorozatszám %1: sha256:%2</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>ismeretlen</translation>
+    </message>
+    <message>
+        <source>The computer presents a new key. Approving revokes the certificates of the earlier key:</source>
+        <translation>A számítógép új kulcsot mutat be. A jóváhagyás visszavonja a korábbi kulcs tanúsítványait:</translation>
+    </message>
+    <message>
+        <source>New key: sha256:%1</source>
+        <translation>Új kulcs: sha256:%1</translation>
+    </message>
+    <message>
+        <source>The name could not be verified (unknown computer): check it before approving.</source>
+        <translation>A név nem ellenőrizhető (ismeretlen számítógép): jóváhagyás előtt ellenőrizd.</translation>
+    </message>
+    <message>
+        <source>%1 (unverified)</source>
+        <translation>%1 (nem ellenőrzött)</translation>
+    </message>
+    <message>
+        <source>pending</source>
+        <translation>függőben</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>kiadva</translation>
+    </message>
+    <message>
+        <source>denied</source>
+        <translation>elutasítva</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>lejárt</translation>
+    </message>
+    <message>
+        <source>No.</source>
+        <translation>Sz.</translation>
+    </message>
+    <message>
+        <source>Requested</source>
+        <translation>Kérve</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Állított név</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Tanúsítványnevek</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Forráscím</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Típus</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Kulcs ujjlenyomata</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Eltelt idő</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Állapot</translation>
+    </message>
+    <message>
+        <source>known – pending by policy</source>
+        <translation>ismert – a házirend szerint függőben</translation>
+    </message>
+    <message>
+        <source>new unknown computer</source>
+        <translation>új, ismeretlen számítógép</translation>
+    </message>
+    <message>
+        <source>replace – key changed</source>
+        <translation>csere – a kulcs megváltozott</translation>
+    </message>
+    <message>
+        <source>renewal (incomplete issue log)</source>
+        <translation>megújítás (hiányos kiadási napló)</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestsTab</name>
+    <message>
+        <source>Show all requests (also issued, denied and expired)</source>
+        <translation>Összes kérelem megjelenítése (a kiadott, elutasított és lejárt kérelmeké is)</translation>
+    </message>
+    <message>
+        <source>Approve…</source>
+        <translation>Jóváhagyás…</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Elutasítás</translation>
+    </message>
+    <message>
+        <source>Reset host…</source>
+        <translation>Kiszolgáló alaphelyzetbe állítása…</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next request of a reinstalled computer (valid for 24 hours)</source>
+        <translation>Egy újratelepített számítógép következő kérelmének előzetes jóváhagyása (24 óráig érvényes)</translation>
+    </message>
+    <message>
+        <source>Computers that can&apos;t be identified, computers with a new key and, with policy Approve, all computers wait here until you approve or deny their request.</source>
+        <translation>Az azonosíthatatlan számítógépek, az új kulccsal rendelkező számítógépek és – Jóváhagyás házirend esetén – az összes számítógép itt várakozik, amíg jóvá nem hagyod vagy el nem utasítod a kérelmüket.</translation>
+    </message>
+    <message>
+        <source>Approve request</source>
+        <translation>Kérelem jóváhagyása</translation>
+    </message>
+    <message numerus="yes">
+        <source>Issue certificates for the %n selected request(s) with the names as shown?</source>
+        <translation>
+            <numerusform>Kiadod a tanúsítványokat a(z) %n kijelölt kérelemhez a megjelenített nevekkel?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time; these are skipped: %1</source>
+        <translation>A megváltozott kulcsú vagy nem ellenőrzött nevű kérelmeket egyenként kell jóváhagyni; ezek kimaradnak: %1</translation>
+    </message>
+    <message>
+        <source>Approve requests</source>
+        <translation>Kérelmek jóváhagyása</translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time.</source>
+        <translation>A megváltozott kulcsú vagy nem ellenőrzött nevű kérelmeket egyenként kell jóváhagyni.</translation>
+    </message>
+    <message>
+        <source>Request %1: %2</source>
+        <translation>%1. kérelem: %2</translation>
+    </message>
+    <message>
+        <source>Deny requests</source>
+        <translation>Kérelmek elutasítása</translation>
+    </message>
+    <message numerus="yes">
+        <source>Deny the %n selected request(s)?</source>
+        <translation>
+            <numerusform>Elutasítod a(z) %n kijelölt kérelmet?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Reset host</source>
+        <translation>Kiszolgáló alaphelyzetbe állítása</translation>
+    </message>
+    <message>
+        <source>The next request of this computer (DNS name or IP address) is issued without waiting for approval, also with a new key. Use this after reinstalling a computer. The pre-approval is valid for 24 hours.</source>
+        <translation>A számítógép (DNS-név vagy IP-cím) következő kérelme jóváhagyásra várakozás nélkül kerül kiadásra, új kulcs esetén is. Ezt egy számítógép újratelepítése után használd. Az előzetes jóváhagyás 24 óráig érvényes.</translation>
+    </message>
+    <message>
+        <source>The next request of %1 will be issued without approval.</source>
+        <translation>%1 következő kérelme jóváhagyás nélkül kerül kiadásra.</translation>
+    </message>
+    <message>
+        <source>Approve request %1</source>
+        <translation>%1. kérelem jóváhagyása</translation>
+    </message>
+    <message>
+        <source>Claimed name: %1</source>
+        <translation>Állított név: %1</translation>
+    </message>
+    <message>
+        <source>Identity: %1</source>
+        <translation>Identitás: %1</translation>
+    </message>
+    <message>
+        <source>known computer</source>
+        <translation>ismert számítógép</translation>
+    </message>
+    <message>
+        <source>unknown computer, the name is not verified</source>
+        <translation>ismeretlen számítógép, a név nincs ellenőrizve</translation>
+    </message>
+    <message>
+        <source>Source address: %1</source>
+        <translation>Forráscím: %1</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>Típus: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: sha256:%1</source>
+        <translation>Kulcs ujjlenyomata: sha256:%1</translation>
+    </message>
+    <message>
+        <source>This computer presents a new key. Approve only if you know why (e.g. it was reinstalled). The certificates of the earlier key are revoked: %1</source>
+        <translation>Ez a számítógép új kulcsot mutat be. Csak akkor hagyd jóvá, ha tudod, miért (pl. újratelepítették). A korábbi kulcs tanúsítványai visszavonásra kerülnek: %1</translation>
+    </message>
+    <message>
+        <source>DNS names (one per line)</source>
+        <translation>DNS-nevek (soronként egy)</translation>
+    </message>
+    <message>
+        <source>IP addresses (one per line)</source>
+        <translation>IP-címek (soronként egy)</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>Kiadás</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Érvénytelen IP-cím: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>The certificate needs at least one DNS name or IP address.</source>
+        <translation>A tanúsítványhoz legalább egy DNS-név vagy IP-cím szükséges.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Tanúsítványok visszavonva</translation>
+    </message>
+    <message>
+        <source>The earlier certificates of the computer have been revoked (%1) and TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects them.</source>
+        <translation>A számítógép korábbi tanúsítványai visszavonásra kerültek (%1), és a TLS/RevokedSerials mentésre került. Terjeszd a frissített konfigurációt (exportálás), hogy a többi számítógépen futó Veyon Master elutasítsa őket.</translation>
     </message>
 </context>
 <context>
@@ -1637,19 +3114,19 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>HOST ADDRESS</source>
-        <translation>HOST ADDRESS</translation>
+        <translation>KISZOLGÁLÓCÍM</translation>
     </message>
     <message>
         <source>FEATURE</source>
-        <translation>TULAJDONSÁG</translation>
+        <translation>FUNKCIÓ</translation>
     </message>
     <message>
         <source>ARGUMENTS</source>
-        <translation>ÉRVEK</translation>
+        <translation>ARGUMENTUMOK</translation>
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation>Elindítja a megadott szolgáltatást a megadott kiszolgálón a távolról futó Veyon-szerverhez való csatlakozással. A szolgáltatás névvel vagy UID-vel adható meg. Az összes elérhető funkció megtekintéséhez használja a ``show`` parancsot. A szolgáltatástól függően további argumentumokat (például a megjelenítendő szöveges üzenetet) kell megadni egyetlen JSON-karakterláncként kódolva. További információért tekintse meg a fejlesztői dokumentációt</translation>
+        <translation>Elindítja a megadott funkciót a megadott kiszolgálón a távolról futó Veyon szerverhez való csatlakozással. A funkció névvel vagy UID-vel adható meg. Az összes elérhető funkció megtekintéséhez használd a ``show`` parancsot. A funkciótól függően további argumentumokat (például a megjelenítendő szöveges üzenetet) kell megadni egyetlen JSON-karakterláncként kódolva. További információért tekintsd meg a fejlesztői dokumentációt</translation>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -1669,7 +3146,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation>Leállítja a megadott szolgáltatást a megadott kiszolgálón a távoli Veyon-szerverhez való csatlakozással. A szolgáltatás névvel vagy UID-vel adható meg. Az összes elérhető funkció megtekintéséhez használja a ``show`` parancsot.</translation>
+        <translation>Leállítja a megadott funkciót a megadott kiszolgálón a távolról futó Veyon szerverhez való csatlakozással. A funkció névvel vagy UID-vel adható meg. Az összes elérhető funkció megtekintéséhez használd a ``show`` parancsot.</translation>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -1697,7 +3174,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Worker</source>
-        <translation>Dolgozó</translation>
+        <translation>Worker</translation>
     </message>
     <message>
         <source>UID</source>
@@ -1709,7 +3186,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Invalid feature name or UID specified</source>
-        <translation>Érvénytelen tulajdonságnév vagy UID megadás</translation>
+        <translation>Érvénytelen funkciónév vagy UID</translation>
     </message>
     <message>
         <source>Error parsing the JSON-encoded arguments: %1</source>
@@ -1720,8 +3197,20 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Nem sikerült inicializálni a hitelesítő adatokat</translation>
     </message>
     <message>
+        <source>The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. Please check the installation of Veyon.</source>
+        <translation>A TLS- (OpenSSL-) könyvtárak nem érhetők el, ezért titkosított kapcsolat nem lehetséges. Ellenőrizd a Veyon telepítését.</translation>
+    </message>
+    <message>
+        <source>Could not establish a connection to host %1: %2 (%3)</source>
+        <translation>Nem sikerült kapcsolatot létesíteni %1 kiszolgálóval: %2 (%3)</translation>
+    </message>
+    <message>
         <source>Could not establish a connection to host %1</source>
         <translation>%1 kiszolgálóval nem sikerült kapcsolatot létesíteni.</translation>
+    </message>
+    <message>
+        <source>Feature %1 was not applied to host %2: %3</source>
+        <translation>A(z) %1 funkció nem lett alkalmazva %2 kiszolgálón: %3</translation>
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
@@ -1734,6 +3223,61 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>Commands for controlling features</source>
         <translation>Funkcióvezérlés parancsai</translation>
+    </message>
+</context>
+<context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>A begyűjtés meg lett szakítva.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>A fájlátvitel megszakadt.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>A bejelentett fájlméret érvénytelen.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>A fájlnév nem támogatott ezen a számítógépen.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>A kimeneti útvonal rejtett mappát tartalmaz.</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>A kimeneti mappa nem hozható létre.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>A kimeneti útvonal a begyűjtési mappán kívül esik.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>A kimeneti fájl már létezik.</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>A kimeneti fájl nem nyitható meg írásra. Lehet, hogy hivatkozás, vagy egy másik felhasználóhoz tartozik.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>A fájl nagyobb a bejelentettnél.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>A kimeneti fájl nem írható.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>A fájl kimaradt a számítógépen, mert még nyitva van egy alkalmazásban.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>A fájlátvitel nem indult el.</translation>
     </message>
 </context>
 <context>
@@ -1818,6 +3362,18 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>&quot;%1&quot; kimeneti mappa nem létezik, és nem is hozható létre. Ellenőrizd a konfigurációt és a konfigurált célmappa fájlengedélyeit.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Figyelmeztetés:&lt;/b&gt; A begyűjtés meg lett szakítva. A be nem gyűjtött fájlok meg vannak jelölve a fenti listában.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Figyelmeztetés:&lt;/b&gt; 1 fájlt nem sikerült begyűjteni. Meg van jelölve a fenti listában, az ok eszköztippként jelenik meg.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Figyelmeztetés:&lt;/b&gt; %1 fájlt nem sikerült begyűjteni. Meg vannak jelölve a fenti listában, az ok eszköztippként jelenik meg.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1833,6 +3389,18 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <source>Number of files</source>
         <translation>Fájlok száma</translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>1 fájlt nem sikerült begyűjteni.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>%1 fájlt nem sikerült begyűjteni.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (%2 nincs begyűjtve)</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1843,6 +3411,10 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>Settings for distributing files</source>
         <translation>Fájlok elosztására vonatkozó beállítások</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>A mester választhatja meg a célmappát</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -2039,7 +3611,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Click this button to collect files from all computers to your computer.</source>
-        <translation>Kattints erre gombra, hogy begyűjtsd a fájlokat az összes számítógépről a számítógépedre.</translation>
+        <translation>Kattints erre a gombra, hogy begyűjtsd a fájlokat az összes számítógépről a számítógépedre.</translation>
     </message>
     <message>
         <source>Select one or more files to transfer</source>
@@ -2068,6 +3640,18 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>Biztos, hogy kihagyod %1 fájl átvitelét?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>A fájl nem fogadható, mert a célmappa érvénytelen.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>A fájl nem fogadható, mert a célmappa nem hozható létre.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>A fájl nem fogadható, mert a neve érvénytelen.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2125,8 +3709,12 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Tesztelés</translation>
     </message>
     <message>
+        <source>Logon authentication requires verified connection security; see &lt;a href=&quot;#connection-security&quot;&gt;Connection security&lt;/a&gt;.</source>
+        <translation>A bejelentkezési hitelesítéshez ellenőrzött kapcsolatbiztonság szükséges; lásd: &lt;a href=&quot;#connection-security&quot;&gt;Kapcsolatbiztonság&lt;/a&gt;.</translation>
+    </message>
+    <message>
         <source>Network object directory</source>
-        <translation>Hálózatobjektum-mappa</translation>
+        <translation>Hálózatobjektum-címtár</translation>
     </message>
     <message>
         <source>Backend:</source>
@@ -2138,7 +3726,39 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source> seconds</source>
-        <translation>másodpercek</translation>
+        <translation> másodperc</translation>
+    </message>
+    <message>
+        <source>Directory access</source>
+        <translation>Címtár-hozzáférés</translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation>Mód:</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatikus</translation>
+    </message>
+    <message>
+        <source>Always via Veyon Service (recommended for LDAP)</source>
+        <translation>Mindig a Veyon szolgáltatáson keresztül (LDAP esetén ajánlott)</translation>
+    </message>
+    <message>
+        <source>Disabled (legacy)</source>
+        <translation>Kikapcsolva (régi működés)</translation>
+    </message>
+    <message>
+        <source>Veyon Service host:</source>
+        <translation>Veyon szolgáltatás kiszolgálója:</translation>
+    </message>
+    <message>
+        <source>localhost</source>
+        <translation>localhost</translation>
+    </message>
+    <message>
+        <source>Programs without administrator privileges such as Veyon Master query the directory and the user groups through the Veyon Service, so that they never need the directory credentials. Veyon Master therefore needs access to the local Veyon Service.</source>
+        <translation>A rendszergazdai jogosultság nélküli programok, például a Veyon Master, a Veyon szolgáltatáson keresztül kérdezik le a címtárat és a felhasználói csoportokat, így soha nincs szükségük a címtár hitelesítő adataira. Ezért a Veyon Masternek hozzá kell férnie a helyi Veyon szolgáltatáshoz.</translation>
     </message>
     <message>
         <source>Logging</source>
@@ -2186,7 +3806,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source> MB</source>
-        <translation>MB</translation>
+        <translation> MB</translation>
     </message>
     <message>
         <source>Limit log file size</source>
@@ -2209,8 +3829,24 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>A hitelesítés megfelelően van beállítva ezen a számítógépen.</translation>
     </message>
     <message>
+        <source>Logon failed with given username and password.</source>
+        <translation>A megadott felhasználónévvel és jelszóval a bejelentkezés sikertelen.</translation>
+    </message>
+    <message>
+        <source>Logon authentication can only be tested while Veyon Server is running on this computer.</source>
+        <translation>A bejelentkezési hitelesítés csak akkor tesztelhető, ha a Veyon szerver fut ezen a számítógépen.</translation>
+    </message>
+    <message>
+        <source>Logon authentication could not be tested since the Veyon Server on this computer did not prove the host certificate of this computer. The password was not sent.</source>
+        <translation>A bejelentkezési hitelesítés nem tesztelhető, mert a számítógépen futó Veyon szerver nem igazolta a számítógép kiszolgálótanúsítványát. A jelszó nem került elküldésre.</translation>
+    </message>
+    <message>
         <source>Authentication keys are not set up properly on this computer.</source>
         <translation>A hitelesítési kulcsok nem megfelelően vannak beállítva ezen a számtógépen.</translation>
+    </message>
+    <message>
+        <source>Log files of the Veyon Service and other privileged processes are written to %1, log files of processes of logged on users to %2.</source>
+        <translation>A Veyon szolgáltatás és más privilegizált folyamatok naplófájljai ide kerülnek: %1, a bejelentkezett felhasználók folyamatainak naplófájljai pedig ide: %2.</translation>
     </message>
     <message>
         <source>Veyon service</source>
@@ -2270,10 +3906,285 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
 </context>
 <context>
+    <name>HardenDialog</name>
+    <message>
+        <source>Test connections</source>
+        <translation>Kapcsolatok tesztelése</translation>
+    </message>
+    <message>
+        <source>Require verified TLS</source>
+        <translation>Ellenőrzött TLS megkövetelése</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)</source>
+        <translation>Szigorítás (ellenőrzött TLS megkövetelése)</translation>
+    </message>
+    <message>
+        <source>Tests whether Veyon Master can verify the computers once only verified TLS connections are allowed. No logon data is sent. One computer per line:</source>
+        <translation>Teszteli, hogy a Veyon Master ellenőrizni tudja-e a számítógépeket, ha csak ellenőrzött TLS-kapcsolatok engedélyezettek. Bejelentkezési adatok nem kerülnek elküldésre. Soronként egy számítógép:</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Számítógép</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Eredmény</translation>
+    </message>
+    <message>
+        <source>Logon data over unverified connections: %1 (unchanged).</source>
+        <translation>Bejelentkezési adatok nem ellenőrzött kapcsolatokon: %1 (változatlan).</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>soha</translation>
+    </message>
+    <message>
+        <source>always (insecure)</source>
+        <translation>mindig (nem biztonságos)</translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation>automatikus</translation>
+    </message>
+    <message>
+        <source>Requiring TLS for incoming connections locks out Veyon Master 4.11, which only connects without TLS. Harden once the last Veyon Master 4.11 has been updated.</source>
+        <translation>Ha a bejövő kapcsolatokhoz TLS kötelező, a Veyon Master 4.11 kizárásra kerül, mivel az csak TLS nélkül csatlakozik. Akkor szigoríts, ha már az utolsó Veyon Master 4.11 is frissítve lett.</translation>
+    </message>
+    <message>
+        <source>testing…</source>
+        <translation>tesztelés…</translation>
+    </message>
+    <message>
+        <source>%1 of %2 computers verified</source>
+        <translation>%2 számítógépből %1 ellenőrizve</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n not reachable</source>
+        <translation>
+            <numerusform>%n nem érhető el</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These computers were reached but not verified. Veyon Master won&apos;t connect to them after hardening:
+
+%1
+
+Require verified TLS anyway?</source>
+        <translation>Ezek a számítógépek elérhetők voltak, de nem lettek ellenőrizve. A szigorítás után a Veyon Master nem fog csatlakozni hozzájuk:
+
+%1
+
+Mégis megköveteled az ellenőrzött TLS-t?</translation>
+    </message>
+    <message>
+        <source>This computer now only accepts and makes verified TLS connections. Distribute the configuration (export, group policy or software distribution) so that it takes effect on the other computers.</source>
+        <translation>Ez a számítógép mostantól csak ellenőrzött TLS-kapcsolatokat fogad el és létesít. Terjeszd a konfigurációt (exportálás, csoportházirend vagy szoftvertelepítő rendszer), hogy a többi számítógépen is érvénybe lépjen.</translation>
+    </message>
+    <message>
+        <source>Export configuration…</source>
+        <translation>Konfiguráció exportálása…</translation>
+    </message>
+    <message>
+        <source>The directory doesn&apos;t know the addresses of the computers; enter them manually.</source>
+        <translation>A címtár nem ismeri a számítógépek címeit; add meg őket kézzel.</translation>
+    </message>
+</context>
+<context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
         <translation>Headless VNC szerver</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificateModel</name>
+    <message>
+        <source>Key fingerprint: sha256:%1
+Approver: %2
+Source address: %3</source>
+        <translation>Kulcs ujjlenyomata: sha256:%1
+Jóváhagyó: %2
+Forráscím: %3</translation>
+    </message>
+    <message>
+        <source>this computer</source>
+        <translation>ez a számítógép</translation>
+    </message>
+    <message>
+        <source>%1 (expired)</source>
+        <translation>%1 (lejárt)</translation>
+    </message>
+    <message>
+        <source>%1 (renewal)</source>
+        <translation>%1 (megújítás)</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Kiszolgáló</translation>
+    </message>
+    <message>
+        <source>Names/addresses</source>
+        <translation>Nevek/címek</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Sorozatszám</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Érvényes eddig</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Állapot</translation>
+    </message>
+    <message>
+        <source>Issued / last renewal</source>
+        <translation>Kiadva / utolsó megújítás</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Név forrása</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Nevek</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Kiadva</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Jóváhagyó</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Forráscím</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Kulcs ujjlenyomata</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>kiadva</translation>
+    </message>
+    <message>
+        <source>superseded</source>
+        <translation>lecserélve</translation>
+    </message>
+    <message>
+        <source>revoked</source>
+        <translation>visszavonva</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificatesTab</name>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Kiszolgáló visszavonása és alaphelyzetbe állítása…</translation>
+    </message>
+    <message>
+        <source>Revoke…</source>
+        <translation>Visszavonás…</translation>
+    </message>
+    <message>
+        <source>Remove superseded…</source>
+        <translation>Lecseréltek eltávolítása…</translation>
+    </message>
+    <message>
+        <source>Removes the superseded certificates of the selected computer from the issue log</source>
+        <translation>Eltávolítja a kiválasztott számítógép lecserélt tanúsítványait a kiadási naplóból</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Szűrő</translation>
+    </message>
+    <message>
+        <source>All states</source>
+        <translation>Összes állapot</translation>
+    </message>
+    <message>
+        <source>Export list (CSV)…</source>
+        <translation>Lista exportálása (CSV)…</translation>
+    </message>
+    <message>
+        <source>Export list</source>
+        <translation>Lista exportálása</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv);;All files (*)</source>
+        <translation>CSV fájlok (*.csv);;Minden fájl (*)</translation>
+    </message>
+    <message>
+        <source>The issue log can&apos;t be read: %1</source>
+        <translation>A kiadási napló nem olvasható: %1</translation>
+    </message>
+    <message>
+        <source>%1 renewed its certificate from different addresses (%2): the key of the computer may have been copied. Revoke its certificates and reset the host if you don&apos;t know why.</source>
+        <translation>%1 különböző címekről (%2) újította meg a tanúsítványát: lehet, hogy a számítógép kulcsát lemásolták. Ha nem tudod, miért, vond vissza a tanúsítványait, és állítsd alaphelyzetbe a kiszolgálót.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) expire within %1 days. Computers renew their certificates automatically; check computers that are switched off for a long time.</source>
+        <translation>
+            <numerusform>%n tanúsítvány lejár %1 napon belül. A számítógépek automatikusan megújítják a tanúsítványaikat; ellenőrizd a hosszabb ideje kikapcsolt számítógépeket.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Revoke certificate</source>
+        <translation>Tanúsítvány visszavonása</translation>
+    </message>
+    <message>
+        <source>Revoke the certificate %1 of %2? Veyon Master rejects the computer with this certificate once the updated configuration has been distributed; the computer needs a new certificate (reset host).</source>
+        <translation>Visszavonod %2 %1 tanúsítványát? A frissített konfiguráció terjesztése után a Veyon Master elutasítja az ezzel a tanúsítvánnyal rendelkező számítógépet; a számítógépnek új tanúsítványra lesz szüksége (kiszolgáló alaphelyzetbe állítása).</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>%1 nem írható: %2</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Kiszolgáló visszavonása és alaphelyzetbe állítása</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and pre-approve its next request? Reinstall Veyon on the computer or let it request a new certificate.</source>
+        <translation>Visszavonod %1 összes tanúsítványát, és előre jóváhagyod a következő kérelmét? Telepítsd újra a Veyont a számítógépen, vagy hagyd, hogy új tanúsítványt kérjen.</translation>
+    </message>
+    <message>
+        <source>Remove superseded certificates</source>
+        <translation>Lecserélt tanúsítványok eltávolítása</translation>
+    </message>
+    <message>
+        <source>Remove all superseded certificates with the name %1 from the issue log, e.g. after many renewals filled it? They can&apos;t be revoked through the issue log afterwards.</source>
+        <translation>Eltávolítod a kiadási naplóból az összes %1 nevű lecserélt tanúsítványt, pl. ha sok megújítás után megtelt? Ezután már nem vonhatók vissza a kiadási naplón keresztül.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n superseded certificate(s) removed from the issue log.</source>
+        <translation>
+            <numerusform>%n lecserélt tanúsítvány eltávolítva a kiadási naplóból.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These of them are still valid: %1. Add them to TLS/RevokedSerials? Do so if their keys may be in other hands (renewals the computer didn&apos;t make).</source>
+        <translation>Ezek közül ezek még érvényesek: %1. Hozzáadod őket a TLS/RevokedSerials beállításhoz? Tedd meg, ha a kulcsaik illetéktelen kezekbe kerülhettek (olyan megújítások, amelyeket nem a számítógép végzett).</translation>
+    </message>
+    <message>
+        <source>Add these serial numbers to TLS/RevokedSerials on the page Connection security: %1</source>
+        <translation>Add hozzá ezeket a sorozatszámokat a TLS/RevokedSerials beállításhoz a Kapcsolatbiztonság oldalon: %1</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins on the page Connection security (pinned keys) and distribute the configuration.</source>
+        <translation>A TLS/PinnedFingerprints rögzítéseket tartalmaz ezekhez a nevekhez: %1. A visszavonás nem érinti egy önaláírt kulcs rögzítését: távolítsd el vagy cseréld le ezeket a rögzítéseket a Kapcsolatbiztonság oldalon (rögzített kulcsok), és terjeszd a konfigurációt.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Tanúsítványok visszavonva</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Visszavonva: %1. A TLS/RevokedSerials mentésre került. Terjeszd a frissített konfigurációt (exportálás), hogy a többi számítógépen futó Veyon Master elutasítsa a tanúsítványt.</translation>
     </message>
 </context>
 <context>
@@ -2318,7 +4229,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <source>LDAP server and port</source>
@@ -2330,7 +4241,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Connection security</source>
-        <translation>Csatlakozási biztonság</translation>
+        <translation>Kapcsolatbiztonság</translation>
     </message>
     <message>
         <source>TLS certificate verification</source>
@@ -2382,7 +4293,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>e.g. dc=example,dc=org</source>
-        <translation>például dc=valami, dc=hu</translation>
+        <translation>például dc=example,dc=org</translation>
     </message>
     <message>
         <source>Environment settings</source>
@@ -2398,7 +4309,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Computer tree</source>
-        <translation>Számítógépfák</translation>
+        <translation>Számítógépfa</translation>
     </message>
     <message>
         <source>Perform recursive search operations in object trees</source>
@@ -2410,11 +4321,11 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>e.g. OU=Computers</source>
-        <translation>például OU=Számítógépek</translation>
+        <translation>például OU=Computers</translation>
     </message>
     <message>
         <source>Group tree</source>
-        <translation>Számítógépfa</translation>
+        <translation>Csoportfa</translation>
     </message>
     <message>
         <source>Computer group tree</source>
@@ -2422,11 +4333,11 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>e.g. OU=Users</source>
-        <translation>például OU=Felhasználók</translation>
+        <translation>például OU=Users</translation>
     </message>
     <message>
         <source>e.g. OU=Groups</source>
-        <translation>például OU=Csoportok</translation>
+        <translation>például OU=Groups</translation>
     </message>
     <message>
         <source>Object attributes</source>
@@ -2434,7 +4345,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>e.g. name, ou or description</source>
-        <translation>pl. név, ou vagy leírás</translation>
+        <translation>pl. name, ou vagy description</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2442,7 +4353,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>e.g. room or computerLab</source>
-        <translation>például szoba vagy számítógépLabor</translation>
+        <translation>például room vagy computerLab</translation>
     </message>
     <message>
         <source>User login name attribute</source>
@@ -2493,6 +4404,14 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>pl. cn vagy displayName</translation>
     </message>
     <message>
+        <source>Computer DNS name attribute</source>
+        <translation>Számítógép DNS-név attribútuma</translation>
+    </message>
+    <message>
+        <source>Holds the computer&apos;s DNS name. It is used to verify the identity of computers whose hostname attribute contains an IP address (connection security).</source>
+        <translation>A számítógép DNS-nevét tartalmazza. Azon számítógépek identitásának ellenőrzésére szolgál, amelyek kiszolgálónév-attribútuma IP-címet tartalmaz (kapcsolatbiztonság).</translation>
+    </message>
+    <message>
         <source>Advanced settings</source>
         <translation>Haladó beállítások</translation>
     </message>
@@ -2506,7 +4425,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>e.g. (objectClass=computer)</source>
-        <translation>például (objectClass=computer) </translation>
+        <translation>például (objectClass=computer)</translation>
     </message>
     <message>
         <source>e.g. (objectClass=group)</source>
@@ -2530,11 +4449,11 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>e.g. (objectClass=room) or (objectClass=computerLab)</source>
-        <translation>például (objectClass=szoba) vagy (objectClass=számítógépLabor) </translation>
+        <translation>például (objectClass=room) vagy (objectClass=computerLab)</translation>
     </message>
     <message>
         <source>Filter for computer containers</source>
-        <translation>Számító géptároló szűrője</translation>
+        <translation>Számítógéptárolók szűrője</translation>
     </message>
     <message>
         <source>e.g. (objectClass=container) or (objectClass=organizationalUnit)</source>
@@ -2546,7 +4465,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>Felhasználói csoportok lekérdezése felhasználói attribútumból</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -2566,7 +4485,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Computer locations identification</source>
-        <translation>Számítógéphelyszínek azonosítója </translation>
+        <translation>Számítógéphelyszínek azonosítója</translation>
     </message>
     <message>
         <source>Identify computer locations (e.g. rooms) via:</source>
@@ -2594,7 +4513,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>List all user groups</source>
-        <translation type="unfinished"/>
+        <translation>Összes felhasználói csoport felsorolása</translation>
     </message>
     <message>
         <source>List all groups of a user</source>
@@ -2606,7 +4525,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>List all computers at a specific location</source>
-        <translation type="unfinished"/>
+        <translation>Egy adott helyszín összes számítógépének felsorolása</translation>
     </message>
     <message>
         <source>Computers</source>
@@ -2720,11 +4639,11 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Group not found</source>
-        <translation>Csoport nem találgató</translation>
+        <translation>A csoport nem található</translation>
     </message>
     <message>
         <source>Could not find a group with the name &quot;%1&quot;. Please check the group name or the group tree parameter.</source>
-        <translation>&quot;1%&quot; nevű csoport nem található. Kérem, ellenőrizd a csoport nevét vagy a csoportfa paramétert.</translation>
+        <translation>&quot;%1&quot; nevű csoport nem található. Kérem, ellenőrizd a csoport nevét vagy a csoportfa paramétert.</translation>
     </message>
     <message>
         <source>Enter computer display name</source>
@@ -2763,8 +4682,16 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Add meg a számítógép DN-t</translation>
     </message>
     <message>
+        <source>Please enter the DN of a computer whose DNS name to query:</source>
+        <translation>Add meg annak a számítógépnek a DN-jét, amelynek DNS-nevét lekérdezed:</translation>
+    </message>
+    <message>
+        <source>computer DNS names</source>
+        <translation>számítógépek DNS-nevei</translation>
+    </message>
+    <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
-        <translation>Kérem, add meg a számítógép DN-jét, mely fizikai címét lekérdezed: </translation>
+        <translation>Kérem, add meg a számítógép DN-jét, mely fizikai címét lekérdezed:</translation>
     </message>
     <message>
         <source>computer MAC addresses</source>
@@ -2871,6 +4798,14 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Tanúsítványfájlok (*.pem)</translation>
     </message>
     <message>
+        <source>LDAP test</source>
+        <translation>LDAP-teszt</translation>
+    </message>
+    <message>
+        <source>The bind password has been changed. Please apply the configuration first to test with the new password.</source>
+        <translation>A kötés jelszava megváltozott. Az új jelszóval való teszteléshez előbb alkalmazd a konfigurációt.</translation>
+    </message>
+    <message>
         <source>LDAP connection failed</source>
         <translation>LDAP kapcsolat sikertelen</translation>
     </message>
@@ -2930,9 +4865,9 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <source>Could not query any %1. Please check the parameter(s) %2 and enter the name of an existing object.
 
 %3</source>
-        <translation>Egy %1 sem kérhető le. Ellenőrizze %2 paraméter(eke)t vagy adja meg a már létező objektum nevét.
+        <translation>Egy %1 sem kérhető le. Ellenőrizd a(z) %2 paraméter(eke)t, és add meg egy létező objektum nevét.
 
-%3 </translation>
+%3</translation>
     </message>
     <message>
         <source>and</source>
@@ -2968,7 +4903,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>%1 %2 have been queried successfully using the configured filter.</source>
-        <translation>%1 %2-t sikeresen lekérdezted a a konfigurált szűrő használatával. </translation>
+        <translation>%1 %2 sikeresen lekérdezve a konfigurált szűrő használatával.</translation>
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
@@ -2983,7 +4918,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Query objects from LDAP directory</source>
-        <translation>Objektumok lekérdezése LDAP könyvtárból</translation>
+        <translation>Objektumok lekérdezése LDAP-címtárból</translation>
     </message>
     <message>
         <source>Show help about command</source>
@@ -3054,7 +4989,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Input start delay</source>
-        <translation>Add meg az indítási késleltetést</translation>
+        <translation>Bevitel indítási késleltetése</translation>
     </message>
     <message>
         <source>Key press interval for text input</source>
@@ -3066,17 +5001,10 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
 </context>
 <context>
-    <name>LinuxPlatformPlugin</name>
-    <message>
-        <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation>A bővítmény absztrakt függvényekkel egészíti ki a Linux platformot</translation>
-    </message>
-</context>
-<context>
     <name>LocationDialog</name>
     <message>
         <source>Select location</source>
-        <translation>Helyszín kiválasztása:</translation>
+        <translation>Helyszín kiválasztása</translation>
     </message>
     <message>
         <source>enter search filter...</source>
@@ -3130,7 +5058,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>&amp;View</source>
-        <translation>&amp;Megtekint</translation>
+        <translation>&amp;Nézet</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -3149,8 +5077,8 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>Beállítások mentése fájlba</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3194,7 +5122,7 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Search users and computers</source>
-        <translation>Felhasználók és számítógépek keresse</translation>
+        <translation>Felhasználók és számítógépek keresése</translation>
     </message>
     <message>
         <source>Align computers to grid</source>
@@ -3222,11 +5150,19 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
     </message>
     <message>
         <source>Only show computers with logged on users</source>
-        <translation>Csak olyan számítógépeket megjelenítése, melyekre bejelentkezett felhasználó.</translation>
+        <translation>Csak a bejelentkezett felhasználóval rendelkező számítógépek megjelenítése</translation>
     </message>
     <message>
         <source>Veyon Configurator %1</source>
         <translation>%1 Veyon Konfigurátor</translation>
+    </message>
+    <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Konfiguráció alkalmazása (%1)</translation>
+    </message>
+    <message>
+        <source>Could not save a secret in the secure secret storage. Secrets changed before it may already have been saved, the configuration was not saved. Please check the log file for details.</source>
+        <translation>Egy titkos adat nem menthető a biztonságos titoktárolóba. Az előtte módosított titkos adatok már mentésre kerülhettek, a konfiguráció nem került mentésre. A részletekért nézd meg a naplófájlt.</translation>
     </message>
     <message>
         <source>Load settings from file</source>
@@ -3237,8 +5173,44 @@ Győződj meg arról, hogy az egymáshoz tartozó kulcsok nevei minden számít�
         <translation>JSON fájlok (*.json)</translation>
     </message>
     <message>
-        <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
-        <translation>Biztos, hogy a helyi konfiguráció és az összes beállítás értékét visszaállítod az alapértelmezett értékére?</translation>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>A(z) %1 fájl nem nyitható meg olvasásra: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>A(z) %1 fájl nem tartalmaz érvényes beállításokat.</translation>
+    </message>
+    <message>
+        <source>The file contains legacy encrypted passwords. Loading it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>A fájl régi, titkosított jelszavakat tartalmaz. Betöltéséhez rendszergazdai jogosultság szükséges, hogy ezek áthelyezhetők legyenek a biztonságos titoktárolóba.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>A következő tárolt titkos adatok lecserélésre kerültek az importált értékekre: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the file.</source>
+        <translation>A fájl régi, titkosított jelszavai nem migrálhatók.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>A(z) %1 fájl nem nyitható meg írásra: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>A beállítások nem írhatók a(z) %1 fájlba.</translation>
+    </message>
+    <message>
+        <source>Do you really want to reset the local configuration and revert all settings to their defaults? All stored secrets such as the LDAP bind password are deleted as well, except host keys, CA keys and the backup of the configuration before the migration of legacy passwords.</source>
+        <translation>Biztos, hogy alaphelyzetbe állítod a helyi konfigurációt, és visszaállítod az összes beállítást az alapértelmezettre? Az összes tárolt titkos adat, például az LDAP-kötés jelszava is törlésre kerül, kivéve a kiszolgálókulcsokat, a CA-kulcsokat és a régi jelszavak migrációja előtti konfiguráció biztonsági mentését.</translation>
+    </message>
+    <message>
+        <source>Could not remove secret %1.</source>
+        <translation>A(z) %1 titkos adat nem távolítható el.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>A tárolt titkos adatok nem kerültek eltávolításra (rendszergazdai jogosultság szükséges).</translation>
     </message>
     <message>
         <source>Unsaved settings</source>
@@ -3329,7 +5301,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <source>Background color</source>
@@ -3477,7 +5449,7 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Modes and features</source>
-        <translation>Módok és szolgáltatások</translation>
+        <translation>Módok és funkciók</translation>
     </message>
     <message>
         <source>Enforce selected mode for client computers</source>
@@ -3501,19 +5473,19 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Features</source>
-        <translation>Szolgáltatások</translation>
+        <translation>Funkciók</translation>
     </message>
     <message>
         <source>All features</source>
-        <translation>Összes szolgáltatás</translation>
+        <translation>Összes funkció</translation>
     </message>
     <message>
         <source>Disabled features</source>
-        <translation>Szolgáltatások kikapcsolása</translation>
+        <translation>Kikapcsolt funkciók</translation>
     </message>
     <message>
         <source>&lt;no feature&gt;</source>
-        <translation>&lt;nincs szolgáltatás&gt;</translation>
+        <translation>&lt;nincs funkció&gt;</translation>
     </message>
     <message>
         <source>Always expand all locations</source>
@@ -3525,31 +5497,31 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>Monitorozási nézet</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>Láthatósági mód</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>Képarány</translation>
     </message>
     <message>
         <source>Normal</source>
-        <translation type="unfinished"/>
+        <translation>Normál</translation>
     </message>
     <message>
         <source>Blurred</source>
-        <translation type="unfinished"/>
+        <translation>Elmosott</translation>
     </message>
     <message>
         <source>Hidden</source>
-        <translation type="unfinished"/>
+        <translation>Rejtett</translation>
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>Rácstávolság</translation>
     </message>
     <message>
         <source>Image quality</source>
@@ -3557,23 +5529,23 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>Megjelenített felirat</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>Frissítési gyakoriság</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>Rácsméretezési mód</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
-        <translation type="unfinished"/>
+        <translation>Teljes hosszúságú feliratok (minden miniatűrt kicsinyít)</translation>
     </message>
     <message>
         <source>Maximized thumbnails (truncated labels)</source>
-        <translation type="unfinished"/>
+        <translation>Maximális méretű miniatűrök (csonkított feliratok)</translation>
     </message>
     <message>
         <source>Remote access</source>
@@ -3629,10 +5601,77 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
 </context>
 <context>
+    <name>MasterScreenshotsTest</name>
+    <message>
+        <source>Online and connected</source>
+        <translation>Online és sikeresen csatlakozott</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Név: %1</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>Helyszín: %1</translation>
+    </message>
+    <message>
+        <source>IP address: %1</source>
+        <translation>IP-cím: %1</translation>
+    </message>
+    <message>
+        <source>pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 temporary key, pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, pc09 plain own computer (no icon), pc10 not connected (no icon)</source>
+        <translation>pc01 ellenőrzött, pc02 titkosított, nem ellenőrzött, pc03 titkosítatlan, pc04 ideiglenes kulcs, pc05 frissítésre szorul, pc06 jelszó nem elküldve, pc07 rögzítési eltérés, pc08 lejárt, pc09 egyszerű saját számítógép (nincs ikon), pc10 nincs csatlakozva (nincs ikon)</translation>
+    </message>
+    <message>
+        <source>no unverified computers: hidden</source>
+        <translation>nincs nem ellenőrzött számítógép: rejtve</translation>
+    </message>
+    <message>
+        <source>unverified computers, passwords are sent</source>
+        <translation>nem ellenőrzött számítógépek, a jelszavak elküldésre kerülnek</translation>
+    </message>
+    <message>
+        <source>unverified computers, some refuse passwords</source>
+        <translation>nem ellenőrzött számítógépek, egyesek elutasítják a jelszavakat</translation>
+    </message>
+    <message>
+        <source>filter active</source>
+        <translation>szűrő aktív</translation>
+    </message>
+    <message>
+        <source>[computer filter and size controls]</source>
+        <translation>[számítógépszűrő és méretvezérlők]</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Ellenőrzött kapcsolatbiztonságot igényel</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Bejelentkezés</translation>
+    </message>
+    <message>
+        <source>Click this button to log in a specific user on all computers.</source>
+        <translation>Kattints erre a gombra, hogy egy megadott felhasználó bejelentkezzen az összes számítógépre.</translation>
+    </message>
+    <message>
+        <source>Log off</source>
+        <translation>Kijelentkezés</translation>
+    </message>
+    <message>
+        <source>Click this button to log off users from all computers.</source>
+        <translation>Kattints erre a gombra, hogy a felhasználókat kijelentkeztesd az összes számítógépről.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Újra</translation>
+    </message>
+</context>
+<context>
     <name>MonitoringMode</name>
     <message>
         <source>Monitoring</source>
-        <translation>Monitorozási</translation>
+        <translation>Monitorozás</translation>
     </message>
     <message>
         <source>This mode allows you to monitor all computers at one or more locations.</source>
@@ -3651,8 +5690,12 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
         <translation>A távolról elérhető képernyők tulajdonságainak lekérdezése</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation>Felhasználók azonosítása vendégmunkamenetekben</translation>
+        <source>Identify users</source>
+        <translation>Felhasználók azonosítása</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Kattints erre a gombra, hogy a kiválasztott számítógépeken a vendégmunkamenetekben lévő felhasználókat megkérd, hogy adják meg újra a nevüket.</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3669,13 +5712,6 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     <message>
         <source>Builtin monitoring mode</source>
         <translation>Beépített monitorozási mód</translation>
-    </message>
-</context>
-<context>
-    <name>DirectoryTreeModel</name>
-    <message>
-        <source>Locations/Computers</source>
-        <translation>Helyszínek/számítógépek</translation>
     </message>
 </context>
 <context>
@@ -3706,6 +5742,39 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     </message>
 </context>
 <context>
+    <name>PassphraseWidget</name>
+    <message>
+        <source>Passphrase</source>
+        <translation>Jelmondat</translation>
+    </message>
+    <message>
+        <source>Confirmation</source>
+        <translation>Megerősítés</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n characters</source>
+        <translation>
+            <numerusform>Legalább %n karakter</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Weak – use a longer passphrase, e.g. several words</source>
+        <translation>Gyenge – használj hosszabb jelmondatot, pl. több szót</translation>
+    </message>
+    <message>
+        <source>Fair – a longer passphrase is stronger</source>
+        <translation>Elfogadható – egy hosszabb jelmondat erősebb</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Erős</translation>
+    </message>
+    <message>
+        <source>The passphrases differ.</source>
+        <translation>A jelmondatok eltérnek.</translation>
+    </message>
+</context>
+<context>
     <name>PasswordDialog</name>
     <message>
         <source>Veyon Logon</source>
@@ -3731,20 +5800,232 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>A megadott felhasználónévvel és jelszóval a bejelentkezés sikertelen. Próbáld újra!</translation>
     </message>
+    <message>
+        <source>Authentication</source>
+        <translation>Hitelesítés</translation>
+    </message>
+    <message>
+        <source>The password of the account &quot;%1&quot; cannot be verified on this computer. It will be verified by the computers you connect to. If it is wrong, access will be denied and the account may get locked. Continue?</source>
+        <translation>A(z) &quot;%1&quot; fiók jelszava nem ellenőrizhető ezen a számítógépen. A jelszót azok a számítógépek ellenőrzik, amelyekhez csatlakozol. Ha hibás, a hozzáférés megtagadásra kerül, és a fiók zárolódhat. Folytatod?</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectDialog</name>
+    <message>
+        <source>Collect keys from computers</source>
+        <translation>Kulcsok begyűjtése a számítógépekről</translation>
+    </message>
+    <message>
+        <source>Veyon connects to the selected computers and shows the key each one presents. Collect keys at a trusted moment, e.g. right after imaging: the accepted keys identify these computers from now on.</source>
+        <translation>A Veyon csatlakozik a kiválasztott számítógépekhez, és megjeleníti az egyes számítógépek által bemutatott kulcsot. A kulcsokat megbízható pillanatban gyűjtsd be, pl. közvetlenül a rendszerkép telepítése után: az elfogadott kulcsok mostantól azonosítják ezeket a számítógépeket.</translation>
+    </message>
+    <message>
+        <source>Locations:</source>
+        <translation>Helyszínek:</translation>
+    </message>
+    <message>
+        <source>Computers (one name or address per line):</source>
+        <translation>Számítógépek (soronként egy név vagy cím):</translation>
+    </message>
+    <message>
+        <source>Network ranges:</source>
+        <translation>Hálózati tartományok:</translation>
+    </message>
+    <message>
+        <source>e.g. 192.168.1.0/24 or 10.0.0.10-10.0.0.50</source>
+        <translation>pl. 192.168.1.0/24 vagy 10.0.0.10-10.0.0.50</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>Keresés</translation>
+    </message>
+    <message>
+        <source>Accept selected</source>
+        <translation>Kijelöltek elfogadása</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) with a changed key.</source>
+        <translation>
+            <numerusform>%n számítógép kulcsa megváltozott.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) found.</source>
+        <translation>
+            <numerusform>%n számítógép található.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n address(es) of the network ranges did not answer.</source>
+        <translation>
+            <numerusform>A hálózati tartományok %n címe nem válaszolt.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Please select locations, enter computers or network ranges.</source>
+        <translation>Válassz helyszíneket, vagy add meg a számítógépeket vagy hálózati tartományokat.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Connecting to %n computer(s)…</source>
+        <translation>
+            <numerusform>Csatlakozás %n számítógéphez…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Connecting to computers… %1 of %2 done</source>
+        <translation>Csatlakozás a számítógépekhez… %1 / %2 kész</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectModel</name>
+    <message>
+        <source>new</source>
+        <translation>új</translation>
+    </message>
+    <message>
+        <source>matches</source>
+        <translation>egyezik</translation>
+    </message>
+    <message>
+        <source>differs</source>
+        <translation>eltér</translation>
+    </message>
+    <message>
+        <source>conflict</source>
+        <translation>ütközés</translation>
+    </message>
+    <message>
+        <source>cannot be pinned</source>
+        <translation>nem rögzíthető</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>nincs TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>nem érhető el</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>önaláírt</translation>
+    </message>
+    <message>
+        <source>CA-issued</source>
+        <translation>CA által kiadott</translation>
+    </message>
+    <message>
+        <source>temporary</source>
+        <translation>ideiglenes</translation>
+    </message>
+    <message>
+        <source>The key of this computer changed – reinstalled or attack? Accept only if you know why.</source>
+        <translation>A számítógép kulcsa megváltozott – újratelepítés vagy támadás? Csak akkor fogadd el, ha tudod, miért.</translation>
+    </message>
+    <message>
+        <source>Directory name: %1</source>
+        <translation>Címtárnév: %1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Számítógép</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Ujjlenyomat</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Tanúsítvány</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Állapot</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectTargets</name>
+    <message>
+        <source>the directory could not be queried, check the computer name</source>
+        <translation>a címtár nem kérdezhető le, ellenőrizd a számítógép nevét</translation>
+    </message>
+    <message>
+        <source>no name for this address, the pin applies only if Veyon Master connects to the address</source>
+        <translation>ehhez a címhez nem tartozik név, a rögzítés csak akkor érvényes, ha a Veyon Master a címhez csatlakozik</translation>
+    </message>
+    <message>
+        <source>several computers of the directory have this name</source>
+        <translation>a címtár több számítógépe is ezt a nevet viseli</translation>
+    </message>
+    <message>
+        <source>the directory does not list this name</source>
+        <translation>a címtár nem tartalmazza ezt a nevet</translation>
+    </message>
+    <message>
+        <source>the certificate is not issued for %1</source>
+        <translation>a tanúsítvány nem %1 számára lett kiadva</translation>
+    </message>
+    <message>
+        <source>Invalid network range &quot;%1&quot;</source>
+        <translation>Érvénytelen hálózati tartomány: &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>The network range &quot;%1&quot; contains more than %2 addresses.</source>
+        <translation>A(z) &quot;%1&quot; hálózati tartomány több mint %2 címet tartalmaz.</translation>
+    </message>
+    <message>
+        <source>The network ranges contain more than %1 addresses.</source>
+        <translation>A hálózati tartományok több mint %1 címet tartalmaznak.</translation>
+    </message>
+</context>
+<context>
+    <name>PinEntryDialog</name>
+    <message>
+        <source>Pinned server key</source>
+        <translation>Rögzített szerverkulcs</translation>
+    </message>
+    <message>
+        <source>Computer:</source>
+        <translation>Számítógép:</translation>
+    </message>
+    <message>
+        <source>DNS name or IP address the master connects to</source>
+        <translation>DNS-név vagy IP-cím, amelyhez a Master csatlakozik</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Kulcs ujjlenyomata:</translation>
+    </message>
+    <message>
+        <source>sha256:…</source>
+        <translation>sha256:…</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>A rögzített kulcs csak ennél a számítógépnél megbízható; a visszavonásához távolítsd el a bejegyzést.</translation>
+    </message>
+    <message>
+        <source>Please enter the DNS name or IP address of the computer.</source>
+        <translation>Add meg a számítógép DNS-nevét vagy IP-címét.</translation>
+    </message>
+    <message>
+        <source>Please enter the key fingerprint as sha256: followed by 64 hexadecimal digits.</source>
+        <translation>Add meg a kulcs ujjlenyomatát sha256: formában, amelyet 64 hexadecimális számjegy követ.</translation>
+    </message>
 </context>
 <context>
     <name>PipeWireVncConfigurationWidget</name>
     <message>
         <source>PipeWire VNC server configuration</source>
-        <translation type="unfinished"/>
+        <translation>PipeWire VNC szerver konfiguráció</translation>
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>Képernyőmegosztási jóváhagyás megjegyzése újraindítások után is</translation>
     </message>
     <message>
-        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation type="unfinished"/>
+        <source>The approval is remembered where the portal supports it (xdg-desktop-portal 1.17 or newer, e.g. GNOME 45 or newer). Its token is kept in the user&apos;s state directory and readable only by the user, but like the approval the portal stores itself, any program running as the same user can use it to share the screen without asking.</source>
+        <translation>A jóváhagyás ott marad megjegyezve, ahol a portál támogatja (xdg-desktop-portal 1.17 vagy újabb, pl. GNOME 45 vagy újabb). A tokenje a felhasználó állapotmappájában tárolódik, és csak a felhasználó olvashatja, de a portál által tárolt jóváhagyáshoz hasonlóan bármely, ugyanazon felhasználóként futó program felhasználhatja a képernyő megosztására kérdezés nélkül.</translation>
     </message>
 </context>
 <context>
@@ -3752,6 +6033,1121 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     <message>
         <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
         <translation>Wayland VNC szerver (PipeWire/XDG Desktop Portal)</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityOperations</name>
+    <message>
+        <source>The certificate authority can only be managed with administrator privileges.</source>
+        <translation>A hitelesítésszolgáltató csak rendszergazdai jogosultsággal kezelhető.</translation>
+    </message>
+    <message>
+        <source>The secure secret storage can&apos;t be read. Please check the log file for details.</source>
+        <translation>A biztonságos titoktároló nem olvasható. A részletekért nézd meg a naplófájlt.</translation>
+    </message>
+    <message>
+        <source>This computer is not the certificate authority.</source>
+        <translation>Ez a számítógép nem a hitelesítésszolgáltató.</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>A konfiguráció írásához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>A regisztrációs időablak %1–%2 órára nyitható meg.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate. Correct the clock before opening the enrollment window.</source>
+        <translation>A számítógép órája korábbi időt mutat, mint a legutóbb kiadott tanúsítvány. A regisztrációs időablak megnyitása előtt javítsd ki az órát.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open, but no enrollment token could be created (trust bundles can&apos;t be exported until this is fixed)</source>
+        <translation>A regisztrációs időablak nyitva van, de nem sikerült regisztrációs tokent létrehozni (amíg ez nincs javítva, bizalmi csomagok nem exportálhatók)</translation>
+    </message>
+    <message>
+        <source>Could not open the enrollment window</source>
+        <translation>Nem sikerült megnyitni a regisztrációs időablakot</translation>
+    </message>
+    <message>
+        <source>Could not close the enrollment window</source>
+        <translation>Nem sikerült bezárni a regisztrációs időablakot</translation>
+    </message>
+    <message>
+        <source>Could not change the enrollment policy</source>
+        <translation>Nem sikerült módosítani a regisztrációs házirendet</translation>
+    </message>
+    <message>
+        <source>No further token generation is available.</source>
+        <translation>Nincs több elérhető tokengeneráció.</translation>
+    </message>
+    <message>
+        <source>Could not revoke the enrollment tokens</source>
+        <translation>Nem sikerült visszavonni a regisztrációs tokeneket</translation>
+    </message>
+    <message>
+        <source>The user name &quot;%1&quot; is reserved for the certificates the enrollment server issues itself. Log on with another user account to approve, deny or pre-approve requests.</source>
+        <translation>A(z) &quot;%1&quot; felhasználónév a regisztrációs szerver által önállóan kiadott tanúsítványok számára van fenntartva. A kérelmek jóváhagyásához, elutasításához vagy előzetes jóváhagyásához jelentkezz be egy másik felhasználói fiókkal.</translation>
+    </message>
+    <message>
+        <source>Could not approve request %1</source>
+        <translation>Nem sikerült jóváhagyni a(z) %1 kérelmet</translation>
+    </message>
+    <message>
+        <source>Could not deny request %1</source>
+        <translation>Nem sikerült elutasítani a(z) %1 kérelmet</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Érvénytelen számítógépnév vagy cím: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Could not pre-approve %1</source>
+        <translation>Nem sikerült előzetesen jóváhagyni: %1</translation>
+    </message>
+    <message>
+        <source>The alarm names no computer.</source>
+        <translation>A riasztás nem nevez meg számítógépet.</translation>
+    </message>
+    <message>
+        <source>Could not read the issue log</source>
+        <translation>Nem sikerült beolvasni a kiadási naplót</translation>
+    </message>
+    <message>
+        <source>Could not revoke %1</source>
+        <translation>Nem sikerült visszavonni: %1</translation>
+    </message>
+    <message>
+        <source>Invalid serial &quot;%1&quot;.</source>
+        <translation>Érvénytelen sorozatszám: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Could not read the key-theft alarms</source>
+        <translation>Nem sikerült beolvasni a kulcslopási riasztásokat</translation>
+    </message>
+    <message>
+        <source>There is no key-theft alarm for the serial %1.</source>
+        <translation>Nincs kulcslopási riasztás a(z) %1 sorozatszámhoz.</translation>
+    </message>
+    <message>
+        <source>Could not acknowledge the key-theft alarm</source>
+        <translation>Nem sikerült nyugtázni a kulcslopási riasztást</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is neither a serial of the issue log nor a computer name or address.</source>
+        <translation>&quot;%1&quot; se nem a kiadási napló sorozatszáma, se nem számítógépnév vagy cím.</translation>
+    </message>
+    <message>
+        <source>No certificate has been issued for %1.</source>
+        <translation>%1 számára nem lett tanúsítvány kiadva.</translation>
+    </message>
+    <message>
+        <source>Could not read the revoked certificates</source>
+        <translation>Nem sikerült beolvasni a visszavont tanúsítványokat</translation>
+    </message>
+    <message>
+        <source>Could not remove the superseded certificates of %1 from the issue log</source>
+        <translation>Nem sikerült eltávolítani %1 lecserélt tanúsítványait a kiadási naplóból</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate; restore the CA from its backup</source>
+        <translation>A CA-kulcs hiányzik, vagy nem egyezik a CA-tanúsítvánnyal; állítsd vissza a hitelesítésszolgáltatót a biztonsági mentéséből</translation>
+    </message>
+    <message>
+        <source>TLS/CaCertificate is not valid.</source>
+        <translation>A TLS/CaCertificate érvénytelen.</translation>
+    </message>
+    <message>
+        <source>Could not read the CA certificate</source>
+        <translation>Nem sikerült beolvasni a CA-tanúsítványt</translation>
+    </message>
+    <message>
+        <source>The enrollment address (TLS/Enrollment/Url) is not set or not valid.</source>
+        <translation>A regisztrációs cím (TLS/Enrollment/Url) nincs beállítva, vagy érvénytelen.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first; the bundle is valid while the window is open.</source>
+        <translation>A regisztrációs időablak zárva van. Előbb nyisd meg; a csomag addig érvényes, amíg az időablak nyitva van.</translation>
+    </message>
+    <message>
+        <source>Could not create the enrollment token</source>
+        <translation>Nem sikerült létrehozni a regisztrációs tokent</translation>
+    </message>
+    <message>
+        <source>The trust bundle is not valid.</source>
+        <translation>A bizalmi csomag érvénytelen.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage.</source>
+        <translation>A regisztrációs token nem menthető a biztonságos titoktárolóba.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>A regisztrációs token nem menthető a biztonságos titoktárolóba. A részletekért nézd meg a naplófájlt.</translation>
+    </message>
+    <message>
+        <source>This build of Veyon can&apos;t act as certificate authority: it contains no enrollment server.</source>
+        <translation>A Veyon ezen buildje nem működhet hitelesítésszolgáltatóként: nem tartalmaz regisztrációs szervert.</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already.</source>
+        <translation>Ez a számítógép már a hitelesítésszolgáltató.</translation>
+    </message>
+    <message>
+        <source>Could not create the backup</source>
+        <translation>Nem sikerült létrehozni a biztonsági mentést</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>%1 nem írható: %2</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified: %2</source>
+        <translation>A(z) %1 biztonsági mentés nem ellenőrizhető: %2</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid.</source>
+        <translation>A(z) &quot;%1&quot; regisztrációs cím érvénytelen.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority</source>
+        <translation>Nem sikerült létrehozni a hitelesítésszolgáltatót</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>%1 nem olvasható: %2</translation>
+    </message>
+    <message>
+        <source>Could not restore the certificate authority</source>
+        <translation>Nem sikerült visszaállítani a hitelesítésszolgáltatót</translation>
+    </message>
+    <message>
+        <source>%1 could not be verified as a backup of the certificate authority of this computer (%2). Nothing has been changed.</source>
+        <translation>%1 nem ellenőrizhető ennek a számítógépnek a hitelesítésszolgáltatójáról (%2) készült biztonsági mentésként. Semmi sem változott.</translation>
+    </message>
+    <message>
+        <source>The configuration has been saved, but could not be applied completely (e.g. the firewall exception of the enrollment server): fix the problem and apply the configuration again in Veyon Configurator.</source>
+        <translation>A konfiguráció mentésre került, de nem alkalmazható teljesen (pl. a regisztrációs szerver tűzfalkivétele): javítsd ki a problémát, és alkalmazd újra a konfigurációt a Veyon Konfigurátorban.</translation>
+    </message>
+    <message>
+        <source>Fix the problem and run &quot;%1&quot; again: it completes the configuration of this certificate authority.</source>
+        <translation>Javítsd ki a problémát, és futtasd újra a következőt: &quot;%1&quot;: ez befejezi a hitelesítésszolgáltató konfigurálását.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer is being requested by another process (Veyon Service); it will be installed shortly.</source>
+        <translation>A számítógép tanúsítványát éppen egy másik folyamat (Veyon szolgáltatás) kéri le; hamarosan telepítésre kerül.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>Ez a számítógép nem kér tanúsítványt: a TLS ki van kapcsolva a bejövő kapcsolatokhoz (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer could not be issued: %1</source>
+        <translation>A számítógép tanúsítványa nem adható ki: %1</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified</source>
+        <translation>A(z) %1 biztonsági mentés nem ellenőrizhető</translation>
+    </message>
+    <message>
+        <source>The revoked certificates could not be saved in the configuration.</source>
+        <translation>A visszavont tanúsítványok nem menthetők a konfigurációba.</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>A fájl túl nagy.</translation>
+    </message>
+    <message>
+        <source>The file is not a valid JSON document.</source>
+        <translation>A fájl nem érvényes JSON-dokumentum.</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityPlugin</name>
+    <message>
+        <source>Create, show, back up and restore the certificate authority</source>
+        <translation>A hitelesítésszolgáltató létrehozása, megjelenítése, biztonsági mentése és visszaállítása</translation>
+    </message>
+    <message>
+        <source>Create and import trust bundles</source>
+        <translation>Bizalmi csomagok létrehozása és importálása</translation>
+    </message>
+    <message>
+        <source>Open, close and show the enrollment window</source>
+        <translation>A regisztrációs időablak megnyitása, bezárása és megjelenítése</translation>
+    </message>
+    <message>
+        <source>Show and set the enrollment policy (Auto, Approve, Closed)</source>
+        <translation>A regisztrációs házirend megjelenítése és beállítása (Auto, Approve, Closed)</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Összes regisztrációs token visszavonása</translation>
+    </message>
+    <message>
+        <source>List, approve and deny enrollment requests</source>
+        <translation>Regisztrációs kérelmek felsorolása, jóváhagyása és elutasítása</translation>
+    </message>
+    <message>
+        <source>List the issued certificates</source>
+        <translation>A kiadott tanúsítványok felsorolása</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next enrollment request of a reinstalled computer</source>
+        <translation>Egy újratelepített számítógép következő regisztrációs kérelmének előzetes jóváhagyása</translation>
+    </message>
+    <message>
+        <source>Revoke a certificate or all certificates of a computer</source>
+        <translation>Egy tanúsítvány vagy egy számítógép összes tanúsítványának visszavonása</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Hitelesítésszolgáltató</translation>
+    </message>
+    <message>
+        <source>Enrollment requests</source>
+        <translation>Regisztrációs kérelmek</translation>
+    </message>
+    <message>
+        <source>Issued certificates</source>
+        <translation>Kiadott tanúsítványok</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Tantermi bizalom beállítása</translation>
+    </message>
+    <message>
+        <source>can&apos;t be read: %1</source>
+        <translation>nem olvasható: %1</translation>
+    </message>
+    <message>
+        <source>this computer (%1)</source>
+        <translation>ez a számítógép (%1)</translation>
+    </message>
+    <message>
+        <source>CA key</source>
+        <translation>CA-kulcs</translation>
+    </message>
+    <message>
+        <source>missing or doesn&apos;t match the CA certificate: restore the CA from its backup</source>
+        <translation>hiányzik, vagy nem egyezik a CA-tanúsítvánnyal: állítsd vissza a hitelesítésszolgáltatót a biztonsági mentéséből</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Regisztráció</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>nyitva eddig: %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>zárva</translation>
+    </message>
+    <message>
+        <source>policy %1</source>
+        <translation>házirend: %1</translation>
+    </message>
+    <message>
+        <source>Pending requests</source>
+        <translation>Függőben lévő kérelmek</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>Biztonsági mentés</translation>
+    </message>
+    <message>
+        <source>no verified backup of the CA key</source>
+        <translation>nincs ellenőrzött biztonsági mentés a CA-kulcsról</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Óra</translation>
+    </message>
+    <message>
+        <source>earlier than the newest issued certificate: no certificates are issued until it is corrected</source>
+        <translation>korábbi, mint a legutóbb kiadott tanúsítvány: amíg nem javítod, nem adható ki tanúsítvány</translation>
+    </message>
+    <message>
+        <source>Alarm</source>
+        <translation>Riasztás</translation>
+    </message>
+    <message numerus="yes">
+        <source>possible key theft (%n alarm(s)): renewal attempted with the key of a replaced certificate</source>
+        <translation>
+            <numerusform>lehetséges kulcslopás (%n riasztás): megújítási kísérlet egy lecserélt tanúsítvány kulcsával</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) renewed from different addresses</source>
+        <translation>
+            <numerusform>%n számítógép különböző címekről újította meg a tanúsítványát</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Name check</source>
+        <translation>Névellenőrzés</translation>
+    </message>
+    <message>
+        <source>policy Auto accepts mDNS or reverse DNS names, which any device on the local network can answer; use policy Approve</source>
+        <translation>az Auto házirend elfogadja az mDNS- vagy fordított DNS-neveket, amelyekre a helyi hálózat bármely eszköze válaszolhat; használd az Approve házirendet</translation>
+    </message>
+    <message>
+        <source>NAME</source>
+        <translation>NÉV</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>FÁJL</translation>
+    </message>
+    <message>
+        <source>ORGANIZATION</source>
+        <translation>SZERVEZET</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>KISZOLGÁLÓ</translation>
+    </message>
+    <message>
+        <source>PORT</source>
+        <translation>PORT</translation>
+    </message>
+    <message>
+        <source>SERIAL</source>
+        <translation>SOROZATSZÁM</translation>
+    </message>
+    <message>
+        <source>&quot;ca create&quot; makes this computer the certificate authority (CA) of the classroom network. The CA key is written to the encrypted backup file and verified before anything is stored; keep the backup and its passphrase in a safe place, without it all computers have to enroll again when this computer is lost. Afterwards this computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. &quot;ca export-key&quot; writes a further verified backup, &quot;ca import-key&quot; restores a backup on a computer without CA; on a CA whose configuration couldn&apos;t be saved it completes the configuration with a backup of this CA (other backups are refused). &quot;ca show&quot; also lists the key-theft alarms (a renewal with the key of a replaced certificate) and exits with 1 while there are any or the CA key doesn&apos;t match; &quot;ca acknowledge-alarm&quot; removes an alarm once the computer has been checked. The passphrase is read from the terminal (without echo) or from the first line of the passphrase file, which must be accessible by its owner only. Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not the CA host.</source>
+        <translation>A &quot;ca create&quot; ezt a számítógépet teszi a tantermi hálózat hitelesítésszolgáltatójává (CA). A CA-kulcs a titkosított biztonsági mentési fájlba kerül, és ellenőrzésre kerül, mielőtt bármi tárolásra kerülne; a biztonsági mentést és a jelmondatát biztonságos helyen őrizd, nélküle az összes számítógépnek újra regisztrálnia kell, ha ez a számítógép elvész. Ezután ez a számítógép megkapja a saját tanúsítványát, és beállításra kerül a TLS/CaCertificate és a TLS/Enrollment/Url. A &quot;ca export-key&quot; egy további ellenőrzött biztonsági mentést ír, a &quot;ca import-key&quot; visszaállít egy biztonsági mentést egy CA nélküli számítógépen; egy olyan CA-n, amelynek konfigurációja nem volt menthető, ennek a CA-nak egy biztonsági mentésével befejezi a konfigurációt (más biztonsági mentéseket elutasít). A &quot;ca show&quot; a kulcslopási riasztásokat (megújítás egy lecserélt tanúsítvány kulcsával) is felsorolja, és 1-es kóddal lép ki, amíg ilyenek vannak, vagy a CA-kulcs nem egyezik; a &quot;ca acknowledge-alarm&quot; eltávolít egy riasztást, miután a számítógépet ellenőrizték. A jelmondat a terminálról (visszhang nélkül) vagy a jelmondatfájl első sorából kerül beolvasásra, amelyhez csak a tulajdonosa férhet hozzá. Kilépési kódok: 0 siker, 1 hiba, 2 érvénytelen argumentumok, 3 nem elegendő jogosultság, 4 nem a CA-kiszolgáló.</translation>
+    </message>
+    <message>
+        <source>&quot;bundle create&quot; writes the trust bundle for the current enrollment window (default file name %1): the CA certificates, the enrollment address and an enrollment token, which is valid while the window is open. The file is readable by the current user only; it is a secret like a password. --with-modes adds the TLS modes of this computer. &quot;bundle import&quot; shows the CA and asks before applying a bundle to this computer (--yes for unattended use).</source>
+        <translation>A &quot;bundle create&quot; kiírja a bizalmi csomagot az aktuális regisztrációs időablakhoz (alapértelmezett fájlnév: %1): a CA-tanúsítványokat, a regisztrációs címet és egy regisztrációs tokent, amely addig érvényes, amíg az időablak nyitva van. A fájlt csak az aktuális felhasználó olvashatja; ugyanolyan titkos, mint egy jelszó. A --with-modes hozzáadja ennek a számítógépnek a TLS-módjait. A &quot;bundle import&quot; megjeleníti a hitelesítésszolgáltatót, és rákérdez, mielőtt egy csomagot alkalmazna erre a számítógépre (--yes felügyelet nélküli használathoz).</translation>
+    </message>
+    <message>
+        <source>While the enrollment window is open (default 24 hours), computers with a trust bundle can request their certificates.</source>
+        <translation>Amíg a regisztrációs időablak nyitva van (alapértelmezés szerint 24 óra), a bizalmi csomaggal rendelkező számítógépek kérhetik a tanúsítványaikat.</translation>
+    </message>
+    <message>
+        <source>Auto issues certificates to known computers right away, Approve waits for an administrator, Closed refuses all new requests (renewals continue).</source>
+        <translation>Az Auto azonnal tanúsítványt ad ki az ismert számítógépeknek, az Approve egy rendszergazdára vár, a Closed minden új kérelmet elutasít (a megújítások folytatódnak).</translation>
+    </message>
+    <message>
+        <source>Makes every trust bundle created so far useless for enrollment.</source>
+        <translation>Az eddig létrehozott összes bizalmi csomagot használhatatlanná teszi a regisztrációhoz.</translation>
+    </message>
+    <message>
+        <source>NUMBER</source>
+        <translation>SZÁM</translation>
+    </message>
+    <message>
+        <source>ADDRESS</source>
+        <translation>CÍM</translation>
+    </message>
+    <message>
+        <source>Names claimed by unknown computers are unverified: compare the key fingerprint with the one shown on the computer before approving. --dns and --ip replace the names of the certificate (repeatable).</source>
+        <translation>Az ismeretlen számítógépek által állított nevek nincsenek ellenőrizve: jóváhagyás előtt hasonlítsd össze a kulcs ujjlenyomatát a számítógépen megjelenítettel. A --dns és az --ip lecseréli a tanúsítvány neveit (ismételhető).</translation>
+    </message>
+    <message>
+        <source>&quot;compact&quot; removes the superseded certificates of a computer (name or address) from the issue log, e.g. after many renewals filled it. They can&apos;t be revoked through the issue log any more: --revoke-unexpired adds those that are still valid to TLS/RevokedSerials.</source>
+        <translation>A &quot;compact&quot; eltávolítja egy számítógép (név vagy cím) lecserélt tanúsítványait a kiadási naplóból, pl. ha sok megújítás után megtelt. Ezek ezután már nem vonhatók vissza a kiadási naplón keresztül: a --revoke-unexpired a még érvényeseket hozzáadja a TLS/RevokedSerials beállításhoz.</translation>
+    </message>
+    <message>
+        <source>Issues the next certificate request for this name within 24 hours without approval, e.g. after reinstalling the computer.</source>
+        <translation>A következő, 24 órán belül ehhez a névhez érkező tanúsítványkérelmet jóváhagyás nélkül teljesíti, pl. a számítógép újratelepítése után.</translation>
+    </message>
+    <message>
+        <source>Revokes a certificate (serial of the issue log) or all certificates of a computer and adds them to TLS/RevokedSerials. Distribute the configuration afterwards.</source>
+        <translation>Visszavon egy tanúsítványt (a kiadási napló sorozatszáma) vagy egy számítógép összes tanúsítványát, és hozzáadja őket a TLS/RevokedSerials beállításhoz. Utána terjeszd a konfigurációt.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Add meg a parancsot, amelynek a súgóját meg szeretnéd jeleníteni.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed.</source>
+        <translation>A regisztrációs időablak zárva van.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>A regisztrációs időablak %1–%2 órára nyitható meg.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1.</source>
+        <translation>A regisztrációs időablak nyitva van eddig: %1.</translation>
+    </message>
+    <message>
+        <source>Trust bundles exported earlier are no longer valid for enrollment: create a new one (veyon-cli tls bundle create).</source>
+        <translation>A korábban exportált bizalmi csomagok már nem érvényesek regisztrációhoz: hozz létre egy újat (veyon-cli tls bundle create).</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto, Approve or Closed.</source>
+        <translation>Érvénytelen házirend: &quot;%1&quot;: használd az Auto, Approve vagy Closed értéket.</translation>
+    </message>
+    <message>
+        <source>All trust bundles created so far are no longer valid for enrollment. Create a new bundle for computers which still have to enroll.</source>
+        <translation>Az eddig létrehozott bizalmi csomagok egyike sem érvényes már regisztrációhoz. Hozz létre új csomagot azoknak a számítógépeknek, amelyeknek még regisztrálniuk kell.</translation>
+    </message>
+    <message>
+        <source>Invalid state &quot;%1&quot;: use issued, superseded or revoked.</source>
+        <translation>Érvénytelen állapot: &quot;%1&quot;: használd az issued, superseded vagy revoked értéket.</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Sorozatszám</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Nevek</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Állapot</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Érvényes eddig</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Kiadva</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Jóváhagyó</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Név forrása</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Forráscím</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Kulcs ujjlenyomata</translation>
+    </message>
+    <message>
+        <source>The next certificate request of %1 within 24 hours is issued without approval.</source>
+        <translation>%1 következő tanúsítványkérelme 24 órán belül jóváhagyás nélkül kerül kiadásra.</translation>
+    </message>
+    <message>
+        <source>The certificates were revoked already.</source>
+        <translation>A tanúsítványok már vissza lettek vonva.</translation>
+    </message>
+    <message>
+        <source>Option %1 requires a value.</source>
+        <translation>A(z) %1 kapcsolóhoz érték szükséges.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Ismeretlen kapcsoló: %1</translation>
+    </message>
+    <message>
+        <source>--name and --backup are required: the CA is created only with a verified backup of its key.</source>
+        <translation>A --name és a --backup kötelező: a CA csak a kulcsának ellenőrzött biztonsági mentésével hozható létre.</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto or Approve.</source>
+        <translation>Érvénytelen házirend: &quot;%1&quot;: használd az Auto vagy Approve értéket.</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid; use --url https://&lt;host&gt;:&lt;port&gt;.</source>
+        <translation>A(z) &quot;%1&quot; regisztrációs cím érvénytelen; használd ezt: --url https://&lt;kiszolgáló&gt;:&lt;port&gt;.</translation>
+    </message>
+    <message>
+        <source>The configuration of the existing certificate authority has been completed; no new certificate authority and no backup were created.</source>
+        <translation>A meglévő hitelesítésszolgáltató konfigurációja befejeződött; nem jött létre új hitelesítésszolgáltató és biztonsági mentés.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority: %1</source>
+        <translation>Nem sikerült létrehozni a hitelesítésszolgáltatót: %1</translation>
+    </message>
+    <message>
+        <source>Writing and verifying the backup %1 …</source>
+        <translation>A(z) %1 biztonsági mentés írása és ellenőrzése…</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been created, but the configuration could not be saved: %1</source>
+        <translation>A hitelesítésszolgáltató létrejött, de a konfiguráció nem menthető: %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority created: %1</source>
+        <translation>Hitelesítésszolgáltató létrehozva: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256): %1</source>
+        <translation>Kulcs ujjlenyomata (SHA-256): %1</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1</source>
+        <translation>Regisztrációs cím: %1</translation>
+    </message>
+    <message>
+        <source>Next steps: open the enrollment window (&quot;veyon-cli tls enrollment open&quot;), create the trust bundle (&quot;veyon-cli tls bundle create&quot;) and import it on all computers.</source>
+        <translation>Következő lépések: nyisd meg a regisztrációs időablakot (&quot;veyon-cli tls enrollment open&quot;), hozd létre a bizalmi csomagot (&quot;veyon-cli tls bundle create&quot;), és importáld az összes számítógépen.</translation>
+    </message>
+    <message>
+        <source>TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate when it is enabled.</source>
+        <translation>A TLS ki van kapcsolva a bejövő kapcsolatokhoz (TLS/ServerMode): ez a számítógép akkor kapja meg a tanúsítványát, amikor bekapcsolod.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service of this computer retries it within a minute.</source>
+        <translation>A számítógép Veyon szolgáltatása egy percen belül újra megpróbálja.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate has been issued.</source>
+        <translation>A számítógép tanúsítványa kiadásra került.</translation>
+    </message>
+    <message>
+        <source>Subject: %1</source>
+        <translation>Tárgy: %1</translation>
+    </message>
+    <message>
+        <source>Valid until: %1</source>
+        <translation>Érvényes eddig: %1</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1). Restore the CA from its backup.</source>
+        <translation>A CA-kulcs hiányzik, vagy nem egyezik a CA-tanúsítvánnyal (%1). Állítsd vissza a hitelesítésszolgáltatót a biztonsági mentéséből.</translation>
+    </message>
+    <message>
+        <source>Backup verified: %1</source>
+        <translation>Biztonsági mentés ellenőrizve: %1</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>soha</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>A kiadási napló %1 óta hiányos (kiadási napló nélkül visszaállítva).</translation>
+    </message>
+    <message>
+        <source>Commands: %1.</source>
+        <translation>Parancsok: %1.</translation>
+    </message>
+    <message>
+        <source>The key-theft alarm has been acknowledged. A further renewal with this key raises it again.</source>
+        <translation>A kulcslopási riasztás nyugtázva. Ezzel a kulccsal végzett további megújítás ismét kiváltja.</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>A(z) %1 biztonsági mentés kiírásra és ellenőrzésre került.</translation>
+    </message>
+    <message>
+        <source>Could not read %1.</source>
+        <translation>%1 nem olvasható.</translation>
+    </message>
+    <message>
+        <source>The configuration of the restored certificate authority has been completed; nothing was imported.</source>
+        <translation>A visszaállított hitelesítésszolgáltató konfigurációja befejeződött; semmi sem került importálásra.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored: %1</source>
+        <translation>A hitelesítésszolgáltató visszaállításra került: %1</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>A biztonsági mentés nem tartalmaz kiadási naplót: a korábbi tanúsítványok megújításához jóváhagyás szükséges.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>A konfiguráció nem menthető: %1</translation>
+    </message>
+    <message>
+        <source>If this computer has a new name or address, change the enrollment address (TLS/Enrollment/Url) and distribute a new trust bundle.</source>
+        <translation>Ha ennek a számítógépnek új neve vagy címe van, módosítsd a regisztrációs címet (TLS/Enrollment/Url), és terjessz egy új bizalmi csomagot.</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.</source>
+        <translation>A(z) %1 bizalmi csomag kiírásra került. Regisztrációhoz eddig érvényes: %2.</translation>
+    </message>
+    <message>
+        <source>Import it on all computers (&quot;veyon-cli tls bundle import&quot;, the configurator or the installer). Treat it like a password.</source>
+        <translation>Importáld az összes számítógépen (&quot;veyon-cli tls bundle import&quot;, a konfigurátor vagy a telepítő). Úgy kezeld, mint egy jelszót.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>%1 nem olvasható: %2</translation>
+    </message>
+    <message>
+        <source>%1 is not a valid trust bundle.</source>
+        <translation>%1 nem érvényes bizalmi csomag.</translation>
+    </message>
+    <message>
+        <source>Certificate authority:</source>
+        <translation>Hitelesítésszolgáltató:</translation>
+    </message>
+    <message>
+        <source>%1: %2 (less secure than the current setting)</source>
+        <translation>%1: %2 (kevésbé biztonságos, mint a jelenlegi beállítás)</translation>
+    </message>
+    <message>
+        <source>Trust this certificate authority? [y/N] </source>
+        <translation>Megbízol ebben a hitelesítésszolgáltatóban? [y/N] </translation>
+    </message>
+    <message>
+        <source>Confirm with --yes when not running on a terminal.</source>
+        <translation>Ha nem terminálon fut, erősítsd meg a --yes kapcsolóval.</translation>
+    </message>
+    <message>
+        <source>Not imported.</source>
+        <translation>Nincs importálva.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported.</source>
+        <translation>A bizalmi csomag importálásra került.</translation>
+    </message>
+    <message>
+        <source>Enrollment window: open until %1</source>
+        <translation>Regisztrációs időablak: nyitva eddig: %1</translation>
+    </message>
+    <message>
+        <source>Enrollment window: closed</source>
+        <translation>Regisztrációs időablak: zárva</translation>
+    </message>
+    <message>
+        <source>Policy: %1</source>
+        <translation>Házirend: %1</translation>
+    </message>
+    <message>
+        <source>Pending requests: %1</source>
+        <translation>Függőben lévő kérelmek: %1</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>A számítógép órája korábbi időt mutat, mint a legutóbb kiadott tanúsítvány: amíg nem javítod, nem adható ki tanúsítvány.</translation>
+    </message>
+    <message>
+        <source>known</source>
+        <translation>ismert</translation>
+    </message>
+    <message>
+        <source>unverified</source>
+        <translation>nem ellenőrzött</translation>
+    </message>
+    <message>
+        <source>There are no enrollment requests.</source>
+        <translation>Nincsenek regisztrációs kérelmek.</translation>
+    </message>
+    <message>
+        <source>There are no pending enrollment requests.</source>
+        <translation>Nincsenek függőben lévő regisztrációs kérelmek.</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Szám</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Fajta</translation>
+    </message>
+    <message>
+        <source>Identity</source>
+        <translation>Identitás</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Állított név</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Tanúsítványnevek</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Eltelt idő</translation>
+    </message>
+    <message>
+        <source>Invalid request number &quot;%1&quot;.</source>
+        <translation>Érvénytelen kérelemszám: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Érvénytelen IP-cím: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Request %1 has been approved; the computer gets its certificate with its next attempt.</source>
+        <translation>A(z) %1 kérelem jóváhagyásra került; a számítógép a következő próbálkozásakor megkapja a tanúsítványát.</translation>
+    </message>
+    <message>
+        <source>an unknown computer</source>
+        <translation>egy ismeretlen számítógép</translation>
+    </message>
+    <message>
+        <source>unknown address</source>
+        <translation>ismeretlen cím</translation>
+    </message>
+    <message numerus="yes">
+        <source>Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has a copy of the key of this computer, unless the computer lost the answer of a renewal.</source>
+        <translation>
+            <numerusform>Lehetséges kulcslopás: %1 tanúsítványának megújítását a lecserélt %2 tanúsítvány kulcsával kísérelték meg (innen: %3, először: %4, utoljára: %5, legalább %n kísérlet). Valószínűleg valaki másnak is van másolata a számítógép kulcsáról, hacsak a számítógép el nem veszítette egy megújítás válaszát.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.</source>
+        <translation>Ellenőrizd a számítógépet, majd vond vissza a tanúsítványait, és állítsd alaphelyzetbe a kiszolgálót, hogy új kulccsal regisztráljon.</translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its current certificate %1 and reset the host so it enrolls with a new key.</source>
+        <translation>Ellenőrizd a számítógépet, majd vond vissza a jelenlegi %1 tanúsítványát, és állítsd alaphelyzetbe a kiszolgálót, hogy új kulccsal regisztráljon.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation>
+            <numerusform>%n perc</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s)</source>
+        <translation>
+            <numerusform>%n óra</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n nap</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Auto (known computers get their certificates right away)</source>
+        <translation>Auto (az ismert számítógépek azonnal megkapják a tanúsítványaikat)</translation>
+    </message>
+    <message>
+        <source>Approve (every request waits for an administrator)</source>
+        <translation>Approve (minden kérelem egy rendszergazdára vár)</translation>
+    </message>
+    <message>
+        <source>Closed (no new certificates, renewals continue)</source>
+        <translation>Closed (nincsenek új tanúsítványok, a megújítások folytatódnak)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
+        <translation>
+            <numerusform>%n lecserélt tanúsítvány eltávolítva a kiadási naplóból. Add hozzá kézzel ezeket a sorozatszámokat a TLS/RevokedSerials beállításhoz (Kapcsolatbiztonság oldal): %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log.</source>
+        <translation>
+            <numerusform>%n lecserélt tanúsítvány eltávolítva a kiadási naplóból.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
+        <translation>Ezek az eltávolított tanúsítványok még érvényesek: %1. Ha a kulcsaik illetéktelen kezekbe kerülhettek, add hozzá őket a TLS/RevokedSerials beállításhoz a Kapcsolatbiztonság oldalon (már nincsenek a kiadási naplóban, így a --revoke-unexpired már nem tudja megtenni), vagy vond vissza a számítógép tanúsítványait.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
+        <translation>A TLS/PinnedFingerprints rögzítéseket tartalmaz ezekhez a nevekhez: %1. A visszavonás nem érinti egy önaláírt kulcs rögzítését: távolítsd el vagy cseréld le ezeket a rögzítéseket (veyon-cli tls pins remove &lt;NÉV&gt;), és terjeszd a konfigurációt.</translation>
+    </message>
+    <message>
+        <source>Revoked: %1</source>
+        <translation>Visszavonva: %1</translation>
+    </message>
+    <message>
+        <source>TLS/RevokedSerials has been updated. Distribute the configuration to all computers (e.g. export and import it, or GPO), so that they reject the revoked certificates.</source>
+        <translation>A TLS/RevokedSerials frissítésre került. Terjeszd a konfigurációt az összes számítógépre (pl. exportálással és importálással vagy csoportházirenddel), hogy elutasítsák a visszavont tanúsítványokat.</translation>
+    </message>
+    <message>
+        <source>Certificate authority for TLS connection security</source>
+        <translation>Hitelesítésszolgáltató a TLS-kapcsolatbiztonsághoz</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Parancsok a TLS-kapcsolatbiztonsághoz</translation>
+    </message>
+</context>
+<context>
+    <name>PkiPlugin</name>
+    <message>
+        <source>Collect, list and remove pinned server keys (TLS/PinnedFingerprints)</source>
+        <translation>Rögzített szerverkulcsok begyűjtése, felsorolása és eltávolítása (TLS/PinnedFingerprints)</translation>
+    </message>
+    <message>
+        <source>Request this computer&apos;s certificate from the enrollment server now</source>
+        <translation>A számítógép tanúsítványának igénylése most a regisztrációs szervertől</translation>
+    </message>
+    <message>
+        <source>Show the certificates of a file</source>
+        <translation>Egy fájl tanúsítványainak megjelenítése</translation>
+    </message>
+    <message>
+        <source>Print the key fingerprint (pin) of a certificate file</source>
+        <translation>Egy tanúsítványfájl kulcsujjlenyomatának (rögzítésének) kiírása</translation>
+    </message>
+    <message>
+        <source>Check the connection security of this computer</source>
+        <translation>A számítógép kapcsolatbiztonságának ellenőrzése</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>A konfiguráció írásához rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>Requests this computer&apos;s certificate from the enrollment server (TLS/Enrollment/Url) now instead of waiting for the Veyon Service; on the certificate authority it is issued directly. Exit codes: 0 certificate installed or request waiting for approval, 1 error (e.g. denied, enrollment window closed, invalid token), 3 insufficient privileges, 5 enrollment server not reachable.</source>
+        <translation>Most igényli a számítógép tanúsítványát a regisztrációs szervertől (TLS/Enrollment/Url), ahelyett, hogy a Veyon szolgáltatásra várna; a hitelesítésszolgáltatón közvetlenül kiadásra kerül. Kilépési kódok: 0 tanúsítvány telepítve vagy a kérelem jóváhagyásra vár, 1 hiba (pl. elutasítva, a regisztrációs időablak zárva, érvénytelen token), 3 nem elegendő jogosultság, 5 a regisztrációs szerver nem érhető el.</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>FÁJL</translation>
+    </message>
+    <message>
+        <source>Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of each certificate in a PEM or DER file.</source>
+        <translation>Megjeleníti egy PEM- vagy DER-fájl minden tanúsítványának tárgyát, kiállítóját, sorozatszámát, érvényességét, neveit, kibővített kulcshasználatát és kulcsujjlenyomatát.</translation>
+    </message>
+    <message>
+        <source>Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER file, in the format of TLS/PinnedFingerprints.</source>
+        <translation>Kiírja egy PEM- vagy DER-fájl első tanúsítványának kulcsujjlenyomatát (a nyilvános kulcs SHA-256-ját) a TLS/PinnedFingerprints formátumában.</translation>
+    </message>
+    <message>
+        <source>Checks this computer&apos;s certificate, the TLS settings, the trust anchors and whether the own Veyon Server uses this computer&apos;s certificate. Without administrator privileges the host key can&apos;t be checked. Exit codes: 0 no errors (warnings possible), 1 errors.</source>
+        <translation>Ellenőrzi a számítógép tanúsítványát, a TLS-beállításokat, a bizalmi horgonyokat, valamint azt, hogy a saját Veyon szerver a számítógép tanúsítványát használja-e. Rendszergazdai jogosultság nélkül a kiszolgálókulcs nem ellenőrizhető. Kilépési kódok: 0 nincs hiba (figyelmeztetések lehetségesek), 1 hibák.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Add meg a parancsot, amelynek a súgóját meg szeretnéd jeleníteni.</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>KISZOLGÁLÓ</translation>
+    </message>
+    <message>
+        <source>LOCATION</source>
+        <translation>HELYSZÍN</translation>
+    </message>
+    <message>
+        <source>FINGERPRINT</source>
+        <translation>UJJLENYOMAT</translation>
+    </message>
+    <message>
+        <source>&quot;pins collect&quot; connects to the given computers (host names, addresses or locations of the configured directory) with TLS and shows the key of each computer&apos;s certificate and how it relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without pin) and/or --accept-changed (computers whose key differs from their pin). --accept-changed replaces a pin only if the key was reviewed beforehand and given with --expect, e.g. --expect pc01=sha256:… from an earlier run; --expect also applies to new pins, and nothing is written if a key differs from its expectation. Collect pins at a trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers sharing a name or a key are reported as conflict and never pinned. &quot;pins list&quot; shows the configured pins, &quot;pins remove&quot; removes all pins of a computer (this revokes its key), &quot;pins remove --invalid&quot; removes the entries that can&apos;t be parsed. Computers without TLS (Veyon 4.11, or TLS disabled on them) are listed as &quot;no TLS&quot;; Veyon Master doesn&apos;t connect to them unless TLS/ClientMode is &quot;Disabled&quot;. Computers without host key answer with a temporary key, which is never pinned. Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, 3 insufficient privileges, 5 no computer reachable. Computers that can&apos;t be reached while others can don&apos;t change the exit code; they are listed as unreachable.</source>
+        <translation>A &quot;pins collect&quot; TLS-sel csatlakozik a megadott számítógépekhez (a konfigurált címtár kiszolgálónevei, címei vagy helyszínei), és megjeleníti az egyes számítógépek tanúsítványának kulcsát, valamint azt, hogy ez hogyan viszonyul a TLS/PinnedFingerprints beállításhoz. Rögzítések csak a --accept-new (rögzítés nélküli számítógépek) és/vagy a --accept-changed (azok a számítógépek, amelyek kulcsa eltér a rögzítésüktől) kapcsolóval kerülnek kiírásra. A --accept-changed csak akkor cserél le egy rögzítést, ha a kulcsot előzőleg átnézték, és a --expect kapcsolóval megadták, pl. --expect pc01=sha256:… egy korábbi futtatásból; a --expect az új rögzítésekre is vonatkozik, és semmi sem kerül kiírásra, ha egy kulcs eltér a várttól. A rögzítéseket megbízható pillanatban gyűjtsd be, pl. közvetlenül a rendszerkép telepítése után: aki most válaszol, abban ezután megbízik a rendszer. Az azonos nevű vagy kulcsú számítógépek &quot;conflict&quot; (ütközés) állapottal jelennek meg, és soha nem kerülnek rögzítésre. A &quot;pins list&quot; megjeleníti a konfigurált rögzítéseket, a &quot;pins remove&quot; eltávolítja egy számítógép összes rögzítését (ez visszavonja a kulcsát), a &quot;pins remove --invalid&quot; eltávolítja a nem értelmezhető bejegyzéseket. A TLS nélküli számítógépek (Veyon 4.11, vagy rajtuk kikapcsolt TLS) &quot;no TLS&quot; állapottal jelennek meg; a Veyon Master nem csatlakozik hozzájuk, hacsak a TLS/ClientMode értéke nem &quot;Disabled&quot;. A kiszolgálókulcs nélküli számítógépek ideiglenes kulccsal válaszolnak, amely soha nem kerül rögzítésre. Kilépési kódok: 0 siker, 1 hiba (akkor is, ha egy számítógép, amelyre egy --accept-* kapcsoló vonatkozik, nem került rögzítésre, pl. --expect hiányában vagy ütközés miatt), 2 érvénytelen argumentumok, 3 nem elegendő jogosultság, 5 egyetlen számítógép sem érhető el. Azok a számítógépek, amelyek nem érhetők el, miközben mások igen, nem módosítják a kilépési kódot; &quot;unreachable&quot; (nem érhető el) állapottal jelennek meg.</translation>
+    </message>
+    <message>
+        <source>Show the keys of all computers of a location</source>
+        <translation>Egy helyszín összes számítógépe kulcsának megjelenítése</translation>
+    </message>
+    <message>
+        <source>Pin all new computers</source>
+        <translation>Az összes új számítógép rögzítése</translation>
+    </message>
+    <message>
+        <source>Accept the reviewed new key of a reinstalled computer</source>
+        <translation>Egy újratelepített számítógép átnézett új kulcsának elfogadása</translation>
+    </message>
+    <message>
+        <source>Remove the pin of a computer</source>
+        <translation>Egy számítógép rögzítésének eltávolítása</translation>
+    </message>
+    <message>
+        <source>Invalid expected key &quot;%1&quot;: use &lt;host&gt;=sha256:&lt;64 hex digits&gt;.</source>
+        <translation>Érvénytelen várt kulcs: &quot;%1&quot;: használd ezt: &lt;kiszolgáló&gt;=sha256:&lt;64 hexadecimális számjegy&gt;.</translation>
+    </message>
+    <message>
+        <source>Different keys expected for %1.</source>
+        <translation>%1 számára eltérő várt kulcsok lettek megadva.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Ismeretlen kapcsoló: %1</translation>
+    </message>
+    <message>
+        <source>No computers found.</source>
+        <translation>Nem található számítógép.</translation>
+    </message>
+    <message>
+        <source>No computer could be reached.</source>
+        <translation>Egyetlen számítógép sem volt elérhető.</translation>
+    </message>
+    <message>
+        <source>The key of %1 (%2) is not the expected one.</source>
+        <translation>%1 (%2) kulcsa nem a várt kulcs.</translation>
+    </message>
+    <message>
+        <source>A key is expected for %1, but the computer is not among the given ones.</source>
+        <translation>%1 számára várt kulcs lett megadva, de a számítógép nincs a megadottak között.</translation>
+    </message>
+    <message>
+        <source>No key of %1 was collected.</source>
+        <translation>%1 kulcsa nem került begyűjtésre.</translation>
+    </message>
+    <message>
+        <source>No pins written.</source>
+        <translation>Nem került kiírásra rögzítés.</translation>
+    </message>
+    <message>
+        <source>Not replacing the pin of %1: review the new key and confirm it with --expect %2.</source>
+        <translation>%1 rögzítése nem kerül lecserélésre: nézd át az új kulcsot, és erősítsd meg ezzel: --expect %2.</translation>
+    </message>
+    <message>
+        <source>No pins written: confirm with --accept-new and/or --accept-changed.</source>
+        <translation>Nem került kiírásra rögzítés: erősítsd meg a --accept-new és/vagy --accept-changed kapcsolóval.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) not pinned although requested, see above.</source>
+        <translation>
+            <numerusform>%n számítógép nem került rögzítésre, bár kérték, lásd fent.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No pins to write.</source>
+        <translation>Nincs kiírandó rögzítés.</translation>
+    </message>
+    <message>
+        <source>would pin %1</source>
+        <translation>%1 rögzítésre kerülne</translation>
+    </message>
+    <message>
+        <source>pinning %1</source>
+        <translation>%1 rögzítése</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Érvénytelen számítógépnév vagy cím: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>There are no invalid pin entries.</source>
+        <translation>Nincsenek érvénytelen rögzítési bejegyzések.</translation>
+    </message>
+    <message>
+        <source>There is no pin for %1.</source>
+        <translation>Nincs rögzítés ehhez: %1.</translation>
+    </message>
+    <message>
+        <source>removing %1</source>
+        <translation>%1 eltávolítása</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Számítógép</translation>
+    </message>
+    <message>
+        <source>Directory name</source>
+        <translation>Címtárnév</translation>
+    </message>
+    <message>
+        <source>Pin name</source>
+        <translation>Rögzítési név</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Kulcs ujjlenyomata</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Tanúsítvány</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Állapot</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Részletek</translation>
+    </message>
+    <message>
+        <source>Requesting this computer&apos;s certificate requires administrator privileges.</source>
+        <translation>A számítógép tanúsítványának igényléséhez rendszergazdai jogosultság szükséges.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: no enrollment address (TLS/Enrollment/Url) is configured or TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>Ez a számítógép nem kér tanúsítványt: nincs regisztrációs cím (TLS/Enrollment/Url) konfigurálva, vagy a TLS ki van kapcsolva a bejövő kapcsolatokhoz (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>State: %1</source>
+        <translation>Állapot: %1</translation>
+    </message>
+    <message>
+        <source>Result: %1</source>
+        <translation>Eredmény: %1</translation>
+    </message>
+    <message>
+        <source>The installed certificate belongs to another computer (cloned or renamed). This computer requests a new one with a new key.</source>
+        <translation>A telepített tanúsítvány egy másik számítógéphez tartozik (klónozott vagy átnevezett). Ez a számítógép újat kér egy új kulccsal.</translation>
+    </message>
+    <message>
+        <source>The request %1… waits for approval on the certificate authority.</source>
+        <translation>A(z) %1… kérelem jóváhagyásra vár a hitelesítésszolgáltatón.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate is installed.</source>
+        <translation>A számítógép tanúsítványa telepítve van.</translation>
+    </message>
+    <message>
+        <source>The enrollment server %1 is not reachable.</source>
+        <translation>A(z) %1 regisztrációs szerver nem érhető el.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>%1 nem olvasható: %2</translation>
+    </message>
+    <message>
+        <source>%1 is too large.</source>
+        <translation>%1 túl nagy.</translation>
+    </message>
+    <message>
+        <source>%1 contains no valid certificate (PEM or DER).</source>
+        <translation>%1 nem tartalmaz érvényes tanúsítványt (PEM vagy DER).</translation>
+    </message>
+    <message>
+        <source>certificate authority</source>
+        <translation>hitelesítésszolgáltató</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>önaláírt</translation>
+    </message>
+    <message>
+        <source>Certificate %1 of %2</source>
+        <translation>Tanúsítvány: %1 / %2</translation>
+    </message>
+    <message>
+        <source>Subject:</source>
+        <translation>Tárgy:</translation>
+    </message>
+    <message>
+        <source>Issuer:</source>
+        <translation>Kiállító:</translation>
+    </message>
+    <message>
+        <source>Serial:</source>
+        <translation>Sorozatszám:</translation>
+    </message>
+    <message>
+        <source>Valid:</source>
+        <translation>Érvényes:</translation>
+    </message>
+    <message>
+        <source>Names:</source>
+        <translation>Nevek:</translation>
+    </message>
+    <message>
+        <source>Extended key usage:</source>
+        <translation>Kibővített kulcshasználat:</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Kulcs ujjlenyomata:</translation>
+    </message>
+    <message>
+        <source>Kind:</source>
+        <translation>Fajta:</translation>
+    </message>
+    <message>
+        <source>Enrollment: %1</source>
+        <translation>Regisztráció: %1</translation>
+    </message>
+    <message>
+        <source>Connection security (TLS) settings and commands</source>
+        <translation>Kapcsolatbiztonsági (TLS) beállítások és parancsok</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Parancsok a TLS-kapcsolatbiztonsághoz</translation>
     </message>
 </context>
 <context>
@@ -3763,6 +7159,10 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     <message>
         <source>Show table with details of all installed plugins</source>
         <translation>Az összes telepített bővítmény adatainak táblázata</translation>
+    </message>
+    <message>
+        <source>Revert changes of the system state made by plugins at runtime (e.g. before uninstalling)</source>
+        <translation>A bővítmények által futásidőben a rendszerállapotban végzett módosítások visszaállítása (pl. eltávolítás előtt)</translation>
     </message>
     <message>
         <source>Name</source>
@@ -3779,6 +7179,14 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
     <message>
         <source>UID</source>
         <translation>UID</translation>
+    </message>
+    <message>
+        <source>Reverted runtime state of plugin &quot;%1&quot;</source>
+        <translation>A(z) &quot;%1&quot; bővítmény futásidejű állapota visszaállítva</translation>
+    </message>
+    <message>
+        <source>Failed to revert runtime state of plugin &quot;%1&quot;</source>
+        <translation>Nem sikerült visszaállítani a(z) &quot;%1&quot; bővítmény futásidejű állapotát</translation>
     </message>
     <message>
         <source>Plugin-related CLI operations</source>
@@ -3879,7 +7287,9 @@ Nyomd meg és tartsd lenyomva az elrendezés betöltéséhez egy fájlból vagy 
         <source>The computer will be powered down in %1 minutes, %2 seconds.
 
 Please save your work and close all programs.</source>
-        <translation>A számítógép %1 perc %2 másodperc múlva automatikusan le fog állni.  Kérjük, mentse el munkáját és zárja be az összes futó programot.</translation>
+        <translation>A számítógép %1 perc %2 másodperc múlva leáll.
+
+Mentsd a munkádat, és zárd be az összes programot.</translation>
     </message>
     <message>
         <source>Power on/down or reboot a computer</source>
@@ -3887,7 +7297,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Commands for controlling power status of computers</source>
-        <translation>A számítógépek működési állapotát módosító parancsok </translation>
+        <translation>A számítógépek működési állapotát módosító parancsok</translation>
     </message>
 </context>
 <context>
@@ -3975,7 +7385,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Send shortcut</source>
-        <translation>Parancsikon küldése</translation>
+        <translation>Billentyűkombináció küldése</translation>
     </message>
     <message>
         <source>Screenshot</source>
@@ -4036,6 +7446,25 @@ Please save your work and close all programs.</source>
     <message>
         <source>All screens</source>
         <translation>Összes képernyő</translation>
+    </message>
+</context>
+<context>
+    <name>RemoteObjectDirectory</name>
+    <message>
+        <source>Connecting to directory service…</source>
+        <translation>Csatlakozás a címtárszolgáltatáshoz…</translation>
+    </message>
+    <message>
+        <source>invalid reply</source>
+        <translation>érvénytelen válasz</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>ismeretlen hiba</translation>
+    </message>
+    <message>
+        <source>Directory not available: %1</source>
+        <translation>A címtár nem érhető el: %1</translation>
     </message>
 </context>
 <context>
@@ -4151,6 +7580,120 @@ Please save your work and close all programs.</source>
     </message>
 </context>
 <context>
+    <name>SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Módosítás…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eltávolítás</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>nincs beállítva</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>biztonságosan tárolva</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>régi érték, migrálásra kerül</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>rendszergazdai jogosultság szükséges</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>tárolva, de nem olvasható</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nem érhető el</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Titkos adat módosítása</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Az értékek nem egyeznek.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Új érték:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Megerősítés:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Titkos adat eltávolítása</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Biztos, hogy eltávolítod a tárolt titkos adatot? A konfiguráció alkalmazásakor kerül eltávolításra.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>módosítva, alkalmazáskor biztonságosan tárolásra kerül</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>alkalmazáskor eltávolításra kerül</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Rendszergazdai jogosultság szükséges</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Ez a titkos tulajdonság nincs regisztrálva a titkos adat kulcsával. A részletekért lásd a naplófájlt.</translation>
+    </message>
+</context>
+<context>
+    <name>SecretInputOutput</name>
+    <message>
+        <source>Could not read the input.</source>
+        <translation>A bemenet nem olvasható.</translation>
+    </message>
+    <message>
+        <source>No value given.</source>
+        <translation>Nincs megadva érték.</translation>
+    </message>
+    <message>
+        <source>Repeat: </source>
+        <translation>Ismétlés: </translation>
+    </message>
+    <message>
+        <source>The entered values do not match.</source>
+        <translation>A megadott értékek nem egyeznek.</translation>
+    </message>
+    <message>
+        <source>Passphrase: </source>
+        <translation>Jelmondat: </translation>
+    </message>
+    <message>
+        <source>Could not open the passphrase file.</source>
+        <translation>A jelmondatfájl nem nyitható meg.</translation>
+    </message>
+    <message>
+        <source>The passphrase file must belong to you and must be accessible by its owner only (e.g. chmod 600).</source>
+        <translation>A jelmondatfájlnak a te tulajdonodban kell lennie, és csak a tulajdonosa férhet hozzá (pl. chmod 600).</translation>
+    </message>
+    <message>
+        <source>Could not read the passphrase file.</source>
+        <translation>A jelmondatfájl nem olvasható.</translation>
+    </message>
+    <message>
+        <source>The passphrase must have at least %1 characters.</source>
+        <translation>A jelmondatnak legalább %1 karakterből kell állnia.</translation>
+    </message>
+</context>
+<context>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
@@ -4170,7 +7713,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Accessing user not member of an authorized user group</source>
-        <translation>A hozzáférést biztosító felhasználó nem tagja egy hitelesített felhasználói csoportnak</translation>
+        <translation>A hozzáférő felhasználó nem tagja egyetlen jogosult felhasználói csoportnak sem</translation>
+    </message>
+    <message>
+        <source>Directory for access control not available</source>
+        <translation>A hozzáférés-vezérléshez szükséges címtár nem érhető el</translation>
     </message>
     <message>
         <source>User has denied access</source>
@@ -4189,7 +7736,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Show notification when an unauthorized access is blocked</source>
-        <translation>Értesítés jelenjen meg amikor egy nem hitelesített hozzáférést blokkolunk.</translation>
+        <translation>Értesítés megjelenítése, ha egy jogosulatlan hozzáférés blokkolásra kerül</translation>
     </message>
     <message>
         <source>Show notification on remote connection</source>
@@ -4238,7 +7785,16 @@ Please save your work and close all programs.</source>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
 Typically this is required to support terminal servers.</source>
-        <translation>A funkció bekapcsolása esetén a szerver minden egyes számítógépen létrejövő interaktív munkamenethez külön szerverfolyamatot indít.</translation>
+        <translation>A funkció bekapcsolása esetén a szolgáltatás minden egyes számítógépen létrejövő interaktív munkamenethez külön szerverfolyamatot indít.
+Általában erre terminálszerverek támogatásához van szükség.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Add meg egy beállításjegyzék-érték teljes elérési útját, amely a munkamenet felhasználójának kontextusában kerül beolvasásra.
+
+Példa: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4254,7 +7810,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Network port numbers</source>
-        <translation>Hálózati portok száma</translation>
+        <translation>Hálózati portszámok</translation>
     </message>
     <message>
         <source>Veyon server</source>
@@ -4262,7 +7818,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Internal VNC server</source>
-        <translation>Beépített VNC</translation>
+        <translation>Belső VNC szerver</translation>
     </message>
     <message>
         <source>Feature manager</source>
@@ -4273,12 +7829,20 @@ Typically this is required to support terminal servers.</source>
         <translation>Demószerver</translation>
     </message>
     <message>
+        <source>Enrollment (certificate authority)</source>
+        <translation>Regisztráció (hitelesítésszolgáltató)</translation>
+    </message>
+    <message>
+        <source>Port of the enrollment server, which issues certificates on the computer with the certificate authority (see Connection security)</source>
+        <translation>A regisztrációs szerver portja, amely a hitelesítésszolgáltatót futtató számítógépen adja ki a tanúsítványokat (lásd: Kapcsolatbiztonság)</translation>
+    </message>
+    <message>
         <source>Miscellaneous settings</source>
         <translation>Egyéb beállítások</translation>
     </message>
     <message>
         <source>Enable firewall exception</source>
-        <translation>Fűzfal-kivétel bekapcsolása</translation>
+        <translation>Tűzfalkivétel bekapcsolása</translation>
     </message>
     <message>
         <source>Allow connections from localhost only</source>
@@ -4329,14 +7893,6 @@ Typically this is required to support terminal servers.</source>
         <translation>Egy beállításkulcs értéke</translation>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Opcionálisan írj egy reguláris kifejezést a számítógépnév egy részének kinyeréséhez, és használd ezt a számítógép megjelenített neveként.
-
-Példa: [^-]*-(PC[0-9]*)</translation>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation>Engedélyezd, ha egyetlen Veyon szerver példányt kell elindítani az jelenleg aktív munkamenethez, függetlenül attól, hogy helyi vagy távoli.</translation>
     </message>
@@ -4350,41 +7906,14 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
-    <name>ServiceController</name>
-    <message>
-        <source>Service control</source>
-        <translation>Szolgáltatásvezérlés</translation>
-    </message>
-    <message>
-        <source>Starting %1</source>
-        <translation>%1 indítása</translation>
-    </message>
-    <message>
-        <source>Stopping %1</source>
-        <translation>%1 leállítása</translation>
-    </message>
-    <message>
-        <source>Restarting %1</source>
-        <translation>%1 újraindítása</translation>
-    </message>
-    <message>
-        <source>Registering %1</source>
-        <translation>%1 regisztrálása</translation>
-    </message>
-    <message>
-        <source>Unregistering %1</source>
-        <translation>%1 törlése a nyilvántartásból</translation>
-    </message>
-</context>
-<context>
     <name>ServiceControlCommands</name>
     <message>
         <source>Register Veyon Service</source>
-        <translation>Regisztrált Veyon szolgáltatás</translation>
+        <translation>Veyon szolgáltatás regisztrálása</translation>
     </message>
     <message>
         <source>Unregister Veyon Service</source>
-        <translation>Nem regisztrált Veyon szolgáltatás</translation>
+        <translation>Veyon szolgáltatás regisztrációjának törlése</translation>
     </message>
     <message>
         <source>Start Veyon Service</source>
@@ -4417,6 +7946,33 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Commands for configuring and controlling Veyon Service</source>
         <translation>Veyon Szolgáltatás konfigurációs és felügyeleti parancsai</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceController</name>
+    <message>
+        <source>Service control</source>
+        <translation>Szolgáltatásvezérlés</translation>
+    </message>
+    <message>
+        <source>Starting %1</source>
+        <translation>%1 indítása</translation>
+    </message>
+    <message>
+        <source>Stopping %1</source>
+        <translation>%1 leállítása</translation>
+    </message>
+    <message>
+        <source>Restarting %1</source>
+        <translation>%1 újraindítása</translation>
+    </message>
+    <message>
+        <source>Registering %1</source>
+        <translation>%1 regisztrálása</translation>
+    </message>
+    <message>
+        <source>Unregistering %1</source>
+        <translation>%1 törlése a nyilvántartásból</translation>
     </message>
 </context>
 <context>
@@ -4534,7 +8090,7 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     <name>SystemUserGroupsPlugin</name>
     <message>
         <source>User groups backend for system user groups</source>
-        <translation>Rendszerfelhasználói csoportok esetén a felhasználói csoportok háttere: </translation>
+        <translation>Felhasználóicsoport-háttér a rendszer felhasználói csoportjaihoz</translation>
     </message>
     <message>
         <source>Default (system user groups)</source>
@@ -4599,6 +8155,573 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
+    <name>TlsError</name>
+    <message>
+        <source>certificate expired</source>
+        <translation>a tanúsítvány lejárt</translation>
+    </message>
+    <message>
+        <source>certificate not yet valid</source>
+        <translation>a tanúsítvány még nem érvényes</translation>
+    </message>
+    <message>
+        <source>system clock differs from the clock of the peer</source>
+        <translation>a rendszeróra eltér a partner órájától</translation>
+    </message>
+    <message>
+        <source>system clock differs by %1 min from peer</source>
+        <translation>a rendszeróra %1 perccel eltér a partnerétől</translation>
+    </message>
+    <message>
+        <source>certificate does not match the computer name or address</source>
+        <translation>a tanúsítvány nem egyezik a számítógép nevével vagy címével</translation>
+    </message>
+    <message>
+        <source>certificate not issued by a trusted certificate authority</source>
+        <translation>a tanúsítványt nem megbízható hitelesítésszolgáltató adta ki</translation>
+    </message>
+    <message>
+        <source>certificate revoked</source>
+        <translation>a tanúsítvány vissza lett vonva</translation>
+    </message>
+    <message>
+        <source>server key does not match the pinned fingerprint</source>
+        <translation>a szerverkulcs nem egyezik a rögzített ujjlenyomattal</translation>
+    </message>
+    <message>
+        <source>TLS handshake failed</source>
+        <translation>a TLS-kézfogás sikertelen</translation>
+    </message>
+    <message>
+        <source>the computer does not support encrypted connections (Veyon older than 4.12, or encryption disabled on it)</source>
+        <translation>a számítógép nem támogatja a titkosított kapcsolatokat (a Veyon 4.12-nél régebbi, vagy rajta ki van kapcsolva a titkosítás)</translation>
+    </message>
+    <message>
+        <source>possible downgrade attack</source>
+        <translation>lehetséges visszaminősítéses támadás</translation>
+    </message>
+    <message>
+        <source>credentials not sent: server identity not verified</source>
+        <translation>a hitelesítő adatok nem kerültek elküldésre: a szerver identitása nincs ellenőrizve</translation>
+    </message>
+    <message>
+        <source>the Veyon Server on this computer answered without its host key although this computer has a host certificate - it did not get the host key (key missing or not matching, Veyon Service not reachable, or certificate enrolled while it was running; restart Veyon Service) or another program uses its port</source>
+        <translation>a számítógépen futó Veyon szerver a kiszolgálókulcsa nélkül válaszolt, bár a számítógépnek van kiszolgálótanúsítványa – nem kapta meg a kiszolgálókulcsot (a kulcs hiányzik vagy nem egyezik, a Veyon szolgáltatás nem érhető el, vagy a tanúsítvány a futása közben lett regisztrálva; indítsd újra a Veyon szolgáltatást), vagy egy másik program használja a portját</translation>
+    </message>
+</context>
+<context>
+    <name>TlsPinCollector</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>érvénytelen kiszolgálónév</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>megszakítva</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>A socketművelet túllépte az időkorlátot</translation>
+    </message>
+    <message>
+        <source>invalid peer certificate</source>
+        <translation>érvénytelen partnertanúsítvány</translation>
+    </message>
+    <message>
+        <source>temporary key (the computer has no host key)</source>
+        <translation>ideiglenes kulcs (a számítógépnek nincs kiszolgálókulcsa)</translation>
+    </message>
+    <message>
+        <source>CA certificate</source>
+        <translation>CA-tanúsítvány</translation>
+    </message>
+    <message>
+        <source>unsupported critical extension</source>
+        <translation>nem támogatott kritikus kiterjesztés</translation>
+    </message>
+    <message>
+        <source>no name to bind the pin to</source>
+        <translation>nincs név, amelyhez a rögzítés köthető</translation>
+    </message>
+    <message>
+        <source>give the computer name explicitly to pin it</source>
+        <translation>a rögzítéshez add meg kifejezetten a számítógép nevét</translation>
+    </message>
+    <message>
+        <source>certificate is not issued for %1</source>
+        <translation>a tanúsítvány nem %1 számára lett kiadva</translation>
+    </message>
+    <message>
+        <source>temporary key, but a key is pinned for %1 (host key lost, or another computer answers) - refused by Veyon Master</source>
+        <translation>ideiglenes kulcs, de %1 számára kulcs van rögzítve (a kiszolgálókulcs elveszett, vagy egy másik számítógép válaszol) – a Veyon Master elutasítja</translation>
+    </message>
+    <message>
+        <source>several keys for %1</source>
+        <translation>több kulcs ehhez: %1</translation>
+    </message>
+    <message>
+        <source>the same key on several computers (cloned image?)</source>
+        <translation>ugyanaz a kulcs több számítógépen (klónozott rendszerkép?)</translation>
+    </message>
+    <message>
+        <source>the key is already pinned for %1</source>
+        <translation>a kulcs már rögzítve van ehhez: %1</translation>
+    </message>
+</context>
+<context>
+    <name>TlsVerificationProbe</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>érvénytelen kiszolgálónév</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>megszakítva</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>A socketművelet túllépte az időkorlátot</translation>
+    </message>
+    <message>
+        <source>The TLS handshake did not complete in time.</source>
+        <translation>A TLS-kézfogás nem fejeződött be időben.</translation>
+    </message>
+    <message>
+        <source>verified</source>
+        <translation>ellenőrizve</translation>
+    </message>
+    <message>
+        <source>not verified</source>
+        <translation>nincs ellenőrizve</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>nincs TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>nem érhető el</translation>
+    </message>
+    <message>
+        <source>timed out</source>
+        <translation>időtúllépés</translation>
+    </message>
+</context>
+<context>
+    <name>TransportStateInfo</name>
+    <message>
+        <source>encrypted, identity verified</source>
+        <translation>titkosított, identitás ellenőrizve</translation>
+    </message>
+    <message>
+        <source>encrypted, identity not verified</source>
+        <translation>titkosított, identitás nincs ellenőrizve</translation>
+    </message>
+    <message>
+        <source>encrypted with a temporary key, identity not verifiable</source>
+        <translation>ideiglenes kulccsal titkosított, identitás nem ellenőrizhető</translation>
+    </message>
+    <message>
+        <source>unencrypted</source>
+        <translation>titkosítatlan</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>sikertelen</translation>
+    </message>
+    <message>
+        <source>Connection: %1</source>
+        <translation>Kapcsolat: %1</translation>
+    </message>
+    <message>
+        <source>Workaround until the update: TLS/ClientMode &quot;Disabled&quot; in the configuration of Veyon Master (unencrypted connections to all computers)</source>
+        <translation>Átmeneti megoldás a frissítésig: TLS/ClientMode &quot;Disabled&quot; a Veyon Master konfigurációjában (titkosítatlan kapcsolatok az összes számítógéphez)</translation>
+    </message>
+    <message>
+        <source>Password not sent: identity of this computer not verified</source>
+        <translation>A jelszó nem került elküldésre: a számítógép identitása nincs ellenőrizve</translation>
+    </message>
+    <message>
+        <source>No encrypted connection – update Veyon on this computer to 4.12</source>
+        <translation>Nincs titkosított kapcsolat – frissítsd a Veyont ezen a számítógépen 4.12-re</translation>
+    </message>
+    <message>
+        <source>Security problem – please contact your administrator</source>
+        <translation>Biztonsági probléma – fordulj a rendszergazdához</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer is not running or not reachable. Please start Veyon Service. Until then the directory service and the demo are not available.</source>
+        <translation>A számítógépen futó Veyon szerver nem fut vagy nem érhető el. Indítsd el a Veyon szolgáltatást. Addig a címtárszolgáltatás és a demó nem érhető el.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer did not accept the authentication. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>A számítógépen futó Veyon szerver nem fogadta el a hitelesítést. Amíg ez nincs javítva, a címtárszolgáltatás és a demó nem érhető el.</translation>
+    </message>
+    <message>
+        <source>Access to the Veyon Server on this computer was denied by the access control rules. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>A hozzáférési szabályok megtagadták a hozzáférést a számítógépen futó Veyon szerverhez. Amíg ez nincs javítva, a címtárszolgáltatás és a demó nem érhető el.</translation>
+    </message>
+    <message>
+        <source>%1 (%2). Until this is fixed the directory service and the demo are not available.</source>
+        <translation>%1 (%2). Amíg ez nincs javítva, a címtárszolgáltatás és a demó nem érhető el.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) without verified identity</source>
+        <translation>
+            <numerusform>%n számítógép ellenőrzött identitás nélkül</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>status bar: joins the counts of computers (without verified identity, refusing logon passwords, without encryption support)</comment>
+        <translation>%1, %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n refuse logon passwords</source>
+        <translation>
+            <numerusform>%n elutasítja a bejelentkezési jelszavakat</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n without encryption support</source>
+        <translation>
+            <numerusform>%n titkosítás támogatása nélkül</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The TLS (OpenSSL) libraries are not available, so Veyon Master can&apos;t connect to any computer. Please check the installation of Veyon or set TLS/ClientMode to &quot;Disabled&quot; (not recommended).</source>
+        <translation>A TLS- (OpenSSL-) könyvtárak nem érhetők el, ezért a Veyon Master egyetlen számítógéphez sem tud csatlakozni. Ellenőrizd a Veyon telepítését, vagy állítsd a TLS/ClientMode értékét &quot;Disabled&quot;-re (nem ajánlott).</translation>
+    </message>
+</context>
+<context>
+    <name>TransportSummaryButton</name>
+    <message>
+        <source>Show only computers without verified identity</source>
+        <translation>Csak az ellenőrzött identitás nélküli számítógépek megjelenítése</translation>
+    </message>
+</context>
+<context>
+    <name>TrustSetupWizard</name>
+    <message>
+        <source>Scope</source>
+        <translation>Hatókör</translation>
+    </message>
+    <message>
+        <source>Which computers should trust this certificate authority?</source>
+        <translation>Mely számítógépek bízzanak meg ebben a hitelesítésszolgáltatóban?</translation>
+    </message>
+    <message>
+        <source>One class / room</source>
+        <translation>Egy osztály / terem</translation>
+    </message>
+    <message>
+        <source>Any number of teacher computers can use the certificate authority of one room.</source>
+        <translation>Tetszőleges számú tanári számítógép használhatja egy terem hitelesítésszolgáltatóját.</translation>
+    </message>
+    <message>
+        <source>Whole school</source>
+        <translation>Egész iskola</translation>
+    </message>
+    <message>
+        <source>One certificate authority for all rooms; a dedicated administrator computer is recommended.</source>
+        <translation>Egy hitelesítésszolgáltató az összes teremhez; ehhez külön rendszergazdai számítógép ajánlott.</translation>
+    </message>
+    <message>
+        <source>Several schools (authority)</source>
+        <translation>Több iskola (fenntartó)</translation>
+    </message>
+    <message>
+        <source>Set up the certificate authority on a dedicated administrator computer that is backed up and reachable from all schools.</source>
+        <translation>A hitelesítésszolgáltatót egy olyan külön rendszergazdai számítógépen állítsd be, amelyről biztonsági mentés készül, és amely az összes iskolából elérhető.</translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation>Szervezet</translation>
+    </message>
+    <message>
+        <source>CA name</source>
+        <translation>CA neve</translation>
+    </message>
+    <message>
+        <source>Certificate name: Veyon CA %1</source>
+        <translation>Tanúsítvány neve: Veyon CA %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Hitelesítésszolgáltató ezen a számítógépen</translation>
+    </message>
+    <message>
+        <source>This computer will issue certificates. The other computers request them from the enrollment address.</source>
+        <translation>Ez a számítógép fog tanúsítványokat kiadni. A többi számítógép a regisztrációs címről kéri le őket.</translation>
+    </message>
+    <message>
+        <source>Computer name</source>
+        <translation>Számítógépnév</translation>
+    </message>
+    <message>
+        <source>Addresses</source>
+        <translation>Címek</translation>
+    </message>
+    <message>
+        <source>Enrollment address</source>
+        <translation>Regisztrációs cím</translation>
+    </message>
+    <message>
+        <source>The Windows firewall exception of the Veyon Service is added for the enrollment port when the settings are saved.</source>
+        <translation>A beállítások mentésekor a Veyon szolgáltatás Windows tűzfalkivétele hozzáadásra kerül a regisztrációs porthoz.</translation>
+    </message>
+    <message>
+        <source>Allow incoming connections to TCP port %1 (enrollment) in the firewall of this computer.</source>
+        <translation>Engedélyezd a bejövő kapcsolatokat a(z) %1 TCP-porton (regisztráció) ennek a számítógépnek a tűzfalában.</translation>
+    </message>
+    <message>
+        <source>Create backup</source>
+        <translation>Biztonsági mentés létrehozása</translation>
+    </message>
+    <message>
+        <source>I have stored the backup and the passphrase in a safe place</source>
+        <translation>A biztonsági mentést és a jelmondatot biztonságos helyen tároltam</translation>
+    </message>
+    <message>
+        <source>Backup of the CA key</source>
+        <translation>A CA-kulcs biztonsági mentése</translation>
+    </message>
+    <message>
+        <source>Without the backup a lost or reinstalled computer means setting up trust again on all computers. The key is created now and stored only after the backup has been verified.</source>
+        <translation>Biztonsági mentés nélkül egy elveszett vagy újratelepített számítógép azt jelenti, hogy az összes számítógépen újra be kell állítani a bizalmat. A kulcs most jön létre, és csak a biztonsági mentés ellenőrzése után kerül tárolásra.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Tallózás…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>Biztonsági mentés fájlja</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>CA-kulcs biztonsági mentései (*.json);;Minden fájl (*)</translation>
+    </message>
+    <message>
+        <source>The file is on the system drive of this computer. Copy it to a USB stick or another computer afterwards.</source>
+        <translation>A fájl ennek a számítógépnek a rendszermeghajtóján van. Utána másold át egy USB-kulcsra vagy egy másik számítógépre.</translation>
+    </message>
+    <message>
+        <source>The key could not be created: %1</source>
+        <translation>A kulcs nem hozható létre: %1</translation>
+    </message>
+    <message>
+        <source>The file %1 exists. Replace it?</source>
+        <translation>A(z) %1 fájl már létezik. Lecseréled?</translation>
+    </message>
+    <message>
+        <source>Backup verified ✓</source>
+        <translation>Biztonsági mentés ellenőrizve ✓</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Regisztráció</translation>
+    </message>
+    <message>
+        <source>How computers get their certificates.</source>
+        <translation>Hogyan kapják meg a számítógépek a tanúsítványaikat.</translation>
+    </message>
+    <message>
+        <source>Auto – computers known from the directory or DNS get their certificates right away</source>
+        <translation>Automatikus – a címtárból vagy a DNS-ből ismert számítógépek azonnal megkapják a tanúsítványaikat</translation>
+    </message>
+    <message>
+        <source>Approve – every request waits for an administrator</source>
+        <translation>Jóváhagyás – minden kérelem egy rendszergazdára vár</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> óra</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Haladó</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> nap</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>mDNS-nevek (.local) elfogadása</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Fordított DNS-nevek elfogadása</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>A helyi hálózat bármely eszköze válaszolhat ezekre a lekérdezésekre. Használd a Jóváhagyás házirendet.</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Tanúsítvány érvényessége</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Megújítás a lejárat előtt</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window for</source>
+        <translation>A regisztrációs időablak megnyitása ennyi időre:</translation>
+    </message>
+    <message>
+        <source>Computers can request certificates while the window is open. Renewals work at any time.</source>
+        <translation>A számítógépek addig kérhetnek tanúsítványt, amíg az időablak nyitva van. A megújítások bármikor működnek.</translation>
+    </message>
+    <message>
+        <source>Rollout</source>
+        <translation>Bevezetés</translation>
+    </message>
+    <message>
+        <source>Introduce connection security without disrupting lessons.</source>
+        <translation>A kapcsolatbiztonság bevezetése a tanórák megzavarása nélkül.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Létrehozás</translation>
+    </message>
+    <message>
+        <source>Recommended: accept TLS and unencrypted connections (Optional) and connect with TLS (default)</source>
+        <translation>Ajánlott: TLS- és titkosítatlan kapcsolatok elfogadása (Opcionális) és csatlakozás TLS-sel (alapértelmezett)</translation>
+    </message>
+    <message>
+        <source>Keep the current settings</source>
+        <translation>A jelenlegi beállítások megtartása</translation>
+    </message>
+    <message>
+        <source>Now the computers request their certificates while all connections keep working. Once all computers are enrolled, use &quot;Harden (require verified TLS)…&quot; on the Settings tab.</source>
+        <translation>Most a számítógépek lekérik a tanúsítványaikat, miközben minden kapcsolat továbbra is működik. Ha az összes számítógép regisztrált, használd a &quot;Szigorítás (ellenőrzött TLS megkövetelése)…&quot; lehetőséget a Beállítások lapon.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Újra</translation>
+    </message>
+    <message>
+        <source>The certificate authority is stored and the settings are saved.</source>
+        <translation>A hitelesítésszolgáltató tárolásra, a beállítások mentésre kerültek.</translation>
+    </message>
+    <message>
+        <source>Store the certificate authority</source>
+        <translation>A hitelesítésszolgáltató tárolása</translation>
+    </message>
+    <message>
+        <source>Issue the certificate of this computer</source>
+        <translation>A számítógép tanúsítványának kiadása</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window</source>
+        <translation>A regisztrációs időablak megnyitása</translation>
+    </message>
+    <message>
+        <source>Save the settings</source>
+        <translation>A beállítások mentése</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been set up.</source>
+        <translation>A hitelesítésszolgáltató beállításra került.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but a step failed. Fix the cause and retry; the certificate authority and its backup stay valid.</source>
+        <translation>A hitelesítésszolgáltató tárolásra került, de egy lépés sikertelen volt. Hárítsd el az okát, és próbáld újra; a hitelesítésszolgáltató és a biztonsági mentése érvényes marad.</translation>
+    </message>
+    <message>
+        <source>The certificate authority could not be stored. Nothing has been changed.</source>
+        <translation>A hitelesítésszolgáltató nem tárolható. Semmi sem változott.</translation>
+    </message>
+    <message>
+        <source>Distribute</source>
+        <translation>Terjesztés</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on all Veyon computers.</source>
+        <translation>Importáld a bizalmi csomagot az összes Veyon-számítógépen.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Bizalmi csomag exportálása…</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on the other computers in one of these ways:
+• Veyon Configurator: Connection security → Status → Import trust bundle…
+• veyon-cli tls bundle import &lt;file&gt;
+• your software distribution or group policy (installer option /TrustBundle=)
+
+The bundle contains the enrollment token: distribute it through a channel students can&apos;t read, like a password.
+
+Start with the controlled computers and update the teacher computers (Veyon Master) last: logon passwords are then only sent to verified computers.
+
+Enrolled computers need no further steps; they renew their certificates automatically.</source>
+        <translation>Importáld a bizalmi csomagot a többi számítógépen az alábbi módok egyikén:
+• Veyon Konfigurátor: Kapcsolatbiztonság → Állapot → Bizalmi csomag importálása…
+• veyon-cli tls bundle import &lt;fájl&gt;
+• a szoftvertelepítő rendszered vagy csoportházirend (telepítő kapcsolója: /TrustBundle=)
+
+A csomag tartalmazza a regisztrációs tokent: olyan csatornán terjeszd, amelyet a tanulók nem tudnak olvasni, akárcsak egy jelszót.
+
+Kezdd a vezérelt számítógépekkel, és a tanári számítógépeket (Veyon Master) frissítsd utoljára: a bejelentkezési jelszavak ezután csak ellenőrzött számítógépekre kerülnek elküldésre.
+
+A regisztrált számítógépeknek nincs szükségük további lépésekre; automatikusan megújítják a tanúsítványaikat.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Bizalmi csomag exportálása</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Bizalmi csomagok (*.json);;Minden fájl (*)</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>Kiírva: %1</translation>
+    </message>
+    <message>
+        <source>No trust bundle has been exported. You can export it later on the tab &quot;Certificate authority&quot;. Finish anyway?</source>
+        <translation>Nem került exportálásra bizalmi csomag. Később exportálhatod a &quot;Hitelesítésszolgáltató&quot; lapon. Mégis befejezed?</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Tantermi bizalom beállítása</translation>
+    </message>
+    <message>
+        <source>The enrollment address must have the form https://&lt;host name&gt;:&lt;port&gt;.</source>
+        <translation>A regisztrációs címnek https://&lt;kiszolgálónév&gt;:&lt;port&gt; formátumúnak kell lennie.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer contains no IP addresses: the other computers can&apos;t verify the enrollment server at an IP address. Use the DNS name of this computer.</source>
+        <translation>A számítógép tanúsítványa nem tartalmaz IP-címeket: a többi számítógép nem tudja ellenőrizni a regisztrációs szervert IP-címen. Használd a számítógép DNS-nevét.</translation>
+    </message>
+    <message>
+        <source>Names ending in .local are resolved by mDNS, which any device on the local network can answer. Use a DNS name if possible.</source>
+        <translation>A .local végű neveket az mDNS oldja fel, amelyre a helyi hálózat bármely eszköze válaszolhat. Ha lehetséges, használj DNS-nevet.</translation>
+    </message>
+    <message>
+        <source>A name without domain only works if all computers resolve it (e.g. same DNS search domain). Use the full DNS name if possible.</source>
+        <translation>A tartomány nélküli név csak akkor működik, ha minden számítógép fel tudja oldani (pl. azonos DNS-keresési tartomány). Ha lehetséges, használd a teljes DNS-nevet.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but the setup isn&apos;t complete. You can finish it later (veyon-cli tls). Close the wizard anyway?</source>
+        <translation>A hitelesítésszolgáltató tárolásra került, de a beállítás nem teljes. Később befejezheted (veyon-cli tls). Mégis bezárod a varázslót?</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already, with another key than the one of the backup.</source>
+        <translation>Ez a számítógép már a hitelesítésszolgáltató, de a biztonsági mentésben lévőtől eltérő kulccsal.</translation>
+    </message>
+    <message>
+        <source>The backup has not been verified.</source>
+        <translation>A biztonsági mentés nincs ellenőrizve.</translation>
+    </message>
+    <message>
+        <source>skipped: TLS is disabled for incoming connections</source>
+        <translation>kihagyva: a TLS ki van kapcsolva a bejövő kapcsolatokhoz</translation>
+    </message>
+</context>
+<context>
     <name>UltraVncConfigurationWidget</name>
     <message>
         <source>Builtin UltraVNC server configuration</source>
@@ -4614,7 +8737,7 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Poll full screen (leave this enabled per default)</source>
-        <translation>Beépített UltraVNC szerver konfiguráció</translation>
+        <translation>Teljes képernyő lekérdezése (alapértelmezés szerint maradjon bekapcsolva)</translation>
     </message>
     <message>
         <source>Enable Desktop Duplication Engine on Windows 8 and newer</source>
@@ -4667,6 +8790,30 @@ Példa: [^-]*-(PC[0-9]*)</translation>
         <translation>Kattints erre a gombra, hogy a felhasználókat kijelentkeztesd az összes számítógépről.</translation>
     </message>
     <message>
+        <source>Computer does not support encrypted connections</source>
+        <translation>A számítógép nem támogatja a titkosított kapcsolatokat</translation>
+    </message>
+    <message>
+        <source>Computer has no host key (temporary key)</source>
+        <translation>A számítógépnek nincs kiszolgálókulcsa (ideiglenes kulcs)</translation>
+    </message>
+    <message>
+        <source>Computer not connected</source>
+        <translation>A számítógép nincs csatlakozva</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Ellenőrzött kapcsolatbiztonságot igényel</translation>
+    </message>
+    <message>
+        <source>For security reasons the login credentials are not sent to the following computers because their connection is not encrypted or their identity could not be verified:
+
+%1</source>
+        <translation>Biztonsági okokból a bejelentkezési adatok nem kerülnek elküldésre a következő számítógépekre, mert a kapcsolatuk nem titkosított, vagy az identitásuk nem ellenőrizhető:
+
+%1</translation>
+    </message>
+    <message>
         <source>Confirm user logoff</source>
         <translation>Felhasználó kijelentkeztetésének megerősítése</translation>
     </message>
@@ -4699,7 +8846,7 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Not enough arguments given - use &quot;%1 help&quot; for more information</source>
-        <translation>Nincs elegendő argumentum - további információért használja a &quot;%1 súgót&quot;</translation>
+        <translation>Nincs elegendő argumentum – további információért használd a &quot;%1 help&quot; parancsot</translation>
     </message>
     <message>
         <source>No command given</source>
@@ -4707,7 +8854,7 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Invalid command given</source>
-        <translation>Érvénytelen kiadott parancsot</translation>
+        <translation>Érvénytelen parancs</translation>
     </message>
     <message>
         <source>Plugin not licensed</source>
@@ -4772,6 +8919,14 @@ Példa: [^-]*-(PC[0-9]*)</translation>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
         <translation>Nem sikerült menteni a személyes beállításaidat! Kérjük, ellenőrizd a felhasználói konfigurációs fájl elérési útját a Veyon Konfigurátor segítségével.</translation>
     </message>
+    <message>
+        <source>Connection security</source>
+        <translation>Kapcsolatbiztonság</translation>
+    </message>
+    <message>
+        <source>Veyon Server on this computer</source>
+        <translation>Veyon szerver ezen a számítógépen</translation>
+    </message>
 </context>
 <context>
     <name>VeyonServiceController</name>
@@ -4808,11 +8963,11 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source> h</source>
-        <translation>ó</translation>
+        <translation> ó</translation>
     </message>
     <message>
         <source> s</source>
-        <translation>mp</translation>
+        <translation> mp</translation>
     </message>
     <message>
         <source>Idle timeout</source>
@@ -4850,8 +9005,16 @@ Példa: [^-]*-(PC[0-9]*)</translation>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Parancsról segítség megjelenítése</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>WebAPI-szerver futtatása</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>A WebAPI-szervert az előtérben futtatja a konfigurált beállításokkal, amíg a program be nem fejeződik.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -4905,7 +9068,7 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Input start delay</source>
-        <translation>Add meg az indítási késleltetést</translation>
+        <translation>Bevitel indítási késleltetése</translation>
     </message>
     <message>
         <source>Simulated key presses interval</source>
@@ -4913,7 +9076,7 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Confirm legal notice (message displayed before user logs in)</source>
-        <translation>Jogi értesítést erősítése (az üzenet a felhasználói bejelentkezés előtt jelenik meg)</translation>
+        <translation>Jogi nyilatkozat megerősítése (a felhasználó bejelentkezése előtt megjelenő üzenet)</translation>
     </message>
     <message>
         <source>Screen lock</source>
@@ -4977,10 +9140,6 @@ Példa: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Internal display</source>
         <translation>Belső képernyő</translation>
-    </message>
-    <message>
-        <source>Plugin implementing abstract functions for the Windows platform</source>
-        <translation>A bővítmény absztrakt függvényekkel egészíti ki a Windows platformot</translation>
     </message>
 </context>
 <context>

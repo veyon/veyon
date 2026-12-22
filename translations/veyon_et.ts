@@ -3,11 +3,11 @@
     <name>AboutDialog</name>
     <message>
         <source>About Veyon</source>
-        <translation>Programmist Veyon</translation>
+        <translation>Teave Veyoni kohta</translation>
     </message>
     <message>
         <source>About</source>
-        <translation>Programmist</translation>
+        <translation>Teave</translation>
     </message>
     <message>
         <source>Version:</source>
@@ -43,7 +43,7 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>About Veyon %1</source>
-        <translation type="unfinished"/>
+        <translation>Teave Veyon %1 kohta</translation>
     </message>
 </context>
 <context>
@@ -54,7 +54,7 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Restrict access to members of specific user groups</source>
-        <translation>Määratud gruppide liikmete juurdepääsu keelamine</translation>
+        <translation>Piira juurdepääs kindlate kasutajagruppide liikmetele</translation>
     </message>
     <message>
         <source>Test</source>
@@ -62,7 +62,7 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Process access control rules</source>
-        <translation>Protsessi juurdepääsu juhtimise reeglid</translation>
+        <translation>Töötle juurdepääsu juhtimise reegleid</translation>
     </message>
     <message>
         <source>Grant access to every authenticated user (default)</source>
@@ -114,7 +114,7 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Please enter a user login name whose access permissions to test:</source>
-        <translation>Sisestage kasutaja sisselogimisnimi, mille  juurdepääsuluba testida:</translation>
+        <translation>Sisestage kasutaja sisselogimisnimi, kelle juurdepääsuõigusi testida:</translation>
     </message>
     <message>
         <source>Access allowed</source>
@@ -188,7 +188,7 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Accessing computer and local computer are at the same location</source>
-        <translation>Juurdepääs arvutile ja kohalikule arvutile asuvad samas asukohas</translation>
+        <translation>Juurdepääsev arvuti ja kohalik arvuti asuvad samas asukohas</translation>
     </message>
     <message>
         <source>No user logged on</source>
@@ -200,19 +200,19 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Accessing computer is localhost</source>
-        <translation>Arvutile juurdepääs on kohalik host</translation>
+        <translation>Juurdepääsev arvuti on localhost</translation>
     </message>
     <message>
         <source>Accessing user has one or more groups in common with local (logged on) user</source>
-        <translation>Kasutajal, kellel on juurdepääs, on üks või mitu kohaliku (sisse logitud) kasutajaga ühist rühma</translation>
+        <translation>Juurdepääseval kasutajal on üks või mitu ühist gruppi kohaliku (sisse logitud) kasutajaga</translation>
     </message>
     <message>
         <source>Accessing user is logged on user</source>
-        <translation>Juurdepääs kasutajale on sisse logitud kasutaja</translation>
+        <translation>Juurdepääsev kasutaja on sisseloginud kasutaja</translation>
     </message>
     <message>
         <source>Accessing user is already connected</source>
-        <translation>Juurdepääs kasutajale on juba ühendatud</translation>
+        <translation>Juurdepääsev kasutaja on juba ühendatud</translation>
     </message>
     <message>
         <source>Action</source>
@@ -236,11 +236,11 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Accessing user</source>
-        <translation>Kasutajale juurdepääs</translation>
+        <translation>Juurdepääsev kasutaja</translation>
     </message>
     <message>
         <source>Accessing computer</source>
-        <translation>Arvutile juurdepääs</translation>
+        <translation>Juurdepääsev arvuti</translation>
     </message>
     <message>
         <source>Local (logged on) user</source>
@@ -263,7 +263,7 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Accessing user:</source>
-        <translation>Kasutajale juurdepääs:</translation>
+        <translation>Juurdepääsev kasutaja:</translation>
     </message>
     <message>
         <source>Local computer:</source>
@@ -271,7 +271,7 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Accessing computer:</source>
-        <translation>Arvutile juurdepääs:</translation>
+        <translation>Juurdepääsev arvuti:</translation>
     </message>
     <message>
         <source>Please enter the following user and computer information in order to test the configured ruleset.</source>
@@ -283,7 +283,7 @@ Kui olete huvitatud Veyoni tõlkimisest oma kohalikku või mõnda muusse keelde 
     </message>
     <message>
         <source>Connected users:</source>
-        <translation>ühenduses kasutajad</translation>
+        <translation>Ühendatud kasutajad:</translation>
     </message>
     <message>
         <source>The access in the given scenario is allowed.</source>
@@ -439,11 +439,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Specified key does not exist! Please use the &quot;list&quot; command to list all installed keys.</source>
-        <translation>Määratud võtit pole olemas! Kõigi installitud võtmete loetlemiseks kasutage käsku &quot;nimekiri&quot;.</translation>
+        <translation>Määratud võtit pole olemas! Kõigi installitud võtmete loetlemiseks kasutage käsku &quot;list&quot;.</translation>
     </message>
     <message>
         <source>One or more key files already exist! Please delete them using the &quot;delete&quot; command.</source>
-        <translation>Üks või mitu võtmefaili on juba olemas! Kustutage need käsuga &quot;kustuta&quot;.</translation>
+        <translation>Üks või mitu võtmefaili on juba olemas! Kustutage need käsuga &quot;delete&quot;.</translation>
     </message>
     <message>
         <source>Creating new key pair for &quot;%1&quot;</source>
@@ -471,11 +471,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>File &quot;%1&quot; already exists.</source>
-        <translation>Fail &quot;%1&quot; on juba olemas</translation>
+        <translation>Fail &quot;%1&quot; on juba olemas.</translation>
     </message>
     <message>
         <source>Failed to write output file.</source>
-        <translation>Faili kirjutamine ebaõnnestus</translation>
+        <translation>Väljundfaili kirjutamine ebaõnnestus.</translation>
     </message>
     <message>
         <source>Key &quot;%1/%2&quot; has been exported to &quot;%3&quot; successfully.</source>
@@ -598,7 +598,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>This command creates a new authentication key pair with name &lt;NAME&gt; and saves private and public key to the configured key directories. The parameter must be a name for the key, which may only contain letters.</source>
-        <translation>See käsk loob uue autentimisvõtmepaari nimega &lt;NAME&gt; ja salvestab privaatse ja avaliku võtme konfigureeritud võtmete kataloogidesse. Parameeter peab olema võtme nimi, mis võib sisaldada ainult tähti.</translation>
+        <translation>See käsk loob uue autentimisvõtmepaari nimega &lt;NIMI&gt; ja salvestab privaatse ja avaliku võtme konfigureeritud võtmete kataloogidesse. Parameeter peab olema võtme nimi, mis võib sisaldada ainult tähti.</translation>
     </message>
     <message>
         <source>KEY</source>
@@ -606,7 +606,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
-        <translation>See käsk kustutab autentimisvõtme &lt;KEY&gt; konfigureeritud võtmete kataloogist. Pange tähele, et võtit ei saa pärast selle kustutamist taastada.</translation>
+        <translation>See käsk kustutab autentimisvõtme &lt;VÕTI&gt; konfigureeritud võtmete kataloogist. Pange tähele, et võtit ei saa pärast selle kustutamist taastada.</translation>
     </message>
     <message>
         <source>FILE</source>
@@ -614,15 +614,15 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>This command exports the authentication key &lt;KEY&gt; to &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>See käsk ekspordib autentimisvõtme &lt;KEY&gt; võtmeks &lt;FILE&gt;. Kui &lt;FILE&gt; pole täpsustatud, koostatakse nimi nime ja tüübi &lt;KEY&gt; järgi.</translation>
+        <translation>See käsk ekspordib autentimisvõtme &lt;VÕTI&gt; faili &lt;FAIL&gt;. Kui &lt;FAIL&gt; pole määratud, koostatakse nimi võtme &lt;VÕTI&gt; nimest ja tüübist.</translation>
     </message>
     <message>
         <source>This command extracts the public key part from the private key &lt;KEY&gt; and saves it as the corresponding public key. When setting up another master computer, it is therefore sufficient to transfer the private key only. The public key can then be extracted.</source>
-        <translation>See käsk eraldab avaliku võtme osa privaatvõtmest &lt;KEY&gt;  ja salvestab selle vastava avaliku võtmena. Teise põhiarvuti seadistamisel piisab seetõttu ainult privaatvõtme edastamisest. Seejärel saab avaliku võtme välja tõmmata.</translation>
+        <translation>See käsk eraldab avaliku võtme osa privaatvõtmest &lt;VÕTI&gt; ja salvestab selle vastava avaliku võtmena. Teise põhiarvuti seadistamisel piisab seetõttu ainult privaatvõtme edastamisest. Seejärel saab avaliku võtme välja tõmmata.</translation>
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>See käsk impordib autentimisvõtme &lt;KEY&gt; kohast &lt;FILE&gt;. Kui &lt;FILE&gt;pole täpsustatud, koostatakse nimi nime ja tüübi &lt;KEY&gt; järgi.</translation>
+        <translation>See käsk impordib autentimisvõtme &lt;VÕTI&gt; failist &lt;FAIL&gt;. Kui &lt;FAIL&gt; pole määratud, koostatakse nimi võtme &lt;VÕTI&gt; nimest ja tüübist.</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
@@ -634,7 +634,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>This command adjusts file access permissions to &lt;KEY&gt; such that only the user group &lt;ACCESS GROUP&gt; has read access to it.</source>
-        <translation>See käsk reguleerib failile juurdepääsuõigused  &lt;KEY&gt; selliseks, et ainult kasutajagrupil &lt;ACCESS GROUP&gt; on sellele lugemisõigus.</translation>
+        <translation>See käsk kohandab võtme &lt;VÕTI&gt; failiõigusi nii, et ainult kasutajagrupil &lt;JUURDEPÄÄSU GRUPP&gt; on sellele lugemisõigus.</translation>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
@@ -642,7 +642,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Please specify the key name (e.g. &quot;teacher/public&quot;) as the first argument.</source>
-        <translation>Palun määrake esimese argumendina võtme nimi (näiteks „õpetaja/avalik”).</translation>
+        <translation>Palun määrake esimese argumendina võtme nimi (nt &quot;teacher/public&quot;).</translation>
     </message>
     <message>
         <source>TYPE</source>
@@ -684,7 +684,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     <name>BuiltinDirectoryConfigurationPage</name>
     <message>
         <source>Locations &amp; computers</source>
-        <translation>Asukohad&amp;arvutid</translation>
+        <translation>Asukohad ja arvutid</translation>
     </message>
     <message>
         <source>Builtin directory</source>
@@ -708,11 +708,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Move selected computer up</source>
-        <translation type="unfinished"/>
+        <translation>Teisalda valitud arvuti üles</translation>
     </message>
     <message>
         <source>Move selected computer down</source>
-        <translation type="unfinished"/>
+        <translation>Teisalda valitud arvuti alla</translation>
     </message>
     <message>
         <source>Name</source>
@@ -727,6 +727,14 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>MAC aadress</translation>
     </message>
     <message>
+        <source>DNS name</source>
+        <translation>DNS-nimi</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s DNS name verifies its identity when the host address is an IP address (connection security).</source>
+        <translation>Arvuti DNS-nimi tõendab selle identiteeti, kui hosti aadress on IP-aadress (ühenduse turvalisus).</translation>
+    </message>
+    <message>
         <source>Add new location</source>
         <translation>Uus asukoht</translation>
     </message>
@@ -736,11 +744,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Move selected location up</source>
-        <translation type="unfinished"/>
+        <translation>Teisalda valitud asukoht üles</translation>
     </message>
     <message>
         <source>Move selected location down</source>
-        <translation type="unfinished"/>
+        <translation>Teisalda valitud asukoht alla</translation>
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
@@ -753,6 +761,14 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     <message>
         <source>New computer</source>
         <translation>Uus arvuti</translation>
+    </message>
+    <message>
+        <source>Invalid DNS name</source>
+        <translation>Kehtetu DNS-nimi</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; ei ole DNS-nimi (IP-aadressid ja metamärgid pole lubatud).</translation>
     </message>
 </context>
 <context>
@@ -771,7 +787,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Dump all or individual locations and computers</source>
-        <translation>Kõigi või üksikute asukohtade ja arvutite ladustamine</translation>
+        <translation>Väljasta kõik või üksikud asukohad ja arvutid</translation>
     </message>
     <message>
         <source>List all locations and computers</source>
@@ -799,11 +815,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>FORMAT-STRING-WITH-PLACEHOLDERS</source>
-        <translation>VORMING-STRING-KOHALIKEGA</translation>
+        <translation>VORMINGUSTRING-KOHATÄITJATEGA</translation>
     </message>
     <message>
         <source>REGULAR-EXPRESSION-WITH-PLACEHOLDER</source>
-        <translation>REGULAARAVALDISE-KOHATÄIDE</translation>
+        <translation>REGULAARAVALDIS-KOHATÄITJAGA</translation>
     </message>
     <message>
         <source>Imports objects from the specified text file using the given format string or regular expression containing one or multiple placeholders. Valid placeholders are: %1</source>
@@ -847,7 +863,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>HOST ADDRESS</source>
-        <translation>IP AADRESS</translation>
+        <translation>HOSTI AADRESS</translation>
     </message>
     <message>
         <source>MAC ADDRESS</source>
@@ -858,8 +874,16 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>VANEM</translation>
     </message>
     <message>
+        <source>DNS NAME</source>
+        <translation>DNS-NIMI</translation>
+    </message>
+    <message>
         <source>Adds an object where %1 can be one of &quot;%2&quot; or &quot;%3&quot;. %4 can be specified by name or UUID.</source>
         <translation>Lisab objekti, kus %1 võib olla üks &quot;%2&quot; või &quot;%3&quot;. %4 saab määrata nime või UUID-i järgi.</translation>
+    </message>
+    <message>
+        <source>%1 is the computer&apos;s DNS name, which verifies its identity when %2 is an IP address (connection security).</source>
+        <translation>%1 on arvuti DNS-nimi, mis tõendab selle identiteeti, kui %2 on IP-aadress (ühenduse turvalisus).</translation>
     </message>
     <message>
         <source>Add a room</source>
@@ -890,6 +914,10 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Määratud käsku pole olemas või selle jaoks pole abi saadaval.</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; ei ole DNS-nimi (IP-aadressid ja metamärgid pole lubatud).</translation>
+    </message>
+    <message>
         <source>Invalid type specified. Valid values are &quot;%1&quot; or &quot;%2&quot;.</source>
         <translation>Määratud kehtetu tüüp. Kehtivad väärtused on &quot;%1&quot; või &quot;%2&quot;.</translation>
     </message>
@@ -916,6 +944,10 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     <message>
         <source>MAC address</source>
         <translation>MAC aadress</translation>
+    </message>
+    <message>
+        <source>DNS name</source>
+        <translation>DNS-nimi</translation>
     </message>
     <message>
         <source>Specified object not found.</source>
@@ -970,12 +1002,16 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Viga rea %1 lahendamisel.</translation>
     </message>
     <message>
+        <source>Ignoring invalid DNS name &quot;%1&quot; of computer &quot;%2&quot;.</source>
+        <translation>Arvuti &quot;%2&quot; kehtetut DNS-nime &quot;%1&quot; eiratakse.</translation>
+    </message>
+    <message>
         <source>Network object directory which stores objects in local configuration</source>
         <translation>Võrguobjektide kataloog, mis salvestab objekte kohalikus konfiguratsioonis</translation>
     </message>
     <message>
         <source>Builtin (computers and locations in local configuration)</source>
-        <translation>Sissemised (arvutid ja asukohad kohalikus konfiguratsioonis)</translation>
+        <translation>Sisseehitatud (arvutid ja asukohad kohalikus konfiguratsioonis)</translation>
     </message>
     <message>
         <source>Commands for managing the builtin network object directory</source>
@@ -1021,6 +1057,352 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
 </context>
 <context>
+    <name>CertificateAuthorityTab</name>
+    <message>
+        <source>The certificate authority can&apos;t be read: %1</source>
+        <translation>Sertifitseerimiskeskust ei saa lugeda: %1</translation>
+    </message>
+    <message>
+        <source>yes, %1</source>
+        <translation>jah, %1</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>ei</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>avatud kuni %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>suletud</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1): no certificates are issued. Restore the CA from its backup.</source>
+        <translation>CA võti puudub või ei sobi CA sertifikaadiga (%1): sertifikaate ei väljastata. Taastage CA varukoopiast.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>Selle arvuti kell on varasem kui viimati väljastatud sertifikaat: sertifikaate ei väljastata enne, kui kell on parandatud.</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>Väljastamislogi on alates %1 puudulik (taastatud ilma väljastamislogita).</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Tühista ja lähtesta host…</translation>
+    </message>
+    <message>
+        <source>Acknowledge…</source>
+        <translation>Kvitteeri…</translation>
+    </message>
+    <message>
+        <source>Acknowledge key-theft alarm</source>
+        <translation>Kvitteeri võtmevarguse häire</translation>
+    </message>
+    <message>
+        <source>Acknowledge the alarm for the replaced certificate %1? Do this only after checking the computer, e.g. if it is known to have lost the answer of a renewal, or after revoking and resetting it. A further renewal with this key raises the alarm again.</source>
+        <translation>Kas kvitteerida asendatud sertifikaadi %1 häire? Tehke seda ainult pärast arvuti kontrollimist, nt kui on teada, et see kaotas uuendamise vastuse, või pärast selle tühistamist ja lähtestamist. Uus uuendamine selle võtmega käivitab häire uuesti.</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Tühista ja lähtesta host</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and the replaced certificate %2, and pre-approve the next request of %3? Check the computer first, then reinstall Veyon on it or let it request a new certificate. The alarm is acknowledged afterwards.</source>
+        <translation>Kas tühistada kõik hosti %1 sertifikaadid ja asendatud sertifikaat %2 ning eelkinnitada hosti %3 järgmine taotlus? Kontrollige esmalt arvutit, seejärel installige Veyon sellele uuesti või laske sellel uus sertifikaat taotleda. Seejärel häire kvitteeritakse.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Sertifikaadid tühistati</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Tühistatud: %1. TLS/RevokedSerials on salvestatud. Levitage uuendatud konfiguratsiooni (eksport), et teiste arvutite Veyon Master lükkaks sertifikaadi tagasi.</translation>
+    </message>
+    <message>
+        <source>One computer, usually the computer of the administrator or a teacher, issues certificates for all Veyon computers. With these certificates Veyon Master verifies that it is connected to the right computer, and logon passwords are only sent to verified computers.
+
+The trust setup creates the certificate authority (CA) on this computer, a backup of its key and a trust bundle for the other computers.</source>
+        <translation>Üks arvuti, tavaliselt administraatori või õpetaja arvuti, väljastab sertifikaadid kõigile Veyoni arvutitele. Nende sertifikaatide abil kontrollib Veyon Master, et see on ühendatud õige arvutiga, ja sisselogimisparoolid saadetakse ainult kontrollitud arvutitele.
+
+Usalduse seadistamine loob selles arvutis sertifitseerimiskeskuse (CA), selle võtme varukoopia ja usalduskomplekti teiste arvutite jaoks.</translation>
+    </message>
+    <message>
+        <source>This computer trusts an existing certificate authority (%1); set up a new one only if you want to replace it.</source>
+        <translation>See arvuti usaldab olemasolevat sertifitseerimiskeskust (%1); seadistage uus ainult siis, kui soovite selle asendada.</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust…</source>
+        <translation>Seadista klassiruumi usaldus…</translation>
+    </message>
+    <message>
+        <source>This build of Veyon contains no enrollment server and therefore cannot act as certificate authority.</source>
+        <translation>See Veyoni versioon ei sisalda registreerimisserverit ega saa seetõttu tegutseda sertifitseerimiskeskusena.</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to set up a certificate authority.</source>
+        <translation>Sertifitseerimiskeskuse seadistamiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup…</source>
+        <translation>Taasta CA varukoopiast…</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Sertifitseerimiskeskus selles arvutis</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Subjekt</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256)</source>
+        <translation>Võtme sõrmejälg (SHA-256)</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Kehtib kuni</translation>
+    </message>
+    <message>
+        <source>Backup verified</source>
+        <translation>Varukoopia kontrollitud</translation>
+    </message>
+    <message>
+        <source>Export CA key backup…</source>
+        <translation>Ekspordi CA võtme varukoopia…</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Ekspordi usalduskomplekt…</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Registreerimine</translation>
+    </message>
+    <message>
+        <source>Enrollment window</source>
+        <translation>Registreerimisaken</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> tundi</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Ava</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sulge</translation>
+    </message>
+    <message>
+        <source>Open for</source>
+        <translation>Ava kestusega</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Automaatne</translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation>Kinnitamine</translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation>Suletud</translation>
+    </message>
+    <message>
+        <source>Policy</source>
+        <translation>Poliitika</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens…</source>
+        <translation>Tühista kõik registreerimistõendid…</translation>
+    </message>
+    <message>
+        <source>Advanced enrollment settings</source>
+        <translation>Täpsemad registreerimisseaded</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> päeva</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>Aktsepteeri mDNS-nimesid (.local)</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Aktsepteeri pöörd-DNS-nimesid</translation>
+    </message>
+    <message>
+        <source>Suggest the source address for unknown computers</source>
+        <translation>Paku tundmatutele arvutitele lähteaadressi</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>Nendele päringutele saab vastata iga kohtvõrgu seade. Kasutage poliitikat Kinnitamine.</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Sertifikaadi kehtivus</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Uuendamine enne aegumist</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup</source>
+        <translation>Taasta CA varukoopiast</translation>
+    </message>
+    <message>
+        <source>Makes this computer the certificate authority again, e.g. after a reinstallation or on a new computer. Use a backup written by the trust setup or by &quot;Export CA key backup&quot; and its passphrase.</source>
+        <translation>Muudab selle arvuti uuesti sertifitseerimiskeskuseks, nt pärast uuesti installimist või uues arvutis. Kasutage usalduse seadistamisel või funktsiooniga &quot;Ekspordi CA võtme varukoopia&quot; loodud varukoopiat ja selle paroolifraasi.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Sirvi…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>Varukoopia fail</translation>
+    </message>
+    <message>
+        <source>Passphrase</source>
+        <translation>Paroolifraas</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Taasta</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>CA võtme varukoopiad (*.json);;Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored.</source>
+        <translation>Sertifitseerimiskeskus on taastatud.</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>Varukoopia ei sisalda väljastamislogi: varasemate sertifikaatide uuendamine vajab kinnitamist.</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1
+If this computer has a new name or address, change it (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) and distribute a new trust bundle.</source>
+        <translation>Registreerimisaadress: %1
+Kui sellel arvutil on uus nimi või aadress, muutke seda (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) ja levitage uut usalduskomplekti.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>Konfiguratsiooni ei saanud salvestada: %1</translation>
+    </message>
+    <message>
+        <source>Export CA key backup</source>
+        <translation>Ekspordi CA võtme varukoopia</translation>
+    </message>
+    <message>
+        <source>The backup contains the key of the certificate authority, encrypted with the passphrase. Keep the file and the passphrase in a safe place, e.g. on a USB stick in a locked drawer.</source>
+        <translation>Varukoopia sisaldab sertifitseerimiskeskuse võtit, mis on krüptitud paroolifraasiga. Hoidke faili ja paroolifraasi turvalises kohas, nt USB-pulgal lukustatud sahtlis.</translation>
+    </message>
+    <message>
+        <source>Include the issue log (the list of issued certificates)</source>
+        <translation>Lisa väljastamislogi (väljastatud sertifikaatide loend)</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>Varukoopia %1 on kirjutatud ja kontrollitud.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Ekspordi usalduskomplekt</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first: the trust bundle is valid for enrollment while the window is open.</source>
+        <translation>Registreerimisaken on suletud. Avage see esmalt: usalduskomplekt kehtib registreerimiseks seni, kuni aken on avatud.</translation>
+    </message>
+    <message>
+        <source>Should the trust bundle also set the TLS modes of this computer on the other computers?
+
+Incoming connections: %1
+Outgoing connections: %2</source>
+        <translation>Kas usalduskomplekt peaks teistes arvutites määrama ka selle arvuti TLS-režiimid?
+
+Sissetulevad ühendused: %1
+Väljaminevad ühendused: %2</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Usalduskomplektid (*.json);;Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.
+
+It contains the enrollment token: distribute it through a channel students can&apos;t read (configurator import, &quot;veyon-cli tls bundle import&quot;, software distribution).</source>
+        <translation>Usalduskomplekt %1 on kirjutatud. See kehtib registreerimiseks kuni %2.
+
+See sisaldab registreerimistõendit: levitage seda kanali kaudu, mida õpilased lugeda ei saa (konfiguraatori import, &quot;veyon-cli tls bundle import&quot;, tarkvara levitamine).</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1. Trust bundles exported earlier are no longer valid for enrollment. Export a new trust bundle now?</source>
+        <translation>Registreerimisaken on avatud kuni %1. Varem eksporditud usalduskomplektid ei kehti enam registreerimiseks. Kas eksportida nüüd uus usalduskomplekt?</translation>
+    </message>
+    <message>
+        <source>Enrollment policy</source>
+        <translation>Registreerimispoliitika</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Tühista kõik registreerimistõendid</translation>
+    </message>
+    <message>
+        <source>All trust bundles exported so far can no longer be used to request certificates. Computers with certificates are not affected. Continue?</source>
+        <translation>Kõiki seni eksporditud usalduskomplekte ei saa enam sertifikaatide taotlemiseks kasutada. Sertifikaatidega arvuteid see ei mõjuta. Kas jätkata?</translation>
+    </message>
+    <message>
+        <source>All enrollment tokens have been revoked. Export a new trust bundle for computers that still need a certificate.</source>
+        <translation>Kõik registreerimistõendid on tühistatud. Eksportige uus usalduskomplekt arvutite jaoks, mis vajavad veel sertifikaati.</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerControlServer</name>
+    <message>
+        <source>Authentication error</source>
+        <translation>Autentimise viga</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
+        <translation>Kasutaja &quot;%1&quot; hostis &quot;%2&quot; üritas sellele arvutile juurde pääseda, kuid ei suutnud edukalt autentida.</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Kaugjuurdepääs</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
+        <translation>Kasutaja &quot;%1&quot; hostis &quot;%2&quot;  pääseb nüüd sellele arvutile ligi.</translation>
+    </message>
+    <message>
+        <source>Access control error</source>
+        <translation>Juurdepääsu viga</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
+        <translation>Kasutaja &quot;%1&quot; hostis &quot;%2&quot; üritas sellele arvutile juurde pääseda, kuid on juurdepääsu seadete tõttu blokeeritud.</translation>
+    </message>
+    <message>
+        <source>Veyon Service %1 at %2:%3</source>
+        <translation>Veyoni teenus %1 aadressil %2:%3</translation>
+    </message>
+    <message>
+        <source>Active connections:</source>
+        <translation>Aktiivsed ühendused:</translation>
+    </message>
+</context>
+<context>
     <name>ComputerControllerListModel</name>
     <message>
         <source>Name: %1</source>
@@ -1040,7 +1422,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Online and connected</source>
-        <translation>Veebis ja ühendatud</translation>
+        <translation>Võrgus ja ühendatud</translation>
     </message>
     <message>
         <source>Establishing connection</source>
@@ -1092,41 +1474,6 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
 </context>
 <context>
-    <name>ComputerControlServer</name>
-    <message>
-        <source>Authentication error</source>
-        <translation>Autentimise viga</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
-        <translation>Kasutaja &quot;%1&quot; hostis &quot;%2&quot; üritas sellele arvutile juurde pääseda, kuid ei suutnud edukalt autentida.</translation>
-    </message>
-    <message>
-        <source>Remote access</source>
-        <translation>Kaugjuurdepääs</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
-        <translation>Kasutaja &quot;%1&quot; hostis &quot;%2&quot;  pääseb nüüd sellele arvutile ligi.</translation>
-    </message>
-    <message>
-        <source>Access control error</source>
-        <translation>Juurdepääsu viga</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
-        <translation>Kasutaja &quot;%1&quot; hostis &quot;%2&quot; üritas sellele arvutile juurde pääseda, kuid on juurdepääsu seadete tõttu blokeeritud.</translation>
-    </message>
-    <message>
-        <source>Veyon Service %1 at %2:%3</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Active connections:</source>
-        <translation>Aktiivsed ühendused:</translation>
-    </message>
-</context>
-<context>
     <name>ComputerManager</name>
     <message>
         <source>User</source>
@@ -1142,7 +1489,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>No default network object directory plugin was found. Please check your installation or configure a different network object directory backend via Veyon Configurator.</source>
-        <translation type="unfinished"/>
+        <translation>Vaikimisi võrguobjektide kataloogi pistikprogrammi ei leitud. Kontrollige oma paigaldust või seadistage Veyoni konfiguraatoris muu võrguobjektide kataloogi taustaprogramm.</translation>
     </message>
     <message>
         <source>Computer name;Hostname;User</source>
@@ -1162,7 +1509,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>The location of this computer could not be determined. This indicates a problem with the system configuration. No locations and computers will be displayed in the &quot;Locations &amp; computers&quot; panel.</source>
-        <translation type="unfinished"/>
+        <translation>Selle arvuti asukohta ei õnnestunud määrata. See viitab probleemile süsteemi konfiguratsioonis. Paneelil &quot;Asukohad ja arvutid&quot; ei kuvata ühtegi asukohta ega arvutit.</translation>
     </message>
     <message>
         <source>Unknown location</source>
@@ -1171,6 +1518,10 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
 </context>
 <context>
     <name>ComputerSelectPanel</name>
+    <message>
+        <source>Retry</source>
+        <translation>Proovi uuesti</translation>
+    </message>
     <message>
         <source>Search computers</source>
         <translation>Otsige arvuteid</translation>
@@ -1203,20 +1554,24 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
 <context>
     <name>ConfigCommands</name>
     <message>
-        <source>Clear system-wide Veyon configuration</source>
-        <translation>Tühi kogu süsteemi hõlmav Veyoni konfiguratsioon</translation>
-    </message>
-    <message>
         <source>List all configuration keys and values</source>
         <translation>Loetlege kõik konfiguratsioonivõtmed ja väärtused</translation>
     </message>
     <message>
-        <source>Import configuration from given file</source>
-        <translation>Impordi konfiguratsioon antud failist</translation>
+        <source>Clear system-wide Veyon configuration and all stored secrets except host keys, CA keys and the pre-migration backup</source>
+        <translation>Tühjenda kogu süsteemi Veyoni konfiguratsioon ja kõik salvestatud saladused, välja arvatud hostivõtmed, CA võtmed ja migratsioonieelne varukoopia</translation>
     </message>
     <message>
-        <source>Export configuration to given file</source>
-        <translation>Ekspordi konfiguratsioon antud faili</translation>
+        <source>Import configuration from given file (secrets with --include-secrets [--passphrase-file FILE])</source>
+        <translation>Impordi konfiguratsioon antud failist (saladused suvandiga --include-secrets [--passphrase-file FILE])</translation>
+    </message>
+    <message>
+        <source>Export configuration to given file (secrets with --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</source>
+        <translation>Ekspordi konfiguratsioon antud faili (saladused suvandiga --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</translation>
+    </message>
+    <message>
+        <source>Export the configuration saved before the migration of legacy passwords (for downgrades, contains these passwords)</source>
+        <translation>Ekspordi konfiguratsioon, mis salvestati enne pärandparoolide migreerimist (vanemale versioonile naasmiseks, sisaldab neid paroole)</translation>
     </message>
     <message>
         <source>Read and output configuration value for given key</source>
@@ -1235,12 +1590,64 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Uuendage ja salvestage programmi ja pistikprogrammide konfiguratsioon</translation>
     </message>
     <message>
+        <source>Could not remove secret %1.</source>
+        <translation>Saladust %1 ei saanud eemaldada.</translation>
+    </message>
+    <message>
+        <source>Removed secrets: %1</source>
+        <translation>Eemaldatud saladused: %1</translation>
+    </message>
+    <message>
+        <source>The pre-migration configuration backup (secret %1) has been kept for a downgrade to Veyon 4.11. It is not a configuration property and can&apos;t be removed with &apos;config unset&apos;. If it is no longer needed, save it with &apos;config export-premigration&apos; if desired and delete it from the secret storage manually.</source>
+        <translation>Migratsioonieelne konfiguratsiooni varukoopia (saladus %1) on säilitatud Veyon 4.11-le naasmiseks. See ei ole konfiguratsiooniatribuut ja seda ei saa eemaldada käsuga &apos;config unset&apos;. Kui seda enam ei vajata, salvestage see soovi korral käsuga &apos;config export-premigration&apos; ja kustutage see saladuste hoidlast käsitsi.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>Salvestatud saladusi ei eemaldatud (vajab administraatoriõigusi).</translation>
+    </message>
+    <message>
         <source>Please specify an existing configuration file to import.</source>
         <translation>Palun määrake imporditav olemasolev konfiguratsioonifail.</translation>
     </message>
     <message>
         <source>Configuration file is not readable!</source>
         <translation>Konfiguratsioonifail pole loetav!</translation>
+    </message>
+    <message>
+        <source>Could not read the configuration file.</source>
+        <translation>Konfiguratsioonifaili ei saanud lugeda.</translation>
+    </message>
+    <message>
+        <source>The configuration file is invalid.</source>
+        <translation>Konfiguratsioonifail on kehtetu.</translation>
+    </message>
+    <message>
+        <source>Ignoring the encrypted secrets of the configuration file (use %1 to import them).</source>
+        <translation>Konfiguratsioonifaili krüptitud saladusi eiratakse (nende importimiseks kasutage %1).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains no secrets.</source>
+        <translation>Konfiguratsioonifail ei sisalda saladusi.</translation>
+    </message>
+    <message>
+        <source>The configuration file contains legacy encrypted passwords. Importing it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>Konfiguratsioonifail sisaldab krüptitud pärandparoole. Selle importimiseks on vaja administraatoriõigusi, et need saaks teisaldada turvalisse saladuste hoidlasse.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>Järgmised salvestatud saladused asendati imporditud väärtustega: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the configuration file.</source>
+        <translation>Konfiguratsioonifaili krüptitud pärandparoole ei saanud migreerida.</translation>
+    </message>
+    <message>
+        <source>Could not store secret %1.</source>
+        <translation>Saladust %1 ei saanud salvestada.</translation>
+    </message>
+    <message>
+        <source>The configuration references secrets that are not stored: %1 - import them with %2 or set them with &apos;config set&apos;</source>
+        <translation>Konfiguratsioon viitab saladustele, mis pole salvestatud: %1 - importige need suvandiga %2 või määrake käsuga &apos;config set&apos;</translation>
     </message>
     <message>
         <source>Please specify a valid filename for the configuration export.</source>
@@ -1255,6 +1662,26 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Väljundkausta ei saa kirjutada!</translation>
     </message>
     <message>
+        <source>Legacy encrypted passwords have not been exported. Run Veyon with administrator privileges once to move them to the secure secret storage.</source>
+        <translation>Krüptitud pärandparoole ei eksporditud. Käivitage Veyon üks kord administraatoriõigustega, et need turvalisse saladuste hoidlasse teisaldada.</translation>
+    </message>
+    <message>
+        <source>Could not write the configuration file: %1</source>
+        <translation>Konfiguratsioonifaili ei saanud kirjutada: %1</translation>
+    </message>
+    <message>
+        <source>Exporting the pre-migration configuration requires administrator privileges.</source>
+        <translation>Migratsioonieelse konfiguratsiooni eksportimiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>No configuration has been saved before a migration of legacy passwords.</source>
+        <translation>Enne pärandparoolide migreerimist pole ühtegi konfiguratsiooni salvestatud.</translation>
+    </message>
+    <message>
+        <source>The file contains the legacy encrypted passwords - delete it after restoring.</source>
+        <translation>Fail sisaldab krüptitud pärandparoole - kustutage see pärast taastamist.</translation>
+    </message>
+    <message>
         <source>Please specify a valid key.</source>
         <translation>Palun määrake kehtiv võti.</translation>
     </message>
@@ -1267,6 +1694,82 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Palun määrake kehtiv väärtus.</translation>
     </message>
     <message>
+        <source>The specified key is not a secret property of a loaded plugin.</source>
+        <translation>Määratud võti ei ole laaditud pistikprogrammi saladusatribuut.</translation>
+    </message>
+    <message>
+        <source>The specified key is not a secret configuration property. Passwords can&apos;t be stored in the configuration.</source>
+        <translation>Määratud võti ei ole konfiguratsiooni saladusatribuut. Paroole ei saa konfiguratsioonis salvestada.</translation>
+    </message>
+    <message>
+        <source>%1 refers to a secret of a plugin which is not loaded. Load the plugin to unset it together with its secret, or remove all secrets with &apos;config clear&apos;.</source>
+        <translation>%1 viitab laadimata pistikprogrammi saladusele. Laadige pistikprogramm, et see koos saladusega tühjendada, või eemaldage kõik saladused käsuga &apos;config clear&apos;.</translation>
+    </message>
+    <message>
+        <source>Removing secrets requires administrator privileges.</source>
+        <translation>Saladuste eemaldamiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>Argon2id requires OpenSSL 3.2 or newer.</source>
+        <translation>Argon2id vajab OpenSSL 3.2 või uuemat.</translation>
+    </message>
+    <message>
+        <source>Invalid key derivation function %1 (supported: scrypt, argon2id).</source>
+        <translation>Kehtetu võtmetuletusfunktsioon %1 (toetatud: scrypt, argon2id).</translation>
+    </message>
+    <message>
+        <source>Invalid argument %1.</source>
+        <translation>Kehtetu argument %1.</translation>
+    </message>
+    <message>
+        <source>Exporting secrets requires administrator privileges.</source>
+        <translation>Saladuste eksportimiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>The secrets of %1 are not exported (no loaded plugin declares them).</source>
+        <translation>%1: saladusi ei ekspordita (ükski laaditud pistikprogramm ei deklareeri neid).</translation>
+    </message>
+    <message>
+        <source>No secrets are stored.</source>
+        <translation>Ühtegi saladust pole salvestatud.</translation>
+    </message>
+    <message>
+        <source>Could not encrypt the secrets.</source>
+        <translation>Saladusi ei saanud krüptida.</translation>
+    </message>
+    <message>
+        <source>Importing secrets requires administrator privileges.</source>
+        <translation>Saladuste importimiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>Could not decrypt the secrets (wrong passphrase or damaged file).</source>
+        <translation>Saladusi ei saanud dekrüptida (vale paroolifraas või kahjustatud fail).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains an unexpected secret %1 (no loaded plugin declares it).</source>
+        <translation>Konfiguratsioonifail sisaldab ootamatut saladust %1 (ükski laaditud pistikprogramm ei deklareeri seda).</translation>
+    </message>
+    <message>
+        <source>Writing secrets requires administrator privileges.</source>
+        <translation>Saladuste kirjutamiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>Value for %1: </source>
+        <translation>Väärtus võtmele %1: </translation>
+    </message>
+    <message>
+        <source>No value given. Use &quot;config unset&quot; to remove a secret.</source>
+        <translation>Väärtust pole antud. Saladuse eemaldamiseks kasutage käsku &quot;config unset&quot;.</translation>
+    </message>
+    <message>
+        <source>Secrets passed on the command line are visible to other processes. Omit the value to enter it interactively or via standard input.</source>
+        <translation>Käsureal edastatud saladused on teistele protsessidele nähtavad. Jätke väärtus ära, et see interaktiivselt või standardsisendi kaudu sisestada.</translation>
+    </message>
+    <message>
+        <source>Could not store the secret.</source>
+        <translation>Saladust ei saanud salvestada.</translation>
+    </message>
+    <message>
         <source>Configure Veyon at command line</source>
         <translation>Seadistage Veyon käsureal</translation>
     </message>
@@ -1276,22 +1779,49 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
 </context>
 <context>
+    <name>Configuration::UiMapping</name>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>vajab administraatoriõigusi</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>pole saadaval</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>See saladusatribuut pole oma saladusvõtmega registreeritud. Üksikasjad leiate logifailist.</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>turvaliselt salvestatud</translation>
+    </message>
+</context>
+<context>
     <name>ConfigurationManager</name>
     <message>
         <source>Could not modify the autostart property for the Veyon Service.</source>
-        <translation type="unfinished"/>
+        <translation>Veyoni teenuse automaatkäivituse atribuuti ei saanud muuta.</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Server.</source>
-        <translation type="unfinished"/>
+        <translation>Veyon Serveri tulemüüri konfiguratsiooni ei saanud seadistada.</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Worker.</source>
-        <translation type="unfinished"/>
+        <translation>Veyon Workeri tulemüüri konfiguratsiooni ei saanud seadistada.</translation>
+    </message>
+    <message>
+        <source>Could not configure the firewall configuration for the Veyon Service.</source>
+        <translation>Veyoni teenuse tulemüüri konfiguratsiooni ei saanud seadistada.</translation>
     </message>
     <message>
         <source>Could not apply platform-specific configuration settings.</source>
         <translation>Platvormispetsiifilisi konfiguratsiooniseadeid ei saanud rakendada.</translation>
+    </message>
+    <message>
+        <source>A central directory broker (DirectoryBroker/Host &quot;%1&quot;) is not supported by this version. Please use localhost.</source>
+        <translation>See versioon ei toeta keskset kataloogivahendajat (DirectoryBroker/Host &quot;%1&quot;). Palun kasutage localhost&apos;i.</translation>
     </message>
     <message>
         <source>Configuration is not writable. Please check your permissions!</source>
@@ -1299,10 +1829,632 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
 </context>
 <context>
+    <name>ConnectionSecurityInfoBar</name>
+    <message>
+        <source>Set up…</source>
+        <translation>Seadista…</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Mitte praegu</translation>
+    </message>
+    <message>
+        <source>Connection security is not set up. Veyon connections are not protected against eavesdropping and fake computers.</source>
+        <translation>Ühenduse turvalisus pole seadistatud. Veyoni ühendused pole kaitstud pealtkuulamise ja võltsarvutite eest.</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers whose identity has not been verified until the setup is done.</source>
+        <translation>Kuni seadistamine on lõpetatud, saadetakse sisselogimisparoolid arvutitele, mille identiteeti pole kontrollitud.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityPage</name>
+    <message>
+        <source>Connection security</source>
+        <translation>Ühenduse turvalisus</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to change connection security settings.</source>
+        <translation>Ühenduse turvalisuse seadete muutmiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Olek</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>See arvuti</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Hostisertifikaat:</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate:</source>
+        <translation>Selle arvuti sertifikaat:</translation>
+    </message>
+    <message>
+        <source>Enrollment:</source>
+        <translation>Registreerimine:</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Ühendused</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Sissetulevad ühendused:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Väljaminevad ühendused:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Usaldusankrud:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Kinnistatud serverivõtmed:</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Sertifitseerimiskeskus</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Kontrolli</translation>
+    </message>
+    <message>
+        <source>Import trust bundle…</source>
+        <translation>Impordi usalduskomplekt…</translation>
+    </message>
+    <message>
+        <source>Request or renew the certificate of this computer now</source>
+        <translation>Taotle või uuenda selle arvuti sertifikaati kohe</translation>
+    </message>
+    <message>
+        <source>Enroll now</source>
+        <translation>Registreeri kohe</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Seaded</translation>
+    </message>
+    <message>
+        <source>Incoming connections (this computer):</source>
+        <translation>Sissetulevad ühendused (see arvuti):</translation>
+    </message>
+    <message>
+        <source>Outgoing connections (Veyon Master):</source>
+        <translation>Väljaminevad ühendused (Veyon Master):</translation>
+    </message>
+    <message>
+        <source>Send logon passwords to computers without verified identity:</source>
+        <translation>Saada sisselogimisparoolid arvutitele, mille identiteeti pole kontrollitud:</translation>
+    </message>
+    <message>
+        <source>Passwords can be intercepted by a fake computer on the network.</source>
+        <translation>Võltsarvuti võrgus võib paroolid kinni püüda.</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)…</source>
+        <translation>Karmista (nõua kontrollitud TLS-i)…</translation>
+    </message>
+    <message>
+        <source>Pinned server keys</source>
+        <translation>Kinnistatud serverivõtmed</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Arvuti</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Sõrmejälg</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Olek</translation>
+    </message>
+    <message>
+        <source>Collect from computers…</source>
+        <translation>Kogu arvutitest…</translation>
+    </message>
+    <message>
+        <source>Add from certificate file…</source>
+        <translation>Lisa sertifikaadifailist…</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Lisa…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eemalda</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>Kinnistatud võtit usaldatakse ainult selle arvuti puhul; selle tühistamiseks eemaldage kirje.</translation>
+    </message>
+    <message>
+        <source>Revoked certificates</source>
+        <translation>Tühistatud sertifikaadid</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>Impordi…</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Täpsem</translation>
+    </message>
+    <message>
+        <source>Connecting by IP address:</source>
+        <translation>Ühendamine IP-aadressi kaudu:</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Fail on liiga suur.</translation>
+    </message>
+    <message>
+        <source>Apply pending changes</source>
+        <translation>Rakenda ootel muudatused</translation>
+    </message>
+    <message>
+        <source>This saves the configuration. There are changes that haven&apos;t been applied yet. Apply them first?</source>
+        <translation>See salvestab konfiguratsiooni. On muudatusi, mida pole veel rakendatud. Kas rakendada need esmalt?</translation>
+    </message>
+    <message>
+        <source>The Veyon Service is requesting this computer&apos;s certificate right now. Please try again in a minute.</source>
+        <translation>Veyoni teenus taotleb praegu selle arvuti sertifikaati. Palun proovige minuti pärast uuesti.</translation>
+    </message>
+    <message>
+        <source>This installation of Veyon can&apos;t act as certificate authority. Set up the certificate authority on another computer and import its trust bundle on the Status tab.</source>
+        <translation>See Veyoni installatsioon ei saa tegutseda sertifitseerimiskeskusena. Seadistage sertifitseerimiskeskus teises arvutis ja importige selle usalduskomplekt vahekaardil Olek.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Näita</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Keelatud</translation>
+    </message>
+    <message>
+        <source>Optional – accept TLS and unencrypted</source>
+        <translation>Valikuline – aktsepteeri TLS-i ja krüptimata</translation>
+    </message>
+    <message>
+        <source>Required – TLS only</source>
+        <translation>Nõutud – ainult TLS</translation>
+    </message>
+    <message>
+        <source>TLS (default)</source>
+        <translation>TLS (vaikimisi)</translation>
+    </message>
+    <message>
+        <source>Required – verified TLS only</source>
+        <translation>Nõutud – ainult kontrollitud TLS</translation>
+    </message>
+    <message>
+        <source>Automatic – until connection security is set up</source>
+        <translation>Automaatne – kuni ühenduse turvalisus on seadistatud</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Mitte kunagi</translation>
+    </message>
+    <message>
+        <source>Always (insecure)</source>
+        <translation>Alati (ebaturvaline)</translation>
+    </message>
+    <message>
+        <source>Require IP address in certificate</source>
+        <translation>Nõua sertifikaadis IP-aadressi</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the host name from the directory</source>
+        <translation>Aktsepteeri kataloogist pärit hostinime sertifikaati</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the reverse DNS name (insecure in networks without DNS)</source>
+        <translation>Aktsepteeri pöörd-DNS-nime sertifikaati (ebaturvaline ilma DNS-ita võrkudes)</translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation>kehtiv</translation>
+    </message>
+    <message>
+        <source>ignored: no computer</source>
+        <translation>eiratud: arvuti puudub</translation>
+    </message>
+    <message>
+        <source>ignored: invalid entry</source>
+        <translation>eiratud: kehtetu kirje</translation>
+    </message>
+    <message>
+        <source>%1 (invalid)</source>
+        <translation>%1 (kehtetu)</translation>
+    </message>
+    <message>
+        <source>Connection security check</source>
+        <translation>Ühenduse turvalisuse kontroll</translation>
+    </message>
+    <message>
+        <source>Import trust bundle</source>
+        <translation>Impordi usalduskomplekt</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Usalduskomplektid (*.json);;Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>Could not read the file %1: %2</source>
+        <translation>Faili %1 ei saanud lugeda: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 is not a valid trust bundle.</source>
+        <translation>Fail %1 ei ole kehtiv usalduskomplekt.</translation>
+    </message>
+    <message>
+        <source>%1
+Key fingerprint (SHA-256): %2</source>
+        <translation>%1
+Võtme sõrmejälg (SHA-256): %2</translation>
+    </message>
+    <message>
+        <source>Do you want to trust the following certificate authority? Please compare the fingerprint with the one shown on the CA host.</source>
+        <translation>Kas soovite usaldada järgmist sertifitseerimiskeskust? Palun võrrelge sõrmejälge CA hostis kuvatavaga.</translation>
+    </message>
+    <message>
+        <source>Incoming connections: %1</source>
+        <translation>Sissetulevad ühendused: %1</translation>
+    </message>
+    <message>
+        <source>less secure than the current setting (%1)</source>
+        <translation>vähem turvaline kui praegune seade (%1)</translation>
+    </message>
+    <message>
+        <source>Outgoing connections: %1</source>
+        <translation>Väljaminevad ühendused: %1</translation>
+    </message>
+    <message>
+        <source>The bundle also changes the TLS modes of this computer:</source>
+        <translation>Komplekt muudab ka selle arvuti TLS-režiime:</translation>
+    </message>
+    <message>
+        <source>This computer will request a certificate from the enrollment service %1.</source>
+        <translation>See arvuti taotleb sertifikaati registreerimisteenuselt %1.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>Registreerimistõendit ei saa turvalisse saladuste hoidlasse salvestada. Üksikasjad leiate logifailist.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it.</source>
+        <translation>Usalduskomplekt on imporditud. Selle salvestamiseks rakendage konfiguratsioon.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it. This computer then requests its certificate; the progress is shown on the Status tab.</source>
+        <translation>Usalduskomplekt on imporditud. Selle salvestamiseks rakendage konfiguratsioon. Seejärel taotleb see arvuti oma sertifikaati; edenemist näidatakse vahekaardil Olek.</translation>
+    </message>
+    <message>
+        <source>Add from certificate file</source>
+        <translation>Lisa sertifikaadifailist</translation>
+    </message>
+    <message>
+        <source>Certificates (*.pem *.crt *.cer *.der);;All files (*)</source>
+        <translation>Sertifikaadid (*.pem *.crt *.cer *.der);;Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain a valid certificate.</source>
+        <translation>Fail %1 ei sisalda kehtivat sertifikaati.</translation>
+    </message>
+    <message>
+        <source>The certificate in the file %1 cannot be pinned (CA certificate or unsupported critical extension).</source>
+        <translation>Faili %1 sertifikaati ei saa kinnistada (CA sertifikaat või toetamata kriitiline laiendus).</translation>
+    </message>
+    <message>
+        <source>Add pinned server key</source>
+        <translation>Lisa kinnistatud serverivõti</translation>
+    </message>
+    <message>
+        <source>A different key is pinned for %1. Do you want to replace it?</source>
+        <translation>Hostile %1 on kinnistatud teine võti. Kas soovite selle asendada?</translation>
+    </message>
+    <message>
+        <source>Import revoked certificates</source>
+        <translation>Impordi tühistatud sertifikaadid</translation>
+    </message>
+    <message>
+        <source>Certificates or lists of serial numbers (*.pem *.crt *.cer *.txt);;All files (*)</source>
+        <translation>Sertifikaadid või seerianumbrite loendid (*.pem *.crt *.cer *.txt);;Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 contains invalid certificates.</source>
+        <translation>Fail %1 sisaldab kehtetuid sertifikaate.</translation>
+    </message>
+    <message>
+        <source>Line %1 of the file %2 is not a valid serial number.</source>
+        <translation>Faili %2 rida %1 ei ole kehtiv seerianumber.</translation>
+    </message>
+    <message>
+        <source>The file contains no new serial numbers.</source>
+        <translation>Fail ei sisalda uusi seerianumbreid.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n serial number(s) to the revoked certificates?</source>
+        <translation>
+            <numerusform>Kas lisada %n seerianumber tühistatud sertifikaatide hulka?</numerusform>
+            <numerusform>Kas lisada %n seerianumbrit tühistatud sertifikaatide hulka?</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityStatus</name>
+    <message>
+        <source>File: %1</source>
+        <translation>Fail: %1</translation>
+    </message>
+    <message>
+        <source>not signed by a trusted CA</source>
+        <translation>pole allkirjastatud usaldusväärse CA poolt</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>aegunud</translation>
+    </message>
+    <message>
+        <source>expires today</source>
+        <translation>aegub täna</translation>
+    </message>
+    <message numerus="yes">
+        <source>expires in %n day(s)</source>
+        <translation>
+            <numerusform>aegub %n päeva pärast</numerusform>
+            <numerusform>aegub %n päeva pärast</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>valid until %1</source>
+        <translation>kehtib kuni %1</translation>
+    </message>
+    <message>
+        <source>not configured (file not found)</source>
+        <translation>pole seadistatud (faili ei leitud)</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>pole seadistatud</translation>
+    </message>
+    <message>
+        <source>host key missing or invalid</source>
+        <translation>hostivõti puudub või on kehtetu</translation>
+    </message>
+    <message>
+        <source>invalid</source>
+        <translation>kehtetu</translation>
+    </message>
+    <message>
+        <source>does not match key</source>
+        <translation>ei sobi võtmega</translation>
+    </message>
+    <message>
+        <source>not yet valid</source>
+        <translation>pole veel kehtiv</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: %1</source>
+        <translation>Võtme sõrmejälg: %1</translation>
+    </message>
+    <message>
+        <source>The host key can only be checked with administrator privileges.</source>
+        <translation>Hostivõtit saab kontrollida ainult administraatoriõigustega.</translation>
+    </message>
+    <message>
+        <source>self-signed (created automatically)</source>
+        <translation>iseallkirjastatud (loodud automaatselt)</translation>
+    </message>
+    <message>
+        <source>self-signed, followed by further or damaged content in the file</source>
+        <translation>iseallkirjastatud, failis järgneb täiendav või kahjustatud sisu</translation>
+    </message>
+    <message>
+        <source>issued by %1</source>
+        <translation>väljastaja: %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>puudub</translation>
+    </message>
+    <message>
+        <source>Connections are encrypted but other computers cannot verify this computer until its key is pinned or a certificate authority is set up.</source>
+        <translation>Ühendused on krüptitud, kuid teised arvutid ei saa seda arvutit kontrollida enne, kui selle võti on kinnistatud või sertifitseerimiskeskus seadistatud.</translation>
+    </message>
+    <message>
+        <source>The configured certificate file does not exist. The Veyon Service creates a self-signed certificate there only if the directory and all of its parent directories belong to the system administrator and cannot be modified by other users. Clear the certificate file setting to use the default location %1.</source>
+        <translation>Seadistatud sertifikaadifaili pole olemas. Veyoni teenus loob sinna iseallkirjastatud sertifikaadi ainult siis, kui kataloog ja kõik selle ülemkataloogid kuuluvad süsteemiadministraatorile ja teised kasutajad ei saa neid muuta. Vaikimisi asukoha %1 kasutamiseks tühjendage sertifikaadifaili seade.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service creates a self-signed certificate when it starts.</source>
+        <translation>Veyoni teenus loob käivitumisel iseallkirjastatud sertifikaadi.</translation>
+    </message>
+    <message>
+        <source>With a certificate authority configured, this computer needs a certificate issued by it. Until then it accepts unencrypted connections only (or none if TLS is required).</source>
+        <translation>Kui sertifitseerimiskeskus on seadistatud, vajab see arvuti selle väljastatud sertifikaati. Seni aktsepteerib see ainult krüptimata ühendusi (või mitte ühtegi, kui TLS on nõutud).</translation>
+    </message>
+    <message>
+        <source>The Veyon Service does not replace a certificate file with unexpected content. Remove the file to let the service create a new certificate.</source>
+        <translation>Veyoni teenus ei asenda ootamatu sisuga sertifikaadifaili. Eemaldage fail, et teenus saaks luua uue sertifikaadi.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service never replaces a certificate issued by a certificate authority. Enroll this computer again or remove the certificate file to let the service create a self-signed certificate.</source>
+        <translation>Veyoni teenus ei asenda kunagi sertifitseerimiskeskuse väljastatud sertifikaati. Registreerige see arvuti uuesti või eemaldage sertifikaadifail, et teenus saaks luua iseallkirjastatud sertifikaadi.</translation>
+    </message>
+    <message>
+        <source>Disabled – this computer accepts unencrypted connections only</source>
+        <translation>Keelatud – see arvuti aktsepteerib ainult krüptimata ühendusi</translation>
+    </message>
+    <message>
+        <source>Optional – this computer accepts TLS and unencrypted connections (e.g. from Veyon 4.11)</source>
+        <translation>Valikuline – see arvuti aktsepteerib TLS- ja krüptimata ühendusi (nt Veyon 4.11-lt)</translation>
+    </message>
+    <message>
+        <source>Required – this computer accepts TLS connections only</source>
+        <translation>Nõutud – see arvuti aktsepteerib ainult TLS-ühendusi</translation>
+    </message>
+    <message>
+        <source>invalid value, handled as &quot;Required&quot;</source>
+        <translation>kehtetu väärtus, käsitletakse kui &quot;Nõutud&quot;</translation>
+    </message>
+    <message>
+        <source>Disabled – Veyon Master connects without encryption</source>
+        <translation>Keelatud – Veyon Master ühendub ilma krüptimiseta</translation>
+    </message>
+    <message>
+        <source>TLS – Veyon Master connects with encryption only; identity is verified where possible</source>
+        <translation>TLS – Veyon Master ühendub ainult krüptitult; identiteeti kontrollitakse võimaluse korral</translation>
+    </message>
+    <message>
+        <source>Required – Veyon Master connects only to computers with verified identity</source>
+        <translation>Nõutud – Veyon Master ühendub ainult kontrollitud identiteediga arvutitega</translation>
+    </message>
+    <message>
+        <source>Required, but no trust anchor is configured – Veyon Master cannot connect to other computers</source>
+        <translation>Nõutud, kuid ühtegi usaldusankrut pole seadistatud – Veyon Master ei saa teiste arvutitega ühendust luua</translation>
+    </message>
+    <message>
+        <source>invalid CA certificate configuration – the identity of other computers cannot be verified</source>
+        <translation>kehtetu CA sertifikaadi konfiguratsioon – teiste arvutite identiteeti ei saa kontrollida</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n CA certificate(s)</source>
+        <translation>
+            <numerusform>%n CA sertifikaat</numerusform>
+            <numerusform>%n CA sertifikaati</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pinned key(s)</source>
+        <translation>
+            <numerusform>%n kinnistatud võti</numerusform>
+            <numerusform>%n kinnistatud võtit</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entry/entries ignored (no computer or invalid fingerprint)</source>
+        <translation>
+            <numerusform>%n kirje eirati (arvuti puudub või kehtetu sõrmejälg)</numerusform>
+            <numerusform>%n kirjet eirati (arvuti puudub või kehtetu sõrmejälg)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>state of the enrollment unknown (can&apos;t read %1)</source>
+        <translation>registreerimise olek teadmata (ei saa lugeda: %1)</translation>
+    </message>
+    <message>
+        <source>next attempt at %1</source>
+        <translation>järgmine katse: %1</translation>
+    </message>
+    <message>
+        <source>%1 – %2</source>
+        <translation>%1 – %2</translation>
+    </message>
+    <message>
+        <source>waiting for the Veyon Service to request a certificate from %1 (applies the configuration within a minute)</source>
+        <translation>ootab, et Veyoni teenus taotleks sertifikaati serverilt %1 (rakendab konfiguratsiooni minuti jooksul)</translation>
+    </message>
+    <message>
+        <source>renewing the certificate</source>
+        <translation>sertifikaadi uuendamine</translation>
+    </message>
+    <message>
+        <source>requesting a certificate</source>
+        <translation>sertifikaadi taotlemine</translation>
+    </message>
+    <message>
+        <source>%1…</source>
+        <translation>%1…</translation>
+    </message>
+    <message>
+        <source>%1 failed: %2</source>
+        <translation>%1 nurjus: %2</translation>
+    </message>
+    <message>
+        <source>waiting for the administrator to approve request %1 on the CA computer</source>
+        <translation>ootab, et administraator kinnitaks taotluse %1 CA arvutis</translation>
+    </message>
+    <message>
+        <source>certificate received on %1</source>
+        <translation>sertifikaat saadud %1</translation>
+    </message>
+    <message>
+        <source>certificate installed</source>
+        <translation>sertifikaat installitud</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>nurjus: %1</translation>
+    </message>
+    <message>
+        <source>the installed certificate belongs to another computer (cloned or renamed), a new one is needed: %1</source>
+        <translation>installitud sertifikaat kuulub teisele arvutile (kloonitud või ümber nimetatud), vaja on uut: %1</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Hostisertifikaat:</translation>
+    </message>
+    <message>
+        <source>The host key could not be checked (requires administrator privileges).</source>
+        <translation>Hostivõtit ei saanud kontrollida (vajab administraatoriõigusi).</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Sissetulevad ühendused:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Väljaminevad ühendused:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Usaldusankrud:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Kinnistatud serverivõtmed:</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers without verified identity.</source>
+        <translation>Sisselogimisparoolid saadetakse arvutitele, mille identiteeti pole kontrollitud.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer is not reachable. Please check whether the Veyon Service is running.</source>
+        <translation>Selle arvuti Veyon Server pole kättesaadav. Palun kontrollige, kas Veyoni teenus töötab.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer does not use TLS (TLS disabled, or Veyon older than 4.12).</source>
+        <translation>Selle arvuti Veyon Server ei kasuta TLS-i (TLS keelatud või Veyon vanem kui 4.12).</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses a temporary key (no usable host certificate, or the host key is withheld from it – see the log file). Masters can&apos;t verify this computer.</source>
+        <translation>Selle arvuti Veyon Server kasutab ajutist võtit (kasutatav hostisertifikaat puudub või hostivõtit ei anta sellele – vt logifaili). Masterid ei saa seda arvutit kontrollida.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses this computer&apos;s certificate.</source>
+        <translation>Selle arvuti Veyon Server kasutab selle arvuti sertifikaati.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer presents a different key than this computer&apos;s certificate. Please restart the Veyon Service.</source>
+        <translation>Selle arvuti Veyon Server esitab teistsuguse võtme kui selle arvuti sertifikaat. Palun taaskäivitage Veyoni teenus.</translation>
+    </message>
+</context>
+<context>
     <name>DemoClient</name>
     <message>
         <source>Veyon Demo</source>
-        <translation type="unfinished"/>
+        <translation>Veyon Demo</translation>
     </message>
 </context>
 <context>
@@ -1333,7 +2485,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Slow down thumbnail updates while demo is running</source>
-        <translation>Demo töötamise ajal vähendage pisipiltide värskendussagedustt</translation>
+        <translation>Demo töötamise ajal vähenda pisipiltide värskendussagedust</translation>
     </message>
     <message>
         <source>Memory limit</source>
@@ -1419,8 +2571,63 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Kõik ekraanid</translation>
     </message>
     <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>Demo pole ilma TLS-ita hostis %1 võimalik. Konfiguratsioon nõuab krüptitud ühendusi.</translation>
+    </message>
+    <message>
+        <source>The demo can&apos;t be shown since the identity of the demo server can&apos;t be verified.</source>
+        <translation>Demot ei saa näidata, kuna demoserveri identiteeti ei saa kontrollida.</translation>
+    </message>
+    <message>
+        <source>Veyon Demo</source>
+        <translation>Veyon Demo</translation>
+    </message>
+    <message>
         <source>Give a demonstration by screen broadcasting</source>
         <translation>Andke juhiseid ekraanil edastamise kaudu</translation>
+    </message>
+</context>
+<context>
+    <name>DemoServerPinRequest</name>
+    <message>
+        <source>The demo server did not respond in time.</source>
+        <translation>Demoserver ei vastanud õigeaegselt.</translation>
+    </message>
+    <message>
+        <source>The computer that shares its screen could not be reached in time.</source>
+        <translation>Ekraani jagava arvutiga ei õnnestunud õigeaegselt ühendust saada.</translation>
+    </message>
+    <message>
+        <source>The demo server reported an invalid identity.</source>
+        <translation>Demoserver teatas kehtetust identiteedist.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on the computer that shares its screen. Encrypted connections are required by the configuration.</source>
+        <translation>Demo pole võimalik ilma TLS-ita ekraani jagavas arvutis. Konfiguratsioon nõuab krüptitud ühendusi.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>Demo pole ilma TLS-ita hostis %1 võimalik. Konfiguratsioon nõuab krüptitud ühendusi.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: the computer that shares its screen does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>Demo pole võimalik: ekraani jagav arvuti ei toeta krüptitud ühendusi. Palun uuendage selle arvuti Veyon versioonile 4.12.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: %1 does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>Demo pole võimalik: %1 ei toeta krüptitud ühendusi. Palun uuendage selle arvuti Veyon versioonile 4.12.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since it requires encrypted connections.</source>
+        <translation>Demoserverit ei saanud käivitada, kuna see nõuab krüptitud ühendusi.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since its network port is not available.</source>
+        <translation>Demoserverit ei saanud käivitada, kuna selle võrguport pole saadaval.</translation>
+    </message>
+    <message>
+        <source>The demo server could not set up encrypted connections.</source>
+        <translation>Demoserver ei saanud krüptitud ühendusi seadistada.</translation>
     </message>
 </context>
 <context>
@@ -1509,7 +2716,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Open website</source>
-        <translation>Weebilehe avamine</translation>
+        <translation>Veebilehe avamine</translation>
     </message>
     <message>
         <source>Click this button to open a website on all computers.</source>
@@ -1534,6 +2741,47 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     <message>
         <source>Start apps and open websites in user sessions</source>
         <translation>Käivitage rakendusi ja avage veebisaite kasutajaseanssidel</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerConnectionClient</name>
+    <message>
+        <source>directory host identity not verified</source>
+        <translation>kataloogihosti identiteet pole kontrollitud</translation>
+    </message>
+    <message>
+        <source>no reply from the directory broker</source>
+        <translation>kataloogivahendaja ei vasta</translation>
+    </message>
+    <message>
+        <source>the Veyon Server of this computer is not running</source>
+        <translation>selle arvuti Veyon Server ei tööta</translation>
+    </message>
+    <message>
+        <source>authentication at the Veyon Server of this computer failed</source>
+        <translation>autentimine selle arvuti Veyon Serveris nurjus</translation>
+    </message>
+    <message>
+        <source>access to the Veyon Server of this computer denied by access control</source>
+        <translation>juurdepääsu juhtimine keelas juurdepääsu selle arvuti Veyon Serverile</translation>
+    </message>
+    <message>
+        <source>no connection to the Veyon Server of this computer</source>
+        <translation>ühendus selle arvuti Veyon Serveriga puudub</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerFeaturePlugin</name>
+    <message>
+        <source>Directory and user groups broker</source>
+        <translation>Kataloogi ja kasutajagruppide vahendaja</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryTreeModel</name>
+    <message>
+        <source>Locations/Computers</source>
+        <translation>Asukohad/Arvutid</translation>
     </message>
 </context>
 <context>
@@ -1581,6 +2829,242 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     <message>
         <source>Texts to read</source>
         <translation>Loetavad tekstid</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestModel</name>
+    <message>
+        <source>Serial %1: sha256:%2</source>
+        <translation>Seerianumber %1: sha256:%2</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>tundmatu</translation>
+    </message>
+    <message>
+        <source>The computer presents a new key. Approving revokes the certificates of the earlier key:</source>
+        <translation>Arvuti esitab uue võtme. Kinnitamine tühistab varasema võtme sertifikaadid:</translation>
+    </message>
+    <message>
+        <source>New key: sha256:%1</source>
+        <translation>Uus võti: sha256:%1</translation>
+    </message>
+    <message>
+        <source>The name could not be verified (unknown computer): check it before approving.</source>
+        <translation>Nime ei saanud kontrollida (tundmatu arvuti): kontrollige seda enne kinnitamist.</translation>
+    </message>
+    <message>
+        <source>%1 (unverified)</source>
+        <translation>%1 (kontrollimata)</translation>
+    </message>
+    <message>
+        <source>pending</source>
+        <translation>ootel</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>väljastatud</translation>
+    </message>
+    <message>
+        <source>denied</source>
+        <translation>tagasi lükatud</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>aegunud</translation>
+    </message>
+    <message>
+        <source>No.</source>
+        <translation>Nr</translation>
+    </message>
+    <message>
+        <source>Requested</source>
+        <translation>Taotletud</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Väidetav nimi</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Sertifikaadi nimed</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Lähteaadress</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Tüüp</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Võtme sõrmejälg</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Vanus</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Olek</translation>
+    </message>
+    <message>
+        <source>known – pending by policy</source>
+        <translation>tuntud – ootel poliitika tõttu</translation>
+    </message>
+    <message>
+        <source>new unknown computer</source>
+        <translation>uus tundmatu arvuti</translation>
+    </message>
+    <message>
+        <source>replace – key changed</source>
+        <translation>asendamine – võti muutunud</translation>
+    </message>
+    <message>
+        <source>renewal (incomplete issue log)</source>
+        <translation>uuendamine (puudulik väljastamislogi)</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestsTab</name>
+    <message>
+        <source>Show all requests (also issued, denied and expired)</source>
+        <translation>Näita kõiki taotlusi (ka väljastatud, tagasi lükatud ja aegunud)</translation>
+    </message>
+    <message>
+        <source>Approve…</source>
+        <translation>Kinnita…</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Lükka tagasi</translation>
+    </message>
+    <message>
+        <source>Reset host…</source>
+        <translation>Lähtesta host…</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next request of a reinstalled computer (valid for 24 hours)</source>
+        <translation>Eelkinnita uuesti installitud arvuti järgmine taotlus (kehtib 24 tundi)</translation>
+    </message>
+    <message>
+        <source>Computers that can&apos;t be identified, computers with a new key and, with policy Approve, all computers wait here until you approve or deny their request.</source>
+        <translation>Arvutid, mida ei saa tuvastada, uue võtmega arvutid ja poliitika Kinnitamine korral kõik arvutid ootavad siin, kuni kinnitate nende taotluse või lükkate selle tagasi.</translation>
+    </message>
+    <message>
+        <source>Approve request</source>
+        <translation>Kinnita taotlus</translation>
+    </message>
+    <message numerus="yes">
+        <source>Issue certificates for the %n selected request(s) with the names as shown?</source>
+        <translation>
+            <numerusform>Kas väljastada sertifikaadid %n valitud taotlusele näidatud nimedega?</numerusform>
+            <numerusform>Kas väljastada sertifikaadid %n valitud taotlusele näidatud nimedega?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time; these are skipped: %1</source>
+        <translation>Muutunud võtme või kontrollimata nimega taotlused tuleb kinnitada ükshaaval; need jäetakse vahele: %1</translation>
+    </message>
+    <message>
+        <source>Approve requests</source>
+        <translation>Kinnita taotlused</translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time.</source>
+        <translation>Muutunud võtme või kontrollimata nimega taotlused tuleb kinnitada ükshaaval.</translation>
+    </message>
+    <message>
+        <source>Request %1: %2</source>
+        <translation>Taotlus %1: %2</translation>
+    </message>
+    <message>
+        <source>Deny requests</source>
+        <translation>Lükka taotlused tagasi</translation>
+    </message>
+    <message numerus="yes">
+        <source>Deny the %n selected request(s)?</source>
+        <translation>
+            <numerusform>Kas lükata %n valitud taotlus tagasi?</numerusform>
+            <numerusform>Kas lükata %n valitud taotlust tagasi?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Reset host</source>
+        <translation>Lähtesta host</translation>
+    </message>
+    <message>
+        <source>The next request of this computer (DNS name or IP address) is issued without waiting for approval, also with a new key. Use this after reinstalling a computer. The pre-approval is valid for 24 hours.</source>
+        <translation>Selle arvuti (DNS-nimi või IP-aadress) järgmine taotlus väljastatakse kinnitust ootamata, ka uue võtmega. Kasutage seda pärast arvuti uuesti installimist. Eelkinnitus kehtib 24 tundi.</translation>
+    </message>
+    <message>
+        <source>The next request of %1 will be issued without approval.</source>
+        <translation>Hosti %1 järgmine taotlus väljastatakse ilma kinnituseta.</translation>
+    </message>
+    <message>
+        <source>Approve request %1</source>
+        <translation>Kinnita taotlus %1</translation>
+    </message>
+    <message>
+        <source>Claimed name: %1</source>
+        <translation>Väidetav nimi: %1</translation>
+    </message>
+    <message>
+        <source>Identity: %1</source>
+        <translation>Identiteet: %1</translation>
+    </message>
+    <message>
+        <source>known computer</source>
+        <translation>tuntud arvuti</translation>
+    </message>
+    <message>
+        <source>unknown computer, the name is not verified</source>
+        <translation>tundmatu arvuti, nimi pole kontrollitud</translation>
+    </message>
+    <message>
+        <source>Source address: %1</source>
+        <translation>Lähteaadress: %1</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>Tüüp: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: sha256:%1</source>
+        <translation>Võtme sõrmejälg: sha256:%1</translation>
+    </message>
+    <message>
+        <source>This computer presents a new key. Approve only if you know why (e.g. it was reinstalled). The certificates of the earlier key are revoked: %1</source>
+        <translation>See arvuti esitab uue võtme. Kinnitage ainult siis, kui teate põhjust (nt see installiti uuesti). Varasema võtme sertifikaadid tühistatakse: %1</translation>
+    </message>
+    <message>
+        <source>DNS names (one per line)</source>
+        <translation>DNS-nimed (üks rea kohta)</translation>
+    </message>
+    <message>
+        <source>IP addresses (one per line)</source>
+        <translation>IP-aadressid (üks rea kohta)</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>Väljasta</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Kehtetu IP-aadress &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>The certificate needs at least one DNS name or IP address.</source>
+        <translation>Sertifikaat vajab vähemalt ühte DNS-nime või IP-aadressi.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Sertifikaadid tühistati</translation>
+    </message>
+    <message>
+        <source>The earlier certificates of the computer have been revoked (%1) and TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects them.</source>
+        <translation>Arvuti varasemad sertifikaadid on tühistatud (%1) ja TLS/RevokedSerials on salvestatud. Levitage uuendatud konfiguratsiooni (eksport), et teiste arvutite Veyon Master lükkaks need tagasi.</translation>
     </message>
 </context>
 <context>
@@ -1637,11 +3121,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>HOST ADDRESS</source>
-        <translation>IP AADRESS</translation>
+        <translation>HOSTI AADRESS</translation>
     </message>
     <message>
         <source>FEATURE</source>
-        <translation>TUNNUSJOON</translation>
+        <translation>FUNKTSIOON</translation>
     </message>
     <message>
         <source>ARGUMENTS</source>
@@ -1673,7 +3157,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Unlock the screen</source>
-        <translation>Avage ekraan</translation>
+        <translation>Avage ekraani lukk</translation>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
@@ -1697,7 +3181,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Worker</source>
-        <translation>Tööline</translation>
+        <translation>Worker</translation>
     </message>
     <message>
         <source>UID</source>
@@ -1720,8 +3204,20 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Mandaatide lähtestamine ebaõnnestus</translation>
     </message>
     <message>
+        <source>The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. Please check the installation of Veyon.</source>
+        <translation>TLS-i (OpenSSL) teegid pole saadaval, seega pole krüptitud ühendus võimalik. Palun kontrollige Veyoni paigaldust.</translation>
+    </message>
+    <message>
+        <source>Could not establish a connection to host %1: %2 (%3)</source>
+        <translation>Hostiga %1 ei õnnestunud ühendust luua: %2 (%3)</translation>
+    </message>
+    <message>
         <source>Could not establish a connection to host %1</source>
         <translation>Hostiga %1 ei õnnestunud ühendust luua</translation>
+    </message>
+    <message>
+        <source>Feature %1 was not applied to host %2: %3</source>
+        <translation>Funktsiooni %1 ei rakendatud hostile %2: %3</translation>
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
@@ -1737,6 +3233,61 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>Kogumine tühistati.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>Failiedastus katkestati.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>Teatatud failisuurus on kehtetu.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>Seda failinime selles arvutis ei toetata.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>Väljundtee sisaldab peidetud kataloogi.</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>Väljundkataloogi ei saanud luua.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Väljundtee asub väljaspool kogumiskataloogi.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Väljundfail on juba olemas.</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Väljundfaili ei saanud kirjutamiseks avada. See võib olla link või kuuluda teisele kasutajale.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Fail on teatatust suurem.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Väljundfaili ei saanud kirjutada.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Fail jäeti arvutis vahele, kuna see on endiselt mõnes rakenduses avatud.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>Failiedastust ei alustatud.</translation>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
@@ -1744,31 +3295,31 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"/>
+        <translation>Seaded</translation>
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation type="unfinished"/>
+        <translation>Alamkaustade käsitlemine</translation>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
-        <translation type="unfinished"/>
+        <translation>*.* või *.docx;*.pdf (kõigi failide jaoks jätke tühjaks)</translation>
     </message>
     <message>
         <source>File pattern</source>
-        <translation type="unfinished"/>
+        <translation>Failimuster</translation>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Kohalik sihtkataloog</translation>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
-        <translation type="unfinished"/>
+        <translation>Suhteline (Documents/) või absoluutne (/tmp/ või C:\TMP) või tühi seadistatud kataloogi jaoks</translation>
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation type="unfinished"/>
+        <translation>Lähtekataloog kaugarvutites</translation>
     </message>
     <message>
         <source>Default</source>
@@ -1776,19 +3327,19 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Files in source directory only</source>
-        <translation type="unfinished"/>
+        <translation>Ainult lähtekataloogi failid</translation>
     </message>
     <message>
         <source>Files in source directory and subdirectories</source>
-        <translation type="unfinished"/>
+        <translation>Lähtekataloogi ja alamkataloogide failid</translation>
     </message>
     <message>
         <source>Collected files</source>
-        <translation type="unfinished"/>
+        <translation>Kogutud failid</translation>
     </message>
     <message>
         <source>Overall progress</source>
-        <translation type="unfinished"/>
+        <translation>Üldine edenemine</translation>
     </message>
     <message>
         <source>Start</source>
@@ -1796,34 +3347,46 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Select destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Vali sihtkataloog</translation>
     </message>
     <message>
         <source>Open output directory</source>
-        <translation type="unfinished"/>
+        <translation>Ava väljundkataloog</translation>
     </message>
     <message>
         <source>Enter collection name</source>
-        <translation type="unfinished"/>
+        <translation>Sisestage kogumi nimi</translation>
     </message>
     <message>
         <source>Please enter a name for this file collection:</source>
-        <translation type="unfinished"/>
+        <translation>Sisestage selle failikogumi nimi:</translation>
     </message>
     <message>
         <source>Output directory creation failed</source>
-        <translation type="unfinished"/>
+        <translation>Väljundkataloogi loomine nurjus</translation>
     </message>
     <message>
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
-        <translation type="unfinished"/>
+        <translation>Väljundkataloogi &quot;%1&quot; pole olemas ja seda ei saanud luua. Palun kontrollige konfiguratsiooni ja seadistatud sihtkataloogi failiõigusi.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Hoiatus:&lt;/b&gt; Kogumine tühistati. Kogumata failid on ülalolevas loendis märgitud.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Hoiatus:&lt;/b&gt; 1 faili ei saanud koguda. See on ülalolevas loendis märgitud, põhjus kuvatakse kohtspikrina.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Hoiatus:&lt;/b&gt; %1 faili ei saanud koguda. Need on ülalolevas loendis märgitud, põhjus kuvatakse kohtspikrina.</translation>
     </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
     <message>
         <source>Progress</source>
-        <translation type="unfinished"/>
+        <translation>Edenemine</translation>
     </message>
     <message>
         <source>Name</source>
@@ -1831,7 +3394,19 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Number of files</source>
-        <translation type="unfinished"/>
+        <translation>Failide arv</translation>
+    </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>1 faili ei saanud koguda.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>%1 faili ei saanud koguda.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (%2 kogumata)</translation>
     </message>
 </context>
 <context>
@@ -1842,23 +3417,27 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation type="unfinished"/>
+        <translation>Failide jagamise seaded</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Luba Masteril sihtkataloog valida</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation type="unfinished"/>
+        <translation>Failide kogumise seaded</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"/>
+        <translation>Ei</translation>
     </message>
     <message>
         <source>Prefix filenames with grouping attribute</source>
-        <translation type="unfinished"/>
+        <translation>Lisa failinimedele rühmitusatribuudi eesliide</translation>
     </message>
     <message>
         <source>Store files in subdirectories based on the grouping attribute</source>
-        <translation type="unfinished"/>
+        <translation>Salvesta failid rühmitusatribuudil põhinevatesse alamkataloogidesse</translation>
     </message>
     <message>
         <source>None</source>
@@ -1866,87 +3445,87 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>First part of user name</source>
-        <translation type="unfinished"/>
+        <translation>Kasutajanime esimene osa</translation>
     </message>
     <message>
         <source>Last part of user name</source>
-        <translation type="unfinished"/>
+        <translation>Kasutajanime viimane osa</translation>
     </message>
     <message>
         <source>Collect all files from configured source directory</source>
-        <translation type="unfinished"/>
+        <translation>Kogu kõik failid seadistatud lähtekataloogist</translation>
     </message>
     <message>
         <source>Prompt user for folder to collect</source>
-        <translation type="unfinished"/>
+        <translation>Küsi kasutajalt kogutavat kausta</translation>
     </message>
     <message>
         <source>Prompt user for files to collect</source>
-        <translation type="unfinished"/>
+        <translation>Küsi kasutajalt kogutavaid faile</translation>
     </message>
     <message>
         <source>Grouping attribute 3:</source>
-        <translation type="unfinished"/>
+        <translation>Rühmitusatribuut 3:</translation>
     </message>
     <message>
         <source>Destination directory:</source>
-        <translation type="unfinished"/>
+        <translation>Sihtkataloog:</translation>
     </message>
     <message>
         <source>Store collected files in:</source>
-        <translation type="unfinished"/>
+        <translation>Salvesta kogutud failid:</translation>
     </message>
     <message>
         <source>Group collected files:</source>
-        <translation type="unfinished"/>
+        <translation>Rühmita kogutud failid:</translation>
     </message>
     <message>
         <source>Grouping attribute 1:</source>
-        <translation type="unfinished"/>
+        <translation>Rühmitusatribuut 1:</translation>
     </message>
     <message>
         <source>Grouping attribute 2:</source>
-        <translation type="unfinished"/>
+        <translation>Rühmitusatribuut 2:</translation>
     </message>
     <message>
         <source>Directly in the destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Otse sihtkataloogi</translation>
     </message>
     <message>
         <source>Subdirectory based on date &amp; time</source>
-        <translation type="unfinished"/>
+        <translation>Kuupäeval ja kellaajal põhinev alamkataloog</translation>
     </message>
     <message>
         <source>Subdirectory with name entered by the collecting user</source>
-        <translation type="unfinished"/>
+        <translation>Alamkataloog koguva kasutaja sisestatud nimega</translation>
     </message>
     <message>
         <source>Files to collect:</source>
-        <translation type="unfinished"/>
+        <translation>Kogutavad failid:</translation>
     </message>
     <message>
         <source>Files to exclude:</source>
-        <translation type="unfinished"/>
+        <translation>Välistatavad failid:</translation>
     </message>
     <message>
         <source>e.g. *.lnk or *.desktop</source>
-        <translation type="unfinished"/>
+        <translation>näit. *.lnk või *.desktop</translation>
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation type="unfinished"/>
+        <translation>Kogu failid rekursiivselt</translation>
     </message>
     <message>
         <source>Destination directory (remote):</source>
-        <translation type="unfinished"/>
+        <translation>Sihtkataloog (kaugarvutis):</translation>
     </message>
     <message>
         <source>Default source directory:</source>
-        <translation type="unfinished"/>
+        <translation>Vaikimisi lähtekataloog:</translation>
     </message>
     <message>
         <source>Source directory (remote):</source>
-        <translation type="unfinished"/>
+        <translation>Lähtekataloog (kaugarvutis):</translation>
     </message>
     <message>
         <source>User login name</source>
@@ -1958,7 +3537,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Device name</source>
-        <translation type="unfinished"/>
+        <translation>Seadme nimi</translation>
     </message>
     <message>
         <source>Remember last source directory</source>
@@ -1973,7 +3552,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     <name>FileTransferController</name>
     <message>
         <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
-        <translation type="unfinished"/>
+        <translation>Faili %1 ei saanud lugemiseks avada. Palun kontrollige oma õigusi. See fail jäetakse vahele, ülejäänud failid edastatakse siiski.</translation>
     </message>
 </context>
 <context>
@@ -1988,11 +3567,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Destination directory on remote computers:</source>
-        <translation type="unfinished"/>
+        <translation>Sihtkataloog kaugarvutites:</translation>
     </message>
     <message>
         <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
-        <translation type="unfinished"/>
+        <translation>Suhteline (Desktop/) või absoluutne (/tmp/ või C:\TMP) või tühi seadistatud kataloogi jaoks</translation>
     </message>
     <message>
         <source>Overwrite existing files</source>
@@ -2020,26 +3599,26 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>File transfer error</source>
-        <translation type="unfinished"/>
+        <translation>Failiedastuse viga</translation>
     </message>
 </context>
 <context>
     <name>FileTransferPlugin</name>
     <message>
         <source>Distribute</source>
-        <translation type="unfinished"/>
+        <translation>Jaga</translation>
     </message>
     <message>
         <source>Click this button to distribute files from your computer to all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Klõpsake seda nuppu, et jagada faile oma arvutist kõigisse arvutitesse.</translation>
     </message>
     <message>
         <source>Collect</source>
-        <translation type="unfinished"/>
+        <translation>Kogu</translation>
     </message>
     <message>
         <source>Click this button to collect files from all computers to your computer.</source>
-        <translation type="unfinished"/>
+        <translation>Klõpsake seda nuppu, et koguda faile kõigist arvutitest oma arvutisse.</translation>
     </message>
     <message>
         <source>Select one or more files to transfer</source>
@@ -2051,35 +3630,47 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Received file %1.</source>
-        <translation type="unfinished"/>
+        <translation>Fail %1 vastu võetud.</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in an application.</source>
-        <translation type="unfinished"/>
+        <translation>Fail %1 tuleb koguda, kuid see on endiselt mõnes rakenduses avatud.</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in the application &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation type="unfinished"/>
+        <translation>Fail %1 tuleb koguda, kuid see on endiselt avatud rakenduses &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <source>Please save your changes and close the program so that the transfer can be completed.</source>
-        <translation type="unfinished"/>
+        <translation>Palun salvestage oma muudatused ja sulgege programm, et edastus saaks lõpule viia.</translation>
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"/>
+        <translation>Kas soovite kindlasti faili %1 edastamise vahele jätta?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Faili ei saanud vastu võtta, kuna sihtkataloog on kehtetu.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Faili ei saanud vastu võtta, kuna sihtkataloogi ei saanud luua.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Faili ei saanud vastu võtta, kuna selle nimi on kehtetu.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
-        <translation type="unfinished"/>
+        <translation>Faili %1 ei saanud vastu võtta, kuna see on juba olemas.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it could not be opened for writing!</source>
-        <translation type="unfinished"/>
+        <translation>Faili %1 ei saanud vastu võtta, kuna seda ei saanud kirjutamiseks avada!</translation>
     </message>
     <message>
         <source>Transfer files between computers</source>
-        <translation type="unfinished"/>
+        <translation>Failide edastamine arvutite vahel</translation>
     </message>
 </context>
 <context>
@@ -2125,6 +3716,10 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Test</translation>
     </message>
     <message>
+        <source>Logon authentication requires verified connection security; see &lt;a href=&quot;#connection-security&quot;&gt;Connection security&lt;/a&gt;.</source>
+        <translation>Sisselogimise autentimine nõuab kontrollitud ühenduse turvalisust; vt &lt;a href=&quot;#connection-security&quot;&gt;Ühenduse turvalisus&lt;/a&gt;.</translation>
+    </message>
+    <message>
         <source>Network object directory</source>
         <translation>Võrguobjektide kataloog</translation>
     </message>
@@ -2138,7 +3733,39 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source> seconds</source>
-        <translation>sekundit</translation>
+        <translation> sekundit</translation>
+    </message>
+    <message>
+        <source>Directory access</source>
+        <translation>Juurdepääs kataloogile</translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation>Režiim:</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automaatne</translation>
+    </message>
+    <message>
+        <source>Always via Veyon Service (recommended for LDAP)</source>
+        <translation>Alati Veyoni teenuse kaudu (soovitatav LDAP-i puhul)</translation>
+    </message>
+    <message>
+        <source>Disabled (legacy)</source>
+        <translation>Keelatud (pärand)</translation>
+    </message>
+    <message>
+        <source>Veyon Service host:</source>
+        <translation>Veyoni teenuse host:</translation>
+    </message>
+    <message>
+        <source>localhost</source>
+        <translation>localhost</translation>
+    </message>
+    <message>
+        <source>Programs without administrator privileges such as Veyon Master query the directory and the user groups through the Veyon Service, so that they never need the directory credentials. Veyon Master therefore needs access to the local Veyon Service.</source>
+        <translation>Administraatoriõigusteta programmid, nagu Veyon Master, pärivad kataloogi ja kasutajagruppe Veyoni teenuse kaudu, nii et nad ei vaja kunagi kataloogi mandaate. Seetõttu vajab Veyon Master juurdepääsu kohalikule Veyoni teenusele.</translation>
     </message>
     <message>
         <source>Logging</source>
@@ -2209,16 +3836,32 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Autentimine on selles arvutis õigesti seadistatud.</translation>
     </message>
     <message>
+        <source>Logon failed with given username and password.</source>
+        <translation>Sisselogimine antud kasutajanime ja parooliga nurjus.</translation>
+    </message>
+    <message>
+        <source>Logon authentication can only be tested while Veyon Server is running on this computer.</source>
+        <translation>Sisselogimise autentimist saab testida ainult siis, kui Veyon Server selles arvutis töötab.</translation>
+    </message>
+    <message>
+        <source>Logon authentication could not be tested since the Veyon Server on this computer did not prove the host certificate of this computer. The password was not sent.</source>
+        <translation>Sisselogimise autentimist ei saanud testida, kuna selle arvuti Veyon Server ei tõendanud selle arvuti hostisertifikaati. Parooli ei saadetud.</translation>
+    </message>
+    <message>
         <source>Authentication keys are not set up properly on this computer.</source>
         <translation>Autentimisvõtmed pole selles arvutis õigesti seadistatud.</translation>
     </message>
     <message>
+        <source>Log files of the Veyon Service and other privileged processes are written to %1, log files of processes of logged on users to %2.</source>
+        <translation>Veyoni teenuse ja teiste privilegeeritud protsesside logifailid kirjutatakse asukohta %1, sisseloginud kasutajate protsesside logifailid asukohta %2.</translation>
+    </message>
+    <message>
         <source>Veyon service</source>
-        <translation type="unfinished"/>
+        <translation>Veyoni teenus</translation>
     </message>
     <message>
         <source>The Veyon service needs to be stopped temporarily in order to remove the log files. Continue?</source>
-        <translation type="unfinished"/>
+        <translation>Logifailide eemaldamiseks tuleb Veyoni teenus ajutiselt peatada. Kas jätkata?</translation>
     </message>
     <message>
         <source>Log files cleared</source>
@@ -2270,10 +3913,288 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
 </context>
 <context>
+    <name>HardenDialog</name>
+    <message>
+        <source>Test connections</source>
+        <translation>Testi ühendusi</translation>
+    </message>
+    <message>
+        <source>Require verified TLS</source>
+        <translation>Nõua kontrollitud TLS-i</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)</source>
+        <translation>Karmista (nõua kontrollitud TLS-i)</translation>
+    </message>
+    <message>
+        <source>Tests whether Veyon Master can verify the computers once only verified TLS connections are allowed. No logon data is sent. One computer per line:</source>
+        <translation>Testib, kas Veyon Master suudab arvuteid kontrollida, kui lubatud on ainult kontrollitud TLS-ühendused. Sisselogimisandmeid ei saadeta. Üks arvuti rea kohta:</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Arvuti</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Tulemus</translation>
+    </message>
+    <message>
+        <source>Logon data over unverified connections: %1 (unchanged).</source>
+        <translation>Sisselogimisandmed kontrollimata ühenduste kaudu: %1 (muutmata).</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>mitte kunagi</translation>
+    </message>
+    <message>
+        <source>always (insecure)</source>
+        <translation>alati (ebaturvaline)</translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation>automaatne</translation>
+    </message>
+    <message>
+        <source>Requiring TLS for incoming connections locks out Veyon Master 4.11, which only connects without TLS. Harden once the last Veyon Master 4.11 has been updated.</source>
+        <translation>TLS-i nõudmine sissetulevatele ühendustele jätab välja Veyon Master 4.11, mis ühendub ainult ilma TLS-ita. Karmistage alles siis, kui viimane Veyon Master 4.11 on uuendatud.</translation>
+    </message>
+    <message>
+        <source>testing…</source>
+        <translation>testimine…</translation>
+    </message>
+    <message>
+        <source>%1 of %2 computers verified</source>
+        <translation>%1 arvutit %2-st kontrollitud</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n not reachable</source>
+        <translation>
+            <numerusform>%n pole kättesaadav</numerusform>
+            <numerusform>%n pole kättesaadav</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These computers were reached but not verified. Veyon Master won&apos;t connect to them after hardening:
+
+%1
+
+Require verified TLS anyway?</source>
+        <translation>Nende arvutitega saadi ühendust, kuid neid ei kontrollitud. Veyon Master ei ühendu nendega pärast karmistamist:
+
+%1
+
+Kas nõuda kontrollitud TLS-i siiski?</translation>
+    </message>
+    <message>
+        <source>This computer now only accepts and makes verified TLS connections. Distribute the configuration (export, group policy or software distribution) so that it takes effect on the other computers.</source>
+        <translation>See arvuti aktsepteerib ja loob nüüd ainult kontrollitud TLS-ühendusi. Levitage konfiguratsiooni (eksport, grupipoliitika või tarkvara levitamine), et see teistes arvutites jõustuks.</translation>
+    </message>
+    <message>
+        <source>Export configuration…</source>
+        <translation>Ekspordi konfiguratsioon…</translation>
+    </message>
+    <message>
+        <source>The directory doesn&apos;t know the addresses of the computers; enter them manually.</source>
+        <translation>Kataloog ei tea arvutite aadresse; sisestage need käsitsi.</translation>
+    </message>
+</context>
+<context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
         <translation>Peata VNC-server</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificateModel</name>
+    <message>
+        <source>Key fingerprint: sha256:%1
+Approver: %2
+Source address: %3</source>
+        <translation>Võtme sõrmejälg: sha256:%1
+Kinnitaja: %2
+Lähteaadress: %3</translation>
+    </message>
+    <message>
+        <source>this computer</source>
+        <translation>see arvuti</translation>
+    </message>
+    <message>
+        <source>%1 (expired)</source>
+        <translation>%1 (aegunud)</translation>
+    </message>
+    <message>
+        <source>%1 (renewal)</source>
+        <translation>%1 (uuendamine)</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Host</translation>
+    </message>
+    <message>
+        <source>Names/addresses</source>
+        <translation>Nimed/aadressid</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Seerianumber</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Kehtib kuni</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Olek</translation>
+    </message>
+    <message>
+        <source>Issued / last renewal</source>
+        <translation>Väljastatud / viimane uuendamine</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Nime allikas</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Nimed</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Väljastatud</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Kinnitaja</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Lähteaadress</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Võtme sõrmejälg</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>väljastatud</translation>
+    </message>
+    <message>
+        <source>superseded</source>
+        <translation>asendatud</translation>
+    </message>
+    <message>
+        <source>revoked</source>
+        <translation>tühistatud</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificatesTab</name>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Tühista ja lähtesta host…</translation>
+    </message>
+    <message>
+        <source>Revoke…</source>
+        <translation>Tühista…</translation>
+    </message>
+    <message>
+        <source>Remove superseded…</source>
+        <translation>Eemalda asendatud…</translation>
+    </message>
+    <message>
+        <source>Removes the superseded certificates of the selected computer from the issue log</source>
+        <translation>Eemaldab valitud arvuti asendatud sertifikaadid väljastamislogist</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>All states</source>
+        <translation>Kõik olekud</translation>
+    </message>
+    <message>
+        <source>Export list (CSV)…</source>
+        <translation>Ekspordi loend (CSV)…</translation>
+    </message>
+    <message>
+        <source>Export list</source>
+        <translation>Ekspordi loend</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv);;All files (*)</source>
+        <translation>CSV-failid (*.csv);;Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>The issue log can&apos;t be read: %1</source>
+        <translation>Väljastamislogi ei saa lugeda: %1</translation>
+    </message>
+    <message>
+        <source>%1 renewed its certificate from different addresses (%2): the key of the computer may have been copied. Revoke its certificates and reset the host if you don&apos;t know why.</source>
+        <translation>%1 uuendas oma sertifikaati erinevatelt aadressidelt (%2): arvuti võti võib olla kopeeritud. Kui te ei tea põhjust, tühistage selle sertifikaadid ja lähtestage host.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) expire within %1 days. Computers renew their certificates automatically; check computers that are switched off for a long time.</source>
+        <translation>
+            <numerusform>%n sertifikaat aegub %1 päeva jooksul. Arvutid uuendavad oma sertifikaate automaatselt; kontrollige arvuteid, mis on pikka aega välja lülitatud.</numerusform>
+            <numerusform>%n sertifikaati aegub %1 päeva jooksul. Arvutid uuendavad oma sertifikaate automaatselt; kontrollige arvuteid, mis on pikka aega välja lülitatud.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Revoke certificate</source>
+        <translation>Tühista sertifikaat</translation>
+    </message>
+    <message>
+        <source>Revoke the certificate %1 of %2? Veyon Master rejects the computer with this certificate once the updated configuration has been distributed; the computer needs a new certificate (reset host).</source>
+        <translation>Kas tühistada hosti %2 sertifikaat %1? Veyon Master lükkab selle sertifikaadiga arvuti tagasi, kui uuendatud konfiguratsioon on levitatud; arvuti vajab uut sertifikaati (lähtesta host).</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Faili %1 ei saanud kirjutada: %2</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Tühista ja lähtesta host</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and pre-approve its next request? Reinstall Veyon on the computer or let it request a new certificate.</source>
+        <translation>Kas tühistada kõik hosti %1 sertifikaadid ja eelkinnitada selle järgmine taotlus? Installige Veyon arvutisse uuesti või laske sellel uus sertifikaat taotleda.</translation>
+    </message>
+    <message>
+        <source>Remove superseded certificates</source>
+        <translation>Eemalda asendatud sertifikaadid</translation>
+    </message>
+    <message>
+        <source>Remove all superseded certificates with the name %1 from the issue log, e.g. after many renewals filled it? They can&apos;t be revoked through the issue log afterwards.</source>
+        <translation>Kas eemaldada väljastamislogist kõik asendatud sertifikaadid nimega %1, nt kui paljud uuendamised on selle täitnud? Pärast seda ei saa neid väljastamislogi kaudu tühistada.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n superseded certificate(s) removed from the issue log.</source>
+        <translation>
+            <numerusform>%n asendatud sertifikaat eemaldati väljastamislogist.</numerusform>
+            <numerusform>%n asendatud sertifikaati eemaldati väljastamislogist.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These of them are still valid: %1. Add them to TLS/RevokedSerials? Do so if their keys may be in other hands (renewals the computer didn&apos;t make).</source>
+        <translation>Neist on endiselt kehtivad: %1. Kas lisada need TLS/RevokedSerials hulka? Tehke seda, kui nende võtmed võivad olla võõrastes kätes (uuendamised, mida arvuti ise ei teinud).</translation>
+    </message>
+    <message>
+        <source>Add these serial numbers to TLS/RevokedSerials on the page Connection security: %1</source>
+        <translation>Lisage need seerianumbrid lehel Ühenduse turvalisus TLS/RevokedSerials hulka: %1</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins on the page Connection security (pinned keys) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints sisaldab kinnistusi nendele nimedele: %1. Tühistamine ei mõjuta iseallkirjastatud võtme kinnistust: eemaldage või asendage need kinnistused lehel Ühenduse turvalisus (kinnistatud võtmed) ja levitage konfiguratsiooni.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Sertifikaadid tühistati</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Tühistatud: %1. TLS/RevokedSerials on salvestatud. Levitage uuendatud konfiguratsiooni (eksport), et teiste arvutite Veyon Master lükkaks sertifikaadi tagasi.</translation>
     </message>
 </context>
 <context>
@@ -2302,7 +4223,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Anonymous bind</source>
-        <translation>Anonüümne side</translation>
+        <translation>Anonüümne sidumine</translation>
     </message>
     <message>
         <source>Use bind credentials</source>
@@ -2314,7 +4235,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Bind DN</source>
-        <translation>Siduv DN</translation>
+        <translation>Sidumise DN</translation>
     </message>
     <message>
         <source> ms</source>
@@ -2326,7 +4247,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Bind password</source>
-        <translation>Siduge parool</translation>
+        <translation>Sidumise parool</translation>
     </message>
     <message>
         <source>Connection security</source>
@@ -2370,7 +4291,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Discover base DN by naming context</source>
-        <translation>Avastage baasi DN, nimetades konteksti</translation>
+        <translation>Tuvasta baas-DN nimekonteksti kaudu</translation>
     </message>
     <message>
         <source>e.g. namingContexts or defaultNamingContext</source>
@@ -2410,7 +4331,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. OU=Computers</source>
-        <translation>näit. OU=arvutid</translation>
+        <translation>näit. OU=Computers</translation>
     </message>
     <message>
         <source>Group tree</source>
@@ -2422,11 +4343,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. OU=Users</source>
-        <translation>näit. OU=kasutajad</translation>
+        <translation>näit. OU=Users</translation>
     </message>
     <message>
         <source>e.g. OU=Groups</source>
-        <translation>näit. OU=Grupid</translation>
+        <translation>näit. OU=Groups</translation>
     </message>
     <message>
         <source>Object attributes</source>
@@ -2434,7 +4355,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. name, ou or description</source>
-        <translation type="unfinished"/>
+        <translation>näit. name, ou või description</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2442,7 +4363,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. room or computerLab</source>
-        <translation>näit. ruum või arvutiLab</translation>
+        <translation>näit. room või computerLab</translation>
     </message>
     <message>
         <source>User login name attribute</source>
@@ -2454,7 +4375,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. member or memberUid</source>
-        <translation>näit. liige või liikmeUiD</translation>
+        <translation>näit. member või memberUid</translation>
     </message>
     <message>
         <source>Group member attribute</source>
@@ -2462,7 +4383,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. hwAddress</source>
-        <translation>näit. riistvara aadress</translation>
+        <translation>näit. hwAddress</translation>
     </message>
     <message>
         <source>Computer MAC address attribute</source>
@@ -2493,6 +4414,14 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>näit. cn või displayName</translation>
     </message>
     <message>
+        <source>Computer DNS name attribute</source>
+        <translation>Arvuti DNS-nime atribuut</translation>
+    </message>
+    <message>
+        <source>Holds the computer&apos;s DNS name. It is used to verify the identity of computers whose hostname attribute contains an IP address (connection security).</source>
+        <translation>Sisaldab arvuti DNS-nime. Seda kasutatakse nende arvutite identiteedi kontrollimiseks, mille hostinime atribuut sisaldab IP-aadressi (ühenduse turvalisus).</translation>
+    </message>
+    <message>
         <source>Advanced settings</source>
         <translation>Täpsemad seaded</translation>
     </message>
@@ -2506,11 +4435,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. (objectClass=computer)</source>
-        <translation>näit. (objectClass=arvuti)</translation>
+        <translation>näit. (objectClass=computer)</translation>
     </message>
     <message>
         <source>e.g. (objectClass=group)</source>
-        <translation>näit. (objectClass=grupp)</translation>
+        <translation>näit. (objectClass=group)</translation>
     </message>
     <message>
         <source>e.g. (objectClass=person)</source>
@@ -2530,7 +4459,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. (objectClass=room) or (objectClass=computerLab)</source>
-        <translation>näit. (objectClass=ruum) või (objectClass=arvutiLab)</translation>
+        <translation>näit. (objectClass=room) või (objectClass=computerLab)</translation>
     </message>
     <message>
         <source>Filter for computer containers</source>
@@ -2538,7 +4467,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>e.g. (objectClass=container) or (objectClass=organizationalUnit)</source>
-        <translation>näit. (objectClass=konteiner) või (objectClass=organizationalUnit)</translation>
+        <translation>näit. (objectClass=container) või (objectClass=organizationalUnit)</translation>
     </message>
     <message>
         <source>Query options</source>
@@ -2546,7 +4475,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>Päri kasutajagrupid kasutaja atribuudist</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -2558,7 +4487,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation>Eraldatud nimi (Samba/AD/FreeIPA)</translation>
+        <translation>Eristav nimi (Samba/AD/FreeIPA)</translation>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
@@ -2566,7 +4495,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Computer locations identification</source>
-        <translation>Asukoha nime atribuut</translation>
+        <translation>Arvutite asukohtade tuvastamine</translation>
     </message>
     <message>
         <source>Identify computer locations (e.g. rooms) via:</source>
@@ -2594,7 +4523,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>List all user groups</source>
-        <translation type="unfinished"/>
+        <translation>Loetle kõik kasutajagrupid</translation>
     </message>
     <message>
         <source>List all groups of a user</source>
@@ -2606,7 +4535,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>List all computers at a specific location</source>
-        <translation type="unfinished"/>
+        <translation>Loetle kõik kindlas asukohas olevad arvutid</translation>
     </message>
     <message>
         <source>Computers</source>
@@ -2763,6 +4692,14 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Sisestage arvuti DN</translation>
     </message>
     <message>
+        <source>Please enter the DN of a computer whose DNS name to query:</source>
+        <translation>Sisestage selle arvuti DN, mille DNS-nime pärida:</translation>
+    </message>
+    <message>
+        <source>computer DNS names</source>
+        <translation>arvutite DNS-nimed</translation>
+    </message>
+    <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
         <translation>Sisestage selle arvuti DN, mille MAC-aadress päringuks:</translation>
     </message>
@@ -2871,6 +4808,14 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Sertifikaadifailid (*.pem)</translation>
     </message>
     <message>
+        <source>LDAP test</source>
+        <translation>LDAP-test</translation>
+    </message>
+    <message>
+        <source>The bind password has been changed. Please apply the configuration first to test with the new password.</source>
+        <translation>Sidumisparooli on muudetud. Uue parooliga testimiseks rakendage esmalt konfiguratsioon.</translation>
+    </message>
+    <message>
         <source>LDAP connection failed</source>
         <translation>LDAP-ühendus ebaõnnestus</translation>
     </message>
@@ -2890,7 +4835,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <source>Could not bind to the LDAP server. Please check the server parameters and bind credentials.
 
 %1</source>
-        <translation>LDAP-serveriga ei saanud siduda. Kontrollige serveri parameetreid ja siduge mandaadid.
+        <translation>LDAP-serveriga ei saanud siduda. Kontrollige serveri parameetreid ja sidumismandaate.
 
 %1</translation>
     </message>
@@ -2900,7 +4845,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Successfully connected to the LDAP server and performed an LDAP bind. The basic LDAP settings are configured correctly.</source>
-        <translation>LDAP-serveriga ühenduse loomine ja LDAP-sidumine. LDAP põhiseaded on õigesti konfigureeritud.</translation>
+        <translation>Ühendus LDAP-serveriga loodi ja LDAP-sidumine tehti edukalt. LDAP põhiseaded on õigesti konfigureeritud.</translation>
     </message>
     <message>
         <source>LDAP %1 test failed</source>
@@ -2910,7 +4855,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <source>Could not query any entries in configured %1. Please check the parameter &quot;%2&quot;.
 
 %3</source>
-        <translation>Konfigureeritud %1. kirjeid ei saa pärida. Kontrollige parameetrit &quot;%2&quot;.
+        <translation>Seadistatud objektist %1 ei saanud ühtegi kirjet pärida. Kontrollige parameetrit &quot;%2&quot;.
 
 %3</translation>
     </message>
@@ -2930,7 +4875,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <source>Could not query any %1. Please check the parameter(s) %2 and enter the name of an existing object.
 
 %3</source>
-        <translation>%1. päringu esitamine nurjus. Kontrollige parameetr(eid) %2 ja sisestage olemasoleva objekti nimi.
+        <translation>Objekte %1 ei saanud pärida. Kontrollige parameetr(eid) %2 ja sisestage olemasoleva objekti nimi.
 
 %3</translation>
     </message>
@@ -2958,7 +4903,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <source>Could not query any %1 using the configured filter. Please check the LDAP filter for %1.
 
 %2</source>
-        <translation>Konfigureeritud filtrit kasutades ei saa üheltki %1 päringut teha. Palun kontrollige, kas LDAP-filtris pole %1.
+        <translation>Seadistatud filtriga ei saanud ühtegi objekti %1 pärida. Palun kontrollige objektide %1 LDAP-filtrit.
 
 %2</translation>
     </message>
@@ -2979,7 +4924,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     <name>LdapPlugin</name>
     <message>
         <source>Auto-configure the base DN via naming context</source>
-        <translation>Alam-DN automaatne konfigureerimine nimekonteksti kaudu</translation>
+        <translation>Baas-DN-i automaatne konfigureerimine nimekonteksti kaudu</translation>
     </message>
     <message>
         <source>Query objects from LDAP directory</source>
@@ -3019,7 +4964,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>LDAP/AD support for Veyon</source>
-        <translation type="unfinished"/>
+        <translation>LDAP/AD tugi Veyonile</translation>
     </message>
 </context>
 <context>
@@ -3058,18 +5003,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation type="unfinished"/>
+        <translation>Klahvivajutuste intervall teksti sisestamisel</translation>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation type="unfinished"/>
-    </message>
-</context>
-<context>
-    <name>LinuxPlatformPlugin</name>
-    <message>
-        <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation>Plugin, mis rakendab abstraktseid funktsioone Linuxi platvormile</translation>
+        <translation>Klahvivajutuste intervall sisestusväljade juhtimisel</translation>
     </message>
 </context>
 <context>
@@ -3149,8 +5087,8 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>Salvesta seaded faili</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3162,11 +5100,11 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>About Veyon</source>
-        <translation>Programmist Veyon</translation>
+        <translation>Teave Veyoni kohta</translation>
     </message>
     <message>
         <source>About Qt</source>
-        <translation>Qt kohta</translation>
+        <translation>Teave Qt kohta</translation>
     </message>
     <message>
         <source>Reset configuration</source>
@@ -3178,7 +5116,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>&amp;Advanced</source>
-        <translation>&amp;Edasijõudnud</translation>
+        <translation>&amp;Täpsem</translation>
     </message>
     <message>
         <source>Adjust size of computer icons automatically</source>
@@ -3190,7 +5128,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>About</source>
-        <translation>Programmist</translation>
+        <translation>Teave</translation>
     </message>
     <message>
         <source>Search users and computers</source>
@@ -3198,7 +5136,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Align computers to grid</source>
-        <translation>Joondage arvutid</translation>
+        <translation>Joonda arvutid ruudustikku</translation>
     </message>
     <message>
         <source>Only show powered on computers</source>
@@ -3226,7 +5164,15 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>Veyon Configurator %1</source>
-        <translation type="unfinished"/>
+        <translation>Veyoni konfiguraator %1</translation>
+    </message>
+    <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Rakenda konfiguratsioon (%1)</translation>
+    </message>
+    <message>
+        <source>Could not save a secret in the secure secret storage. Secrets changed before it may already have been saved, the configuration was not saved. Please check the log file for details.</source>
+        <translation>Saladust ei saanud turvalisse saladuste hoidlasse salvestada. Enne seda muudetud saladused võivad olla juba salvestatud, konfiguratsiooni ei salvestatud. Üksikasjad leiate logifailist.</translation>
     </message>
     <message>
         <source>Load settings from file</source>
@@ -3237,8 +5183,44 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
         <translation>JSON failid (*.json)</translation>
     </message>
     <message>
-        <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
-        <translation>Kas soovite tõesti lähtestada kohaliku konfiguratsiooni ja taastada kõigi seadete vaikeväärtused?</translation>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Faili %1 ei saanud lugemiseks avada: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Fail %1 ei sisalda kehtivaid seadeid.</translation>
+    </message>
+    <message>
+        <source>The file contains legacy encrypted passwords. Loading it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>Fail sisaldab krüptitud pärandparoole. Selle laadimiseks on vaja administraatoriõigusi, et need saaks teisaldada turvalisse saladuste hoidlasse.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>Järgmised salvestatud saladused asendati imporditud väärtustega: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the file.</source>
+        <translation>Faili krüptitud pärandparoole ei saanud migreerida.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Faili %1 ei saanud kirjutamiseks avada: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Seadeid ei saanud faili %1 kirjutada.</translation>
+    </message>
+    <message>
+        <source>Do you really want to reset the local configuration and revert all settings to their defaults? All stored secrets such as the LDAP bind password are deleted as well, except host keys, CA keys and the backup of the configuration before the migration of legacy passwords.</source>
+        <translation>Kas soovite tõesti kohaliku konfiguratsiooni lähtestada ja kõik seaded vaikeväärtustele taastada? Kustutatakse ka kõik salvestatud saladused, näiteks LDAP-i sidumisparool, välja arvatud hostivõtmed, CA võtmed ja konfiguratsiooni varukoopia enne pärandparoolide migreerimist.</translation>
+    </message>
+    <message>
+        <source>Could not remove secret %1.</source>
+        <translation>Saladust %1 ei saanud eemaldada.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>Salvestatud saladusi ei eemaldatud (vajab administraatoriõigusi).</translation>
     </message>
     <message>
         <source>Unsaved settings</source>
@@ -3246,7 +5228,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>There are unsaved settings. Quit anyway?</source>
-        <translation>Seal on salvestamata seadeid. Kas ikkagi lõpetada?</translation>
+        <translation>On salvestamata seadeid. Kas ikkagi väljuda?</translation>
     </message>
     <message>
         <source>Insufficient privileges</source>
@@ -3262,7 +5244,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>The local configuration backend reported that the configuration is not writable! Please run Veyon Configurator with higher privileges.</source>
-        <translation type="unfinished"/>
+        <translation>Kohalik konfiguratsiooni taustaprogramm teatas, et konfiguratsiooni ei saa kirjutada! Palun käivitage Veyoni konfiguraator kõrgemate õigustega.</translation>
     </message>
     <message>
         <source>Authentication impossible</source>
@@ -3270,7 +5252,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>No authentication key files were found or your current ones are outdated. Please create new key files using Veyon Configurator. Alternatively set up logon authentication using Veyon Configurator. Otherwise you won&apos;t be able to access computers using Veyon.</source>
-        <translation type="unfinished"/>
+        <translation>Autentimisvõtmete faile ei leitud või teie praegused failid on aegunud. Palun looge Veyoni konfiguraatoriga uued võtmefailid. Teise võimalusena seadistage Veyoni konfiguraatoriga sisselogimise autentimine. Vastasel juhul ei saa te Veyoni abil arvutitele juurde pääseda.</translation>
     </message>
     <message>
         <source>Access denied</source>
@@ -3286,7 +5268,7 @@ Veenduge, et üksteisele kuuluvate võtmete nimed oleksid kõikides arvutites id
     </message>
     <message>
         <source>The feature &quot;%1&quot; is still active. Please stop it before closing Veyon.</source>
-        <translation type="unfinished"/>
+        <translation>Funktsioon &quot;%1&quot; on endiselt aktiivne. Palun peatage see enne Veyoni sulgemist.</translation>
     </message>
     <message>
         <source>Use custom computer arrangement.
@@ -3389,27 +5371,27 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"/>
+        <translation>Tuvasta kasutajad külalisseanssides</translation>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"/>
+        <translation>Mitte kunagi</translation>
     </message>
     <message>
         <source>If login name matches</source>
-        <translation type="unfinished"/>
+        <translation>Kui sisselogimisnimi ühtib</translation>
     </message>
     <message>
         <source>If full name matches</source>
-        <translation type="unfinished"/>
+        <translation>Kui täisnimi ühtib</translation>
     </message>
     <message>
         <source>Guest</source>
-        <translation type="unfinished"/>
+        <translation>Külaline</translation>
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"/>
+        <translation>Külaliskasutaja identiteedi laiendus</translation>
     </message>
     <message>
         <source>None</source>
@@ -3417,11 +5399,11 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Prefix</source>
-        <translation type="unfinished"/>
+        <translation>Eesliide</translation>
     </message>
     <message>
         <source>Suffix</source>
-        <translation type="unfinished"/>
+        <translation>Järelliide</translation>
     </message>
     <message>
         <source>Behaviour</source>
@@ -3429,7 +5411,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Program start</source>
-        <translation>Käivita programm</translation>
+        <translation>Programmi käivitamine</translation>
     </message>
     <message>
         <source>Perform access control</source>
@@ -3449,7 +5431,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Computer locations</source>
-        <translation>Arvuti asukoht</translation>
+        <translation>Arvutite asukohad</translation>
     </message>
     <message>
         <source>Show current location only</source>
@@ -3493,7 +5475,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Feature on computer double click:</source>
-        <translation>Funktsioon arvutis topeltklõpsake:</translation>
+        <translation>Funktsioon arvuti topeltklõpsul:</translation>
     </message>
     <message>
         <source>Open feature windows on the same screen as the main window</source>
@@ -3525,31 +5507,31 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>Jälgimisvaade</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>Nähtavusrežiim</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>Kuvasuhe</translation>
     </message>
     <message>
         <source>Normal</source>
-        <translation type="unfinished"/>
+        <translation>Tavaline</translation>
     </message>
     <message>
         <source>Blurred</source>
-        <translation type="unfinished"/>
+        <translation>Hägustatud</translation>
     </message>
     <message>
         <source>Hidden</source>
-        <translation type="unfinished"/>
+        <translation>Peidetud</translation>
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>Ruudustiku vahe</translation>
     </message>
     <message>
         <source>Image quality</source>
@@ -3557,23 +5539,23 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>Kuvatav silt</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>Värskendussagedus</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>Ruudustiku suuruse režiim</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
-        <translation type="unfinished"/>
+        <translation>Täispikad sildid (vähendab kõiki pisipilte)</translation>
     </message>
     <message>
         <source>Maximized thumbnails (truncated labels)</source>
-        <translation type="unfinished"/>
+        <translation>Maksimeeritud pisipildid (kärbitud sildid)</translation>
     </message>
     <message>
         <source>Remote access</source>
@@ -3581,11 +5563,11 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Advanced</source>
-        <translation type="unfinished"/>
+        <translation>Täpsem</translation>
     </message>
     <message>
         <source>Computer name source</source>
-        <translation>See jaotis on nähtav ainult täiustatud vaaterežiimis.</translation>
+        <translation>Arvuti nime allikas</translation>
     </message>
     <message>
         <source>Default</source>
@@ -3605,7 +5587,7 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Session host name</source>
-        <translation type="unfinished"/>
+        <translation>Seansi hostinimi</translation>
     </message>
     <message>
         <source>Session metadata</source>
@@ -3625,7 +5607,74 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
     <message>
         <source>Session meta data hash</source>
-        <translation type="unfinished"/>
+        <translation>Seansi metaandmete räsi</translation>
+    </message>
+</context>
+<context>
+    <name>MasterScreenshotsTest</name>
+    <message>
+        <source>Online and connected</source>
+        <translation>Võrgus ja ühendatud</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Nimi: %1</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>Asukoht: %1</translation>
+    </message>
+    <message>
+        <source>IP address: %1</source>
+        <translation>IP-aadress: %1</translation>
+    </message>
+    <message>
+        <source>pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 temporary key, pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, pc09 plain own computer (no icon), pc10 not connected (no icon)</source>
+        <translation>pc01 kontrollitud, pc02 krüptitud, kuid kontrollimata, pc03 krüptimata, pc04 ajutine võti, pc05 vajab uuendust, pc06 parooli ei saadetud, pc07 kinnistus ei sobi, pc08 aegunud, pc09 tavaline oma arvuti (ikoonita), pc10 pole ühendatud (ikoonita)</translation>
+    </message>
+    <message>
+        <source>no unverified computers: hidden</source>
+        <translation>kontrollimata arvuteid pole: peidetud</translation>
+    </message>
+    <message>
+        <source>unverified computers, passwords are sent</source>
+        <translation>kontrollimata arvutid, paroolid saadetakse</translation>
+    </message>
+    <message>
+        <source>unverified computers, some refuse passwords</source>
+        <translation>kontrollimata arvutid, mõned keelduvad paroolidest</translation>
+    </message>
+    <message>
+        <source>filter active</source>
+        <translation>filter aktiivne</translation>
+    </message>
+    <message>
+        <source>[computer filter and size controls]</source>
+        <translation>[arvutifilter ja suuruse juhtelemendid]</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Nõuab kontrollitud ühenduse turvalisust</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Logi sisse</translation>
+    </message>
+    <message>
+        <source>Click this button to log in a specific user on all computers.</source>
+        <translation>Kõigil arvutitel konkreetse kasutaja sisselogimiseks klõpsake seda nuppu.</translation>
+    </message>
+    <message>
+        <source>Log off</source>
+        <translation>Logi välja</translation>
+    </message>
+    <message>
+        <source>Click this button to log off users from all computers.</source>
+        <translation>Kasutajate kõigist arvutitest väljalogimiseks klõpsake seda nuppu.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Proovi uuesti</translation>
     </message>
 </context>
 <context>
@@ -3651,20 +5700,24 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
         <translation>Pärige kaugkasutatavate ekraanide atribuute</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation type="unfinished"/>
+        <source>Identify users</source>
+        <translation>Kasutajate tuvastamine</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Klõpsake seda nuppu, et paluda valitud arvutite külalisseansside kasutajatel oma nimi uuesti sisestada.</translation>
     </message>
     <message>
         <source>Identification request</source>
-        <translation type="unfinished"/>
+        <translation>Tuvastamise päring</translation>
     </message>
     <message>
         <source>Please enter your name:</source>
-        <translation type="unfinished"/>
+        <translation>Palun sisestage oma nimi:</translation>
     </message>
     <message>
         <source>First name + last name</source>
-        <translation type="unfinished"/>
+        <translation>Eesnimi + perekonnanimi</translation>
     </message>
     <message>
         <source>Builtin monitoring mode</source>
@@ -3672,17 +5725,10 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     </message>
 </context>
 <context>
-    <name>DirectoryTreeModel</name>
-    <message>
-        <source>Locations/Computers</source>
-        <translation>Asukohad/Arvutid</translation>
-    </message>
-</context>
-<context>
     <name>OpenWebsiteDialog</name>
     <message>
         <source>Open website</source>
-        <translation>Weebilehe avamine</translation>
+        <translation>Veebilehe avamine</translation>
     </message>
     <message>
         <source>e.g. Veyon</source>
@@ -3703,6 +5749,40 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     <message>
         <source>Name:</source>
         <translation>Nimi:</translation>
+    </message>
+</context>
+<context>
+    <name>PassphraseWidget</name>
+    <message>
+        <source>Passphrase</source>
+        <translation>Paroolifraas</translation>
+    </message>
+    <message>
+        <source>Confirmation</source>
+        <translation>Kinnitus</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n characters</source>
+        <translation>
+            <numerusform>Vähemalt %n märk</numerusform>
+            <numerusform>Vähemalt %n märki</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Weak – use a longer passphrase, e.g. several words</source>
+        <translation>Nõrk – kasutage pikemat paroolifraasi, nt mitu sõna</translation>
+    </message>
+    <message>
+        <source>Fair – a longer passphrase is stronger</source>
+        <translation>Rahuldav – pikem paroolifraas on tugevam</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Tugev</translation>
+    </message>
+    <message>
+        <source>The passphrases differ.</source>
+        <translation>Paroolifraasid erinevad.</translation>
     </message>
 </context>
 <context>
@@ -3731,27 +5811,1367 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Sisselogimine nurjus antud kasutajanime ja parooliga. Palun proovi uuesti!</translation>
     </message>
+    <message>
+        <source>Authentication</source>
+        <translation>Autentimine</translation>
+    </message>
+    <message>
+        <source>The password of the account &quot;%1&quot; cannot be verified on this computer. It will be verified by the computers you connect to. If it is wrong, access will be denied and the account may get locked. Continue?</source>
+        <translation>Konto &quot;%1&quot; parooli ei saa selles arvutis kontrollida. Seda kontrollivad arvutid, millega ühendute. Kui see on vale, keelatakse juurdepääs ja konto võidakse lukustada. Kas jätkata?</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectDialog</name>
+    <message>
+        <source>Collect keys from computers</source>
+        <translation>Kogu võtmed arvutitest</translation>
+    </message>
+    <message>
+        <source>Veyon connects to the selected computers and shows the key each one presents. Collect keys at a trusted moment, e.g. right after imaging: the accepted keys identify these computers from now on.</source>
+        <translation>Veyon ühendub valitud arvutitega ja näitab võtit, mille iga arvuti esitab. Koguge võtmeid usaldusväärsel hetkel, nt kohe pärast tõmmise paigaldamist: aktsepteeritud võtmed tuvastavad need arvutid edaspidi.</translation>
+    </message>
+    <message>
+        <source>Locations:</source>
+        <translation>Asukohad:</translation>
+    </message>
+    <message>
+        <source>Computers (one name or address per line):</source>
+        <translation>Arvutid (üks nimi või aadress rea kohta):</translation>
+    </message>
+    <message>
+        <source>Network ranges:</source>
+        <translation>Võrgu vahemikud:</translation>
+    </message>
+    <message>
+        <source>e.g. 192.168.1.0/24 or 10.0.0.10-10.0.0.50</source>
+        <translation>näit. 192.168.1.0/24 või 10.0.0.10-10.0.0.50</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>Skanni</translation>
+    </message>
+    <message>
+        <source>Accept selected</source>
+        <translation>Aktsepteeri valitud</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) with a changed key.</source>
+        <translation>
+            <numerusform>%n muutunud võtmega arvuti.</numerusform>
+            <numerusform>%n muutunud võtmega arvutit.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) found.</source>
+        <translation>
+            <numerusform>Leiti %n arvuti.</numerusform>
+            <numerusform>Leiti %n arvutit.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n address(es) of the network ranges did not answer.</source>
+        <translation>
+            <numerusform>Võrgu vahemike %n aadress ei vastanud.</numerusform>
+            <numerusform>Võrgu vahemike %n aadressi ei vastanud.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Please select locations, enter computers or network ranges.</source>
+        <translation>Palun valige asukohad, sisestage arvutid või võrgu vahemikud.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Connecting to %n computer(s)…</source>
+        <translation>
+            <numerusform>Ühendumine %n arvutiga…</numerusform>
+            <numerusform>Ühendumine %n arvutiga…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Connecting to computers… %1 of %2 done</source>
+        <translation>Arvutitega ühendumine… %1/%2 valmis</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectModel</name>
+    <message>
+        <source>new</source>
+        <translation>uus</translation>
+    </message>
+    <message>
+        <source>matches</source>
+        <translation>ühtib</translation>
+    </message>
+    <message>
+        <source>differs</source>
+        <translation>erineb</translation>
+    </message>
+    <message>
+        <source>conflict</source>
+        <translation>konflikt</translation>
+    </message>
+    <message>
+        <source>cannot be pinned</source>
+        <translation>ei saa kinnistada</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>TLS puudub</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>kättesaamatu</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>iseallkirjastatud</translation>
+    </message>
+    <message>
+        <source>CA-issued</source>
+        <translation>CA väljastatud</translation>
+    </message>
+    <message>
+        <source>temporary</source>
+        <translation>ajutine</translation>
+    </message>
+    <message>
+        <source>The key of this computer changed – reinstalled or attack? Accept only if you know why.</source>
+        <translation>Selle arvuti võti on muutunud – uuesti installitud või rünnak? Aktsepteerige ainult siis, kui teate põhjust.</translation>
+    </message>
+    <message>
+        <source>Directory name: %1</source>
+        <translation>Nimi kataloogis: %1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Arvuti</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Sõrmejälg</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Sertifikaat</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Olek</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectTargets</name>
+    <message>
+        <source>the directory could not be queried, check the computer name</source>
+        <translation>kataloogi ei saanud pärida, kontrollige arvuti nime</translation>
+    </message>
+    <message>
+        <source>no name for this address, the pin applies only if Veyon Master connects to the address</source>
+        <translation>sellel aadressil pole nime, kinnistus kehtib ainult siis, kui Veyon Master ühendub selle aadressiga</translation>
+    </message>
+    <message>
+        <source>several computers of the directory have this name</source>
+        <translation>mitmel kataloogi arvutil on see nimi</translation>
+    </message>
+    <message>
+        <source>the directory does not list this name</source>
+        <translation>kataloog ei sisalda seda nime</translation>
+    </message>
+    <message>
+        <source>the certificate is not issued for %1</source>
+        <translation>sertifikaat pole väljastatud hostile %1</translation>
+    </message>
+    <message>
+        <source>Invalid network range &quot;%1&quot;</source>
+        <translation>Kehtetu võrgu vahemik &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>The network range &quot;%1&quot; contains more than %2 addresses.</source>
+        <translation>Võrgu vahemik &quot;%1&quot; sisaldab rohkem kui %2 aadressi.</translation>
+    </message>
+    <message>
+        <source>The network ranges contain more than %1 addresses.</source>
+        <translation>Võrgu vahemikud sisaldavad rohkem kui %1 aadressi.</translation>
+    </message>
+</context>
+<context>
+    <name>PinEntryDialog</name>
+    <message>
+        <source>Pinned server key</source>
+        <translation>Kinnistatud serverivõti</translation>
+    </message>
+    <message>
+        <source>Computer:</source>
+        <translation>Arvuti:</translation>
+    </message>
+    <message>
+        <source>DNS name or IP address the master connects to</source>
+        <translation>DNS-nimi või IP-aadress, millega Master ühendub</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Võtme sõrmejälg:</translation>
+    </message>
+    <message>
+        <source>sha256:…</source>
+        <translation>sha256:…</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>Kinnistatud võtit usaldatakse ainult selle arvuti puhul; selle tühistamiseks eemaldage kirje.</translation>
+    </message>
+    <message>
+        <source>Please enter the DNS name or IP address of the computer.</source>
+        <translation>Palun sisestage arvuti DNS-nimi või IP-aadress.</translation>
+    </message>
+    <message>
+        <source>Please enter the key fingerprint as sha256: followed by 64 hexadecimal digits.</source>
+        <translation>Palun sisestage võtme sõrmejälg kujul sha256:, millele järgneb 64 kuueteistkümnendnumbrit.</translation>
+    </message>
 </context>
 <context>
     <name>PipeWireVncConfigurationWidget</name>
     <message>
         <source>PipeWire VNC server configuration</source>
-        <translation type="unfinished"/>
+        <translation>PipeWire VNC-serveri konfiguratsioon</translation>
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>Jäta ekraani jagamise luba taaskäivituste vahel meelde</translation>
     </message>
     <message>
-        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation type="unfinished"/>
+        <source>The approval is remembered where the portal supports it (xdg-desktop-portal 1.17 or newer, e.g. GNOME 45 or newer). Its token is kept in the user&apos;s state directory and readable only by the user, but like the approval the portal stores itself, any program running as the same user can use it to share the screen without asking.</source>
+        <translation>Luba jäetakse meelde seal, kus portaal seda toetab (xdg-desktop-portal 1.17 või uuem, nt GNOME 45 või uuem). Selle tõend hoitakse kasutaja olekukataloogis ja ainult kasutaja saab seda lugeda, kuid nagu portaali enda salvestatud luba, saab iga sama kasutajana töötav programm seda kasutada ekraani jagamiseks ilma küsimata.</translation>
     </message>
 </context>
 <context>
     <name>PipeWireVncServer</name>
     <message>
         <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
-        <translation type="unfinished"/>
+        <translation>Waylandi VNC-server (PipeWire/XDG Desktop Portal)</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityOperations</name>
+    <message>
+        <source>The certificate authority can only be managed with administrator privileges.</source>
+        <translation>Sertifitseerimiskeskust saab hallata ainult administraatoriõigustega.</translation>
+    </message>
+    <message>
+        <source>The secure secret storage can&apos;t be read. Please check the log file for details.</source>
+        <translation>Turvalist saladuste hoidlat ei saa lugeda. Üksikasjad leiate logifailist.</translation>
+    </message>
+    <message>
+        <source>This computer is not the certificate authority.</source>
+        <translation>See arvuti ei ole sertifitseerimiskeskus.</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>Konfiguratsiooni kirjutamiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>Registreerimisakna saab avada %1 kuni %2 tunniks.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate. Correct the clock before opening the enrollment window.</source>
+        <translation>Selle arvuti kell on varasem kui viimati väljastatud sertifikaat. Parandage kell enne registreerimisakna avamist.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open, but no enrollment token could be created (trust bundles can&apos;t be exported until this is fixed)</source>
+        <translation>Registreerimisaken on avatud, kuid registreerimistõendit ei saanud luua (usalduskomplekte ei saa eksportida enne, kui see on parandatud)</translation>
+    </message>
+    <message>
+        <source>Could not open the enrollment window</source>
+        <translation>Registreerimisakent ei saanud avada</translation>
+    </message>
+    <message>
+        <source>Could not close the enrollment window</source>
+        <translation>Registreerimisakent ei saanud sulgeda</translation>
+    </message>
+    <message>
+        <source>Could not change the enrollment policy</source>
+        <translation>Registreerimispoliitikat ei saanud muuta</translation>
+    </message>
+    <message>
+        <source>No further token generation is available.</source>
+        <translation>Ühtegi järgmist tõendipõlvkonda pole saadaval.</translation>
+    </message>
+    <message>
+        <source>Could not revoke the enrollment tokens</source>
+        <translation>Registreerimistõendeid ei saanud tühistada</translation>
+    </message>
+    <message>
+        <source>The user name &quot;%1&quot; is reserved for the certificates the enrollment server issues itself. Log on with another user account to approve, deny or pre-approve requests.</source>
+        <translation>Kasutajanimi &quot;%1&quot; on reserveeritud sertifikaatidele, mida registreerimisserver ise väljastab. Taotluste kinnitamiseks, tagasilükkamiseks või eelkinnitamiseks logige sisse teise kasutajakontoga.</translation>
+    </message>
+    <message>
+        <source>Could not approve request %1</source>
+        <translation>Taotlust %1 ei saanud kinnitada</translation>
+    </message>
+    <message>
+        <source>Could not deny request %1</source>
+        <translation>Taotlust %1 ei saanud tagasi lükata</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Kehtetu arvuti nimi või aadress &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Could not pre-approve %1</source>
+        <translation>Hosti %1 ei saanud eelkinnitada</translation>
+    </message>
+    <message>
+        <source>The alarm names no computer.</source>
+        <translation>Häire ei nimeta ühtegi arvutit.</translation>
+    </message>
+    <message>
+        <source>Could not read the issue log</source>
+        <translation>Väljastamislogi ei saanud lugeda</translation>
+    </message>
+    <message>
+        <source>Could not revoke %1</source>
+        <translation>%1 tühistamine nurjus</translation>
+    </message>
+    <message>
+        <source>Invalid serial &quot;%1&quot;.</source>
+        <translation>Kehtetu seerianumber &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Could not read the key-theft alarms</source>
+        <translation>Võtmevarguse häireid ei saanud lugeda</translation>
+    </message>
+    <message>
+        <source>There is no key-theft alarm for the serial %1.</source>
+        <translation>Seerianumbri %1 kohta pole võtmevarguse häiret.</translation>
+    </message>
+    <message>
+        <source>Could not acknowledge the key-theft alarm</source>
+        <translation>Võtmevarguse häiret ei saanud kvitteerida</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is neither a serial of the issue log nor a computer name or address.</source>
+        <translation>&quot;%1&quot; ei ole väljastamislogi seerianumber ega arvuti nimi või aadress.</translation>
+    </message>
+    <message>
+        <source>No certificate has been issued for %1.</source>
+        <translation>Hostile %1 pole sertifikaati väljastatud.</translation>
+    </message>
+    <message>
+        <source>Could not read the revoked certificates</source>
+        <translation>Tühistatud sertifikaate ei saanud lugeda</translation>
+    </message>
+    <message>
+        <source>Could not remove the superseded certificates of %1 from the issue log</source>
+        <translation>Hosti %1 asendatud sertifikaate ei saanud väljastamislogist eemaldada</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate; restore the CA from its backup</source>
+        <translation>CA võti puudub või ei sobi CA sertifikaadiga; taastage CA varukoopiast</translation>
+    </message>
+    <message>
+        <source>TLS/CaCertificate is not valid.</source>
+        <translation>TLS/CaCertificate ei ole kehtiv.</translation>
+    </message>
+    <message>
+        <source>Could not read the CA certificate</source>
+        <translation>CA sertifikaati ei saanud lugeda</translation>
+    </message>
+    <message>
+        <source>The enrollment address (TLS/Enrollment/Url) is not set or not valid.</source>
+        <translation>Registreerimisaadress (TLS/Enrollment/Url) pole määratud või pole kehtiv.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first; the bundle is valid while the window is open.</source>
+        <translation>Registreerimisaken on suletud. Avage see esmalt; komplekt kehtib seni, kuni aken on avatud.</translation>
+    </message>
+    <message>
+        <source>Could not create the enrollment token</source>
+        <translation>Registreerimistõendit ei saanud luua</translation>
+    </message>
+    <message>
+        <source>The trust bundle is not valid.</source>
+        <translation>Usalduskomplekt ei ole kehtiv.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage.</source>
+        <translation>Registreerimistõendit ei saa turvalisse saladuste hoidlasse salvestada.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>Registreerimistõendit ei saa turvalisse saladuste hoidlasse salvestada. Üksikasjad leiate logifailist.</translation>
+    </message>
+    <message>
+        <source>This build of Veyon can&apos;t act as certificate authority: it contains no enrollment server.</source>
+        <translation>See Veyoni versioon ei saa tegutseda sertifitseerimiskeskusena: see ei sisalda registreerimisserverit.</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already.</source>
+        <translation>See arvuti on juba sertifitseerimiskeskus.</translation>
+    </message>
+    <message>
+        <source>Could not create the backup</source>
+        <translation>Varukoopiat ei saanud luua</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Faili %1 ei saanud kirjutada: %2</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified: %2</source>
+        <translation>Varukoopiat %1 ei saanud kontrollida: %2</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid.</source>
+        <translation>Registreerimisaadress &quot;%1&quot; ei ole kehtiv.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority</source>
+        <translation>Sertifitseerimiskeskust ei saanud luua</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Faili %1 ei saanud lugeda: %2</translation>
+    </message>
+    <message>
+        <source>Could not restore the certificate authority</source>
+        <translation>Sertifitseerimiskeskust ei saanud taastada</translation>
+    </message>
+    <message>
+        <source>%1 could not be verified as a backup of the certificate authority of this computer (%2). Nothing has been changed.</source>
+        <translation>Faili %1 ei saanud kontrollida kui selle arvuti sertifitseerimiskeskuse varukoopiat (%2). Midagi ei muudetud.</translation>
+    </message>
+    <message>
+        <source>The configuration has been saved, but could not be applied completely (e.g. the firewall exception of the enrollment server): fix the problem and apply the configuration again in Veyon Configurator.</source>
+        <translation>Konfiguratsioon on salvestatud, kuid seda ei saanud täielikult rakendada (nt registreerimisserveri tulemüüri erand): parandage probleem ja rakendage konfiguratsioon Veyoni konfiguraatoris uuesti.</translation>
+    </message>
+    <message>
+        <source>Fix the problem and run &quot;%1&quot; again: it completes the configuration of this certificate authority.</source>
+        <translation>Parandage probleem ja käivitage &quot;%1&quot; uuesti: see viib selle sertifitseerimiskeskuse konfigureerimise lõpule.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer is being requested by another process (Veyon Service); it will be installed shortly.</source>
+        <translation>Selle arvuti sertifikaati taotleb teine protsess (Veyoni teenus); see installitakse peagi.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>See arvuti ei taotle sertifikaati: TLS on sissetulevate ühenduste jaoks keelatud (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer could not be issued: %1</source>
+        <translation>Selle arvuti sertifikaati ei saanud väljastada: %1</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified</source>
+        <translation>Varukoopiat %1 ei saanud kontrollida</translation>
+    </message>
+    <message>
+        <source>The revoked certificates could not be saved in the configuration.</source>
+        <translation>Tühistatud sertifikaate ei saanud konfiguratsiooni salvestada.</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Fail on liiga suur.</translation>
+    </message>
+    <message>
+        <source>The file is not a valid JSON document.</source>
+        <translation>Fail ei ole kehtiv JSON-dokument.</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityPlugin</name>
+    <message>
+        <source>Create, show, back up and restore the certificate authority</source>
+        <translation>Loo, näita, varunda ja taasta sertifitseerimiskeskus</translation>
+    </message>
+    <message>
+        <source>Create and import trust bundles</source>
+        <translation>Loo ja impordi usalduskomplekte</translation>
+    </message>
+    <message>
+        <source>Open, close and show the enrollment window</source>
+        <translation>Ava, sulge ja näita registreerimisakent</translation>
+    </message>
+    <message>
+        <source>Show and set the enrollment policy (Auto, Approve, Closed)</source>
+        <translation>Näita ja määra registreerimispoliitika (Auto, Approve, Closed)</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Tühista kõik registreerimistõendid</translation>
+    </message>
+    <message>
+        <source>List, approve and deny enrollment requests</source>
+        <translation>Loetle, kinnita ja lükka tagasi registreerimistaotlusi</translation>
+    </message>
+    <message>
+        <source>List the issued certificates</source>
+        <translation>Loetle väljastatud sertifikaadid</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next enrollment request of a reinstalled computer</source>
+        <translation>Eelkinnita uuesti installitud arvuti järgmine registreerimistaotlus</translation>
+    </message>
+    <message>
+        <source>Revoke a certificate or all certificates of a computer</source>
+        <translation>Tühista sertifikaat või kõik arvuti sertifikaadid</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Sertifitseerimiskeskus</translation>
+    </message>
+    <message>
+        <source>Enrollment requests</source>
+        <translation>Registreerimistaotlused</translation>
+    </message>
+    <message>
+        <source>Issued certificates</source>
+        <translation>Väljastatud sertifikaadid</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Seadista klassiruumi usaldus</translation>
+    </message>
+    <message>
+        <source>can&apos;t be read: %1</source>
+        <translation>ei saa lugeda: %1</translation>
+    </message>
+    <message>
+        <source>this computer (%1)</source>
+        <translation>see arvuti (%1)</translation>
+    </message>
+    <message>
+        <source>CA key</source>
+        <translation>CA võti</translation>
+    </message>
+    <message>
+        <source>missing or doesn&apos;t match the CA certificate: restore the CA from its backup</source>
+        <translation>puudub või ei sobi CA sertifikaadiga: taastage CA varukoopiast</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Registreerimine</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>avatud kuni %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>suletud</translation>
+    </message>
+    <message>
+        <source>policy %1</source>
+        <translation>poliitika %1</translation>
+    </message>
+    <message>
+        <source>Pending requests</source>
+        <translation>Ootel taotlused</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>Varukoopia</translation>
+    </message>
+    <message>
+        <source>no verified backup of the CA key</source>
+        <translation>CA võtme kontrollitud varukoopia puudub</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Kell</translation>
+    </message>
+    <message>
+        <source>earlier than the newest issued certificate: no certificates are issued until it is corrected</source>
+        <translation>varasem kui viimati väljastatud sertifikaat: sertifikaate ei väljastata enne, kui see on parandatud</translation>
+    </message>
+    <message>
+        <source>Alarm</source>
+        <translation>Häire</translation>
+    </message>
+    <message numerus="yes">
+        <source>possible key theft (%n alarm(s)): renewal attempted with the key of a replaced certificate</source>
+        <translation>
+            <numerusform>võimalik võtmevargus (%n häire): uuendamist prooviti asendatud sertifikaadi võtmega</numerusform>
+            <numerusform>võimalik võtmevargus (%n häiret): uuendamist prooviti asendatud sertifikaadi võtmega</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) renewed from different addresses</source>
+        <translation>
+            <numerusform>%n arvuti uuendas erinevatelt aadressidelt</numerusform>
+            <numerusform>%n arvutit uuendas erinevatelt aadressidelt</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Name check</source>
+        <translation>Nime kontroll</translation>
+    </message>
+    <message>
+        <source>policy Auto accepts mDNS or reverse DNS names, which any device on the local network can answer; use policy Approve</source>
+        <translation>poliitika Auto aktsepteerib mDNS- või pöörd-DNS-nimesid, millele saab vastata iga kohtvõrgu seade; kasutage poliitikat Approve</translation>
+    </message>
+    <message>
+        <source>NAME</source>
+        <translation>NIMI</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>FAIL</translation>
+    </message>
+    <message>
+        <source>ORGANIZATION</source>
+        <translation>ORGANISATSIOON</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>HOST</translation>
+    </message>
+    <message>
+        <source>PORT</source>
+        <translation>PORT</translation>
+    </message>
+    <message>
+        <source>SERIAL</source>
+        <translation>SEERIANUMBER</translation>
+    </message>
+    <message>
+        <source>&quot;ca create&quot; makes this computer the certificate authority (CA) of the classroom network. The CA key is written to the encrypted backup file and verified before anything is stored; keep the backup and its passphrase in a safe place, without it all computers have to enroll again when this computer is lost. Afterwards this computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. &quot;ca export-key&quot; writes a further verified backup, &quot;ca import-key&quot; restores a backup on a computer without CA; on a CA whose configuration couldn&apos;t be saved it completes the configuration with a backup of this CA (other backups are refused). &quot;ca show&quot; also lists the key-theft alarms (a renewal with the key of a replaced certificate) and exits with 1 while there are any or the CA key doesn&apos;t match; &quot;ca acknowledge-alarm&quot; removes an alarm once the computer has been checked. The passphrase is read from the terminal (without echo) or from the first line of the passphrase file, which must be accessible by its owner only. Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not the CA host.</source>
+        <translation>&quot;ca create&quot; muudab selle arvuti klassiruumi võrgu sertifitseerimiskeskuseks (CA). CA võti kirjutatakse krüptitud varukoopiafaili ja kontrollitakse enne, kui midagi salvestatakse; hoidke varukoopiat ja selle paroolifraasi turvalises kohas, ilma selleta peavad kõik arvutid uuesti registreeruma, kui see arvuti läheb kaotsi. Seejärel saab see arvuti oma sertifikaadi ning määratakse TLS/CaCertificate ja TLS/Enrollment/Url. &quot;ca export-key&quot; kirjutab täiendava kontrollitud varukoopia, &quot;ca import-key&quot; taastab varukoopia ilma CA-ta arvutis; CA puhul, mille konfiguratsiooni ei saanud salvestada, viib see konfigureerimise lõpule selle CA varukoopiaga (teised varukoopiad lükatakse tagasi). &quot;ca show&quot; loetleb ka võtmevarguse häired (uuendamine asendatud sertifikaadi võtmega) ja lõpetab koodiga 1, kuni neid on või CA võti ei sobi; &quot;ca acknowledge-alarm&quot; eemaldab häire, kui arvuti on kontrollitud. Paroolifraas loetakse terminalist (kuvamata) või paroolifraasi faili esimeselt realt; failile peab juurdepääs olema ainult selle omanikul. Väljumiskoodid: 0 õnnestus, 1 viga, 2 kehtetud argumendid, 3 ebapiisavad õigused, 4 pole CA host.</translation>
+    </message>
+    <message>
+        <source>&quot;bundle create&quot; writes the trust bundle for the current enrollment window (default file name %1): the CA certificates, the enrollment address and an enrollment token, which is valid while the window is open. The file is readable by the current user only; it is a secret like a password. --with-modes adds the TLS modes of this computer. &quot;bundle import&quot; shows the CA and asks before applying a bundle to this computer (--yes for unattended use).</source>
+        <translation>&quot;bundle create&quot; kirjutab praeguse registreerimisakna usalduskomplekti (vaikimisi failinimi %1): CA sertifikaadid, registreerimisaadressi ja registreerimistõendi, mis kehtib seni, kuni aken on avatud. Faili saab lugeda ainult praegune kasutaja; see on saladus nagu parool. --with-modes lisab selle arvuti TLS-režiimid. &quot;bundle import&quot; näitab CA-d ja küsib enne komplekti rakendamist sellele arvutile (--yes järelevalveta kasutamiseks).</translation>
+    </message>
+    <message>
+        <source>While the enrollment window is open (default 24 hours), computers with a trust bundle can request their certificates.</source>
+        <translation>Kuni registreerimisaken on avatud (vaikimisi 24 tundi), saavad usalduskomplektiga arvutid oma sertifikaate taotleda.</translation>
+    </message>
+    <message>
+        <source>Auto issues certificates to known computers right away, Approve waits for an administrator, Closed refuses all new requests (renewals continue).</source>
+        <translation>Auto väljastab tuntud arvutitele sertifikaadid kohe, Approve ootab administraatorit, Closed lükkab kõik uued taotlused tagasi (uuendamised jätkuvad).</translation>
+    </message>
+    <message>
+        <source>Makes every trust bundle created so far useless for enrollment.</source>
+        <translation>Muudab kõik seni loodud usalduskomplektid registreerimiseks kasutuks.</translation>
+    </message>
+    <message>
+        <source>NUMBER</source>
+        <translation>NUMBER</translation>
+    </message>
+    <message>
+        <source>ADDRESS</source>
+        <translation>AADRESS</translation>
+    </message>
+    <message>
+        <source>Names claimed by unknown computers are unverified: compare the key fingerprint with the one shown on the computer before approving. --dns and --ip replace the names of the certificate (repeatable).</source>
+        <translation>Tundmatute arvutite väidetavad nimed on kontrollimata: võrrelge enne kinnitamist võtme sõrmejälge arvutis kuvatavaga. --dns ja --ip asendavad sertifikaadi nimed (korratavad).</translation>
+    </message>
+    <message>
+        <source>&quot;compact&quot; removes the superseded certificates of a computer (name or address) from the issue log, e.g. after many renewals filled it. They can&apos;t be revoked through the issue log any more: --revoke-unexpired adds those that are still valid to TLS/RevokedSerials.</source>
+        <translation>&quot;compact&quot; eemaldab arvuti (nimi või aadress) asendatud sertifikaadid väljastamislogist, nt kui paljud uuendamised on selle täitnud. Neid ei saa enam väljastamislogi kaudu tühistada: --revoke-unexpired lisab endiselt kehtivad sertifikaadid TLS/RevokedSerials hulka.</translation>
+    </message>
+    <message>
+        <source>Issues the next certificate request for this name within 24 hours without approval, e.g. after reinstalling the computer.</source>
+        <translation>Väljastab selle nime järgmise sertifikaaditaotluse 24 tunni jooksul ilma kinnituseta, nt pärast arvuti uuesti installimist.</translation>
+    </message>
+    <message>
+        <source>Revokes a certificate (serial of the issue log) or all certificates of a computer and adds them to TLS/RevokedSerials. Distribute the configuration afterwards.</source>
+        <translation>Tühistab sertifikaadi (väljastamislogi seerianumber) või kõik arvuti sertifikaadid ja lisab need TLS/RevokedSerials hulka. Levitage seejärel konfiguratsiooni.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Palun määrake käsk abi kuvamiseks.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed.</source>
+        <translation>Registreerimisaken on suletud.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>Registreerimisakna saab avada %1 kuni %2 tunniks.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1.</source>
+        <translation>Registreerimisaken on avatud kuni %1.</translation>
+    </message>
+    <message>
+        <source>Trust bundles exported earlier are no longer valid for enrollment: create a new one (veyon-cli tls bundle create).</source>
+        <translation>Varem eksporditud usalduskomplektid ei kehti enam registreerimiseks: looge uus (veyon-cli tls bundle create).</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto, Approve or Closed.</source>
+        <translation>Kehtetu poliitika &quot;%1&quot;: kasutage Auto, Approve või Closed.</translation>
+    </message>
+    <message>
+        <source>All trust bundles created so far are no longer valid for enrollment. Create a new bundle for computers which still have to enroll.</source>
+        <translation>Kõik seni loodud usalduskomplektid ei kehti enam registreerimiseks. Looge uus komplekt arvutitele, mis peavad veel registreeruma.</translation>
+    </message>
+    <message>
+        <source>Invalid state &quot;%1&quot;: use issued, superseded or revoked.</source>
+        <translation>Kehtetu olek &quot;%1&quot;: kasutage issued, superseded või revoked.</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Seerianumber</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Nimed</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Olek</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Kehtib kuni</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Väljastatud</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Kinnitaja</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Nime allikas</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Lähteaadress</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Võtme sõrmejälg</translation>
+    </message>
+    <message>
+        <source>The next certificate request of %1 within 24 hours is issued without approval.</source>
+        <translation>Hosti %1 järgmine sertifikaaditaotlus 24 tunni jooksul väljastatakse ilma kinnituseta.</translation>
+    </message>
+    <message>
+        <source>The certificates were revoked already.</source>
+        <translation>Sertifikaadid olid juba tühistatud.</translation>
+    </message>
+    <message>
+        <source>Option %1 requires a value.</source>
+        <translation>Suvand %1 vajab väärtust.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Tundmatu suvand %1</translation>
+    </message>
+    <message>
+        <source>--name and --backup are required: the CA is created only with a verified backup of its key.</source>
+        <translation>--name ja --backup on kohustuslikud: CA luuakse ainult selle võtme kontrollitud varukoopiaga.</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto or Approve.</source>
+        <translation>Kehtetu poliitika &quot;%1&quot;: kasutage Auto või Approve.</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid; use --url https://&lt;host&gt;:&lt;port&gt;.</source>
+        <translation>Registreerimisaadress &quot;%1&quot; ei ole kehtiv; kasutage --url https://&lt;host&gt;:&lt;port&gt;.</translation>
+    </message>
+    <message>
+        <source>The configuration of the existing certificate authority has been completed; no new certificate authority and no backup were created.</source>
+        <translation>Olemasoleva sertifitseerimiskeskuse konfigureerimine on lõpule viidud; uut sertifitseerimiskeskust ega varukoopiat ei loodud.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority: %1</source>
+        <translation>Sertifitseerimiskeskust ei saanud luua: %1</translation>
+    </message>
+    <message>
+        <source>Writing and verifying the backup %1 …</source>
+        <translation>Varukoopia %1 kirjutamine ja kontrollimine …</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been created, but the configuration could not be saved: %1</source>
+        <translation>Sertifitseerimiskeskus on loodud, kuid konfiguratsiooni ei saanud salvestada: %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority created: %1</source>
+        <translation>Sertifitseerimiskeskus loodud: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256): %1</source>
+        <translation>Võtme sõrmejälg (SHA-256): %1</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1</source>
+        <translation>Registreerimisaadress: %1</translation>
+    </message>
+    <message>
+        <source>Next steps: open the enrollment window (&quot;veyon-cli tls enrollment open&quot;), create the trust bundle (&quot;veyon-cli tls bundle create&quot;) and import it on all computers.</source>
+        <translation>Järgmised sammud: avage registreerimisaken (&quot;veyon-cli tls enrollment open&quot;), looge usalduskomplekt (&quot;veyon-cli tls bundle create&quot;) ja importige see kõigis arvutites.</translation>
+    </message>
+    <message>
+        <source>TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate when it is enabled.</source>
+        <translation>TLS on sissetulevate ühenduste jaoks keelatud (TLS/ServerMode): see arvuti saab oma sertifikaadi, kui see lubatakse.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service of this computer retries it within a minute.</source>
+        <translation>Selle arvuti Veyoni teenus proovib seda minuti jooksul uuesti.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate has been issued.</source>
+        <translation>Selle arvuti sertifikaat on väljastatud.</translation>
+    </message>
+    <message>
+        <source>Subject: %1</source>
+        <translation>Subjekt: %1</translation>
+    </message>
+    <message>
+        <source>Valid until: %1</source>
+        <translation>Kehtib kuni: %1</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1). Restore the CA from its backup.</source>
+        <translation>CA võti puudub või ei sobi CA sertifikaadiga (%1). Taastage CA varukoopiast.</translation>
+    </message>
+    <message>
+        <source>Backup verified: %1</source>
+        <translation>Varukoopia kontrollitud: %1</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>mitte kunagi</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>Väljastamislogi on alates %1 puudulik (taastatud ilma väljastamislogita).</translation>
+    </message>
+    <message>
+        <source>Commands: %1.</source>
+        <translation>Käsud: %1.</translation>
+    </message>
+    <message>
+        <source>The key-theft alarm has been acknowledged. A further renewal with this key raises it again.</source>
+        <translation>Võtmevarguse häire on kvitteeritud. Uus uuendamine selle võtmega käivitab selle uuesti.</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>Varukoopia %1 on kirjutatud ja kontrollitud.</translation>
+    </message>
+    <message>
+        <source>Could not read %1.</source>
+        <translation>Faili %1 ei saanud lugeda.</translation>
+    </message>
+    <message>
+        <source>The configuration of the restored certificate authority has been completed; nothing was imported.</source>
+        <translation>Taastatud sertifitseerimiskeskuse konfigureerimine on lõpule viidud; midagi ei imporditud.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored: %1</source>
+        <translation>Sertifitseerimiskeskus on taastatud: %1</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>Varukoopia ei sisalda väljastamislogi: varasemate sertifikaatide uuendamine vajab kinnitamist.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>Konfiguratsiooni ei saanud salvestada: %1</translation>
+    </message>
+    <message>
+        <source>If this computer has a new name or address, change the enrollment address (TLS/Enrollment/Url) and distribute a new trust bundle.</source>
+        <translation>Kui sellel arvutil on uus nimi või aadress, muutke registreerimisaadressi (TLS/Enrollment/Url) ja levitage uut usalduskomplekti.</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.</source>
+        <translation>Usalduskomplekt %1 on kirjutatud. See kehtib registreerimiseks kuni %2.</translation>
+    </message>
+    <message>
+        <source>Import it on all computers (&quot;veyon-cli tls bundle import&quot;, the configurator or the installer). Treat it like a password.</source>
+        <translation>Importige see kõigis arvutites (&quot;veyon-cli tls bundle import&quot;, konfiguraator või paigaldusprogramm). Käsitlege seda nagu parooli.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Faili %1 ei saanud lugeda: %2</translation>
+    </message>
+    <message>
+        <source>%1 is not a valid trust bundle.</source>
+        <translation>%1 ei ole kehtiv usalduskomplekt.</translation>
+    </message>
+    <message>
+        <source>Certificate authority:</source>
+        <translation>Sertifitseerimiskeskus:</translation>
+    </message>
+    <message>
+        <source>%1: %2 (less secure than the current setting)</source>
+        <translation>%1: %2 (vähem turvaline kui praegune seade)</translation>
+    </message>
+    <message>
+        <source>Trust this certificate authority? [y/N] </source>
+        <translation>Kas usaldada seda sertifitseerimiskeskust? [y/N] </translation>
+    </message>
+    <message>
+        <source>Confirm with --yes when not running on a terminal.</source>
+        <translation>Kui ei tööta terminalis, kinnitage suvandiga --yes.</translation>
+    </message>
+    <message>
+        <source>Not imported.</source>
+        <translation>Ei imporditud.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported.</source>
+        <translation>Usalduskomplekt on imporditud.</translation>
+    </message>
+    <message>
+        <source>Enrollment window: open until %1</source>
+        <translation>Registreerimisaken: avatud kuni %1</translation>
+    </message>
+    <message>
+        <source>Enrollment window: closed</source>
+        <translation>Registreerimisaken: suletud</translation>
+    </message>
+    <message>
+        <source>Policy: %1</source>
+        <translation>Poliitika: %1</translation>
+    </message>
+    <message>
+        <source>Pending requests: %1</source>
+        <translation>Ootel taotlused: %1</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>Selle arvuti kell on varasem kui viimati väljastatud sertifikaat: sertifikaate ei väljastata enne, kui kell on parandatud.</translation>
+    </message>
+    <message>
+        <source>known</source>
+        <translation>tuntud</translation>
+    </message>
+    <message>
+        <source>unverified</source>
+        <translation>kontrollimata</translation>
+    </message>
+    <message>
+        <source>There are no enrollment requests.</source>
+        <translation>Registreerimistaotlusi pole.</translation>
+    </message>
+    <message>
+        <source>There are no pending enrollment requests.</source>
+        <translation>Ootel registreerimistaotlusi pole.</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Number</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Liik</translation>
+    </message>
+    <message>
+        <source>Identity</source>
+        <translation>Identiteet</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Väidetav nimi</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Sertifikaadi nimed</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Vanus</translation>
+    </message>
+    <message>
+        <source>Invalid request number &quot;%1&quot;.</source>
+        <translation>Kehtetu taotluse number &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Kehtetu IP-aadress &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Request %1 has been approved; the computer gets its certificate with its next attempt.</source>
+        <translation>Taotlus %1 on kinnitatud; arvuti saab oma sertifikaadi järgmisel katsel.</translation>
+    </message>
+    <message>
+        <source>an unknown computer</source>
+        <translation>tundmatu arvuti</translation>
+    </message>
+    <message>
+        <source>unknown address</source>
+        <translation>tundmatu aadress</translation>
+    </message>
+    <message numerus="yes">
+        <source>Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has a copy of the key of this computer, unless the computer lost the answer of a renewal.</source>
+        <translation>
+            <numerusform>Võimalik võtmevargus: hosti %1 sertifikaadi uuendamist prooviti asendatud sertifikaadi %2 võtmega (aadressilt %3, esimene %4, viimane %5, vähemalt %n katse). Tõenäoliselt on kellelgi teisel selle arvuti võtme koopia, välja arvatud juhul, kui arvuti kaotas uuendamise vastuse.</numerusform>
+            <numerusform>Võimalik võtmevargus: hosti %1 sertifikaadi uuendamist prooviti asendatud sertifikaadi %2 võtmega (aadressilt %3, esimene %4, viimane %5, vähemalt %n katset). Tõenäoliselt on kellelgi teisel selle arvuti võtme koopia, välja arvatud juhul, kui arvuti kaotas uuendamise vastuse.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.</source>
+        <translation>Kontrollige arvutit, seejärel tühistage selle sertifikaadid ja lähtestage host, et see registreeruks uue võtmega.</translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its current certificate %1 and reset the host so it enrolls with a new key.</source>
+        <translation>Kontrollige arvutit, seejärel tühistage selle praegune sertifikaat %1 ja lähtestage host, et see registreeruks uue võtmega.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation>
+            <numerusform>%n minut</numerusform>
+            <numerusform>%n minutit</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s)</source>
+        <translation>
+            <numerusform>%n tund</numerusform>
+            <numerusform>%n tundi</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n päev</numerusform>
+            <numerusform>%n päeva</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Auto (known computers get their certificates right away)</source>
+        <translation>Auto (tuntud arvutid saavad oma sertifikaadid kohe)</translation>
+    </message>
+    <message>
+        <source>Approve (every request waits for an administrator)</source>
+        <translation>Approve (iga taotlus ootab administraatorit)</translation>
+    </message>
+    <message>
+        <source>Closed (no new certificates, renewals continue)</source>
+        <translation>Closed (uusi sertifikaate ei väljastata, uuendamised jätkuvad)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
+        <translation>
+            <numerusform>Väljastamislogist eemaldati %n asendatud sertifikaat. Lisage need seerianumbrid käsitsi TLS/RevokedSerials hulka (leht Ühenduse turvalisus): %1</numerusform>
+            <numerusform>Väljastamislogist eemaldati %n asendatud sertifikaati. Lisage need seerianumbrid käsitsi TLS/RevokedSerials hulka (leht Ühenduse turvalisus): %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log.</source>
+        <translation>
+            <numerusform>Väljastamislogist eemaldati %n asendatud sertifikaat.</numerusform>
+            <numerusform>Väljastamislogist eemaldati %n asendatud sertifikaati.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
+        <translation>Need eemaldatud sertifikaadid on endiselt kehtivad: %1. Kui nende võtmed võivad olla võõrastes kätes, lisage need lehel Ühenduse turvalisus TLS/RevokedSerials hulka (neid pole enam väljastamislogis, seega --revoke-unexpired ei saa seda enam teha) või tühistage arvuti.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints sisaldab kinnistusi nendele nimedele: %1. Tühistamine ei mõjuta iseallkirjastatud võtme kinnistust: eemaldage või asendage need kinnistused (veyon-cli tls pins remove &lt;NIMI&gt;) ja levitage konfiguratsiooni.</translation>
+    </message>
+    <message>
+        <source>Revoked: %1</source>
+        <translation>Tühistatud: %1</translation>
+    </message>
+    <message>
+        <source>TLS/RevokedSerials has been updated. Distribute the configuration to all computers (e.g. export and import it, or GPO), so that they reject the revoked certificates.</source>
+        <translation>TLS/RevokedSerials on uuendatud. Levitage konfiguratsiooni kõigisse arvutitesse (nt eksportige ja importige see või GPO kaudu), et need lükkaksid tühistatud sertifikaadid tagasi.</translation>
+    </message>
+    <message>
+        <source>Certificate authority for TLS connection security</source>
+        <translation>Sertifitseerimiskeskus TLS-ühenduse turvalisuse jaoks</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Käsud TLS-ühenduse turvalisuse jaoks</translation>
+    </message>
+</context>
+<context>
+    <name>PkiPlugin</name>
+    <message>
+        <source>Collect, list and remove pinned server keys (TLS/PinnedFingerprints)</source>
+        <translation>Kogu, loetle ja eemalda kinnistatud serverivõtmeid (TLS/PinnedFingerprints)</translation>
+    </message>
+    <message>
+        <source>Request this computer&apos;s certificate from the enrollment server now</source>
+        <translation>Taotle selle arvuti sertifikaati registreerimisserverilt kohe</translation>
+    </message>
+    <message>
+        <source>Show the certificates of a file</source>
+        <translation>Näita faili sertifikaate</translation>
+    </message>
+    <message>
+        <source>Print the key fingerprint (pin) of a certificate file</source>
+        <translation>Väljasta sertifikaadifaili võtme sõrmejälg (kinnistus)</translation>
+    </message>
+    <message>
+        <source>Check the connection security of this computer</source>
+        <translation>Kontrolli selle arvuti ühenduse turvalisust</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>Konfiguratsiooni kirjutamiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>Requests this computer&apos;s certificate from the enrollment server (TLS/Enrollment/Url) now instead of waiting for the Veyon Service; on the certificate authority it is issued directly. Exit codes: 0 certificate installed or request waiting for approval, 1 error (e.g. denied, enrollment window closed, invalid token), 3 insufficient privileges, 5 enrollment server not reachable.</source>
+        <translation>Taotleb selle arvuti sertifikaati registreerimisserverilt (TLS/Enrollment/Url) kohe, selle asemel et oodata Veyoni teenust; sertifitseerimiskeskuses väljastatakse see otse. Väljumiskoodid: 0 sertifikaat installitud või taotlus ootab kinnitust, 1 viga (nt tagasi lükatud, registreerimisaken suletud, kehtetu tõend), 3 ebapiisavad õigused, 5 registreerimisserver pole kättesaadav.</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>FAIL</translation>
+    </message>
+    <message>
+        <source>Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of each certificate in a PEM or DER file.</source>
+        <translation>Näitab PEM- või DER-faili iga sertifikaadi subjekti, väljastajat, seerianumbrit, kehtivust, nimesid, laiendatud võtmekasutust ja võtme sõrmejälge.</translation>
+    </message>
+    <message>
+        <source>Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER file, in the format of TLS/PinnedFingerprints.</source>
+        <translation>Väljastab PEM- või DER-faili esimese sertifikaadi võtme sõrmejälje (avaliku võtme SHA-256) TLS/PinnedFingerprints vormingus.</translation>
+    </message>
+    <message>
+        <source>Checks this computer&apos;s certificate, the TLS settings, the trust anchors and whether the own Veyon Server uses this computer&apos;s certificate. Without administrator privileges the host key can&apos;t be checked. Exit codes: 0 no errors (warnings possible), 1 errors.</source>
+        <translation>Kontrollib selle arvuti sertifikaati, TLS-seadeid, usaldusankruid ja seda, kas oma Veyon Server kasutab selle arvuti sertifikaati. Ilma administraatoriõigusteta ei saa hostivõtit kontrollida. Väljumiskoodid: 0 vigu pole (hoiatused võimalikud), 1 vead.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Palun määrake käsk abi kuvamiseks.</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>HOST</translation>
+    </message>
+    <message>
+        <source>LOCATION</source>
+        <translation>ASUKOHT</translation>
+    </message>
+    <message>
+        <source>FINGERPRINT</source>
+        <translation>SÕRMEJÄLG</translation>
+    </message>
+    <message>
+        <source>&quot;pins collect&quot; connects to the given computers (host names, addresses or locations of the configured directory) with TLS and shows the key of each computer&apos;s certificate and how it relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without pin) and/or --accept-changed (computers whose key differs from their pin). --accept-changed replaces a pin only if the key was reviewed beforehand and given with --expect, e.g. --expect pc01=sha256:… from an earlier run; --expect also applies to new pins, and nothing is written if a key differs from its expectation. Collect pins at a trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers sharing a name or a key are reported as conflict and never pinned. &quot;pins list&quot; shows the configured pins, &quot;pins remove&quot; removes all pins of a computer (this revokes its key), &quot;pins remove --invalid&quot; removes the entries that can&apos;t be parsed. Computers without TLS (Veyon 4.11, or TLS disabled on them) are listed as &quot;no TLS&quot;; Veyon Master doesn&apos;t connect to them unless TLS/ClientMode is &quot;Disabled&quot;. Computers without host key answer with a temporary key, which is never pinned. Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, 3 insufficient privileges, 5 no computer reachable. Computers that can&apos;t be reached while others can don&apos;t change the exit code; they are listed as unreachable.</source>
+        <translation>&quot;pins collect&quot; ühendub TLS-i kaudu antud arvutitega (hostinimed, aadressid või seadistatud kataloogi asukohad) ja näitab iga arvuti sertifikaadi võtit ning selle seost TLS/PinnedFingerprints-iga. Kinnistused kirjutatakse ainult suvandiga --accept-new (kinnistuseta arvutid) ja/või --accept-changed (arvutid, mille võti erineb nende kinnistusest). --accept-changed asendab kinnistuse ainult siis, kui võti vaadati eelnevalt üle ja anti suvandiga --expect, nt --expect pc01=sha256:… varasemast käivitusest; --expect kehtib ka uutele kinnistustele ja midagi ei kirjutata, kui võti erineb oodatust. Koguge kinnistusi usaldusväärsel hetkel, nt kohe pärast tõmmise paigaldamist: kes praegu vastab, seda usaldatakse edaspidi. Nime või võtit jagavad arvutid teatatakse olekuga &quot;conflict&quot; (konflikt) ja neid ei kinnistata kunagi. &quot;pins list&quot; näitab seadistatud kinnistusi, &quot;pins remove&quot; eemaldab kõik arvuti kinnistused (see tühistab selle võtme), &quot;pins remove --invalid&quot; eemaldab kirjed, mida ei saa parsida. TLS-ita arvutid (Veyon 4.11 või neis keelatud TLS) loetletakse kui &quot;no TLS&quot;; Veyon Master ei ühendu nendega, välja arvatud juhul, kui TLS/ClientMode on &quot;Disabled&quot;. Hostivõtmeta arvutid vastavad ajutise võtmega, mida ei kinnistata kunagi. Väljumiskoodid: 0 õnnestus, 1 viga (ka siis, kui arvutit, millele kehtib suvand --accept-*, ei kinnistatud, nt ilma --expect-ita või konflikti tõttu), 2 kehtetud argumendid, 3 ebapiisavad õigused, 5 ükski arvuti pole kättesaadav. Arvutid, mida ei saa kätte, kui teised on kättesaadavad, väljumiskoodi ei muuda; need loetletakse olekuga &quot;unreachable&quot; (kättesaamatu).</translation>
+    </message>
+    <message>
+        <source>Show the keys of all computers of a location</source>
+        <translation>Näita asukoha kõigi arvutite võtmeid</translation>
+    </message>
+    <message>
+        <source>Pin all new computers</source>
+        <translation>Kinnista kõik uued arvutid</translation>
+    </message>
+    <message>
+        <source>Accept the reviewed new key of a reinstalled computer</source>
+        <translation>Aktsepteeri uuesti installitud arvuti ülevaadatud uus võti</translation>
+    </message>
+    <message>
+        <source>Remove the pin of a computer</source>
+        <translation>Eemalda arvuti kinnistus</translation>
+    </message>
+    <message>
+        <source>Invalid expected key &quot;%1&quot;: use &lt;host&gt;=sha256:&lt;64 hex digits&gt;.</source>
+        <translation>Kehtetu oodatud võti &quot;%1&quot;: kasutage &lt;host&gt;=sha256:&lt;64 kuueteistkümnendnumbrit&gt;.</translation>
+    </message>
+    <message>
+        <source>Different keys expected for %1.</source>
+        <translation>Hostile %1 oodatakse erinevaid võtmeid.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Tundmatu suvand %1</translation>
+    </message>
+    <message>
+        <source>No computers found.</source>
+        <translation>Arvuteid ei leitud.</translation>
+    </message>
+    <message>
+        <source>No computer could be reached.</source>
+        <translation>Ühegi arvutiga ei saanud ühendust.</translation>
+    </message>
+    <message>
+        <source>The key of %1 (%2) is not the expected one.</source>
+        <translation>Hosti %1 võti (%2) ei ole oodatud võti.</translation>
+    </message>
+    <message>
+        <source>A key is expected for %1, but the computer is not among the given ones.</source>
+        <translation>Hostile %1 oodatakse võtit, kuid arvutit pole antud arvutite hulgas.</translation>
+    </message>
+    <message>
+        <source>No key of %1 was collected.</source>
+        <translation>Hosti %1 võtit ei kogutud.</translation>
+    </message>
+    <message>
+        <source>No pins written.</source>
+        <translation>Kinnistusi ei kirjutatud.</translation>
+    </message>
+    <message>
+        <source>Not replacing the pin of %1: review the new key and confirm it with --expect %2.</source>
+        <translation>Hosti %1 kinnistust ei asendata: vaadake uus võti üle ja kinnitage see suvandiga --expect %2.</translation>
+    </message>
+    <message>
+        <source>No pins written: confirm with --accept-new and/or --accept-changed.</source>
+        <translation>Kinnistusi ei kirjutatud: kinnitage suvandiga --accept-new ja/või --accept-changed.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) not pinned although requested, see above.</source>
+        <translation>
+            <numerusform>%n arvutit ei kinnistatud, kuigi seda nõuti, vt ülal.</numerusform>
+            <numerusform>%n arvutit ei kinnistatud, kuigi seda nõuti, vt ülal.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No pins to write.</source>
+        <translation>Kirjutatavaid kinnistusi pole.</translation>
+    </message>
+    <message>
+        <source>would pin %1</source>
+        <translation>kinnistataks %1</translation>
+    </message>
+    <message>
+        <source>pinning %1</source>
+        <translation>%1 kinnistamine</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Kehtetu arvuti nimi või aadress &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>There are no invalid pin entries.</source>
+        <translation>Kehtetuid kinnistuskirjeid pole.</translation>
+    </message>
+    <message>
+        <source>There is no pin for %1.</source>
+        <translation>Hostile %1 pole kinnistust.</translation>
+    </message>
+    <message>
+        <source>removing %1</source>
+        <translation>%1 eemaldamine</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Arvuti</translation>
+    </message>
+    <message>
+        <source>Directory name</source>
+        <translation>Nimi kataloogis</translation>
+    </message>
+    <message>
+        <source>Pin name</source>
+        <translation>Kinnistuse nimi</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Võtme sõrmejälg</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Sertifikaat</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Olek</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Üksikasjad</translation>
+    </message>
+    <message>
+        <source>Requesting this computer&apos;s certificate requires administrator privileges.</source>
+        <translation>Selle arvuti sertifikaadi taotlemiseks on vaja administraatoriõigusi.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: no enrollment address (TLS/Enrollment/Url) is configured or TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>See arvuti ei taotle sertifikaati: registreerimisaadressi (TLS/Enrollment/Url) pole seadistatud või TLS on sissetulevate ühenduste jaoks keelatud (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>State: %1</source>
+        <translation>Olek: %1</translation>
+    </message>
+    <message>
+        <source>Result: %1</source>
+        <translation>Tulemus: %1</translation>
+    </message>
+    <message>
+        <source>The installed certificate belongs to another computer (cloned or renamed). This computer requests a new one with a new key.</source>
+        <translation>Installitud sertifikaat kuulub teisele arvutile (kloonitud või ümber nimetatud). See arvuti taotleb uue võtmega uut sertifikaati.</translation>
+    </message>
+    <message>
+        <source>The request %1… waits for approval on the certificate authority.</source>
+        <translation>Taotlus %1… ootab sertifitseerimiskeskuses kinnitust.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate is installed.</source>
+        <translation>Selle arvuti sertifikaat on installitud.</translation>
+    </message>
+    <message>
+        <source>The enrollment server %1 is not reachable.</source>
+        <translation>Registreerimisserver %1 pole kättesaadav.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Faili %1 ei saanud lugeda: %2</translation>
+    </message>
+    <message>
+        <source>%1 is too large.</source>
+        <translation>%1 on liiga suur.</translation>
+    </message>
+    <message>
+        <source>%1 contains no valid certificate (PEM or DER).</source>
+        <translation>%1 ei sisalda kehtivat sertifikaati (PEM või DER).</translation>
+    </message>
+    <message>
+        <source>certificate authority</source>
+        <translation>sertifitseerimiskeskus</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>iseallkirjastatud</translation>
+    </message>
+    <message>
+        <source>Certificate %1 of %2</source>
+        <translation>Sertifikaat %1/%2</translation>
+    </message>
+    <message>
+        <source>Subject:</source>
+        <translation>Subjekt:</translation>
+    </message>
+    <message>
+        <source>Issuer:</source>
+        <translation>Väljastaja:</translation>
+    </message>
+    <message>
+        <source>Serial:</source>
+        <translation>Seerianumber:</translation>
+    </message>
+    <message>
+        <source>Valid:</source>
+        <translation>Kehtiv:</translation>
+    </message>
+    <message>
+        <source>Names:</source>
+        <translation>Nimed:</translation>
+    </message>
+    <message>
+        <source>Extended key usage:</source>
+        <translation>Laiendatud võtmekasutus:</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Võtme sõrmejälg:</translation>
+    </message>
+    <message>
+        <source>Kind:</source>
+        <translation>Liik:</translation>
+    </message>
+    <message>
+        <source>Enrollment: %1</source>
+        <translation>Registreerimine: %1</translation>
+    </message>
+    <message>
+        <source>Connection security (TLS) settings and commands</source>
+        <translation>Ühenduse turvalisuse (TLS) seaded ja käsud</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Käsud TLS-ühenduse turvalisuse jaoks</translation>
     </message>
 </context>
 <context>
@@ -3763,6 +7183,10 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     <message>
         <source>Show table with details of all installed plugins</source>
         <translation>Kuva tabel kõigi installitud pistikprogrammide üksikasjadega</translation>
+    </message>
+    <message>
+        <source>Revert changes of the system state made by plugins at runtime (e.g. before uninstalling)</source>
+        <translation>Võta tagasi pistikprogrammide käitusajal tehtud süsteemioleku muudatused (nt enne desinstallimist)</translation>
     </message>
     <message>
         <source>Name</source>
@@ -3779,6 +7203,14 @@ Failist arranžeeringu laadimiseks või praeguse arranžeeringu faili salvestami
     <message>
         <source>UID</source>
         <translation>UID</translation>
+    </message>
+    <message>
+        <source>Reverted runtime state of plugin &quot;%1&quot;</source>
+        <translation>Pistikprogrammi &quot;%1&quot; käitusaja muudatused võeti tagasi</translation>
+    </message>
+    <message>
+        <source>Failed to revert runtime state of plugin &quot;%1&quot;</source>
+        <translation>Pistikprogrammi &quot;%1&quot; käitusaja muudatuste tagasivõtmine nurjus</translation>
     </message>
     <message>
         <source>Plugin-related CLI operations</source>
@@ -3923,7 +7355,7 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     </message>
     <message>
         <source>Remote control</source>
-        <translation>Kaugjuurdepääs</translation>
+        <translation>Kaugjuhtimine</translation>
     </message>
     <message>
         <source>Open a remote control window for a computer.</source>
@@ -3954,11 +7386,11 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     <name>RemoteAccessWidget</name>
     <message>
         <source>%1 - Veyon Remote Access</source>
-        <translation type="unfinished"/>
+        <translation>%1 - Veyoni kaugjuurdepääs</translation>
     </message>
     <message>
         <source>%1 - %2 - Veyon Remote Access</source>
-        <translation type="unfinished"/>
+        <translation>%1 - %2 - Veyoni kaugjuurdepääs</translation>
     </message>
 </context>
 <context>
@@ -3969,7 +7401,7 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     </message>
     <message>
         <source>Remote control</source>
-        <translation>Kaugjuurdepääs</translation>
+        <translation>Kaugjuhtimine</translation>
     </message>
     <message>
         <source>Select screen</source>
@@ -4029,7 +7461,7 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     </message>
     <message>
         <source>Connected.</source>
-        <translation>Ühendatud</translation>
+        <translation>Ühendatud.</translation>
     </message>
     <message>
         <source>Connecting...</source>
@@ -4041,6 +7473,25 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     </message>
 </context>
 <context>
+    <name>RemoteObjectDirectory</name>
+    <message>
+        <source>Connecting to directory service…</source>
+        <translation>Ühendumine kataloogiteenusega…</translation>
+    </message>
+    <message>
+        <source>invalid reply</source>
+        <translation>kehtetu vastus</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>tundmatu viga</translation>
+    </message>
+    <message>
+        <source>Directory not available: %1</source>
+        <translation>Kataloog pole saadaval: %1</translation>
+    </message>
+</context>
+<context>
     <name>ScreenLockFeaturePlugin</name>
     <message>
         <source>Lock</source>
@@ -4048,7 +7499,7 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     </message>
     <message>
         <source>Unlock</source>
-        <translation>Lukusta lahti</translation>
+        <translation>Ava lukust</translation>
     </message>
     <message>
         <source>To reclaim all user&apos;s full attention you can lock their computers using this button. In this mode all input devices are locked and the screens are blacked.</source>
@@ -4153,34 +7604,152 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     </message>
 </context>
 <context>
+    <name>SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Muuda…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eemalda</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>pole määratud</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>turvaliselt salvestatud</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>pärandväärtus, migreeritakse</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>vajab administraatoriõigusi</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>salvestatud, kuid pole loetav</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>pole saadaval</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Muuda saladust</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Väärtused ei ühti.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Uus väärtus:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Kinnitus:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Eemalda saladus</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Kas soovite tõesti salvestatud saladuse eemaldada? See eemaldatakse konfiguratsiooni rakendamisel.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>muudetud, salvestatakse rakendamisel turvaliselt</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>eemaldatakse rakendamisel</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Vaja on administraatoriõigusi</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>See saladusatribuut pole oma saladusvõtmega registreeritud. Üksikasjad leiate logifailist.</translation>
+    </message>
+</context>
+<context>
+    <name>SecretInputOutput</name>
+    <message>
+        <source>Could not read the input.</source>
+        <translation>Sisendit ei saanud lugeda.</translation>
+    </message>
+    <message>
+        <source>No value given.</source>
+        <translation>Väärtust pole antud.</translation>
+    </message>
+    <message>
+        <source>Repeat: </source>
+        <translation>Korrake: </translation>
+    </message>
+    <message>
+        <source>The entered values do not match.</source>
+        <translation>Sisestatud väärtused ei ühti.</translation>
+    </message>
+    <message>
+        <source>Passphrase: </source>
+        <translation>Paroolifraas: </translation>
+    </message>
+    <message>
+        <source>Could not open the passphrase file.</source>
+        <translation>Paroolifraasi faili ei saanud avada.</translation>
+    </message>
+    <message>
+        <source>The passphrase file must belong to you and must be accessible by its owner only (e.g. chmod 600).</source>
+        <translation>Paroolifraasi fail peab kuuluma teile ja sellele peab juurdepääs olema ainult selle omanikul (nt chmod 600).</translation>
+    </message>
+    <message>
+        <source>Could not read the passphrase file.</source>
+        <translation>Paroolifraasi faili ei saanud lugeda.</translation>
+    </message>
+    <message>
+        <source>The passphrase must have at least %1 characters.</source>
+        <translation>Paroolifraas peab sisaldama vähemalt %1 märki.</translation>
+    </message>
+</context>
+<context>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
-        <translation type="unfinished"/>
+        <translation>Nõutud autentimismeetod pole saadaval</translation>
     </message>
     <message>
         <source>Access allowed by rule &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Juurdepääs lubati reegliga &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Access denied by rule &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Juurdepääs keelati reegliga &quot;%1&quot;</translation>
     </message>
     <message>
         <source>No rule allowed access</source>
-        <translation type="unfinished"/>
+        <translation>Ükski reegel ei lubanud juurdepääsu</translation>
     </message>
     <message>
         <source>Accessing user not member of an authorized user group</source>
-        <translation type="unfinished"/>
+        <translation>Juurdepääsev kasutaja pole ühegi volitatud kasutajagrupi liige</translation>
+    </message>
+    <message>
+        <source>Directory for access control not available</source>
+        <translation>Juurdepääsu juhtimise kataloog pole saadaval</translation>
     </message>
     <message>
         <source>User has denied access</source>
-        <translation type="unfinished"/>
+        <translation>Kasutaja keelas juurdepääsu</translation>
     </message>
     <message>
         <source>User confirmed access</source>
-        <translation type="unfinished"/>
+        <translation>Kasutaja kinnitas juurdepääsu</translation>
     </message>
 </context>
 <context>
@@ -4199,11 +7768,11 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation type="unfinished"/>
+        <translation>Maksimaalne samaaegsete serveriühenduste arv</translation>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
-        <translation type="unfinished"/>
+        <translation>Piirab samaaegseid kaugühendusi, et kaitsta serverit ressursside ammendumise eest.</translation>
     </message>
     <message>
         <source>Hide tray icon</source>
@@ -4244,6 +7813,14 @@ Typically this is required to support terminal servers.</source>
 Tavaliselt on see vajalik terminaliserverite toetamiseks.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Sisestage seansi kasutaja kontekstis loetava registriväärtuse täielik tee.
+
+Näide: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Aktiivne seansirežiim (ühe serveri eksemplar aktiivse kohaliku või kaugseansi jaoks)</translation>
     </message>
@@ -4276,6 +7853,14 @@ Tavaliselt on see vajalik terminaliserverite toetamiseks.</translation>
         <translation>Demo server</translation>
     </message>
     <message>
+        <source>Enrollment (certificate authority)</source>
+        <translation>Registreerimine (sertifitseerimiskeskus)</translation>
+    </message>
+    <message>
+        <source>Port of the enrollment server, which issues certificates on the computer with the certificate authority (see Connection security)</source>
+        <translation>Sertifitseerimiskeskusega arvutis sertifikaate väljastava registreerimisserveri port (vt Ühenduse turvalisus)</translation>
+    </message>
+    <message>
         <source>Miscellaneous settings</source>
         <translation>Mitmesugused seaded</translation>
     </message>
@@ -4305,7 +7890,7 @@ Tavaliselt on see vajalik terminaliserverite toetamiseks.</translation>
     </message>
     <message>
         <source>All settings were saved successfully. In order to take effect the Veyon service needs to be restarted. Restart it now?</source>
-        <translation type="unfinished"/>
+        <translation>Kõik seaded salvestati edukalt. Jõustumiseks tuleb Veyoni teenus taaskäivitada. Kas taaskäivitada see kohe?</translation>
     </message>
     <message>
         <source>Running</source>
@@ -4325,23 +7910,15 @@ Tavaliselt on see vajalik terminaliserverite toetamiseks.</translation>
     </message>
     <message>
         <source>Value of an environment variable</source>
-        <translation type="unfinished"/>
+        <translation>Keskkonnamuutuja väärtus</translation>
     </message>
     <message>
         <source>Value of a registry key</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Soovi korral sisestage fikseeritud regulaaravaldis, et eraldada osa arvuti nimest ja kasutada seda arvuti kuvanimena.
-
-Näide: [^-]*-(PC[0-9]*)</translation>
+        <translation>Registrivõtme väärtus</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
-        <translation type="unfinished"/>
+        <translation>Lubage, kui praegu aktiivse seansi jaoks tuleb käivitada üks Veyon Serveri eksemplar, olenemata sellest, kas seanss on kohalik või kaugseanss.</translation>
     </message>
     <message>
         <source>Environment variable name</source>
@@ -4349,34 +7926,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation type="unfinished"/>
-    </message>
-</context>
-<context>
-    <name>ServiceController</name>
-    <message>
-        <source>Service control</source>
-        <translation>Teenuse juhtimine</translation>
-    </message>
-    <message>
-        <source>Starting %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Stopping %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Restarting %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Registering %1</source>
-        <translation type="unfinished"/>
-    </message>
-    <message>
-        <source>Unregistering %1</source>
-        <translation type="unfinished"/>
+        <translation>Registrivõtme nimi</translation>
     </message>
 </context>
 <context>
@@ -4395,7 +7945,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Stop Veyon Service</source>
-        <translation>Peatan Veyoni teenuse</translation>
+        <translation>Peata Veyoni teenus</translation>
     </message>
     <message>
         <source>Restart Veyon Service</source>
@@ -4403,7 +7953,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Query status of Veyon Service</source>
-        <translation>Veyoni teenuse päringu olek</translation>
+        <translation>Päri Veyoni teenuse olekut</translation>
     </message>
     <message>
         <source>Service is running</source>
@@ -4420,6 +7970,33 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Commands for configuring and controlling Veyon Service</source>
         <translation>Käsud Veyon Service&apos;i konfigureerimiseks ja juhtimiseks</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceController</name>
+    <message>
+        <source>Service control</source>
+        <translation>Teenuse juhtimine</translation>
+    </message>
+    <message>
+        <source>Starting %1</source>
+        <translation>%1 käivitamine</translation>
+    </message>
+    <message>
+        <source>Stopping %1</source>
+        <translation>%1 peatamine</translation>
+    </message>
+    <message>
+        <source>Restarting %1</source>
+        <translation>%1 taaskäivitamine</translation>
+    </message>
+    <message>
+        <source>Registering %1</source>
+        <translation>%1 registreerimine</translation>
+    </message>
+    <message>
+        <source>Unregistering %1</source>
+        <translation>%1 registreerimise tühistamine</translation>
     </message>
 </context>
 <context>
@@ -4461,11 +8038,11 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>View in separate window</source>
-        <translation type="unfinished"/>
+        <translation>Vaata eraldi aknas</translation>
     </message>
     <message>
         <source>Veyon Master – Slideshow</source>
-        <translation type="unfinished"/>
+        <translation>Veyon Master – slaidiseanss</translation>
     </message>
 </context>
 <context>
@@ -4567,11 +8144,11 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Title:</source>
-        <translation type="unfinished"/>
+        <translation>Pealkiri:</translation>
     </message>
     <message>
         <source>Optional custom title for the message window</source>
-        <translation type="unfinished"/>
+        <translation>Sõnumiakna valikuline kohandatud pealkiri</translation>
     </message>
     <message>
         <source>Message from teacher</source>
@@ -4579,7 +8156,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Message from %1</source>
-        <translation type="unfinished"/>
+        <translation>Sõnum saatjalt %1</translation>
     </message>
 </context>
 <context>
@@ -4602,10 +8179,580 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
+    <name>TlsError</name>
+    <message>
+        <source>certificate expired</source>
+        <translation>sertifikaat aegunud</translation>
+    </message>
+    <message>
+        <source>certificate not yet valid</source>
+        <translation>sertifikaat pole veel kehtiv</translation>
+    </message>
+    <message>
+        <source>system clock differs from the clock of the peer</source>
+        <translation>süsteemi kell erineb partneri kellast</translation>
+    </message>
+    <message>
+        <source>system clock differs by %1 min from peer</source>
+        <translation>süsteemi kell erineb partneri omast %1 min võrra</translation>
+    </message>
+    <message>
+        <source>certificate does not match the computer name or address</source>
+        <translation>sertifikaat ei vasta arvuti nimele ega aadressile</translation>
+    </message>
+    <message>
+        <source>certificate not issued by a trusted certificate authority</source>
+        <translation>sertifikaat pole väljastatud usaldusväärse sertifitseerimiskeskuse poolt</translation>
+    </message>
+    <message>
+        <source>certificate revoked</source>
+        <translation>sertifikaat tühistatud</translation>
+    </message>
+    <message>
+        <source>server key does not match the pinned fingerprint</source>
+        <translation>serveri võti ei vasta kinnistatud sõrmejäljele</translation>
+    </message>
+    <message>
+        <source>TLS handshake failed</source>
+        <translation>TLS-kätlus nurjus</translation>
+    </message>
+    <message>
+        <source>the computer does not support encrypted connections (Veyon older than 4.12, or encryption disabled on it)</source>
+        <translation>arvuti ei toeta krüptitud ühendusi (Veyon vanem kui 4.12 või krüptimine selles keelatud)</translation>
+    </message>
+    <message>
+        <source>possible downgrade attack</source>
+        <translation>võimalik versiooni alandamise rünnak</translation>
+    </message>
+    <message>
+        <source>credentials not sent: server identity not verified</source>
+        <translation>mandaate ei saadetud: serveri identiteet pole kontrollitud</translation>
+    </message>
+    <message>
+        <source>the Veyon Server on this computer answered without its host key although this computer has a host certificate - it did not get the host key (key missing or not matching, Veyon Service not reachable, or certificate enrolled while it was running; restart Veyon Service) or another program uses its port</source>
+        <translation>selle arvuti Veyon Server vastas ilma hostivõtmeta, kuigi sellel arvutil on hostisertifikaat - see ei saanud hostivõtit (võti puudub või ei sobi, Veyoni teenus pole kättesaadav või sertifikaat registreeriti selle töötamise ajal; taaskäivitage Veyoni teenus) või kasutab selle porti mõni teine programm</translation>
+    </message>
+</context>
+<context>
+    <name>TlsPinCollector</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>kehtetu hostinimi</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>katkestatud</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>Sokli toimingu ajalõpp</translation>
+    </message>
+    <message>
+        <source>invalid peer certificate</source>
+        <translation>kehtetu partneri sertifikaat</translation>
+    </message>
+    <message>
+        <source>temporary key (the computer has no host key)</source>
+        <translation>ajutine võti (arvutil pole hostivõtit)</translation>
+    </message>
+    <message>
+        <source>CA certificate</source>
+        <translation>CA sertifikaat</translation>
+    </message>
+    <message>
+        <source>unsupported critical extension</source>
+        <translation>toetamata kriitiline laiendus</translation>
+    </message>
+    <message>
+        <source>no name to bind the pin to</source>
+        <translation>pole nime, millega kinnistust siduda</translation>
+    </message>
+    <message>
+        <source>give the computer name explicitly to pin it</source>
+        <translation>selle kinnistamiseks andke arvuti nimi selgesõnaliselt</translation>
+    </message>
+    <message>
+        <source>certificate is not issued for %1</source>
+        <translation>sertifikaat pole väljastatud hostile %1</translation>
+    </message>
+    <message>
+        <source>temporary key, but a key is pinned for %1 (host key lost, or another computer answers) - refused by Veyon Master</source>
+        <translation>ajutine võti, kuid hostile %1 on võti kinnistatud (hostivõti kadunud või vastab teine arvuti) - Veyon Master lükkab tagasi</translation>
+    </message>
+    <message>
+        <source>several keys for %1</source>
+        <translation>hostil %1 on mitu võtit</translation>
+    </message>
+    <message>
+        <source>the same key on several computers (cloned image?)</source>
+        <translation>sama võti mitmes arvutis (kloonitud tõmmis?)</translation>
+    </message>
+    <message>
+        <source>the key is already pinned for %1</source>
+        <translation>võti on juba kinnistatud hostile %1</translation>
+    </message>
+</context>
+<context>
+    <name>TlsVerificationProbe</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>kehtetu hostinimi</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>katkestatud</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>Sokli toimingu ajalõpp</translation>
+    </message>
+    <message>
+        <source>The TLS handshake did not complete in time.</source>
+        <translation>TLS-kätlus ei lõppenud õigeaegselt.</translation>
+    </message>
+    <message>
+        <source>verified</source>
+        <translation>kontrollitud</translation>
+    </message>
+    <message>
+        <source>not verified</source>
+        <translation>kontrollimata</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>TLS puudub</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>kättesaamatu</translation>
+    </message>
+    <message>
+        <source>timed out</source>
+        <translation>ajalõpp</translation>
+    </message>
+</context>
+<context>
+    <name>TransportStateInfo</name>
+    <message>
+        <source>encrypted, identity verified</source>
+        <translation>krüptitud, identiteet kontrollitud</translation>
+    </message>
+    <message>
+        <source>encrypted, identity not verified</source>
+        <translation>krüptitud, identiteet kontrollimata</translation>
+    </message>
+    <message>
+        <source>encrypted with a temporary key, identity not verifiable</source>
+        <translation>krüptitud ajutise võtmega, identiteeti ei saa kontrollida</translation>
+    </message>
+    <message>
+        <source>unencrypted</source>
+        <translation>krüptimata</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>nurjus</translation>
+    </message>
+    <message>
+        <source>Connection: %1</source>
+        <translation>Ühendus: %1</translation>
+    </message>
+    <message>
+        <source>Workaround until the update: TLS/ClientMode &quot;Disabled&quot; in the configuration of Veyon Master (unencrypted connections to all computers)</source>
+        <translation>Ajutine lahendus kuni uuenduseni: TLS/ClientMode &quot;Disabled&quot; Veyon Masteri konfiguratsioonis (krüptimata ühendused kõigi arvutitega)</translation>
+    </message>
+    <message>
+        <source>Password not sent: identity of this computer not verified</source>
+        <translation>Parooli ei saadetud: selle arvuti identiteet pole kontrollitud</translation>
+    </message>
+    <message>
+        <source>No encrypted connection – update Veyon on this computer to 4.12</source>
+        <translation>Krüptitud ühendus puudub – uuendage selle arvuti Veyon versioonile 4.12</translation>
+    </message>
+    <message>
+        <source>Security problem – please contact your administrator</source>
+        <translation>Turvaprobleem – palun võtke ühendust oma administraatoriga</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer is not running or not reachable. Please start Veyon Service. Until then the directory service and the demo are not available.</source>
+        <translation>Selle arvuti Veyon Server ei tööta või pole kättesaadav. Palun käivitage Veyoni teenus. Seni pole kataloogiteenus ja demo saadaval.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer did not accept the authentication. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>Selle arvuti Veyon Server ei aktsepteerinud autentimist. Kuni see on parandatud, pole kataloogiteenus ja demo saadaval.</translation>
+    </message>
+    <message>
+        <source>Access to the Veyon Server on this computer was denied by the access control rules. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>Juurdepääsu juhtimise reeglid keelasid juurdepääsu selle arvuti Veyon Serverile. Kuni see on parandatud, pole kataloogiteenus ja demo saadaval.</translation>
+    </message>
+    <message>
+        <source>%1 (%2). Until this is fixed the directory service and the demo are not available.</source>
+        <translation>%1 (%2). Kuni see on parandatud, pole kataloogiteenus ja demo saadaval.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) without verified identity</source>
+        <translation>
+            <numerusform>%n arvuti kontrollimata identiteediga</numerusform>
+            <numerusform>%n arvutit kontrollimata identiteediga</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>status bar: joins the counts of computers (without verified identity, refusing logon passwords, without encryption support)</comment>
+        <translation>%1, %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n refuse logon passwords</source>
+        <translation>
+            <numerusform>%n keeldub sisselogimisparoolidest</numerusform>
+            <numerusform>%n keeldub sisselogimisparoolidest</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n without encryption support</source>
+        <translation>
+            <numerusform>%n ilma krüptimise toeta</numerusform>
+            <numerusform>%n ilma krüptimise toeta</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The TLS (OpenSSL) libraries are not available, so Veyon Master can&apos;t connect to any computer. Please check the installation of Veyon or set TLS/ClientMode to &quot;Disabled&quot; (not recommended).</source>
+        <translation>TLS-i (OpenSSL) teegid pole saadaval, seega ei saa Veyon Master ühegi arvutiga ühendust luua. Palun kontrollige Veyoni paigaldust või määrake TLS/ClientMode väärtuseks &quot;Disabled&quot; (pole soovitatav).</translation>
+    </message>
+</context>
+<context>
+    <name>TransportSummaryButton</name>
+    <message>
+        <source>Show only computers without verified identity</source>
+        <translation>Näita ainult kontrollimata identiteediga arvuteid</translation>
+    </message>
+</context>
+<context>
+    <name>TrustSetupWizard</name>
+    <message>
+        <source>Scope</source>
+        <translation>Ulatus</translation>
+    </message>
+    <message>
+        <source>Which computers should trust this certificate authority?</source>
+        <translation>Millised arvutid peaksid seda sertifitseerimiskeskust usaldama?</translation>
+    </message>
+    <message>
+        <source>One class / room</source>
+        <translation>Üks klass / ruum</translation>
+    </message>
+    <message>
+        <source>Any number of teacher computers can use the certificate authority of one room.</source>
+        <translation>Ühe ruumi sertifitseerimiskeskust võib kasutada suvaline arv õpetajaarvuteid.</translation>
+    </message>
+    <message>
+        <source>Whole school</source>
+        <translation>Kogu kool</translation>
+    </message>
+    <message>
+        <source>One certificate authority for all rooms; a dedicated administrator computer is recommended.</source>
+        <translation>Üks sertifitseerimiskeskus kõigi ruumide jaoks; soovitatav on eraldi administraatoriarvuti.</translation>
+    </message>
+    <message>
+        <source>Several schools (authority)</source>
+        <translation>Mitu kooli (koolipidaja)</translation>
+    </message>
+    <message>
+        <source>Set up the certificate authority on a dedicated administrator computer that is backed up and reachable from all schools.</source>
+        <translation>Seadistage sertifitseerimiskeskus eraldi administraatoriarvutis, mida varundatakse ja mis on kõigist koolidest kättesaadav.</translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation>Organisatsioon</translation>
+    </message>
+    <message>
+        <source>CA name</source>
+        <translation>CA nimi</translation>
+    </message>
+    <message>
+        <source>Certificate name: Veyon CA %1</source>
+        <translation>Sertifikaadi nimi: Veyon CA %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Sertifitseerimiskeskus selles arvutis</translation>
+    </message>
+    <message>
+        <source>This computer will issue certificates. The other computers request them from the enrollment address.</source>
+        <translation>See arvuti hakkab sertifikaate väljastama. Teised arvutid taotlevad neid registreerimisaadressilt.</translation>
+    </message>
+    <message>
+        <source>Computer name</source>
+        <translation>Arvuti nimi</translation>
+    </message>
+    <message>
+        <source>Addresses</source>
+        <translation>Aadressid</translation>
+    </message>
+    <message>
+        <source>Enrollment address</source>
+        <translation>Registreerimisaadress</translation>
+    </message>
+    <message>
+        <source>The Windows firewall exception of the Veyon Service is added for the enrollment port when the settings are saved.</source>
+        <translation>Seadete salvestamisel lisatakse registreerimispordi jaoks Veyoni teenuse Windowsi tulemüüri erand.</translation>
+    </message>
+    <message>
+        <source>Allow incoming connections to TCP port %1 (enrollment) in the firewall of this computer.</source>
+        <translation>Lubage selle arvuti tulemüüris sissetulevad ühendused TCP-porti %1 (registreerimine).</translation>
+    </message>
+    <message>
+        <source>Create backup</source>
+        <translation>Loo varukoopia</translation>
+    </message>
+    <message>
+        <source>I have stored the backup and the passphrase in a safe place</source>
+        <translation>Olen varukoopia ja paroolifraasi turvalisse kohta salvestanud</translation>
+    </message>
+    <message>
+        <source>Backup of the CA key</source>
+        <translation>CA võtme varukoopia</translation>
+    </message>
+    <message>
+        <source>Without the backup a lost or reinstalled computer means setting up trust again on all computers. The key is created now and stored only after the backup has been verified.</source>
+        <translation>Ilma varukoopiata tähendab kaotatud või uuesti installitud arvuti usalduse uuesti seadistamist kõigis arvutites. Võti luuakse nüüd ja salvestatakse alles pärast varukoopia kontrollimist.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Sirvi…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>Varukoopia fail</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>CA võtme varukoopiad (*.json);;Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>The file is on the system drive of this computer. Copy it to a USB stick or another computer afterwards.</source>
+        <translation>Fail asub selle arvuti süsteemikettal. Kopeerige see hiljem USB-pulgale või teise arvutisse.</translation>
+    </message>
+    <message>
+        <source>The key could not be created: %1</source>
+        <translation>Võtit ei saanud luua: %1</translation>
+    </message>
+    <message>
+        <source>The file %1 exists. Replace it?</source>
+        <translation>Fail %1 on olemas. Kas asendada see?</translation>
+    </message>
+    <message>
+        <source>Backup verified ✓</source>
+        <translation>Varukoopia kontrollitud ✓</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Registreerimine</translation>
+    </message>
+    <message>
+        <source>How computers get their certificates.</source>
+        <translation>Kuidas arvutid oma sertifikaadid saavad.</translation>
+    </message>
+    <message>
+        <source>Auto – computers known from the directory or DNS get their certificates right away</source>
+        <translation>Automaatne – kataloogist või DNS-ist tuntud arvutid saavad oma sertifikaadid kohe</translation>
+    </message>
+    <message>
+        <source>Approve – every request waits for an administrator</source>
+        <translation>Kinnitamine – iga taotlus ootab administraatorit</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> tundi</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Täpsem</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> päeva</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>Aktsepteeri mDNS-nimesid (.local)</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Aktsepteeri pöörd-DNS-nimesid</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>Nendele päringutele saab vastata iga kohtvõrgu seade. Kasutage poliitikat Kinnitamine.</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Sertifikaadi kehtivus</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Uuendamine enne aegumist</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window for</source>
+        <translation>Ava registreerimisaken kestusega</translation>
+    </message>
+    <message>
+        <source>Computers can request certificates while the window is open. Renewals work at any time.</source>
+        <translation>Arvutid saavad sertifikaate taotleda, kuni aken on avatud. Uuendamine toimib igal ajal.</translation>
+    </message>
+    <message>
+        <source>Rollout</source>
+        <translation>Kasutuselevõtt</translation>
+    </message>
+    <message>
+        <source>Introduce connection security without disrupting lessons.</source>
+        <translation>Võtke ühenduse turvalisus kasutusele tunde segamata.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Loo</translation>
+    </message>
+    <message>
+        <source>Recommended: accept TLS and unencrypted connections (Optional) and connect with TLS (default)</source>
+        <translation>Soovitatav: aktsepteeri TLS- ja krüptimata ühendusi (Valikuline) ja ühendu TLS-iga (vaikimisi)</translation>
+    </message>
+    <message>
+        <source>Keep the current settings</source>
+        <translation>Säilita praegused seaded</translation>
+    </message>
+    <message>
+        <source>Now the computers request their certificates while all connections keep working. Once all computers are enrolled, use &quot;Harden (require verified TLS)…&quot; on the Settings tab.</source>
+        <translation>Nüüd taotlevad arvutid oma sertifikaate, samal ajal kui kõik ühendused jätkavad töötamist. Kui kõik arvutid on registreeritud, kasutage vahekaardil Seaded nuppu &quot;Karmista (nõua kontrollitud TLS-i)…&quot;.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Proovi uuesti</translation>
+    </message>
+    <message>
+        <source>The certificate authority is stored and the settings are saved.</source>
+        <translation>Sertifitseerimiskeskus on salvestatud ja seaded on salvestatud.</translation>
+    </message>
+    <message>
+        <source>Store the certificate authority</source>
+        <translation>Salvesta sertifitseerimiskeskus</translation>
+    </message>
+    <message>
+        <source>Issue the certificate of this computer</source>
+        <translation>Väljasta selle arvuti sertifikaat</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window</source>
+        <translation>Ava registreerimisaken</translation>
+    </message>
+    <message>
+        <source>Save the settings</source>
+        <translation>Salvesta seaded</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been set up.</source>
+        <translation>Sertifitseerimiskeskus on seadistatud.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but a step failed. Fix the cause and retry; the certificate authority and its backup stay valid.</source>
+        <translation>Sertifitseerimiskeskus on salvestatud, kuid üks samm nurjus. Kõrvaldage põhjus ja proovige uuesti; sertifitseerimiskeskus ja selle varukoopia jäävad kehtima.</translation>
+    </message>
+    <message>
+        <source>The certificate authority could not be stored. Nothing has been changed.</source>
+        <translation>Sertifitseerimiskeskust ei saanud salvestada. Midagi ei muudetud.</translation>
+    </message>
+    <message>
+        <source>Distribute</source>
+        <translation>Levitamine</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on all Veyon computers.</source>
+        <translation>Importige usalduskomplekt kõigis Veyoni arvutites.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Ekspordi usalduskomplekt…</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on the other computers in one of these ways:
+• Veyon Configurator: Connection security → Status → Import trust bundle…
+• veyon-cli tls bundle import &lt;file&gt;
+• your software distribution or group policy (installer option /TrustBundle=)
+
+The bundle contains the enrollment token: distribute it through a channel students can&apos;t read, like a password.
+
+Start with the controlled computers and update the teacher computers (Veyon Master) last: logon passwords are then only sent to verified computers.
+
+Enrolled computers need no further steps; they renew their certificates automatically.</source>
+        <translation>Importige usalduskomplekt teistes arvutites ühel järgmistest viisidest:
+• Veyoni konfiguraator: Ühenduse turvalisus → Olek → Impordi usalduskomplekt…
+• veyon-cli tls bundle import &lt;file&gt;
+• teie tarkvara levitamise süsteem või grupipoliitika (paigaldusprogrammi suvand /TrustBundle=)
+
+Komplekt sisaldab registreerimistõendit: levitage seda kanali kaudu, mida õpilased lugeda ei saa, nagu parooli.
+
+Alustage juhitavatest arvutitest ja uuendage õpetajaarvutid (Veyon Master) viimasena: siis saadetakse sisselogimisparoolid ainult kontrollitud arvutitele.
+
+Registreeritud arvutid ei vaja täiendavaid samme; nad uuendavad oma sertifikaate automaatselt.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Ekspordi usalduskomplekt</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Usalduskomplektid (*.json);;Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>Kirjutatud: %1</translation>
+    </message>
+    <message>
+        <source>No trust bundle has been exported. You can export it later on the tab &quot;Certificate authority&quot;. Finish anyway?</source>
+        <translation>Ühtegi usalduskomplekti pole eksporditud. Saate selle hiljem eksportida vahekaardil &quot;Sertifitseerimiskeskus&quot;. Kas lõpetada siiski?</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Seadista klassiruumi usaldus</translation>
+    </message>
+    <message>
+        <source>The enrollment address must have the form https://&lt;host name&gt;:&lt;port&gt;.</source>
+        <translation>Registreerimisaadress peab olema kujul https://&lt;hostinimi&gt;:&lt;port&gt;.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer contains no IP addresses: the other computers can&apos;t verify the enrollment server at an IP address. Use the DNS name of this computer.</source>
+        <translation>Selle arvuti sertifikaat ei sisalda IP-aadresse: teised arvutid ei saa registreerimisserverit IP-aadressil kontrollida. Kasutage selle arvuti DNS-nime.</translation>
+    </message>
+    <message>
+        <source>Names ending in .local are resolved by mDNS, which any device on the local network can answer. Use a DNS name if possible.</source>
+        <translation>Nimed, mis lõpevad .local-iga, lahendatakse mDNS-i kaudu, millele saab vastata iga kohtvõrgu seade. Võimaluse korral kasutage DNS-nime.</translation>
+    </message>
+    <message>
+        <source>A name without domain only works if all computers resolve it (e.g. same DNS search domain). Use the full DNS name if possible.</source>
+        <translation>Domeenita nimi toimib ainult siis, kui kõik arvutid selle lahendavad (nt sama DNS-otsingudomeen). Võimaluse korral kasutage täielikku DNS-nime.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but the setup isn&apos;t complete. You can finish it later (veyon-cli tls). Close the wizard anyway?</source>
+        <translation>Sertifitseerimiskeskus on salvestatud, kuid seadistamine pole lõpetatud. Saate selle hiljem lõpule viia (veyon-cli tls). Kas sulgeda viisard siiski?</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already, with another key than the one of the backup.</source>
+        <translation>See arvuti on juba sertifitseerimiskeskus, kuid teise võtmega kui varukoopias.</translation>
+    </message>
+    <message>
+        <source>The backup has not been verified.</source>
+        <translation>Varukoopiat pole kontrollitud.</translation>
+    </message>
+    <message>
+        <source>skipped: TLS is disabled for incoming connections</source>
+        <translation>vahele jäetud: TLS on sissetulevate ühenduste jaoks keelatud</translation>
+    </message>
+</context>
+<context>
     <name>UltraVncConfigurationWidget</name>
     <message>
         <source>Builtin UltraVNC server configuration</source>
-        <translation>Sissemise UltraVNC serveri konfiguratsioon</translation>
+        <translation>Sisseehitatud UltraVNC serveri konfiguratsioon</translation>
     </message>
     <message>
         <source>Maximum CPU usage</source>
@@ -4617,11 +8764,11 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Poll full screen (leave this enabled per default)</source>
-        <translation>Küsitlus täisekraanil (jätke see vaikimisi lubatuks)</translation>
+        <translation>Päri kogu ekraani (jätke see vaikimisi lubatuks)</translation>
     </message>
     <message>
         <source>Enable Desktop Duplication Engine on Windows 8 and newer</source>
-        <translation>Luba töölaua laiendamismootor Windows 8 ja uuemates versioonides</translation>
+        <translation>Luba töölaua dubleerimise mootor (Desktop Duplication Engine) Windows 8 ja uuemates versioonides</translation>
     </message>
     <message>
         <source>Enable multi monitor support</source>
@@ -4670,6 +8817,30 @@ Näide: [^-]*-(PC[0-9]*)</translation>
         <translation>Kasutajate kõigist arvutitest väljalogimiseks klõpsake seda nuppu.</translation>
     </message>
     <message>
+        <source>Computer does not support encrypted connections</source>
+        <translation>Arvuti ei toeta krüptitud ühendusi</translation>
+    </message>
+    <message>
+        <source>Computer has no host key (temporary key)</source>
+        <translation>Arvutil pole hostivõtit (ajutine võti)</translation>
+    </message>
+    <message>
+        <source>Computer not connected</source>
+        <translation>Arvuti pole ühendatud</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Nõuab kontrollitud ühenduse turvalisust</translation>
+    </message>
+    <message>
+        <source>For security reasons the login credentials are not sent to the following computers because their connection is not encrypted or their identity could not be verified:
+
+%1</source>
+        <translation>Turvakaalutlustel ei saadeta sisselogimisandmeid järgmistele arvutitele, kuna nende ühendus pole krüptitud või nende identiteeti ei saanud kontrollida:
+
+%1</translation>
+    </message>
+    <message>
         <source>Confirm user logoff</source>
         <translation>Kinnitage kasutaja väljalogimine</translation>
     </message>
@@ -4702,15 +8873,15 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Not enough arguments given - use &quot;%1 help&quot; for more information</source>
-        <translation>Ei ole piisavalt argumente esitatud - lisateabe saamiseks kasutage &quot;%1 abi&quot;</translation>
+        <translation>Ei ole piisavalt argumente esitatud - lisateabe saamiseks kasutage &quot;%1 help&quot;</translation>
     </message>
     <message>
         <source>No command given</source>
-        <translation type="unfinished"/>
+        <translation>Käsku pole antud</translation>
     </message>
     <message>
         <source>Invalid command given</source>
-        <translation type="unfinished"/>
+        <translation>Antud on kehtetu käsk</translation>
     </message>
     <message>
         <source>Plugin not licensed</source>
@@ -4722,7 +8893,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Unknown command result</source>
-        <translation type="unfinished"/>
+        <translation>Tundmatu käsu tulemus</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4746,7 +8917,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>USAGE</source>
-        <translation>KASUTA</translation>
+        <translation>KASUTAMINE</translation>
     </message>
     <message>
         <source>DESCRIPTION</source>
@@ -4762,7 +8933,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Guest</source>
-        <translation type="unfinished"/>
+        <translation>Külaline</translation>
     </message>
 </context>
 <context>
@@ -4773,7 +8944,15 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
-        <translation type="unfinished"/>
+        <translation>Teie isiklikke seadeid ei saanud salvestada! Palun kontrollige Veyoni konfiguraatoris kasutaja konfiguratsioonifaili teed.</translation>
+    </message>
+    <message>
+        <source>Connection security</source>
+        <translation>Ühenduse turvalisus</translation>
+    </message>
+    <message>
+        <source>Veyon Server on this computer</source>
+        <translation>Veyon Server selles arvutis</translation>
     </message>
 </context>
 <context>
@@ -4807,7 +8986,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation>Eluaegne</translation>
+        <translation>Eluiga</translation>
     </message>
     <message>
         <source> h</source>
@@ -4847,18 +9026,26 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Use HTTPS with TLS 1.3 instead of HTTP</source>
-        <translation>Kasutage HTTP asemel TLT 1.3-ga HTTPS-i</translation>
+        <translation>Kasutage HTTP asemel HTTPS-i koos TLS 1.3-ga</translation>
     </message>
 </context>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Näita abi käsu kohta</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>Käivitage veebi API server</translation>
     </message>
     <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Käivitab WebAPI serveri esiplaanil seadistatud seadetega, kuni programm lõpetatakse.</translation>
+    </message>
+    <message>
         <source>Failed to start WebAPI server at port %1</source>
-        <translation>Veebi API serveri käivitamine pordis%1 nurjus</translation>
+        <translation>Veebi API serveri käivitamine pordis %1 nurjus</translation>
     </message>
     <message>
         <source>WebAPI server running at port %1</source>
@@ -4936,7 +9123,7 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation type="unfinished"/>
+        <translation>Kasuta kohandatud toiteskeemi keelatud toite- ja unerežiiminuppudega</translation>
     </message>
     <message>
         <source>Use input device interception driver</source>
@@ -4944,15 +9131,15 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation type="unfinished"/>
+        <translation>Keela puuteplaadid ja puuteekraanid</translation>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation type="unfinished"/>
+        <translation>Keela klaviatuuriseadmed</translation>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation type="unfinished"/>
+        <translation>Keela hiireseadmed</translation>
     </message>
     <message>
         <source>Handling of interfering windows</source>
@@ -4964,15 +9151,15 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Fix window attributes</source>
-        <translation type="unfinished"/>
+        <translation>Paranda akna atribuudid</translation>
     </message>
     <message>
         <source>Terminate related process</source>
-        <translation type="unfinished"/>
+        <translation>Lõpeta seotud protsess</translation>
     </message>
     <message>
         <source>Close session</source>
-        <translation type="unfinished"/>
+        <translation>Sulge seanss</translation>
     </message>
 </context>
 <context>
@@ -4980,10 +9167,6 @@ Näide: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Internal display</source>
         <translation>Sisemine ekraan</translation>
-    </message>
-    <message>
-        <source>Plugin implementing abstract functions for the Windows platform</source>
-        <translation>Pistikprogramm, mis rakendab Windowsi platvormi jaoks abstraktseid funktsioone</translation>
     </message>
 </context>
 <context>

@@ -7,7 +7,7 @@
     </message>
     <message>
         <source>About</source>
-        <translation>Informazioni </translation>
+        <translation>Informazioni</translation>
     </message>
     <message>
         <source>Version:</source>
@@ -33,7 +33,7 @@
         <source>Current language not translated yet (or native English).
 
 If you&apos;re interested in translating Veyon into your local or another language or want to improve an existing translation, please contact a Veyon developer!</source>
-        <translation>La lingua corrente e&apos; stata tradotta da Albano Battistella (dall&apos;inglese).
+        <translation>La lingua corrente è stata tradotta da Albano Battistella (dall&apos;inglese).
 
 Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche altra lingua o vuoi migliorare una traduzione esistente, contatta uno sviluppatore Veyon!</translation>
     </message>
@@ -54,7 +54,7 @@ Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche
     </message>
     <message>
         <source>Restrict access to members of specific user groups</source>
-        <translation>Limita l&apos;accesso a specifici membri di gruppi utenti </translation>
+        <translation>Limita l&apos;accesso a specifici membri di gruppi utenti</translation>
     </message>
     <message>
         <source>Test</source>
@@ -102,7 +102,7 @@ Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche
     </message>
     <message>
         <source>Remove access control rule</source>
-        <translation>Rimuovi tutte le regole di controllo d&apos;accesso</translation>
+        <translation>Rimuovi la regola di controllo d&apos;accesso</translation>
     </message>
     <message>
         <source>Move selected rule down</source>
@@ -188,7 +188,7 @@ Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche
     </message>
     <message>
         <source>Accessing computer and local computer are at the same location</source>
-        <translation>L&apos;accesso al computer e al computer locale si trovano nella stessa posizione</translation>
+        <translation>Il computer che sta entrando e il computer locale si trovano nella stessa posizione</translation>
     </message>
     <message>
         <source>No user logged on</source>
@@ -204,11 +204,11 @@ Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche
     </message>
     <message>
         <source>Accessing user has one or more groups in common with local (logged on) user</source>
-        <translation>L&apos;utente a cui si sta accedendo ha uno o più gruppi in comune con l&apos;utente locale (l&apos;utente ora loggato).</translation>
+        <translation>L&apos;utente che sta entrando ha uno o più gruppi in comune con l&apos;utente locale (connesso)</translation>
     </message>
     <message>
         <source>Accessing user is logged on user</source>
-        <translation>L&apos;utente che sta entrando è registrato sull&apos;utente</translation>
+        <translation>L&apos;utente che sta entrando è l&apos;utente connesso</translation>
     </message>
     <message>
         <source>Accessing user is already connected</source>
@@ -228,7 +228,7 @@ Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche
     </message>
     <message>
         <source>Ask logged on user for permission</source>
-        <translation>Chiedi permesso all&apos;utente collegato </translation>
+        <translation>Chiedi permesso all&apos;utente collegato</translation>
     </message>
     <message>
         <source>None (rule disabled)</source>
@@ -393,11 +393,11 @@ The public key is used on client computers to authenticate incoming connection r
     </message>
     <message>
         <source>Do you really want to delete authentication key &quot;%1/%2&quot;?</source>
-        <translation>Vuoi davvero eliminare la chiave di autenticazione %1/%2&quot;?</translation>
+        <translation>Vuoi davvero eliminare la chiave di autenticazione &quot;%1/%2&quot;?</translation>
     </message>
     <message>
         <source>Please select a key to delete!</source>
-        <translation>Seleziona la chiave da eliminare! </translation>
+        <translation>Seleziona la chiave da eliminare!</translation>
     </message>
     <message>
         <source>Please select a key to export!</source>
@@ -436,11 +436,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Specified key does not exist! Please use the &quot;list&quot; command to list all installed keys.</source>
-        <translation>La chiave specificata non esiste! Si prega di utilizzare il comando &quot;lista&quot; per elencare tutte le chiavi installate.</translation>
+        <translation>La chiave specificata non esiste! Si prega di utilizzare il comando &quot;list&quot; per elencare tutte le chiavi installate.</translation>
     </message>
     <message>
         <source>One or more key files already exist! Please delete them using the &quot;delete&quot; command.</source>
-        <translation>Uno o più file chiave esistono già! Per favore cancellali usando il comando &quot;cancella&quot;.</translation>
+        <translation>Uno o più file chiave esistono già! Per favore cancellali usando il comando &quot;delete&quot;.</translation>
     </message>
     <message>
         <source>Creating new key pair for &quot;%1&quot;</source>
@@ -476,11 +476,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Key &quot;%1/%2&quot; has been exported to &quot;%3&quot; successfully.</source>
-        <translation>Il tasto &quot;%1 /%2&quot; è stato esportato correttamente in &quot;%3&quot;.</translation>
+        <translation>La chiave &quot;%1/%2&quot; è stata esportata correttamente in &quot;%3&quot;.</translation>
     </message>
     <message>
         <source>Failed read input file.</source>
-        <translation>File di input di lettura non riuscito.</translation>
+        <translation>Impossibile leggere il file di input.</translation>
     </message>
     <message>
         <source>File &quot;%1&quot; does not contain a valid private key!</source>
@@ -504,7 +504,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Key &quot;%1/%2&quot; has been imported successfully. Please check file permissions of &quot;%3&quot; in order to prevent unauthorized accesses.</source>
-        <translation>Il tasto &quot;%1 /%2&quot; è stato importato correttamente. Controlla i permessi dei file di &quot;%3&quot; per impedire accessi non autorizzati.</translation>
+        <translation>La chiave &quot;%1/%2&quot; è stata importata correttamente. Controlla i permessi dei file di &quot;%3&quot; per impedire accessi non autorizzati.</translation>
     </message>
     <message>
         <source>Failed to convert private key to public key</source>
@@ -544,7 +544,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Key &quot;%1&quot; is now accessible by user group &quot;%2&quot;.</source>
-        <translation>Il tasto &quot;%1&quot; è ora accessibile dal gruppo di utenti &quot;%2&quot;.</translation>
+        <translation>La chiave &quot;%1&quot; è ora accessibile dal gruppo di utenti &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>&lt;N/A&gt;</source>
@@ -595,7 +595,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>This command creates a new authentication key pair with name &lt;NAME&gt; and saves private and public key to the configured key directories. The parameter must be a name for the key, which may only contain letters.</source>
-        <translation>Questo comando crea una nuova coppia di chiavi di autenticazione con nome &lt;NAME&gt; e salva la chiave privata e pubblica per le directory chiave configurate. Il parametro deve essere un nome per la chiave, che può contenere solo lettere.</translation>
+        <translation>Questo comando crea una nuova coppia di chiavi di autenticazione con nome &lt;NOME&gt; e salva la chiave privata e pubblica nelle directory delle chiavi configurate. Il parametro deve essere un nome per la chiave, che può contenere solo lettere.</translation>
     </message>
     <message>
         <source>KEY</source>
@@ -603,7 +603,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
-        <translation>Questo comando cancella la chiave di autenticazione &lt;KEY&gt; dalla directory delle chiavi configurata. Si prega di notare che una chiave non può essere recuperata una volta che è stata cancellata.</translation>
+        <translation>Questo comando cancella la chiave di autenticazione &lt;CHIAVE&gt; dalla directory delle chiavi configurata. Si prega di notare che una chiave non può essere recuperata una volta che è stata cancellata.</translation>
     </message>
     <message>
         <source>FILE</source>
@@ -611,15 +611,15 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>This command exports the authentication key &lt;KEY&gt; to &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>Questo comando esporta la chiave di autenticazione&lt;KEY&gt; su &lt;FILE&gt;. Se &lt;FILE&gt;non viene specificato un nome sarà costruito dal nome e tipo di &lt;KEY&gt;.</translation>
+        <translation>Questo comando esporta la chiave di autenticazione &lt;CHIAVE&gt; in &lt;FILE&gt;. Se &lt;FILE&gt; non viene specificato, verrà costruito un nome dal nome e dal tipo di &lt;CHIAVE&gt;.</translation>
     </message>
     <message>
         <source>This command extracts the public key part from the private key &lt;KEY&gt; and saves it as the corresponding public key. When setting up another master computer, it is therefore sufficient to transfer the private key only. The public key can then be extracted.</source>
-        <translation>Questo comando estrae la parte della chiave pubblica dalla chiave privata &lt;KEY&gt; e lo salva come chiave pubblica corrispondente. Quando si configura un altro computer master, è quindi sufficiente trasferire solo la chiave privata. La chiave pubblica può quindi essere estratta.</translation>
+        <translation>Questo comando estrae la parte della chiave pubblica dalla chiave privata &lt;CHIAVE&gt; e la salva come chiave pubblica corrispondente. Quando si configura un altro computer master, è quindi sufficiente trasferire solo la chiave privata. La chiave pubblica può quindi essere estratta.</translation>
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>Questo comando importa la chiave di autenticazione. Se non viene specificato un nome sarà costruito dal nome e tipo.</translation>
+        <translation>Questo comando importa la chiave di autenticazione &lt;CHIAVE&gt; da &lt;FILE&gt;. Se &lt;FILE&gt; non viene specificato, verrà costruito un nome dal nome e dal tipo di &lt;CHIAVE&gt;.</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
@@ -631,7 +631,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>This command adjusts file access permissions to &lt;KEY&gt; such that only the user group &lt;ACCESS GROUP&gt; has read access to it.</source>
-        <translation>Questo comando regola le autorizzazioni di accesso ai file in modo tale che solo il gruppo di utenti abbia accesso in lettura ad esso.</translation>
+        <translation>Questo comando regola i permessi di accesso al file di &lt;CHIAVE&gt; in modo tale che solo il gruppo di utenti &lt;GRUPPO DI ACCESSO&gt; abbia accesso in lettura ad esso.</translation>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
@@ -681,7 +681,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <name>BuiltinDirectoryConfigurationPage</name>
     <message>
         <source>Locations &amp; computers</source>
-        <translation>Posizioni e computers</translation>
+        <translation>Posizioni e computer</translation>
     </message>
     <message>
         <source>Builtin directory</source>
@@ -724,6 +724,14 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>indirizzo MAC</translation>
     </message>
     <message>
+        <source>DNS name</source>
+        <translation>Nome DNS</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s DNS name verifies its identity when the host address is an IP address (connection security).</source>
+        <translation>Il nome DNS del computer ne verifica l&apos;identità quando l&apos;indirizzo host è un indirizzo IP (sicurezza della connessione).</translation>
+    </message>
+    <message>
         <source>Add new location</source>
         <translation>Aggiungi nuova posizione</translation>
     </message>
@@ -741,7 +749,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
-        <translation>L&apos;importazione di file CSV è possibile tramite l&apos;interfaccia della riga di comando. Per ulteriori informazioni, consultare la documentazione online.&lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;</translation>
+        <translation>L&apos;importazione di file CSV è possibile tramite l&apos;interfaccia della riga di comando. Per ulteriori informazioni, consultare la &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;documentazione online&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>New location</source>
@@ -750,6 +758,14 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>New computer</source>
         <translation>Nuovo computer</translation>
+    </message>
+    <message>
+        <source>Invalid DNS name</source>
+        <translation>Nome DNS non valido</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; non è un nome DNS (indirizzi IP e caratteri jolly non sono consentiti).</translation>
     </message>
 </context>
 <context>
@@ -768,7 +784,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Dump all or individual locations and computers</source>
-        <translation>Scarica tutte le posizioni o i singoli computers</translation>
+        <translation>Scarica tutte le posizioni e i computer o solo alcuni</translation>
     </message>
     <message>
         <source>List all locations and computers</source>
@@ -812,7 +828,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Import CSV file with location name in first column</source>
-        <translation>Importa un file CSV con una destinazione nella prima colonna</translation>
+        <translation>Importa un file CSV con il nome della posizione nella prima colonna</translation>
     </message>
     <message>
         <source>Import text file with with key/value pairs using regular expressions</source>
@@ -855,8 +871,16 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>GENITORE</translation>
     </message>
     <message>
+        <source>DNS NAME</source>
+        <translation>NOME DNS</translation>
+    </message>
+    <message>
         <source>Adds an object where %1 can be one of &quot;%2&quot; or &quot;%3&quot;. %4 can be specified by name or UUID.</source>
         <translation>Aggiunge un oggetto dove %1 può essere uno dei seguenti &quot;%2&quot; o &quot;%3&quot;. %4 può essere individuato dal nome o dal codice UUID.</translation>
+    </message>
+    <message>
+        <source>%1 is the computer&apos;s DNS name, which verifies its identity when %2 is an IP address (connection security).</source>
+        <translation>%1 è il nome DNS del computer, che ne verifica l&apos;identità quando %2 è un indirizzo IP (sicurezza della connessione).</translation>
     </message>
     <message>
         <source>Add a room</source>
@@ -872,7 +896,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Removes the specified object from the directory. %1 can be specified by name or UUID. Removing a location will also remove all related computers.</source>
-        <translation>Cancella l&apos;oggetto specificato dalla cartella %1 può essere specificato il nome o il codice UUID. Cancellando un ambiente saranno cancellati anche i relativi computer</translation>
+        <translation>Rimuove l&apos;oggetto specificato dalla directory. %1 può essere specificato tramite nome o UUID. La rimozione di una posizione rimuove anche tutti i computer correlati.</translation>
     </message>
     <message>
         <source>Remove a computer by name</source>
@@ -885,6 +909,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
         <translation>Il comando specificato non esiste o non è disponibile alcun aiuto.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; non è un nome DNS (indirizzi IP e caratteri jolly non sono consentiti).</translation>
     </message>
     <message>
         <source>Invalid type specified. Valid values are &quot;%1&quot; or &quot;%2&quot;.</source>
@@ -913,6 +941,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>MAC address</source>
         <translation>indirizzo MAC</translation>
+    </message>
+    <message>
+        <source>DNS name</source>
+        <translation>Nome DNS</translation>
     </message>
     <message>
         <source>Specified object not found.</source>
@@ -964,7 +996,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Error while parsing line %1.</source>
-        <translation>Errore durante l&apos;analisi della riga%1.</translation>
+        <translation>Errore durante l&apos;analisi della riga %1.</translation>
+    </message>
+    <message>
+        <source>Ignoring invalid DNS name &quot;%1&quot; of computer &quot;%2&quot;.</source>
+        <translation>Nome DNS non valido &quot;%1&quot; del computer &quot;%2&quot; ignorato.</translation>
     </message>
     <message>
         <source>Network object directory which stores objects in local configuration</source>
@@ -1015,6 +1051,352 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Builtin VNC server (x11vnc)</source>
         <translation>Server VNC incorporato (x11vnc)</translation>
+    </message>
+</context>
+<context>
+    <name>CertificateAuthorityTab</name>
+    <message>
+        <source>The certificate authority can&apos;t be read: %1</source>
+        <translation>Impossibile leggere l&apos;autorità di certificazione: %1</translation>
+    </message>
+    <message>
+        <source>yes, %1</source>
+        <translation>sì, %1</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>no</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>aperta fino a %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>chiusa</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1): no certificates are issued. Restore the CA from its backup.</source>
+        <translation>La chiave della CA manca o non corrisponde al certificato della CA (%1): non vengono emessi certificati. Ripristina la CA dal suo backup.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>L&apos;orologio di questo computer è indietro rispetto al certificato emesso più di recente: non vengono emessi certificati finché non viene corretto.</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>Il registro delle emissioni è incompleto dal %1 (ripristinato senza registro delle emissioni).</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Revoca e reimposta host…</translation>
+    </message>
+    <message>
+        <source>Acknowledge…</source>
+        <translation>Conferma…</translation>
+    </message>
+    <message>
+        <source>Acknowledge key-theft alarm</source>
+        <translation>Conferma allarme di furto della chiave</translation>
+    </message>
+    <message>
+        <source>Acknowledge the alarm for the replaced certificate %1? Do this only after checking the computer, e.g. if it is known to have lost the answer of a renewal, or after revoking and resetting it. A further renewal with this key raises the alarm again.</source>
+        <translation>Confermare l&apos;allarme per il certificato sostituito %1? Fallo solo dopo aver controllato il computer, ad es. se è noto che ha perso la risposta a un rinnovo, oppure dopo averlo revocato e reimpostato. Un ulteriore rinnovo con questa chiave fa scattare di nuovo l&apos;allarme.</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Revoca e reimposta host</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and the replaced certificate %2, and pre-approve the next request of %3? Check the computer first, then reinstall Veyon on it or let it request a new certificate. The alarm is acknowledged afterwards.</source>
+        <translation>Revocare tutti i certificati di %1 e il certificato sostituito %2 e preapprovare la prossima richiesta di %3? Controlla prima il computer, poi reinstalla Veyon su di esso o lascia che richieda un nuovo certificato. L&apos;allarme viene confermato in seguito.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Certificati revocati</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Revocati: %1. TLS/RevokedSerials è stato salvato. Distribuisci la configurazione aggiornata (esportazione) affinché Veyon Master sugli altri computer rifiuti il certificato.</translation>
+    </message>
+    <message>
+        <source>One computer, usually the computer of the administrator or a teacher, issues certificates for all Veyon computers. With these certificates Veyon Master verifies that it is connected to the right computer, and logon passwords are only sent to verified computers.
+
+The trust setup creates the certificate authority (CA) on this computer, a backup of its key and a trust bundle for the other computers.</source>
+        <translation>Un computer, di solito quello dell&apos;amministratore o di un insegnante, emette i certificati per tutti i computer Veyon. Con questi certificati Veyon Master verifica di essere connesso al computer giusto e le password di accesso vengono inviate solo a computer verificati.
+
+La configurazione della fiducia crea l&apos;autorità di certificazione (CA) su questo computer, un backup della sua chiave e un pacchetto di fiducia per gli altri computer.</translation>
+    </message>
+    <message>
+        <source>This computer trusts an existing certificate authority (%1); set up a new one only if you want to replace it.</source>
+        <translation>Questo computer si fida di un&apos;autorità di certificazione esistente (%1); configurane una nuova solo se vuoi sostituirla.</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust…</source>
+        <translation>Configura la fiducia dell&apos;aula…</translation>
+    </message>
+    <message>
+        <source>This build of Veyon contains no enrollment server and therefore cannot act as certificate authority.</source>
+        <translation>Questa build di Veyon non contiene alcun server di registrazione e quindi non può fungere da autorità di certificazione.</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to set up a certificate authority.</source>
+        <translation>Per configurare un&apos;autorità di certificazione sono necessari i privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup…</source>
+        <translation>Ripristina CA dal backup…</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Autorità di certificazione su questo computer</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Soggetto</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256)</source>
+        <translation>Impronta della chiave (SHA-256)</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Valido fino al</translation>
+    </message>
+    <message>
+        <source>Backup verified</source>
+        <translation>Backup verificato</translation>
+    </message>
+    <message>
+        <source>Export CA key backup…</source>
+        <translation>Esporta backup della chiave CA…</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Esporta pacchetto di fiducia…</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Registrazione</translation>
+    </message>
+    <message>
+        <source>Enrollment window</source>
+        <translation>Finestra di registrazione</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> ore</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Apri</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+    <message>
+        <source>Open for</source>
+        <translation>Apri per</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Automatico</translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation>Approvazione</translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation>Chiuso</translation>
+    </message>
+    <message>
+        <source>Policy</source>
+        <translation>Criterio</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens…</source>
+        <translation>Revoca tutti i token di registrazione…</translation>
+    </message>
+    <message>
+        <source>Advanced enrollment settings</source>
+        <translation>Impostazioni di registrazione avanzate</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> giorni</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>Accetta nomi mDNS (.local)</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Accetta nomi DNS inversi</translation>
+    </message>
+    <message>
+        <source>Suggest the source address for unknown computers</source>
+        <translation>Suggerisci l&apos;indirizzo di origine per i computer sconosciuti</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>Qualsiasi dispositivo della rete locale può rispondere a queste interrogazioni. Usa il criterio Approvazione.</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Validità del certificato</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Rinnovo prima della scadenza</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup</source>
+        <translation>Ripristina CA dal backup</translation>
+    </message>
+    <message>
+        <source>Makes this computer the certificate authority again, e.g. after a reinstallation or on a new computer. Use a backup written by the trust setup or by &quot;Export CA key backup&quot; and its passphrase.</source>
+        <translation>Rende di nuovo questo computer l&apos;autorità di certificazione, ad es. dopo una reinstallazione o su un nuovo computer. Usa un backup creato dalla configurazione della fiducia o da &quot;Esporta backup della chiave CA&quot; e la relativa passphrase.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Sfoglia…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>File di backup</translation>
+    </message>
+    <message>
+        <source>Passphrase</source>
+        <translation>Passphrase</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Ripristina</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>Backup della chiave CA (*.json);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored.</source>
+        <translation>L&apos;autorità di certificazione è stata ripristinata.</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>Il backup non contiene alcun registro delle emissioni: i rinnovi dei certificati precedenti richiedono un&apos;approvazione.</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1
+If this computer has a new name or address, change it (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) and distribute a new trust bundle.</source>
+        <translation>Indirizzo di registrazione: %1
+Se questo computer ha un nuovo nome o indirizzo, modificalo (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) e distribuisci un nuovo pacchetto di fiducia.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>Impossibile salvare la configurazione: %1</translation>
+    </message>
+    <message>
+        <source>Export CA key backup</source>
+        <translation>Esporta backup della chiave CA</translation>
+    </message>
+    <message>
+        <source>The backup contains the key of the certificate authority, encrypted with the passphrase. Keep the file and the passphrase in a safe place, e.g. on a USB stick in a locked drawer.</source>
+        <translation>Il backup contiene la chiave dell&apos;autorità di certificazione, cifrata con la passphrase. Conserva il file e la passphrase in un luogo sicuro, ad es. su una chiavetta USB in un cassetto chiuso a chiave.</translation>
+    </message>
+    <message>
+        <source>Include the issue log (the list of issued certificates)</source>
+        <translation>Includi il registro delle emissioni (l&apos;elenco dei certificati emessi)</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>Il backup %1 è stato scritto e verificato.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Esporta pacchetto di fiducia</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first: the trust bundle is valid for enrollment while the window is open.</source>
+        <translation>La finestra di registrazione è chiusa. Aprila prima: il pacchetto di fiducia è valido per la registrazione finché la finestra è aperta.</translation>
+    </message>
+    <message>
+        <source>Should the trust bundle also set the TLS modes of this computer on the other computers?
+
+Incoming connections: %1
+Outgoing connections: %2</source>
+        <translation>Il pacchetto di fiducia deve impostare anche le modalità TLS di questo computer sugli altri computer?
+
+Connessioni in entrata: %1
+Connessioni in uscita: %2</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Pacchetti di fiducia (*.json);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.
+
+It contains the enrollment token: distribute it through a channel students can&apos;t read (configurator import, &quot;veyon-cli tls bundle import&quot;, software distribution).</source>
+        <translation>Il pacchetto di fiducia %1 è stato scritto. È valido per la registrazione fino a %2.
+
+Contiene il token di registrazione: distribuiscilo attraverso un canale che gli studenti non possono leggere (importazione nel Configurator, &quot;veyon-cli tls bundle import&quot;, distribuzione del software).</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1. Trust bundles exported earlier are no longer valid for enrollment. Export a new trust bundle now?</source>
+        <translation>La finestra di registrazione è aperta fino a %1. I pacchetti di fiducia esportati in precedenza non sono più validi per la registrazione. Esportare ora un nuovo pacchetto di fiducia?</translation>
+    </message>
+    <message>
+        <source>Enrollment policy</source>
+        <translation>Criterio di registrazione</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Revoca tutti i token di registrazione</translation>
+    </message>
+    <message>
+        <source>All trust bundles exported so far can no longer be used to request certificates. Computers with certificates are not affected. Continue?</source>
+        <translation>Tutti i pacchetti di fiducia esportati finora non potranno più essere usati per richiedere certificati. I computer che hanno già un certificato non sono interessati. Continuare?</translation>
+    </message>
+    <message>
+        <source>All enrollment tokens have been revoked. Export a new trust bundle for computers that still need a certificate.</source>
+        <translation>Tutti i token di registrazione sono stati revocati. Esporta un nuovo pacchetto di fiducia per i computer che necessitano ancora di un certificato.</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerControlServer</name>
+    <message>
+        <source>Authentication error</source>
+        <translation>Errore di autenticazione</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
+        <translation>L&apos;utente &quot;%1&quot; presso l&apos; host &quot;%2&quot; ha tentato di accedere a questo computer ma non è stato possibile eseguire l&apos;autenticazione.</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Accesso remoto</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
+        <translation>L&apos;utente &quot;%1&quot; sull&apos;host &quot;%2&quot; sta ora accedendo a questo computer.</translation>
+    </message>
+    <message>
+        <source>Access control error</source>
+        <translation>Errore di controllo dell&apos;accesso</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
+        <translation>L&apos;utente &quot;%1&quot; presso l&apos;host &quot;%2&quot; ha tentato di accedere a questo computer ma è stato bloccato a causa delle impostazioni di controllo dell&apos;accesso.</translation>
+    </message>
+    <message>
+        <source>Veyon Service %1 at %2:%3</source>
+        <translation>Servizio Veyon %1 su %2:%3</translation>
+    </message>
+    <message>
+        <source>Active connections:</source>
+        <translation>Connessioni attive:</translation>
     </message>
 </context>
 <context>
@@ -1089,41 +1471,6 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
 </context>
 <context>
-    <name>ComputerControlServer</name>
-    <message>
-        <source>Authentication error</source>
-        <translation>Errore di autenticazione</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
-        <translation>L&apos;utente &quot;%1&quot; presso l&apos; host &quot;%2&quot; ha tentato di accedere a questo computer ma non è stato possibile eseguire l&apos;autenticazione.</translation>
-    </message>
-    <message>
-        <source>Remote access</source>
-        <translation>Accesso remoto</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
-        <translation>L&apos;utente &quot;%1&quot; sull&apos;host &quot;%2&quot; sta ora accedendo a questo computer.</translation>
-    </message>
-    <message>
-        <source>Access control error</source>
-        <translation>Errore di controllo dell&apos;accesso</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
-        <translation>L&apos;utente &quot;%1&quot; presso l&apos;host &quot;%2&quot; ha tentato di accedere a questo computer ma è stato bloccato a causa delle impostazioni di controllo dell&apos;accesso.</translation>
-    </message>
-    <message>
-        <source>Veyon Service %1 at %2:%3</source>
-        <translation>Servizio Veyon %1 alle %2:%3</translation>
-    </message>
-    <message>
-        <source>Active connections:</source>
-        <translation>Connessioni attive:</translation>
-    </message>
-</context>
-<context>
     <name>ComputerManager</name>
     <message>
         <source>User</source>
@@ -1143,7 +1490,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Computer name;Hostname;User</source>
-        <translation>Nome del computer; Nome host; Utente</translation>
+        <translation>Nome del computer;Nome host;Utente</translation>
     </message>
     <message>
         <source>%1 days</source>
@@ -1168,6 +1515,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
 </context>
 <context>
     <name>ComputerSelectPanel</name>
+    <message>
+        <source>Retry</source>
+        <translation>Riprova</translation>
+    </message>
     <message>
         <source>Search computers</source>
         <translation>Cerca computer</translation>
@@ -1200,20 +1551,24 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
 <context>
     <name>ConfigCommands</name>
     <message>
-        <source>Clear system-wide Veyon configuration</source>
-        <translation>Eliminazione della configurazione di Veyon su tutto il sistema.</translation>
-    </message>
-    <message>
         <source>List all configuration keys and values</source>
         <translation>Lista di tutte le chiavi di configurazione e dei loro valori.</translation>
     </message>
     <message>
-        <source>Import configuration from given file</source>
-        <translation>Importa una configurazione da file.</translation>
+        <source>Clear system-wide Veyon configuration and all stored secrets except host keys, CA keys and the pre-migration backup</source>
+        <translation>Cancella la configurazione di Veyon a livello di sistema e tutti i segreti memorizzati, tranne le chiavi host, le chiavi CA e il backup precedente alla migrazione</translation>
     </message>
     <message>
-        <source>Export configuration to given file</source>
-        <translation>Esporta una configurazione su file.</translation>
+        <source>Import configuration from given file (secrets with --include-secrets [--passphrase-file FILE])</source>
+        <translation>Importa la configurazione dal file indicato (segreti con --include-secrets [--passphrase-file FILE])</translation>
+    </message>
+    <message>
+        <source>Export configuration to given file (secrets with --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</source>
+        <translation>Esporta la configurazione nel file indicato (segreti con --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</translation>
+    </message>
+    <message>
+        <source>Export the configuration saved before the migration of legacy passwords (for downgrades, contains these passwords)</source>
+        <translation>Esporta la configurazione salvata prima della migrazione delle password legacy (per i downgrade, contiene queste password)</translation>
     </message>
     <message>
         <source>Read and output configuration value for given key</source>
@@ -1232,12 +1587,64 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Aggiorna e salva la configurazione del programma e dei plugin</translation>
     </message>
     <message>
+        <source>Could not remove secret %1.</source>
+        <translation>Impossibile rimuovere il segreto %1.</translation>
+    </message>
+    <message>
+        <source>Removed secrets: %1</source>
+        <translation>Segreti rimossi: %1</translation>
+    </message>
+    <message>
+        <source>The pre-migration configuration backup (secret %1) has been kept for a downgrade to Veyon 4.11. It is not a configuration property and can&apos;t be removed with &apos;config unset&apos;. If it is no longer needed, save it with &apos;config export-premigration&apos; if desired and delete it from the secret storage manually.</source>
+        <translation>Il backup della configurazione precedente alla migrazione (segreto %1) è stato mantenuto per un downgrade a Veyon 4.11. Non è una proprietà di configurazione e non può essere rimosso con &apos;config unset&apos;. Se non è più necessario, salvalo eventualmente con &apos;config export-premigration&apos; ed eliminalo manualmente dall&apos;archivio dei segreti.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>I segreti memorizzati non sono stati rimossi (richiede privilegi di amministratore).</translation>
+    </message>
+    <message>
         <source>Please specify an existing configuration file to import.</source>
         <translation>Per favore indicare un file di configurazione esistente da importare.</translation>
     </message>
     <message>
         <source>Configuration file is not readable!</source>
         <translation>Non è possibile leggere il file di configurazione!</translation>
+    </message>
+    <message>
+        <source>Could not read the configuration file.</source>
+        <translation>Impossibile leggere il file di configurazione.</translation>
+    </message>
+    <message>
+        <source>The configuration file is invalid.</source>
+        <translation>Il file di configurazione non è valido.</translation>
+    </message>
+    <message>
+        <source>Ignoring the encrypted secrets of the configuration file (use %1 to import them).</source>
+        <translation>I segreti cifrati del file di configurazione vengono ignorati (usa %1 per importarli).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains no secrets.</source>
+        <translation>Il file di configurazione non contiene segreti.</translation>
+    </message>
+    <message>
+        <source>The configuration file contains legacy encrypted passwords. Importing it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>Il file di configurazione contiene password cifrate legacy. L&apos;importazione richiede privilegi di amministratore, in modo che possano essere spostate nell&apos;archivio sicuro dei segreti.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>I seguenti segreti memorizzati sono stati sostituiti con i valori importati: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the configuration file.</source>
+        <translation>Impossibile migrare le password cifrate legacy del file di configurazione.</translation>
+    </message>
+    <message>
+        <source>Could not store secret %1.</source>
+        <translation>Impossibile memorizzare il segreto %1.</translation>
+    </message>
+    <message>
+        <source>The configuration references secrets that are not stored: %1 - import them with %2 or set them with &apos;config set&apos;</source>
+        <translation>La configurazione fa riferimento a segreti non memorizzati: %1 - importali con %2 o impostali con &apos;config set&apos;</translation>
     </message>
     <message>
         <source>Please specify a valid filename for the configuration export.</source>
@@ -1252,6 +1659,26 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Non si dispone dei permessi di scrittura nella cartella di destinazione</translation>
     </message>
     <message>
+        <source>Legacy encrypted passwords have not been exported. Run Veyon with administrator privileges once to move them to the secure secret storage.</source>
+        <translation>Le password cifrate legacy non sono state esportate. Esegui Veyon una volta con privilegi di amministratore per spostarle nell&apos;archivio sicuro dei segreti.</translation>
+    </message>
+    <message>
+        <source>Could not write the configuration file: %1</source>
+        <translation>Impossibile scrivere il file di configurazione: %1</translation>
+    </message>
+    <message>
+        <source>Exporting the pre-migration configuration requires administrator privileges.</source>
+        <translation>L&apos;esportazione della configurazione precedente alla migrazione richiede privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>No configuration has been saved before a migration of legacy passwords.</source>
+        <translation>Nessuna configurazione è stata salvata prima di una migrazione delle password legacy.</translation>
+    </message>
+    <message>
+        <source>The file contains the legacy encrypted passwords - delete it after restoring.</source>
+        <translation>Il file contiene le password cifrate legacy: eliminalo dopo il ripristino.</translation>
+    </message>
+    <message>
         <source>Please specify a valid key.</source>
         <translation>Per favore indicare una chiave valida.</translation>
     </message>
@@ -1264,12 +1691,107 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Per favore indicare un valore valido.</translation>
     </message>
     <message>
+        <source>The specified key is not a secret property of a loaded plugin.</source>
+        <translation>La chiave specificata non è una proprietà segreta di un plugin caricato.</translation>
+    </message>
+    <message>
+        <source>The specified key is not a secret configuration property. Passwords can&apos;t be stored in the configuration.</source>
+        <translation>La chiave specificata non è una proprietà di configurazione segreta. Le password non possono essere memorizzate nella configurazione.</translation>
+    </message>
+    <message>
+        <source>%1 refers to a secret of a plugin which is not loaded. Load the plugin to unset it together with its secret, or remove all secrets with &apos;config clear&apos;.</source>
+        <translation>%1 fa riferimento a un segreto di un plugin non caricato. Carica il plugin per annullarne l&apos;impostazione insieme al suo segreto, oppure rimuovi tutti i segreti con &apos;config clear&apos;.</translation>
+    </message>
+    <message>
+        <source>Removing secrets requires administrator privileges.</source>
+        <translation>La rimozione dei segreti richiede privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>Argon2id requires OpenSSL 3.2 or newer.</source>
+        <translation>Argon2id richiede OpenSSL 3.2 o successivo.</translation>
+    </message>
+    <message>
+        <source>Invalid key derivation function %1 (supported: scrypt, argon2id).</source>
+        <translation>Funzione di derivazione della chiave %1 non valida (supportate: scrypt, argon2id).</translation>
+    </message>
+    <message>
+        <source>Invalid argument %1.</source>
+        <translation>Argomento %1 non valido.</translation>
+    </message>
+    <message>
+        <source>Exporting secrets requires administrator privileges.</source>
+        <translation>L&apos;esportazione dei segreti richiede privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>The secrets of %1 are not exported (no loaded plugin declares them).</source>
+        <translation>I segreti di %1 non vengono esportati (nessun plugin caricato li dichiara).</translation>
+    </message>
+    <message>
+        <source>No secrets are stored.</source>
+        <translation>Non è memorizzato alcun segreto.</translation>
+    </message>
+    <message>
+        <source>Could not encrypt the secrets.</source>
+        <translation>Impossibile cifrare i segreti.</translation>
+    </message>
+    <message>
+        <source>Importing secrets requires administrator privileges.</source>
+        <translation>L&apos;importazione dei segreti richiede privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>Could not decrypt the secrets (wrong passphrase or damaged file).</source>
+        <translation>Impossibile decifrare i segreti (passphrase errata o file danneggiato).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains an unexpected secret %1 (no loaded plugin declares it).</source>
+        <translation>Il file di configurazione contiene un segreto inatteso %1 (nessun plugin caricato lo dichiara).</translation>
+    </message>
+    <message>
+        <source>Writing secrets requires administrator privileges.</source>
+        <translation>La scrittura dei segreti richiede privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>Value for %1: </source>
+        <translation>Valore per %1: </translation>
+    </message>
+    <message>
+        <source>No value given. Use &quot;config unset&quot; to remove a secret.</source>
+        <translation>Nessun valore specificato. Usa &quot;config unset&quot; per rimuovere un segreto.</translation>
+    </message>
+    <message>
+        <source>Secrets passed on the command line are visible to other processes. Omit the value to enter it interactively or via standard input.</source>
+        <translation>I segreti passati sulla riga di comando sono visibili agli altri processi. Ometti il valore per inserirlo in modo interattivo o tramite lo standard input.</translation>
+    </message>
+    <message>
+        <source>Could not store the secret.</source>
+        <translation>Impossibile memorizzare il segreto.</translation>
+    </message>
+    <message>
         <source>Configure Veyon at command line</source>
-        <translation>Non è possibile modificare gli argomenti passati a %1</translation>
+        <translation>Configura Veyon dalla riga di comando</translation>
     </message>
     <message>
         <source>Commands for managing the configuration of Veyon</source>
         <translation>Comandi di configurazione</translation>
+    </message>
+</context>
+<context>
+    <name>Configuration::UiMapping</name>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>richiede privilegi di amministratore</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>non disponibile</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Questa proprietà segreta non è registrata con la sua chiave segreta. Consulta il file di log per i dettagli.</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>memorizzato in modo sicuro</translation>
     </message>
 </context>
 <context>
@@ -1287,12 +1809,642 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Impossibile configurare la configurazione del firewall per Veyon Worker.</translation>
     </message>
     <message>
+        <source>Could not configure the firewall configuration for the Veyon Service.</source>
+        <translation>Impossibile configurare il firewall per il servizio Veyon.</translation>
+    </message>
+    <message>
         <source>Could not apply platform-specific configuration settings.</source>
         <translation>Impossibile applicare le impostazioni di configurazione specifiche della piattaforma.</translation>
     </message>
     <message>
+        <source>A central directory broker (DirectoryBroker/Host &quot;%1&quot;) is not supported by this version. Please use localhost.</source>
+        <translation>Un broker di directory centrale (DirectoryBroker/Host &quot;%1&quot;) non è supportato da questa versione. Usa localhost.</translation>
+    </message>
+    <message>
         <source>Configuration is not writable. Please check your permissions!</source>
         <translation>La configurazione non è scrivibile. Per favore controlla le tue autorizzazioni!</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityInfoBar</name>
+    <message>
+        <source>Set up…</source>
+        <translation>Configura…</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Non ora</translation>
+    </message>
+    <message>
+        <source>Connection security is not set up. Veyon connections are not protected against eavesdropping and fake computers.</source>
+        <translation>La sicurezza della connessione non è configurata. Le connessioni Veyon non sono protette da intercettazioni e computer falsi.</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers whose identity has not been verified until the setup is done.</source>
+        <translation>Finché la configurazione non è completata, le password di accesso vengono inviate a computer la cui identità non è stata verificata.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityPage</name>
+    <message>
+        <source>Connection security</source>
+        <translation>Sicurezza della connessione</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to change connection security settings.</source>
+        <translation>Per modificare le impostazioni di sicurezza della connessione sono necessari i privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Questo computer</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Certificato host:</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate:</source>
+        <translation>Certificato di questo computer:</translation>
+    </message>
+    <message>
+        <source>Enrollment:</source>
+        <translation>Registrazione:</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Connessioni</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Connessioni in entrata:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Connessioni in uscita:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Ancore di fiducia:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Chiavi server fissate:</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Autorità di certificazione</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Verifica</translation>
+    </message>
+    <message>
+        <source>Import trust bundle…</source>
+        <translation>Importa pacchetto di fiducia…</translation>
+    </message>
+    <message>
+        <source>Request or renew the certificate of this computer now</source>
+        <translation>Richiedi o rinnova ora il certificato di questo computer</translation>
+    </message>
+    <message>
+        <source>Enroll now</source>
+        <translation>Registra ora</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Impostazioni</translation>
+    </message>
+    <message>
+        <source>Incoming connections (this computer):</source>
+        <translation>Connessioni in entrata (questo computer):</translation>
+    </message>
+    <message>
+        <source>Outgoing connections (Veyon Master):</source>
+        <translation>Connessioni in uscita (Veyon Master):</translation>
+    </message>
+    <message>
+        <source>Send logon passwords to computers without verified identity:</source>
+        <translation>Invia le password di accesso ai computer senza identità verificata:</translation>
+    </message>
+    <message>
+        <source>Passwords can be intercepted by a fake computer on the network.</source>
+        <translation>Le password possono essere intercettate da un computer falso nella rete.</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)…</source>
+        <translation>Rafforza (richiedi TLS verificato)…</translation>
+    </message>
+    <message>
+        <source>Pinned server keys</source>
+        <translation>Chiavi server fissate</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Impronta digitale</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <source>Collect from computers…</source>
+        <translation>Raccogli dai computer…</translation>
+    </message>
+    <message>
+        <source>Add from certificate file…</source>
+        <translation>Aggiungi da file di certificato…</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Aggiungi…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Rimuovi</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>Una chiave fissata è considerata attendibile solo per questo computer; rimuovi la voce per revocarla.</translation>
+    </message>
+    <message>
+        <source>Revoked certificates</source>
+        <translation>Certificati revocati</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>Importa…</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avanzate</translation>
+    </message>
+    <message>
+        <source>Connecting by IP address:</source>
+        <translation>Connessione tramite indirizzo IP:</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Il file è troppo grande.</translation>
+    </message>
+    <message>
+        <source>Apply pending changes</source>
+        <translation>Applica le modifiche in sospeso</translation>
+    </message>
+    <message>
+        <source>This saves the configuration. There are changes that haven&apos;t been applied yet. Apply them first?</source>
+        <translation>Questa operazione salva la configurazione. Ci sono modifiche non ancora applicate. Applicarle prima?</translation>
+    </message>
+    <message>
+        <source>The Veyon Service is requesting this computer&apos;s certificate right now. Please try again in a minute.</source>
+        <translation>Il servizio Veyon sta richiedendo proprio ora il certificato di questo computer. Riprova tra un minuto.</translation>
+    </message>
+    <message>
+        <source>This installation of Veyon can&apos;t act as certificate authority. Set up the certificate authority on another computer and import its trust bundle on the Status tab.</source>
+        <translation>Questa installazione di Veyon non può fungere da autorità di certificazione. Configura l&apos;autorità di certificazione su un altro computer e importa il suo pacchetto di fiducia nella scheda Stato.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Mostra</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Disattivato</translation>
+    </message>
+    <message>
+        <source>Optional – accept TLS and unencrypted</source>
+        <translation>Facoltativo – accetta TLS e connessioni non cifrate</translation>
+    </message>
+    <message>
+        <source>Required – TLS only</source>
+        <translation>Obbligatorio – solo TLS</translation>
+    </message>
+    <message>
+        <source>TLS (default)</source>
+        <translation>TLS (predefinito)</translation>
+    </message>
+    <message>
+        <source>Required – verified TLS only</source>
+        <translation>Obbligatorio – solo TLS verificato</translation>
+    </message>
+    <message>
+        <source>Automatic – until connection security is set up</source>
+        <translation>Automatico – finché la sicurezza della connessione non è configurata</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Mai</translation>
+    </message>
+    <message>
+        <source>Always (insecure)</source>
+        <translation>Sempre (non sicuro)</translation>
+    </message>
+    <message>
+        <source>Require IP address in certificate</source>
+        <translation>Richiedi l&apos;indirizzo IP nel certificato</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the host name from the directory</source>
+        <translation>Accetta il certificato del nome host indicato nella directory</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the reverse DNS name (insecure in networks without DNS)</source>
+        <translation>Accetta il certificato del nome DNS inverso (non sicuro in reti senza DNS)</translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation>valido</translation>
+    </message>
+    <message>
+        <source>ignored: no computer</source>
+        <translation>ignorato: nessun computer</translation>
+    </message>
+    <message>
+        <source>ignored: invalid entry</source>
+        <translation>ignorato: voce non valida</translation>
+    </message>
+    <message>
+        <source>%1 (invalid)</source>
+        <translation>%1 (non valido)</translation>
+    </message>
+    <message>
+        <source>Connection security check</source>
+        <translation>Verifica della sicurezza della connessione</translation>
+    </message>
+    <message>
+        <source>Import trust bundle</source>
+        <translation>Importa pacchetto di fiducia</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Pacchetti di fiducia (*.json);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>Could not read the file %1: %2</source>
+        <translation>Impossibile leggere il file %1: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 is not a valid trust bundle.</source>
+        <translation>Il file %1 non è un pacchetto di fiducia valido.</translation>
+    </message>
+    <message>
+        <source>%1
+Key fingerprint (SHA-256): %2</source>
+        <translation>%1
+Impronta della chiave (SHA-256): %2</translation>
+    </message>
+    <message>
+        <source>Do you want to trust the following certificate authority? Please compare the fingerprint with the one shown on the CA host.</source>
+        <translation>Vuoi considerare attendibile la seguente autorità di certificazione? Confronta l&apos;impronta digitale con quella mostrata sull&apos;host della CA.</translation>
+    </message>
+    <message>
+        <source>Incoming connections: %1</source>
+        <translation>Connessioni in entrata: %1</translation>
+    </message>
+    <message>
+        <source>less secure than the current setting (%1)</source>
+        <translation>meno sicuro dell&apos;impostazione attuale (%1)</translation>
+    </message>
+    <message>
+        <source>Outgoing connections: %1</source>
+        <translation>Connessioni in uscita: %1</translation>
+    </message>
+    <message>
+        <source>The bundle also changes the TLS modes of this computer:</source>
+        <translation>Il pacchetto modifica anche le modalità TLS di questo computer:</translation>
+    </message>
+    <message>
+        <source>This computer will request a certificate from the enrollment service %1.</source>
+        <translation>Questo computer richiederà un certificato al servizio di registrazione %1.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>Impossibile salvare il token di registrazione nell&apos;archivio sicuro dei segreti. Consulta il file di log per i dettagli.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it.</source>
+        <translation>Il pacchetto di fiducia è stato importato. Applica la configurazione per salvarlo.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it. This computer then requests its certificate; the progress is shown on the Status tab.</source>
+        <translation>Il pacchetto di fiducia è stato importato. Applica la configurazione per salvarlo. Questo computer richiederà quindi il suo certificato; l&apos;avanzamento viene mostrato nella scheda Stato.</translation>
+    </message>
+    <message>
+        <source>Add from certificate file</source>
+        <translation>Aggiungi da file di certificato</translation>
+    </message>
+    <message>
+        <source>Certificates (*.pem *.crt *.cer *.der);;All files (*)</source>
+        <translation>Certificati (*.pem *.crt *.cer *.der);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain a valid certificate.</source>
+        <translation>Il file %1 non contiene un certificato valido.</translation>
+    </message>
+    <message>
+        <source>The certificate in the file %1 cannot be pinned (CA certificate or unsupported critical extension).</source>
+        <translation>Il certificato nel file %1 non può essere fissato (certificato CA o estensione critica non supportata).</translation>
+    </message>
+    <message>
+        <source>Add pinned server key</source>
+        <translation>Aggiungi chiave server fissata</translation>
+    </message>
+    <message>
+        <source>A different key is pinned for %1. Do you want to replace it?</source>
+        <translation>Per %1 è fissata una chiave diversa. Vuoi sostituirla?</translation>
+    </message>
+    <message>
+        <source>Import revoked certificates</source>
+        <translation>Importa certificati revocati</translation>
+    </message>
+    <message>
+        <source>Certificates or lists of serial numbers (*.pem *.crt *.cer *.txt);;All files (*)</source>
+        <translation>Certificati o elenchi di numeri di serie (*.pem *.crt *.cer *.txt);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 contains invalid certificates.</source>
+        <translation>Il file %1 contiene certificati non validi.</translation>
+    </message>
+    <message>
+        <source>Line %1 of the file %2 is not a valid serial number.</source>
+        <translation>La riga %1 del file %2 non è un numero di serie valido.</translation>
+    </message>
+    <message>
+        <source>The file contains no new serial numbers.</source>
+        <translation>Il file non contiene nuovi numeri di serie.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n serial number(s) to the revoked certificates?</source>
+        <translation>
+            <numerusform>Aggiungere %n numero di serie ai certificati revocati?</numerusform>
+            <numerusform>Aggiungere %n numeri di serie ai certificati revocati?</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityStatus</name>
+    <message>
+        <source>File: %1</source>
+        <translation>File: %1</translation>
+    </message>
+    <message>
+        <source>not signed by a trusted CA</source>
+        <translation>non firmato da una CA attendibile</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>scaduto</translation>
+    </message>
+    <message>
+        <source>expires today</source>
+        <translation>scade oggi</translation>
+    </message>
+    <message numerus="yes">
+        <source>expires in %n day(s)</source>
+        <translation>
+            <numerusform>scade tra %n giorno</numerusform>
+            <numerusform>scade tra %n giorni</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>valid until %1</source>
+        <translation>valido fino al %1</translation>
+    </message>
+    <message>
+        <source>not configured (file not found)</source>
+        <translation>non configurato (file non trovato)</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>non configurato</translation>
+    </message>
+    <message>
+        <source>host key missing or invalid</source>
+        <translation>chiave host mancante o non valida</translation>
+    </message>
+    <message>
+        <source>invalid</source>
+        <translation>non valido</translation>
+    </message>
+    <message>
+        <source>does not match key</source>
+        <translation>non corrisponde alla chiave</translation>
+    </message>
+    <message>
+        <source>not yet valid</source>
+        <translation>non ancora valido</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: %1</source>
+        <translation>Impronta della chiave: %1</translation>
+    </message>
+    <message>
+        <source>The host key can only be checked with administrator privileges.</source>
+        <translation>La chiave host può essere verificata solo con privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>self-signed (created automatically)</source>
+        <translation>autofirmato (creato automaticamente)</translation>
+    </message>
+    <message>
+        <source>self-signed, followed by further or damaged content in the file</source>
+        <translation>autofirmato, seguito da altro contenuto o da contenuto danneggiato nel file</translation>
+    </message>
+    <message>
+        <source>issued by %1</source>
+        <translation>emesso da %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>nessuno</translation>
+    </message>
+    <message>
+        <source>Connections are encrypted but other computers cannot verify this computer until its key is pinned or a certificate authority is set up.</source>
+        <translation>Le connessioni sono cifrate, ma gli altri computer non possono verificare questo computer finché la sua chiave non viene fissata o non viene configurata un&apos;autorità di certificazione.</translation>
+    </message>
+    <message>
+        <source>The configured certificate file does not exist. The Veyon Service creates a self-signed certificate there only if the directory and all of its parent directories belong to the system administrator and cannot be modified by other users. Clear the certificate file setting to use the default location %1.</source>
+        <translation>Il file di certificato configurato non esiste. Il servizio Veyon crea lì un certificato autofirmato solo se la directory e tutte le sue directory superiori appartengono all&apos;amministratore di sistema e non possono essere modificate da altri utenti. Svuota l&apos;impostazione del file di certificato per usare il percorso predefinito %1.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service creates a self-signed certificate when it starts.</source>
+        <translation>Il servizio Veyon crea un certificato autofirmato all&apos;avvio.</translation>
+    </message>
+    <message>
+        <source>With a certificate authority configured, this computer needs a certificate issued by it. Until then it accepts unencrypted connections only (or none if TLS is required).</source>
+        <translation>Con un&apos;autorità di certificazione configurata, questo computer necessita di un certificato emesso da essa. Fino ad allora accetta solo connessioni non cifrate (o nessuna, se TLS è obbligatorio).</translation>
+    </message>
+    <message>
+        <source>The Veyon Service does not replace a certificate file with unexpected content. Remove the file to let the service create a new certificate.</source>
+        <translation>Il servizio Veyon non sostituisce un file di certificato con contenuto inatteso. Rimuovi il file per consentire al servizio di creare un nuovo certificato.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service never replaces a certificate issued by a certificate authority. Enroll this computer again or remove the certificate file to let the service create a self-signed certificate.</source>
+        <translation>Il servizio Veyon non sostituisce mai un certificato emesso da un&apos;autorità di certificazione. Registra di nuovo questo computer o rimuovi il file di certificato per consentire al servizio di creare un certificato autofirmato.</translation>
+    </message>
+    <message>
+        <source>Disabled – this computer accepts unencrypted connections only</source>
+        <translation>Disattivato – questo computer accetta solo connessioni non cifrate</translation>
+    </message>
+    <message>
+        <source>Optional – this computer accepts TLS and unencrypted connections (e.g. from Veyon 4.11)</source>
+        <translation>Facoltativo – questo computer accetta connessioni TLS e non cifrate (ad es. da Veyon 4.11)</translation>
+    </message>
+    <message>
+        <source>Required – this computer accepts TLS connections only</source>
+        <translation>Obbligatorio – questo computer accetta solo connessioni TLS</translation>
+    </message>
+    <message>
+        <source>invalid value, handled as &quot;Required&quot;</source>
+        <translation>valore non valido, trattato come &quot;Obbligatorio&quot;</translation>
+    </message>
+    <message>
+        <source>Disabled – Veyon Master connects without encryption</source>
+        <translation>Disattivato – Veyon Master si connette senza cifratura</translation>
+    </message>
+    <message>
+        <source>TLS – Veyon Master connects with encryption only; identity is verified where possible</source>
+        <translation>TLS – Veyon Master si connette solo con cifratura; l&apos;identità viene verificata dove possibile</translation>
+    </message>
+    <message>
+        <source>Required – Veyon Master connects only to computers with verified identity</source>
+        <translation>Obbligatorio – Veyon Master si connette solo a computer con identità verificata</translation>
+    </message>
+    <message>
+        <source>Required, but no trust anchor is configured – Veyon Master cannot connect to other computers</source>
+        <translation>Obbligatorio, ma non è configurata alcuna ancora di fiducia – Veyon Master non può connettersi ad altri computer</translation>
+    </message>
+    <message>
+        <source>invalid CA certificate configuration – the identity of other computers cannot be verified</source>
+        <translation>configurazione del certificato CA non valida – l&apos;identità degli altri computer non può essere verificata</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n CA certificate(s)</source>
+        <translation>
+            <numerusform>%n certificato CA</numerusform>
+            <numerusform>%n certificati CA</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pinned key(s)</source>
+        <translation>
+            <numerusform>%n chiave fissata</numerusform>
+            <numerusform>%n chiavi fissate</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entry/entries ignored (no computer or invalid fingerprint)</source>
+        <translation>
+            <numerusform>%n voce ignorata (nessun computer o impronta digitale non valida)</numerusform>
+            <numerusform>%n voci ignorate (nessun computer o impronta digitale non valida)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>state of the enrollment unknown (can&apos;t read %1)</source>
+        <translation>stato della registrazione sconosciuto (impossibile leggere %1)</translation>
+    </message>
+    <message>
+        <source>next attempt at %1</source>
+        <translation>prossimo tentativo alle %1</translation>
+    </message>
+    <message>
+        <source>%1 – %2</source>
+        <translation>%1 – %2</translation>
+    </message>
+    <message>
+        <source>waiting for the Veyon Service to request a certificate from %1 (applies the configuration within a minute)</source>
+        <translation>in attesa che il servizio Veyon richieda un certificato a %1 (applica la configurazione entro un minuto)</translation>
+    </message>
+    <message>
+        <source>renewing the certificate</source>
+        <translation>rinnovo del certificato</translation>
+    </message>
+    <message>
+        <source>requesting a certificate</source>
+        <translation>richiesta di un certificato</translation>
+    </message>
+    <message>
+        <source>%1…</source>
+        <translation>%1…</translation>
+    </message>
+    <message>
+        <source>%1 failed: %2</source>
+        <translation>%1 – operazione non riuscita: %2</translation>
+    </message>
+    <message>
+        <source>waiting for the administrator to approve request %1 on the CA computer</source>
+        <translation>in attesa che l&apos;amministratore approvi la richiesta %1 sul computer della CA</translation>
+    </message>
+    <message>
+        <source>certificate received on %1</source>
+        <translation>certificato ricevuto il %1</translation>
+    </message>
+    <message>
+        <source>certificate installed</source>
+        <translation>certificato installato</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>non riuscito: %1</translation>
+    </message>
+    <message>
+        <source>the installed certificate belongs to another computer (cloned or renamed), a new one is needed: %1</source>
+        <translation>il certificato installato appartiene a un altro computer (clonato o rinominato), ne serve uno nuovo: %1</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Certificato host:</translation>
+    </message>
+    <message>
+        <source>The host key could not be checked (requires administrator privileges).</source>
+        <translation>Impossibile verificare la chiave host (richiede privilegi di amministratore).</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Connessioni in entrata:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Connessioni in uscita:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Ancore di fiducia:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Chiavi server fissate:</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers without verified identity.</source>
+        <translation>Le password di accesso vengono inviate a computer senza identità verificata.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer is not reachable. Please check whether the Veyon Service is running.</source>
+        <translation>Il Veyon Server di questo computer non è raggiungibile. Verifica che il servizio Veyon sia in esecuzione.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer does not use TLS (TLS disabled, or Veyon older than 4.12).</source>
+        <translation>Il Veyon Server di questo computer non usa TLS (TLS disattivato o Veyon precedente alla 4.12).</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses a temporary key (no usable host certificate, or the host key is withheld from it – see the log file). Masters can&apos;t verify this computer.</source>
+        <translation>Il Veyon Server di questo computer usa una chiave temporanea (nessun certificato host utilizzabile, oppure la chiave host non gli viene fornita – vedi il file di log). I Master non possono verificare questo computer.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses this computer&apos;s certificate.</source>
+        <translation>Il Veyon Server di questo computer usa il certificato di questo computer.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer presents a different key than this computer&apos;s certificate. Please restart the Veyon Service.</source>
+        <translation>Il Veyon Server di questo computer presenta una chiave diversa dal certificato di questo computer. Riavvia il servizio Veyon.</translation>
     </message>
 </context>
 <context>
@@ -1326,7 +2478,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <source>Slow down thumbnail updates while demo is running</source>
@@ -1346,7 +2498,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source> MB/s</source>
-        <translation>MB/s</translation>
+        <translation> MB/s</translation>
     </message>
 </context>
 <context>
@@ -1416,8 +2568,63 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Tutti gli schermi</translation>
     </message>
     <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>Demo non possibile senza TLS su %1. La configurazione richiede connessioni cifrate.</translation>
+    </message>
+    <message>
+        <source>The demo can&apos;t be shown since the identity of the demo server can&apos;t be verified.</source>
+        <translation>La demo non può essere mostrata perché l&apos;identità del server demo non può essere verificata.</translation>
+    </message>
+    <message>
+        <source>Veyon Demo</source>
+        <translation>Veyon Demo</translation>
+    </message>
+    <message>
         <source>Give a demonstration by screen broadcasting</source>
         <translation>Esemplificare trasmettendo il proprio schermo</translation>
+    </message>
+</context>
+<context>
+    <name>DemoServerPinRequest</name>
+    <message>
+        <source>The demo server did not respond in time.</source>
+        <translation>Il server demo non ha risposto in tempo.</translation>
+    </message>
+    <message>
+        <source>The computer that shares its screen could not be reached in time.</source>
+        <translation>Il computer che condivide il proprio schermo non è stato raggiunto in tempo.</translation>
+    </message>
+    <message>
+        <source>The demo server reported an invalid identity.</source>
+        <translation>Il server demo ha riportato un&apos;identità non valida.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on the computer that shares its screen. Encrypted connections are required by the configuration.</source>
+        <translation>Demo non possibile senza TLS sul computer che condivide il proprio schermo. La configurazione richiede connessioni cifrate.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>Demo non possibile senza TLS su %1. La configurazione richiede connessioni cifrate.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: the computer that shares its screen does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>Demo non possibile: il computer che condivide il proprio schermo non supporta connessioni cifrate. Aggiorna Veyon su quel computer alla versione 4.12.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: %1 does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>Demo non possibile: %1 non supporta connessioni cifrate. Aggiorna Veyon su quel computer alla versione 4.12.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since it requires encrypted connections.</source>
+        <translation>Impossibile avviare il server demo perché richiede connessioni cifrate.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since its network port is not available.</source>
+        <translation>Impossibile avviare il server demo perché la sua porta di rete non è disponibile.</translation>
+    </message>
+    <message>
+        <source>The demo server could not set up encrypted connections.</source>
+        <translation>Il server demo non è riuscito a configurare le connessioni cifrate.</translation>
     </message>
 </context>
 <context>
@@ -1534,6 +2741,47 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
 </context>
 <context>
+    <name>DirectoryBrokerConnectionClient</name>
+    <message>
+        <source>directory host identity not verified</source>
+        <translation>identità dell&apos;host della directory non verificata</translation>
+    </message>
+    <message>
+        <source>no reply from the directory broker</source>
+        <translation>nessuna risposta dal broker di directory</translation>
+    </message>
+    <message>
+        <source>the Veyon Server of this computer is not running</source>
+        <translation>il Veyon Server di questo computer non è in esecuzione</translation>
+    </message>
+    <message>
+        <source>authentication at the Veyon Server of this computer failed</source>
+        <translation>autenticazione presso il Veyon Server di questo computer non riuscita</translation>
+    </message>
+    <message>
+        <source>access to the Veyon Server of this computer denied by access control</source>
+        <translation>accesso al Veyon Server di questo computer negato dal controllo degli accessi</translation>
+    </message>
+    <message>
+        <source>no connection to the Veyon Server of this computer</source>
+        <translation>nessuna connessione al Veyon Server di questo computer</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerFeaturePlugin</name>
+    <message>
+        <source>Directory and user groups broker</source>
+        <translation>Broker di directory e gruppi utenti</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryTreeModel</name>
+    <message>
+        <source>Locations/Computers</source>
+        <translation>Posizioni/Computer</translation>
+    </message>
+</context>
+<context>
     <name>DocumentationFigureCreator</name>
     <message>
         <source>Teacher</source>
@@ -1541,7 +2789,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Room %1</source>
-        <translation>Stanza %1</translation>
+        <translation>Aula %1</translation>
     </message>
     <message>
         <source>generic-student-user</source>
@@ -1573,11 +2821,247 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Handout</source>
-        <translation>Volantino</translation>
+        <translation>Dispensa</translation>
     </message>
     <message>
         <source>Texts to read</source>
         <translation>Testi da leggere</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestModel</name>
+    <message>
+        <source>Serial %1: sha256:%2</source>
+        <translation>Seriale %1: sha256:%2</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>sconosciuto</translation>
+    </message>
+    <message>
+        <source>The computer presents a new key. Approving revokes the certificates of the earlier key:</source>
+        <translation>Il computer presenta una nuova chiave. L&apos;approvazione revoca i certificati della chiave precedente:</translation>
+    </message>
+    <message>
+        <source>New key: sha256:%1</source>
+        <translation>Nuova chiave: sha256:%1</translation>
+    </message>
+    <message>
+        <source>The name could not be verified (unknown computer): check it before approving.</source>
+        <translation>Il nome non può essere verificato (computer sconosciuto): controllalo prima di approvare.</translation>
+    </message>
+    <message>
+        <source>%1 (unverified)</source>
+        <translation>%1 (non verificato)</translation>
+    </message>
+    <message>
+        <source>pending</source>
+        <translation>in sospeso</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>emesso</translation>
+    </message>
+    <message>
+        <source>denied</source>
+        <translation>rifiutato</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>scaduto</translation>
+    </message>
+    <message>
+        <source>No.</source>
+        <translation>N.</translation>
+    </message>
+    <message>
+        <source>Requested</source>
+        <translation>Richiesta</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Nome dichiarato</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Nomi del certificato</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Indirizzo di origine</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Impronta della chiave</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Età</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <source>known – pending by policy</source>
+        <translation>noto – in sospeso per criterio</translation>
+    </message>
+    <message>
+        <source>new unknown computer</source>
+        <translation>nuovo computer sconosciuto</translation>
+    </message>
+    <message>
+        <source>replace – key changed</source>
+        <translation>sostituzione – chiave cambiata</translation>
+    </message>
+    <message>
+        <source>renewal (incomplete issue log)</source>
+        <translation>rinnovo (registro delle emissioni incompleto)</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestsTab</name>
+    <message>
+        <source>Show all requests (also issued, denied and expired)</source>
+        <translation>Mostra tutte le richieste (anche emesse, rifiutate e scadute)</translation>
+    </message>
+    <message>
+        <source>Approve…</source>
+        <translation>Approva…</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Rifiuta</translation>
+    </message>
+    <message>
+        <source>Reset host…</source>
+        <translation>Reimposta host…</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next request of a reinstalled computer (valid for 24 hours)</source>
+        <translation>Preapprova la prossima richiesta di un computer reinstallato (valida per 24 ore)</translation>
+    </message>
+    <message>
+        <source>Computers that can&apos;t be identified, computers with a new key and, with policy Approve, all computers wait here until you approve or deny their request.</source>
+        <translation>I computer che non possono essere identificati, i computer con una nuova chiave e, con il criterio Approvazione, tutti i computer attendono qui finché non approvi o rifiuti la loro richiesta.</translation>
+    </message>
+    <message>
+        <source>Approve request</source>
+        <translation>Approva richiesta</translation>
+    </message>
+    <message numerus="yes">
+        <source>Issue certificates for the %n selected request(s) with the names as shown?</source>
+        <translation>
+            <numerusform>Emettere i certificati per %n richiesta selezionata con i nomi mostrati?</numerusform>
+            <numerusform>Emettere i certificati per le %n richieste selezionate con i nomi mostrati?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time; these are skipped: %1</source>
+        <translation>Le richieste con una chiave cambiata o un nome non verificato devono essere approvate una alla volta; queste vengono saltate: %1</translation>
+    </message>
+    <message>
+        <source>Approve requests</source>
+        <translation>Approva richieste</translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time.</source>
+        <translation>Le richieste con una chiave cambiata o un nome non verificato devono essere approvate una alla volta.</translation>
+    </message>
+    <message>
+        <source>Request %1: %2</source>
+        <translation>Richiesta %1: %2</translation>
+    </message>
+    <message>
+        <source>Deny requests</source>
+        <translation>Rifiuta richieste</translation>
+    </message>
+    <message numerus="yes">
+        <source>Deny the %n selected request(s)?</source>
+        <translation>
+            <numerusform>Rifiutare %n richiesta selezionata?</numerusform>
+            <numerusform>Rifiutare le %n richieste selezionate?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Reset host</source>
+        <translation>Reimposta host</translation>
+    </message>
+    <message>
+        <source>The next request of this computer (DNS name or IP address) is issued without waiting for approval, also with a new key. Use this after reinstalling a computer. The pre-approval is valid for 24 hours.</source>
+        <translation>La prossima richiesta di questo computer (nome DNS o indirizzo IP) viene emessa senza attendere l&apos;approvazione, anche con una nuova chiave. Usalo dopo aver reinstallato un computer. La preapprovazione è valida per 24 ore.</translation>
+    </message>
+    <message>
+        <source>The next request of %1 will be issued without approval.</source>
+        <translation>La prossima richiesta di %1 verrà emessa senza approvazione.</translation>
+    </message>
+    <message>
+        <source>Approve request %1</source>
+        <translation>Approva richiesta %1</translation>
+    </message>
+    <message>
+        <source>Claimed name: %1</source>
+        <translation>Nome dichiarato: %1</translation>
+    </message>
+    <message>
+        <source>Identity: %1</source>
+        <translation>Identità: %1</translation>
+    </message>
+    <message>
+        <source>known computer</source>
+        <translation>computer noto</translation>
+    </message>
+    <message>
+        <source>unknown computer, the name is not verified</source>
+        <translation>computer sconosciuto, il nome non è verificato</translation>
+    </message>
+    <message>
+        <source>Source address: %1</source>
+        <translation>Indirizzo di origine: %1</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>Tipo: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: sha256:%1</source>
+        <translation>Impronta della chiave: sha256:%1</translation>
+    </message>
+    <message>
+        <source>This computer presents a new key. Approve only if you know why (e.g. it was reinstalled). The certificates of the earlier key are revoked: %1</source>
+        <translation>Questo computer presenta una nuova chiave. Approva solo se ne conosci il motivo (ad es. è stato reinstallato). I certificati della chiave precedente vengono revocati: %1</translation>
+    </message>
+    <message>
+        <source>DNS names (one per line)</source>
+        <translation>Nomi DNS (uno per riga)</translation>
+    </message>
+    <message>
+        <source>IP addresses (one per line)</source>
+        <translation>Indirizzi IP (uno per riga)</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>Emetti</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Indirizzo IP &quot;%1&quot; non valido.</translation>
+    </message>
+    <message>
+        <source>The certificate needs at least one DNS name or IP address.</source>
+        <translation>Il certificato necessita di almeno un nome DNS o un indirizzo IP.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Certificati revocati</translation>
+    </message>
+    <message>
+        <source>The earlier certificates of the computer have been revoked (%1) and TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects them.</source>
+        <translation>I certificati precedenti del computer sono stati revocati (%1) e TLS/RevokedSerials è stato salvato. Distribuisci la configurazione aggiornata (esportazione) affinché Veyon Master sugli altri computer li rifiuti.</translation>
     </message>
 </context>
 <context>
@@ -1646,7 +3130,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation>Avvia la funzione specificata sull&apos;host specificato connettendosi al server Veyon in esecuzione in remoto. La funzione può essere specificata per nome o UID. Usa il comando ``mostra`` per vedere tutte le funzionalità disponibili. A seconda della funzionalità, devono essere specificati argomenti aggiuntivi (come il messaggio di testo da visualizzare) codificati come una singola stringa JSON. Si prega di fare riferimento alla documentazione per gli sviluppatori per ulteriori informazioni</translation>
+        <translation>Avvia la funzione specificata sull&apos;host specificato connettendosi al Veyon Server in esecuzione in remoto. La funzione può essere specificata per nome o UID. Usa il comando ``show`` per vedere tutte le funzionalità disponibili. A seconda della funzionalità, devono essere specificati argomenti aggiuntivi (come il messaggio di testo da visualizzare) codificati come una singola stringa JSON. Si prega di fare riferimento alla documentazione per gli sviluppatori per ulteriori informazioni</translation>
     </message>
     <message>
         <source>Lock the screen</source>
@@ -1666,7 +3150,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation>Arresta la funzione specificata sull&apos;host specificato connettendosi al server Veyon in esecuzione in remoto. La funzione può essere specificata per nome o UID. Usa il comando ``mostra`` per vedere tutte le funzionalità disponibili.</translation>
+        <translation>Arresta la funzione specificata sull&apos;host specificato connettendosi al Veyon Server in esecuzione in remoto. La funzione può essere specificata per nome o UID. Usa il comando ``show`` per vedere tutte le funzionalità disponibili.</translation>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -1686,7 +3170,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Master</source>
-        <translation>Principale</translation>
+        <translation>Master</translation>
     </message>
     <message>
         <source>Service</source>
@@ -1694,7 +3178,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Worker</source>
-        <translation>Lavoratore</translation>
+        <translation>Worker</translation>
     </message>
     <message>
         <source>UID</source>
@@ -1717,8 +3201,20 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Impossibile inizializzare le credenziali</translation>
     </message>
     <message>
+        <source>The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. Please check the installation of Veyon.</source>
+        <translation>Le librerie TLS (OpenSSL) non sono disponibili, quindi non è possibile alcuna connessione cifrata. Verifica l&apos;installazione di Veyon.</translation>
+    </message>
+    <message>
+        <source>Could not establish a connection to host %1: %2 (%3)</source>
+        <translation>Impossibile stabilire una connessione all&apos;host %1: %2 (%3)</translation>
+    </message>
+    <message>
         <source>Could not establish a connection to host %1</source>
         <translation>Impossibile stabilire una connessione all&apos;host %1</translation>
+    </message>
+    <message>
+        <source>Feature %1 was not applied to host %2: %3</source>
+        <translation>La funzionalità %1 non è stata applicata all&apos;host %2: %3</translation>
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
@@ -1731,6 +3227,61 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Commands for controlling features</source>
         <translation>Comandi per il controllo delle funzioni</translation>
+    </message>
+</context>
+<context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>La raccolta è stata annullata.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>Il trasferimento del file è stato interrotto.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>La dimensione del file annunciata non è valida.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>Il nome del file non è supportato su questo computer.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>Il percorso di output contiene una cartella nascosta.</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>Impossibile creare la directory di output.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Il percorso di output si trova al di fuori della directory di raccolta.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Il file di output esiste già.</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Impossibile aprire il file di output in scrittura. Potrebbe essere un collegamento o appartenere a un altro utente.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Il file è più grande di quanto annunciato.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Impossibile scrivere il file di output.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Il file è stato saltato sul computer perché è ancora aperto in un&apos;applicazione.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>Il trasferimento del file non è stato avviato.</translation>
     </message>
 </context>
 <context>
@@ -1773,11 +3324,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Files in source directory only</source>
-        <translation>“Solo i file nella directory sorgente</translation>
+        <translation>Solo i file nella directory sorgente</translation>
     </message>
     <message>
         <source>Files in source directory and subdirectories</source>
-        <translation>“File nella directory sorgente e nelle sottodirectory</translation>
+        <translation>File nella directory sorgente e nelle sottodirectory</translation>
     </message>
     <message>
         <source>Collected files</source>
@@ -1789,11 +3340,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Start</source>
-        <translation>Inizio</translation>
+        <translation>Avvia</translation>
     </message>
     <message>
         <source>Select destination directory</source>
-        <translation>Indica la cartela di destinazione</translation>
+        <translation>Seleziona la cartella di destinazione</translation>
     </message>
     <message>
         <source>Open output directory</source>
@@ -1815,6 +3366,18 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>La directory di output &quot;%1&quot; non esiste e non è stato possibile crearla. Verificare la configurazione e i permessi dei file per la directory di destinazione configurata.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Attenzione:&lt;/b&gt; La raccolta è stata annullata. I file non raccolti sono contrassegnati nell&apos;elenco qui sopra.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Attenzione:&lt;/b&gt; Impossibile raccogliere 1 file. È contrassegnato nell&apos;elenco qui sopra, il motivo è indicato nel tooltip.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Attenzione:&lt;/b&gt; Impossibile raccogliere %1 file. Sono contrassegnati nell&apos;elenco qui sopra, il motivo è indicato nel tooltip.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1830,6 +3393,18 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>Number of files</source>
         <translation>Numero di file</translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>Impossibile raccogliere 1 file.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>Impossibile raccogliere %1 file.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (%2 non raccolti)</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1840,6 +3415,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Settings for distributing files</source>
         <translation>Impostazioni per la distribuzione del file</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Consenti a Veyon Master di scegliere la directory di destinazione</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -1895,7 +3474,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Group collected files:</source>
-        <translation>File di gruppo raccolti:</translation>
+        <translation>Raggruppa i file raccolti:</translation>
     </message>
     <message>
         <source>Grouping attribute 1:</source>
@@ -1947,7 +3526,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>User login name</source>
-        <translation>Nome completo dell&apos;utente</translation>
+        <translation>Nome di accesso dell&apos;utente</translation>
     </message>
     <message>
         <source>Full name of user</source>
@@ -2009,11 +3588,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Files</source>
-        <translation>Files</translation>
+        <translation>File</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation>Inizio</translation>
+        <translation>Avvia</translation>
     </message>
     <message>
         <source>File transfer error</source>
@@ -2065,6 +3644,18 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>Vuoi davvero saltare il trasferimento del file %1?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Impossibile ricevere il file perché la directory di destinazione non è valida.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Impossibile ricevere il file perché non è stato possibile creare la directory di destinazione.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Impossibile ricevere il file perché il nome non è valido.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2122,6 +3713,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Prova</translation>
     </message>
     <message>
+        <source>Logon authentication requires verified connection security; see &lt;a href=&quot;#connection-security&quot;&gt;Connection security&lt;/a&gt;.</source>
+        <translation>L&apos;autenticazione di accesso richiede una sicurezza della connessione verificata; vedi &lt;a href=&quot;#connection-security&quot;&gt;Sicurezza della connessione&lt;/a&gt;.</translation>
+    </message>
+    <message>
         <source>Network object directory</source>
         <translation>Directory dell&apos;oggetto di rete</translation>
     </message>
@@ -2138,8 +3733,40 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation> secondi</translation>
     </message>
     <message>
+        <source>Directory access</source>
+        <translation>Accesso alla directory</translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation>Modalità:</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatico</translation>
+    </message>
+    <message>
+        <source>Always via Veyon Service (recommended for LDAP)</source>
+        <translation>Sempre tramite il servizio Veyon (consigliato per LDAP)</translation>
+    </message>
+    <message>
+        <source>Disabled (legacy)</source>
+        <translation>Disattivato (legacy)</translation>
+    </message>
+    <message>
+        <source>Veyon Service host:</source>
+        <translation>Host del servizio Veyon:</translation>
+    </message>
+    <message>
+        <source>localhost</source>
+        <translation>localhost</translation>
+    </message>
+    <message>
+        <source>Programs without administrator privileges such as Veyon Master query the directory and the user groups through the Veyon Service, so that they never need the directory credentials. Veyon Master therefore needs access to the local Veyon Service.</source>
+        <translation>I programmi senza privilegi di amministratore, come Veyon Master, interrogano la directory e i gruppi utenti tramite il servizio Veyon, in modo da non aver mai bisogno delle credenziali della directory. Veyon Master necessita quindi dell&apos;accesso al servizio Veyon locale.</translation>
+    </message>
+    <message>
         <source>Logging</source>
-        <translation>Fase di autenticazione</translation>
+        <translation>Registrazione log</translation>
     </message>
     <message>
         <source>Log file directory</source>
@@ -2206,12 +3833,28 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>L&apos;autenticazione è configurata correttamente su questo computer.</translation>
     </message>
     <message>
+        <source>Logon failed with given username and password.</source>
+        <translation>Accesso non riuscito con il nome utente e la password forniti.</translation>
+    </message>
+    <message>
+        <source>Logon authentication can only be tested while Veyon Server is running on this computer.</source>
+        <translation>L&apos;autenticazione di accesso può essere verificata solo mentre Veyon Server è in esecuzione su questo computer.</translation>
+    </message>
+    <message>
+        <source>Logon authentication could not be tested since the Veyon Server on this computer did not prove the host certificate of this computer. The password was not sent.</source>
+        <translation>Impossibile verificare l&apos;autenticazione di accesso perché il Veyon Server su questo computer non ha dimostrato di possedere il certificato host di questo computer. La password non è stata inviata.</translation>
+    </message>
+    <message>
         <source>Authentication keys are not set up properly on this computer.</source>
         <translation>Le chiavi di autenticazione non sono configurate correttamente su questo computer.</translation>
     </message>
     <message>
+        <source>Log files of the Veyon Service and other privileged processes are written to %1, log files of processes of logged on users to %2.</source>
+        <translation>I file di log del servizio Veyon e di altri processi privilegiati vengono scritti in %1, i file di log dei processi degli utenti connessi in %2.</translation>
+    </message>
+    <message>
         <source>Veyon service</source>
-        <translation>Veyon service</translation>
+        <translation>Servizio Veyon</translation>
     </message>
     <message>
         <source>The Veyon service needs to be stopped temporarily in order to remove the log files. Continue?</source>
@@ -2259,7 +3902,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Light</source>
-        <translation>Leggero</translation>
+        <translation>Chiaro</translation>
     </message>
     <message>
         <source>Dark</source>
@@ -2267,10 +3910,288 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
 </context>
 <context>
+    <name>HardenDialog</name>
+    <message>
+        <source>Test connections</source>
+        <translation>Verifica connessioni</translation>
+    </message>
+    <message>
+        <source>Require verified TLS</source>
+        <translation>Richiedi TLS verificato</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)</source>
+        <translation>Rafforza (richiedi TLS verificato)</translation>
+    </message>
+    <message>
+        <source>Tests whether Veyon Master can verify the computers once only verified TLS connections are allowed. No logon data is sent. One computer per line:</source>
+        <translation>Verifica se Veyon Master può verificare i computer quando sono consentite solo connessioni TLS verificate. Non vengono inviati dati di accesso. Un computer per riga:</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Risultato</translation>
+    </message>
+    <message>
+        <source>Logon data over unverified connections: %1 (unchanged).</source>
+        <translation>Dati di accesso su connessioni non verificate: %1 (invariato).</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>mai</translation>
+    </message>
+    <message>
+        <source>always (insecure)</source>
+        <translation>sempre (non sicuro)</translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation>automatico</translation>
+    </message>
+    <message>
+        <source>Requiring TLS for incoming connections locks out Veyon Master 4.11, which only connects without TLS. Harden once the last Veyon Master 4.11 has been updated.</source>
+        <translation>Richiedere TLS per le connessioni in entrata esclude Veyon Master 4.11, che si connette solo senza TLS. Rafforza la sicurezza quando l&apos;ultimo Veyon Master 4.11 è stato aggiornato.</translation>
+    </message>
+    <message>
+        <source>testing…</source>
+        <translation>verifica in corso…</translation>
+    </message>
+    <message>
+        <source>%1 of %2 computers verified</source>
+        <translation>%1 di %2 computer verificati</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n not reachable</source>
+        <translation>
+            <numerusform>%n non raggiungibile</numerusform>
+            <numerusform>%n non raggiungibili</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These computers were reached but not verified. Veyon Master won&apos;t connect to them after hardening:
+
+%1
+
+Require verified TLS anyway?</source>
+        <translation>Questi computer sono stati raggiunti ma non verificati. Dopo il rafforzamento Veyon Master non si connetterà a essi:
+
+%1
+
+Richiedere comunque TLS verificato?</translation>
+    </message>
+    <message>
+        <source>This computer now only accepts and makes verified TLS connections. Distribute the configuration (export, group policy or software distribution) so that it takes effect on the other computers.</source>
+        <translation>Questo computer ora accetta ed effettua solo connessioni TLS verificate. Distribuisci la configurazione (esportazione, criteri di gruppo o distribuzione del software) affinché abbia effetto sugli altri computer.</translation>
+    </message>
+    <message>
+        <source>Export configuration…</source>
+        <translation>Esporta configurazione…</translation>
+    </message>
+    <message>
+        <source>The directory doesn&apos;t know the addresses of the computers; enter them manually.</source>
+        <translation>La directory non conosce gli indirizzi dei computer; inseriscili manualmente.</translation>
+    </message>
+</context>
+<context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
         <translation>Server VNC headless</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificateModel</name>
+    <message>
+        <source>Key fingerprint: sha256:%1
+Approver: %2
+Source address: %3</source>
+        <translation>Impronta della chiave: sha256:%1
+Approvato da: %2
+Indirizzo di origine: %3</translation>
+    </message>
+    <message>
+        <source>this computer</source>
+        <translation>questo computer</translation>
+    </message>
+    <message>
+        <source>%1 (expired)</source>
+        <translation>%1 (scaduto)</translation>
+    </message>
+    <message>
+        <source>%1 (renewal)</source>
+        <translation>%1 (rinnovo)</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Host</translation>
+    </message>
+    <message>
+        <source>Names/addresses</source>
+        <translation>Nomi/indirizzi</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Seriale</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Valido fino al</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <source>Issued / last renewal</source>
+        <translation>Emesso / ultimo rinnovo</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Origine del nome</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Nomi</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Emesso</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Approvato da</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Indirizzo di origine</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Impronta della chiave</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>emesso</translation>
+    </message>
+    <message>
+        <source>superseded</source>
+        <translation>sostituito</translation>
+    </message>
+    <message>
+        <source>revoked</source>
+        <translation>revocato</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificatesTab</name>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Revoca e reimposta host…</translation>
+    </message>
+    <message>
+        <source>Revoke…</source>
+        <translation>Revoca…</translation>
+    </message>
+    <message>
+        <source>Remove superseded…</source>
+        <translation>Rimuovi sostituiti…</translation>
+    </message>
+    <message>
+        <source>Removes the superseded certificates of the selected computer from the issue log</source>
+        <translation>Rimuove dal registro delle emissioni i certificati sostituiti del computer selezionato</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtro</translation>
+    </message>
+    <message>
+        <source>All states</source>
+        <translation>Tutti gli stati</translation>
+    </message>
+    <message>
+        <source>Export list (CSV)…</source>
+        <translation>Esporta elenco (CSV)…</translation>
+    </message>
+    <message>
+        <source>Export list</source>
+        <translation>Esporta elenco</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv);;All files (*)</source>
+        <translation>File CSV (*.csv);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>The issue log can&apos;t be read: %1</source>
+        <translation>Impossibile leggere il registro delle emissioni: %1</translation>
+    </message>
+    <message>
+        <source>%1 renewed its certificate from different addresses (%2): the key of the computer may have been copied. Revoke its certificates and reset the host if you don&apos;t know why.</source>
+        <translation>%1 ha rinnovato il suo certificato da indirizzi diversi (%2): la chiave del computer potrebbe essere stata copiata. Revoca i suoi certificati e reimposta l&apos;host se non ne conosci il motivo.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) expire within %1 days. Computers renew their certificates automatically; check computers that are switched off for a long time.</source>
+        <translation>
+            <numerusform>%n certificato scade entro %1 giorni. I computer rinnovano automaticamente i loro certificati; controlla i computer che rimangono spenti a lungo.</numerusform>
+            <numerusform>%n certificati scadono entro %1 giorni. I computer rinnovano automaticamente i loro certificati; controlla i computer che rimangono spenti a lungo.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Revoke certificate</source>
+        <translation>Revoca certificato</translation>
+    </message>
+    <message>
+        <source>Revoke the certificate %1 of %2? Veyon Master rejects the computer with this certificate once the updated configuration has been distributed; the computer needs a new certificate (reset host).</source>
+        <translation>Revocare il certificato %1 di %2? Veyon Master rifiuta il computer con questo certificato una volta distribuita la configurazione aggiornata; il computer necessita di un nuovo certificato (reimposta host).</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Impossibile scrivere %1: %2</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Revoca e reimposta host</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and pre-approve its next request? Reinstall Veyon on the computer or let it request a new certificate.</source>
+        <translation>Revocare tutti i certificati di %1 e preapprovare la sua prossima richiesta? Reinstalla Veyon sul computer o lascia che richieda un nuovo certificato.</translation>
+    </message>
+    <message>
+        <source>Remove superseded certificates</source>
+        <translation>Rimuovi certificati sostituiti</translation>
+    </message>
+    <message>
+        <source>Remove all superseded certificates with the name %1 from the issue log, e.g. after many renewals filled it? They can&apos;t be revoked through the issue log afterwards.</source>
+        <translation>Rimuovere dal registro delle emissioni tutti i certificati sostituiti con il nome %1, ad es. dopo che molti rinnovi lo hanno riempito? In seguito non potranno più essere revocati tramite il registro delle emissioni.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n superseded certificate(s) removed from the issue log.</source>
+        <translation>
+            <numerusform>%n certificato sostituito rimosso dal registro delle emissioni.</numerusform>
+            <numerusform>%n certificati sostituiti rimossi dal registro delle emissioni.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These of them are still valid: %1. Add them to TLS/RevokedSerials? Do so if their keys may be in other hands (renewals the computer didn&apos;t make).</source>
+        <translation>Di questi, i seguenti sono ancora validi: %1. Aggiungerli a TLS/RevokedSerials? Fallo se le loro chiavi potrebbero essere in mani altrui (rinnovi non effettuati dal computer).</translation>
+    </message>
+    <message>
+        <source>Add these serial numbers to TLS/RevokedSerials on the page Connection security: %1</source>
+        <translation>Aggiungi questi numeri di serie a TLS/RevokedSerials nella pagina Sicurezza della connessione: %1</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins on the page Connection security (pinned keys) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints contiene pin per questi nomi: %1. La revoca non influisce sul pin di una chiave autofirmata: rimuovi o sostituisci questi pin nella pagina Sicurezza della connessione (chiavi fissate) e distribuisci la configurazione.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Certificati revocati</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Revocati: %1. TLS/RevokedSerials è stato salvato. Distribuisci la configurazione aggiornata (esportazione) affinché Veyon Master sugli altri computer rifiuti il certificato.</translation>
     </message>
 </context>
 <context>
@@ -2299,11 +4220,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Anonymous bind</source>
-        <translation>Anonymous bind</translation>
+        <translation>Bind anonimo</translation>
     </message>
     <message>
         <source>Use bind credentials</source>
-        <translation>Use bind credentials</translation>
+        <translation>Usa credenziali di bind</translation>
     </message>
     <message>
         <source>Query timeout</source>
@@ -2315,7 +4236,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <source>LDAP server and port</source>
@@ -2367,19 +4288,19 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Discover base DN by naming context</source>
-        <translation>Discover base DN by naming context</translation>
+        <translation>Rileva il DN di base tramite naming context</translation>
     </message>
     <message>
         <source>e.g. namingContexts or defaultNamingContext</source>
-        <translation>e.g. namingContexts or defaultNamingContext</translation>
+        <translation>ad es. namingContexts o defaultNamingContext</translation>
     </message>
     <message>
         <source>Fixed base DN</source>
-        <translation>Fixed base DN</translation>
+        <translation>DN di base fisso</translation>
     </message>
     <message>
         <source>e.g. dc=example,dc=org</source>
-        <translation>e.g. dc=example,dc=org</translation>
+        <translation>ad es. dc=example,dc=org</translation>
     </message>
     <message>
         <source>Environment settings</source>
@@ -2407,7 +4328,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. OU=Computers</source>
-        <translation>e.g. OU=Computers</translation>
+        <translation>ad es. OU=Computers</translation>
     </message>
     <message>
         <source>Group tree</source>
@@ -2419,11 +4340,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. OU=Users</source>
-        <translation>e.g. OU=Users</translation>
+        <translation>ad es. OU=Users</translation>
     </message>
     <message>
         <source>e.g. OU=Groups</source>
-        <translation>e.g. OU=Groups</translation>
+        <translation>ad es. OU=Groups</translation>
     </message>
     <message>
         <source>Object attributes</source>
@@ -2431,15 +4352,15 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. name, ou or description</source>
-        <translation>es. nome, ou o descrizione</translation>
+        <translation>ad es. name, ou o description</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
-        <translation>Nomi host memorizzati come nomi di dominio completi (FQDN, ad es. Myhost.example.org)</translation>
+        <translation>Nomi host memorizzati come nomi di dominio completi (FQDN, ad es. myhost.example.org)</translation>
     </message>
     <message>
         <source>e.g. room or computerLab</source>
-        <translation>es. aula o computerLab</translation>
+        <translation>ad es. room o computerLab</translation>
     </message>
     <message>
         <source>User login name attribute</source>
@@ -2451,7 +4372,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. member or memberUid</source>
-        <translation>Per esempio membro o membroUid</translation>
+        <translation>ad es. member o memberUid</translation>
     </message>
     <message>
         <source>Group member attribute</source>
@@ -2459,7 +4380,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. hwAddress</source>
-        <translation>e.g. hwAddress</translation>
+        <translation>ad es. hwAddress</translation>
     </message>
     <message>
         <source>Computer MAC address attribute</source>
@@ -2467,11 +4388,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. dNSHostName</source>
-        <translation>Per esempio dNSHostName</translation>
+        <translation>ad es. dNSHostName</translation>
     </message>
     <message>
         <source>e.g. uid or sAMAccountName</source>
-        <translation>Per esempio uid o sAMAccountName</translation>
+        <translation>ad es. uid o sAMAccountName</translation>
     </message>
     <message>
         <source>Computer display name attribute</source>
@@ -2487,7 +4408,15 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. cn or displayName</source>
-        <translation>per esempio. cn o visualizza Nome</translation>
+        <translation>ad es. cn o displayName</translation>
+    </message>
+    <message>
+        <source>Computer DNS name attribute</source>
+        <translation>Attributo del nome DNS del computer</translation>
+    </message>
+    <message>
+        <source>Holds the computer&apos;s DNS name. It is used to verify the identity of computers whose hostname attribute contains an IP address (connection security).</source>
+        <translation>Contiene il nome DNS del computer. Viene usato per verificare l&apos;identità dei computer il cui attributo nome host contiene un indirizzo IP (sicurezza della connessione).</translation>
     </message>
     <message>
         <source>Advanced settings</source>
@@ -2503,19 +4432,19 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. (objectClass=computer)</source>
-        <translation>per esempio. (OgettoClasse = computer)</translation>
+        <translation>ad es. (objectClass=computer)</translation>
     </message>
     <message>
         <source>e.g. (objectClass=group)</source>
-        <translation>per esempio:(Oggetto Classe = gruppo)</translation>
+        <translation>ad es. (objectClass=group)</translation>
     </message>
     <message>
         <source>e.g. (objectClass=person)</source>
-        <translation>per esempio: (oggetto Classe=persona)</translation>
+        <translation>ad es. (objectClass=person)</translation>
     </message>
     <message>
         <source>Filter for users</source>
-        <translation>Filtro Users</translation>
+        <translation>Filtro per utenti</translation>
     </message>
     <message>
         <source>Filter for computers</source>
@@ -2527,7 +4456,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. (objectClass=room) or (objectClass=computerLab)</source>
-        <translation>per esempio: (oggetto Classe=aula) or (oggetto Classe=Laboratorio computer)</translation>
+        <translation>ad es. (objectClass=room) o (objectClass=computerLab)</translation>
     </message>
     <message>
         <source>Filter for computer containers</source>
@@ -2535,7 +4464,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. (objectClass=container) or (objectClass=organizationalUnit)</source>
-        <translation>per esempio (oggetto Classe=container) o (oggetto Classe=Unità Organizzativa)</translation>
+        <translation>ad es. (objectClass=container) o (objectClass=organizationalUnit)</translation>
     </message>
     <message>
         <source>Query options</source>
@@ -2563,11 +4492,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Computer locations identification</source>
-        <translation>Identificazione delle posizioni dei computers</translation>
+        <translation>Identificazione delle posizioni dei computer</translation>
     </message>
     <message>
         <source>Identify computer locations (e.g. rooms) via:</source>
-        <translation>Identifica le posizioni dei computers (ad es. aule) tramite:</translation>
+        <translation>Identifica le posizioni dei computer (ad es. aule) tramite:</translation>
     </message>
     <message>
         <source>Computer groups</source>
@@ -2575,7 +4504,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Computer containers or OUs</source>
-        <translation>Contenitoru computer o OUs</translation>
+        <translation>Contenitori computer o OU</translation>
     </message>
     <message>
         <source>Location attribute in computer objects</source>
@@ -2595,7 +4524,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>List all groups of a user</source>
-        <translation>Visualizza i gruppi a cui appartiene un User</translation>
+        <translation>Visualizza i gruppi a cui appartiene un utente</translation>
     </message>
     <message>
         <source>Locations</source>
@@ -2637,7 +4566,9 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>Could not query the configured base DN. Please check the base DN parameter.
 
 %1</source>
-        <translation>Impossibile interrogare il DN base configurato. Controlla il parametro DN di base.%1</translation>
+        <translation>Impossibile interrogare il DN base configurato. Controlla il parametro DN di base.
+
+%1</translation>
     </message>
     <message>
         <source>LDAP base DN test successful</source>
@@ -2647,7 +4578,9 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>The LDAP base DN has been queried successfully. The following entries were found:
 
 %1</source>
-        <translation>Il DN base LDAP è stato interrogato correttamente. Sono state trovate le seguenti voci: %1</translation>
+        <translation>Il DN base LDAP è stato interrogato correttamente. Sono state trovate le seguenti voci:
+
+%1</translation>
     </message>
     <message>
         <source>LDAP naming context test failed</source>
@@ -2657,7 +4590,9 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>Could not query the base DN via naming contexts. Please check the naming context attribute parameter.
 
 %1</source>
-        <translation>Impossibile interrogare il DN di base tramite i contesti di denominazione. Controlla il parametro dell&apos;attributo del contesto di denominazione.%1</translation>
+        <translation>Impossibile interrogare il DN di base tramite i contesti di denominazione. Controlla il parametro dell&apos;attributo del contesto di denominazione.
+
+%1</translation>
     </message>
     <message>
         <source>LDAP naming context test successful</source>
@@ -2691,11 +4626,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Please enter a user login name (wildcards allowed) which to query:</source>
-        <translation>Inserire un nome utente di login (caratteri speciali ammessi) per il quale effettuare la query</translation>
+        <translation>Inserire un nome utente di login (caratteri jolly ammessi) per il quale effettuare la query:</translation>
     </message>
     <message>
         <source>user objects</source>
-        <translation>user objects</translation>
+        <translation>oggetti utente</translation>
     </message>
     <message>
         <source>Enter group name</source>
@@ -2703,7 +4638,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Please enter a group name whose members to query:</source>
-        <translation>Inserire il nome di un gruppo in cui ricercare i membri</translation>
+        <translation>Inserire il nome di un gruppo in cui ricercare i membri:</translation>
     </message>
     <message>
         <source>group members</source>
@@ -2754,8 +4689,16 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Inserisci il DN del computer</translation>
     </message>
     <message>
+        <source>Please enter the DN of a computer whose DNS name to query:</source>
+        <translation>Inserisci il DN di un computer di cui ricercare il nome DNS:</translation>
+    </message>
+    <message>
+        <source>computer DNS names</source>
+        <translation>nomi DNS dei computer</translation>
+    </message>
+    <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
-        <translation>Inserisci il DN di un computer il cui indirizzo MAC e&apos; da ricercare</translation>
+        <translation>Inserisci il DN di un computer di cui ricercare l&apos;indirizzo MAC:</translation>
     </message>
     <message>
         <source>computer MAC addresses</source>
@@ -2795,7 +4738,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>computer containers</source>
-        <translation>computer containers</translation>
+        <translation>contenitori computer</translation>
     </message>
     <message>
         <source>Please enter a user login name whose group memberships to query:</source>
@@ -2847,7 +4790,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Could not lookup hostname for IP address %1. Please check your DNS server settings.</source>
-        <translation>Impossibile cercare il nome host per l&apos;indirizzo IP%1. Si prega di verificare le impostazioni del server DNS.</translation>
+        <translation>Impossibile cercare il nome host per l&apos;indirizzo IP %1. Si prega di verificare le impostazioni del server DNS.</translation>
     </message>
     <message>
         <source>Please enter the name of a location whose entries to query:</source>
@@ -2859,7 +4802,15 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Certificate files (*.pem)</source>
-        <translation>File di certificato (* .pem)</translation>
+        <translation>File di certificato (*.pem)</translation>
+    </message>
+    <message>
+        <source>LDAP test</source>
+        <translation>Test LDAP</translation>
+    </message>
+    <message>
+        <source>The bind password has been changed. Please apply the configuration first to test with the new password.</source>
+        <translation>La password di bind è stata modificata. Applica prima la configurazione per eseguire il test con la nuova password.</translation>
     </message>
     <message>
         <source>LDAP connection failed</source>
@@ -2869,21 +4820,25 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>Could not connect to the LDAP server. Please check the server parameters.
 
 %1</source>
-        <translation>Impossibile connettersi al server LDAP. Controlla i parametri del server.%1</translation>
+        <translation>Impossibile connettersi al server LDAP. Controlla i parametri del server.
+
+%1</translation>
     </message>
     <message>
         <source>LDAP bind failed</source>
-        <translation>Il bind con il server LDAP è fallito. Verificare la sintassi delle credenziali</translation>
+        <translation>Bind LDAP non riuscito</translation>
     </message>
     <message>
         <source>Could not bind to the LDAP server. Please check the server parameters and bind credentials.
 
 %1</source>
-        <translation>Impossibile collegarsi al server LDAP. Controlla i parametri del server e associa le credenziali.%1</translation>
+        <translation>Impossibile eseguire il bind al server LDAP. Controlla i parametri del server e le credenziali di bind.
+
+%1</translation>
     </message>
     <message>
         <source>LDAP bind successful</source>
-        <translation>Il bind con il server LDAP è riuscito.</translation>
+        <translation>Bind LDAP riuscito</translation>
     </message>
     <message>
         <source>Successfully connected to the LDAP server and performed an LDAP bind. The basic LDAP settings are configured correctly.</source>
@@ -2899,7 +4854,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
 %3</source>
         <translation>Impossibile interrogare le voci configurate %1. Si prega di controllare il parametro &quot;%2&quot;.
 
-3%</translation>
+%3</translation>
     </message>
     <message>
         <source>LDAP %1 test successful</source>
@@ -2907,7 +4862,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>The %1 has been queried successfully and %2 entries were found.</source>
-        <translation>Il %1 e&apos; stato interrogato con successo e sono state trovate %2 voci.</translation>
+        <translation>Il %1 è stato interrogato con successo e sono state trovate %2 voci.</translation>
     </message>
     <message>
         <source>LDAP test failed</source>
@@ -2917,9 +4872,9 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>Could not query any %1. Please check the parameter(s) %2 and enter the name of an existing object.
 
 %3</source>
-        <translation>Impossibile interrogare alcun%1. Controlla i parametro(i)%2 e inserisci il nome di un oggetto esistente.
+        <translation>Impossibile interrogare alcun %1. Controlla i parametri %2 e inserisci il nome di un oggetto esistente.
 
-3%</translation>
+%3</translation>
     </message>
     <message>
         <source>and</source>
@@ -2939,13 +4894,13 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>LDAP filter test failed</source>
-        <translation>Test filtro LDAP falllito</translation>
+        <translation>Test filtro LDAP fallito</translation>
     </message>
     <message>
         <source>Could not query any %1 using the configured filter. Please check the LDAP filter for %1.
 
 %2</source>
-        <translation>Impossibile interrogare qualsiasi %1 usando il filtro configurato. Si prega di verificare il filtro LPAP per %1.
+        <translation>Impossibile interrogare qualsiasi %1 usando il filtro configurato. Si prega di verificare il filtro LDAP per %1.
 
 %2</translation>
     </message>
@@ -2978,7 +4933,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Please specify a valid LDAP url following the schema &quot;ldap[s]://[user[:password]@]hostname[:port]&quot;</source>
-        <translation>Specifica un URL LDAP valido seguendo lo schema &quot;ldap [s]: ://[user[:password]@]hostname[:port]&quot;</translation>
+        <translation>Specifica un URL LDAP valido seguendo lo schema &quot;ldap[s]://[user[:password]@]hostname[:port]&quot;</translation>
     </message>
     <message>
         <source>No naming context attribute name given - falling back to configured value.</source>
@@ -2990,7 +4945,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Configuring %1 as base DN and disabling naming context queries.</source>
-        <translation>Configurazione di%1 come DN di base e disabilitazione delle query di contesto dei nomi.</translation>
+        <translation>Configurazione di %1 come DN di base e disabilitazione delle query di contesto dei nomi.</translation>
     </message>
     <message>
         <source>Commands for configuring and testing LDAP/AD integration</source>
@@ -3053,13 +5008,6 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
 </context>
 <context>
-    <name>LinuxPlatformPlugin</name>
-    <message>
-        <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation>Plugin che implementa funzioni astratte per la piattaforma Linux.</translation>
-    </message>
-</context>
-<context>
     <name>LocationDialog</name>
     <message>
         <source>Select location</source>
@@ -3089,7 +5037,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <name>MainWindow</name>
     <message>
         <source>Veyon Configurator</source>
-        <translation>Configurazione Veyon</translation>
+        <translation>Veyon Configurator</translation>
     </message>
     <message>
         <source>General</source>
@@ -3101,7 +5049,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Master</source>
-        <translation>Principale</translation>
+        <translation>Master</translation>
     </message>
     <message>
         <source>Access control</source>
@@ -3129,15 +5077,15 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>&amp;Save settings to file</source>
-        <translation>&amp; Salva le impostazioni nel file</translation>
+        <translation>&amp;Salva le impostazioni nel file</translation>
     </message>
     <message>
         <source>Save settings to file</source>
         <translation>Salva impostazioni su file</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3161,11 +5109,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>&amp;Standard</source>
-        <translation> &amp;Standard</translation>
+        <translation>&amp;Standard</translation>
     </message>
     <message>
         <source>&amp;Advanced</source>
-        <translation> &amp;Avanzate</translation>
+        <translation>&amp;Avanzate</translation>
     </message>
     <message>
         <source>Adjust size of computer icons automatically</source>
@@ -3189,11 +5137,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Only show powered on computers</source>
-        <translation>Mostra solo i computer alimentati</translation>
+        <translation>Mostra solo i computer accesi</translation>
     </message>
     <message>
         <source>Locations &amp;&amp; computers</source>
-        <translation>Posizioni &amp;&amp; computers</translation>
+        <translation>Posizioni &amp;&amp; computer</translation>
     </message>
     <message>
         <source>Screenshots</source>
@@ -3216,6 +5164,14 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Veyon Configurator %1</translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Applica configurazione (%1)</translation>
+    </message>
+    <message>
+        <source>Could not save a secret in the secure secret storage. Secrets changed before it may already have been saved, the configuration was not saved. Please check the log file for details.</source>
+        <translation>Impossibile salvare un segreto nell&apos;archivio sicuro dei segreti. I segreti modificati prima potrebbero essere già stati salvati, la configurazione non è stata salvata. Consulta il file di log per i dettagli.</translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation>Carica impostazioni da file</translation>
     </message>
@@ -3224,8 +5180,44 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>File JSON (*.json)</translation>
     </message>
     <message>
-        <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
-        <translation>Vuoi veramente reimpostare la configurazione locale e riportare tutte le impostazioni valori originali?</translation>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Impossibile aprire il file %1 in lettura: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Il file %1 non contiene impostazioni valide.</translation>
+    </message>
+    <message>
+        <source>The file contains legacy encrypted passwords. Loading it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>Il file contiene password cifrate legacy. Il caricamento richiede privilegi di amministratore, in modo che possano essere spostate nell&apos;archivio sicuro dei segreti.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>I seguenti segreti memorizzati sono stati sostituiti con i valori importati: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the file.</source>
+        <translation>Impossibile migrare le password cifrate legacy del file.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Impossibile aprire il file %1 in scrittura: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Impossibile scrivere le impostazioni nel file %1.</translation>
+    </message>
+    <message>
+        <source>Do you really want to reset the local configuration and revert all settings to their defaults? All stored secrets such as the LDAP bind password are deleted as well, except host keys, CA keys and the backup of the configuration before the migration of legacy passwords.</source>
+        <translation>Vuoi davvero reimpostare la configurazione locale e ripristinare tutte le impostazioni ai valori predefiniti? Vengono eliminati anche tutti i segreti memorizzati, come la password di bind LDAP, tranne le chiavi host, le chiavi CA e il backup della configurazione precedente alla migrazione delle password legacy.</translation>
+    </message>
+    <message>
+        <source>Could not remove secret %1.</source>
+        <translation>Impossibile rimuovere il segreto %1.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>I segreti memorizzati non sono stati rimossi (richiede privilegi di amministratore).</translation>
     </message>
     <message>
         <source>Unsaved settings</source>
@@ -3265,7 +5257,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>According to the local configuration you&apos;re not allowed to access computers in the network. Please log in with a different account or let your system administrator check the local configuration.</source>
-        <translation>Secondo la configurazione locale non ti e&apos; permesso accedere ai computer nella rete. Si prega di effettuare il login con un account diverso o lasciar controllare al tuo amministatore di sistema la configurazione locale.</translation>
+        <translation>Secondo la configurazione locale non ti è permesso accedere ai computer nella rete. Si prega di effettuare il login con un account diverso o di far controllare la configurazione locale al tuo amministratore di sistema.</translation>
     </message>
     <message>
         <source>Feature active</source>
@@ -3316,7 +5308,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <source>Background color</source>
@@ -3468,11 +5460,11 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Enforce selected mode for client computers</source>
-        <translation>Applicare la modalita&apos; selezionata per i client computer</translation>
+        <translation>Applica la modalità selezionata per i computer client</translation>
     </message>
     <message>
         <source>Actions such as rebooting or powering down computers</source>
-        <translation>Azioni come il riavvio o lo spegnimetno dei computer</translation>
+        <translation>Azioni come il riavvio o lo spegnimento dei computer</translation>
     </message>
     <message>
         <source>Show confirmation dialog for potentially unsafe actions</source>
@@ -3480,7 +5472,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Feature on computer double click:</source>
-        <translation>Funzionalita&apos; sul doppio clic del computer:</translation>
+        <translation>Funzionalità sul doppio clic del computer:</translation>
     </message>
     <message>
         <source>Open feature windows on the same screen as the main window</source>
@@ -3488,19 +5480,19 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Features</source>
-        <translation>Funzionalita&apos;</translation>
+        <translation>Funzionalità</translation>
     </message>
     <message>
         <source>All features</source>
-        <translation>Tutte le funzionalita&apos;</translation>
+        <translation>Tutte le funzionalità</translation>
     </message>
     <message>
         <source>Disabled features</source>
-        <translation>Funzionalita&apos; disabilitate</translation>
+        <translation>Funzionalità disabilitate</translation>
     </message>
     <message>
         <source>&lt;no feature&gt;</source>
-        <translation>&lt;nessuna funzionalita&apos;&gt;</translation>
+        <translation>&lt;nessuna funzionalità&gt;</translation>
     </message>
     <message>
         <source>Always expand all locations</source>
@@ -3588,7 +5580,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Session client name</source>
-        <translation>Nome del cliente di sessione</translation>
+        <translation>Nome del client di sessione</translation>
     </message>
     <message>
         <source>Session host name</source>
@@ -3604,7 +5596,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>User login name</source>
-        <translation>Nome completo dell&apos;utente</translation>
+        <translation>Nome di accesso dell&apos;utente</translation>
     </message>
     <message>
         <source>Computer UID role</source>
@@ -3613,6 +5605,73 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     <message>
         <source>Session meta data hash</source>
         <translation>Hash dei metadati della sessione</translation>
+    </message>
+</context>
+<context>
+    <name>MasterScreenshotsTest</name>
+    <message>
+        <source>Online and connected</source>
+        <translation>Connessi e online</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Nome: %1</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>Posizione: %1</translation>
+    </message>
+    <message>
+        <source>IP address: %1</source>
+        <translation>Indirizzo IP: %1</translation>
+    </message>
+    <message>
+        <source>pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 temporary key, pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, pc09 plain own computer (no icon), pc10 not connected (no icon)</source>
+        <translation>pc01 verificato, pc02 cifrato non verificato, pc03 non cifrato, pc04 chiave temporanea, pc05 necessita di aggiornamento, pc06 password non inviata, pc07 pin non corrispondente, pc08 scaduto, pc09 computer proprio semplice (nessuna icona), pc10 non connesso (nessuna icona)</translation>
+    </message>
+    <message>
+        <source>no unverified computers: hidden</source>
+        <translation>nessun computer non verificato: nascosto</translation>
+    </message>
+    <message>
+        <source>unverified computers, passwords are sent</source>
+        <translation>computer non verificati, le password vengono inviate</translation>
+    </message>
+    <message>
+        <source>unverified computers, some refuse passwords</source>
+        <translation>computer non verificati, alcuni rifiutano le password</translation>
+    </message>
+    <message>
+        <source>filter active</source>
+        <translation>filtro attivo</translation>
+    </message>
+    <message>
+        <source>[computer filter and size controls]</source>
+        <translation>[filtro dei computer e controlli della dimensione]</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Richiede una sicurezza della connessione verificata</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Log in</translation>
+    </message>
+    <message>
+        <source>Click this button to log in a specific user on all computers.</source>
+        <translation>Fare clic su questo pulsante per far accedere un utente specifico su tutti i computer.</translation>
+    </message>
+    <message>
+        <source>Log off</source>
+        <translation>Disconnetti</translation>
+    </message>
+    <message>
+        <source>Click this button to log off users from all computers.</source>
+        <translation>Fare clic su questo pulsante per disconnettere gli utenti da tutti i computer.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Riprova</translation>
     </message>
 </context>
 <context>
@@ -3638,8 +5697,12 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
         <translation>Interroga le proprietà delle schermate disponibili in remoto</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation>Identifica gli utenti nelle sessioni guest</translation>
+        <source>Identify users</source>
+        <translation>Identifica utenti</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Fare clic su questo pulsante per chiedere agli utenti nelle sessioni guest dei computer selezionati di inserire nuovamente il proprio nome.</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3655,14 +5718,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Builtin monitoring mode</source>
-        <translation>Modalita&apos; di monitoraggio integrata</translation>
-    </message>
-</context>
-<context>
-    <name>DirectoryTreeModel</name>
-    <message>
-        <source>Locations/Computers</source>
-        <translation>Posizioni / Computers</translation>
+        <translation>Modalità di monitoraggio integrata</translation>
     </message>
 </context>
 <context>
@@ -3689,7 +5745,41 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Name:</source>
-        <translation>Nome</translation>
+        <translation>Nome:</translation>
+    </message>
+</context>
+<context>
+    <name>PassphraseWidget</name>
+    <message>
+        <source>Passphrase</source>
+        <translation>Passphrase</translation>
+    </message>
+    <message>
+        <source>Confirmation</source>
+        <translation>Conferma</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n characters</source>
+        <translation>
+            <numerusform>Almeno %n carattere</numerusform>
+            <numerusform>Almeno %n caratteri</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Weak – use a longer passphrase, e.g. several words</source>
+        <translation>Debole – usa una passphrase più lunga, ad es. più parole</translation>
+    </message>
+    <message>
+        <source>Fair – a longer passphrase is stronger</source>
+        <translation>Discreta – una passphrase più lunga è più sicura</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Forte</translation>
+    </message>
+    <message>
+        <source>The passphrases differ.</source>
+        <translation>Le passphrase non coincidono.</translation>
     </message>
 </context>
 <context>
@@ -3718,6 +5808,222 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Logon fallito con le credenziali fornite. Riprova!</translation>
     </message>
+    <message>
+        <source>Authentication</source>
+        <translation>Autenticazione</translation>
+    </message>
+    <message>
+        <source>The password of the account &quot;%1&quot; cannot be verified on this computer. It will be verified by the computers you connect to. If it is wrong, access will be denied and the account may get locked. Continue?</source>
+        <translation>La password dell&apos;account &quot;%1&quot; non può essere verificata su questo computer. Verrà verificata dai computer a cui ti connetti. Se è errata, l&apos;accesso verrà negato e l&apos;account potrebbe essere bloccato. Continuare?</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectDialog</name>
+    <message>
+        <source>Collect keys from computers</source>
+        <translation>Raccogli le chiavi dai computer</translation>
+    </message>
+    <message>
+        <source>Veyon connects to the selected computers and shows the key each one presents. Collect keys at a trusted moment, e.g. right after imaging: the accepted keys identify these computers from now on.</source>
+        <translation>Veyon si connette ai computer selezionati e mostra la chiave presentata da ciascuno. Raccogli le chiavi in un momento affidabile, ad es. subito dopo la creazione dell&apos;immagine: da quel momento le chiavi accettate identificano questi computer.</translation>
+    </message>
+    <message>
+        <source>Locations:</source>
+        <translation>Posizioni:</translation>
+    </message>
+    <message>
+        <source>Computers (one name or address per line):</source>
+        <translation>Computer (un nome o indirizzo per riga):</translation>
+    </message>
+    <message>
+        <source>Network ranges:</source>
+        <translation>Intervalli di rete:</translation>
+    </message>
+    <message>
+        <source>e.g. 192.168.1.0/24 or 10.0.0.10-10.0.0.50</source>
+        <translation>ad es. 192.168.1.0/24 o 10.0.0.10-10.0.0.50</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>Scansiona</translation>
+    </message>
+    <message>
+        <source>Accept selected</source>
+        <translation>Accetta selezionati</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) with a changed key.</source>
+        <translation>
+            <numerusform>%n computer con una chiave cambiata.</numerusform>
+            <numerusform>%n computer con una chiave cambiata.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) found.</source>
+        <translation>
+            <numerusform>%n computer trovato.</numerusform>
+            <numerusform>%n computer trovati.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n address(es) of the network ranges did not answer.</source>
+        <translation>
+            <numerusform>%n indirizzo degli intervalli di rete non ha risposto.</numerusform>
+            <numerusform>%n indirizzi degli intervalli di rete non hanno risposto.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Please select locations, enter computers or network ranges.</source>
+        <translation>Seleziona posizioni, inserisci computer o intervalli di rete.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Connecting to %n computer(s)…</source>
+        <translation>
+            <numerusform>Connessione a %n computer…</numerusform>
+            <numerusform>Connessione a %n computer…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Connecting to computers… %1 of %2 done</source>
+        <translation>Connessione ai computer… %1 di %2 completati</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectModel</name>
+    <message>
+        <source>new</source>
+        <translation>nuovo</translation>
+    </message>
+    <message>
+        <source>matches</source>
+        <translation>corrisponde</translation>
+    </message>
+    <message>
+        <source>differs</source>
+        <translation>diverso</translation>
+    </message>
+    <message>
+        <source>conflict</source>
+        <translation>conflitto</translation>
+    </message>
+    <message>
+        <source>cannot be pinned</source>
+        <translation>non fissabile</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>nessun TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>non raggiungibile</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>autofirmato</translation>
+    </message>
+    <message>
+        <source>CA-issued</source>
+        <translation>emesso da CA</translation>
+    </message>
+    <message>
+        <source>temporary</source>
+        <translation>temporaneo</translation>
+    </message>
+    <message>
+        <source>The key of this computer changed – reinstalled or attack? Accept only if you know why.</source>
+        <translation>La chiave di questo computer è cambiata – reinstallazione o attacco? Accetta solo se ne conosci il motivo.</translation>
+    </message>
+    <message>
+        <source>Directory name: %1</source>
+        <translation>Nome nella directory: %1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Impronta digitale</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Certificato</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectTargets</name>
+    <message>
+        <source>the directory could not be queried, check the computer name</source>
+        <translation>impossibile interrogare la directory, controlla il nome del computer</translation>
+    </message>
+    <message>
+        <source>no name for this address, the pin applies only if Veyon Master connects to the address</source>
+        <translation>nessun nome per questo indirizzo, il pin si applica solo se Veyon Master si connette all&apos;indirizzo</translation>
+    </message>
+    <message>
+        <source>several computers of the directory have this name</source>
+        <translation>diversi computer della directory hanno questo nome</translation>
+    </message>
+    <message>
+        <source>the directory does not list this name</source>
+        <translation>la directory non elenca questo nome</translation>
+    </message>
+    <message>
+        <source>the certificate is not issued for %1</source>
+        <translation>il certificato non è emesso per %1</translation>
+    </message>
+    <message>
+        <source>Invalid network range &quot;%1&quot;</source>
+        <translation>Intervallo di rete &quot;%1&quot; non valido</translation>
+    </message>
+    <message>
+        <source>The network range &quot;%1&quot; contains more than %2 addresses.</source>
+        <translation>L&apos;intervallo di rete &quot;%1&quot; contiene più di %2 indirizzi.</translation>
+    </message>
+    <message>
+        <source>The network ranges contain more than %1 addresses.</source>
+        <translation>Gli intervalli di rete contengono più di %1 indirizzi.</translation>
+    </message>
+</context>
+<context>
+    <name>PinEntryDialog</name>
+    <message>
+        <source>Pinned server key</source>
+        <translation>Chiave server fissata</translation>
+    </message>
+    <message>
+        <source>Computer:</source>
+        <translation>Computer:</translation>
+    </message>
+    <message>
+        <source>DNS name or IP address the master connects to</source>
+        <translation>Nome DNS o indirizzo IP a cui si connette il master</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Impronta della chiave:</translation>
+    </message>
+    <message>
+        <source>sha256:…</source>
+        <translation>sha256:…</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>Una chiave fissata è considerata attendibile solo per questo computer; rimuovi la voce per revocarla.</translation>
+    </message>
+    <message>
+        <source>Please enter the DNS name or IP address of the computer.</source>
+        <translation>Inserisci il nome DNS o l&apos;indirizzo IP del computer.</translation>
+    </message>
+    <message>
+        <source>Please enter the key fingerprint as sha256: followed by 64 hexadecimal digits.</source>
+        <translation>Inserisci l&apos;impronta della chiave come sha256: seguito da 64 cifre esadecimali.</translation>
+    </message>
 </context>
 <context>
     <name>PipeWireVncConfigurationWidget</name>
@@ -3730,15 +6036,1139 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
         <translation>Ricorda l&apos;approvazione della condivisione dello schermo tra i riavvii</translation>
     </message>
     <message>
-        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation>Il token di approvazione viene memorizzato nella cartella di stato dell&apos;utente. Qualsiasi programma eseguito dallo stesso utente può leggere e condividere lo schermo senza chiedere autorizzazione.</translation>
+        <source>The approval is remembered where the portal supports it (xdg-desktop-portal 1.17 or newer, e.g. GNOME 45 or newer). Its token is kept in the user&apos;s state directory and readable only by the user, but like the approval the portal stores itself, any program running as the same user can use it to share the screen without asking.</source>
+        <translation>L&apos;approvazione viene memorizzata dove il portale lo supporta (xdg-desktop-portal 1.17 o successivo, ad es. GNOME 45 o successivo). Il suo token è conservato nella directory di stato dell&apos;utente ed è leggibile solo dall&apos;utente, ma, come l&apos;approvazione che il portale memorizza da sé, qualsiasi programma in esecuzione con lo stesso utente può usarlo per condividere lo schermo senza chiedere.</translation>
     </message>
 </context>
 <context>
     <name>PipeWireVncServer</name>
     <message>
         <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
-        <translation>“Wayland VNC server (PipeWire/XDG Desktop Portal)</translation>
+        <translation>Server VNC Wayland (PipeWire/XDG Desktop Portal)</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityOperations</name>
+    <message>
+        <source>The certificate authority can only be managed with administrator privileges.</source>
+        <translation>L&apos;autorità di certificazione può essere gestita solo con privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>The secure secret storage can&apos;t be read. Please check the log file for details.</source>
+        <translation>Impossibile leggere l&apos;archivio sicuro dei segreti. Consulta il file di log per i dettagli.</translation>
+    </message>
+    <message>
+        <source>This computer is not the certificate authority.</source>
+        <translation>Questo computer non è l&apos;autorità di certificazione.</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>La scrittura della configurazione richiede privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>La finestra di registrazione può essere aperta per un periodo da %1 a %2 ore.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate. Correct the clock before opening the enrollment window.</source>
+        <translation>L&apos;orologio di questo computer è indietro rispetto al certificato emesso più di recente. Correggi l&apos;orologio prima di aprire la finestra di registrazione.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open, but no enrollment token could be created (trust bundles can&apos;t be exported until this is fixed)</source>
+        <translation>La finestra di registrazione è aperta, ma non è stato possibile creare alcun token di registrazione (i pacchetti di fiducia non possono essere esportati finché il problema non viene risolto)</translation>
+    </message>
+    <message>
+        <source>Could not open the enrollment window</source>
+        <translation>Impossibile aprire la finestra di registrazione</translation>
+    </message>
+    <message>
+        <source>Could not close the enrollment window</source>
+        <translation>Impossibile chiudere la finestra di registrazione</translation>
+    </message>
+    <message>
+        <source>Could not change the enrollment policy</source>
+        <translation>Impossibile modificare il criterio di registrazione</translation>
+    </message>
+    <message>
+        <source>No further token generation is available.</source>
+        <translation>Non è disponibile alcun ulteriore numero di generazione dei token.</translation>
+    </message>
+    <message>
+        <source>Could not revoke the enrollment tokens</source>
+        <translation>Impossibile revocare i token di registrazione</translation>
+    </message>
+    <message>
+        <source>The user name &quot;%1&quot; is reserved for the certificates the enrollment server issues itself. Log on with another user account to approve, deny or pre-approve requests.</source>
+        <translation>Il nome utente &quot;%1&quot; è riservato ai certificati che il server di registrazione emette per sé stesso. Accedi con un altro account utente per approvare, rifiutare o preapprovare le richieste.</translation>
+    </message>
+    <message>
+        <source>Could not approve request %1</source>
+        <translation>Impossibile approvare la richiesta %1</translation>
+    </message>
+    <message>
+        <source>Could not deny request %1</source>
+        <translation>Impossibile rifiutare la richiesta %1</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Nome o indirizzo del computer &quot;%1&quot; non valido.</translation>
+    </message>
+    <message>
+        <source>Could not pre-approve %1</source>
+        <translation>Impossibile preapprovare %1</translation>
+    </message>
+    <message>
+        <source>The alarm names no computer.</source>
+        <translation>L&apos;allarme non indica alcun computer.</translation>
+    </message>
+    <message>
+        <source>Could not read the issue log</source>
+        <translation>Impossibile leggere il registro delle emissioni</translation>
+    </message>
+    <message>
+        <source>Could not revoke %1</source>
+        <translation>Impossibile revocare %1</translation>
+    </message>
+    <message>
+        <source>Invalid serial &quot;%1&quot;.</source>
+        <translation>Seriale &quot;%1&quot; non valido.</translation>
+    </message>
+    <message>
+        <source>Could not read the key-theft alarms</source>
+        <translation>Impossibile leggere gli allarmi di furto della chiave</translation>
+    </message>
+    <message>
+        <source>There is no key-theft alarm for the serial %1.</source>
+        <translation>Non esiste alcun allarme di furto della chiave per il seriale %1.</translation>
+    </message>
+    <message>
+        <source>Could not acknowledge the key-theft alarm</source>
+        <translation>Impossibile confermare l&apos;allarme di furto della chiave</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is neither a serial of the issue log nor a computer name or address.</source>
+        <translation>&quot;%1&quot; non è né un seriale del registro delle emissioni né un nome o indirizzo di computer.</translation>
+    </message>
+    <message>
+        <source>No certificate has been issued for %1.</source>
+        <translation>Non è stato emesso alcun certificato per %1.</translation>
+    </message>
+    <message>
+        <source>Could not read the revoked certificates</source>
+        <translation>Impossibile leggere i certificati revocati</translation>
+    </message>
+    <message>
+        <source>Could not remove the superseded certificates of %1 from the issue log</source>
+        <translation>Impossibile rimuovere dal registro delle emissioni i certificati sostituiti di %1</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate; restore the CA from its backup</source>
+        <translation>La chiave della CA manca o non corrisponde al certificato della CA; ripristina la CA dal suo backup</translation>
+    </message>
+    <message>
+        <source>TLS/CaCertificate is not valid.</source>
+        <translation>TLS/CaCertificate non è valido.</translation>
+    </message>
+    <message>
+        <source>Could not read the CA certificate</source>
+        <translation>Impossibile leggere il certificato della CA</translation>
+    </message>
+    <message>
+        <source>The enrollment address (TLS/Enrollment/Url) is not set or not valid.</source>
+        <translation>L&apos;indirizzo di registrazione (TLS/Enrollment/Url) non è impostato o non è valido.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first; the bundle is valid while the window is open.</source>
+        <translation>La finestra di registrazione è chiusa. Aprila prima; il pacchetto è valido finché la finestra è aperta.</translation>
+    </message>
+    <message>
+        <source>Could not create the enrollment token</source>
+        <translation>Impossibile creare il token di registrazione</translation>
+    </message>
+    <message>
+        <source>The trust bundle is not valid.</source>
+        <translation>Il pacchetto di fiducia non è valido.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage.</source>
+        <translation>Impossibile salvare il token di registrazione nell&apos;archivio sicuro dei segreti.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>Impossibile salvare il token di registrazione nell&apos;archivio sicuro dei segreti. Consulta il file di log per i dettagli.</translation>
+    </message>
+    <message>
+        <source>This build of Veyon can&apos;t act as certificate authority: it contains no enrollment server.</source>
+        <translation>Questa build di Veyon non può fungere da autorità di certificazione: non contiene alcun server di registrazione.</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already.</source>
+        <translation>Questo computer è già l&apos;autorità di certificazione.</translation>
+    </message>
+    <message>
+        <source>Could not create the backup</source>
+        <translation>Impossibile creare il backup</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Impossibile scrivere %1: %2</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified: %2</source>
+        <translation>Impossibile verificare il backup %1: %2</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid.</source>
+        <translation>L&apos;indirizzo di registrazione &quot;%1&quot; non è valido.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority</source>
+        <translation>Impossibile creare l&apos;autorità di certificazione</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Impossibile leggere %1: %2</translation>
+    </message>
+    <message>
+        <source>Could not restore the certificate authority</source>
+        <translation>Impossibile ripristinare l&apos;autorità di certificazione</translation>
+    </message>
+    <message>
+        <source>%1 could not be verified as a backup of the certificate authority of this computer (%2). Nothing has been changed.</source>
+        <translation>Impossibile verificare %1 come backup dell&apos;autorità di certificazione di questo computer (%2). Non è stato modificato nulla.</translation>
+    </message>
+    <message>
+        <source>The configuration has been saved, but could not be applied completely (e.g. the firewall exception of the enrollment server): fix the problem and apply the configuration again in Veyon Configurator.</source>
+        <translation>La configurazione è stata salvata, ma non è stato possibile applicarla completamente (ad es. l&apos;eccezione del firewall per il server di registrazione): risolvi il problema e applica di nuovo la configurazione in Veyon Configurator.</translation>
+    </message>
+    <message>
+        <source>Fix the problem and run &quot;%1&quot; again: it completes the configuration of this certificate authority.</source>
+        <translation>Risolvi il problema ed esegui di nuovo &quot;%1&quot;: completa la configurazione di questa autorità di certificazione.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer is being requested by another process (Veyon Service); it will be installed shortly.</source>
+        <translation>Il certificato di questo computer è in fase di richiesta da parte di un altro processo (servizio Veyon); verrà installato a breve.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>Questo computer non richiede un certificato: TLS è disattivato per le connessioni in entrata (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer could not be issued: %1</source>
+        <translation>Impossibile emettere il certificato di questo computer: %1</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified</source>
+        <translation>Impossibile verificare il backup %1</translation>
+    </message>
+    <message>
+        <source>The revoked certificates could not be saved in the configuration.</source>
+        <translation>Impossibile salvare i certificati revocati nella configurazione.</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Il file è troppo grande.</translation>
+    </message>
+    <message>
+        <source>The file is not a valid JSON document.</source>
+        <translation>Il file non è un documento JSON valido.</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityPlugin</name>
+    <message>
+        <source>Create, show, back up and restore the certificate authority</source>
+        <translation>Crea, mostra, esegui il backup e ripristina l&apos;autorità di certificazione</translation>
+    </message>
+    <message>
+        <source>Create and import trust bundles</source>
+        <translation>Crea e importa pacchetti di fiducia</translation>
+    </message>
+    <message>
+        <source>Open, close and show the enrollment window</source>
+        <translation>Apri, chiudi e mostra la finestra di registrazione</translation>
+    </message>
+    <message>
+        <source>Show and set the enrollment policy (Auto, Approve, Closed)</source>
+        <translation>Mostra e imposta il criterio di registrazione (Auto, Approve, Closed)</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Revoca tutti i token di registrazione</translation>
+    </message>
+    <message>
+        <source>List, approve and deny enrollment requests</source>
+        <translation>Elenca, approva e rifiuta le richieste di registrazione</translation>
+    </message>
+    <message>
+        <source>List the issued certificates</source>
+        <translation>Elenca i certificati emessi</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next enrollment request of a reinstalled computer</source>
+        <translation>Preapprova la prossima richiesta di registrazione di un computer reinstallato</translation>
+    </message>
+    <message>
+        <source>Revoke a certificate or all certificates of a computer</source>
+        <translation>Revoca un certificato o tutti i certificati di un computer</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Autorità di certificazione</translation>
+    </message>
+    <message>
+        <source>Enrollment requests</source>
+        <translation>Richieste di registrazione</translation>
+    </message>
+    <message>
+        <source>Issued certificates</source>
+        <translation>Certificati emessi</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Configura la fiducia dell&apos;aula</translation>
+    </message>
+    <message>
+        <source>can&apos;t be read: %1</source>
+        <translation>impossibile leggere: %1</translation>
+    </message>
+    <message>
+        <source>this computer (%1)</source>
+        <translation>questo computer (%1)</translation>
+    </message>
+    <message>
+        <source>CA key</source>
+        <translation>Chiave CA</translation>
+    </message>
+    <message>
+        <source>missing or doesn&apos;t match the CA certificate: restore the CA from its backup</source>
+        <translation>mancante o non corrispondente al certificato della CA: ripristina la CA dal suo backup</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Registrazione</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>aperta fino a %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>chiusa</translation>
+    </message>
+    <message>
+        <source>policy %1</source>
+        <translation>criterio %1</translation>
+    </message>
+    <message>
+        <source>Pending requests</source>
+        <translation>Richieste in sospeso</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>Backup</translation>
+    </message>
+    <message>
+        <source>no verified backup of the CA key</source>
+        <translation>nessun backup verificato della chiave CA</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Orologio</translation>
+    </message>
+    <message>
+        <source>earlier than the newest issued certificate: no certificates are issued until it is corrected</source>
+        <translation>indietro rispetto al certificato emesso più di recente: non vengono emessi certificati finché non viene corretto</translation>
+    </message>
+    <message>
+        <source>Alarm</source>
+        <translation>Allarme</translation>
+    </message>
+    <message numerus="yes">
+        <source>possible key theft (%n alarm(s)): renewal attempted with the key of a replaced certificate</source>
+        <translation>
+            <numerusform>possibile furto della chiave (%n allarme): rinnovo tentato con la chiave di un certificato sostituito</numerusform>
+            <numerusform>possibile furto della chiave (%n allarmi): rinnovo tentato con la chiave di un certificato sostituito</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) renewed from different addresses</source>
+        <translation>
+            <numerusform>%n computer ha rinnovato da indirizzi diversi</numerusform>
+            <numerusform>%n computer hanno rinnovato da indirizzi diversi</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Name check</source>
+        <translation>Verifica del nome</translation>
+    </message>
+    <message>
+        <source>policy Auto accepts mDNS or reverse DNS names, which any device on the local network can answer; use policy Approve</source>
+        <translation>il criterio Auto accetta nomi mDNS o DNS inversi, a cui può rispondere qualsiasi dispositivo della rete locale; usa il criterio Approve</translation>
+    </message>
+    <message>
+        <source>NAME</source>
+        <translation>NOME</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>FILE</translation>
+    </message>
+    <message>
+        <source>ORGANIZATION</source>
+        <translation>ORGANIZZAZIONE</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>HOST</translation>
+    </message>
+    <message>
+        <source>PORT</source>
+        <translation>PORTA</translation>
+    </message>
+    <message>
+        <source>SERIAL</source>
+        <translation>SERIALE</translation>
+    </message>
+    <message>
+        <source>&quot;ca create&quot; makes this computer the certificate authority (CA) of the classroom network. The CA key is written to the encrypted backup file and verified before anything is stored; keep the backup and its passphrase in a safe place, without it all computers have to enroll again when this computer is lost. Afterwards this computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. &quot;ca export-key&quot; writes a further verified backup, &quot;ca import-key&quot; restores a backup on a computer without CA; on a CA whose configuration couldn&apos;t be saved it completes the configuration with a backup of this CA (other backups are refused). &quot;ca show&quot; also lists the key-theft alarms (a renewal with the key of a replaced certificate) and exits with 1 while there are any or the CA key doesn&apos;t match; &quot;ca acknowledge-alarm&quot; removes an alarm once the computer has been checked. The passphrase is read from the terminal (without echo) or from the first line of the passphrase file, which must be accessible by its owner only. Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not the CA host.</source>
+        <translation>&quot;ca create&quot; rende questo computer l&apos;autorità di certificazione (CA) della rete dell&apos;aula. La chiave della CA viene scritta nel file di backup cifrato e verificata prima che venga memorizzato qualsiasi dato; conserva il backup e la sua passphrase in un luogo sicuro: senza di esso, se questo computer va perso, tutti i computer devono registrarsi di nuovo. Successivamente questo computer riceve il proprio certificato e vengono impostati TLS/CaCertificate e TLS/Enrollment/Url. &quot;ca export-key&quot; scrive un ulteriore backup verificato, &quot;ca import-key&quot; ripristina un backup su un computer senza CA; su una CA la cui configurazione non è stata salvata completa la configurazione con un backup di questa CA (altri backup vengono rifiutati). &quot;ca show&quot; elenca anche gli allarmi di furto della chiave (un rinnovo con la chiave di un certificato sostituito) e termina con 1 finché ne esistono o la chiave della CA non corrisponde; &quot;ca acknowledge-alarm&quot; rimuove un allarme dopo che il computer è stato controllato. La passphrase viene letta dal terminale (senza eco) o dalla prima riga del file della passphrase, che deve essere accessibile solo al suo proprietario. Codici di uscita: 0 successo, 1 errore, 2 argomenti non validi, 3 privilegi insufficienti, 4 non è l&apos;host della CA.</translation>
+    </message>
+    <message>
+        <source>&quot;bundle create&quot; writes the trust bundle for the current enrollment window (default file name %1): the CA certificates, the enrollment address and an enrollment token, which is valid while the window is open. The file is readable by the current user only; it is a secret like a password. --with-modes adds the TLS modes of this computer. &quot;bundle import&quot; shows the CA and asks before applying a bundle to this computer (--yes for unattended use).</source>
+        <translation>&quot;bundle create&quot; scrive il pacchetto di fiducia per la finestra di registrazione corrente (nome file predefinito %1): i certificati della CA, l&apos;indirizzo di registrazione e un token di registrazione, valido finché la finestra è aperta. Il file è leggibile solo dall&apos;utente corrente; è un segreto come una password. --with-modes aggiunge le modalità TLS di questo computer. &quot;bundle import&quot; mostra la CA e chiede conferma prima di applicare un pacchetto a questo computer (--yes per l&apos;uso non presidiato).</translation>
+    </message>
+    <message>
+        <source>While the enrollment window is open (default 24 hours), computers with a trust bundle can request their certificates.</source>
+        <translation>Mentre la finestra di registrazione è aperta (predefinito 24 ore), i computer con un pacchetto di fiducia possono richiedere i loro certificati.</translation>
+    </message>
+    <message>
+        <source>Auto issues certificates to known computers right away, Approve waits for an administrator, Closed refuses all new requests (renewals continue).</source>
+        <translation>Auto emette subito i certificati ai computer noti, Approve attende un amministratore, Closed rifiuta tutte le nuove richieste (i rinnovi continuano).</translation>
+    </message>
+    <message>
+        <source>Makes every trust bundle created so far useless for enrollment.</source>
+        <translation>Rende inutilizzabili per la registrazione tutti i pacchetti di fiducia creati finora.</translation>
+    </message>
+    <message>
+        <source>NUMBER</source>
+        <translation>NUMERO</translation>
+    </message>
+    <message>
+        <source>ADDRESS</source>
+        <translation>INDIRIZZO</translation>
+    </message>
+    <message>
+        <source>Names claimed by unknown computers are unverified: compare the key fingerprint with the one shown on the computer before approving. --dns and --ip replace the names of the certificate (repeatable).</source>
+        <translation>I nomi dichiarati da computer sconosciuti non sono verificati: confronta l&apos;impronta della chiave con quella mostrata sul computer prima di approvare. --dns e --ip sostituiscono i nomi del certificato (ripetibili).</translation>
+    </message>
+    <message>
+        <source>&quot;compact&quot; removes the superseded certificates of a computer (name or address) from the issue log, e.g. after many renewals filled it. They can&apos;t be revoked through the issue log any more: --revoke-unexpired adds those that are still valid to TLS/RevokedSerials.</source>
+        <translation>&quot;compact&quot; rimuove dal registro delle emissioni i certificati sostituiti di un computer (nome o indirizzo), ad es. dopo che molti rinnovi lo hanno riempito. In seguito non potranno più essere revocati tramite il registro delle emissioni: --revoke-unexpired aggiunge quelli ancora validi a TLS/RevokedSerials.</translation>
+    </message>
+    <message>
+        <source>Issues the next certificate request for this name within 24 hours without approval, e.g. after reinstalling the computer.</source>
+        <translation>Emette senza approvazione la prossima richiesta di certificato per questo nome entro 24 ore, ad es. dopo la reinstallazione del computer.</translation>
+    </message>
+    <message>
+        <source>Revokes a certificate (serial of the issue log) or all certificates of a computer and adds them to TLS/RevokedSerials. Distribute the configuration afterwards.</source>
+        <translation>Revoca un certificato (seriale del registro delle emissioni) o tutti i certificati di un computer e li aggiunge a TLS/RevokedSerials. Distribuisci poi la configurazione.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Specificare il comando per cui visualizzare la guida.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed.</source>
+        <translation>La finestra di registrazione è chiusa.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>La finestra di registrazione può essere aperta per un periodo da %1 a %2 ore.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1.</source>
+        <translation>La finestra di registrazione è aperta fino a %1.</translation>
+    </message>
+    <message>
+        <source>Trust bundles exported earlier are no longer valid for enrollment: create a new one (veyon-cli tls bundle create).</source>
+        <translation>I pacchetti di fiducia esportati in precedenza non sono più validi per la registrazione: creane uno nuovo (veyon-cli tls bundle create).</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto, Approve or Closed.</source>
+        <translation>Criterio &quot;%1&quot; non valido: usa Auto, Approve o Closed.</translation>
+    </message>
+    <message>
+        <source>All trust bundles created so far are no longer valid for enrollment. Create a new bundle for computers which still have to enroll.</source>
+        <translation>Tutti i pacchetti di fiducia creati finora non sono più validi per la registrazione. Crea un nuovo pacchetto per i computer che devono ancora registrarsi.</translation>
+    </message>
+    <message>
+        <source>Invalid state &quot;%1&quot;: use issued, superseded or revoked.</source>
+        <translation>Stato &quot;%1&quot; non valido: usa issued, superseded o revoked.</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Seriale</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Nomi</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Valido fino al</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Emesso</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Approvato da</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Origine del nome</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Indirizzo di origine</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Impronta della chiave</translation>
+    </message>
+    <message>
+        <source>The next certificate request of %1 within 24 hours is issued without approval.</source>
+        <translation>La prossima richiesta di certificato di %1 entro 24 ore viene emessa senza approvazione.</translation>
+    </message>
+    <message>
+        <source>The certificates were revoked already.</source>
+        <translation>I certificati erano già stati revocati.</translation>
+    </message>
+    <message>
+        <source>Option %1 requires a value.</source>
+        <translation>L&apos;opzione %1 richiede un valore.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Opzione sconosciuta %1</translation>
+    </message>
+    <message>
+        <source>--name and --backup are required: the CA is created only with a verified backup of its key.</source>
+        <translation>--name e --backup sono obbligatori: la CA viene creata solo con un backup verificato della sua chiave.</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto or Approve.</source>
+        <translation>Criterio &quot;%1&quot; non valido: usa Auto o Approve.</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid; use --url https://&lt;host&gt;:&lt;port&gt;.</source>
+        <translation>L&apos;indirizzo di registrazione &quot;%1&quot; non è valido; usa --url https://&lt;host&gt;:&lt;port&gt;.</translation>
+    </message>
+    <message>
+        <source>The configuration of the existing certificate authority has been completed; no new certificate authority and no backup were created.</source>
+        <translation>La configurazione dell&apos;autorità di certificazione esistente è stata completata; non sono stati creati né una nuova autorità di certificazione né un backup.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority: %1</source>
+        <translation>Impossibile creare l&apos;autorità di certificazione: %1</translation>
+    </message>
+    <message>
+        <source>Writing and verifying the backup %1 …</source>
+        <translation>Scrittura e verifica del backup %1 …</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been created, but the configuration could not be saved: %1</source>
+        <translation>L&apos;autorità di certificazione è stata creata, ma non è stato possibile salvare la configurazione: %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority created: %1</source>
+        <translation>Autorità di certificazione creata: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256): %1</source>
+        <translation>Impronta della chiave (SHA-256): %1</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1</source>
+        <translation>Indirizzo di registrazione: %1</translation>
+    </message>
+    <message>
+        <source>Next steps: open the enrollment window (&quot;veyon-cli tls enrollment open&quot;), create the trust bundle (&quot;veyon-cli tls bundle create&quot;) and import it on all computers.</source>
+        <translation>Passi successivi: apri la finestra di registrazione (&quot;veyon-cli tls enrollment open&quot;), crea il pacchetto di fiducia (&quot;veyon-cli tls bundle create&quot;) e importalo su tutti i computer.</translation>
+    </message>
+    <message>
+        <source>TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate when it is enabled.</source>
+        <translation>TLS è disattivato per le connessioni in entrata (TLS/ServerMode): questo computer riceverà il suo certificato quando verrà attivato.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service of this computer retries it within a minute.</source>
+        <translation>Il servizio Veyon di questo computer riproverà entro un minuto.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate has been issued.</source>
+        <translation>Il certificato di questo computer è stato emesso.</translation>
+    </message>
+    <message>
+        <source>Subject: %1</source>
+        <translation>Soggetto: %1</translation>
+    </message>
+    <message>
+        <source>Valid until: %1</source>
+        <translation>Valido fino al: %1</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1). Restore the CA from its backup.</source>
+        <translation>La chiave della CA manca o non corrisponde al certificato della CA (%1). Ripristina la CA dal suo backup.</translation>
+    </message>
+    <message>
+        <source>Backup verified: %1</source>
+        <translation>Backup verificato: %1</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>mai</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>Il registro delle emissioni è incompleto dal %1 (ripristinato senza registro delle emissioni).</translation>
+    </message>
+    <message>
+        <source>Commands: %1.</source>
+        <translation>Comandi: %1.</translation>
+    </message>
+    <message>
+        <source>The key-theft alarm has been acknowledged. A further renewal with this key raises it again.</source>
+        <translation>L&apos;allarme di furto della chiave è stato confermato. Un ulteriore rinnovo con questa chiave lo fa scattare di nuovo.</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>Il backup %1 è stato scritto e verificato.</translation>
+    </message>
+    <message>
+        <source>Could not read %1.</source>
+        <translation>Impossibile leggere %1.</translation>
+    </message>
+    <message>
+        <source>The configuration of the restored certificate authority has been completed; nothing was imported.</source>
+        <translation>La configurazione dell&apos;autorità di certificazione ripristinata è stata completata; non è stato importato nulla.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored: %1</source>
+        <translation>L&apos;autorità di certificazione è stata ripristinata: %1</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>Il backup non contiene alcun registro delle emissioni: i rinnovi dei certificati precedenti richiedono un&apos;approvazione.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>Impossibile salvare la configurazione: %1</translation>
+    </message>
+    <message>
+        <source>If this computer has a new name or address, change the enrollment address (TLS/Enrollment/Url) and distribute a new trust bundle.</source>
+        <translation>Se questo computer ha un nuovo nome o indirizzo, modifica l&apos;indirizzo di registrazione (TLS/Enrollment/Url) e distribuisci un nuovo pacchetto di fiducia.</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.</source>
+        <translation>Il pacchetto di fiducia %1 è stato scritto. È valido per la registrazione fino a %2.</translation>
+    </message>
+    <message>
+        <source>Import it on all computers (&quot;veyon-cli tls bundle import&quot;, the configurator or the installer). Treat it like a password.</source>
+        <translation>Importalo su tutti i computer (&quot;veyon-cli tls bundle import&quot;, il Configurator o il programma di installazione). Trattalo come una password.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Impossibile leggere %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 is not a valid trust bundle.</source>
+        <translation>%1 non è un pacchetto di fiducia valido.</translation>
+    </message>
+    <message>
+        <source>Certificate authority:</source>
+        <translation>Autorità di certificazione:</translation>
+    </message>
+    <message>
+        <source>%1: %2 (less secure than the current setting)</source>
+        <translation>%1: %2 (meno sicuro dell&apos;impostazione attuale)</translation>
+    </message>
+    <message>
+        <source>Trust this certificate authority? [y/N] </source>
+        <translation>Considerare attendibile questa autorità di certificazione? [y/N] </translation>
+    </message>
+    <message>
+        <source>Confirm with --yes when not running on a terminal.</source>
+        <translation>Conferma con --yes quando non è in esecuzione in un terminale.</translation>
+    </message>
+    <message>
+        <source>Not imported.</source>
+        <translation>Non importato.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported.</source>
+        <translation>Il pacchetto di fiducia è stato importato.</translation>
+    </message>
+    <message>
+        <source>Enrollment window: open until %1</source>
+        <translation>Finestra di registrazione: aperta fino a %1</translation>
+    </message>
+    <message>
+        <source>Enrollment window: closed</source>
+        <translation>Finestra di registrazione: chiusa</translation>
+    </message>
+    <message>
+        <source>Policy: %1</source>
+        <translation>Criterio: %1</translation>
+    </message>
+    <message>
+        <source>Pending requests: %1</source>
+        <translation>Richieste in sospeso: %1</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>L&apos;orologio di questo computer è indietro rispetto al certificato emesso più di recente: non vengono emessi certificati finché non viene corretto.</translation>
+    </message>
+    <message>
+        <source>known</source>
+        <translation>noto</translation>
+    </message>
+    <message>
+        <source>unverified</source>
+        <translation>non verificato</translation>
+    </message>
+    <message>
+        <source>There are no enrollment requests.</source>
+        <translation>Non ci sono richieste di registrazione.</translation>
+    </message>
+    <message>
+        <source>There are no pending enrollment requests.</source>
+        <translation>Non ci sono richieste di registrazione in sospeso.</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Numero</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <source>Identity</source>
+        <translation>Identità</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Nome dichiarato</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Nomi del certificato</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Età</translation>
+    </message>
+    <message>
+        <source>Invalid request number &quot;%1&quot;.</source>
+        <translation>Numero di richiesta &quot;%1&quot; non valido.</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Indirizzo IP &quot;%1&quot; non valido.</translation>
+    </message>
+    <message>
+        <source>Request %1 has been approved; the computer gets its certificate with its next attempt.</source>
+        <translation>La richiesta %1 è stata approvata; il computer riceverà il suo certificato al prossimo tentativo.</translation>
+    </message>
+    <message>
+        <source>an unknown computer</source>
+        <translation>un computer sconosciuto</translation>
+    </message>
+    <message>
+        <source>unknown address</source>
+        <translation>indirizzo sconosciuto</translation>
+    </message>
+    <message numerus="yes">
+        <source>Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has a copy of the key of this computer, unless the computer lost the answer of a renewal.</source>
+        <translation>
+            <numerusform>Possibile furto della chiave: è stato tentato un rinnovo del certificato per %1 con la chiave del certificato sostituito %2 (da %3, primo %4, ultimo %5, almeno %n tentativo). Probabilmente qualcun altro possiede una copia della chiave di questo computer, a meno che il computer non abbia perso la risposta a un rinnovo.</numerusform>
+            <numerusform>Possibile furto della chiave: è stato tentato un rinnovo del certificato per %1 con la chiave del certificato sostituito %2 (da %3, primo %4, ultimo %5, almeno %n tentativi). Probabilmente qualcun altro possiede una copia della chiave di questo computer, a meno che il computer non abbia perso la risposta a un rinnovo.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.</source>
+        <translation>Controlla il computer, poi revoca i suoi certificati e reimposta l&apos;host affinché si registri con una nuova chiave.</translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its current certificate %1 and reset the host so it enrolls with a new key.</source>
+        <translation>Controlla il computer, poi revoca il suo certificato attuale %1 e reimposta l&apos;host affinché si registri con una nuova chiave.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation>
+            <numerusform>%n minuto</numerusform>
+            <numerusform>%n minuti</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s)</source>
+        <translation>
+            <numerusform>%n ora</numerusform>
+            <numerusform>%n ore</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n giorno</numerusform>
+            <numerusform>%n giorni</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Auto (known computers get their certificates right away)</source>
+        <translation>Auto (i computer noti ricevono subito i loro certificati)</translation>
+    </message>
+    <message>
+        <source>Approve (every request waits for an administrator)</source>
+        <translation>Approve (ogni richiesta attende un amministratore)</translation>
+    </message>
+    <message>
+        <source>Closed (no new certificates, renewals continue)</source>
+        <translation>Closed (nessun nuovo certificato, i rinnovi continuano)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
+        <translation>
+            <numerusform>Rimosso %n certificato sostituito dal registro delle emissioni. Aggiungi manualmente questi numeri di serie a TLS/RevokedSerials (pagina Sicurezza della connessione): %1</numerusform>
+            <numerusform>Rimossi %n certificati sostituiti dal registro delle emissioni. Aggiungi manualmente questi numeri di serie a TLS/RevokedSerials (pagina Sicurezza della connessione): %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log.</source>
+        <translation>
+            <numerusform>Rimosso %n certificato sostituito dal registro delle emissioni.</numerusform>
+            <numerusform>Rimossi %n certificati sostituiti dal registro delle emissioni.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
+        <translation>Questi certificati rimossi sono ancora validi: %1. Se le loro chiavi potrebbero essere in mani altrui, aggiungili a TLS/RevokedSerials nella pagina Sicurezza della connessione (non sono più nel registro delle emissioni, quindi --revoke-unexpired non può più farlo) oppure revoca il computer.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints contiene pin per questi nomi: %1. La revoca non influisce sul pin di una chiave autofirmata: rimuovi o sostituisci questi pin (veyon-cli tls pins remove &lt;NOME&gt;) e distribuisci la configurazione.</translation>
+    </message>
+    <message>
+        <source>Revoked: %1</source>
+        <translation>Revocati: %1</translation>
+    </message>
+    <message>
+        <source>TLS/RevokedSerials has been updated. Distribute the configuration to all computers (e.g. export and import it, or GPO), so that they reject the revoked certificates.</source>
+        <translation>TLS/RevokedSerials è stato aggiornato. Distribuisci la configurazione a tutti i computer (ad es. esportandola e importandola, o tramite GPO), affinché rifiutino i certificati revocati.</translation>
+    </message>
+    <message>
+        <source>Certificate authority for TLS connection security</source>
+        <translation>Autorità di certificazione per la sicurezza della connessione TLS</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Comandi per la sicurezza della connessione TLS</translation>
+    </message>
+</context>
+<context>
+    <name>PkiPlugin</name>
+    <message>
+        <source>Collect, list and remove pinned server keys (TLS/PinnedFingerprints)</source>
+        <translation>Raccogli, elenca e rimuovi le chiavi server fissate (TLS/PinnedFingerprints)</translation>
+    </message>
+    <message>
+        <source>Request this computer&apos;s certificate from the enrollment server now</source>
+        <translation>Richiedi ora il certificato di questo computer al server di registrazione</translation>
+    </message>
+    <message>
+        <source>Show the certificates of a file</source>
+        <translation>Mostra i certificati di un file</translation>
+    </message>
+    <message>
+        <source>Print the key fingerprint (pin) of a certificate file</source>
+        <translation>Stampa l&apos;impronta della chiave (pin) di un file di certificato</translation>
+    </message>
+    <message>
+        <source>Check the connection security of this computer</source>
+        <translation>Verifica la sicurezza della connessione di questo computer</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>La scrittura della configurazione richiede privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>Requests this computer&apos;s certificate from the enrollment server (TLS/Enrollment/Url) now instead of waiting for the Veyon Service; on the certificate authority it is issued directly. Exit codes: 0 certificate installed or request waiting for approval, 1 error (e.g. denied, enrollment window closed, invalid token), 3 insufficient privileges, 5 enrollment server not reachable.</source>
+        <translation>Richiede ora il certificato di questo computer al server di registrazione (TLS/Enrollment/Url) invece di attendere il servizio Veyon; sull&apos;autorità di certificazione viene emesso direttamente. Codici di uscita: 0 certificato installato o richiesta in attesa di approvazione, 1 errore (ad es. rifiutata, finestra di registrazione chiusa, token non valido), 3 privilegi insufficienti, 5 server di registrazione non raggiungibile.</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>FILE</translation>
+    </message>
+    <message>
+        <source>Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of each certificate in a PEM or DER file.</source>
+        <translation>Mostra soggetto, emittente, numero di serie, validità, nomi, utilizzo esteso della chiave e impronta della chiave di ogni certificato in un file PEM o DER.</translation>
+    </message>
+    <message>
+        <source>Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER file, in the format of TLS/PinnedFingerprints.</source>
+        <translation>Stampa l&apos;impronta della chiave (SHA-256 della chiave pubblica) del primo certificato in un file PEM o DER, nel formato di TLS/PinnedFingerprints.</translation>
+    </message>
+    <message>
+        <source>Checks this computer&apos;s certificate, the TLS settings, the trust anchors and whether the own Veyon Server uses this computer&apos;s certificate. Without administrator privileges the host key can&apos;t be checked. Exit codes: 0 no errors (warnings possible), 1 errors.</source>
+        <translation>Verifica il certificato di questo computer, le impostazioni TLS, le ancore di fiducia e se il proprio Veyon Server usa il certificato di questo computer. Senza privilegi di amministratore la chiave host non può essere verificata. Codici di uscita: 0 nessun errore (possibili avvisi), 1 errori.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Specificare il comando per cui visualizzare la guida.</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>HOST</translation>
+    </message>
+    <message>
+        <source>LOCATION</source>
+        <translation>LUOGO</translation>
+    </message>
+    <message>
+        <source>FINGERPRINT</source>
+        <translation>IMPRONTA</translation>
+    </message>
+    <message>
+        <source>&quot;pins collect&quot; connects to the given computers (host names, addresses or locations of the configured directory) with TLS and shows the key of each computer&apos;s certificate and how it relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without pin) and/or --accept-changed (computers whose key differs from their pin). --accept-changed replaces a pin only if the key was reviewed beforehand and given with --expect, e.g. --expect pc01=sha256:… from an earlier run; --expect also applies to new pins, and nothing is written if a key differs from its expectation. Collect pins at a trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers sharing a name or a key are reported as conflict and never pinned. &quot;pins list&quot; shows the configured pins, &quot;pins remove&quot; removes all pins of a computer (this revokes its key), &quot;pins remove --invalid&quot; removes the entries that can&apos;t be parsed. Computers without TLS (Veyon 4.11, or TLS disabled on them) are listed as &quot;no TLS&quot;; Veyon Master doesn&apos;t connect to them unless TLS/ClientMode is &quot;Disabled&quot;. Computers without host key answer with a temporary key, which is never pinned. Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, 3 insufficient privileges, 5 no computer reachable. Computers that can&apos;t be reached while others can don&apos;t change the exit code; they are listed as unreachable.</source>
+        <translation>&quot;pins collect&quot; si connette con TLS ai computer indicati (nomi host, indirizzi o posizioni della directory configurata) e mostra la chiave del certificato di ciascun computer e la sua relazione con TLS/PinnedFingerprints. I pin vengono scritti solo con --accept-new (computer senza pin) e/o --accept-changed (computer la cui chiave differisce dal loro pin). --accept-changed sostituisce un pin solo se la chiave è stata controllata in precedenza e indicata con --expect, ad es. --expect pc01=sha256:… da un&apos;esecuzione precedente; --expect si applica anche ai nuovi pin e non viene scritto nulla se una chiave differisce da quella attesa. Raccogli i pin in un momento affidabile, ad es. subito dopo la creazione dell&apos;immagine: chi risponde ora sarà considerato attendibile in seguito. I computer che condividono un nome o una chiave vengono segnalati come &quot;conflict&quot; (conflitto) e non vengono mai fissati. &quot;pins list&quot; mostra i pin configurati, &quot;pins remove&quot; rimuove tutti i pin di un computer (revocandone la chiave), &quot;pins remove --invalid&quot; rimuove le voci che non possono essere analizzate. I computer senza TLS (Veyon 4.11 o TLS disattivato su di essi) sono elencati come &quot;no TLS&quot; (nessun TLS); Veyon Master non si connette a essi a meno che TLS/ClientMode non sia &quot;Disabled&quot;. I computer senza chiave host rispondono con una chiave temporanea, che non viene mai fissata. Codici di uscita: 0 successo, 1 errore (anche se un computer a cui si applica un&apos;opzione --accept-* non è stato fissato, ad es. senza --expect o a causa di un conflitto), 2 argomenti non validi, 3 privilegi insufficienti, 5 nessun computer raggiungibile. I computer non raggiungibili mentre altri lo sono non modificano il codice di uscita; vengono elencati come &quot;unreachable&quot; (non raggiungibile).</translation>
+    </message>
+    <message>
+        <source>Show the keys of all computers of a location</source>
+        <translation>Mostra le chiavi di tutti i computer di una posizione</translation>
+    </message>
+    <message>
+        <source>Pin all new computers</source>
+        <translation>Fissa le chiavi di tutti i nuovi computer</translation>
+    </message>
+    <message>
+        <source>Accept the reviewed new key of a reinstalled computer</source>
+        <translation>Accetta la nuova chiave controllata di un computer reinstallato</translation>
+    </message>
+    <message>
+        <source>Remove the pin of a computer</source>
+        <translation>Rimuovi il pin di un computer</translation>
+    </message>
+    <message>
+        <source>Invalid expected key &quot;%1&quot;: use &lt;host&gt;=sha256:&lt;64 hex digits&gt;.</source>
+        <translation>Chiave attesa &quot;%1&quot; non valida: usa &lt;host&gt;=sha256:&lt;64 cifre esadecimali&gt;.</translation>
+    </message>
+    <message>
+        <source>Different keys expected for %1.</source>
+        <translation>Chiavi diverse attese per %1.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Opzione sconosciuta %1</translation>
+    </message>
+    <message>
+        <source>No computers found.</source>
+        <translation>Nessun computer trovato.</translation>
+    </message>
+    <message>
+        <source>No computer could be reached.</source>
+        <translation>Nessun computer raggiungibile.</translation>
+    </message>
+    <message>
+        <source>The key of %1 (%2) is not the expected one.</source>
+        <translation>La chiave di %1 (%2) non è quella attesa.</translation>
+    </message>
+    <message>
+        <source>A key is expected for %1, but the computer is not among the given ones.</source>
+        <translation>È attesa una chiave per %1, ma il computer non è tra quelli indicati.</translation>
+    </message>
+    <message>
+        <source>No key of %1 was collected.</source>
+        <translation>Non è stata raccolta alcuna chiave di %1.</translation>
+    </message>
+    <message>
+        <source>No pins written.</source>
+        <translation>Nessun pin scritto.</translation>
+    </message>
+    <message>
+        <source>Not replacing the pin of %1: review the new key and confirm it with --expect %2.</source>
+        <translation>Il pin di %1 non viene sostituito: controlla la nuova chiave e confermala con --expect %2.</translation>
+    </message>
+    <message>
+        <source>No pins written: confirm with --accept-new and/or --accept-changed.</source>
+        <translation>Nessun pin scritto: conferma con --accept-new e/o --accept-changed.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) not pinned although requested, see above.</source>
+        <translation>
+            <numerusform>%n computer non fissato nonostante sia stato richiesto, vedi sopra.</numerusform>
+            <numerusform>%n computer non fissati nonostante sia stato richiesto, vedi sopra.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No pins to write.</source>
+        <translation>Nessun pin da scrivere.</translation>
+    </message>
+    <message>
+        <source>would pin %1</source>
+        <translation>fisserebbe %1</translation>
+    </message>
+    <message>
+        <source>pinning %1</source>
+        <translation>fissaggio di %1</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Nome o indirizzo del computer &quot;%1&quot; non valido.</translation>
+    </message>
+    <message>
+        <source>There are no invalid pin entries.</source>
+        <translation>Non ci sono voci di pin non valide.</translation>
+    </message>
+    <message>
+        <source>There is no pin for %1.</source>
+        <translation>Non esiste alcun pin per %1.</translation>
+    </message>
+    <message>
+        <source>removing %1</source>
+        <translation>rimozione di %1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>Directory name</source>
+        <translation>Nome nella directory</translation>
+    </message>
+    <message>
+        <source>Pin name</source>
+        <translation>Nome del pin</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Impronta della chiave</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Certificato</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Dettagli</translation>
+    </message>
+    <message>
+        <source>Requesting this computer&apos;s certificate requires administrator privileges.</source>
+        <translation>La richiesta del certificato di questo computer richiede privilegi di amministratore.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: no enrollment address (TLS/Enrollment/Url) is configured or TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>Questo computer non richiede un certificato: non è configurato alcun indirizzo di registrazione (TLS/Enrollment/Url) oppure TLS è disattivato per le connessioni in entrata (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>State: %1</source>
+        <translation>Stato: %1</translation>
+    </message>
+    <message>
+        <source>Result: %1</source>
+        <translation>Risultato: %1</translation>
+    </message>
+    <message>
+        <source>The installed certificate belongs to another computer (cloned or renamed). This computer requests a new one with a new key.</source>
+        <translation>Il certificato installato appartiene a un altro computer (clonato o rinominato). Questo computer ne richiede uno nuovo con una nuova chiave.</translation>
+    </message>
+    <message>
+        <source>The request %1… waits for approval on the certificate authority.</source>
+        <translation>La richiesta %1… attende l&apos;approvazione sull&apos;autorità di certificazione.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate is installed.</source>
+        <translation>Il certificato di questo computer è installato.</translation>
+    </message>
+    <message>
+        <source>The enrollment server %1 is not reachable.</source>
+        <translation>Il server di registrazione %1 non è raggiungibile.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Impossibile leggere %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 is too large.</source>
+        <translation>%1 è troppo grande.</translation>
+    </message>
+    <message>
+        <source>%1 contains no valid certificate (PEM or DER).</source>
+        <translation>%1 non contiene alcun certificato valido (PEM o DER).</translation>
+    </message>
+    <message>
+        <source>certificate authority</source>
+        <translation>autorità di certificazione</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>autofirmato</translation>
+    </message>
+    <message>
+        <source>Certificate %1 of %2</source>
+        <translation>Certificato %1 di %2</translation>
+    </message>
+    <message>
+        <source>Subject:</source>
+        <translation>Soggetto:</translation>
+    </message>
+    <message>
+        <source>Issuer:</source>
+        <translation>Emittente:</translation>
+    </message>
+    <message>
+        <source>Serial:</source>
+        <translation>Seriale:</translation>
+    </message>
+    <message>
+        <source>Valid:</source>
+        <translation>Validità:</translation>
+    </message>
+    <message>
+        <source>Names:</source>
+        <translation>Nomi:</translation>
+    </message>
+    <message>
+        <source>Extended key usage:</source>
+        <translation>Utilizzo esteso della chiave:</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Impronta della chiave:</translation>
+    </message>
+    <message>
+        <source>Kind:</source>
+        <translation>Tipo:</translation>
+    </message>
+    <message>
+        <source>Enrollment: %1</source>
+        <translation>Registrazione: %1</translation>
+    </message>
+    <message>
+        <source>Connection security (TLS) settings and commands</source>
+        <translation>Impostazioni e comandi per la sicurezza della connessione (TLS)</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Comandi per la sicurezza della connessione TLS</translation>
     </message>
 </context>
 <context>
@@ -3750,6 +7180,10 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     <message>
         <source>Show table with details of all installed plugins</source>
         <translation>Mostra la tabella con i dettagli di tutti i plugin installati</translation>
+    </message>
+    <message>
+        <source>Revert changes of the system state made by plugins at runtime (e.g. before uninstalling)</source>
+        <translation>Annulla le modifiche allo stato del sistema apportate dai plugin in fase di esecuzione (ad es. prima della disinstallazione)</translation>
     </message>
     <message>
         <source>Name</source>
@@ -3766,6 +7200,14 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     <message>
         <source>UID</source>
         <translation>UID</translation>
+    </message>
+    <message>
+        <source>Reverted runtime state of plugin &quot;%1&quot;</source>
+        <translation>Stato di esecuzione del plugin &quot;%1&quot; ripristinato</translation>
+    </message>
+    <message>
+        <source>Failed to revert runtime state of plugin &quot;%1&quot;</source>
+        <translation>Impossibile ripristinare lo stato di esecuzione del plugin &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Plugin-related CLI operations</source>
@@ -3812,7 +7254,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Install updates and power down</source>
-        <translation>Installa gli aggiornamenti e spegni </translation>
+        <translation>Installa gli aggiornamenti e spegni</translation>
     </message>
     <message>
         <source>Power down after user confirmation</source>
@@ -3876,7 +7318,7 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
     <message>
         <source>Commands for controlling power status of computers</source>
-        <translation>Comandi per il controllo dello stato di alimentazione dei computers</translation>
+        <translation>Comandi per il controllo dello stato di alimentazione dei computer</translation>
     </message>
 </context>
 <context>
@@ -3980,7 +7422,7 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
     <message>
         <source>Exit</source>
-        <translation>Uscita</translation>
+        <translation>Esci</translation>
     </message>
     <message>
         <source>Ctrl+Alt+Del</source>
@@ -4028,6 +7470,25 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
 </context>
 <context>
+    <name>RemoteObjectDirectory</name>
+    <message>
+        <source>Connecting to directory service…</source>
+        <translation>Connessione al servizio directory…</translation>
+    </message>
+    <message>
+        <source>invalid reply</source>
+        <translation>risposta non valida</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>errore sconosciuto</translation>
+    </message>
+    <message>
+        <source>Directory not available: %1</source>
+        <translation>Directory non disponibile: %1</translation>
+    </message>
+</context>
+<context>
     <name>ScreenLockFeaturePlugin</name>
     <message>
         <source>Lock</source>
@@ -4066,7 +7527,7 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
     <message>
         <source>Could not take a screenshot as directory %1 doesn&apos;t exist and couldn&apos;t be created.</source>
-        <translation>Non e&apos; stato possibile effettuare una screenshot in quanto la directory %1 non esiste e non e&apos; stato possibile crearla.</translation>
+        <translation>Non è stato possibile effettuare uno screenshot in quanto la directory %1 non esiste e non è stato possibile crearla.</translation>
     </message>
     <message>
         <source>Screenshot</source>
@@ -4085,7 +7546,7 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
     <message>
         <source>Use this function to take a screenshot of selected computers.</source>
-        <translation>Usa questa funzione per fare una screenshot dei computer selezionati.</translation>
+        <translation>Usa questa funzione per fare uno screenshot dei computer selezionati.</translation>
     </message>
     <message>
         <source>Screenshots taken</source>
@@ -4104,7 +7565,7 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     <name>ScreenshotManagementPanel</name>
     <message>
         <source>All screenshots taken by you are listed here. You can take screenshots by clicking the &quot;Screenshot&quot; item in the context menu of a computer. The screenshots can be managed using the buttons below.</source>
-        <translation>Tutte le screenshot da te effettuate sono elencate qui. Puoi effettuare screenshot cliccando l&apos;elemento &quot;Screenshot&quot; nel menu di un computer. Le screenshot possono essere gestite utilizzando i pulsanti qui sotto.</translation>
+        <translation>Tutti gli screenshot da te effettuati sono elencati qui. Puoi effettuare screenshot cliccando l&apos;elemento &quot;Screenshot&quot; nel menu contestuale di un computer. Gli screenshot possono essere gestiti utilizzando i pulsanti qui sotto.</translation>
     </message>
     <message>
         <source>User:</source>
@@ -4112,7 +7573,7 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
     <message>
         <source>Computer:</source>
-        <translation>Computer</translation>
+        <translation>Computer:</translation>
     </message>
     <message>
         <source>Date:</source>
@@ -4140,6 +7601,120 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
 </context>
 <context>
+    <name>SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Modifica…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Rimuovi</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>non impostato</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>memorizzato in modo sicuro</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>valore legacy, verrà migrato</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>richiede privilegi di amministratore</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>memorizzato, ma non leggibile</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>non disponibile</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Modifica segreto</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>I valori non coincidono.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nuovo valore:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Conferma:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Rimuovi segreto</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Vuoi davvero rimuovere il segreto memorizzato? Verrà rimosso quando la configurazione sarà applicata.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>modificato, verrà memorizzato in modo sicuro all&apos;applicazione</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>verrà rimosso all&apos;applicazione</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Privilegi di amministratore richiesti</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Questa proprietà segreta non è registrata con la sua chiave segreta. Consulta il file di log per i dettagli.</translation>
+    </message>
+</context>
+<context>
+    <name>SecretInputOutput</name>
+    <message>
+        <source>Could not read the input.</source>
+        <translation>Impossibile leggere l&apos;input.</translation>
+    </message>
+    <message>
+        <source>No value given.</source>
+        <translation>Nessun valore specificato.</translation>
+    </message>
+    <message>
+        <source>Repeat: </source>
+        <translation>Ripeti: </translation>
+    </message>
+    <message>
+        <source>The entered values do not match.</source>
+        <translation>I valori inseriti non coincidono.</translation>
+    </message>
+    <message>
+        <source>Passphrase: </source>
+        <translation>Passphrase: </translation>
+    </message>
+    <message>
+        <source>Could not open the passphrase file.</source>
+        <translation>Impossibile aprire il file della passphrase.</translation>
+    </message>
+    <message>
+        <source>The passphrase file must belong to you and must be accessible by its owner only (e.g. chmod 600).</source>
+        <translation>Il file della passphrase deve appartenere a te e deve essere accessibile solo al suo proprietario (ad es. chmod 600).</translation>
+    </message>
+    <message>
+        <source>Could not read the passphrase file.</source>
+        <translation>Impossibile leggere il file della passphrase.</translation>
+    </message>
+    <message>
+        <source>The passphrase must have at least %1 characters.</source>
+        <translation>La passphrase deve contenere almeno %1 caratteri.</translation>
+    </message>
+</context>
+<context>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
@@ -4160,6 +7735,10 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     <message>
         <source>Accessing user not member of an authorized user group</source>
         <translation>L&apos;utente che accede non è membro di un gruppo di utenti autorizzati</translation>
+    </message>
+    <message>
+        <source>Directory for access control not available</source>
+        <translation>Directory per il controllo degli accessi non disponibile</translation>
     </message>
     <message>
         <source>User has denied access</source>
@@ -4214,7 +7793,7 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
     <message>
         <source>Stop service</source>
-        <translation>ferma il servizio</translation>
+        <translation>Ferma il servizio</translation>
     </message>
     <message>
         <source>Session mode</source>
@@ -4228,6 +7807,14 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
 Typically this is required to support terminal servers.</source>
         <translation>Abilitando questa opzione, il servizio avvierà un processo server per ogni sessione interattiva su un computer. In genere ciò è necessario per supportare i server terminal.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Inserisci il percorso completo di un valore del Registro di sistema da leggere nel contesto dell&apos;utente della sessione.
+
+Esempio: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4260,6 +7847,14 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>Demo server</source>
         <translation>Server per la modalità Presentazione</translation>
+    </message>
+    <message>
+        <source>Enrollment (certificate authority)</source>
+        <translation>Registrazione (autorità di certificazione)</translation>
+    </message>
+    <message>
+        <source>Port of the enrollment server, which issues certificates on the computer with the certificate authority (see Connection security)</source>
+        <translation>Porta del server di registrazione, che emette i certificati sul computer con l&apos;autorità di certificazione (vedi Sicurezza della connessione)</translation>
     </message>
     <message>
         <source>Miscellaneous settings</source>
@@ -4318,14 +7913,6 @@ Typically this is required to support terminal servers.</source>
         <translation>Valore di una chiave di registro</translation>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Facoltativamente, inserisci un&apos;espressione regolare con un&apos;acquisizione per estrarre una parte del nome del computer e utilizzarla come nome visualizzato per il computer.
-
-Esempio: [^-]*-(PC[0-9]*)</translation>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation>Abilita questa opzione se deve essere avviata una singola istanza di Veyon Server per la sessione attualmente attiva, indipendentemente dal fatto che sia locale o remota.</translation>
     </message>
@@ -4336,6 +7923,49 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Registry key name</source>
         <translation>Nome della chiave di registro</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceControlCommands</name>
+    <message>
+        <source>Register Veyon Service</source>
+        <translation>Registra Servizio Veyon</translation>
+    </message>
+    <message>
+        <source>Unregister Veyon Service</source>
+        <translation>Annullamento della registrazione del Servizio Veyon</translation>
+    </message>
+    <message>
+        <source>Start Veyon Service</source>
+        <translation>Avvia Servizio Veyon</translation>
+    </message>
+    <message>
+        <source>Stop Veyon Service</source>
+        <translation>Arresta Servizio Veyon</translation>
+    </message>
+    <message>
+        <source>Restart Veyon Service</source>
+        <translation>Riavvia Servizio Veyon</translation>
+    </message>
+    <message>
+        <source>Query status of Veyon Service</source>
+        <translation>Interroga lo stato del Servizio Veyon</translation>
+    </message>
+    <message>
+        <source>Service is running</source>
+        <translation>Servizio in esecuzione</translation>
+    </message>
+    <message>
+        <source>Service is not running</source>
+        <translation>Servizio non in esecuzione</translation>
+    </message>
+    <message>
+        <source>Configure and control Veyon service</source>
+        <translation>Configura e controlla il servizio Veyon</translation>
+    </message>
+    <message>
+        <source>Commands for configuring and controlling Veyon Service</source>
+        <translation>Comandi per configurare e controllare il Servizio Veyon</translation>
     </message>
 </context>
 <context>
@@ -4363,49 +7993,6 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Unregistering %1</source>
         <translation>Disregistrazione di %1</translation>
-    </message>
-</context>
-<context>
-    <name>ServiceControlCommands</name>
-    <message>
-        <source>Register Veyon Service</source>
-        <translation>Registra Servizio Veyon</translation>
-    </message>
-    <message>
-        <source>Unregister Veyon Service</source>
-        <translation>Annullamento della registrazione del Servizio Veyon</translation>
-    </message>
-    <message>
-        <source>Start Veyon Service</source>
-        <translation>Avvia Servizio Veyon</translation>
-    </message>
-    <message>
-        <source>Stop Veyon Service</source>
-        <translation>Arresta Servizio Veyon</translation>
-    </message>
-    <message>
-        <source>Restart Veyon Service</source>
-        <translation>Riavvia Servizio Veyon</translation>
-    </message>
-    <message>
-        <source>Query status of Veyon Service</source>
-        <translation>Stato del query del Servizio Veyon</translation>
-    </message>
-    <message>
-        <source>Service is running</source>
-        <translation>Servizio in esecuzione</translation>
-    </message>
-    <message>
-        <source>Service is not running</source>
-        <translation>Servizio non in esecuzione</translation>
-    </message>
-    <message>
-        <source>Configure and control Veyon service</source>
-        <translation>Configura e controlla il servizio Veyon</translation>
-    </message>
-    <message>
-        <source>Commands for configuring and controlling Veyon Service</source>
-        <translation>Comandi per configurare e controllare il Servizio Veyon</translation>
     </message>
 </context>
 <context>
@@ -4439,7 +8026,7 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Next</source>
-        <translation>Prossimo</translation>
+        <translation>Successivo</translation>
     </message>
     <message>
         <source>Duration:</source>
@@ -4493,7 +8080,7 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Name:</source>
-        <translation>Nome</translation>
+        <translation>Nome:</translation>
     </message>
     <message>
         <source>e.g. &quot;C:\Program Files\VideoLAN\VLC\vlc.exe&quot;</source>
@@ -4588,6 +8175,576 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
 </context>
 <context>
+    <name>TlsError</name>
+    <message>
+        <source>certificate expired</source>
+        <translation>certificato scaduto</translation>
+    </message>
+    <message>
+        <source>certificate not yet valid</source>
+        <translation>certificato non ancora valido</translation>
+    </message>
+    <message>
+        <source>system clock differs from the clock of the peer</source>
+        <translation>l&apos;orologio di sistema differisce da quello del peer</translation>
+    </message>
+    <message>
+        <source>system clock differs by %1 min from peer</source>
+        <translation>l&apos;orologio di sistema differisce di %1 min da quello del peer</translation>
+    </message>
+    <message>
+        <source>certificate does not match the computer name or address</source>
+        <translation>il certificato non corrisponde al nome o all&apos;indirizzo del computer</translation>
+    </message>
+    <message>
+        <source>certificate not issued by a trusted certificate authority</source>
+        <translation>certificato non emesso da un&apos;autorità di certificazione attendibile</translation>
+    </message>
+    <message>
+        <source>certificate revoked</source>
+        <translation>certificato revocato</translation>
+    </message>
+    <message>
+        <source>server key does not match the pinned fingerprint</source>
+        <translation>la chiave del server non corrisponde all&apos;impronta digitale fissata</translation>
+    </message>
+    <message>
+        <source>TLS handshake failed</source>
+        <translation>handshake TLS non riuscito</translation>
+    </message>
+    <message>
+        <source>the computer does not support encrypted connections (Veyon older than 4.12, or encryption disabled on it)</source>
+        <translation>il computer non supporta connessioni cifrate (Veyon precedente alla 4.12 o cifratura disattivata su di esso)</translation>
+    </message>
+    <message>
+        <source>possible downgrade attack</source>
+        <translation>possibile attacco di downgrade</translation>
+    </message>
+    <message>
+        <source>credentials not sent: server identity not verified</source>
+        <translation>credenziali non inviate: identità del server non verificata</translation>
+    </message>
+    <message>
+        <source>the Veyon Server on this computer answered without its host key although this computer has a host certificate - it did not get the host key (key missing or not matching, Veyon Service not reachable, or certificate enrolled while it was running; restart Veyon Service) or another program uses its port</source>
+        <translation>il Veyon Server su questo computer ha risposto senza la sua chiave host anche se questo computer ha un certificato host - non ha ricevuto la chiave host (chiave mancante o non corrispondente, servizio Veyon non raggiungibile, o certificato registrato mentre era in esecuzione; riavvia il servizio Veyon) oppure un altro programma usa la sua porta</translation>
+    </message>
+</context>
+<context>
+    <name>TlsPinCollector</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>nome host non valido</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>annullato</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>Timeout dell&apos;operazione sul socket</translation>
+    </message>
+    <message>
+        <source>invalid peer certificate</source>
+        <translation>certificato del peer non valido</translation>
+    </message>
+    <message>
+        <source>temporary key (the computer has no host key)</source>
+        <translation>chiave temporanea (il computer non ha una chiave host)</translation>
+    </message>
+    <message>
+        <source>CA certificate</source>
+        <translation>certificato CA</translation>
+    </message>
+    <message>
+        <source>unsupported critical extension</source>
+        <translation>estensione critica non supportata</translation>
+    </message>
+    <message>
+        <source>no name to bind the pin to</source>
+        <translation>nessun nome a cui associare il pin</translation>
+    </message>
+    <message>
+        <source>give the computer name explicitly to pin it</source>
+        <translation>indica esplicitamente il nome del computer per fissarne la chiave</translation>
+    </message>
+    <message>
+        <source>certificate is not issued for %1</source>
+        <translation>il certificato non è emesso per %1</translation>
+    </message>
+    <message>
+        <source>temporary key, but a key is pinned for %1 (host key lost, or another computer answers) - refused by Veyon Master</source>
+        <translation>chiave temporanea, ma per %1 è fissata una chiave (chiave host persa o risponde un altro computer) - rifiutata da Veyon Master</translation>
+    </message>
+    <message>
+        <source>several keys for %1</source>
+        <translation>diverse chiavi per %1</translation>
+    </message>
+    <message>
+        <source>the same key on several computers (cloned image?)</source>
+        <translation>la stessa chiave su più computer (immagine clonata?)</translation>
+    </message>
+    <message>
+        <source>the key is already pinned for %1</source>
+        <translation>la chiave è già fissata per %1</translation>
+    </message>
+</context>
+<context>
+    <name>TlsVerificationProbe</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>nome host non valido</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>annullato</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>Timeout dell&apos;operazione sul socket</translation>
+    </message>
+    <message>
+        <source>The TLS handshake did not complete in time.</source>
+        <translation>L&apos;handshake TLS non è stato completato in tempo.</translation>
+    </message>
+    <message>
+        <source>verified</source>
+        <translation>verificato</translation>
+    </message>
+    <message>
+        <source>not verified</source>
+        <translation>non verificato</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>nessun TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>non raggiungibile</translation>
+    </message>
+    <message>
+        <source>timed out</source>
+        <translation>timeout scaduto</translation>
+    </message>
+</context>
+<context>
+    <name>TransportStateInfo</name>
+    <message>
+        <source>encrypted, identity verified</source>
+        <translation>cifrata, identità verificata</translation>
+    </message>
+    <message>
+        <source>encrypted, identity not verified</source>
+        <translation>cifrata, identità non verificata</translation>
+    </message>
+    <message>
+        <source>encrypted with a temporary key, identity not verifiable</source>
+        <translation>cifrata con una chiave temporanea, identità non verificabile</translation>
+    </message>
+    <message>
+        <source>unencrypted</source>
+        <translation>non cifrata</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>non riuscita</translation>
+    </message>
+    <message>
+        <source>Connection: %1</source>
+        <translation>Connessione: %1</translation>
+    </message>
+    <message>
+        <source>Workaround until the update: TLS/ClientMode &quot;Disabled&quot; in the configuration of Veyon Master (unencrypted connections to all computers)</source>
+        <translation>Soluzione temporanea fino all&apos;aggiornamento: TLS/ClientMode &quot;Disabled&quot; nella configurazione di Veyon Master (connessioni non cifrate a tutti i computer)</translation>
+    </message>
+    <message>
+        <source>Password not sent: identity of this computer not verified</source>
+        <translation>Password non inviata: identità di questo computer non verificata</translation>
+    </message>
+    <message>
+        <source>No encrypted connection – update Veyon on this computer to 4.12</source>
+        <translation>Nessuna connessione cifrata – aggiorna Veyon su questo computer alla versione 4.12</translation>
+    </message>
+    <message>
+        <source>Security problem – please contact your administrator</source>
+        <translation>Problema di sicurezza – contatta il tuo amministratore</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer is not running or not reachable. Please start Veyon Service. Until then the directory service and the demo are not available.</source>
+        <translation>Il Veyon Server su questo computer non è in esecuzione o non è raggiungibile. Avvia il servizio Veyon. Fino ad allora il servizio directory e la demo non sono disponibili.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer did not accept the authentication. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>Il Veyon Server su questo computer non ha accettato l&apos;autenticazione. Finché il problema non viene risolto, il servizio directory e la demo non sono disponibili.</translation>
+    </message>
+    <message>
+        <source>Access to the Veyon Server on this computer was denied by the access control rules. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>L&apos;accesso al Veyon Server su questo computer è stato negato dalle regole di controllo d&apos;accesso. Finché il problema non viene risolto, il servizio directory e la demo non sono disponibili.</translation>
+    </message>
+    <message>
+        <source>%1 (%2). Until this is fixed the directory service and the demo are not available.</source>
+        <translation>%1 (%2). Finché il problema non viene risolto, il servizio directory e la demo non sono disponibili.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) without verified identity</source>
+        <translation>
+            <numerusform>%n computer senza identità verificata</numerusform>
+            <numerusform>%n computer senza identità verificata</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>status bar: joins the counts of computers (without verified identity, refusing logon passwords, without encryption support)</comment>
+        <translation>%1, %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n refuse logon passwords</source>
+        <translation>
+            <numerusform>%n rifiuta le password di accesso</numerusform>
+            <numerusform>%n rifiutano le password di accesso</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n without encryption support</source>
+        <translation>
+            <numerusform>%n senza supporto per la cifratura</numerusform>
+            <numerusform>%n senza supporto per la cifratura</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The TLS (OpenSSL) libraries are not available, so Veyon Master can&apos;t connect to any computer. Please check the installation of Veyon or set TLS/ClientMode to &quot;Disabled&quot; (not recommended).</source>
+        <translation>Le librerie TLS (OpenSSL) non sono disponibili, quindi Veyon Master non può connettersi ad alcun computer. Verifica l&apos;installazione di Veyon o imposta TLS/ClientMode su &quot;Disabled&quot; (sconsigliato).</translation>
+    </message>
+</context>
+<context>
+    <name>TransportSummaryButton</name>
+    <message>
+        <source>Show only computers without verified identity</source>
+        <translation>Mostra solo i computer senza identità verificata</translation>
+    </message>
+</context>
+<context>
+    <name>TrustSetupWizard</name>
+    <message>
+        <source>Scope</source>
+        <translation>Ambito</translation>
+    </message>
+    <message>
+        <source>Which computers should trust this certificate authority?</source>
+        <translation>Quali computer devono considerare attendibile questa autorità di certificazione?</translation>
+    </message>
+    <message>
+        <source>One class / room</source>
+        <translation>Una classe / aula</translation>
+    </message>
+    <message>
+        <source>Any number of teacher computers can use the certificate authority of one room.</source>
+        <translation>Un numero qualsiasi di computer degli insegnanti può usare l&apos;autorità di certificazione di un&apos;aula.</translation>
+    </message>
+    <message>
+        <source>Whole school</source>
+        <translation>Intera scuola</translation>
+    </message>
+    <message>
+        <source>One certificate authority for all rooms; a dedicated administrator computer is recommended.</source>
+        <translation>Un&apos;autorità di certificazione per tutte le aule; si consiglia un computer di amministrazione dedicato.</translation>
+    </message>
+    <message>
+        <source>Several schools (authority)</source>
+        <translation>Più scuole (ente)</translation>
+    </message>
+    <message>
+        <source>Set up the certificate authority on a dedicated administrator computer that is backed up and reachable from all schools.</source>
+        <translation>Configura l&apos;autorità di certificazione su un computer di amministrazione dedicato, sottoposto a backup e raggiungibile da tutte le scuole.</translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation>Organizzazione</translation>
+    </message>
+    <message>
+        <source>CA name</source>
+        <translation>Nome della CA</translation>
+    </message>
+    <message>
+        <source>Certificate name: Veyon CA %1</source>
+        <translation>Nome del certificato: Veyon CA %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Autorità di certificazione su questo computer</translation>
+    </message>
+    <message>
+        <source>This computer will issue certificates. The other computers request them from the enrollment address.</source>
+        <translation>Questo computer emetterà i certificati. Gli altri computer li richiedono all&apos;indirizzo di registrazione.</translation>
+    </message>
+    <message>
+        <source>Computer name</source>
+        <translation>Nome del computer</translation>
+    </message>
+    <message>
+        <source>Addresses</source>
+        <translation>Indirizzi</translation>
+    </message>
+    <message>
+        <source>Enrollment address</source>
+        <translation>Indirizzo di registrazione</translation>
+    </message>
+    <message>
+        <source>The Windows firewall exception of the Veyon Service is added for the enrollment port when the settings are saved.</source>
+        <translation>L&apos;eccezione del firewall di Windows per il servizio Veyon viene aggiunta per la porta di registrazione al salvataggio delle impostazioni.</translation>
+    </message>
+    <message>
+        <source>Allow incoming connections to TCP port %1 (enrollment) in the firewall of this computer.</source>
+        <translation>Consenti le connessioni in entrata sulla porta TCP %1 (registrazione) nel firewall di questo computer.</translation>
+    </message>
+    <message>
+        <source>Create backup</source>
+        <translation>Crea backup</translation>
+    </message>
+    <message>
+        <source>I have stored the backup and the passphrase in a safe place</source>
+        <translation>Ho conservato il backup e la passphrase in un luogo sicuro</translation>
+    </message>
+    <message>
+        <source>Backup of the CA key</source>
+        <translation>Backup della chiave CA</translation>
+    </message>
+    <message>
+        <source>Without the backup a lost or reinstalled computer means setting up trust again on all computers. The key is created now and stored only after the backup has been verified.</source>
+        <translation>Senza il backup, un computer perso o reinstallato significa dover configurare di nuovo la fiducia su tutti i computer. La chiave viene creata ora e memorizzata solo dopo che il backup è stato verificato.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Sfoglia…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>File di backup</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>Backup della chiave CA (*.json);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>The file is on the system drive of this computer. Copy it to a USB stick or another computer afterwards.</source>
+        <translation>Il file si trova sull&apos;unità di sistema di questo computer. Copialo in seguito su una chiavetta USB o su un altro computer.</translation>
+    </message>
+    <message>
+        <source>The key could not be created: %1</source>
+        <translation>Impossibile creare la chiave: %1</translation>
+    </message>
+    <message>
+        <source>The file %1 exists. Replace it?</source>
+        <translation>Il file %1 esiste già. Sostituirlo?</translation>
+    </message>
+    <message>
+        <source>Backup verified ✓</source>
+        <translation>Backup verificato ✓</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Registrazione</translation>
+    </message>
+    <message>
+        <source>How computers get their certificates.</source>
+        <translation>Come i computer ottengono i loro certificati.</translation>
+    </message>
+    <message>
+        <source>Auto – computers known from the directory or DNS get their certificates right away</source>
+        <translation>Automatico – i computer noti dalla directory o dal DNS ricevono subito i loro certificati</translation>
+    </message>
+    <message>
+        <source>Approve – every request waits for an administrator</source>
+        <translation>Approvazione – ogni richiesta attende un amministratore</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> ore</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avanzate</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> giorni</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>Accetta nomi mDNS (.local)</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Accetta nomi DNS inversi</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>Qualsiasi dispositivo della rete locale può rispondere a queste interrogazioni. Usa il criterio Approvazione.</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Validità del certificato</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Rinnovo prima della scadenza</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window for</source>
+        <translation>Apri la finestra di registrazione per</translation>
+    </message>
+    <message>
+        <source>Computers can request certificates while the window is open. Renewals work at any time.</source>
+        <translation>I computer possono richiedere certificati mentre la finestra è aperta. I rinnovi funzionano in qualsiasi momento.</translation>
+    </message>
+    <message>
+        <source>Rollout</source>
+        <translation>Distribuzione</translation>
+    </message>
+    <message>
+        <source>Introduce connection security without disrupting lessons.</source>
+        <translation>Introduci la sicurezza della connessione senza interrompere le lezioni.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Crea</translation>
+    </message>
+    <message>
+        <source>Recommended: accept TLS and unencrypted connections (Optional) and connect with TLS (default)</source>
+        <translation>Consigliato: accetta connessioni TLS e non cifrate (Facoltativo) e connettiti con TLS (predefinito)</translation>
+    </message>
+    <message>
+        <source>Keep the current settings</source>
+        <translation>Mantieni le impostazioni attuali</translation>
+    </message>
+    <message>
+        <source>Now the computers request their certificates while all connections keep working. Once all computers are enrolled, use &quot;Harden (require verified TLS)…&quot; on the Settings tab.</source>
+        <translation>Ora i computer richiedono i loro certificati mentre tutte le connessioni continuano a funzionare. Quando tutti i computer sono registrati, usa &quot;Rafforza (richiedi TLS verificato)…&quot; nella scheda Impostazioni.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Riprova</translation>
+    </message>
+    <message>
+        <source>The certificate authority is stored and the settings are saved.</source>
+        <translation>L&apos;autorità di certificazione è memorizzata e le impostazioni sono salvate.</translation>
+    </message>
+    <message>
+        <source>Store the certificate authority</source>
+        <translation>Memorizza l&apos;autorità di certificazione</translation>
+    </message>
+    <message>
+        <source>Issue the certificate of this computer</source>
+        <translation>Emetti il certificato di questo computer</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window</source>
+        <translation>Apri la finestra di registrazione</translation>
+    </message>
+    <message>
+        <source>Save the settings</source>
+        <translation>Salva le impostazioni</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been set up.</source>
+        <translation>L&apos;autorità di certificazione è stata configurata.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but a step failed. Fix the cause and retry; the certificate authority and its backup stay valid.</source>
+        <translation>L&apos;autorità di certificazione è stata memorizzata, ma un passaggio non è riuscito. Risolvi la causa e riprova; l&apos;autorità di certificazione e il suo backup restano validi.</translation>
+    </message>
+    <message>
+        <source>The certificate authority could not be stored. Nothing has been changed.</source>
+        <translation>Impossibile memorizzare l&apos;autorità di certificazione. Non è stato modificato nulla.</translation>
+    </message>
+    <message>
+        <source>Distribute</source>
+        <translation>Distribuisci</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on all Veyon computers.</source>
+        <translation>Importa il pacchetto di fiducia su tutti i computer Veyon.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Esporta pacchetto di fiducia…</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on the other computers in one of these ways:
+• Veyon Configurator: Connection security → Status → Import trust bundle…
+• veyon-cli tls bundle import &lt;file&gt;
+• your software distribution or group policy (installer option /TrustBundle=)
+
+The bundle contains the enrollment token: distribute it through a channel students can&apos;t read, like a password.
+
+Start with the controlled computers and update the teacher computers (Veyon Master) last: logon passwords are then only sent to verified computers.
+
+Enrolled computers need no further steps; they renew their certificates automatically.</source>
+        <translation>Importa il pacchetto di fiducia sugli altri computer in uno di questi modi:
+• Veyon Configurator: Sicurezza della connessione → Stato → Importa pacchetto di fiducia…
+• veyon-cli tls bundle import &lt;file&gt;
+• il tuo sistema di distribuzione del software o i criteri di gruppo (opzione del programma di installazione /TrustBundle=)
+
+Il pacchetto contiene il token di registrazione: distribuiscilo attraverso un canale che gli studenti non possono leggere, come una password.
+
+Inizia dai computer controllati e aggiorna per ultimi i computer degli insegnanti (Veyon Master): in questo modo le password di accesso vengono inviate solo a computer verificati.
+
+I computer registrati non richiedono altri passaggi; rinnovano automaticamente i loro certificati.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Esporta pacchetto di fiducia</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Pacchetti di fiducia (*.json);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>Scritto: %1</translation>
+    </message>
+    <message>
+        <source>No trust bundle has been exported. You can export it later on the tab &quot;Certificate authority&quot;. Finish anyway?</source>
+        <translation>Non è stato esportato alcun pacchetto di fiducia. Puoi esportarlo in seguito nella scheda &quot;Autorità di certificazione&quot;. Terminare comunque?</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Configura la fiducia dell&apos;aula</translation>
+    </message>
+    <message>
+        <source>The enrollment address must have the form https://&lt;host name&gt;:&lt;port&gt;.</source>
+        <translation>L&apos;indirizzo di registrazione deve avere il formato https://&lt;nome host&gt;:&lt;porta&gt;.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer contains no IP addresses: the other computers can&apos;t verify the enrollment server at an IP address. Use the DNS name of this computer.</source>
+        <translation>Il certificato di questo computer non contiene indirizzi IP: gli altri computer non possono verificare il server di registrazione tramite un indirizzo IP. Usa il nome DNS di questo computer.</translation>
+    </message>
+    <message>
+        <source>Names ending in .local are resolved by mDNS, which any device on the local network can answer. Use a DNS name if possible.</source>
+        <translation>I nomi che terminano in .local vengono risolti tramite mDNS, a cui può rispondere qualsiasi dispositivo della rete locale. Se possibile, usa un nome DNS.</translation>
+    </message>
+    <message>
+        <source>A name without domain only works if all computers resolve it (e.g. same DNS search domain). Use the full DNS name if possible.</source>
+        <translation>Un nome senza dominio funziona solo se tutti i computer lo risolvono (ad es. stesso dominio di ricerca DNS). Se possibile, usa il nome DNS completo.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but the setup isn&apos;t complete. You can finish it later (veyon-cli tls). Close the wizard anyway?</source>
+        <translation>L&apos;autorità di certificazione è stata memorizzata, ma la configurazione non è completa. Puoi completarla in seguito (veyon-cli tls). Chiudere comunque la procedura guidata?</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already, with another key than the one of the backup.</source>
+        <translation>Questo computer è già l&apos;autorità di certificazione, con una chiave diversa da quella del backup.</translation>
+    </message>
+    <message>
+        <source>The backup has not been verified.</source>
+        <translation>Il backup non è stato verificato.</translation>
+    </message>
+    <message>
+        <source>skipped: TLS is disabled for incoming connections</source>
+        <translation>saltato: TLS è disattivato per le connessioni in entrata</translation>
+    </message>
+</context>
+<context>
     <name>UltraVncConfigurationWidget</name>
     <message>
         <source>Builtin UltraVNC server configuration</source>
@@ -4645,7 +8802,7 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Click this button to log in a specific user on all computers.</source>
-        <translation>Fare clic su questo pulsante per accedere a un utente specifico su tutti i computer.</translation>
+        <translation>Fare clic su questo pulsante per far accedere un utente specifico su tutti i computer.</translation>
     </message>
     <message>
         <source>Log off</source>
@@ -4654,6 +8811,30 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Click this button to log off users from all computers.</source>
         <translation>Fare clic su questo pulsante per disconnettere gli utenti da tutti i computer.</translation>
+    </message>
+    <message>
+        <source>Computer does not support encrypted connections</source>
+        <translation>Il computer non supporta connessioni cifrate</translation>
+    </message>
+    <message>
+        <source>Computer has no host key (temporary key)</source>
+        <translation>Il computer non ha una chiave host (chiave temporanea)</translation>
+    </message>
+    <message>
+        <source>Computer not connected</source>
+        <translation>Computer non connesso</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Richiede una sicurezza della connessione verificata</translation>
+    </message>
+    <message>
+        <source>For security reasons the login credentials are not sent to the following computers because their connection is not encrypted or their identity could not be verified:
+
+%1</source>
+        <translation>Per motivi di sicurezza le credenziali di accesso non vengono inviate ai seguenti computer perché la loro connessione non è cifrata o la loro identità non è stata verificata:
+
+%1</translation>
     </message>
     <message>
         <source>Confirm user logoff</source>
@@ -4761,6 +8942,14 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
         <translation>Impossibile salvare le impostazioni personali! Controlla il percorso del file di configurazione utente utilizzando Veyon Configurator.</translation>
     </message>
+    <message>
+        <source>Connection security</source>
+        <translation>Sicurezza della connessione</translation>
+    </message>
+    <message>
+        <source>Veyon Server on this computer</source>
+        <translation>Veyon Server su questo computer</translation>
+    </message>
 </context>
 <context>
     <name>VeyonServiceController</name>
@@ -4793,7 +8982,7 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation>A vita</translation>
+        <translation>Durata</translation>
     </message>
     <message>
         <source> h</source>
@@ -4839,8 +9028,16 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Mostra aiuto per i comandi</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>Esegui il server API Web</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Esegue il server API Web in primo piano con le impostazioni configurate fino al termine del programma.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -4898,7 +9095,7 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Simulated key presses interval</source>
-        <translation>Simulato l&apos;intervallo di pressioni dei tasti</translation>
+        <translation>Intervallo delle pressioni simulate dei tasti</translation>
     </message>
     <message>
         <source>Confirm legal notice (message displayed before user logs in)</source>
@@ -4966,10 +9163,6 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Internal display</source>
         <translation>Schermo interno</translation>
-    </message>
-    <message>
-        <source>Plugin implementing abstract functions for the Windows platform</source>
-        <translation>Plugin che implementa funzioni astratte per la piattaforma Windows</translation>
     </message>
 </context>
 <context>

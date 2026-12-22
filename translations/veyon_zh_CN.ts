@@ -82,7 +82,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>All groups</source>
-        <translation>所有群组</translation>
+        <translation>所有组</translation>
     </message>
     <message>
         <source>Access control rules</source>
@@ -102,7 +102,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Remove access control rule</source>
-        <translation>远程访问控制规则</translation>
+        <translation>移除访问控制规则</translation>
     </message>
     <message>
         <source>Move selected rule down</source>
@@ -114,7 +114,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Please enter a user login name whose access permissions to test:</source>
-        <translation>请输入一个登陆用户名，用于测试访问权限：</translation>
+        <translation>请输入一个用户登录名，用于测试其访问权限：</translation>
     </message>
     <message>
         <source>Access allowed</source>
@@ -137,7 +137,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     <name>AccessControlProvider</name>
     <message>
         <source>Provider for access control features</source>
-        <translation>存取控制功能的提供者</translation>
+        <translation>访问控制功能的提供者</translation>
     </message>
 </context>
 <context>
@@ -200,7 +200,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Accessing computer is localhost</source>
-        <translation>正在访问局域网中的计算机</translation>
+        <translation>访问计算机是本地主机</translation>
     </message>
     <message>
         <source>Accessing user has one or more groups in common with local (logged on) user</source>
@@ -330,7 +330,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>3) Export the public key and import it on all client computers with the same name.</source>
-        <translation>3）将公钥其导入到具有相同名称的所有客户端计算机上。</translation>
+        <translation>3）导出公钥，并以相同的名称将其导入到所有客户端计算机上。</translation>
     </message>
     <message>
         <source>Please refer to the &lt;a href=&quot;https://veyon.readthedocs.io/en/latest/admin/index.html&quot;&gt;Veyon Administrator Manual&lt;/a&gt; for more information.</source>
@@ -357,11 +357,10 @@ If you&apos;re interested in translating Veyon into your local or another langua
 A private key allows users on the master computer to access client computers.
 It is important that only authorized users have read access to the private key file.
 The public key is used on client computers to authenticate incoming connection request.</source>
-        <translation> 密钥包括两部分，私钥和公钥。
-私钥允许主机上的用户访问客户机。
-重要：只有经过验证的用户才可以读取私钥文件。
-公钥存放于客户端电脑，用以验证前来访问的请求。
-</translation>
+        <translation>身份验证密钥对由两个相互关联的加密密钥组成：私钥和公钥。
+私钥允许主计算机上的用户访问客户端计算机。
+重要的是，只有经过授权的用户才能读取私钥文件。
+公钥在客户端计算机上用于验证传入的连接请求。</translation>
     </message>
     <message>
         <source>Create key pair</source>
@@ -488,11 +487,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File &quot;%1&quot; does not contain a valid private key!</source>
-        <translation> &quot;%1&quot; 文件，不包含可用的密钥！</translation>
+        <translation>文件 &quot;%1&quot; 不包含有效的私钥！</translation>
     </message>
     <message>
         <source>File &quot;%1&quot; does not contain a valid public key!</source>
-        <translation> &quot;%1&quot; 文件，不包含可用的公钥！</translation>
+        <translation>文件 &quot;%1&quot; 不包含有效的公钥！</translation>
     </message>
     <message>
         <source>Failed to create directory for key file.</source>
@@ -540,7 +539,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Failed to set owner of key file &quot;%1&quot; to &quot;%2&quot;.</source>
-        <translation>设置密钥文件所有者从 &quot;%1&quot; 到 &quot;%2&quot; 失败。</translation>
+        <translation>无法将密钥文件 &quot;%1&quot; 的所有者设置为 &quot;%2&quot;。</translation>
     </message>
     <message>
         <source>Failed to set permissions for key file &quot;%1&quot;.</source>
@@ -591,7 +590,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please specify the command to display help for.</source>
-        <translation>请指定显示说明的命令。</translation>
+        <translation>请指定要显示帮助的命令。</translation>
     </message>
     <message>
         <source>NAME</source>
@@ -603,7 +602,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>KEY</source>
-        <translation>密钥</translation>
+        <translation>KEY</translation>
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
@@ -623,7 +622,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>此命令从验证密钥 &lt;FILE&gt; 导入 &lt;KEY&gt; 。如果 &lt;FILE&gt; 没有指定名称，将从 &lt;KEY&gt; 的名称和类型创建。</translation>
+        <translation>此命令从 &lt;FILE&gt; 导入验证密钥 &lt;KEY&gt;。如果未指定 &lt;FILE&gt;，将根据 &lt;KEY&gt; 的名称和类型构建文件名。</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
@@ -631,7 +630,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>ACCESS GROUP</source>
-        <translation>访问用户组</translation>
+        <translation>ACCESS GROUP</translation>
     </message>
     <message>
         <source>This command adjusts file access permissions to &lt;KEY&gt; such that only the user group &lt;ACCESS GROUP&gt; has read access to it.</source>
@@ -639,11 +638,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
-        <translation>指定的命令不存在或没有它的说明可以使用。</translation>
+        <translation>指定的命令不存在，或没有可用的帮助。</translation>
     </message>
     <message>
         <source>Please specify the key name (e.g. &quot;teacher/public&quot;) as the first argument.</source>
-        <translation>请指定键名 (例如: &quot;teacher/public&quot;) 作为第一个参数。</translation>
+        <translation>请指定密钥名称（例如 &quot;teacher/public&quot;）作为第一个参数。</translation>
     </message>
     <message>
         <source>TYPE</source>
@@ -728,6 +727,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>MAC 地址</translation>
     </message>
     <message>
+        <source>DNS name</source>
+        <translation>DNS 名称</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s DNS name verifies its identity when the host address is an IP address (connection security).</source>
+        <translation>当主机地址为 IP 地址时，计算机的 DNS 名称用于验证其身份（连接安全）。</translation>
+    </message>
+    <message>
         <source>Add new location</source>
         <translation>添加新地点</translation>
     </message>
@@ -737,11 +744,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Move selected location up</source>
-        <translation>所选位置上移</translation>
+        <translation>所选地点上移</translation>
     </message>
     <message>
         <source>Move selected location down</source>
-        <translation>所选位置下移</translation>
+        <translation>所选地点下移</translation>
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
@@ -754,6 +761,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>New computer</source>
         <translation>新计算机</translation>
+    </message>
+    <message>
+        <source>Invalid DNS name</source>
+        <translation>无效的 DNS 名称</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; 不是 DNS 名称（不允许使用 IP 地址和通配符）。</translation>
     </message>
 </context>
 <context>
@@ -852,15 +867,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>MAC ADDRESS</source>
-        <translation>MAC 地址(网卡物理地)</translation>
+        <translation>MAC 地址</translation>
     </message>
     <message>
         <source>PARENT</source>
-        <translation>父母</translation>
+        <translation>父对象</translation>
+    </message>
+    <message>
+        <source>DNS NAME</source>
+        <translation>DNS 名称</translation>
     </message>
     <message>
         <source>Adds an object where %1 can be one of &quot;%2&quot; or &quot;%3&quot;. %4 can be specified by name or UUID.</source>
         <translation>添加一个对象，%1可以是 &quot;%2&quot; 或 &quot;%3&quot; 的其中之一。%4 可以通过名称或UUID指定。</translation>
+    </message>
+    <message>
+        <source>%1 is the computer&apos;s DNS name, which verifies its identity when %2 is an IP address (connection security).</source>
+        <translation>%1 是计算机的 DNS 名称，当 %2 为 IP 地址时用于验证其身份（连接安全）。</translation>
     </message>
     <message>
         <source>Add a room</source>
@@ -876,7 +899,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Removes the specified object from the directory. %1 can be specified by name or UUID. Removing a location will also remove all related computers.</source>
-        <translation>从目录中特定对象。%1 可以通过名称或UUID指定。移除一个地点也会移除所有相关的计算机。</translation>
+        <translation>从目录中移除指定的对象。%1 可以通过名称或 UUID 指定。移除一个地点也会移除所有相关的计算机。</translation>
     </message>
     <message>
         <source>Remove a computer by name</source>
@@ -888,7 +911,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
-        <translation>指定的命令不存在或没有它的说明可以使用。</translation>
+        <translation>指定的命令不存在，或没有可用的帮助。</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>&quot;%1&quot; 不是 DNS 名称（不允许使用 IP 地址和通配符）。</translation>
     </message>
     <message>
         <source>Invalid type specified. Valid values are &quot;%1&quot; or &quot;%2&quot;.</source>
@@ -900,7 +927,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Parent UUID</source>
-        <translation>Parent UUID</translation>
+        <translation>父对象 UUID</translation>
     </message>
     <message>
         <source>Type</source>
@@ -917,6 +944,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>MAC address</source>
         <translation>MAC 地址</translation>
+    </message>
+    <message>
+        <source>DNS name</source>
+        <translation>DNS 名称</translation>
     </message>
     <message>
         <source>Specified object not found.</source>
@@ -940,7 +971,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Can&apos;t open file &quot;%1&quot; for writing!</source>
-        <translation>不能打开要写入的文件e &quot;%1&quot;！</translation>
+        <translation>无法打开要写入的文件 &quot;%1&quot;！</translation>
     </message>
     <message>
         <source>No format string specified!</source>
@@ -956,7 +987,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Unclassified object &quot;%1&quot; with ID &quot;%2&quot;</source>
-        <translation> ID 为 &quot;%2&quot; 的未分类对象 &quot;%1&quot;</translation>
+        <translation>ID 为 &quot;%2&quot; 的未分类对象 &quot;%1&quot;</translation>
     </message>
     <message>
         <source>None</source>
@@ -969,6 +1000,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Error while parsing line %1.</source>
         <translation>解析行 %1 时出错。</translation>
+    </message>
+    <message>
+        <source>Ignoring invalid DNS name &quot;%1&quot; of computer &quot;%2&quot;.</source>
+        <translation>忽略计算机 &quot;%2&quot; 的无效 DNS 名称 &quot;%1&quot;。</translation>
     </message>
     <message>
         <source>Network object directory which stores objects in local configuration</source>
@@ -992,7 +1027,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Root</source>
-        <translation>Root</translation>
+        <translation>根</translation>
     </message>
     <message>
         <source>&quot;Room 01&quot;</source>
@@ -1004,21 +1039,367 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Location &quot;%1&quot; not found.</source>
-        <translation>找不到位置 &quot;%1&quot;。</translation>
+        <translation>未找到地点 &quot;%1&quot;。</translation>
     </message>
 </context>
 <context>
     <name>BuiltinUltraVncServer</name>
     <message>
         <source>Builtin VNC server (UltraVNC)</source>
-        <translation>内置 VNC 服务 (UltraVNC)</translation>
+        <translation>内置 VNC 服务器 (UltraVNC)</translation>
     </message>
 </context>
 <context>
     <name>BuiltinX11VncServer</name>
     <message>
         <source>Builtin VNC server (x11vnc)</source>
-        <translation>内置 VNC 服务 (x11vnc)</translation>
+        <translation>内置 VNC 服务器 (x11vnc)</translation>
+    </message>
+</context>
+<context>
+    <name>CertificateAuthorityTab</name>
+    <message>
+        <source>The certificate authority can&apos;t be read: %1</source>
+        <translation>无法读取证书颁发机构：%1</translation>
+    </message>
+    <message>
+        <source>yes, %1</source>
+        <translation>是，%1</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>否</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>开放至 %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>已关闭</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1): no certificates are issued. Restore the CA from its backup.</source>
+        <translation>CA 密钥缺失或与 CA 证书不匹配（%1）：不会颁发任何证书。请从备份中恢复 CA。</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>此计算机的时钟早于最新颁发的证书：在时钟校正之前不会颁发任何证书。</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>颁发日志自 %1 起不完整（恢复时未包含颁发日志）。</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>吊销并重置主机…</translation>
+    </message>
+    <message>
+        <source>Acknowledge…</source>
+        <translation>确认…</translation>
+    </message>
+    <message>
+        <source>Acknowledge key-theft alarm</source>
+        <translation>确认密钥盗用警报</translation>
+    </message>
+    <message>
+        <source>Acknowledge the alarm for the replaced certificate %1? Do this only after checking the computer, e.g. if it is known to have lost the answer of a renewal, or after revoking and resetting it. A further renewal with this key raises the alarm again.</source>
+        <translation>确认已被替换的证书 %1 的警报吗？请仅在检查过该计算机之后执行此操作，例如已知它丢失了一次续订的应答，或者已将其吊销并重置。使用此密钥再次续订将再次触发警报。</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>吊销并重置主机</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and the replaced certificate %2, and pre-approve the next request of %3? Check the computer first, then reinstall Veyon on it or let it request a new certificate. The alarm is acknowledged afterwards.</source>
+        <translation>吊销 %1 的所有证书以及已被替换的证书 %2，并预先批准 %3 的下一个请求吗？请先检查该计算机，然后在其上重新安装 Veyon 或让其请求新证书。之后警报将被确认。</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>证书已吊销</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>已吊销：%1。TLS/RevokedSerials 已保存。请分发更新后的配置（导出），以便其他计算机上的 Veyon Master 拒绝该证书。</translation>
+    </message>
+    <message>
+        <source>One computer, usually the computer of the administrator or a teacher, issues certificates for all Veyon computers. With these certificates Veyon Master verifies that it is connected to the right computer, and logon passwords are only sent to verified computers.
+
+The trust setup creates the certificate authority (CA) on this computer, a backup of its key and a trust bundle for the other computers.</source>
+        <translation>由一台计算机（通常是管理员或教师的计算机）为所有 Veyon 计算机颁发证书。借助这些证书，Veyon Master 可以验证其连接的是正确的计算机，并且登录密码只会发送给已验证的计算机。
+
+信任设置会在此计算机上创建证书颁发机构（CA）、其密钥的备份以及供其他计算机使用的信任包。</translation>
+    </message>
+    <message>
+        <source>This computer trusts an existing certificate authority (%1); set up a new one only if you want to replace it.</source>
+        <translation>此计算机信任一个现有的证书颁发机构（%1）；仅当您想替换它时才设置新的证书颁发机构。</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust…</source>
+        <translation>设置课堂信任…</translation>
+    </message>
+    <message>
+        <source>This build of Veyon contains no enrollment server and therefore cannot act as certificate authority.</source>
+        <translation>此版本的 Veyon 不包含注册服务器，因此无法充当证书颁发机构。</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to set up a certificate authority.</source>
+        <translation>设置证书颁发机构需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup…</source>
+        <translation>从备份恢复 CA…</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>此计算机上的证书颁发机构</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>主题</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256)</source>
+        <translation>密钥指纹（SHA-256）</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>有效期至</translation>
+    </message>
+    <message>
+        <source>Backup verified</source>
+        <translation>备份已验证</translation>
+    </message>
+    <message>
+        <source>Export CA key backup…</source>
+        <translation>导出 CA 密钥备份…</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>导出信任包…</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>注册</translation>
+    </message>
+    <message>
+        <source>Enrollment window</source>
+        <translation>注册窗口</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> 小时</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>开放</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Open for</source>
+        <translation>开放时长</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation>批准</translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Policy</source>
+        <translation>策略</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens…</source>
+        <translation>吊销所有注册令牌…</translation>
+    </message>
+    <message>
+        <source>Advanced enrollment settings</source>
+        <translation>高级注册设置</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> 天</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>接受 mDNS（.local）名称</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>接受反向 DNS 名称</translation>
+    </message>
+    <message>
+        <source>Suggest the source address for unknown computers</source>
+        <translation>为未知计算机建议源地址</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>本地网络中的任何设备都可以应答这些查询。请使用“批准”策略。</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>证书有效期</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>到期前续订</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup</source>
+        <translation>从备份恢复 CA</translation>
+    </message>
+    <message>
+        <source>Makes this computer the certificate authority again, e.g. after a reinstallation or on a new computer. Use a backup written by the trust setup or by &quot;Export CA key backup&quot; and its passphrase.</source>
+        <translation>使此计算机重新成为证书颁发机构，例如在重新安装之后或在新计算机上。请使用由信任设置或“导出 CA 密钥备份”生成的备份及其密码短语。</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>备份文件</translation>
+    </message>
+    <message>
+        <source>Passphrase</source>
+        <translation>密码短语</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>恢复</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>CA 密钥备份 (*.json);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored.</source>
+        <translation>证书颁发机构已恢复。</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>备份中不包含颁发日志：此前证书的续订需要批准。</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1
+If this computer has a new name or address, change it (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) and distribute a new trust bundle.</source>
+        <translation>注册地址：%1
+如果此计算机有了新的名称或地址，请更改该地址（&quot;veyon-cli config set TLS/Enrollment/Url&quot;）并分发新的信任包。</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>无法保存配置：%1</translation>
+    </message>
+    <message>
+        <source>Export CA key backup</source>
+        <translation>导出 CA 密钥备份</translation>
+    </message>
+    <message>
+        <source>The backup contains the key of the certificate authority, encrypted with the passphrase. Keep the file and the passphrase in a safe place, e.g. on a USB stick in a locked drawer.</source>
+        <translation>备份包含证书颁发机构的密钥，并使用密码短语加密。请将文件和密码短语保存在安全的地方，例如存放在上锁抽屉中的 U 盘里。</translation>
+    </message>
+    <message>
+        <source>Include the issue log (the list of issued certificates)</source>
+        <translation>包含颁发日志（已颁发证书的列表）</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>备份 %1 已写入并通过验证。</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>导出信任包</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first: the trust bundle is valid for enrollment while the window is open.</source>
+        <translation>注册窗口已关闭。请先打开它：信任包仅在窗口开放期间可用于注册。</translation>
+    </message>
+    <message>
+        <source>Should the trust bundle also set the TLS modes of this computer on the other computers?
+
+Incoming connections: %1
+Outgoing connections: %2</source>
+        <translation>信任包是否也应在其他计算机上设置此计算机的 TLS 模式？
+
+传入连接：%1
+传出连接：%2</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>信任包 (*.json);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.
+
+It contains the enrollment token: distribute it through a channel students can&apos;t read (configurator import, &quot;veyon-cli tls bundle import&quot;, software distribution).</source>
+        <translation>信任包 %1 已写入。它在 %2 之前可用于注册。
+
+它包含注册令牌：请通过学生无法读取的渠道分发（配置器导入、&quot;veyon-cli tls bundle import&quot;、软件分发）。</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1. Trust bundles exported earlier are no longer valid for enrollment. Export a new trust bundle now?</source>
+        <translation>注册窗口开放至 %1。之前导出的信任包不再可用于注册。现在导出新的信任包吗？</translation>
+    </message>
+    <message>
+        <source>Enrollment policy</source>
+        <translation>注册策略</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>吊销所有注册令牌</translation>
+    </message>
+    <message>
+        <source>All trust bundles exported so far can no longer be used to request certificates. Computers with certificates are not affected. Continue?</source>
+        <translation>迄今为止导出的所有信任包将无法再用于请求证书。已拥有证书的计算机不受影响。是否继续？</translation>
+    </message>
+    <message>
+        <source>All enrollment tokens have been revoked. Export a new trust bundle for computers that still need a certificate.</source>
+        <translation>所有注册令牌均已吊销。请为仍需要证书的计算机导出新的信任包。</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerControlServer</name>
+    <message>
+        <source>Authentication error</source>
+        <translation>验证错误</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
+        <translation>主机 &quot;%2&quot; 上的用户 &quot;%1&quot; 尝试访问此计算机但没有通过身份验证。</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>远程访问</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
+        <translation>&quot;%2&quot; 主机上的用户 &quot;%1&quot; 正在访问这台计算机。</translation>
+    </message>
+    <message>
+        <source>Access control error</source>
+        <translation>访问控制错误</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
+        <translation>主机 &quot;%2&quot; 上的用户 &quot;%1&quot; 尝试访问此计算机但因访问控制设置被阻止。</translation>
+    </message>
+    <message>
+        <source>Veyon Service %1 at %2:%3</source>
+        <translation>Veyon 服务 %1 于 %2:%3</translation>
+    </message>
+    <message>
+        <source>Active connections:</source>
+        <translation>活跃连接：</translation>
     </message>
 </context>
 <context>
@@ -1093,41 +1474,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>ComputerControlServer</name>
-    <message>
-        <source>Authentication error</source>
-        <translation>验证错误</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
-        <translation>主机 &quot;%2&quot; 上的用户 &quot;%1&quot; 尝试访问此计算机但没有通过身份验证。</translation>
-    </message>
-    <message>
-        <source>Remote access</source>
-        <translation>远程访问</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
-        <translation>&quot;%2&quot; 主机上的用户 &quot;%1&quot; 正在访问这台计算机。</translation>
-    </message>
-    <message>
-        <source>Access control error</source>
-        <translation>访问控制错误</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
-        <translation>主机 &quot;%2&quot; 上的用户 &quot;%1&quot; 尝试访问此计算机但因访问控制设置被阻止。</translation>
-    </message>
-    <message>
-        <source>Veyon Service %1 at %2:%3</source>
-        <translation>Veyon 服务 %1 于 %2:%3</translation>
-    </message>
-    <message>
-        <source>Active connections:</source>
-        <translation>活跃连接：</translation>
-    </message>
-</context>
-<context>
     <name>ComputerManager</name>
     <message>
         <source>User</source>
@@ -1163,15 +1509,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The location of this computer could not be determined. This indicates a problem with the system configuration. No locations and computers will be displayed in the &quot;Locations &amp; computers&quot; panel.</source>
-        <translation>无法确定此计算机的位置。这表明系统配置存在问题。“位置和计算机”面板中将不会显示任何位置和计算机。</translation>
+        <translation>无法确定此计算机的地点。这表明系统配置存在问题。“地点及计算机”面板中将不会显示任何地点和计算机。</translation>
     </message>
     <message>
         <source>Unknown location</source>
-        <translation>未知位置</translation>
+        <translation>未知地点</translation>
     </message>
 </context>
 <context>
     <name>ComputerSelectPanel</name>
+    <message>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
     <message>
         <source>Search computers</source>
         <translation>搜索计算机</translation>
@@ -1204,36 +1554,56 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>ConfigCommands</name>
     <message>
-        <source>Clear system-wide Veyon configuration</source>
-        <translation>清除系统级别 Veyon 配置</translation>
-    </message>
-    <message>
         <source>List all configuration keys and values</source>
-        <translation>列出所有配置密钥和值</translation>
+        <translation>列出所有配置键和值</translation>
     </message>
     <message>
-        <source>Import configuration from given file</source>
-        <translation>从给定的文件导入配置</translation>
+        <source>Clear system-wide Veyon configuration and all stored secrets except host keys, CA keys and the pre-migration backup</source>
+        <translation>清除系统范围的 Veyon 配置以及所有已存储的机密，但主机密钥、CA 密钥和迁移前备份除外</translation>
     </message>
     <message>
-        <source>Export configuration to given file</source>
-        <translation>导出配置到指定的文件</translation>
+        <source>Import configuration from given file (secrets with --include-secrets [--passphrase-file FILE])</source>
+        <translation>从给定文件导入配置（导入机密请使用 --include-secrets [--passphrase-file FILE]）</translation>
+    </message>
+    <message>
+        <source>Export configuration to given file (secrets with --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</source>
+        <translation>将配置导出到给定文件（导出机密请使用 --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE]）</translation>
+    </message>
+    <message>
+        <source>Export the configuration saved before the migration of legacy passwords (for downgrades, contains these passwords)</source>
+        <translation>导出在迁移旧版密码之前保存的配置（用于降级，包含这些密码）</translation>
     </message>
     <message>
         <source>Read and output configuration value for given key</source>
-        <translation>读取并输出配置值给指定的密钥</translation>
+        <translation>读取并输出给定键的配置值</translation>
     </message>
     <message>
         <source>Write given value to given configuration key</source>
-        <translation>将给定的值写入给定的配置密钥</translation>
+        <translation>将给定的值写入给定的配置键</translation>
     </message>
     <message>
         <source>Unset (remove) given configuration key</source>
-        <translation>取消设置(移除)给定的配置密钥</translation>
+        <translation>取消设置（移除）给定的配置键</translation>
     </message>
     <message>
         <source>Upgrade and save configuration of program and plugins</source>
         <translation>升级并保存程序和插件的配置</translation>
+    </message>
+    <message>
+        <source>Could not remove secret %1.</source>
+        <translation>无法移除机密 %1。</translation>
+    </message>
+    <message>
+        <source>Removed secrets: %1</source>
+        <translation>已移除的机密：%1</translation>
+    </message>
+    <message>
+        <source>The pre-migration configuration backup (secret %1) has been kept for a downgrade to Veyon 4.11. It is not a configuration property and can&apos;t be removed with &apos;config unset&apos;. If it is no longer needed, save it with &apos;config export-premigration&apos; if desired and delete it from the secret storage manually.</source>
+        <translation>迁移前的配置备份（机密 %1）已保留，以便降级到 Veyon 4.11。它不是配置属性，无法使用 &apos;config unset&apos; 移除。如果不再需要，可根据需要使用 &apos;config export-premigration&apos; 保存它，然后手动将其从机密存储中删除。</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>已存储的机密未被移除（需要管理员权限）。</translation>
     </message>
     <message>
         <source>Please specify an existing configuration file to import.</source>
@@ -1242,6 +1612,42 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Configuration file is not readable!</source>
         <translation>配置文件不可读！</translation>
+    </message>
+    <message>
+        <source>Could not read the configuration file.</source>
+        <translation>无法读取配置文件。</translation>
+    </message>
+    <message>
+        <source>The configuration file is invalid.</source>
+        <translation>配置文件无效。</translation>
+    </message>
+    <message>
+        <source>Ignoring the encrypted secrets of the configuration file (use %1 to import them).</source>
+        <translation>忽略配置文件中已加密的机密（使用 %1 导入它们）。</translation>
+    </message>
+    <message>
+        <source>The configuration file contains no secrets.</source>
+        <translation>配置文件不包含任何机密。</translation>
+    </message>
+    <message>
+        <source>The configuration file contains legacy encrypted passwords. Importing it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>配置文件包含旧版加密密码。导入它需要管理员权限，以便将这些密码移入安全机密存储。</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>以下已存储的机密已被导入的值替换：%1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the configuration file.</source>
+        <translation>无法迁移配置文件中的旧版加密密码。</translation>
+    </message>
+    <message>
+        <source>Could not store secret %1.</source>
+        <translation>无法存储机密 %1。</translation>
+    </message>
+    <message>
+        <source>The configuration references secrets that are not stored: %1 - import them with %2 or set them with &apos;config set&apos;</source>
+        <translation>配置引用了未存储的机密：%1 - 请使用 %2 导入它们或使用 &apos;config set&apos; 设置它们</translation>
     </message>
     <message>
         <source>Please specify a valid filename for the configuration export.</source>
@@ -1256,24 +1662,139 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>输出目录不可写！</translation>
     </message>
     <message>
+        <source>Legacy encrypted passwords have not been exported. Run Veyon with administrator privileges once to move them to the secure secret storage.</source>
+        <translation>旧版加密密码未被导出。请以管理员权限运行一次 Veyon，将它们移入安全机密存储。</translation>
+    </message>
+    <message>
+        <source>Could not write the configuration file: %1</source>
+        <translation>无法写入配置文件：%1</translation>
+    </message>
+    <message>
+        <source>Exporting the pre-migration configuration requires administrator privileges.</source>
+        <translation>导出迁移前的配置需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>No configuration has been saved before a migration of legacy passwords.</source>
+        <translation>在迁移旧版密码之前未保存任何配置。</translation>
+    </message>
+    <message>
+        <source>The file contains the legacy encrypted passwords - delete it after restoring.</source>
+        <translation>该文件包含旧版加密密码 - 恢复后请将其删除。</translation>
+    </message>
+    <message>
         <source>Please specify a valid key.</source>
-        <translation>请指定一个有效的密钥。</translation>
+        <translation>请指定一个有效的键。</translation>
     </message>
     <message>
         <source>Specified key does not exist in current configuration!</source>
-        <translation>指定的密钥在当前配置中不存在！</translation>
+        <translation>指定的键在当前配置中不存在！</translation>
     </message>
     <message>
         <source>Please specify a valid value.</source>
         <translation>请指定一个有效的值。</translation>
     </message>
     <message>
+        <source>The specified key is not a secret property of a loaded plugin.</source>
+        <translation>指定的键不是已加载插件的机密属性。</translation>
+    </message>
+    <message>
+        <source>The specified key is not a secret configuration property. Passwords can&apos;t be stored in the configuration.</source>
+        <translation>指定的键不是机密配置属性。密码不能存储在配置中。</translation>
+    </message>
+    <message>
+        <source>%1 refers to a secret of a plugin which is not loaded. Load the plugin to unset it together with its secret, or remove all secrets with &apos;config clear&apos;.</source>
+        <translation>%1 引用了一个未加载插件的机密。请加载该插件以将其连同机密一起取消设置，或使用 &apos;config clear&apos; 移除所有机密。</translation>
+    </message>
+    <message>
+        <source>Removing secrets requires administrator privileges.</source>
+        <translation>移除机密需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>Argon2id requires OpenSSL 3.2 or newer.</source>
+        <translation>Argon2id 需要 OpenSSL 3.2 或更高版本。</translation>
+    </message>
+    <message>
+        <source>Invalid key derivation function %1 (supported: scrypt, argon2id).</source>
+        <translation>无效的密钥派生函数 %1（支持：scrypt、argon2id）。</translation>
+    </message>
+    <message>
+        <source>Invalid argument %1.</source>
+        <translation>无效的参数 %1。</translation>
+    </message>
+    <message>
+        <source>Exporting secrets requires administrator privileges.</source>
+        <translation>导出机密需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>The secrets of %1 are not exported (no loaded plugin declares them).</source>
+        <translation>%1 的机密未被导出（没有已加载的插件声明它们）。</translation>
+    </message>
+    <message>
+        <source>No secrets are stored.</source>
+        <translation>没有存储任何机密。</translation>
+    </message>
+    <message>
+        <source>Could not encrypt the secrets.</source>
+        <translation>无法加密机密。</translation>
+    </message>
+    <message>
+        <source>Importing secrets requires administrator privileges.</source>
+        <translation>导入机密需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>Could not decrypt the secrets (wrong passphrase or damaged file).</source>
+        <translation>无法解密机密（密码短语错误或文件已损坏）。</translation>
+    </message>
+    <message>
+        <source>The configuration file contains an unexpected secret %1 (no loaded plugin declares it).</source>
+        <translation>配置文件包含意外的机密 %1（没有已加载的插件声明它）。</translation>
+    </message>
+    <message>
+        <source>Writing secrets requires administrator privileges.</source>
+        <translation>写入机密需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>Value for %1: </source>
+        <translation>%1 的值: </translation>
+    </message>
+    <message>
+        <source>No value given. Use &quot;config unset&quot; to remove a secret.</source>
+        <translation>未给出值。请使用 &quot;config unset&quot; 移除机密。</translation>
+    </message>
+    <message>
+        <source>Secrets passed on the command line are visible to other processes. Omit the value to enter it interactively or via standard input.</source>
+        <translation>在命令行中传递的机密对其他进程可见。请省略该值，以交互方式或通过标准输入输入。</translation>
+    </message>
+    <message>
+        <source>Could not store the secret.</source>
+        <translation>无法存储机密。</translation>
+    </message>
+    <message>
         <source>Configure Veyon at command line</source>
-        <translation>在命令行配置 </translation>
+        <translation>在命令行配置 Veyon</translation>
     </message>
     <message>
         <source>Commands for managing the configuration of Veyon</source>
         <translation>管理 Veyon 配置的命令</translation>
+    </message>
+</context>
+<context>
+    <name>Configuration::UiMapping</name>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>需要管理员权限</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>不可用</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>此机密属性未使用其机密键注册。详情请查看日志文件。</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>已安全存储</translation>
     </message>
 </context>
 <context>
@@ -1291,12 +1812,637 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>无法为 Veyon Worker 配置防火墙。</translation>
     </message>
     <message>
+        <source>Could not configure the firewall configuration for the Veyon Service.</source>
+        <translation>无法为 Veyon 服务配置防火墙。</translation>
+    </message>
+    <message>
         <source>Could not apply platform-specific configuration settings.</source>
         <translation>无法应用平台相关的配置。</translation>
     </message>
     <message>
+        <source>A central directory broker (DirectoryBroker/Host &quot;%1&quot;) is not supported by this version. Please use localhost.</source>
+        <translation>此版本不支持中央目录代理（DirectoryBroker/Host &quot;%1&quot;）。请使用 localhost。</translation>
+    </message>
+    <message>
         <source>Configuration is not writable. Please check your permissions!</source>
         <translation>配置不可写，请检查您的权限！</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityInfoBar</name>
+    <message>
+        <source>Set up…</source>
+        <translation>设置…</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>以后再说</translation>
+    </message>
+    <message>
+        <source>Connection security is not set up. Veyon connections are not protected against eavesdropping and fake computers.</source>
+        <translation>尚未设置连接安全。Veyon 连接无法防范窃听和伪造的计算机。</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers whose identity has not been verified until the setup is done.</source>
+        <translation>在设置完成之前，登录密码会被发送到身份未经验证的计算机。</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityPage</name>
+    <message>
+        <source>Connection security</source>
+        <translation>连接安全</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to change connection security settings.</source>
+        <translation>更改连接安全设置需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>此计算机</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>主机证书：</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate:</source>
+        <translation>此计算机的证书：</translation>
+    </message>
+    <message>
+        <source>Enrollment:</source>
+        <translation>注册：</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>连接</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>传入连接：</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>传出连接：</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>信任锚：</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>固定的服务器密钥：</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>证书颁发机构</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>检查</translation>
+    </message>
+    <message>
+        <source>Import trust bundle…</source>
+        <translation>导入信任包…</translation>
+    </message>
+    <message>
+        <source>Request or renew the certificate of this computer now</source>
+        <translation>立即请求或续订此计算机的证书</translation>
+    </message>
+    <message>
+        <source>Enroll now</source>
+        <translation>立即注册</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <source>Incoming connections (this computer):</source>
+        <translation>传入连接（此计算机）：</translation>
+    </message>
+    <message>
+        <source>Outgoing connections (Veyon Master):</source>
+        <translation>传出连接（Veyon Master）：</translation>
+    </message>
+    <message>
+        <source>Send logon passwords to computers without verified identity:</source>
+        <translation>将登录密码发送到身份未经验证的计算机：</translation>
+    </message>
+    <message>
+        <source>Passwords can be intercepted by a fake computer on the network.</source>
+        <translation>密码可能被网络中伪造的计算机截获。</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)…</source>
+        <translation>加固（要求已验证的 TLS）…</translation>
+    </message>
+    <message>
+        <source>Pinned server keys</source>
+        <translation>固定的服务器密钥</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>计算机</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>指纹</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>Collect from computers…</source>
+        <translation>从计算机收集…</translation>
+    </message>
+    <message>
+        <source>Add from certificate file…</source>
+        <translation>从证书文件添加…</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>添加…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>固定的密钥仅对该计算机受信任；移除该条目即可将其吊销。</translation>
+    </message>
+    <message>
+        <source>Revoked certificates</source>
+        <translation>已吊销的证书</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>导入…</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>高级</translation>
+    </message>
+    <message>
+        <source>Connecting by IP address:</source>
+        <translation>通过 IP 地址连接：</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>文件太大。</translation>
+    </message>
+    <message>
+        <source>Apply pending changes</source>
+        <translation>应用待处理的更改</translation>
+    </message>
+    <message>
+        <source>This saves the configuration. There are changes that haven&apos;t been applied yet. Apply them first?</source>
+        <translation>这将保存配置。有些更改尚未应用。是否先应用它们？</translation>
+    </message>
+    <message>
+        <source>The Veyon Service is requesting this computer&apos;s certificate right now. Please try again in a minute.</source>
+        <translation>Veyon 服务正在请求此计算机的证书。请一分钟后重试。</translation>
+    </message>
+    <message>
+        <source>This installation of Veyon can&apos;t act as certificate authority. Set up the certificate authority on another computer and import its trust bundle on the Status tab.</source>
+        <translation>此 Veyon 安装无法充当证书颁发机构。请在另一台计算机上设置证书颁发机构，并在“状态”选项卡上导入其信任包。</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>已禁用</translation>
+    </message>
+    <message>
+        <source>Optional – accept TLS and unencrypted</source>
+        <translation>可选 – 接受 TLS 和未加密连接</translation>
+    </message>
+    <message>
+        <source>Required – TLS only</source>
+        <translation>必需 – 仅 TLS</translation>
+    </message>
+    <message>
+        <source>TLS (default)</source>
+        <translation>TLS（默认）</translation>
+    </message>
+    <message>
+        <source>Required – verified TLS only</source>
+        <translation>必需 – 仅已验证的 TLS</translation>
+    </message>
+    <message>
+        <source>Automatic – until connection security is set up</source>
+        <translation>自动 – 直到设置连接安全为止</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>从不</translation>
+    </message>
+    <message>
+        <source>Always (insecure)</source>
+        <translation>总是（不安全）</translation>
+    </message>
+    <message>
+        <source>Require IP address in certificate</source>
+        <translation>要求证书中包含 IP 地址</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the host name from the directory</source>
+        <translation>接受目录中主机名的证书</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the reverse DNS name (insecure in networks without DNS)</source>
+        <translation>接受反向 DNS 名称的证书（在没有 DNS 的网络中不安全）</translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation>有效</translation>
+    </message>
+    <message>
+        <source>ignored: no computer</source>
+        <translation>已忽略：无计算机</translation>
+    </message>
+    <message>
+        <source>ignored: invalid entry</source>
+        <translation>已忽略：无效条目</translation>
+    </message>
+    <message>
+        <source>%1 (invalid)</source>
+        <translation>%1（无效）</translation>
+    </message>
+    <message>
+        <source>Connection security check</source>
+        <translation>连接安全检查</translation>
+    </message>
+    <message>
+        <source>Import trust bundle</source>
+        <translation>导入信任包</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>信任包 (*.json);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Could not read the file %1: %2</source>
+        <translation>无法读取文件 %1：%2</translation>
+    </message>
+    <message>
+        <source>The file %1 is not a valid trust bundle.</source>
+        <translation>文件 %1 不是有效的信任包。</translation>
+    </message>
+    <message>
+        <source>%1
+Key fingerprint (SHA-256): %2</source>
+        <translation>%1
+密钥指纹（SHA-256）：%2</translation>
+    </message>
+    <message>
+        <source>Do you want to trust the following certificate authority? Please compare the fingerprint with the one shown on the CA host.</source>
+        <translation>您要信任以下证书颁发机构吗？请将指纹与 CA 主机上显示的指纹进行比较。</translation>
+    </message>
+    <message>
+        <source>Incoming connections: %1</source>
+        <translation>传入连接：%1</translation>
+    </message>
+    <message>
+        <source>less secure than the current setting (%1)</source>
+        <translation>安全性低于当前设置（%1）</translation>
+    </message>
+    <message>
+        <source>Outgoing connections: %1</source>
+        <translation>传出连接：%1</translation>
+    </message>
+    <message>
+        <source>The bundle also changes the TLS modes of this computer:</source>
+        <translation>该信任包还会更改此计算机的 TLS 模式：</translation>
+    </message>
+    <message>
+        <source>This computer will request a certificate from the enrollment service %1.</source>
+        <translation>此计算机将向注册服务 %1 请求证书。</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>无法将注册令牌保存到安全机密存储中。详情请查看日志文件。</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it.</source>
+        <translation>信任包已导入。请应用配置以保存它。</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it. This computer then requests its certificate; the progress is shown on the Status tab.</source>
+        <translation>信任包已导入。请应用配置以保存它。随后此计算机将请求其证书；进度显示在“状态”选项卡上。</translation>
+    </message>
+    <message>
+        <source>Add from certificate file</source>
+        <translation>从证书文件添加</translation>
+    </message>
+    <message>
+        <source>Certificates (*.pem *.crt *.cer *.der);;All files (*)</source>
+        <translation>证书 (*.pem *.crt *.cer *.der);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain a valid certificate.</source>
+        <translation>文件 %1 不包含有效的证书。</translation>
+    </message>
+    <message>
+        <source>The certificate in the file %1 cannot be pinned (CA certificate or unsupported critical extension).</source>
+        <translation>文件 %1 中的证书无法被固定（CA 证书或不受支持的关键扩展）。</translation>
+    </message>
+    <message>
+        <source>Add pinned server key</source>
+        <translation>添加固定的服务器密钥</translation>
+    </message>
+    <message>
+        <source>A different key is pinned for %1. Do you want to replace it?</source>
+        <translation>已为 %1 固定了另一个密钥。要替换它吗？</translation>
+    </message>
+    <message>
+        <source>Import revoked certificates</source>
+        <translation>导入已吊销的证书</translation>
+    </message>
+    <message>
+        <source>Certificates or lists of serial numbers (*.pem *.crt *.cer *.txt);;All files (*)</source>
+        <translation>证书或序列号列表 (*.pem *.crt *.cer *.txt);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 contains invalid certificates.</source>
+        <translation>文件 %1 包含无效的证书。</translation>
+    </message>
+    <message>
+        <source>Line %1 of the file %2 is not a valid serial number.</source>
+        <translation>文件 %2 的第 %1 行不是有效的序列号。</translation>
+    </message>
+    <message>
+        <source>The file contains no new serial numbers.</source>
+        <translation>该文件不包含新的序列号。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n serial number(s) to the revoked certificates?</source>
+        <translation>
+            <numerusform>将 %n 个序列号添加到已吊销的证书中吗？</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityStatus</name>
+    <message>
+        <source>File: %1</source>
+        <translation>文件：%1</translation>
+    </message>
+    <message>
+        <source>not signed by a trusted CA</source>
+        <translation>未由受信任的 CA 签名</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>已过期</translation>
+    </message>
+    <message>
+        <source>expires today</source>
+        <translation>今天到期</translation>
+    </message>
+    <message numerus="yes">
+        <source>expires in %n day(s)</source>
+        <translation>
+            <numerusform>%n 天后到期</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>valid until %1</source>
+        <translation>有效期至 %1</translation>
+    </message>
+    <message>
+        <source>not configured (file not found)</source>
+        <translation>未配置（未找到文件）</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>未配置</translation>
+    </message>
+    <message>
+        <source>host key missing or invalid</source>
+        <translation>主机密钥缺失或无效</translation>
+    </message>
+    <message>
+        <source>invalid</source>
+        <translation>无效</translation>
+    </message>
+    <message>
+        <source>does not match key</source>
+        <translation>与密钥不匹配</translation>
+    </message>
+    <message>
+        <source>not yet valid</source>
+        <translation>尚未生效</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: %1</source>
+        <translation>密钥指纹：%1</translation>
+    </message>
+    <message>
+        <source>The host key can only be checked with administrator privileges.</source>
+        <translation>只有具备管理员权限才能检查主机密钥。</translation>
+    </message>
+    <message>
+        <source>self-signed (created automatically)</source>
+        <translation>自签名（自动创建）</translation>
+    </message>
+    <message>
+        <source>self-signed, followed by further or damaged content in the file</source>
+        <translation>自签名，但文件中还有其他内容或已损坏的内容</translation>
+    </message>
+    <message>
+        <source>issued by %1</source>
+        <translation>由 %1 颁发</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Connections are encrypted but other computers cannot verify this computer until its key is pinned or a certificate authority is set up.</source>
+        <translation>连接已加密，但在固定此计算机的密钥或设置证书颁发机构之前，其他计算机无法验证此计算机。</translation>
+    </message>
+    <message>
+        <source>The configured certificate file does not exist. The Veyon Service creates a self-signed certificate there only if the directory and all of its parent directories belong to the system administrator and cannot be modified by other users. Clear the certificate file setting to use the default location %1.</source>
+        <translation>配置的证书文件不存在。仅当该目录及其所有上级目录都属于系统管理员且不能被其他用户修改时，Veyon 服务才会在该位置创建自签名证书。清除证书文件设置即可使用默认位置 %1。</translation>
+    </message>
+    <message>
+        <source>The Veyon Service creates a self-signed certificate when it starts.</source>
+        <translation>Veyon 服务在启动时会创建自签名证书。</translation>
+    </message>
+    <message>
+        <source>With a certificate authority configured, this computer needs a certificate issued by it. Until then it accepts unencrypted connections only (or none if TLS is required).</source>
+        <translation>配置了证书颁发机构后，此计算机需要一个由其颁发的证书。在此之前，它只接受未加密的连接（如果要求 TLS，则不接受任何连接）。</translation>
+    </message>
+    <message>
+        <source>The Veyon Service does not replace a certificate file with unexpected content. Remove the file to let the service create a new certificate.</source>
+        <translation>Veyon 服务不会替换内容异常的证书文件。请移除该文件，以便服务创建新证书。</translation>
+    </message>
+    <message>
+        <source>The Veyon Service never replaces a certificate issued by a certificate authority. Enroll this computer again or remove the certificate file to let the service create a self-signed certificate.</source>
+        <translation>Veyon 服务绝不会替换由证书颁发机构颁发的证书。请重新注册此计算机，或移除证书文件以便服务创建自签名证书。</translation>
+    </message>
+    <message>
+        <source>Disabled – this computer accepts unencrypted connections only</source>
+        <translation>已禁用 – 此计算机仅接受未加密的连接</translation>
+    </message>
+    <message>
+        <source>Optional – this computer accepts TLS and unencrypted connections (e.g. from Veyon 4.11)</source>
+        <translation>可选 – 此计算机接受 TLS 和未加密的连接（例如来自 Veyon 4.11 的连接）</translation>
+    </message>
+    <message>
+        <source>Required – this computer accepts TLS connections only</source>
+        <translation>必需 – 此计算机仅接受 TLS 连接</translation>
+    </message>
+    <message>
+        <source>invalid value, handled as &quot;Required&quot;</source>
+        <translation>无效值，按“必需”处理</translation>
+    </message>
+    <message>
+        <source>Disabled – Veyon Master connects without encryption</source>
+        <translation>已禁用 – Veyon Master 不加密连接</translation>
+    </message>
+    <message>
+        <source>TLS – Veyon Master connects with encryption only; identity is verified where possible</source>
+        <translation>TLS – Veyon Master 仅使用加密连接；尽可能验证身份</translation>
+    </message>
+    <message>
+        <source>Required – Veyon Master connects only to computers with verified identity</source>
+        <translation>必需 – Veyon Master 仅连接到身份已验证的计算机</translation>
+    </message>
+    <message>
+        <source>Required, but no trust anchor is configured – Veyon Master cannot connect to other computers</source>
+        <translation>必需，但未配置信任锚 – Veyon Master 无法连接到其他计算机</translation>
+    </message>
+    <message>
+        <source>invalid CA certificate configuration – the identity of other computers cannot be verified</source>
+        <translation>CA 证书配置无效 – 无法验证其他计算机的身份</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n CA certificate(s)</source>
+        <translation>
+            <numerusform>%n 个 CA 证书</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pinned key(s)</source>
+        <translation>
+            <numerusform>%n 个固定的密钥</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entry/entries ignored (no computer or invalid fingerprint)</source>
+        <translation>
+            <numerusform>已忽略 %n 个条目（无计算机或指纹无效）</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>state of the enrollment unknown (can&apos;t read %1)</source>
+        <translation>注册状态未知（无法读取 %1）</translation>
+    </message>
+    <message>
+        <source>next attempt at %1</source>
+        <translation>下次尝试时间：%1</translation>
+    </message>
+    <message>
+        <source>%1 – %2</source>
+        <translation>%1 – %2</translation>
+    </message>
+    <message>
+        <source>waiting for the Veyon Service to request a certificate from %1 (applies the configuration within a minute)</source>
+        <translation>正在等待 Veyon 服务向 %1 请求证书（将在一分钟内应用配置）</translation>
+    </message>
+    <message>
+        <source>renewing the certificate</source>
+        <translation>正在续订证书</translation>
+    </message>
+    <message>
+        <source>requesting a certificate</source>
+        <translation>正在请求证书</translation>
+    </message>
+    <message>
+        <source>%1…</source>
+        <translation>%1…</translation>
+    </message>
+    <message>
+        <source>%1 failed: %2</source>
+        <translation>%1 失败：%2</translation>
+    </message>
+    <message>
+        <source>waiting for the administrator to approve request %1 on the CA computer</source>
+        <translation>正在等待管理员在 CA 计算机上批准请求 %1</translation>
+    </message>
+    <message>
+        <source>certificate received on %1</source>
+        <translation>已于 %1 收到证书</translation>
+    </message>
+    <message>
+        <source>certificate installed</source>
+        <translation>证书已安装</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>失败：%1</translation>
+    </message>
+    <message>
+        <source>the installed certificate belongs to another computer (cloned or renamed), a new one is needed: %1</source>
+        <translation>已安装的证书属于另一台计算机（克隆或重命名），需要新证书：%1</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>主机证书：</translation>
+    </message>
+    <message>
+        <source>The host key could not be checked (requires administrator privileges).</source>
+        <translation>无法检查主机密钥（需要管理员权限）。</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>传入连接：</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>传出连接：</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>信任锚：</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>固定的服务器密钥：</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers without verified identity.</source>
+        <translation>登录密码会被发送到身份未经验证的计算机。</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer is not reachable. Please check whether the Veyon Service is running.</source>
+        <translation>无法连接此计算机的 Veyon 服务器。请检查 Veyon 服务是否正在运行。</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer does not use TLS (TLS disabled, or Veyon older than 4.12).</source>
+        <translation>此计算机的 Veyon 服务器未使用 TLS（TLS 已禁用，或 Veyon 版本早于 4.12）。</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses a temporary key (no usable host certificate, or the host key is withheld from it – see the log file). Masters can&apos;t verify this computer.</source>
+        <translation>此计算机的 Veyon 服务器使用临时密钥（没有可用的主机证书，或主机密钥未提供给它 – 请查看日志文件）。Veyon Master 无法验证此计算机。</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses this computer&apos;s certificate.</source>
+        <translation>此计算机的 Veyon 服务器使用此计算机的证书。</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer presents a different key than this computer&apos;s certificate. Please restart the Veyon Service.</source>
+        <translation>此计算机的 Veyon 服务器出示的密钥与此计算机的证书不同。请重启 Veyon 服务。</translation>
     </message>
 </context>
 <context>
@@ -1310,7 +2456,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>DemoConfigurationPage</name>
     <message>
         <source>Demo server</source>
-        <translation>演示服务</translation>
+        <translation>演示服务器</translation>
     </message>
     <message>
         <source>Tunables</source>
@@ -1330,7 +2476,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> ms</source>
-        <translation>毫秒</translation>
+        <translation> 毫秒</translation>
     </message>
     <message>
         <source>Slow down thumbnail updates while demo is running</source>
@@ -1350,7 +2496,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> MB/s</source>
-        <translation>MB/s</translation>
+        <translation> MB/s</translation>
     </message>
 </context>
 <context>
@@ -1381,7 +2527,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>In this mode your screen is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
-        <translation>在此模式下，您的屏幕将以全屏模式显示在所有电脑上，用户的输入设备将被锁定。</translation>
+        <translation>在此模式下，您的屏幕将以全屏模式显示在所有计算机上，用户的输入设备将被锁定。</translation>
     </message>
     <message>
         <source>Share your own screen in a window</source>
@@ -1420,8 +2566,63 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>所有屏幕</translation>
     </message>
     <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>%1 上没有 TLS，无法进行演示。配置要求使用加密连接。</translation>
+    </message>
+    <message>
+        <source>The demo can&apos;t be shown since the identity of the demo server can&apos;t be verified.</source>
+        <translation>由于无法验证演示服务器的身份，无法显示演示。</translation>
+    </message>
+    <message>
+        <source>Veyon Demo</source>
+        <translation>Veyon 演示</translation>
+    </message>
+    <message>
         <source>Give a demonstration by screen broadcasting</source>
         <translation>通过屏幕广播进行演示</translation>
+    </message>
+</context>
+<context>
+    <name>DemoServerPinRequest</name>
+    <message>
+        <source>The demo server did not respond in time.</source>
+        <translation>演示服务器未及时响应。</translation>
+    </message>
+    <message>
+        <source>The computer that shares its screen could not be reached in time.</source>
+        <translation>未能及时连接到共享屏幕的计算机。</translation>
+    </message>
+    <message>
+        <source>The demo server reported an invalid identity.</source>
+        <translation>演示服务器报告了无效的身份。</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on the computer that shares its screen. Encrypted connections are required by the configuration.</source>
+        <translation>共享屏幕的计算机上没有 TLS，无法进行演示。配置要求使用加密连接。</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>%1 上没有 TLS，无法进行演示。配置要求使用加密连接。</translation>
+    </message>
+    <message>
+        <source>Demo not possible: the computer that shares its screen does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>无法进行演示：共享屏幕的计算机不支持加密连接。请将该计算机上的 Veyon 更新到 4.12。</translation>
+    </message>
+    <message>
+        <source>Demo not possible: %1 does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>无法进行演示：%1 不支持加密连接。请将该计算机上的 Veyon 更新到 4.12。</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since it requires encrypted connections.</source>
+        <translation>无法启动演示服务器，因为它需要加密连接。</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since its network port is not available.</source>
+        <translation>无法启动演示服务器，因为其网络端口不可用。</translation>
+    </message>
+    <message>
+        <source>The demo server could not set up encrypted connections.</source>
+        <translation>演示服务器无法建立加密连接。</translation>
     </message>
 </context>
 <context>
@@ -1436,15 +2637,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The user %1 at computer %2 wants to access your desktop. Do you want to grant access?</source>
-        <translation>计算机 %2 的用户r %1 想要访问您的桌面，您是否他的允许访问？</translation>
+        <translation>计算机 %2 上的用户 %1 想要访问您的桌面。您是否允许访问？</translation>
     </message>
     <message>
         <source>Never for this session</source>
-        <translation>从不使用这个会话</translation>
+        <translation>本次会话中始终拒绝</translation>
     </message>
     <message>
         <source>Always for this session</source>
-        <translation>总是使用此会话</translation>
+        <translation>本次会话中始终允许</translation>
     </message>
 </context>
 <context>
@@ -1538,6 +2739,47 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>DirectoryBrokerConnectionClient</name>
+    <message>
+        <source>directory host identity not verified</source>
+        <translation>目录主机的身份未经验证</translation>
+    </message>
+    <message>
+        <source>no reply from the directory broker</source>
+        <translation>目录代理没有应答</translation>
+    </message>
+    <message>
+        <source>the Veyon Server of this computer is not running</source>
+        <translation>此计算机的 Veyon 服务器未运行</translation>
+    </message>
+    <message>
+        <source>authentication at the Veyon Server of this computer failed</source>
+        <translation>在此计算机的 Veyon 服务器上身份验证失败</translation>
+    </message>
+    <message>
+        <source>access to the Veyon Server of this computer denied by access control</source>
+        <translation>访问控制拒绝了对此计算机 Veyon 服务器的访问</translation>
+    </message>
+    <message>
+        <source>no connection to the Veyon Server of this computer</source>
+        <translation>未连接到此计算机的 Veyon 服务器</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerFeaturePlugin</name>
+    <message>
+        <source>Directory and user groups broker</source>
+        <translation>目录和用户组代理</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryTreeModel</name>
+    <message>
+        <source>Locations/Computers</source>
+        <translation>地点/计算机</translation>
+    </message>
+</context>
+<context>
     <name>DocumentationFigureCreator</name>
     <message>
         <source>Teacher</source>
@@ -1585,17 +2827,251 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>EnrollmentRequestModel</name>
+    <message>
+        <source>Serial %1: sha256:%2</source>
+        <translation>序列号 %1：sha256:%2</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
+        <source>The computer presents a new key. Approving revokes the certificates of the earlier key:</source>
+        <translation>该计算机出示了新的密钥。批准后将吊销之前密钥的证书：</translation>
+    </message>
+    <message>
+        <source>New key: sha256:%1</source>
+        <translation>新密钥：sha256:%1</translation>
+    </message>
+    <message>
+        <source>The name could not be verified (unknown computer): check it before approving.</source>
+        <translation>无法验证该名称（未知计算机）：请在批准前进行检查。</translation>
+    </message>
+    <message>
+        <source>%1 (unverified)</source>
+        <translation>%1（未验证）</translation>
+    </message>
+    <message>
+        <source>pending</source>
+        <translation>待处理</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>已颁发</translation>
+    </message>
+    <message>
+        <source>denied</source>
+        <translation>已拒绝</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>已过期</translation>
+    </message>
+    <message>
+        <source>No.</source>
+        <translation>编号</translation>
+    </message>
+    <message>
+        <source>Requested</source>
+        <translation>请求时间</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>声明的名称</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>证书名称</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>源地址</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>密钥指纹</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>时长</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>known – pending by policy</source>
+        <translation>已知 – 按策略待处理</translation>
+    </message>
+    <message>
+        <source>new unknown computer</source>
+        <translation>新的未知计算机</translation>
+    </message>
+    <message>
+        <source>replace – key changed</source>
+        <translation>替换 – 密钥已更改</translation>
+    </message>
+    <message>
+        <source>renewal (incomplete issue log)</source>
+        <translation>续订（颁发日志不完整）</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestsTab</name>
+    <message>
+        <source>Show all requests (also issued, denied and expired)</source>
+        <translation>显示所有请求（包括已颁发、已拒绝和已过期的请求）</translation>
+    </message>
+    <message>
+        <source>Approve…</source>
+        <translation>批准…</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>拒绝</translation>
+    </message>
+    <message>
+        <source>Reset host…</source>
+        <translation>重置主机…</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next request of a reinstalled computer (valid for 24 hours)</source>
+        <translation>预先批准重新安装的计算机的下一个请求（24 小时内有效）</translation>
+    </message>
+    <message>
+        <source>Computers that can&apos;t be identified, computers with a new key and, with policy Approve, all computers wait here until you approve or deny their request.</source>
+        <translation>无法识别的计算机、使用新密钥的计算机，以及在“批准”策略下的所有计算机，都会在此等待，直到您批准或拒绝其请求。</translation>
+    </message>
+    <message>
+        <source>Approve request</source>
+        <translation>批准请求</translation>
+    </message>
+    <message numerus="yes">
+        <source>Issue certificates for the %n selected request(s) with the names as shown?</source>
+        <translation>
+            <numerusform>使用所示名称为选中的 %n 个请求颁发证书吗？</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time; these are skipped: %1</source>
+        <translation>密钥已更改或名称未经验证的请求必须逐个批准；以下请求已跳过：%1</translation>
+    </message>
+    <message>
+        <source>Approve requests</source>
+        <translation>批准请求</translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time.</source>
+        <translation>密钥已更改或名称未经验证的请求必须逐个批准。</translation>
+    </message>
+    <message>
+        <source>Request %1: %2</source>
+        <translation>请求 %1：%2</translation>
+    </message>
+    <message>
+        <source>Deny requests</source>
+        <translation>拒绝请求</translation>
+    </message>
+    <message numerus="yes">
+        <source>Deny the %n selected request(s)?</source>
+        <translation>
+            <numerusform>拒绝选中的 %n 个请求吗？</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Reset host</source>
+        <translation>重置主机</translation>
+    </message>
+    <message>
+        <source>The next request of this computer (DNS name or IP address) is issued without waiting for approval, also with a new key. Use this after reinstalling a computer. The pre-approval is valid for 24 hours.</source>
+        <translation>此计算机（DNS 名称或 IP 地址）的下一个请求将无需等待批准即被颁发，即使使用新密钥也是如此。请在重新安装计算机后使用此功能。预先批准在 24 小时内有效。</translation>
+    </message>
+    <message>
+        <source>The next request of %1 will be issued without approval.</source>
+        <translation>%1 的下一个请求将无需批准即被颁发。</translation>
+    </message>
+    <message>
+        <source>Approve request %1</source>
+        <translation>批准请求 %1</translation>
+    </message>
+    <message>
+        <source>Claimed name: %1</source>
+        <translation>声明的名称：%1</translation>
+    </message>
+    <message>
+        <source>Identity: %1</source>
+        <translation>身份：%1</translation>
+    </message>
+    <message>
+        <source>known computer</source>
+        <translation>已知计算机</translation>
+    </message>
+    <message>
+        <source>unknown computer, the name is not verified</source>
+        <translation>未知计算机，名称未经验证</translation>
+    </message>
+    <message>
+        <source>Source address: %1</source>
+        <translation>源地址：%1</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>类型：%1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: sha256:%1</source>
+        <translation>密钥指纹：sha256:%1</translation>
+    </message>
+    <message>
+        <source>This computer presents a new key. Approve only if you know why (e.g. it was reinstalled). The certificates of the earlier key are revoked: %1</source>
+        <translation>此计算机出示了新的密钥。请仅在您知道原因时（例如已重新安装）才批准。之前密钥的证书将被吊销：%1</translation>
+    </message>
+    <message>
+        <source>DNS names (one per line)</source>
+        <translation>DNS 名称（每行一个）</translation>
+    </message>
+    <message>
+        <source>IP addresses (one per line)</source>
+        <translation>IP 地址（每行一个）</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>颁发</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>无效的 IP 地址 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <source>The certificate needs at least one DNS name or IP address.</source>
+        <translation>证书至少需要一个 DNS 名称或 IP 地址。</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>证书已吊销</translation>
+    </message>
+    <message>
+        <source>The earlier certificates of the computer have been revoked (%1) and TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects them.</source>
+        <translation>该计算机之前的证书已被吊销（%1），TLS/RevokedSerials 已保存。请分发更新后的配置（导出），以便其他计算机上的 Veyon Master 拒绝这些证书。</translation>
+    </message>
+</context>
+<context>
     <name>ExternalVncServer</name>
     <message>
         <source>External VNC server</source>
-        <translation>外部 VNC 服务</translation>
+        <translation>外部 VNC 服务器</translation>
     </message>
 </context>
 <context>
     <name>ExternalVncServerConfigurationWidget</name>
     <message>
         <source>External VNC server configuration</source>
-        <translation>外部 VNC 服务配置</translation>
+        <translation>外部 VNC 服务器配置</translation>
     </message>
     <message>
         <source>Port:</source>
@@ -1626,7 +3102,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please specify the command to display help for.</source>
-        <translation>请指定显示说明的命令。</translation>
+        <translation>请指定要显示帮助的命令。</translation>
     </message>
     <message>
         <source>Displays a list with the names of all available features.</source>
@@ -1646,7 +3122,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>ARGUMENTS</source>
-        <translation>论点</translation>
+        <translation>参数</translation>
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
@@ -1662,7 +3138,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Test message</source>
-        <translation>文字消息</translation>
+        <translation>测试消息</translation>
     </message>
     <message>
         <source>Start an application</source>
@@ -1678,7 +3154,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
-        <translation>指定的命令不存在或没有它的说明可以使用。</translation>
+        <translation>指定的命令不存在，或没有可用的帮助。</translation>
     </message>
     <message>
         <source>Name</source>
@@ -1690,7 +3166,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Master</source>
-        <translation>主机</translation>
+        <translation>主控端</translation>
     </message>
     <message>
         <source>Service</source>
@@ -1718,11 +3194,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Failed to initialize credentials</source>
-        <translation>初始化认证失败</translation>
+        <translation>初始化凭据失败</translation>
+    </message>
+    <message>
+        <source>The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. Please check the installation of Veyon.</source>
+        <translation>TLS（OpenSSL）库不可用，因此无法建立加密连接。请检查 Veyon 的安装。</translation>
+    </message>
+    <message>
+        <source>Could not establish a connection to host %1: %2 (%3)</source>
+        <translation>无法建立到主机 %1 的连接：%2（%3）</translation>
     </message>
     <message>
         <source>Could not establish a connection to host %1</source>
         <translation>无法建立到主机 %1 的连接</translation>
+    </message>
+    <message>
+        <source>Feature %1 was not applied to host %2: %3</source>
+        <translation>功能 %1 未应用到主机 %2：%3</translation>
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
@@ -1738,10 +3226,65 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>收集已取消。</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>文件传输被中断。</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>通告的文件大小无效。</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>此计算机不支持该文件名。</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>输出路径包含隐藏目录。</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>无法创建输出目录。</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>输出路径位于收集目录之外。</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>输出文件已存在。</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>无法以写入模式打开输出文件。它可能是一个链接或属于其他用户。</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>文件大于通告的大小。</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>无法写入输出文件。</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>该文件已在计算机上被跳过，因为它仍在某个应用程序中打开。</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>文件传输未开始。</translation>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
-        <translation>发布文件</translation>
+        <translation>文件传输</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -1819,6 +3362,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>输出目录“%1”不存在，且无法创建。请检查配置以及所配置目标目录的文件权限。</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;警告：&lt;/b&gt;收集已取消。未收集的文件已在上方列表中标出。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;警告：&lt;/b&gt;有 1 个文件无法收集。它已在上方列表中标出，原因显示在工具提示中。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;警告：&lt;/b&gt;有 %1 个文件无法收集。它们已在上方列表中标出，原因显示在工具提示中。</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1834,16 +3389,32 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation>文件数量</translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>有 1 个文件无法收集。</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>有 %1 个文件无法收集。</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1（%2 个未收集）</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
     <message>
         <source>File transfer</source>
-        <translation>发布文件</translation>
+        <translation>文件传输</translation>
     </message>
     <message>
         <source>Settings for distributing files</source>
         <translation>文件分发设置</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>允许主控端选择目标目录</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -1981,7 +3552,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>FileTransferDialog</name>
     <message>
         <source>File transfer</source>
-        <translation>发布文件</translation>
+        <translation>文件传输</translation>
     </message>
     <message>
         <source>Options</source>
@@ -2048,7 +3619,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>File transfer</source>
-        <translation>发布文件</translation>
+        <translation>文件传输</translation>
     </message>
     <message>
         <source>Received file %1.</source>
@@ -2069,6 +3640,18 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>您确定要跳过传输文件 %1 吗？</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>无法接收该文件，因为目标目录无效。</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>无法接收该文件，因为无法创建目标目录。</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>无法接收该文件，因为其名称无效。</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2126,6 +3709,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>测试</translation>
     </message>
     <message>
+        <source>Logon authentication requires verified connection security; see &lt;a href=&quot;#connection-security&quot;&gt;Connection security&lt;/a&gt;.</source>
+        <translation>登录验证需要已验证的连接安全；请参阅&lt;a href=&quot;#connection-security&quot;&gt;连接安全&lt;/a&gt;。</translation>
+    </message>
+    <message>
         <source>Network object directory</source>
         <translation>网络对象文件夹</translation>
     </message>
@@ -2139,11 +3726,43 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> seconds</source>
-        <translation>秒</translation>
+        <translation> 秒</translation>
+    </message>
+    <message>
+        <source>Directory access</source>
+        <translation>目录访问</translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation>模式：</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Always via Veyon Service (recommended for LDAP)</source>
+        <translation>始终通过 Veyon 服务（推荐用于 LDAP）</translation>
+    </message>
+    <message>
+        <source>Disabled (legacy)</source>
+        <translation>已禁用（旧版）</translation>
+    </message>
+    <message>
+        <source>Veyon Service host:</source>
+        <translation>Veyon 服务主机：</translation>
+    </message>
+    <message>
+        <source>localhost</source>
+        <translation>localhost</translation>
+    </message>
+    <message>
+        <source>Programs without administrator privileges such as Veyon Master query the directory and the user groups through the Veyon Service, so that they never need the directory credentials. Veyon Master therefore needs access to the local Veyon Service.</source>
+        <translation>没有管理员权限的程序（例如 Veyon Master）通过 Veyon 服务查询目录和用户组，因此它们永远不需要目录凭据。因此 Veyon Master 需要能够访问本地 Veyon 服务。</translation>
     </message>
     <message>
         <source>Logging</source>
-        <translation>正在登录</translation>
+        <translation>日志记录</translation>
     </message>
     <message>
         <source>Log file directory</source>
@@ -2210,8 +3829,24 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>身份验证已在此计算机上正确配置。</translation>
     </message>
     <message>
+        <source>Logon failed with given username and password.</source>
+        <translation>使用给定的用户名和密码登录失败。</translation>
+    </message>
+    <message>
+        <source>Logon authentication can only be tested while Veyon Server is running on this computer.</source>
+        <translation>只有在此计算机上运行 Veyon 服务器时才能测试登录验证。</translation>
+    </message>
+    <message>
+        <source>Logon authentication could not be tested since the Veyon Server on this computer did not prove the host certificate of this computer. The password was not sent.</source>
+        <translation>无法测试登录验证，因为此计算机上的 Veyon 服务器未能证明其拥有此计算机的主机证书。密码未发送。</translation>
+    </message>
+    <message>
         <source>Authentication keys are not set up properly on this computer.</source>
         <translation>验证密钥在此计算机上没有正确配置。</translation>
+    </message>
+    <message>
+        <source>Log files of the Veyon Service and other privileged processes are written to %1, log files of processes of logged on users to %2.</source>
+        <translation>Veyon 服务和其他特权进程的日志文件写入 %1，已登录用户进程的日志文件写入 %2。</translation>
     </message>
     <message>
         <source>Veyon service</source>
@@ -2271,10 +3906,285 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>HardenDialog</name>
+    <message>
+        <source>Test connections</source>
+        <translation>测试连接</translation>
+    </message>
+    <message>
+        <source>Require verified TLS</source>
+        <translation>要求已验证的 TLS</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)</source>
+        <translation>加固（要求已验证的 TLS）</translation>
+    </message>
+    <message>
+        <source>Tests whether Veyon Master can verify the computers once only verified TLS connections are allowed. No logon data is sent. One computer per line:</source>
+        <translation>测试在仅允许已验证的 TLS 连接后，Veyon Master 是否能够验证各计算机。不会发送任何登录数据。每行一台计算机：</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>计算机</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>结果</translation>
+    </message>
+    <message>
+        <source>Logon data over unverified connections: %1 (unchanged).</source>
+        <translation>通过未验证连接发送登录数据：%1（未更改）。</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>从不</translation>
+    </message>
+    <message>
+        <source>always (insecure)</source>
+        <translation>总是（不安全）</translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Requiring TLS for incoming connections locks out Veyon Master 4.11, which only connects without TLS. Harden once the last Veyon Master 4.11 has been updated.</source>
+        <translation>对传入连接要求 TLS 会将 Veyon Master 4.11 拒之门外，因为它只能在不使用 TLS 的情况下连接。请在最后一个 Veyon Master 4.11 更新之后再进行加固。</translation>
+    </message>
+    <message>
+        <source>testing…</source>
+        <translation>正在测试…</translation>
+    </message>
+    <message>
+        <source>%1 of %2 computers verified</source>
+        <translation>已验证 %1 / %2 台计算机</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n not reachable</source>
+        <translation>
+            <numerusform>%n 台无法连接</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These computers were reached but not verified. Veyon Master won&apos;t connect to them after hardening:
+
+%1
+
+Require verified TLS anyway?</source>
+        <translation>这些计算机可以连接但未通过验证。加固后 Veyon Master 将不会连接到它们：
+
+%1
+
+仍然要求已验证的 TLS 吗？</translation>
+    </message>
+    <message>
+        <source>This computer now only accepts and makes verified TLS connections. Distribute the configuration (export, group policy or software distribution) so that it takes effect on the other computers.</source>
+        <translation>此计算机现在只接受和建立已验证的 TLS 连接。请分发配置（导出、组策略或软件分发），使其在其他计算机上生效。</translation>
+    </message>
+    <message>
+        <source>Export configuration…</source>
+        <translation>导出配置…</translation>
+    </message>
+    <message>
+        <source>The directory doesn&apos;t know the addresses of the computers; enter them manually.</source>
+        <translation>目录中没有这些计算机的地址；请手动输入。</translation>
+    </message>
+</context>
+<context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
         <translation>无头 VNC 服务器</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificateModel</name>
+    <message>
+        <source>Key fingerprint: sha256:%1
+Approver: %2
+Source address: %3</source>
+        <translation>密钥指纹：sha256:%1
+批准人：%2
+源地址：%3</translation>
+    </message>
+    <message>
+        <source>this computer</source>
+        <translation>此计算机</translation>
+    </message>
+    <message>
+        <source>%1 (expired)</source>
+        <translation>%1（已过期）</translation>
+    </message>
+    <message>
+        <source>%1 (renewal)</source>
+        <translation>%1（续订）</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>主机</translation>
+    </message>
+    <message>
+        <source>Names/addresses</source>
+        <translation>名称/地址</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>序列号</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>有效期至</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>Issued / last renewal</source>
+        <translation>颁发 / 上次续订</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>名称来源</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>颁发时间</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>批准人</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>源地址</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>密钥指纹</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>已颁发</translation>
+    </message>
+    <message>
+        <source>superseded</source>
+        <translation>已被取代</translation>
+    </message>
+    <message>
+        <source>revoked</source>
+        <translation>已吊销</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificatesTab</name>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>吊销并重置主机…</translation>
+    </message>
+    <message>
+        <source>Revoke…</source>
+        <translation>吊销…</translation>
+    </message>
+    <message>
+        <source>Remove superseded…</source>
+        <translation>移除已被取代的证书…</translation>
+    </message>
+    <message>
+        <source>Removes the superseded certificates of the selected computer from the issue log</source>
+        <translation>从颁发日志中移除所选计算机已被取代的证书</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>过滤</translation>
+    </message>
+    <message>
+        <source>All states</source>
+        <translation>所有状态</translation>
+    </message>
+    <message>
+        <source>Export list (CSV)…</source>
+        <translation>导出列表（CSV）…</translation>
+    </message>
+    <message>
+        <source>Export list</source>
+        <translation>导出列表</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv);;All files (*)</source>
+        <translation>CSV 文件 (*.csv);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>The issue log can&apos;t be read: %1</source>
+        <translation>无法读取颁发日志：%1</translation>
+    </message>
+    <message>
+        <source>%1 renewed its certificate from different addresses (%2): the key of the computer may have been copied. Revoke its certificates and reset the host if you don&apos;t know why.</source>
+        <translation>%1 从不同的地址（%2）续订了其证书：该计算机的密钥可能已被复制。如果您不知道原因，请吊销其证书并重置主机。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) expire within %1 days. Computers renew their certificates automatically; check computers that are switched off for a long time.</source>
+        <translation>
+            <numerusform>%n 个证书将在 %1 天内到期。计算机会自动续订其证书；请检查长时间关机的计算机。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Revoke certificate</source>
+        <translation>吊销证书</translation>
+    </message>
+    <message>
+        <source>Revoke the certificate %1 of %2? Veyon Master rejects the computer with this certificate once the updated configuration has been distributed; the computer needs a new certificate (reset host).</source>
+        <translation>吊销 %2 的证书 %1 吗？分发更新后的配置后，Veyon Master 将拒绝使用此证书的计算机；该计算机需要新证书（重置主机）。</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>吊销并重置主机</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and pre-approve its next request? Reinstall Veyon on the computer or let it request a new certificate.</source>
+        <translation>吊销 %1 的所有证书并预先批准其下一个请求吗？请在该计算机上重新安装 Veyon 或让其请求新证书。</translation>
+    </message>
+    <message>
+        <source>Remove superseded certificates</source>
+        <translation>移除已被取代的证书</translation>
+    </message>
+    <message>
+        <source>Remove all superseded certificates with the name %1 from the issue log, e.g. after many renewals filled it? They can&apos;t be revoked through the issue log afterwards.</source>
+        <translation>从颁发日志中移除名称为 %1 的所有已被取代的证书吗（例如在多次续订填满日志之后）？之后将无法再通过颁发日志吊销它们。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n superseded certificate(s) removed from the issue log.</source>
+        <translation>
+            <numerusform>已从颁发日志中移除 %n 个已被取代的证书。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These of them are still valid: %1. Add them to TLS/RevokedSerials? Do so if their keys may be in other hands (renewals the computer didn&apos;t make).</source>
+        <translation>其中以下证书仍然有效：%1。要将它们添加到 TLS/RevokedSerials 吗？如果它们的密钥可能落入他人之手（存在并非由该计算机进行的续订），请这样做。</translation>
+    </message>
+    <message>
+        <source>Add these serial numbers to TLS/RevokedSerials on the page Connection security: %1</source>
+        <translation>请在“连接安全”页面上将这些序列号添加到 TLS/RevokedSerials：%1</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins on the page Connection security (pinned keys) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints 中有以下名称的固定项：%1。吊销不会影响自签名密钥的固定项：请在“连接安全”页面（固定的密钥）上移除或替换这些固定项，并分发配置。</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>证书已吊销</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>已吊销：%1。TLS/RevokedSerials 已保存。请分发更新后的配置（导出），以便其他计算机上的 Veyon Master 拒绝该证书。</translation>
     </message>
 </context>
 <context>
@@ -2307,7 +4217,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Use bind credentials</source>
-        <translation>使用绑定的证书</translation>
+        <translation>使用绑定凭据</translation>
     </message>
     <message>
         <source>Query timeout</source>
@@ -2319,7 +4229,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> ms</source>
-        <translation>毫秒</translation>
+        <translation> 毫秒</translation>
     </message>
     <message>
         <source>LDAP server and port</source>
@@ -2391,7 +4301,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Object trees</source>
-        <translation>Object trees</translation>
+        <translation>对象树</translation>
     </message>
     <message>
         <source>(only if different from group tree)</source>
@@ -2399,7 +4309,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Computer tree</source>
-        <translation>Computer tree</translation>
+        <translation>计算机树</translation>
     </message>
     <message>
         <source>Perform recursive search operations in object trees</source>
@@ -2407,7 +4317,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User tree</source>
-        <translation>User tree</translation>
+        <translation>用户树</translation>
     </message>
     <message>
         <source>e.g. OU=Computers</source>
@@ -2415,7 +4325,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Group tree</source>
-        <translation>Group tree</translation>
+        <translation>组树</translation>
     </message>
     <message>
         <source>Computer group tree</source>
@@ -2494,6 +4404,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>例如 cn 或者 displayName</translation>
     </message>
     <message>
+        <source>Computer DNS name attribute</source>
+        <translation>计算机 DNS 名称属性</translation>
+    </message>
+    <message>
+        <source>Holds the computer&apos;s DNS name. It is used to verify the identity of computers whose hostname attribute contains an IP address (connection security).</source>
+        <translation>保存计算机的 DNS 名称。它用于验证主机名属性中包含 IP 地址的计算机的身份（连接安全）。</translation>
+    </message>
+    <message>
         <source>Advanced settings</source>
         <translation>高级设置</translation>
     </message>
@@ -2535,7 +4453,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Filter for computer containers</source>
-        <translation>用于计算机的过滤器</translation>
+        <translation>计算机容器过滤器</translation>
     </message>
     <message>
         <source>e.g. (objectClass=container) or (objectClass=organizationalUnit)</source>
@@ -2547,7 +4465,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>从用户属性查询用户组</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
@@ -2595,7 +4513,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>List all user groups</source>
-        <translation type="unfinished"/>
+        <translation>列出所有用户组</translation>
     </message>
     <message>
         <source>List all groups of a user</source>
@@ -2603,11 +4521,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Locations</source>
-        <translation>位置</translation>
+        <translation>地点</translation>
     </message>
     <message>
         <source>List all computers at a specific location</source>
-        <translation type="unfinished"/>
+        <translation>列出特定地点的所有计算机</translation>
     </message>
     <message>
         <source>Computers</source>
@@ -2713,7 +4631,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please enter a group name whose members to query:</source>
-        <translation>请输入要查询其成员的群组名称：</translation>
+        <translation>请输入要查询其成员的组名称：</translation>
     </message>
     <message>
         <source>group members</source>
@@ -2761,7 +4679,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Enter computer DN</source>
-        <translation>输入计算机 </translation>
+        <translation>输入计算机 DN</translation>
+    </message>
+    <message>
+        <source>Please enter the DN of a computer whose DNS name to query:</source>
+        <translation>请输入要查询其 DNS 名称的计算机的 DN：</translation>
+    </message>
+    <message>
+        <source>computer DNS names</source>
+        <translation>计算机 DNS 名称</translation>
     </message>
     <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
@@ -2872,6 +4798,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>证书文件 (*.pem)</translation>
     </message>
     <message>
+        <source>LDAP test</source>
+        <translation>LDAP 测试</translation>
+    </message>
+    <message>
+        <source>The bind password has been changed. Please apply the configuration first to test with the new password.</source>
+        <translation>绑定密码已更改。请先应用配置，以便使用新密码进行测试。</translation>
+    </message>
+    <message>
         <source>LDAP connection failed</source>
         <translation>LDAP 连接失败</translation>
     </message>
@@ -2891,7 +4825,7 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Could not bind to the LDAP server. Please check the server parameters and bind credentials.
 
 %1</source>
-        <translation>无法绑定到 LDAP 服务器。 请检查服务器参数并绑定证书。
+        <translation>无法绑定到 LDAP 服务器。请检查服务器参数和绑定凭据。
 
 %1</translation>
     </message>
@@ -2911,7 +4845,7 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Could not query any entries in configured %1. Please check the parameter &quot;%2&quot;.
 
 %3</source>
-        <translation>Could not query any entries in configured %1.无法查询已配置的 %1 中的任何条目。请检查参数 &quot;%2&quot;。
+        <translation>无法查询已配置的 %1 中的任何条目。请检查参数 &quot;%2&quot;。
 
 %3</translation>
     </message>
@@ -2973,7 +4907,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation>容器/组织单元结构与位置的一对一映射</translation>
+        <translation>将容器/OU 结构一对一映射为地点</translation>
     </message>
 </context>
 <context>
@@ -2988,7 +4922,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Show help about command</source>
-        <translation>显此命令的帮助信息</translation>
+        <translation>显示此命令的帮助信息</translation>
     </message>
     <message>
         <source>Please specify a valid LDAP url following the schema &quot;ldap[s]://[user[:password]@]hostname[:port]&quot;</source>
@@ -3047,7 +4981,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>User login</source>
-        <translation>用户登陆</translation>
+        <translation>用户登录</translation>
     </message>
     <message>
         <source>Login key sequence</source>
@@ -3067,13 +5001,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>LinuxPlatformPlugin</name>
-    <message>
-        <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation>通过插件实现 Linux 平台的抽象函数</translation>
-    </message>
-</context>
-<context>
     <name>LocationDialog</name>
     <message>
         <source>Select location</source>
@@ -3081,7 +5008,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>enter search filter...</source>
-        <translation>输入搜索管理器...</translation>
+        <translation>输入搜索过滤条件...</translation>
     </message>
 </context>
 <context>
@@ -3115,7 +5042,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Master</source>
-        <translation>主机</translation>
+        <translation>主控端</translation>
     </message>
     <message>
         <source>Access control</source>
@@ -3131,7 +5058,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>&amp;View</source>
-        <translation>&amp;视图</translation>
+        <translation>视图(&amp;V)</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -3143,19 +5070,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>&amp;Save settings to file</source>
-        <translation>&amp;S保存设置到文件</translation>
+        <translation>保存设置到文件(&amp;S)</translation>
     </message>
     <message>
         <source>Save settings to file</source>
         <translation>保存配置文件</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
-        <translation>打开(&amp;O)</translation>
+        <translation>从文件加载设置(&amp;O)</translation>
     </message>
     <message>
         <source>Ctrl+O</source>
@@ -3175,11 +5102,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>&amp;Standard</source>
-        <translation>&amp;标准</translation>
+        <translation>标准(&amp;S)</translation>
     </message>
     <message>
         <source>&amp;Advanced</source>
-        <translation>&amp;高级</translation>
+        <translation>高级(&amp;A)</translation>
     </message>
     <message>
         <source>Adjust size of computer icons automatically</source>
@@ -3230,6 +5157,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Veyon 配置器 %1</translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation>应用配置（%1）</translation>
+    </message>
+    <message>
+        <source>Could not save a secret in the secure secret storage. Secrets changed before it may already have been saved, the configuration was not saved. Please check the log file for details.</source>
+        <translation>无法在安全机密存储中保存机密。在此之前更改的机密可能已被保存，但配置未被保存。详情请查看日志文件。</translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation>打开配置文件</translation>
     </message>
@@ -3238,12 +5173,48 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>JSON 文件 (*.json)</translation>
     </message>
     <message>
-        <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
-        <translation>你真的想重置本地配置并将所有设置恢复为默认值吗？</translation>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>无法打开文件 %1 进行读取：%2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>文件 %1 不包含有效的设置。</translation>
+    </message>
+    <message>
+        <source>The file contains legacy encrypted passwords. Loading it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>该文件包含旧版加密密码。加载它需要管理员权限，以便将这些密码移入安全机密存储。</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>以下已存储的机密已被导入的值替换：%1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the file.</source>
+        <translation>无法迁移该文件中的旧版加密密码。</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>无法打开文件 %1 进行写入：%2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>无法将设置写入文件 %1。</translation>
+    </message>
+    <message>
+        <source>Do you really want to reset the local configuration and revert all settings to their defaults? All stored secrets such as the LDAP bind password are deleted as well, except host keys, CA keys and the backup of the configuration before the migration of legacy passwords.</source>
+        <translation>您确定要重置本地配置并将所有设置恢复为默认值吗？所有已存储的机密（例如 LDAP 绑定密码）也将被删除，但主机密钥、CA 密钥以及迁移旧版密码之前的配置备份除外。</translation>
+    </message>
+    <message>
+        <source>Could not remove secret %1.</source>
+        <translation>无法移除机密 %1。</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>已存储的机密未被移除（需要管理员权限）。</translation>
     </message>
     <message>
         <source>Unsaved settings</source>
-        <translation>不保存</translation>
+        <translation>未保存的设置</translation>
     </message>
     <message>
         <source>There are unsaved settings. Quit anyway?</source>
@@ -3263,7 +5234,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The local configuration backend reported that the configuration is not writable! Please run Veyon Configurator with higher privileges.</source>
-        <translation>本地配置后端报告配置不可写入！请以更高权限运行 Veyon Configurator。</translation>
+        <translation>本地配置后端报告配置不可写入！请以更高权限运行 Veyon 配置器。</translation>
     </message>
     <message>
         <source>Authentication impossible</source>
@@ -3271,7 +5242,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>No authentication key files were found or your current ones are outdated. Please create new key files using Veyon Configurator. Alternatively set up logon authentication using Veyon Configurator. Otherwise you won&apos;t be able to access computers using Veyon.</source>
-        <translation>未找到身份验证密钥文件，或者您现有的密钥文件已过期。请使用 Veyon Configurator 创建新的密钥文件，或者通过 Veyon Configurator 设置登录身份验证。否则，您将无法使用 Veyon 访问计算机。</translation>
+        <translation>未找到身份验证密钥文件，或者您现有的密钥文件已过期。请使用 Veyon 配置器创建新的密钥文件，或者通过 Veyon 配置器设置登录身份验证。否则，您将无法使用 Veyon 访问计算机。</translation>
     </message>
     <message>
         <source>Access denied</source>
@@ -3293,9 +5264,9 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Use custom computer arrangement.
 
 Press and hold to load arrangement from a file or save current arrangement to a file.</source>
-        <translation>使用自定义电脑编曲。
+        <translation>使用自定义计算机排列。
 
-按住此键可从文件中加载编曲或将当前编曲保存到文件。</translation>
+按住可从文件加载排列或将当前排列保存到文件。</translation>
     </message>
     <message>
         <source>Load computer positions</source>
@@ -3330,7 +5301,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source> ms</source>
-        <translation>毫秒</translation>
+        <translation> 毫秒</translation>
     </message>
     <message>
         <source>Background color</source>
@@ -3338,7 +5309,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source> px</source>
-        <translation>px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <source>Auto</source>
@@ -3442,7 +5413,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Automatically adjust computer icon size</source>
-        <translation>自动调整电脑图标大小</translation>
+        <translation>自动调整计算机图标大小</translation>
     </message>
     <message>
         <source>Automatically open computer select panel</source>
@@ -3514,11 +5485,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>&lt;no feature&gt;</source>
-        <translation>&lt;no feature&gt;</translation>
+        <translation>&lt;无功能&gt;</translation>
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation>始终展开所有位置</translation>
+        <translation>始终展开所有地点</translation>
     </message>
     <message>
         <source>Configuration templates</source>
@@ -3526,31 +5497,31 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>监控视图</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>可见性模式</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>纵横比</translation>
     </message>
     <message>
         <source>Normal</source>
-        <translation type="unfinished"/>
+        <translation>正常</translation>
     </message>
     <message>
         <source>Blurred</source>
-        <translation type="unfinished"/>
+        <translation>模糊</translation>
     </message>
     <message>
         <source>Hidden</source>
-        <translation type="unfinished"/>
+        <translation>隐藏</translation>
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>网格间距</translation>
     </message>
     <message>
         <source>Image quality</source>
@@ -3558,23 +5529,23 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>显示标签</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>刷新率</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>网格尺寸模式</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
-        <translation type="unfinished"/>
+        <translation>完整标签（缩小所有缩略图）</translation>
     </message>
     <message>
         <source>Maximized thumbnails (truncated labels)</source>
-        <translation type="unfinished"/>
+        <translation>最大化缩略图（截断标签）</translation>
     </message>
     <message>
         <source>Remote access</source>
@@ -3630,6 +5601,73 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
+    <name>MasterScreenshotsTest</name>
+    <message>
+        <source>Online and connected</source>
+        <translation>在线并已连接</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>名称：%1</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>地点：%1</translation>
+    </message>
+    <message>
+        <source>IP address: %1</source>
+        <translation>IP 地址：%1</translation>
+    </message>
+    <message>
+        <source>pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 temporary key, pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, pc09 plain own computer (no icon), pc10 not connected (no icon)</source>
+        <translation>pc01 已验证，pc02 已加密但未验证，pc03 未加密，pc04 临时密钥，pc05 需要更新，pc06 未发送密码，pc07 固定项不匹配，pc08 已过期，pc09 普通的本机（无图标），pc10 未连接（无图标）</translation>
+    </message>
+    <message>
+        <source>no unverified computers: hidden</source>
+        <translation>没有未验证的计算机：已隐藏</translation>
+    </message>
+    <message>
+        <source>unverified computers, passwords are sent</source>
+        <translation>有未验证的计算机，会发送密码</translation>
+    </message>
+    <message>
+        <source>unverified computers, some refuse passwords</source>
+        <translation>有未验证的计算机，部分拒绝接收密码</translation>
+    </message>
+    <message>
+        <source>filter active</source>
+        <translation>过滤器已启用</translation>
+    </message>
+    <message>
+        <source>[computer filter and size controls]</source>
+        <translation>[计算机过滤器和大小控件]</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>需要已验证的连接安全</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>登录</translation>
+    </message>
+    <message>
+        <source>Click this button to log in a specific user on all computers.</source>
+        <translation>点击此按钮可在所有计算机上登录指定用户。</translation>
+    </message>
+    <message>
+        <source>Log off</source>
+        <translation>注销</translation>
+    </message>
+    <message>
+        <source>Click this button to log off users from all computers.</source>
+        <translation>点击此按钮可在所有计算机上注销用户。</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+</context>
+<context>
     <name>MonitoringMode</name>
     <message>
         <source>Monitoring</source>
@@ -3652,8 +5690,12 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>查询远程可用屏幕的属性</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation>识别访客会话中的用户</translation>
+        <source>Identify users</source>
+        <translation>识别用户</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>点击此按钮可要求所选计算机上访客会话中的用户重新输入其姓名。</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3670,13 +5712,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Builtin monitoring mode</source>
         <translation>内置监控模式</translation>
-    </message>
-</context>
-<context>
-    <name>DirectoryTreeModel</name>
-    <message>
-        <source>Locations/Computers</source>
-        <translation>地点/计算机</translation>
     </message>
 </context>
 <context>
@@ -3707,6 +5742,39 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
+    <name>PassphraseWidget</name>
+    <message>
+        <source>Passphrase</source>
+        <translation>密码短语</translation>
+    </message>
+    <message>
+        <source>Confirmation</source>
+        <translation>确认</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n characters</source>
+        <translation>
+            <numerusform>至少 %n 个字符</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Weak – use a longer passphrase, e.g. several words</source>
+        <translation>弱 – 请使用更长的密码短语，例如多个单词</translation>
+    </message>
+    <message>
+        <source>Fair – a longer passphrase is stronger</source>
+        <translation>中 – 更长的密码短语更安全</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>强</translation>
+    </message>
+    <message>
+        <source>The passphrases differ.</source>
+        <translation>密码短语不一致。</translation>
+    </message>
+</context>
+<context>
     <name>PasswordDialog</name>
     <message>
         <source>Veyon Logon</source>
@@ -3732,20 +5800,232 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>使用给定的用户名和密码登录失败。 请再试一次！</translation>
     </message>
+    <message>
+        <source>Authentication</source>
+        <translation>身份验证</translation>
+    </message>
+    <message>
+        <source>The password of the account &quot;%1&quot; cannot be verified on this computer. It will be verified by the computers you connect to. If it is wrong, access will be denied and the account may get locked. Continue?</source>
+        <translation>无法在此计算机上验证帐户“%1”的密码。它将由您连接的计算机进行验证。如果密码错误，访问将被拒绝，并且该帐户可能会被锁定。是否继续？</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectDialog</name>
+    <message>
+        <source>Collect keys from computers</source>
+        <translation>从计算机收集密钥</translation>
+    </message>
+    <message>
+        <source>Veyon connects to the selected computers and shows the key each one presents. Collect keys at a trusted moment, e.g. right after imaging: the accepted keys identify these computers from now on.</source>
+        <translation>Veyon 会连接到所选计算机并显示每台计算机出示的密钥。请在可信的时机收集密钥，例如在部署系统镜像之后立即进行：从现在起，被接受的密钥将用于识别这些计算机。</translation>
+    </message>
+    <message>
+        <source>Locations:</source>
+        <translation>地点：</translation>
+    </message>
+    <message>
+        <source>Computers (one name or address per line):</source>
+        <translation>计算机（每行一个名称或地址）：</translation>
+    </message>
+    <message>
+        <source>Network ranges:</source>
+        <translation>网络范围：</translation>
+    </message>
+    <message>
+        <source>e.g. 192.168.1.0/24 or 10.0.0.10-10.0.0.50</source>
+        <translation>例如 192.168.1.0/24 或 10.0.0.10-10.0.0.50</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>扫描</translation>
+    </message>
+    <message>
+        <source>Accept selected</source>
+        <translation>接受所选项</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) with a changed key.</source>
+        <translation>
+            <numerusform>%n 台计算机的密钥已更改。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) found.</source>
+        <translation>
+            <numerusform>找到 %n 台计算机。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n address(es) of the network ranges did not answer.</source>
+        <translation>
+            <numerusform>网络范围中有 %n 个地址没有应答。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Please select locations, enter computers or network ranges.</source>
+        <translation>请选择地点，或输入计算机或网络范围。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Connecting to %n computer(s)…</source>
+        <translation>
+            <numerusform>正在连接 %n 台计算机…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Connecting to computers… %1 of %2 done</source>
+        <translation>正在连接计算机… 已完成 %1 / %2</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectModel</name>
+    <message>
+        <source>new</source>
+        <translation>新</translation>
+    </message>
+    <message>
+        <source>matches</source>
+        <translation>匹配</translation>
+    </message>
+    <message>
+        <source>differs</source>
+        <translation>不同</translation>
+    </message>
+    <message>
+        <source>conflict</source>
+        <translation>冲突</translation>
+    </message>
+    <message>
+        <source>cannot be pinned</source>
+        <translation>无法固定</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>无 TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>无法连接</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>自签名</translation>
+    </message>
+    <message>
+        <source>CA-issued</source>
+        <translation>CA 颁发</translation>
+    </message>
+    <message>
+        <source>temporary</source>
+        <translation>临时</translation>
+    </message>
+    <message>
+        <source>The key of this computer changed – reinstalled or attack? Accept only if you know why.</source>
+        <translation>此计算机的密钥已更改 – 是重新安装还是遭到攻击？请仅在您知道原因时才接受。</translation>
+    </message>
+    <message>
+        <source>Directory name: %1</source>
+        <translation>目录名称：%1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>计算机</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>指纹</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>证书</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>状态</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectTargets</name>
+    <message>
+        <source>the directory could not be queried, check the computer name</source>
+        <translation>无法查询目录，请检查计算机名称</translation>
+    </message>
+    <message>
+        <source>no name for this address, the pin applies only if Veyon Master connects to the address</source>
+        <translation>此地址没有名称，仅当 Veyon Master 连接到该地址时固定项才适用</translation>
+    </message>
+    <message>
+        <source>several computers of the directory have this name</source>
+        <translation>目录中有多台计算机使用此名称</translation>
+    </message>
+    <message>
+        <source>the directory does not list this name</source>
+        <translation>目录中没有列出此名称</translation>
+    </message>
+    <message>
+        <source>the certificate is not issued for %1</source>
+        <translation>该证书不是为 %1 颁发的</translation>
+    </message>
+    <message>
+        <source>Invalid network range &quot;%1&quot;</source>
+        <translation>无效的网络范围 &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>The network range &quot;%1&quot; contains more than %2 addresses.</source>
+        <translation>网络范围 &quot;%1&quot; 包含超过 %2 个地址。</translation>
+    </message>
+    <message>
+        <source>The network ranges contain more than %1 addresses.</source>
+        <translation>网络范围包含超过 %1 个地址。</translation>
+    </message>
+</context>
+<context>
+    <name>PinEntryDialog</name>
+    <message>
+        <source>Pinned server key</source>
+        <translation>固定的服务器密钥</translation>
+    </message>
+    <message>
+        <source>Computer:</source>
+        <translation>计算机：</translation>
+    </message>
+    <message>
+        <source>DNS name or IP address the master connects to</source>
+        <translation>主控端连接时使用的 DNS 名称或 IP 地址</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>密钥指纹：</translation>
+    </message>
+    <message>
+        <source>sha256:…</source>
+        <translation>sha256:…</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>固定的密钥仅对该计算机受信任；移除该条目即可将其吊销。</translation>
+    </message>
+    <message>
+        <source>Please enter the DNS name or IP address of the computer.</source>
+        <translation>请输入计算机的 DNS 名称或 IP 地址。</translation>
+    </message>
+    <message>
+        <source>Please enter the key fingerprint as sha256: followed by 64 hexadecimal digits.</source>
+        <translation>请按 sha256: 后跟 64 位十六进制数字的格式输入密钥指纹。</translation>
+    </message>
 </context>
 <context>
     <name>PipeWireVncConfigurationWidget</name>
     <message>
         <source>PipeWire VNC server configuration</source>
-        <translation type="unfinished"/>
+        <translation>PipeWire VNC 服务器配置</translation>
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>在重启后保留屏幕共享授权</translation>
     </message>
     <message>
-        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation type="unfinished"/>
+        <source>The approval is remembered where the portal supports it (xdg-desktop-portal 1.17 or newer, e.g. GNOME 45 or newer). Its token is kept in the user&apos;s state directory and readable only by the user, but like the approval the portal stores itself, any program running as the same user can use it to share the screen without asking.</source>
+        <translation>在门户支持的情况下（xdg-desktop-portal 1.17 或更高版本，例如 GNOME 45 或更高版本），授权会被记住。其令牌保存在用户的状态目录中，且只有该用户可以读取；但与门户自身存储的授权一样，以同一用户身份运行的任何程序都可以使用它来共享屏幕而无需询问。</translation>
     </message>
 </context>
 <context>
@@ -3753,6 +6033,1121 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
         <translation>Wayland VNC 服务器（PipeWire/XDG Desktop Portal）</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityOperations</name>
+    <message>
+        <source>The certificate authority can only be managed with administrator privileges.</source>
+        <translation>只有具备管理员权限才能管理证书颁发机构。</translation>
+    </message>
+    <message>
+        <source>The secure secret storage can&apos;t be read. Please check the log file for details.</source>
+        <translation>无法读取安全机密存储。详情请查看日志文件。</translation>
+    </message>
+    <message>
+        <source>This computer is not the certificate authority.</source>
+        <translation>此计算机不是证书颁发机构。</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>写入配置需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>注册窗口可以开放 %1 到 %2 小时。</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate. Correct the clock before opening the enrollment window.</source>
+        <translation>此计算机的时钟早于最新颁发的证书。请在打开注册窗口之前校正时钟。</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open, but no enrollment token could be created (trust bundles can&apos;t be exported until this is fixed)</source>
+        <translation>注册窗口已开放，但无法创建注册令牌（在此问题解决之前无法导出信任包）</translation>
+    </message>
+    <message>
+        <source>Could not open the enrollment window</source>
+        <translation>无法打开注册窗口</translation>
+    </message>
+    <message>
+        <source>Could not close the enrollment window</source>
+        <translation>无法关闭注册窗口</translation>
+    </message>
+    <message>
+        <source>Could not change the enrollment policy</source>
+        <translation>无法更改注册策略</translation>
+    </message>
+    <message>
+        <source>No further token generation is available.</source>
+        <translation>无法再生成更多令牌。</translation>
+    </message>
+    <message>
+        <source>Could not revoke the enrollment tokens</source>
+        <translation>无法吊销注册令牌</translation>
+    </message>
+    <message>
+        <source>The user name &quot;%1&quot; is reserved for the certificates the enrollment server issues itself. Log on with another user account to approve, deny or pre-approve requests.</source>
+        <translation>用户名“%1”是为注册服务器自身颁发的证书保留的。请使用其他用户帐户登录以批准、拒绝或预先批准请求。</translation>
+    </message>
+    <message>
+        <source>Could not approve request %1</source>
+        <translation>无法批准请求 %1</translation>
+    </message>
+    <message>
+        <source>Could not deny request %1</source>
+        <translation>无法拒绝请求 %1</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>无效的计算机名称或地址 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <source>Could not pre-approve %1</source>
+        <translation>无法预先批准 %1</translation>
+    </message>
+    <message>
+        <source>The alarm names no computer.</source>
+        <translation>该警报未指明任何计算机。</translation>
+    </message>
+    <message>
+        <source>Could not read the issue log</source>
+        <translation>无法读取颁发日志</translation>
+    </message>
+    <message>
+        <source>Could not revoke %1</source>
+        <translation>无法吊销 %1</translation>
+    </message>
+    <message>
+        <source>Invalid serial &quot;%1&quot;.</source>
+        <translation>无效的序列号 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <source>Could not read the key-theft alarms</source>
+        <translation>无法读取密钥盗用警报</translation>
+    </message>
+    <message>
+        <source>There is no key-theft alarm for the serial %1.</source>
+        <translation>序列号 %1 没有密钥盗用警报。</translation>
+    </message>
+    <message>
+        <source>Could not acknowledge the key-theft alarm</source>
+        <translation>无法确认密钥盗用警报</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is neither a serial of the issue log nor a computer name or address.</source>
+        <translation>&quot;%1&quot; 既不是颁发日志中的序列号，也不是计算机名称或地址。</translation>
+    </message>
+    <message>
+        <source>No certificate has been issued for %1.</source>
+        <translation>尚未为 %1 颁发任何证书。</translation>
+    </message>
+    <message>
+        <source>Could not read the revoked certificates</source>
+        <translation>无法读取已吊销的证书</translation>
+    </message>
+    <message>
+        <source>Could not remove the superseded certificates of %1 from the issue log</source>
+        <translation>无法从颁发日志中移除 %1 已被取代的证书</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate; restore the CA from its backup</source>
+        <translation>CA 密钥缺失或与 CA 证书不匹配；请从备份中恢复 CA</translation>
+    </message>
+    <message>
+        <source>TLS/CaCertificate is not valid.</source>
+        <translation>TLS/CaCertificate 无效。</translation>
+    </message>
+    <message>
+        <source>Could not read the CA certificate</source>
+        <translation>无法读取 CA 证书</translation>
+    </message>
+    <message>
+        <source>The enrollment address (TLS/Enrollment/Url) is not set or not valid.</source>
+        <translation>注册地址（TLS/Enrollment/Url）未设置或无效。</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first; the bundle is valid while the window is open.</source>
+        <translation>注册窗口已关闭。请先打开它；信任包仅在窗口开放期间有效。</translation>
+    </message>
+    <message>
+        <source>Could not create the enrollment token</source>
+        <translation>无法创建注册令牌</translation>
+    </message>
+    <message>
+        <source>The trust bundle is not valid.</source>
+        <translation>信任包无效。</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage.</source>
+        <translation>无法将注册令牌保存到安全机密存储中。</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>无法将注册令牌保存到安全机密存储中。详情请查看日志文件。</translation>
+    </message>
+    <message>
+        <source>This build of Veyon can&apos;t act as certificate authority: it contains no enrollment server.</source>
+        <translation>此版本的 Veyon 无法充当证书颁发机构：它不包含注册服务器。</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already.</source>
+        <translation>此计算机已经是证书颁发机构。</translation>
+    </message>
+    <message>
+        <source>Could not create the backup</source>
+        <translation>无法创建备份</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified: %2</source>
+        <translation>无法验证备份 %1：%2</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid.</source>
+        <translation>注册地址 &quot;%1&quot; 无效。</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority</source>
+        <translation>无法创建证书颁发机构</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>无法读取 %1：%2</translation>
+    </message>
+    <message>
+        <source>Could not restore the certificate authority</source>
+        <translation>无法恢复证书颁发机构</translation>
+    </message>
+    <message>
+        <source>%1 could not be verified as a backup of the certificate authority of this computer (%2). Nothing has been changed.</source>
+        <translation>无法将 %1 验证为此计算机证书颁发机构（%2）的备份。未做任何更改。</translation>
+    </message>
+    <message>
+        <source>The configuration has been saved, but could not be applied completely (e.g. the firewall exception of the enrollment server): fix the problem and apply the configuration again in Veyon Configurator.</source>
+        <translation>配置已保存，但未能完全应用（例如注册服务器的防火墙例外）：请解决问题，然后在 Veyon 配置器中再次应用配置。</translation>
+    </message>
+    <message>
+        <source>Fix the problem and run &quot;%1&quot; again: it completes the configuration of this certificate authority.</source>
+        <translation>请解决问题并再次运行 &quot;%1&quot;：它将完成此证书颁发机构的配置。</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer is being requested by another process (Veyon Service); it will be installed shortly.</source>
+        <translation>此计算机的证书正在由另一个进程（Veyon 服务）请求；它将很快被安装。</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>此计算机不请求证书：传入连接的 TLS 已禁用（TLS/ServerMode）。</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer could not be issued: %1</source>
+        <translation>无法颁发此计算机的证书：%1</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified</source>
+        <translation>无法验证备份 %1</translation>
+    </message>
+    <message>
+        <source>The revoked certificates could not be saved in the configuration.</source>
+        <translation>无法将已吊销的证书保存到配置中。</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>文件太大。</translation>
+    </message>
+    <message>
+        <source>The file is not a valid JSON document.</source>
+        <translation>该文件不是有效的 JSON 文档。</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityPlugin</name>
+    <message>
+        <source>Create, show, back up and restore the certificate authority</source>
+        <translation>创建、显示、备份和恢复证书颁发机构</translation>
+    </message>
+    <message>
+        <source>Create and import trust bundles</source>
+        <translation>创建和导入信任包</translation>
+    </message>
+    <message>
+        <source>Open, close and show the enrollment window</source>
+        <translation>打开、关闭和显示注册窗口</translation>
+    </message>
+    <message>
+        <source>Show and set the enrollment policy (Auto, Approve, Closed)</source>
+        <translation>显示和设置注册策略（Auto、Approve、Closed）</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>吊销所有注册令牌</translation>
+    </message>
+    <message>
+        <source>List, approve and deny enrollment requests</source>
+        <translation>列出、批准和拒绝注册请求</translation>
+    </message>
+    <message>
+        <source>List the issued certificates</source>
+        <translation>列出已颁发的证书</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next enrollment request of a reinstalled computer</source>
+        <translation>预先批准重新安装的计算机的下一个注册请求</translation>
+    </message>
+    <message>
+        <source>Revoke a certificate or all certificates of a computer</source>
+        <translation>吊销一个证书或某台计算机的所有证书</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>证书颁发机构</translation>
+    </message>
+    <message>
+        <source>Enrollment requests</source>
+        <translation>注册请求</translation>
+    </message>
+    <message>
+        <source>Issued certificates</source>
+        <translation>已颁发的证书</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>设置课堂信任</translation>
+    </message>
+    <message>
+        <source>can&apos;t be read: %1</source>
+        <translation>无法读取：%1</translation>
+    </message>
+    <message>
+        <source>this computer (%1)</source>
+        <translation>此计算机（%1）</translation>
+    </message>
+    <message>
+        <source>CA key</source>
+        <translation>CA 密钥</translation>
+    </message>
+    <message>
+        <source>missing or doesn&apos;t match the CA certificate: restore the CA from its backup</source>
+        <translation>缺失或与 CA 证书不匹配：请从备份中恢复 CA</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>注册</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>开放至 %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>已关闭</translation>
+    </message>
+    <message>
+        <source>policy %1</source>
+        <translation>策略 %1</translation>
+    </message>
+    <message>
+        <source>Pending requests</source>
+        <translation>待处理的请求</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>备份</translation>
+    </message>
+    <message>
+        <source>no verified backup of the CA key</source>
+        <translation>没有已验证的 CA 密钥备份</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>时钟</translation>
+    </message>
+    <message>
+        <source>earlier than the newest issued certificate: no certificates are issued until it is corrected</source>
+        <translation>早于最新颁发的证书：在时钟校正之前不会颁发任何证书</translation>
+    </message>
+    <message>
+        <source>Alarm</source>
+        <translation>警报</translation>
+    </message>
+    <message numerus="yes">
+        <source>possible key theft (%n alarm(s)): renewal attempted with the key of a replaced certificate</source>
+        <translation>
+            <numerusform>可能的密钥盗用（%n 个警报）：有人尝试使用已被替换证书的密钥进行续订</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) renewed from different addresses</source>
+        <translation>
+            <numerusform>%n 台计算机从不同的地址进行了续订</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Name check</source>
+        <translation>名称检查</translation>
+    </message>
+    <message>
+        <source>policy Auto accepts mDNS or reverse DNS names, which any device on the local network can answer; use policy Approve</source>
+        <translation>Auto 策略接受 mDNS 或反向 DNS 名称，而本地网络中的任何设备都可以应答这些查询；请使用 Approve 策略</translation>
+    </message>
+    <message>
+        <source>NAME</source>
+        <translation>NAME</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>FILE</translation>
+    </message>
+    <message>
+        <source>ORGANIZATION</source>
+        <translation>ORGANIZATION</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>HOST</translation>
+    </message>
+    <message>
+        <source>PORT</source>
+        <translation>PORT</translation>
+    </message>
+    <message>
+        <source>SERIAL</source>
+        <translation>SERIAL</translation>
+    </message>
+    <message>
+        <source>&quot;ca create&quot; makes this computer the certificate authority (CA) of the classroom network. The CA key is written to the encrypted backup file and verified before anything is stored; keep the backup and its passphrase in a safe place, without it all computers have to enroll again when this computer is lost. Afterwards this computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. &quot;ca export-key&quot; writes a further verified backup, &quot;ca import-key&quot; restores a backup on a computer without CA; on a CA whose configuration couldn&apos;t be saved it completes the configuration with a backup of this CA (other backups are refused). &quot;ca show&quot; also lists the key-theft alarms (a renewal with the key of a replaced certificate) and exits with 1 while there are any or the CA key doesn&apos;t match; &quot;ca acknowledge-alarm&quot; removes an alarm once the computer has been checked. The passphrase is read from the terminal (without echo) or from the first line of the passphrase file, which must be accessible by its owner only. Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not the CA host.</source>
+        <translation>&quot;ca create&quot; 使此计算机成为课堂网络的证书颁发机构（CA）。CA 密钥会写入加密的备份文件，并在存储任何内容之前进行验证；请将备份及其密码短语保存在安全的地方，否则一旦此计算机丢失，所有计算机都必须重新注册。之后此计算机将获得自己的证书，并设置 TLS/CaCertificate 和 TLS/Enrollment/Url。&quot;ca export-key&quot; 写入另一份经过验证的备份，&quot;ca import-key&quot; 在没有 CA 的计算机上恢复备份；对于配置未能保存的 CA，它会使用此 CA 的备份完成配置（其他备份将被拒绝）。&quot;ca show&quot; 还会列出密钥盗用警报（使用已被替换证书的密钥进行的续订），只要存在警报或 CA 密钥不匹配，就以 1 退出；在检查过计算机后，&quot;ca acknowledge-alarm&quot; 会移除警报。密码短语从终端读取（不回显），或从密码短语文件的第一行读取，该文件必须只能由其所有者访问。退出代码：0 成功，1 错误，2 参数无效，3 权限不足，4 不是 CA 主机。</translation>
+    </message>
+    <message>
+        <source>&quot;bundle create&quot; writes the trust bundle for the current enrollment window (default file name %1): the CA certificates, the enrollment address and an enrollment token, which is valid while the window is open. The file is readable by the current user only; it is a secret like a password. --with-modes adds the TLS modes of this computer. &quot;bundle import&quot; shows the CA and asks before applying a bundle to this computer (--yes for unattended use).</source>
+        <translation>&quot;bundle create&quot; 为当前注册窗口写入信任包（默认文件名 %1）：其中包含 CA 证书、注册地址和一个注册令牌，该令牌在窗口开放期间有效。该文件只有当前用户可以读取；它和密码一样属于机密。--with-modes 会添加此计算机的 TLS 模式。&quot;bundle import&quot; 会显示 CA，并在将信任包应用到此计算机之前进行询问（无人值守使用时请加 --yes）。</translation>
+    </message>
+    <message>
+        <source>While the enrollment window is open (default 24 hours), computers with a trust bundle can request their certificates.</source>
+        <translation>在注册窗口开放期间（默认 24 小时），拥有信任包的计算机可以请求其证书。</translation>
+    </message>
+    <message>
+        <source>Auto issues certificates to known computers right away, Approve waits for an administrator, Closed refuses all new requests (renewals continue).</source>
+        <translation>Auto 会立即向已知计算机颁发证书，Approve 会等待管理员处理，Closed 会拒绝所有新请求（续订继续进行）。</translation>
+    </message>
+    <message>
+        <source>Makes every trust bundle created so far useless for enrollment.</source>
+        <translation>使迄今为止创建的所有信任包无法再用于注册。</translation>
+    </message>
+    <message>
+        <source>NUMBER</source>
+        <translation>NUMBER</translation>
+    </message>
+    <message>
+        <source>ADDRESS</source>
+        <translation>ADDRESS</translation>
+    </message>
+    <message>
+        <source>Names claimed by unknown computers are unverified: compare the key fingerprint with the one shown on the computer before approving. --dns and --ip replace the names of the certificate (repeatable).</source>
+        <translation>未知计算机声明的名称未经验证：批准前请将密钥指纹与该计算机上显示的指纹进行比较。--dns 和 --ip 会替换证书中的名称（可重复使用）。</translation>
+    </message>
+    <message>
+        <source>&quot;compact&quot; removes the superseded certificates of a computer (name or address) from the issue log, e.g. after many renewals filled it. They can&apos;t be revoked through the issue log any more: --revoke-unexpired adds those that are still valid to TLS/RevokedSerials.</source>
+        <translation>&quot;compact&quot; 从颁发日志中移除某台计算机（名称或地址）已被取代的证书，例如在多次续订填满日志之后。之后将无法再通过颁发日志吊销它们：--revoke-unexpired 会将仍然有效的证书添加到 TLS/RevokedSerials。</translation>
+    </message>
+    <message>
+        <source>Issues the next certificate request for this name within 24 hours without approval, e.g. after reinstalling the computer.</source>
+        <translation>在 24 小时内无需批准即颁发此名称的下一个证书请求，例如在重新安装计算机之后。</translation>
+    </message>
+    <message>
+        <source>Revokes a certificate (serial of the issue log) or all certificates of a computer and adds them to TLS/RevokedSerials. Distribute the configuration afterwards.</source>
+        <translation>吊销一个证书（颁发日志中的序列号）或某台计算机的所有证书，并将其添加到 TLS/RevokedSerials。之后请分发配置。</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>请指定要显示帮助的命令。</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed.</source>
+        <translation>注册窗口已关闭。</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>注册窗口可以开放 %1 到 %2 小时。</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1.</source>
+        <translation>注册窗口开放至 %1。</translation>
+    </message>
+    <message>
+        <source>Trust bundles exported earlier are no longer valid for enrollment: create a new one (veyon-cli tls bundle create).</source>
+        <translation>之前导出的信任包不再可用于注册：请创建新的信任包（veyon-cli tls bundle create）。</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto, Approve or Closed.</source>
+        <translation>无效的策略 &quot;%1&quot;：请使用 Auto、Approve 或 Closed。</translation>
+    </message>
+    <message>
+        <source>All trust bundles created so far are no longer valid for enrollment. Create a new bundle for computers which still have to enroll.</source>
+        <translation>迄今为止创建的所有信任包均不再可用于注册。请为仍需注册的计算机创建新的信任包。</translation>
+    </message>
+    <message>
+        <source>Invalid state &quot;%1&quot;: use issued, superseded or revoked.</source>
+        <translation>无效的状态 &quot;%1&quot;：请使用 issued、superseded 或 revoked。</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>序列号</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>有效期至</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>颁发时间</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>批准人</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>名称来源</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>源地址</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>密钥指纹</translation>
+    </message>
+    <message>
+        <source>The next certificate request of %1 within 24 hours is issued without approval.</source>
+        <translation>%1 在 24 小时内的下一个证书请求将无需批准即被颁发。</translation>
+    </message>
+    <message>
+        <source>The certificates were revoked already.</source>
+        <translation>这些证书已被吊销。</translation>
+    </message>
+    <message>
+        <source>Option %1 requires a value.</source>
+        <translation>选项 %1 需要一个值。</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>未知选项 %1</translation>
+    </message>
+    <message>
+        <source>--name and --backup are required: the CA is created only with a verified backup of its key.</source>
+        <translation>--name 和 --backup 是必需的：只有在拥有经过验证的密钥备份时才会创建 CA。</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto or Approve.</source>
+        <translation>无效的策略 &quot;%1&quot;：请使用 Auto 或 Approve。</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid; use --url https://&lt;host&gt;:&lt;port&gt;.</source>
+        <translation>注册地址 &quot;%1&quot; 无效；请使用 --url https://&lt;host&gt;:&lt;port&gt;。</translation>
+    </message>
+    <message>
+        <source>The configuration of the existing certificate authority has been completed; no new certificate authority and no backup were created.</source>
+        <translation>现有证书颁发机构的配置已完成；未创建新的证书颁发机构，也未创建备份。</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority: %1</source>
+        <translation>无法创建证书颁发机构：%1</translation>
+    </message>
+    <message>
+        <source>Writing and verifying the backup %1 …</source>
+        <translation>正在写入并验证备份 %1 …</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been created, but the configuration could not be saved: %1</source>
+        <translation>证书颁发机构已创建，但无法保存配置：%1</translation>
+    </message>
+    <message>
+        <source>Certificate authority created: %1</source>
+        <translation>证书颁发机构已创建：%1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256): %1</source>
+        <translation>密钥指纹（SHA-256）：%1</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1</source>
+        <translation>注册地址：%1</translation>
+    </message>
+    <message>
+        <source>Next steps: open the enrollment window (&quot;veyon-cli tls enrollment open&quot;), create the trust bundle (&quot;veyon-cli tls bundle create&quot;) and import it on all computers.</source>
+        <translation>后续步骤：打开注册窗口（&quot;veyon-cli tls enrollment open&quot;），创建信任包（&quot;veyon-cli tls bundle create&quot;），并在所有计算机上导入它。</translation>
+    </message>
+    <message>
+        <source>TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate when it is enabled.</source>
+        <translation>传入连接的 TLS 已禁用（TLS/ServerMode）：启用后此计算机将获得其证书。</translation>
+    </message>
+    <message>
+        <source>The Veyon Service of this computer retries it within a minute.</source>
+        <translation>此计算机的 Veyon 服务将在一分钟内重试。</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate has been issued.</source>
+        <translation>此计算机的证书已颁发。</translation>
+    </message>
+    <message>
+        <source>Subject: %1</source>
+        <translation>主题：%1</translation>
+    </message>
+    <message>
+        <source>Valid until: %1</source>
+        <translation>有效期至：%1</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1). Restore the CA from its backup.</source>
+        <translation>CA 密钥缺失或与 CA 证书不匹配（%1）。请从备份中恢复 CA。</translation>
+    </message>
+    <message>
+        <source>Backup verified: %1</source>
+        <translation>备份已验证：%1</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>从不</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>颁发日志自 %1 起不完整（恢复时未包含颁发日志）。</translation>
+    </message>
+    <message>
+        <source>Commands: %1.</source>
+        <translation>命令：%1。</translation>
+    </message>
+    <message>
+        <source>The key-theft alarm has been acknowledged. A further renewal with this key raises it again.</source>
+        <translation>密钥盗用警报已确认。使用此密钥再次续订将再次触发警报。</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>备份 %1 已写入并通过验证。</translation>
+    </message>
+    <message>
+        <source>Could not read %1.</source>
+        <translation>无法读取 %1。</translation>
+    </message>
+    <message>
+        <source>The configuration of the restored certificate authority has been completed; nothing was imported.</source>
+        <translation>已恢复的证书颁发机构的配置已完成；未导入任何内容。</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored: %1</source>
+        <translation>证书颁发机构已恢复：%1</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>备份中不包含颁发日志：此前证书的续订需要批准。</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>无法保存配置：%1</translation>
+    </message>
+    <message>
+        <source>If this computer has a new name or address, change the enrollment address (TLS/Enrollment/Url) and distribute a new trust bundle.</source>
+        <translation>如果此计算机有了新的名称或地址，请更改注册地址（TLS/Enrollment/Url）并分发新的信任包。</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.</source>
+        <translation>信任包 %1 已写入。它在 %2 之前可用于注册。</translation>
+    </message>
+    <message>
+        <source>Import it on all computers (&quot;veyon-cli tls bundle import&quot;, the configurator or the installer). Treat it like a password.</source>
+        <translation>请在所有计算机上导入它（&quot;veyon-cli tls bundle import&quot;、配置器或安装程序）。请像对待密码一样对待它。</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>无法读取 %1：%2</translation>
+    </message>
+    <message>
+        <source>%1 is not a valid trust bundle.</source>
+        <translation>%1 不是有效的信任包。</translation>
+    </message>
+    <message>
+        <source>Certificate authority:</source>
+        <translation>证书颁发机构：</translation>
+    </message>
+    <message>
+        <source>%1: %2 (less secure than the current setting)</source>
+        <translation>%1：%2（安全性低于当前设置）</translation>
+    </message>
+    <message>
+        <source>Trust this certificate authority? [y/N] </source>
+        <translation>信任此证书颁发机构吗？[y/N] </translation>
+    </message>
+    <message>
+        <source>Confirm with --yes when not running on a terminal.</source>
+        <translation>不在终端中运行时，请使用 --yes 确认。</translation>
+    </message>
+    <message>
+        <source>Not imported.</source>
+        <translation>未导入。</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported.</source>
+        <translation>信任包已导入。</translation>
+    </message>
+    <message>
+        <source>Enrollment window: open until %1</source>
+        <translation>注册窗口：开放至 %1</translation>
+    </message>
+    <message>
+        <source>Enrollment window: closed</source>
+        <translation>注册窗口：已关闭</translation>
+    </message>
+    <message>
+        <source>Policy: %1</source>
+        <translation>策略：%1</translation>
+    </message>
+    <message>
+        <source>Pending requests: %1</source>
+        <translation>待处理的请求：%1</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>此计算机的时钟早于最新颁发的证书：在时钟校正之前不会颁发任何证书。</translation>
+    </message>
+    <message>
+        <source>known</source>
+        <translation>已知</translation>
+    </message>
+    <message>
+        <source>unverified</source>
+        <translation>未验证</translation>
+    </message>
+    <message>
+        <source>There are no enrollment requests.</source>
+        <translation>没有注册请求。</translation>
+    </message>
+    <message>
+        <source>There are no pending enrollment requests.</source>
+        <translation>没有待处理的注册请求。</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>编号</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>种类</translation>
+    </message>
+    <message>
+        <source>Identity</source>
+        <translation>身份</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>声明的名称</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>证书名称</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>时长</translation>
+    </message>
+    <message>
+        <source>Invalid request number &quot;%1&quot;.</source>
+        <translation>无效的请求编号 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>无效的 IP 地址 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <source>Request %1 has been approved; the computer gets its certificate with its next attempt.</source>
+        <translation>请求 %1 已获批准；该计算机将在下次尝试时获得其证书。</translation>
+    </message>
+    <message>
+        <source>an unknown computer</source>
+        <translation>一台未知计算机</translation>
+    </message>
+    <message>
+        <source>unknown address</source>
+        <translation>未知地址</translation>
+    </message>
+    <message numerus="yes">
+        <source>Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has a copy of the key of this computer, unless the computer lost the answer of a renewal.</source>
+        <translation>
+            <numerusform>可能的密钥盗用：有人尝试使用已被替换证书 %2 的密钥为 %1 续订证书（来自 %3，首次 %4，最近 %5，至少 %n 次尝试）。除非该计算机丢失了一次续订的应答，否则很可能有其他人持有此计算机密钥的副本。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.</source>
+        <translation>请检查该计算机，然后吊销其证书并重置主机，使其使用新密钥注册。</translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its current certificate %1 and reset the host so it enrolls with a new key.</source>
+        <translation>请检查该计算机，然后吊销其当前证书 %1 并重置主机，使其使用新密钥注册。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation>
+            <numerusform>%n 分钟</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s)</source>
+        <translation>
+            <numerusform>%n 小时</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n 天</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Auto (known computers get their certificates right away)</source>
+        <translation>Auto（已知计算机立即获得证书）</translation>
+    </message>
+    <message>
+        <source>Approve (every request waits for an administrator)</source>
+        <translation>Approve（每个请求都等待管理员处理）</translation>
+    </message>
+    <message>
+        <source>Closed (no new certificates, renewals continue)</source>
+        <translation>Closed（不颁发新证书，续订继续进行）</translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
+        <translation>
+            <numerusform>已从颁发日志中移除 %n 个已被取代的证书。请手动将这些序列号添加到 TLS/RevokedSerials（“连接安全”页面）：%1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log.</source>
+        <translation>
+            <numerusform>已从颁发日志中移除 %n 个已被取代的证书。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
+        <translation>这些已移除的证书仍然有效：%1。如果它们的密钥可能落入他人之手，请在“连接安全”页面上将它们添加到 TLS/RevokedSerials（它们已不在颁发日志中，因此 --revoke-unexpired 无法再执行此操作），或吊销该计算机。</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints 中有以下名称的固定项：%1。吊销不会影响自签名密钥的固定项：请移除或替换这些固定项（veyon-cli tls pins remove &lt;NAME&gt;）并分发配置。</translation>
+    </message>
+    <message>
+        <source>Revoked: %1</source>
+        <translation>已吊销：%1</translation>
+    </message>
+    <message>
+        <source>TLS/RevokedSerials has been updated. Distribute the configuration to all computers (e.g. export and import it, or GPO), so that they reject the revoked certificates.</source>
+        <translation>TLS/RevokedSerials 已更新。请将配置分发到所有计算机（例如导出后再导入，或使用 GPO），以便它们拒绝已吊销的证书。</translation>
+    </message>
+    <message>
+        <source>Certificate authority for TLS connection security</source>
+        <translation>用于 TLS 连接安全的证书颁发机构</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>TLS 连接安全命令</translation>
+    </message>
+</context>
+<context>
+    <name>PkiPlugin</name>
+    <message>
+        <source>Collect, list and remove pinned server keys (TLS/PinnedFingerprints)</source>
+        <translation>收集、列出和移除固定的服务器密钥（TLS/PinnedFingerprints）</translation>
+    </message>
+    <message>
+        <source>Request this computer&apos;s certificate from the enrollment server now</source>
+        <translation>立即从注册服务器请求此计算机的证书</translation>
+    </message>
+    <message>
+        <source>Show the certificates of a file</source>
+        <translation>显示文件中的证书</translation>
+    </message>
+    <message>
+        <source>Print the key fingerprint (pin) of a certificate file</source>
+        <translation>输出证书文件的密钥指纹（固定项）</translation>
+    </message>
+    <message>
+        <source>Check the connection security of this computer</source>
+        <translation>检查此计算机的连接安全</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>写入配置需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>Requests this computer&apos;s certificate from the enrollment server (TLS/Enrollment/Url) now instead of waiting for the Veyon Service; on the certificate authority it is issued directly. Exit codes: 0 certificate installed or request waiting for approval, 1 error (e.g. denied, enrollment window closed, invalid token), 3 insufficient privileges, 5 enrollment server not reachable.</source>
+        <translation>立即从注册服务器（TLS/Enrollment/Url）请求此计算机的证书，而不是等待 Veyon 服务；在证书颁发机构上则直接颁发。退出代码：0 证书已安装或请求正在等待批准，1 错误（例如被拒绝、注册窗口已关闭、令牌无效），3 权限不足，5 无法连接注册服务器。</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>FILE</translation>
+    </message>
+    <message>
+        <source>Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of each certificate in a PEM or DER file.</source>
+        <translation>显示 PEM 或 DER 文件中每个证书的主题、颁发者、序列号、有效期、名称、扩展密钥用法和密钥指纹。</translation>
+    </message>
+    <message>
+        <source>Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER file, in the format of TLS/PinnedFingerprints.</source>
+        <translation>以 TLS/PinnedFingerprints 的格式输出 PEM 或 DER 文件中第一个证书的密钥指纹（公钥的 SHA-256）。</translation>
+    </message>
+    <message>
+        <source>Checks this computer&apos;s certificate, the TLS settings, the trust anchors and whether the own Veyon Server uses this computer&apos;s certificate. Without administrator privileges the host key can&apos;t be checked. Exit codes: 0 no errors (warnings possible), 1 errors.</source>
+        <translation>检查此计算机的证书、TLS 设置、信任锚，以及本机的 Veyon 服务器是否使用此计算机的证书。没有管理员权限时无法检查主机密钥。退出代码：0 无错误（可能有警告），1 有错误。</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>请指定要显示帮助的命令。</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>HOST</translation>
+    </message>
+    <message>
+        <source>LOCATION</source>
+        <translation>地点</translation>
+    </message>
+    <message>
+        <source>FINGERPRINT</source>
+        <translation>FINGERPRINT</translation>
+    </message>
+    <message>
+        <source>&quot;pins collect&quot; connects to the given computers (host names, addresses or locations of the configured directory) with TLS and shows the key of each computer&apos;s certificate and how it relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without pin) and/or --accept-changed (computers whose key differs from their pin). --accept-changed replaces a pin only if the key was reviewed beforehand and given with --expect, e.g. --expect pc01=sha256:… from an earlier run; --expect also applies to new pins, and nothing is written if a key differs from its expectation. Collect pins at a trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers sharing a name or a key are reported as conflict and never pinned. &quot;pins list&quot; shows the configured pins, &quot;pins remove&quot; removes all pins of a computer (this revokes its key), &quot;pins remove --invalid&quot; removes the entries that can&apos;t be parsed. Computers without TLS (Veyon 4.11, or TLS disabled on them) are listed as &quot;no TLS&quot;; Veyon Master doesn&apos;t connect to them unless TLS/ClientMode is &quot;Disabled&quot;. Computers without host key answer with a temporary key, which is never pinned. Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, 3 insufficient privileges, 5 no computer reachable. Computers that can&apos;t be reached while others can don&apos;t change the exit code; they are listed as unreachable.</source>
+        <translation>&quot;pins collect&quot; 通过 TLS 连接到给定的计算机（主机名、地址或已配置目录中的地点），并显示每台计算机证书的密钥及其与 TLS/PinnedFingerprints 的关系。只有使用 --accept-new（没有固定项的计算机）和/或 --accept-changed（密钥与其固定项不同的计算机）时才会写入固定项。仅当密钥事先经过审核并通过 --expect 给出时（例如来自之前一次运行的 --expect pc01=sha256:…），--accept-changed 才会替换固定项；--expect 也适用于新的固定项，如果某个密钥与预期不符，则不会写入任何内容。请在可信的时机收集固定项，例如在部署系统镜像之后立即进行：此时应答的一方之后就会被信任。共享同一名称或同一密钥的计算机会被报告为 &quot;conflict&quot;（冲突），并且永远不会被固定。&quot;pins list&quot; 显示已配置的固定项，&quot;pins remove&quot; 移除某台计算机的所有固定项（即吊销其密钥），&quot;pins remove --invalid&quot; 移除无法解析的条目。没有 TLS 的计算机（Veyon 4.11，或其上已禁用 TLS）会被列为 &quot;no TLS&quot;；除非 TLS/ClientMode 为 &quot;Disabled&quot;，否则 Veyon Master 不会连接到它们。没有主机密钥的计算机会使用临时密钥应答，临时密钥永远不会被固定。退出代码：0 成功，1 错误（如果某个适用 --accept-* 选项的计算机未被固定，例如缺少 --expect 或由于冲突，也返回此值），2 参数无效，3 权限不足，5 无法连接任何计算机。当其他计算机可以连接时，无法连接的计算机不会改变退出代码；它们会被列为 &quot;unreachable&quot;（无法连接）。</translation>
+    </message>
+    <message>
+        <source>Show the keys of all computers of a location</source>
+        <translation>显示某个地点所有计算机的密钥</translation>
+    </message>
+    <message>
+        <source>Pin all new computers</source>
+        <translation>固定所有新计算机</translation>
+    </message>
+    <message>
+        <source>Accept the reviewed new key of a reinstalled computer</source>
+        <translation>接受重新安装的计算机经过审核的新密钥</translation>
+    </message>
+    <message>
+        <source>Remove the pin of a computer</source>
+        <translation>移除某台计算机的固定项</translation>
+    </message>
+    <message>
+        <source>Invalid expected key &quot;%1&quot;: use &lt;host&gt;=sha256:&lt;64 hex digits&gt;.</source>
+        <translation>无效的预期密钥 &quot;%1&quot;：请使用 &lt;host&gt;=sha256:&lt;64 位十六进制数字&gt;。</translation>
+    </message>
+    <message>
+        <source>Different keys expected for %1.</source>
+        <translation>为 %1 预期了不同的密钥。</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>未知选项 %1</translation>
+    </message>
+    <message>
+        <source>No computers found.</source>
+        <translation>未找到计算机。</translation>
+    </message>
+    <message>
+        <source>No computer could be reached.</source>
+        <translation>无法连接任何计算机。</translation>
+    </message>
+    <message>
+        <source>The key of %1 (%2) is not the expected one.</source>
+        <translation>%1（%2）的密钥不是预期的密钥。</translation>
+    </message>
+    <message>
+        <source>A key is expected for %1, but the computer is not among the given ones.</source>
+        <translation>为 %1 预期了一个密钥，但该计算机不在给定的计算机中。</translation>
+    </message>
+    <message>
+        <source>No key of %1 was collected.</source>
+        <translation>未收集到 %1 的密钥。</translation>
+    </message>
+    <message>
+        <source>No pins written.</source>
+        <translation>未写入任何固定项。</translation>
+    </message>
+    <message>
+        <source>Not replacing the pin of %1: review the new key and confirm it with --expect %2.</source>
+        <translation>未替换 %1 的固定项：请审核新密钥并使用 --expect %2 确认。</translation>
+    </message>
+    <message>
+        <source>No pins written: confirm with --accept-new and/or --accept-changed.</source>
+        <translation>未写入任何固定项：请使用 --accept-new 和/或 --accept-changed 确认。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) not pinned although requested, see above.</source>
+        <translation>
+            <numerusform>%n 台计算机虽被请求但未被固定，请参见上文。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No pins to write.</source>
+        <translation>没有要写入的固定项。</translation>
+    </message>
+    <message>
+        <source>would pin %1</source>
+        <translation>将固定 %1</translation>
+    </message>
+    <message>
+        <source>pinning %1</source>
+        <translation>正在固定 %1</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>无效的计算机名称或地址 &quot;%1&quot;。</translation>
+    </message>
+    <message>
+        <source>There are no invalid pin entries.</source>
+        <translation>没有无效的固定项条目。</translation>
+    </message>
+    <message>
+        <source>There is no pin for %1.</source>
+        <translation>%1 没有固定项。</translation>
+    </message>
+    <message>
+        <source>removing %1</source>
+        <translation>正在移除 %1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>计算机</translation>
+    </message>
+    <message>
+        <source>Directory name</source>
+        <translation>目录名称</translation>
+    </message>
+    <message>
+        <source>Pin name</source>
+        <translation>固定项名称</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>密钥指纹</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>证书</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>详细信息</translation>
+    </message>
+    <message>
+        <source>Requesting this computer&apos;s certificate requires administrator privileges.</source>
+        <translation>请求此计算机的证书需要管理员权限。</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: no enrollment address (TLS/Enrollment/Url) is configured or TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>此计算机不请求证书：未配置注册地址（TLS/Enrollment/Url），或传入连接的 TLS 已禁用（TLS/ServerMode）。</translation>
+    </message>
+    <message>
+        <source>State: %1</source>
+        <translation>状态：%1</translation>
+    </message>
+    <message>
+        <source>Result: %1</source>
+        <translation>结果：%1</translation>
+    </message>
+    <message>
+        <source>The installed certificate belongs to another computer (cloned or renamed). This computer requests a new one with a new key.</source>
+        <translation>已安装的证书属于另一台计算机（克隆或重命名）。此计算机将使用新密钥请求新证书。</translation>
+    </message>
+    <message>
+        <source>The request %1… waits for approval on the certificate authority.</source>
+        <translation>请求 %1… 正在等待证书颁发机构批准。</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate is installed.</source>
+        <translation>此计算机的证书已安装。</translation>
+    </message>
+    <message>
+        <source>The enrollment server %1 is not reachable.</source>
+        <translation>无法连接注册服务器 %1。</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>无法读取 %1：%2</translation>
+    </message>
+    <message>
+        <source>%1 is too large.</source>
+        <translation>%1 太大。</translation>
+    </message>
+    <message>
+        <source>%1 contains no valid certificate (PEM or DER).</source>
+        <translation>%1 不包含有效的证书（PEM 或 DER）。</translation>
+    </message>
+    <message>
+        <source>certificate authority</source>
+        <translation>证书颁发机构</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>自签名</translation>
+    </message>
+    <message>
+        <source>Certificate %1 of %2</source>
+        <translation>证书 %1 / %2</translation>
+    </message>
+    <message>
+        <source>Subject:</source>
+        <translation>主题：</translation>
+    </message>
+    <message>
+        <source>Issuer:</source>
+        <translation>颁发者：</translation>
+    </message>
+    <message>
+        <source>Serial:</source>
+        <translation>序列号：</translation>
+    </message>
+    <message>
+        <source>Valid:</source>
+        <translation>有效期：</translation>
+    </message>
+    <message>
+        <source>Names:</source>
+        <translation>名称：</translation>
+    </message>
+    <message>
+        <source>Extended key usage:</source>
+        <translation>扩展密钥用法：</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>密钥指纹：</translation>
+    </message>
+    <message>
+        <source>Kind:</source>
+        <translation>种类：</translation>
+    </message>
+    <message>
+        <source>Enrollment: %1</source>
+        <translation>注册：%1</translation>
+    </message>
+    <message>
+        <source>Connection security (TLS) settings and commands</source>
+        <translation>连接安全（TLS）设置和命令</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>TLS 连接安全命令</translation>
     </message>
 </context>
 <context>
@@ -3764,6 +7159,10 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Show table with details of all installed plugins</source>
         <translation>显示包含所有已安装插件详细信息的表格</translation>
+    </message>
+    <message>
+        <source>Revert changes of the system state made by plugins at runtime (e.g. before uninstalling)</source>
+        <translation>撤销插件在运行时对系统状态所做的更改（例如在卸载之前）</translation>
     </message>
     <message>
         <source>Name</source>
@@ -3780,6 +7179,14 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>UID</source>
         <translation>UID</translation>
+    </message>
+    <message>
+        <source>Reverted runtime state of plugin &quot;%1&quot;</source>
+        <translation>已撤销插件 &quot;%1&quot; 的运行时状态</translation>
+    </message>
+    <message>
+        <source>Failed to revert runtime state of plugin &quot;%1&quot;</source>
+        <translation>撤销插件 &quot;%1&quot; 的运行时状态失败</translation>
     </message>
     <message>
         <source>Plugin-related CLI operations</source>
@@ -3802,7 +7209,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Click this button to power on all computers. This way you do not have to power on each computer by hand.</source>
-        <translation>点击此按钮开启所有电脑。这样您就不必手动启动每台电脑。</translation>
+        <translation>点击此按钮开启所有计算机。这样您就不必手动开启每台计算机。</translation>
     </message>
     <message>
         <source>Reboot</source>
@@ -3810,7 +7217,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Click this button to reboot all computers.</source>
-        <translation>点击此按钮重启所有电脑。</translation>
+        <translation>点击此按钮重启所有计算机。</translation>
     </message>
     <message>
         <source>Power down</source>
@@ -3818,7 +7225,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Click this button to power down all computers. This way you do not have to power down each computer by hand.</source>
-        <translation>点击此按钮关闭所有电脑。这样您就不必手动关闭每台电脑。</translation>
+        <translation>点击此按钮关闭所有计算机。这样您就不必手动关闭每台计算机。</translation>
     </message>
     <message>
         <source>Power down now</source>
@@ -3838,7 +7245,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>MAC ADDRESS</source>
-        <translation>MAC 地址(网卡物理地)</translation>
+        <translation>MAC 地址</translation>
     </message>
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
@@ -3854,7 +7261,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Do you really want to reboot the selected computers?</source>
-        <translation>你确定要重新启动选定的电脑吗？</translation>
+        <translation>您确定要重新启动选定的计算机吗？</translation>
     </message>
     <message>
         <source>Confirm power down</source>
@@ -3936,7 +7343,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Show help about command</source>
-        <translation>显此命令的帮助信息</translation>
+        <translation>显示此命令的帮助信息</translation>
     </message>
     <message>
         <source>Remote access</source>
@@ -3948,7 +7355,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Remote view or control a computer</source>
-        <translation>远程查看或控制电脑</translation>
+        <translation>远程查看或控制计算机</translation>
     </message>
 </context>
 <context>
@@ -4042,6 +7449,25 @@ Please save your work and close all programs.</source>
     </message>
 </context>
 <context>
+    <name>RemoteObjectDirectory</name>
+    <message>
+        <source>Connecting to directory service…</source>
+        <translation>正在连接目录服务…</translation>
+    </message>
+    <message>
+        <source>invalid reply</source>
+        <translation>无效的应答</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>未知错误</translation>
+    </message>
+    <message>
+        <source>Directory not available: %1</source>
+        <translation>目录不可用：%1</translation>
+    </message>
+</context>
+<context>
     <name>ScreenLockFeaturePlugin</name>
     <message>
         <source>Lock</source>
@@ -4065,7 +7491,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>To reclaim all user&apos;s full attention you can lock their computers using this button. In this mode all input devices are locked while the desktop is still visible.</source>
-        <translation>为了让用户完全集中注意力，您可以使用此按钮锁定他们的电脑。在此模式下，所有输入设备都将被锁定，但桌面仍然可见。</translation>
+        <translation>为了让用户完全集中注意力，您可以使用此按钮锁定他们的计算机。在此模式下，所有输入设备都将被锁定，但桌面仍然可见。</translation>
     </message>
     <message>
         <source>Lock screen and input devices of a computer</source>
@@ -4154,6 +7580,120 @@ Please save your work and close all programs.</source>
     </message>
 </context>
 <context>
+    <name>SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>更改…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>未设置</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>已安全存储</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>旧版值，将被迁移</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>需要管理员权限</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>已存储，但无法读取</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>不可用</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>更改机密</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>两次输入的值不一致。</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>新值：</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>确认：</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>移除机密</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>您确定要移除已存储的机密吗？它将在应用配置时被移除。</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>已更改，将在应用时安全存储</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>将在应用时被移除</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>需要管理员权限</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>此机密属性未使用其机密键注册。详情请查看日志文件。</translation>
+    </message>
+</context>
+<context>
+    <name>SecretInputOutput</name>
+    <message>
+        <source>Could not read the input.</source>
+        <translation>无法读取输入。</translation>
+    </message>
+    <message>
+        <source>No value given.</source>
+        <translation>未给出值。</translation>
+    </message>
+    <message>
+        <source>Repeat: </source>
+        <translation>重复: </translation>
+    </message>
+    <message>
+        <source>The entered values do not match.</source>
+        <translation>输入的值不一致。</translation>
+    </message>
+    <message>
+        <source>Passphrase: </source>
+        <translation>密码短语: </translation>
+    </message>
+    <message>
+        <source>Could not open the passphrase file.</source>
+        <translation>无法打开密码短语文件。</translation>
+    </message>
+    <message>
+        <source>The passphrase file must belong to you and must be accessible by its owner only (e.g. chmod 600).</source>
+        <translation>密码短语文件必须属于您，并且只能由其所有者访问（例如 chmod 600）。</translation>
+    </message>
+    <message>
+        <source>Could not read the passphrase file.</source>
+        <translation>无法读取密码短语文件。</translation>
+    </message>
+    <message>
+        <source>The passphrase must have at least %1 characters.</source>
+        <translation>密码短语必须至少包含 %1 个字符。</translation>
+    </message>
+</context>
+<context>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
@@ -4174,6 +7714,10 @@ Please save your work and close all programs.</source>
     <message>
         <source>Accessing user not member of an authorized user group</source>
         <translation>访问用户并非授权用户组成员</translation>
+    </message>
+    <message>
+        <source>Directory for access control not available</source>
+        <translation>用于访问控制的目录不可用</translation>
     </message>
     <message>
         <source>User has denied access</source>
@@ -4245,6 +7789,14 @@ Typically this is required to support terminal servers.</source>
 通常这是支持终端服务器所必需的。</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>输入要在会话用户上下文中读取的注册表值的完整路径。
+
+示例：HKEY_CURRENT_USER\Software\Example\ValueName</translation>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>活动会话模式（单个服务器实例用于本地或远程活动会话）</translation>
     </message>
@@ -4274,7 +7826,15 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Demo server</source>
-        <translation>演示服务</translation>
+        <translation>演示服务器</translation>
+    </message>
+    <message>
+        <source>Enrollment (certificate authority)</source>
+        <translation>注册（证书颁发机构）</translation>
+    </message>
+    <message>
+        <source>Port of the enrollment server, which issues certificates on the computer with the certificate authority (see Connection security)</source>
+        <translation>注册服务器的端口，注册服务器在拥有证书颁发机构的计算机上颁发证书（参见“连接安全”）</translation>
     </message>
     <message>
         <source>Miscellaneous settings</source>
@@ -4294,7 +7854,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>VNC server</source>
-        <translation>VNC 服务</translation>
+        <translation>VNC 服务器</translation>
     </message>
     <message>
         <source>Plugin:</source>
@@ -4333,16 +7893,8 @@ Typically this is required to support terminal servers.</source>
         <translation>注册表项的值</translation>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>您可以选择输入一个包含捕获组的正则表达式，以提取计算机名称的一部分，并将其用作该计算机的显示名称。
-
-示例：[^-]*-(PC[0-9]*)</translation>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
-        <translation>启用此选项后，无论本地会话还是远程会话，都应为当前活动会话启动单个 Veyon Server 实例。</translation>
+        <translation>启用此选项后，无论是本地会话还是远程会话，都将为当前活动会话启动单个 Veyon 服务器实例。</translation>
     </message>
     <message>
         <source>Environment variable name</source>
@@ -4354,33 +7906,6 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
 </context>
 <context>
-    <name>ServiceController</name>
-    <message>
-        <source>Service control</source>
-        <translation>服务控制</translation>
-    </message>
-    <message>
-        <source>Starting %1</source>
-        <translation>正在启动 %1</translation>
-    </message>
-    <message>
-        <source>Stopping %1</source>
-        <translation>正在停止 %1</translation>
-    </message>
-    <message>
-        <source>Restarting %1</source>
-        <translation>正在重新启动 %1</translation>
-    </message>
-    <message>
-        <source>Registering %1</source>
-        <translation>正在注册 %1</translation>
-    </message>
-    <message>
-        <source>Unregistering %1</source>
-        <translation>正在取消注册 %1</translation>
-    </message>
-</context>
-<context>
     <name>ServiceControlCommands</name>
     <message>
         <source>Register Veyon Service</source>
@@ -4388,7 +7913,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Unregister Veyon Service</source>
-        <translation>反注册 Veyon 服务</translation>
+        <translation>取消注册 Veyon 服务</translation>
     </message>
     <message>
         <source>Start Veyon Service</source>
@@ -4421,6 +7946,33 @@ Example: [^-]*-(PC[0-9]*)</source>
     <message>
         <source>Commands for configuring and controlling Veyon Service</source>
         <translation>用于配置和控制Veyon服务的命令</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceController</name>
+    <message>
+        <source>Service control</source>
+        <translation>服务控制</translation>
+    </message>
+    <message>
+        <source>Starting %1</source>
+        <translation>正在启动 %1</translation>
+    </message>
+    <message>
+        <source>Stopping %1</source>
+        <translation>正在停止 %1</translation>
+    </message>
+    <message>
+        <source>Restarting %1</source>
+        <translation>正在重新启动 %1</translation>
+    </message>
+    <message>
+        <source>Registering %1</source>
+        <translation>正在注册 %1</translation>
+    </message>
+    <message>
+        <source>Unregistering %1</source>
+        <translation>正在取消注册 %1</translation>
     </message>
 </context>
 <context>
@@ -4603,18 +8155,585 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
 </context>
 <context>
+    <name>TlsError</name>
+    <message>
+        <source>certificate expired</source>
+        <translation>证书已过期</translation>
+    </message>
+    <message>
+        <source>certificate not yet valid</source>
+        <translation>证书尚未生效</translation>
+    </message>
+    <message>
+        <source>system clock differs from the clock of the peer</source>
+        <translation>系统时钟与对方的时钟不一致</translation>
+    </message>
+    <message>
+        <source>system clock differs by %1 min from peer</source>
+        <translation>系统时钟与对方相差 %1 分钟</translation>
+    </message>
+    <message>
+        <source>certificate does not match the computer name or address</source>
+        <translation>证书与计算机名称或地址不匹配</translation>
+    </message>
+    <message>
+        <source>certificate not issued by a trusted certificate authority</source>
+        <translation>证书不是由受信任的证书颁发机构颁发的</translation>
+    </message>
+    <message>
+        <source>certificate revoked</source>
+        <translation>证书已吊销</translation>
+    </message>
+    <message>
+        <source>server key does not match the pinned fingerprint</source>
+        <translation>服务器密钥与固定的指纹不匹配</translation>
+    </message>
+    <message>
+        <source>TLS handshake failed</source>
+        <translation>TLS 握手失败</translation>
+    </message>
+    <message>
+        <source>the computer does not support encrypted connections (Veyon older than 4.12, or encryption disabled on it)</source>
+        <translation>该计算机不支持加密连接（Veyon 版本早于 4.12，或其上已禁用加密）</translation>
+    </message>
+    <message>
+        <source>possible downgrade attack</source>
+        <translation>可能的降级攻击</translation>
+    </message>
+    <message>
+        <source>credentials not sent: server identity not verified</source>
+        <translation>未发送凭据：服务器身份未经验证</translation>
+    </message>
+    <message>
+        <source>the Veyon Server on this computer answered without its host key although this computer has a host certificate - it did not get the host key (key missing or not matching, Veyon Service not reachable, or certificate enrolled while it was running; restart Veyon Service) or another program uses its port</source>
+        <translation>尽管此计算机拥有主机证书，但其上的 Veyon 服务器在应答时未使用其主机密钥 - 它没有获得主机密钥（密钥缺失或不匹配、无法连接 Veyon 服务，或证书是在其运行期间注册的；请重启 Veyon 服务），或者有其他程序占用了其端口</translation>
+    </message>
+</context>
+<context>
+    <name>TlsPinCollector</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>无效的主机名</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>已取消</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>套接字操作超时</translation>
+    </message>
+    <message>
+        <source>invalid peer certificate</source>
+        <translation>无效的对方证书</translation>
+    </message>
+    <message>
+        <source>temporary key (the computer has no host key)</source>
+        <translation>临时密钥（该计算机没有主机密钥）</translation>
+    </message>
+    <message>
+        <source>CA certificate</source>
+        <translation>CA 证书</translation>
+    </message>
+    <message>
+        <source>unsupported critical extension</source>
+        <translation>不受支持的关键扩展</translation>
+    </message>
+    <message>
+        <source>no name to bind the pin to</source>
+        <translation>没有可绑定固定项的名称</translation>
+    </message>
+    <message>
+        <source>give the computer name explicitly to pin it</source>
+        <translation>请明确给出计算机名称以将其固定</translation>
+    </message>
+    <message>
+        <source>certificate is not issued for %1</source>
+        <translation>证书不是为 %1 颁发的</translation>
+    </message>
+    <message>
+        <source>temporary key, but a key is pinned for %1 (host key lost, or another computer answers) - refused by Veyon Master</source>
+        <translation>临时密钥，但已为 %1 固定了一个密钥（主机密钥丢失，或有其他计算机应答）- Veyon Master 拒绝连接</translation>
+    </message>
+    <message>
+        <source>several keys for %1</source>
+        <translation>%1 有多个密钥</translation>
+    </message>
+    <message>
+        <source>the same key on several computers (cloned image?)</source>
+        <translation>多台计算机使用相同的密钥（克隆的镜像？）</translation>
+    </message>
+    <message>
+        <source>the key is already pinned for %1</source>
+        <translation>该密钥已为 %1 固定</translation>
+    </message>
+</context>
+<context>
+    <name>TlsVerificationProbe</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>无效的主机名</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>已取消</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>套接字操作超时</translation>
+    </message>
+    <message>
+        <source>The TLS handshake did not complete in time.</source>
+        <translation>TLS 握手未能及时完成。</translation>
+    </message>
+    <message>
+        <source>verified</source>
+        <translation>已验证</translation>
+    </message>
+    <message>
+        <source>not verified</source>
+        <translation>未验证</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>无 TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>无法连接</translation>
+    </message>
+    <message>
+        <source>timed out</source>
+        <translation>已超时</translation>
+    </message>
+</context>
+<context>
+    <name>TransportStateInfo</name>
+    <message>
+        <source>encrypted, identity verified</source>
+        <translation>已加密，身份已验证</translation>
+    </message>
+    <message>
+        <source>encrypted, identity not verified</source>
+        <translation>已加密，身份未验证</translation>
+    </message>
+    <message>
+        <source>encrypted with a temporary key, identity not verifiable</source>
+        <translation>使用临时密钥加密，无法验证身份</translation>
+    </message>
+    <message>
+        <source>unencrypted</source>
+        <translation>未加密</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>失败</translation>
+    </message>
+    <message>
+        <source>Connection: %1</source>
+        <translation>连接：%1</translation>
+    </message>
+    <message>
+        <source>Workaround until the update: TLS/ClientMode &quot;Disabled&quot; in the configuration of Veyon Master (unencrypted connections to all computers)</source>
+        <translation>更新之前的临时解决办法：在 Veyon Master 的配置中将 TLS/ClientMode 设为 &quot;Disabled&quot;（与所有计算机的连接均不加密）</translation>
+    </message>
+    <message>
+        <source>Password not sent: identity of this computer not verified</source>
+        <translation>未发送密码：此计算机的身份未经验证</translation>
+    </message>
+    <message>
+        <source>No encrypted connection – update Veyon on this computer to 4.12</source>
+        <translation>没有加密连接 – 请将此计算机上的 Veyon 更新到 4.12</translation>
+    </message>
+    <message>
+        <source>Security problem – please contact your administrator</source>
+        <translation>安全问题 – 请联系您的管理员</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer is not running or not reachable. Please start Veyon Service. Until then the directory service and the demo are not available.</source>
+        <translation>此计算机上的 Veyon 服务器未运行或无法连接。请启动 Veyon 服务。在此之前，目录服务和演示不可用。</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer did not accept the authentication. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>此计算机上的 Veyon 服务器未接受身份验证。在此问题解决之前，目录服务和演示不可用。</translation>
+    </message>
+    <message>
+        <source>Access to the Veyon Server on this computer was denied by the access control rules. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>访问控制规则拒绝了对此计算机上 Veyon 服务器的访问。在此问题解决之前，目录服务和演示不可用。</translation>
+    </message>
+    <message>
+        <source>%1 (%2). Until this is fixed the directory service and the demo are not available.</source>
+        <translation>%1（%2）。在此问题解决之前，目录服务和演示不可用。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) without verified identity</source>
+        <translation>
+            <numerusform>%n 台计算机身份未经验证</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>status bar: joins the counts of computers (without verified identity, refusing logon passwords, without encryption support)</comment>
+        <translation>%1，%2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n refuse logon passwords</source>
+        <translation>
+            <numerusform>%n 台拒绝接收登录密码</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n without encryption support</source>
+        <translation>
+            <numerusform>%n 台不支持加密</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The TLS (OpenSSL) libraries are not available, so Veyon Master can&apos;t connect to any computer. Please check the installation of Veyon or set TLS/ClientMode to &quot;Disabled&quot; (not recommended).</source>
+        <translation>TLS（OpenSSL）库不可用，因此 Veyon Master 无法连接到任何计算机。请检查 Veyon 的安装，或将 TLS/ClientMode 设为 &quot;Disabled&quot;（不推荐）。</translation>
+    </message>
+</context>
+<context>
+    <name>TransportSummaryButton</name>
+    <message>
+        <source>Show only computers without verified identity</source>
+        <translation>仅显示身份未经验证的计算机</translation>
+    </message>
+</context>
+<context>
+    <name>TrustSetupWizard</name>
+    <message>
+        <source>Scope</source>
+        <translation>范围</translation>
+    </message>
+    <message>
+        <source>Which computers should trust this certificate authority?</source>
+        <translation>哪些计算机应信任此证书颁发机构？</translation>
+    </message>
+    <message>
+        <source>One class / room</source>
+        <translation>一个班级 / 教室</translation>
+    </message>
+    <message>
+        <source>Any number of teacher computers can use the certificate authority of one room.</source>
+        <translation>任意数量的教师计算机都可以使用同一教室的证书颁发机构。</translation>
+    </message>
+    <message>
+        <source>Whole school</source>
+        <translation>整个学校</translation>
+    </message>
+    <message>
+        <source>One certificate authority for all rooms; a dedicated administrator computer is recommended.</source>
+        <translation>所有教室共用一个证书颁发机构；建议使用专用的管理员计算机。</translation>
+    </message>
+    <message>
+        <source>Several schools (authority)</source>
+        <translation>多所学校（主管部门）</translation>
+    </message>
+    <message>
+        <source>Set up the certificate authority on a dedicated administrator computer that is backed up and reachable from all schools.</source>
+        <translation>请在一台专用的管理员计算机上设置证书颁发机构，该计算机应有备份且可从所有学校访问。</translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation>组织</translation>
+    </message>
+    <message>
+        <source>CA name</source>
+        <translation>CA 名称</translation>
+    </message>
+    <message>
+        <source>Certificate name: Veyon CA %1</source>
+        <translation>证书名称：Veyon CA %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>此计算机上的证书颁发机构</translation>
+    </message>
+    <message>
+        <source>This computer will issue certificates. The other computers request them from the enrollment address.</source>
+        <translation>此计算机将颁发证书。其他计算机从注册地址请求证书。</translation>
+    </message>
+    <message>
+        <source>Computer name</source>
+        <translation>计算机名称</translation>
+    </message>
+    <message>
+        <source>Addresses</source>
+        <translation>地址</translation>
+    </message>
+    <message>
+        <source>Enrollment address</source>
+        <translation>注册地址</translation>
+    </message>
+    <message>
+        <source>The Windows firewall exception of the Veyon Service is added for the enrollment port when the settings are saved.</source>
+        <translation>保存设置时，将为注册端口添加 Veyon 服务的 Windows 防火墙例外。</translation>
+    </message>
+    <message>
+        <source>Allow incoming connections to TCP port %1 (enrollment) in the firewall of this computer.</source>
+        <translation>在此计算机的防火墙中允许到 TCP 端口 %1（注册）的传入连接。</translation>
+    </message>
+    <message>
+        <source>Create backup</source>
+        <translation>创建备份</translation>
+    </message>
+    <message>
+        <source>I have stored the backup and the passphrase in a safe place</source>
+        <translation>我已将备份和密码短语保存在安全的地方</translation>
+    </message>
+    <message>
+        <source>Backup of the CA key</source>
+        <translation>CA 密钥的备份</translation>
+    </message>
+    <message>
+        <source>Without the backup a lost or reinstalled computer means setting up trust again on all computers. The key is created now and stored only after the backup has been verified.</source>
+        <translation>如果没有备份，计算机丢失或重新安装后就必须在所有计算机上重新设置信任。密钥现在创建，并且只有在备份通过验证后才会被存储。</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>备份文件</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>CA 密钥备份 (*.json);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>The file is on the system drive of this computer. Copy it to a USB stick or another computer afterwards.</source>
+        <translation>该文件位于此计算机的系统驱动器上。之后请将其复制到 U 盘或其他计算机上。</translation>
+    </message>
+    <message>
+        <source>The key could not be created: %1</source>
+        <translation>无法创建密钥：%1</translation>
+    </message>
+    <message>
+        <source>The file %1 exists. Replace it?</source>
+        <translation>文件 %1 已存在。要替换它吗？</translation>
+    </message>
+    <message>
+        <source>Backup verified ✓</source>
+        <translation>备份已验证 ✓</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>注册</translation>
+    </message>
+    <message>
+        <source>How computers get their certificates.</source>
+        <translation>计算机如何获得其证书。</translation>
+    </message>
+    <message>
+        <source>Auto – computers known from the directory or DNS get their certificates right away</source>
+        <translation>自动 – 目录或 DNS 中已知的计算机立即获得证书</translation>
+    </message>
+    <message>
+        <source>Approve – every request waits for an administrator</source>
+        <translation>批准 – 每个请求都等待管理员处理</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> 小时</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>高级</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> 天</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>接受 mDNS（.local）名称</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>接受反向 DNS 名称</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>本地网络中的任何设备都可以应答这些查询。请使用“批准”策略。</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>证书有效期</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>到期前续订</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window for</source>
+        <translation>注册窗口开放时长</translation>
+    </message>
+    <message>
+        <source>Computers can request certificates while the window is open. Renewals work at any time.</source>
+        <translation>在窗口开放期间，计算机可以请求证书。续订可随时进行。</translation>
+    </message>
+    <message>
+        <source>Rollout</source>
+        <translation>推广部署</translation>
+    </message>
+    <message>
+        <source>Introduce connection security without disrupting lessons.</source>
+        <translation>在不干扰授课的情况下引入连接安全。</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>创建</translation>
+    </message>
+    <message>
+        <source>Recommended: accept TLS and unencrypted connections (Optional) and connect with TLS (default)</source>
+        <translation>推荐：接受 TLS 和未加密连接（可选），并使用 TLS 连接（默认）</translation>
+    </message>
+    <message>
+        <source>Keep the current settings</source>
+        <translation>保留当前设置</translation>
+    </message>
+    <message>
+        <source>Now the computers request their certificates while all connections keep working. Once all computers are enrolled, use &quot;Harden (require verified TLS)…&quot; on the Settings tab.</source>
+        <translation>现在，计算机会在所有连接保持正常工作的同时请求其证书。所有计算机都注册完成后，请在“设置”选项卡上使用“加固（要求已验证的 TLS）…”。</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <source>The certificate authority is stored and the settings are saved.</source>
+        <translation>证书颁发机构已存储，设置已保存。</translation>
+    </message>
+    <message>
+        <source>Store the certificate authority</source>
+        <translation>存储证书颁发机构</translation>
+    </message>
+    <message>
+        <source>Issue the certificate of this computer</source>
+        <translation>颁发此计算机的证书</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window</source>
+        <translation>打开注册窗口</translation>
+    </message>
+    <message>
+        <source>Save the settings</source>
+        <translation>保存设置</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been set up.</source>
+        <translation>证书颁发机构已设置完成。</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but a step failed. Fix the cause and retry; the certificate authority and its backup stay valid.</source>
+        <translation>证书颁发机构已存储，但有一个步骤失败。请解决问题后重试；证书颁发机构及其备份仍然有效。</translation>
+    </message>
+    <message>
+        <source>The certificate authority could not be stored. Nothing has been changed.</source>
+        <translation>无法存储证书颁发机构。未做任何更改。</translation>
+    </message>
+    <message>
+        <source>Distribute</source>
+        <translation>分发</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on all Veyon computers.</source>
+        <translation>在所有 Veyon 计算机上导入信任包。</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>导出信任包…</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on the other computers in one of these ways:
+• Veyon Configurator: Connection security → Status → Import trust bundle…
+• veyon-cli tls bundle import &lt;file&gt;
+• your software distribution or group policy (installer option /TrustBundle=)
+
+The bundle contains the enrollment token: distribute it through a channel students can&apos;t read, like a password.
+
+Start with the controlled computers and update the teacher computers (Veyon Master) last: logon passwords are then only sent to verified computers.
+
+Enrolled computers need no further steps; they renew their certificates automatically.</source>
+        <translation>通过以下方式之一在其他计算机上导入信任包：
+• Veyon 配置器：连接安全 → 状态 → 导入信任包…
+• veyon-cli tls bundle import &lt;file&gt;
+• 您的软件分发或组策略（安装程序选项 /TrustBundle=）
+
+信任包包含注册令牌：请像对待密码一样，通过学生无法读取的渠道分发它。
+
+先处理受控计算机，最后更新教师计算机（Veyon Master）：这样登录密码就只会发送到已验证的计算机。
+
+已注册的计算机无需进一步操作；它们会自动续订其证书。</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>导出信任包</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>信任包 (*.json);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>已写入：%1</translation>
+    </message>
+    <message>
+        <source>No trust bundle has been exported. You can export it later on the tab &quot;Certificate authority&quot;. Finish anyway?</source>
+        <translation>尚未导出信任包。您可以稍后在“证书颁发机构”选项卡上导出。仍然完成吗？</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>设置课堂信任</translation>
+    </message>
+    <message>
+        <source>The enrollment address must have the form https://&lt;host name&gt;:&lt;port&gt;.</source>
+        <translation>注册地址的格式必须为 https://&lt;host name&gt;:&lt;port&gt;。</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer contains no IP addresses: the other computers can&apos;t verify the enrollment server at an IP address. Use the DNS name of this computer.</source>
+        <translation>此计算机的证书不包含 IP 地址：其他计算机无法通过 IP 地址验证注册服务器。请使用此计算机的 DNS 名称。</translation>
+    </message>
+    <message>
+        <source>Names ending in .local are resolved by mDNS, which any device on the local network can answer. Use a DNS name if possible.</source>
+        <translation>以 .local 结尾的名称通过 mDNS 解析，而本地网络中的任何设备都可以应答 mDNS。请尽可能使用 DNS 名称。</translation>
+    </message>
+    <message>
+        <source>A name without domain only works if all computers resolve it (e.g. same DNS search domain). Use the full DNS name if possible.</source>
+        <translation>不带域的名称只有在所有计算机都能解析它时才有效（例如使用相同的 DNS 搜索域）。请尽可能使用完整的 DNS 名称。</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but the setup isn&apos;t complete. You can finish it later (veyon-cli tls). Close the wizard anyway?</source>
+        <translation>证书颁发机构已存储，但设置尚未完成。您可以稍后完成设置（veyon-cli tls）。仍然关闭向导吗？</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already, with another key than the one of the backup.</source>
+        <translation>此计算机已经是证书颁发机构，但使用的密钥与备份中的不同。</translation>
+    </message>
+    <message>
+        <source>The backup has not been verified.</source>
+        <translation>备份尚未验证。</translation>
+    </message>
+    <message>
+        <source>skipped: TLS is disabled for incoming connections</source>
+        <translation>已跳过：传入连接的 TLS 已禁用</translation>
+    </message>
+</context>
+<context>
     <name>UltraVncConfigurationWidget</name>
     <message>
         <source>Builtin UltraVNC server configuration</source>
-        <translation>内置 UltraVNC 服务配置</translation>
+        <translation>内置 UltraVNC 服务器配置</translation>
     </message>
     <message>
         <source>Maximum CPU usage</source>
-        <translation>CPU 使用率最高</translation>
+        <translation>最大 CPU 使用率</translation>
     </message>
     <message>
         <source>Low accuracy (turbo mode)</source>
-        <translation>低分辨率(快速模式)</translation>
+        <translation>低精度（快速模式）</translation>
     </message>
     <message>
         <source>Poll full screen (leave this enabled per default)</source>
@@ -4637,11 +8756,11 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>UserLoginDialog</name>
     <message>
         <source>User login</source>
-        <translation>用户登陆</translation>
+        <translation>用户登录</translation>
     </message>
     <message>
         <source>Please enter a username and password for automatic login on all computers.</source>
-        <translation>请输入用来在所有计算机自动登陆的用户名和密码。</translation>
+        <translation>请输入用于在所有计算机上自动登录的用户名和密码。</translation>
     </message>
     <message>
         <source>Username</source>
@@ -4656,11 +8775,11 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>UserSessionControlPlugin</name>
     <message>
         <source>Log in</source>
-        <translation>登陆</translation>
+        <translation>登录</translation>
     </message>
     <message>
         <source>Click this button to log in a specific user on all computers.</source>
-        <translation>点击此按钮以便于在所有计算机上登陆制定账户</translation>
+        <translation>点击此按钮可在所有计算机上登录指定用户。</translation>
     </message>
     <message>
         <source>Log off</source>
@@ -4669,6 +8788,30 @@ Example: [^-]*-(PC[0-9]*)</source>
     <message>
         <source>Click this button to log off users from all computers.</source>
         <translation>点击此按钮在所有计算机上执行注销命令。</translation>
+    </message>
+    <message>
+        <source>Computer does not support encrypted connections</source>
+        <translation>计算机不支持加密连接</translation>
+    </message>
+    <message>
+        <source>Computer has no host key (temporary key)</source>
+        <translation>计算机没有主机密钥（临时密钥）</translation>
+    </message>
+    <message>
+        <source>Computer not connected</source>
+        <translation>计算机未连接</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>需要已验证的连接安全</translation>
+    </message>
+    <message>
+        <source>For security reasons the login credentials are not sent to the following computers because their connection is not encrypted or their identity could not be verified:
+
+%1</source>
+        <translation>出于安全原因，登录凭据不会发送到以下计算机，因为它们的连接未加密或其身份无法验证：
+
+%1</translation>
     </message>
     <message>
         <source>Confirm user logoff</source>
@@ -4735,7 +8878,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>INFO</source>
-        <translation>INFO</translation>
+        <translation>信息</translation>
     </message>
     <message>
         <source>WARNING</source>
@@ -4743,11 +8886,11 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>ERROR</source>
-        <translation>ERROR</translation>
+        <translation>错误</translation>
     </message>
     <message>
         <source>USAGE</source>
-        <translation>使用情况</translation>
+        <translation>用法</translation>
     </message>
     <message>
         <source>DESCRIPTION</source>
@@ -4775,6 +8918,14 @@ Example: [^-]*-(PC[0-9]*)</source>
     <message>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
         <translation>无法保存您的个人设置！请使用 Veyon 配置器检查用户配置文件路径。</translation>
+    </message>
+    <message>
+        <source>Connection security</source>
+        <translation>连接安全</translation>
+    </message>
+    <message>
+        <source>Veyon Server on this computer</source>
+        <translation>此计算机上的 Veyon 服务器</translation>
     </message>
 </context>
 <context>
@@ -4808,7 +8959,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation>终身</translation>
+        <translation>生存期</translation>
     </message>
     <message>
         <source> h</source>
@@ -4854,8 +9005,16 @@ Example: [^-]*-(PC[0-9]*)</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>显示此命令的帮助信息</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>启动 WebAPI 服务器</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>在前台使用已配置的设置运行 WebAPI 服务器，直到程序终止。</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -4905,7 +9064,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>User login</source>
-        <translation>用户登陆</translation>
+        <translation>用户登录</translation>
     </message>
     <message>
         <source>Input start delay</source>
@@ -4982,10 +9141,6 @@ Example: [^-]*-(PC[0-9]*)</source>
         <source>Internal display</source>
         <translation>内部显示</translation>
     </message>
-    <message>
-        <source>Plugin implementing abstract functions for the Windows platform</source>
-        <translation>插件实现 Windows 平台的抽象函数</translation>
-    </message>
 </context>
 <context>
     <name>WindowsServiceControl</name>
@@ -5026,7 +9181,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>X11VncConfigurationWidget</name>
     <message>
         <source>Builtin x11vnc server configuration</source>
-        <translation>内置 x11vnc 服务配置</translation>
+        <translation>内置 x11vnc 服务器配置</translation>
     </message>
     <message>
         <source>Custom x11vnc parameters:</source>

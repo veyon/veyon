@@ -66,7 +66,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Grant access to every authenticated user (default)</source>
-        <translation>Надавати доступу усім розпізнаним користувачам (типовий варіант)</translation>
+        <translation>Надавати доступ усім розпізнаним користувачам (типовий варіант)</translation>
     </message>
     <message>
         <source>User groups authorized for computer access</source>
@@ -369,7 +369,7 @@ The public key is used on client computers to authenticate incoming connection r
     </message>
     <message>
         <source>Import key</source>
-        <translation>Імпорт ключа</translation>
+        <translation>Імпортувати ключ</translation>
     </message>
     <message>
         <source>Export key</source>
@@ -619,7 +619,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation>Ця команда імпортує ключ розпізнавання &lt;КЛЮЧ&gt; з файла &lt;ФАЙЛ&gt; Якщо файл &lt;ФАЙЛ&gt; не вказано, його назву буде побудовано на основі даних щодо назви і типу ключа &lt;КЛЮЧ&gt;.</translation>
+        <translation>Ця команда імпортує ключ розпізнавання &lt;КЛЮЧ&gt; з файла &lt;ФАЙЛ&gt;. Якщо файл &lt;ФАЙЛ&gt; не вказано, його назву буде побудовано на основі даних щодо назви і типу ключа &lt;КЛЮЧ&gt;.</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
@@ -724,6 +724,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>MAC-адреса</translation>
     </message>
     <message>
+        <source>DNS name</source>
+        <translation>Назва DNS</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s DNS name verifies its identity when the host address is an IP address (connection security).</source>
+        <translation>Назва DNS комп’ютера підтверджує його справжність, якщо адресою вузла є IP-адреса (захист з’єднання).</translation>
+    </message>
+    <message>
         <source>Add new location</source>
         <translation>Додати нове місце</translation>
     </message>
@@ -750,6 +758,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>New computer</source>
         <translation>Новий комп’ютер</translation>
+    </message>
+    <message>
+        <source>Invalid DNS name</source>
+        <translation>Некоректна назва DNS</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>«%1» не є назвою DNS (IP-адреси і символи-замінники не дозволено).</translation>
     </message>
 </context>
 <context>
@@ -855,8 +871,16 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>БАТЬКІВСЬКИЙ ЗАПИС</translation>
     </message>
     <message>
+        <source>DNS NAME</source>
+        <translation>НАЗВА DNS</translation>
+    </message>
+    <message>
         <source>Adds an object where %1 can be one of &quot;%2&quot; or &quot;%3&quot;. %4 can be specified by name or UUID.</source>
         <translation>Додає об&apos;єкт, де %1 може бути одним із записів, «%2» або «%3». %4 можна вказати за назвою або UUID.</translation>
+    </message>
+    <message>
+        <source>%1 is the computer&apos;s DNS name, which verifies its identity when %2 is an IP address (connection security).</source>
+        <translation>%1 — назва DNS комп’ютера, яка підтверджує його справжність, якщо %2 є IP-адресою (захист з’єднання).</translation>
     </message>
     <message>
         <source>Add a room</source>
@@ -887,6 +911,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Вказаної команди не існує або немає доступу до довідки до неї.</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; is not a DNS name (IP addresses and wildcards are not allowed).</source>
+        <translation>«%1» не є назвою DNS (IP-адреси і символи-замінники не дозволено).</translation>
+    </message>
+    <message>
         <source>Invalid type specified. Valid values are &quot;%1&quot; or &quot;%2&quot;.</source>
         <translation>Вказано некоректний тип. Коректними є значення «%1» і «%2».</translation>
     </message>
@@ -913,6 +941,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>MAC address</source>
         <translation>MAC-адреса</translation>
+    </message>
+    <message>
+        <source>DNS name</source>
+        <translation>Назва DNS</translation>
     </message>
     <message>
         <source>Specified object not found.</source>
@@ -967,6 +999,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Помилка під час обробки рядка %1.</translation>
     </message>
     <message>
+        <source>Ignoring invalid DNS name &quot;%1&quot; of computer &quot;%2&quot;.</source>
+        <translation>Ігноруємо некоректну назву DNS «%1» комп’ютера «%2».</translation>
+    </message>
+    <message>
         <source>Network object directory which stores objects in local configuration</source>
         <translation>Каталог об&apos;єктів мережі, де зберігаються об&apos;єкти у локальній конфігурації</translation>
     </message>
@@ -1015,6 +1051,352 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Builtin VNC server (x11vnc)</source>
         <translation>Вбудований сервер VNC (x11vnc)</translation>
+    </message>
+</context>
+<context>
+    <name>CertificateAuthorityTab</name>
+    <message>
+        <source>The certificate authority can&apos;t be read: %1</source>
+        <translation>Не вдалося прочитати дані центру сертифікації: %1</translation>
+    </message>
+    <message>
+        <source>yes, %1</source>
+        <translation>так, %1</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>ні</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>відкрито до %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>закрито</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1): no certificates are issued. Restore the CA from its backup.</source>
+        <translation>Ключ CA відсутній або не відповідає сертифікату CA (%1): сертифікати не видаються. Відновіть CA з резервної копії.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>Годинник цього комп’ютера показує час, раніший за час видачі найновішого сертифіката: сертифікати не видаватимуться, доки його не буде виправлено.</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>Журнал видачі неповний з %1 (відновлено без журналу видачі).</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Відкликати і скинути вузол…</translation>
+    </message>
+    <message>
+        <source>Acknowledge…</source>
+        <translation>Підтвердити…</translation>
+    </message>
+    <message>
+        <source>Acknowledge key-theft alarm</source>
+        <translation>Підтвердити тривогу викрадення ключа</translation>
+    </message>
+    <message>
+        <source>Acknowledge the alarm for the replaced certificate %1? Do this only after checking the computer, e.g. if it is known to have lost the answer of a renewal, or after revoking and resetting it. A further renewal with this key raises the alarm again.</source>
+        <translation>Підтвердити тривогу для заміненого сертифіката %1? Робіть це лише після перевірки комп’ютера, наприклад, якщо відомо, що він втратив відповідь на запит поновлення, або після його відкликання і скидання. Подальше поновлення з цим ключем знову спричинить тривогу.</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Відкликати і скинути вузол</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and the replaced certificate %2, and pre-approve the next request of %3? Check the computer first, then reinstall Veyon on it or let it request a new certificate. The alarm is acknowledged afterwards.</source>
+        <translation>Відкликати всі сертифікати %1 і замінений сертифікат %2 та попередньо схвалити наступний запит %3? Спочатку перевірте комп’ютер, потім перевстановіть на ньому Veyon або дозвольте йому запросити новий сертифікат. Після цього тривогу буде підтверджено.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Сертифікати відкликано</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Відкликано: %1. TLS/RevokedSerials збережено. Поширте оновлені налаштування (експортування), щоб Veyon Master на інших комп’ютерах відхиляв цей сертифікат.</translation>
+    </message>
+    <message>
+        <source>One computer, usually the computer of the administrator or a teacher, issues certificates for all Veyon computers. With these certificates Veyon Master verifies that it is connected to the right computer, and logon passwords are only sent to verified computers.
+
+The trust setup creates the certificate authority (CA) on this computer, a backup of its key and a trust bundle for the other computers.</source>
+        <translation>Один комп’ютер, зазвичай комп’ютер адміністратора або вчителя, видає сертифікати для всіх комп’ютерів Veyon. За допомогою цих сертифікатів Veyon Master перевіряє, що його з’єднано з правильним комп’ютером, а паролі входу надсилаються лише на перевірені комп’ютери.
+
+Налаштування довіри створює центр сертифікації (CA) на цьому комп’ютері, резервну копію його ключа і пакет довіри для інших комп’ютерів.</translation>
+    </message>
+    <message>
+        <source>This computer trusts an existing certificate authority (%1); set up a new one only if you want to replace it.</source>
+        <translation>Цей комп’ютер довіряє наявному центру сертифікації (%1); налаштовуйте новий, лише якщо хочете замінити його.</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust…</source>
+        <translation>Налаштувати довіру в класі…</translation>
+    </message>
+    <message>
+        <source>This build of Veyon contains no enrollment server and therefore cannot act as certificate authority.</source>
+        <translation>Ця збірка Veyon не містить сервера реєстрації, тому не може бути центром сертифікації.</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to set up a certificate authority.</source>
+        <translation>Для налаштування центру сертифікації потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup…</source>
+        <translation>Відновити CA з резервної копії…</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Центр сертифікації на цьому комп’ютері</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Суб’єкт</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256)</source>
+        <translation>Відбиток ключа (SHA-256)</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Чинний до</translation>
+    </message>
+    <message>
+        <source>Backup verified</source>
+        <translation>Резервну копію перевірено</translation>
+    </message>
+    <message>
+        <source>Export CA key backup…</source>
+        <translation>Експортувати резервну копію ключа CA…</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Експортувати пакет довіри…</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Реєстрація</translation>
+    </message>
+    <message>
+        <source>Enrollment window</source>
+        <translation>Вікно реєстрації</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> год.</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Відкрити</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+    <message>
+        <source>Open for</source>
+        <translation>Відкрити на</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation>Схвалювати</translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation>Закрито</translation>
+    </message>
+    <message>
+        <source>Policy</source>
+        <translation>Політика</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens…</source>
+        <translation>Відкликати всі токени реєстрації…</translation>
+    </message>
+    <message>
+        <source>Advanced enrollment settings</source>
+        <translation>Додаткові параметри реєстрації</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> дн.</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>Приймати назви mDNS (.local)</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Приймати назви зворотного DNS</translation>
+    </message>
+    <message>
+        <source>Suggest the source address for unknown computers</source>
+        <translation>Пропонувати адресу джерела для невідомих комп’ютерів</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>На ці запити може відповісти будь-який пристрій у локальній мережі. Використовуйте політику «Схвалювати».</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Строк дії сертифіката</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Поновлення до завершення строку дії</translation>
+    </message>
+    <message>
+        <source>Restore CA from backup</source>
+        <translation>Відновити CA з резервної копії</translation>
+    </message>
+    <message>
+        <source>Makes this computer the certificate authority again, e.g. after a reinstallation or on a new computer. Use a backup written by the trust setup or by &quot;Export CA key backup&quot; and its passphrase.</source>
+        <translation>Знову робить цей комп’ютер центром сертифікації, наприклад, після перевстановлення або на новому комп’ютері. Використайте резервну копію, створену під час налаштування довіри або за допомогою «Експортувати резервну копію ключа CA», і її парольну фразу.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>Файл резервної копії</translation>
+    </message>
+    <message>
+        <source>Passphrase</source>
+        <translation>Парольна фраза</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Відновити</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>Резервні копії ключа CA (*.json);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored.</source>
+        <translation>Центр сертифікації відновлено.</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>Резервна копія не містить журналу видачі: поновлення раніше виданих сертифікатів потребуватимуть схвалення.</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1
+If this computer has a new name or address, change it (&quot;veyon-cli config set TLS/Enrollment/Url&quot;) and distribute a new trust bundle.</source>
+        <translation>Адреса реєстрації: %1
+Якщо цей комп’ютер має нову назву або адресу, змініть її («veyon-cli config set TLS/Enrollment/Url») і поширте новий пакет довіри.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>Не вдалося зберегти налаштування: %1</translation>
+    </message>
+    <message>
+        <source>Export CA key backup</source>
+        <translation>Експортувати резервну копію ключа CA</translation>
+    </message>
+    <message>
+        <source>The backup contains the key of the certificate authority, encrypted with the passphrase. Keep the file and the passphrase in a safe place, e.g. on a USB stick in a locked drawer.</source>
+        <translation>Резервна копія містить ключ центру сертифікації, зашифрований парольною фразою. Зберігайте файл і парольну фразу в безпечному місці, наприклад, на USB-накопичувачі у замкненій шухляді.</translation>
+    </message>
+    <message>
+        <source>Include the issue log (the list of issued certificates)</source>
+        <translation>Включити журнал видачі (список виданих сертифікатів)</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>Резервну копію %1 записано і перевірено.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Експортувати пакет довіри</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first: the trust bundle is valid for enrollment while the window is open.</source>
+        <translation>Вікно реєстрації закрито. Спочатку відкрийте його: пакет довіри придатний для реєстрації, доки вікно відкрите.</translation>
+    </message>
+    <message>
+        <source>Should the trust bundle also set the TLS modes of this computer on the other computers?
+
+Incoming connections: %1
+Outgoing connections: %2</source>
+        <translation>Чи має пакет довіри також встановити на інших комп’ютерах режими TLS цього комп’ютера?
+
+Вхідні з’єднання: %1
+Вихідні з’єднання: %2</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Пакети довіри (*.json);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.
+
+It contains the enrollment token: distribute it through a channel students can&apos;t read (configurator import, &quot;veyon-cli tls bundle import&quot;, software distribution).</source>
+        <translation>Пакет довіри %1 записано. Він придатний для реєстрації до %2.
+
+Він містить токен реєстрації: поширюйте його каналом, до якого учні не мають доступу (імпортування у засобі налаштовування, «veyon-cli tls bundle import», система розповсюдження програм).</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1. Trust bundles exported earlier are no longer valid for enrollment. Export a new trust bundle now?</source>
+        <translation>Вікно реєстрації відкрито до %1. Раніше експортовані пакети довіри більше не придатні для реєстрації. Експортувати новий пакет довіри зараз?</translation>
+    </message>
+    <message>
+        <source>Enrollment policy</source>
+        <translation>Політика реєстрації</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Відкликати всі токени реєстрації</translation>
+    </message>
+    <message>
+        <source>All trust bundles exported so far can no longer be used to request certificates. Computers with certificates are not affected. Continue?</source>
+        <translation>Усі досі експортовані пакети довіри більше не можна буде використати для запиту сертифікатів. Це не стосується комп’ютерів, які вже мають сертифікати. Продовжити?</translation>
+    </message>
+    <message>
+        <source>All enrollment tokens have been revoked. Export a new trust bundle for computers that still need a certificate.</source>
+        <translation>Усі токени реєстрації відкликано. Експортуйте новий пакет довіри для комп’ютерів, яким ще потрібен сертифікат.</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerControlServer</name>
+    <message>
+        <source>Authentication error</source>
+        <translation>Помилка розпізнавання</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
+        <translation>Користувач «%1» на вузлі «%2» намагався отримати доступ до цього комп&apos;ютера, але не зміг пройти розпізнавання.</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Віддалений доступ</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
+        <translation>Зараз доступ до цього комп&apos;ютера має користувач «%1» на вузлі «%2».</translation>
+    </message>
+    <message>
+        <source>Access control error</source>
+        <translation>Помилка керування доступом</translation>
+    </message>
+    <message>
+        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
+        <translation>Користувач «%1» на вузлі «%2» намагався отримати доступ до цього комп&apos;ютера, але його було заблоковано через параметри керування доступом.</translation>
+    </message>
+    <message>
+        <source>Veyon Service %1 at %2:%3</source>
+        <translation>Служба Veyon %1, %2:%3</translation>
+    </message>
+    <message>
+        <source>Active connections:</source>
+        <translation>Активні з&apos;єднання:</translation>
     </message>
 </context>
 <context>
@@ -1089,41 +1471,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>ComputerControlServer</name>
-    <message>
-        <source>Authentication error</source>
-        <translation>Помилка розпізнавання</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
-        <translation>Користувач «%1» на вузлі «%2» намагався отримати доступ до цього комп&apos;ютера, але не зміг пройти розпізнавання.</translation>
-    </message>
-    <message>
-        <source>Remote access</source>
-        <translation>Віддалений доступ</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
-        <translation>Зараз доступ до цього комп&apos;ютера має користувач «%1» на вузлі «%2».</translation>
-    </message>
-    <message>
-        <source>Access control error</source>
-        <translation>Помилка керування доступом</translation>
-    </message>
-    <message>
-        <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
-        <translation>Користувач «%1» на вузлі «%2» намагався отримати доступ до цього комп&apos;ютера, але його було заблоковано через параметри керування доступом.</translation>
-    </message>
-    <message>
-        <source>Veyon Service %1 at %2:%3</source>
-        <translation>Служба Veyon %1, %2:%3</translation>
-    </message>
-    <message>
-        <source>Active connections:</source>
-        <translation>Активні з&apos;єднання:</translation>
-    </message>
-</context>
-<context>
     <name>ComputerManager</name>
     <message>
         <source>User</source>
@@ -1151,7 +1498,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>1 day</source>
-        <translation>1 дня</translation>
+        <translation>1 день</translation>
     </message>
     <message>
         <source>Location detection failed</source>
@@ -1168,6 +1515,10 @@ Make sure that the names of the keys belonging to each other are identical on al
 </context>
 <context>
     <name>ComputerSelectPanel</name>
+    <message>
+        <source>Retry</source>
+        <translation>Повторити</translation>
+    </message>
     <message>
         <source>Search computers</source>
         <translation>Шукати комп&apos;ютери</translation>
@@ -1200,20 +1551,24 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>ConfigCommands</name>
     <message>
-        <source>Clear system-wide Veyon configuration</source>
-        <translation>Вилучити загальносистемні налаштування Veyon</translation>
-    </message>
-    <message>
         <source>List all configuration keys and values</source>
         <translation>Список усіх ключів і значень налаштувань</translation>
     </message>
     <message>
-        <source>Import configuration from given file</source>
-        <translation>Імпортувати налаштування із вказаного файла</translation>
+        <source>Clear system-wide Veyon configuration and all stored secrets except host keys, CA keys and the pre-migration backup</source>
+        <translation>Очистити загальносистемні налаштування Veyon і всі збережені секрети, крім ключів вузла, ключів CA і резервної копії до міграції</translation>
     </message>
     <message>
-        <source>Export configuration to given file</source>
-        <translation>Експортувати налаштування до вказаного файла</translation>
+        <source>Import configuration from given file (secrets with --include-secrets [--passphrase-file FILE])</source>
+        <translation>Імпортувати налаштування з вказаного файла (секрети з --include-secrets [--passphrase-file ФАЙЛ])</translation>
+    </message>
+    <message>
+        <source>Export configuration to given file (secrets with --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])</source>
+        <translation>Експортувати налаштування до вказаного файла (секрети з --include-secrets [--kdf scrypt|argon2id] [--passphrase-file ФАЙЛ])</translation>
+    </message>
+    <message>
+        <source>Export the configuration saved before the migration of legacy passwords (for downgrades, contains these passwords)</source>
+        <translation>Експортувати налаштування, збережені до міграції застарілих паролів (для повернення до попередньої версії, містить ці паролі)</translation>
     </message>
     <message>
         <source>Read and output configuration value for given key</source>
@@ -1232,12 +1587,64 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Оновити і зберегти налаштування програми і додатків</translation>
     </message>
     <message>
+        <source>Could not remove secret %1.</source>
+        <translation>Не вдалося вилучити секрет %1.</translation>
+    </message>
+    <message>
+        <source>Removed secrets: %1</source>
+        <translation>Вилучені секрети: %1</translation>
+    </message>
+    <message>
+        <source>The pre-migration configuration backup (secret %1) has been kept for a downgrade to Veyon 4.11. It is not a configuration property and can&apos;t be removed with &apos;config unset&apos;. If it is no longer needed, save it with &apos;config export-premigration&apos; if desired and delete it from the secret storage manually.</source>
+        <translation>Резервну копію налаштувань до міграції (секрет %1) збережено для повернення до Veyon 4.11. Вона не є параметром налаштувань, і її не можна вилучити за допомогою «config unset». Якщо вона більше не потрібна, за бажання збережіть її за допомогою «config export-premigration» і вилучіть її зі сховища секретів вручну.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>Збережені секрети не вилучено (потрібні права адміністратора).</translation>
+    </message>
+    <message>
         <source>Please specify an existing configuration file to import.</source>
         <translation>Будь ласка, вкажіть файл наявних налаштувань для імпортування.</translation>
     </message>
     <message>
         <source>Configuration file is not readable!</source>
         <translation>Не вдалося прочитати файл налаштувань!</translation>
+    </message>
+    <message>
+        <source>Could not read the configuration file.</source>
+        <translation>Не вдалося прочитати файл налаштувань.</translation>
+    </message>
+    <message>
+        <source>The configuration file is invalid.</source>
+        <translation>Файл налаштувань є некоректним.</translation>
+    </message>
+    <message>
+        <source>Ignoring the encrypted secrets of the configuration file (use %1 to import them).</source>
+        <translation>Ігноруємо зашифровані секрети файла налаштувань (скористайтеся %1, щоб імпортувати їх).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains no secrets.</source>
+        <translation>Файл налаштувань не містить секретів.</translation>
+    </message>
+    <message>
+        <source>The configuration file contains legacy encrypted passwords. Importing it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>Файл налаштувань містить застарілі зашифровані паролі. Для його імпортування потрібні права адміністратора, щоб перенести їх до захищеного сховища секретів.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>Такі збережені секрети замінено імпортованими значеннями: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the configuration file.</source>
+        <translation>Не вдалося перенести застарілі зашифровані паролі з файла налаштувань.</translation>
+    </message>
+    <message>
+        <source>Could not store secret %1.</source>
+        <translation>Не вдалося зберегти секрет %1.</translation>
+    </message>
+    <message>
+        <source>The configuration references secrets that are not stored: %1 - import them with %2 or set them with &apos;config set&apos;</source>
+        <translation>Налаштування посилаються на секрети, які не збережено: %1 — імпортуйте їх за допомогою %2 або встановіть за допомогою «config set»</translation>
     </message>
     <message>
         <source>Please specify a valid filename for the configuration export.</source>
@@ -1252,6 +1659,26 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Каталог для виведення даних непридатний до запису!</translation>
     </message>
     <message>
+        <source>Legacy encrypted passwords have not been exported. Run Veyon with administrator privileges once to move them to the secure secret storage.</source>
+        <translation>Застарілі зашифровані паролі не експортовано. Запустіть Veyon один раз із правами адміністратора, щоб перенести їх до захищеного сховища секретів.</translation>
+    </message>
+    <message>
+        <source>Could not write the configuration file: %1</source>
+        <translation>Не вдалося записати файл налаштувань: %1</translation>
+    </message>
+    <message>
+        <source>Exporting the pre-migration configuration requires administrator privileges.</source>
+        <translation>Для експортування налаштувань до міграції потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>No configuration has been saved before a migration of legacy passwords.</source>
+        <translation>Немає налаштувань, збережених до міграції застарілих паролів.</translation>
+    </message>
+    <message>
+        <source>The file contains the legacy encrypted passwords - delete it after restoring.</source>
+        <translation>Файл містить застарілі зашифровані паролі — вилучіть його після відновлення.</translation>
+    </message>
+    <message>
         <source>Please specify a valid key.</source>
         <translation>Будь ласка, вкажіть коректний ключ.</translation>
     </message>
@@ -1264,12 +1691,107 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Будь ласка, вкажіть коректне значення.</translation>
     </message>
     <message>
+        <source>The specified key is not a secret property of a loaded plugin.</source>
+        <translation>Вказаний ключ не є секретним параметром завантаженого додатка.</translation>
+    </message>
+    <message>
+        <source>The specified key is not a secret configuration property. Passwords can&apos;t be stored in the configuration.</source>
+        <translation>Вказаний ключ не є секретним параметром налаштувань. Паролі не можна зберігати у налаштуваннях.</translation>
+    </message>
+    <message>
+        <source>%1 refers to a secret of a plugin which is not loaded. Load the plugin to unset it together with its secret, or remove all secrets with &apos;config clear&apos;.</source>
+        <translation>%1 посилається на секрет додатка, який не завантажено. Завантажте додаток, щоб скинути параметр разом із його секретом, або вилучіть усі секрети за допомогою «config clear».</translation>
+    </message>
+    <message>
+        <source>Removing secrets requires administrator privileges.</source>
+        <translation>Для вилучення секретів потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>Argon2id requires OpenSSL 3.2 or newer.</source>
+        <translation>Для Argon2id потрібна OpenSSL 3.2 або новіша.</translation>
+    </message>
+    <message>
+        <source>Invalid key derivation function %1 (supported: scrypt, argon2id).</source>
+        <translation>Некоректна функція формування ключа %1 (підтримувані: scrypt, argon2id).</translation>
+    </message>
+    <message>
+        <source>Invalid argument %1.</source>
+        <translation>Некоректний аргумент %1.</translation>
+    </message>
+    <message>
+        <source>Exporting secrets requires administrator privileges.</source>
+        <translation>Для експортування секретів потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>The secrets of %1 are not exported (no loaded plugin declares them).</source>
+        <translation>Секрети %1 не експортовано (жоден завантажений додаток їх не оголошує).</translation>
+    </message>
+    <message>
+        <source>No secrets are stored.</source>
+        <translation>Немає збережених секретів.</translation>
+    </message>
+    <message>
+        <source>Could not encrypt the secrets.</source>
+        <translation>Не вдалося зашифрувати секрети.</translation>
+    </message>
+    <message>
+        <source>Importing secrets requires administrator privileges.</source>
+        <translation>Для імпортування секретів потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>Could not decrypt the secrets (wrong passphrase or damaged file).</source>
+        <translation>Не вдалося розшифрувати секрети (помилкова парольна фраза або пошкоджений файл).</translation>
+    </message>
+    <message>
+        <source>The configuration file contains an unexpected secret %1 (no loaded plugin declares it).</source>
+        <translation>Файл налаштувань містить неочікуваний секрет %1 (жоден завантажений додаток його не оголошує).</translation>
+    </message>
+    <message>
+        <source>Writing secrets requires administrator privileges.</source>
+        <translation>Для запису секретів потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>Value for %1: </source>
+        <translation>Значення для %1: </translation>
+    </message>
+    <message>
+        <source>No value given. Use &quot;config unset&quot; to remove a secret.</source>
+        <translation>Не вказано значення. Скористайтеся «config unset», щоб вилучити секрет.</translation>
+    </message>
+    <message>
+        <source>Secrets passed on the command line are visible to other processes. Omit the value to enter it interactively or via standard input.</source>
+        <translation>Секрети, передані у командному рядку, видимі для інших процесів. Не вказуйте значення, щоб ввести його інтерактивно або через стандартне джерело вхідних даних.</translation>
+    </message>
+    <message>
+        <source>Could not store the secret.</source>
+        <translation>Не вдалося зберегти секрет.</translation>
+    </message>
+    <message>
         <source>Configure Veyon at command line</source>
         <translation>Налаштувати Veyon з командного рядка</translation>
     </message>
     <message>
         <source>Commands for managing the configuration of Veyon</source>
         <translation>Команди для керування налаштуваннями Veyon</translation>
+    </message>
+</context>
+<context>
+    <name>Configuration::UiMapping</name>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>потрібні права адміністратора</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>недоступно</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Цей секретний параметр не зареєстровано з його секретним ключем. Подробиці можна знайти у файлі журналу.</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>збережено безпечно</translation>
     </message>
 </context>
 <context>
@@ -1287,12 +1809,647 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Не вдалося налаштувати брандмауер для обробника Veyon.</translation>
     </message>
     <message>
+        <source>Could not configure the firewall configuration for the Veyon Service.</source>
+        <translation>Не вдалося налаштувати брандмауер для служби Veyon.</translation>
+    </message>
+    <message>
         <source>Could not apply platform-specific configuration settings.</source>
         <translation>Не вдалося застосувати специфічні для платформи параметри налаштувань.</translation>
     </message>
     <message>
+        <source>A central directory broker (DirectoryBroker/Host &quot;%1&quot;) is not supported by this version. Please use localhost.</source>
+        <translation>Центральний посередник каталогу (DirectoryBroker/Host «%1») не підтримується цією версією. Будь ласка, використовуйте localhost.</translation>
+    </message>
+    <message>
         <source>Configuration is not writable. Please check your permissions!</source>
         <translation>Файл налаштувань непридатний до запису. Будь ласка, перевірте права доступу до нього!</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityInfoBar</name>
+    <message>
+        <source>Set up…</source>
+        <translation>Налаштувати…</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Не зараз</translation>
+    </message>
+    <message>
+        <source>Connection security is not set up. Veyon connections are not protected against eavesdropping and fake computers.</source>
+        <translation>Захист з’єднань не налаштовано. З’єднання Veyon не захищено від прослуховування і підроблених комп’ютерів.</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers whose identity has not been verified until the setup is done.</source>
+        <translation>Доки налаштування не буде завершено, паролі входу надсилаються на комп’ютери, справжність яких не перевірено.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityPage</name>
+    <message>
+        <source>Connection security</source>
+        <translation>Захист з’єднання</translation>
+    </message>
+    <message>
+        <source>Administrator privileges are required to change connection security settings.</source>
+        <translation>Для зміни параметрів захисту з’єднання потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Цей комп’ютер</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Сертифікат вузла:</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate:</source>
+        <translation>Сертифікат цього комп’ютера:</translation>
+    </message>
+    <message>
+        <source>Enrollment:</source>
+        <translation>Реєстрація:</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>З’єднання</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Вхідні з’єднання:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Вихідні з’єднання:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Якорі довіри:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Закріплені ключі серверів:</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Центр сертифікації</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Перевірити</translation>
+    </message>
+    <message>
+        <source>Import trust bundle…</source>
+        <translation>Імпортувати пакет довіри…</translation>
+    </message>
+    <message>
+        <source>Request or renew the certificate of this computer now</source>
+        <translation>Запросити або поновити сертифікат цього комп’ютера зараз</translation>
+    </message>
+    <message>
+        <source>Enroll now</source>
+        <translation>Зареєструвати зараз</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Параметри</translation>
+    </message>
+    <message>
+        <source>Incoming connections (this computer):</source>
+        <translation>Вхідні з’єднання (цей комп’ютер):</translation>
+    </message>
+    <message>
+        <source>Outgoing connections (Veyon Master):</source>
+        <translation>Вихідні з’єднання (Veyon Master):</translation>
+    </message>
+    <message>
+        <source>Send logon passwords to computers without verified identity:</source>
+        <translation>Надсилати паролі входу на комп’ютери без перевіреної справжності:</translation>
+    </message>
+    <message>
+        <source>Passwords can be intercepted by a fake computer on the network.</source>
+        <translation>Паролі може перехопити підроблений комп’ютер у мережі.</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)…</source>
+        <translation>Посилити захист (вимагати перевірений TLS)…</translation>
+    </message>
+    <message>
+        <source>Pinned server keys</source>
+        <translation>Закріплені ключі серверів</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Комп’ютер</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Відбиток</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>Collect from computers…</source>
+        <translation>Зібрати з комп’ютерів…</translation>
+    </message>
+    <message>
+        <source>Add from certificate file…</source>
+        <translation>Додати з файла сертифіката…</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Додати…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Вилучити</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>Закріпленому ключу довіряють лише для цього комп’ютера; вилучіть запис, щоб відкликати його.</translation>
+    </message>
+    <message>
+        <source>Revoked certificates</source>
+        <translation>Відкликані сертифікати</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>Імпортувати…</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Додатково</translation>
+    </message>
+    <message>
+        <source>Connecting by IP address:</source>
+        <translation>З’єднання за IP-адресою:</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Файл є надто великим.</translation>
+    </message>
+    <message>
+        <source>Apply pending changes</source>
+        <translation>Застосувати незастосовані зміни</translation>
+    </message>
+    <message>
+        <source>This saves the configuration. There are changes that haven&apos;t been applied yet. Apply them first?</source>
+        <translation>Буде збережено налаштування. Є зміни, які ще не застосовано. Застосувати їх спочатку?</translation>
+    </message>
+    <message>
+        <source>The Veyon Service is requesting this computer&apos;s certificate right now. Please try again in a minute.</source>
+        <translation>Служба Veyon саме зараз запитує сертифікат цього комп’ютера. Будь ласка, повторіть спробу за хвилину.</translation>
+    </message>
+    <message>
+        <source>This installation of Veyon can&apos;t act as certificate authority. Set up the certificate authority on another computer and import its trust bundle on the Status tab.</source>
+        <translation>Цей екземпляр Veyon не може бути центром сертифікації. Налаштуйте центр сертифікації на іншому комп’ютері та імпортуйте його пакет довіри на вкладці «Стан».</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Показати</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Вимкнено</translation>
+    </message>
+    <message>
+        <source>Optional – accept TLS and unencrypted</source>
+        <translation>Необов’язково – приймати TLS і нешифровані</translation>
+    </message>
+    <message>
+        <source>Required – TLS only</source>
+        <translation>Обов’язково – лише TLS</translation>
+    </message>
+    <message>
+        <source>TLS (default)</source>
+        <translation>TLS (типово)</translation>
+    </message>
+    <message>
+        <source>Required – verified TLS only</source>
+        <translation>Обов’язково – лише перевірений TLS</translation>
+    </message>
+    <message>
+        <source>Automatic – until connection security is set up</source>
+        <translation>Автоматично – доки не налаштовано захист з’єднання</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Ніколи</translation>
+    </message>
+    <message>
+        <source>Always (insecure)</source>
+        <translation>Завжди (небезпечно)</translation>
+    </message>
+    <message>
+        <source>Require IP address in certificate</source>
+        <translation>Вимагати IP-адресу в сертифікаті</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the host name from the directory</source>
+        <translation>Приймати сертифікат для назви вузла з каталогу</translation>
+    </message>
+    <message>
+        <source>Accept certificate of the reverse DNS name (insecure in networks without DNS)</source>
+        <translation>Приймати сертифікат для назви зворотного DNS (небезпечно в мережах без DNS)</translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation>чинний</translation>
+    </message>
+    <message>
+        <source>ignored: no computer</source>
+        <translation>проігноровано: немає комп’ютера</translation>
+    </message>
+    <message>
+        <source>ignored: invalid entry</source>
+        <translation>проігноровано: некоректний запис</translation>
+    </message>
+    <message>
+        <source>%1 (invalid)</source>
+        <translation>%1 (некоректний)</translation>
+    </message>
+    <message>
+        <source>Connection security check</source>
+        <translation>Перевірка захисту з’єднання</translation>
+    </message>
+    <message>
+        <source>Import trust bundle</source>
+        <translation>Імпортувати пакет довіри</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Пакети довіри (*.json);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>Could not read the file %1: %2</source>
+        <translation>Не вдалося прочитати файл %1: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 is not a valid trust bundle.</source>
+        <translation>Файл %1 не є коректним пакетом довіри.</translation>
+    </message>
+    <message>
+        <source>%1
+Key fingerprint (SHA-256): %2</source>
+        <translation>%1
+Відбиток ключа (SHA-256): %2</translation>
+    </message>
+    <message>
+        <source>Do you want to trust the following certificate authority? Please compare the fingerprint with the one shown on the CA host.</source>
+        <translation>Довіряти такому центру сертифікації? Будь ласка, порівняйте відбиток із тим, який показано на вузлі CA.</translation>
+    </message>
+    <message>
+        <source>Incoming connections: %1</source>
+        <translation>Вхідні з’єднання: %1</translation>
+    </message>
+    <message>
+        <source>less secure than the current setting (%1)</source>
+        <translation>менш безпечно, ніж поточне значення (%1)</translation>
+    </message>
+    <message>
+        <source>Outgoing connections: %1</source>
+        <translation>Вихідні з’єднання: %1</translation>
+    </message>
+    <message>
+        <source>The bundle also changes the TLS modes of this computer:</source>
+        <translation>Пакет також змінює режими TLS цього комп’ютера:</translation>
+    </message>
+    <message>
+        <source>This computer will request a certificate from the enrollment service %1.</source>
+        <translation>Цей комп’ютер запросить сертифікат у служби реєстрації %1.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>Не вдалося зберегти токен реєстрації у захищеному сховищі секретів. Подробиці можна знайти у файлі журналу.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it.</source>
+        <translation>Пакет довіри імпортовано. Застосуйте налаштування, щоб зберегти його.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported. Apply the configuration to save it. This computer then requests its certificate; the progress is shown on the Status tab.</source>
+        <translation>Пакет довіри імпортовано. Застосуйте налаштування, щоб зберегти його. Після цього комп’ютер запросить свій сертифікат; поступ буде показано на вкладці «Стан».</translation>
+    </message>
+    <message>
+        <source>Add from certificate file</source>
+        <translation>Додати з файла сертифіката</translation>
+    </message>
+    <message>
+        <source>Certificates (*.pem *.crt *.cer *.der);;All files (*)</source>
+        <translation>Сертифікати (*.pem *.crt *.cer *.der);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain a valid certificate.</source>
+        <translation>Файл %1 не містить коректного сертифіката.</translation>
+    </message>
+    <message>
+        <source>The certificate in the file %1 cannot be pinned (CA certificate or unsupported critical extension).</source>
+        <translation>Сертифікат у файлі %1 не можна закріпити (сертифікат CA або непідтримуване критичне розширення).</translation>
+    </message>
+    <message>
+        <source>Add pinned server key</source>
+        <translation>Додати закріплений ключ сервера</translation>
+    </message>
+    <message>
+        <source>A different key is pinned for %1. Do you want to replace it?</source>
+        <translation>Для %1 закріплено інший ключ. Замінити його?</translation>
+    </message>
+    <message>
+        <source>Import revoked certificates</source>
+        <translation>Імпортувати відкликані сертифікати</translation>
+    </message>
+    <message>
+        <source>Certificates or lists of serial numbers (*.pem *.crt *.cer *.txt);;All files (*)</source>
+        <translation>Сертифікати або списки серійних номерів (*.pem *.crt *.cer *.txt);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>The file %1 contains invalid certificates.</source>
+        <translation>Файл %1 містить некоректні сертифікати.</translation>
+    </message>
+    <message>
+        <source>Line %1 of the file %2 is not a valid serial number.</source>
+        <translation>Рядок %1 файла %2 не є коректним серійним номером.</translation>
+    </message>
+    <message>
+        <source>The file contains no new serial numbers.</source>
+        <translation>Файл не містить нових серійних номерів.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n serial number(s) to the revoked certificates?</source>
+        <translation>
+            <numerusform>Додати %n серійний номер до відкликаних сертифікатів?</numerusform>
+            <numerusform>Додати %n серійні номери до відкликаних сертифікатів?</numerusform>
+            <numerusform>Додати %n серійних номерів до відкликаних сертифікатів?</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionSecurityStatus</name>
+    <message>
+        <source>File: %1</source>
+        <translation>Файл: %1</translation>
+    </message>
+    <message>
+        <source>not signed by a trusted CA</source>
+        <translation>не підписано довіреним CA</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>строк дії вичерпано</translation>
+    </message>
+    <message>
+        <source>expires today</source>
+        <translation>строк дії завершується сьогодні</translation>
+    </message>
+    <message numerus="yes">
+        <source>expires in %n day(s)</source>
+        <translation>
+            <numerusform>строк дії завершується через %n день</numerusform>
+            <numerusform>строк дії завершується через %n дні</numerusform>
+            <numerusform>строк дії завершується через %n днів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>valid until %1</source>
+        <translation>чинний до %1</translation>
+    </message>
+    <message>
+        <source>not configured (file not found)</source>
+        <translation>не налаштовано (файл не знайдено)</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>не налаштовано</translation>
+    </message>
+    <message>
+        <source>host key missing or invalid</source>
+        <translation>ключ вузла відсутній або некоректний</translation>
+    </message>
+    <message>
+        <source>invalid</source>
+        <translation>некоректний</translation>
+    </message>
+    <message>
+        <source>does not match key</source>
+        <translation>не відповідає ключу</translation>
+    </message>
+    <message>
+        <source>not yet valid</source>
+        <translation>ще не чинний</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: %1</source>
+        <translation>Відбиток ключа: %1</translation>
+    </message>
+    <message>
+        <source>The host key can only be checked with administrator privileges.</source>
+        <translation>Ключ вузла можна перевірити лише з правами адміністратора.</translation>
+    </message>
+    <message>
+        <source>self-signed (created automatically)</source>
+        <translation>самопідписаний (створено автоматично)</translation>
+    </message>
+    <message>
+        <source>self-signed, followed by further or damaged content in the file</source>
+        <translation>самопідписаний, після нього у файлі є інші або пошкоджені дані</translation>
+    </message>
+    <message>
+        <source>issued by %1</source>
+        <translation>видано %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>немає</translation>
+    </message>
+    <message>
+        <source>Connections are encrypted but other computers cannot verify this computer until its key is pinned or a certificate authority is set up.</source>
+        <translation>З’єднання зашифровано, але інші комп’ютери не можуть перевірити цей комп’ютер, доки його ключ не закріплено або не налаштовано центр сертифікації.</translation>
+    </message>
+    <message>
+        <source>The configured certificate file does not exist. The Veyon Service creates a self-signed certificate there only if the directory and all of its parent directories belong to the system administrator and cannot be modified by other users. Clear the certificate file setting to use the default location %1.</source>
+        <translation>Налаштованого файла сертифіката не існує. Служба Veyon створює там самопідписаний сертифікат, лише якщо каталог і всі його батьківські каталоги належать системному адміністраторові і не можуть бути змінені іншими користувачами. Очистьте параметр файла сертифіката, щоб використовувати типове розташування %1.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service creates a self-signed certificate when it starts.</source>
+        <translation>Служба Veyon створює самопідписаний сертифікат під час запуску.</translation>
+    </message>
+    <message>
+        <source>With a certificate authority configured, this computer needs a certificate issued by it. Until then it accepts unencrypted connections only (or none if TLS is required).</source>
+        <translation>Якщо налаштовано центр сертифікації, цьому комп’ютеру потрібен виданий ним сертифікат. Доти він прийматиме лише нешифровані з’єднання (або жодних, якщо TLS є обов’язковим).</translation>
+    </message>
+    <message>
+        <source>The Veyon Service does not replace a certificate file with unexpected content. Remove the file to let the service create a new certificate.</source>
+        <translation>Служба Veyon не замінює файл сертифіката з неочікуваним вмістом. Вилучіть файл, щоб служба створила новий сертифікат.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service never replaces a certificate issued by a certificate authority. Enroll this computer again or remove the certificate file to let the service create a self-signed certificate.</source>
+        <translation>Служба Veyon ніколи не замінює сертифікат, виданий центром сертифікації. Зареєструйте цей комп’ютер повторно або вилучіть файл сертифіката, щоб служба створила самопідписаний сертифікат.</translation>
+    </message>
+    <message>
+        <source>Disabled – this computer accepts unencrypted connections only</source>
+        <translation>Вимкнено – цей комп’ютер приймає лише нешифровані з’єднання</translation>
+    </message>
+    <message>
+        <source>Optional – this computer accepts TLS and unencrypted connections (e.g. from Veyon 4.11)</source>
+        <translation>Необов’язково – цей комп’ютер приймає TLS і нешифровані з’єднання (наприклад, від Veyon 4.11)</translation>
+    </message>
+    <message>
+        <source>Required – this computer accepts TLS connections only</source>
+        <translation>Обов’язково – цей комп’ютер приймає лише з’єднання TLS</translation>
+    </message>
+    <message>
+        <source>invalid value, handled as &quot;Required&quot;</source>
+        <translation>некоректне значення, обробляється як «Обов’язково»</translation>
+    </message>
+    <message>
+        <source>Disabled – Veyon Master connects without encryption</source>
+        <translation>Вимкнено – Veyon Master з’єднується без шифрування</translation>
+    </message>
+    <message>
+        <source>TLS – Veyon Master connects with encryption only; identity is verified where possible</source>
+        <translation>TLS – Veyon Master з’єднується лише з шифруванням; справжність перевіряється, де це можливо</translation>
+    </message>
+    <message>
+        <source>Required – Veyon Master connects only to computers with verified identity</source>
+        <translation>Обов’язково – Veyon Master з’єднується лише з комп’ютерами з перевіреною справжністю</translation>
+    </message>
+    <message>
+        <source>Required, but no trust anchor is configured – Veyon Master cannot connect to other computers</source>
+        <translation>Обов’язково, але не налаштовано жодного якоря довіри – Veyon Master не може з’єднуватися з іншими комп’ютерами</translation>
+    </message>
+    <message>
+        <source>invalid CA certificate configuration – the identity of other computers cannot be verified</source>
+        <translation>некоректне налаштування сертифіката CA – справжність інших комп’ютерів не можна перевірити</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n CA certificate(s)</source>
+        <translation>
+            <numerusform>%n сертифікат CA</numerusform>
+            <numerusform>%n сертифікати CA</numerusform>
+            <numerusform>%n сертифікатів CA</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pinned key(s)</source>
+        <translation>
+            <numerusform>%n закріплений ключ</numerusform>
+            <numerusform>%n закріплені ключі</numerusform>
+            <numerusform>%n закріплених ключів</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entry/entries ignored (no computer or invalid fingerprint)</source>
+        <translation>
+            <numerusform>%n запис проігноровано (немає комп’ютера або некоректний відбиток)</numerusform>
+            <numerusform>%n записи проігноровано (немає комп’ютера або некоректний відбиток)</numerusform>
+            <numerusform>%n записів проігноровано (немає комп’ютера або некоректний відбиток)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>state of the enrollment unknown (can&apos;t read %1)</source>
+        <translation>стан реєстрації невідомий (не вдалося прочитати %1)</translation>
+    </message>
+    <message>
+        <source>next attempt at %1</source>
+        <translation>наступна спроба о %1</translation>
+    </message>
+    <message>
+        <source>%1 – %2</source>
+        <translation>%1 – %2</translation>
+    </message>
+    <message>
+        <source>waiting for the Veyon Service to request a certificate from %1 (applies the configuration within a minute)</source>
+        <translation>очікування, доки служба Veyon запросить сертифікат у %1 (вона застосовує налаштування протягом хвилини)</translation>
+    </message>
+    <message>
+        <source>renewing the certificate</source>
+        <translation>поновлення сертифіката</translation>
+    </message>
+    <message>
+        <source>requesting a certificate</source>
+        <translation>запит сертифіката</translation>
+    </message>
+    <message>
+        <source>%1…</source>
+        <translation>%1…</translation>
+    </message>
+    <message>
+        <source>%1 failed: %2</source>
+        <translation>%1: помилка: %2</translation>
+    </message>
+    <message>
+        <source>waiting for the administrator to approve request %1 on the CA computer</source>
+        <translation>очікування на схвалення адміністратором запиту %1 на комп’ютері CA</translation>
+    </message>
+    <message>
+        <source>certificate received on %1</source>
+        <translation>сертифікат отримано %1</translation>
+    </message>
+    <message>
+        <source>certificate installed</source>
+        <translation>сертифікат встановлено</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>помилка: %1</translation>
+    </message>
+    <message>
+        <source>the installed certificate belongs to another computer (cloned or renamed), a new one is needed: %1</source>
+        <translation>встановлений сертифікат належить іншому комп’ютеру (клонованому або перейменованому), потрібен новий: %1</translation>
+    </message>
+    <message>
+        <source>Host certificate:</source>
+        <translation>Сертифікат вузла:</translation>
+    </message>
+    <message>
+        <source>The host key could not be checked (requires administrator privileges).</source>
+        <translation>Не вдалося перевірити ключ вузла (потрібні права адміністратора).</translation>
+    </message>
+    <message>
+        <source>Incoming connections:</source>
+        <translation>Вхідні з’єднання:</translation>
+    </message>
+    <message>
+        <source>Outgoing connections:</source>
+        <translation>Вихідні з’єднання:</translation>
+    </message>
+    <message>
+        <source>Trust anchors:</source>
+        <translation>Якорі довіри:</translation>
+    </message>
+    <message>
+        <source>Pinned server keys:</source>
+        <translation>Закріплені ключі серверів:</translation>
+    </message>
+    <message>
+        <source>Logon passwords are sent to computers without verified identity.</source>
+        <translation>Паролі входу надсилаються на комп’ютери без перевіреної справжності.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer is not reachable. Please check whether the Veyon Service is running.</source>
+        <translation>Сервер Veyon цього комп’ютера недоступний. Будь ласка, перевірте, чи запущено службу Veyon.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer does not use TLS (TLS disabled, or Veyon older than 4.12).</source>
+        <translation>Сервер Veyon цього комп’ютера не використовує TLS (TLS вимкнено або Veyon старіший за 4.12).</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses a temporary key (no usable host certificate, or the host key is withheld from it – see the log file). Masters can&apos;t verify this computer.</source>
+        <translation>Сервер Veyon цього комп’ютера використовує тимчасовий ключ (немає придатного сертифіката вузла або ключ вузла йому недоступний – див. файл журналу). Основні комп’ютери не можуть перевірити цей комп’ютер.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer uses this computer&apos;s certificate.</source>
+        <translation>Сервер Veyon цього комп’ютера використовує сертифікат цього комп’ютера.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server of this computer presents a different key than this computer&apos;s certificate. Please restart the Veyon Service.</source>
+        <translation>Сервер Veyon цього комп’ютера надає ключ, відмінний від ключа сертифіката цього комп’ютера. Будь ласка, перезапустіть службу Veyon.</translation>
     </message>
 </context>
 <context>
@@ -1314,7 +2471,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> s</source>
-        <translation>с</translation>
+        <translation> с</translation>
     </message>
     <message>
         <source>Update interval</source>
@@ -1322,11 +2479,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> MB</source>
-        <translation>МБ</translation>
+        <translation> МБ</translation>
     </message>
     <message>
         <source> ms</source>
-        <translation>мс</translation>
+        <translation> мс</translation>
     </message>
     <message>
         <source>Slow down thumbnail updates while demo is running</source>
@@ -1346,7 +2503,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> MB/s</source>
-        <translation>МБ/с</translation>
+        <translation> МБ/с</translation>
     </message>
 </context>
 <context>
@@ -1416,8 +2573,63 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Усі екрани</translation>
     </message>
     <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>Демонстрація неможлива без TLS на %1. Налаштування вимагають шифрованих з’єднань.</translation>
+    </message>
+    <message>
+        <source>The demo can&apos;t be shown since the identity of the demo server can&apos;t be verified.</source>
+        <translation>Неможливо показати демонстрацію, оскільки не вдалося перевірити справжність демосервера.</translation>
+    </message>
+    <message>
+        <source>Veyon Demo</source>
+        <translation>Демонстрація Veyon</translation>
+    </message>
+    <message>
         <source>Give a demonstration by screen broadcasting</source>
         <translation>Виконати демонстрацію трансляцією зображення на екрані</translation>
+    </message>
+</context>
+<context>
+    <name>DemoServerPinRequest</name>
+    <message>
+        <source>The demo server did not respond in time.</source>
+        <translation>Демосервер не відповів вчасно.</translation>
+    </message>
+    <message>
+        <source>The computer that shares its screen could not be reached in time.</source>
+        <translation>Не вдалося вчасно зв’язатися з комп’ютером, який оприлюднює свій екран.</translation>
+    </message>
+    <message>
+        <source>The demo server reported an invalid identity.</source>
+        <translation>Демосервер повідомив некоректні ідентифікаційні дані.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on the computer that shares its screen. Encrypted connections are required by the configuration.</source>
+        <translation>Демонстрація неможлива без TLS на комп’ютері, який оприлюднює свій екран. Налаштування вимагають шифрованих з’єднань.</translation>
+    </message>
+    <message>
+        <source>Demo not possible without TLS on %1. Encrypted connections are required by the configuration.</source>
+        <translation>Демонстрація неможлива без TLS на %1. Налаштування вимагають шифрованих з’єднань.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: the computer that shares its screen does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>Демонстрація неможлива: комп’ютер, який оприлюднює свій екран, не підтримує шифровані з’єднання. Будь ласка, оновіть Veyon на цьому комп’ютері до 4.12.</translation>
+    </message>
+    <message>
+        <source>Demo not possible: %1 does not support encrypted connections. Please update Veyon on that computer to 4.12.</source>
+        <translation>Демонстрація неможлива: %1 не підтримує шифровані з’єднання. Будь ласка, оновіть Veyon на цьому комп’ютері до 4.12.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since it requires encrypted connections.</source>
+        <translation>Не вдалося запустити демосервер, оскільки він потребує шифрованих з’єднань.</translation>
+    </message>
+    <message>
+        <source>The demo server could not be started since its network port is not available.</source>
+        <translation>Не вдалося запустити демосервер, оскільки його мережевий порт недоступний.</translation>
+    </message>
+    <message>
+        <source>The demo server could not set up encrypted connections.</source>
+        <translation>Демосерверу не вдалося налаштувати шифровані з’єднання.</translation>
     </message>
 </context>
 <context>
@@ -1534,6 +2746,47 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>DirectoryBrokerConnectionClient</name>
+    <message>
+        <source>directory host identity not verified</source>
+        <translation>справжність вузла каталогу не перевірено</translation>
+    </message>
+    <message>
+        <source>no reply from the directory broker</source>
+        <translation>немає відповіді від посередника каталогу</translation>
+    </message>
+    <message>
+        <source>the Veyon Server of this computer is not running</source>
+        <translation>сервер Veyon цього комп’ютера не запущено</translation>
+    </message>
+    <message>
+        <source>authentication at the Veyon Server of this computer failed</source>
+        <translation>не вдалося пройти розпізнавання на сервері Veyon цього комп’ютера</translation>
+    </message>
+    <message>
+        <source>access to the Veyon Server of this computer denied by access control</source>
+        <translation>доступ до сервера Veyon цього комп’ютера заборонено керуванням доступом</translation>
+    </message>
+    <message>
+        <source>no connection to the Veyon Server of this computer</source>
+        <translation>немає з’єднання з сервером Veyon цього комп’ютера</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryBrokerFeaturePlugin</name>
+    <message>
+        <source>Directory and user groups broker</source>
+        <translation>Посередник каталогу і груп користувачів</translation>
+    </message>
+</context>
+<context>
+    <name>DirectoryTreeModel</name>
+    <message>
+        <source>Locations/Computers</source>
+        <translation>Місця/Комп&apos;ютери</translation>
+    </message>
+</context>
+<context>
     <name>DocumentationFigureCreator</name>
     <message>
         <source>Teacher</source>
@@ -1573,11 +2826,249 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Handout</source>
-        <translation>Безкоштовний зразок</translation>
+        <translation>Роздатковий матеріал</translation>
     </message>
     <message>
         <source>Texts to read</source>
         <translation>Фрагменти тексту для читання</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestModel</name>
+    <message>
+        <source>Serial %1: sha256:%2</source>
+        <translation>Серійний номер %1: sha256:%2</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>невідомий</translation>
+    </message>
+    <message>
+        <source>The computer presents a new key. Approving revokes the certificates of the earlier key:</source>
+        <translation>Комп’ютер надає новий ключ. Схвалення відкликає сертифікати попереднього ключа:</translation>
+    </message>
+    <message>
+        <source>New key: sha256:%1</source>
+        <translation>Новий ключ: sha256:%1</translation>
+    </message>
+    <message>
+        <source>The name could not be verified (unknown computer): check it before approving.</source>
+        <translation>Не вдалося перевірити назву (невідомий комп’ютер): перевірте її перед схваленням.</translation>
+    </message>
+    <message>
+        <source>%1 (unverified)</source>
+        <translation>%1 (не перевірено)</translation>
+    </message>
+    <message>
+        <source>pending</source>
+        <translation>очікує</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>видано</translation>
+    </message>
+    <message>
+        <source>denied</source>
+        <translation>відхилено</translation>
+    </message>
+    <message>
+        <source>expired</source>
+        <translation>строк дії вичерпано</translation>
+    </message>
+    <message>
+        <source>No.</source>
+        <translation>№</translation>
+    </message>
+    <message>
+        <source>Requested</source>
+        <translation>Запитано</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Заявлена назва</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Назви в сертифікаті</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Адреса джерела</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Тип</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Відбиток ключа</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Вік</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>known – pending by policy</source>
+        <translation>відомий – очікує згідно з політикою</translation>
+    </message>
+    <message>
+        <source>new unknown computer</source>
+        <translation>новий невідомий комп’ютер</translation>
+    </message>
+    <message>
+        <source>replace – key changed</source>
+        <translation>заміна – ключ змінено</translation>
+    </message>
+    <message>
+        <source>renewal (incomplete issue log)</source>
+        <translation>поновлення (неповний журнал видачі)</translation>
+    </message>
+</context>
+<context>
+    <name>EnrollmentRequestsTab</name>
+    <message>
+        <source>Show all requests (also issued, denied and expired)</source>
+        <translation>Показати всі запити (також видані, відхилені і прострочені)</translation>
+    </message>
+    <message>
+        <source>Approve…</source>
+        <translation>Схвалити…</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Відхилити</translation>
+    </message>
+    <message>
+        <source>Reset host…</source>
+        <translation>Скинути вузол…</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next request of a reinstalled computer (valid for 24 hours)</source>
+        <translation>Попередньо схвалити наступний запит перевстановленого комп’ютера (діє 24 години)</translation>
+    </message>
+    <message>
+        <source>Computers that can&apos;t be identified, computers with a new key and, with policy Approve, all computers wait here until you approve or deny their request.</source>
+        <translation>Комп’ютери, які не вдалося ідентифікувати, комп’ютери з новим ключем і, за політики «Схвалювати», усі комп’ютери очікують тут, доки ви не схвалите або не відхилите їхній запит.</translation>
+    </message>
+    <message>
+        <source>Approve request</source>
+        <translation>Схвалити запит</translation>
+    </message>
+    <message numerus="yes">
+        <source>Issue certificates for the %n selected request(s) with the names as shown?</source>
+        <translation>
+            <numerusform>Видати сертифікати для %n вибраного запиту з показаними назвами?</numerusform>
+            <numerusform>Видати сертифікати для %n вибраних запитів з показаними назвами?</numerusform>
+            <numerusform>Видати сертифікати для %n вибраних запитів з показаними назвами?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time; these are skipped: %1</source>
+        <translation>Запити зі зміненим ключем або неперевіреною назвою слід схвалювати по одному; ці пропущено: %1</translation>
+    </message>
+    <message>
+        <source>Approve requests</source>
+        <translation>Схвалити запити</translation>
+    </message>
+    <message>
+        <source>Requests with a changed key or an unverified name have to be approved one at a time.</source>
+        <translation>Запити зі зміненим ключем або неперевіреною назвою слід схвалювати по одному.</translation>
+    </message>
+    <message>
+        <source>Request %1: %2</source>
+        <translation>Запит %1: %2</translation>
+    </message>
+    <message>
+        <source>Deny requests</source>
+        <translation>Відхилити запити</translation>
+    </message>
+    <message numerus="yes">
+        <source>Deny the %n selected request(s)?</source>
+        <translation>
+            <numerusform>Відхилити %n вибраний запит?</numerusform>
+            <numerusform>Відхилити %n вибрані запити?</numerusform>
+            <numerusform>Відхилити %n вибраних запитів?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Reset host</source>
+        <translation>Скинути вузол</translation>
+    </message>
+    <message>
+        <source>The next request of this computer (DNS name or IP address) is issued without waiting for approval, also with a new key. Use this after reinstalling a computer. The pre-approval is valid for 24 hours.</source>
+        <translation>Наступний запит цього комп’ютера (назва DNS або IP-адреса) буде виконано без очікування на схвалення, навіть з новим ключем. Скористайтеся цим після перевстановлення комп’ютера. Попереднє схвалення діє 24 години.</translation>
+    </message>
+    <message>
+        <source>The next request of %1 will be issued without approval.</source>
+        <translation>Наступний запит %1 буде виконано без схвалення.</translation>
+    </message>
+    <message>
+        <source>Approve request %1</source>
+        <translation>Схвалити запит %1</translation>
+    </message>
+    <message>
+        <source>Claimed name: %1</source>
+        <translation>Заявлена назва: %1</translation>
+    </message>
+    <message>
+        <source>Identity: %1</source>
+        <translation>Ідентифікація: %1</translation>
+    </message>
+    <message>
+        <source>known computer</source>
+        <translation>відомий комп’ютер</translation>
+    </message>
+    <message>
+        <source>unknown computer, the name is not verified</source>
+        <translation>невідомий комп’ютер, назву не перевірено</translation>
+    </message>
+    <message>
+        <source>Source address: %1</source>
+        <translation>Адреса джерела: %1</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>Тип: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint: sha256:%1</source>
+        <translation>Відбиток ключа: sha256:%1</translation>
+    </message>
+    <message>
+        <source>This computer presents a new key. Approve only if you know why (e.g. it was reinstalled). The certificates of the earlier key are revoked: %1</source>
+        <translation>Цей комп’ютер надає новий ключ. Схвалюйте, лише якщо знаєте причину (наприклад, його перевстановлено). Сертифікати попереднього ключа буде відкликано: %1</translation>
+    </message>
+    <message>
+        <source>DNS names (one per line)</source>
+        <translation>Назви DNS (по одній на рядок)</translation>
+    </message>
+    <message>
+        <source>IP addresses (one per line)</source>
+        <translation>IP-адреси (по одній на рядок)</translation>
+    </message>
+    <message>
+        <source>Issue</source>
+        <translation>Видати</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Некоректна IP-адреса «%1».</translation>
+    </message>
+    <message>
+        <source>The certificate needs at least one DNS name or IP address.</source>
+        <translation>Сертифікату потрібна принаймні одна назва DNS або IP-адреса.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Сертифікати відкликано</translation>
+    </message>
+    <message>
+        <source>The earlier certificates of the computer have been revoked (%1) and TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects them.</source>
+        <translation>Попередні сертифікати комп’ютера відкликано (%1), а TLS/RevokedSerials збережено. Поширте оновлені налаштування (експортування), щоб Veyon Master на інших комп’ютерах відхиляв їх.</translation>
     </message>
 </context>
 <context>
@@ -1666,7 +3157,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation>Зупиняє роботу вказаної можливості на вказанмоу вузлі шляхом з&apos;єднання із запущеним віддалено сервером Veyon. Можливість можна вказати за назвою або UID. Скористайтеся командою «show», щоб переглянути список усіх доступних можливостей.</translation>
+        <translation>Зупиняє роботу вказаної можливості на вказаному вузлі шляхом з&apos;єднання із запущеним віддалено сервером Veyon. Можливість можна вказати за назвою або UID. Скористайтеся командою «show», щоб переглянути список усіх доступних можливостей.</translation>
     </message>
     <message>
         <source>Unlock the screen</source>
@@ -1717,8 +3208,20 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Не вдалося ініціалізувати реєстраційні дані</translation>
     </message>
     <message>
+        <source>The TLS (OpenSSL) libraries are not available, so no encrypted connection is possible. Please check the installation of Veyon.</source>
+        <translation>Бібліотеки TLS (OpenSSL) недоступні, тому шифроване з’єднання неможливе. Будь ласка, перевірте, чи правильно встановлено Veyon.</translation>
+    </message>
+    <message>
+        <source>Could not establish a connection to host %1: %2 (%3)</source>
+        <translation>Не вдалося встановити з’єднання із вузлом %1: %2 (%3)</translation>
+    </message>
+    <message>
         <source>Could not establish a connection to host %1</source>
         <translation>Не вдалося встановити з&apos;єднання із вузлом %1</translation>
+    </message>
+    <message>
+        <source>Feature %1 was not applied to host %2: %3</source>
+        <translation>Можливість %1 не застосовано до вузла %2: %3</translation>
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
@@ -1731,6 +3234,61 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Commands for controlling features</source>
         <translation>Команди для керування можливостями</translation>
+    </message>
+</context>
+<context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>Збирання було скасовано.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>Передавання файла було перервано.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>Оголошений розмір файла є некоректним.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>Назва файла не підтримується на цьому комп&apos;ютері.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>Шлях до результатів містить прихований каталог.</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>Не вдалося створити каталог результатів.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Шлях до результатів перебуває поза каталогом збирання.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Файл результатів вже існує.</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Не вдалося відкрити файл результатів для запису. Можливо, це посилання або файл належить іншому користувачеві.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Файл є більшим, ніж було оголошено.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Не вдалося записати файл результатів.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Файл на комп&apos;ютері було пропущено, оскільки його все ще відкрито у якійсь програмі.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>Передавання файла не було розпочато.</translation>
     </message>
 </context>
 <context>
@@ -1797,7 +3355,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Open output directory</source>
-        <translation>Відкрити катало виведених даних</translation>
+        <translation>Відкрити каталог виведених даних</translation>
     </message>
     <message>
         <source>Enter collection name</source>
@@ -1815,6 +3373,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>Каталогу результатів «%1» не існує, і його не вдалося створити. Будь ласка, перевірте налаштування і права доступу до файлів для налаштованого каталогу призначення.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Попередження:&lt;/b&gt; збирання було скасовано. Файли, які не вдалося зібрати, позначено у списку вище.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Попередження:&lt;/b&gt; не вдалося зібрати 1 файл. Його позначено у списку вище, причину показано у підказці.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Попередження:&lt;/b&gt; не вдалося зібрати файли (%1). Їх позначено у списку вище, причину показано у підказці.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1830,6 +3400,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation>Кількість файлів</translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>Не вдалося зібрати 1 файл.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>Не вдалося зібрати файли: %1.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (не зібрано: %2)</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1840,6 +3422,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Settings for distributing files</source>
         <translation>Параметри для поширення файлів</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Дозволити Veyon Master вибирати каталог призначення</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -2060,11 +3646,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Please save your changes and close the program so that the transfer can be completed.</source>
-        <translation>Будь ласка. збережіть внесені вами зміни і закрийте програму, щоб перенесення даних було завершено.</translation>
+        <translation>Будь ласка, збережіть внесені вами зміни і закрийте програму, щоб перенесення даних було завершено.</translation>
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>Ви справді хочете пропустити передавання файла %1?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Не вдалося отримати файл, оскільки каталог призначення є некоректним.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Не вдалося отримати файл, оскільки не вдалося створити каталог призначення.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Не вдалося отримати файл, оскільки його назва є некоректною.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2122,6 +3720,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Перевірити</translation>
     </message>
     <message>
+        <source>Logon authentication requires verified connection security; see &lt;a href=&quot;#connection-security&quot;&gt;Connection security&lt;/a&gt;.</source>
+        <translation>Розпізнавання під час входу потребує перевіреного захисту з’єднання; див. &lt;a href=&quot;#connection-security&quot;&gt;Захист з’єднання&lt;/a&gt;.</translation>
+    </message>
+    <message>
         <source>Network object directory</source>
         <translation>Каталог мережевих об’єктів</translation>
     </message>
@@ -2136,6 +3738,38 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source> seconds</source>
         <translation> секунд</translation>
+    </message>
+    <message>
+        <source>Directory access</source>
+        <translation>Доступ до каталогу</translation>
+    </message>
+    <message>
+        <source>Mode:</source>
+        <translation>Режим:</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматично</translation>
+    </message>
+    <message>
+        <source>Always via Veyon Service (recommended for LDAP)</source>
+        <translation>Завжди через службу Veyon (рекомендовано для LDAP)</translation>
+    </message>
+    <message>
+        <source>Disabled (legacy)</source>
+        <translation>Вимкнено (застарілий спосіб)</translation>
+    </message>
+    <message>
+        <source>Veyon Service host:</source>
+        <translation>Вузол служби Veyon:</translation>
+    </message>
+    <message>
+        <source>localhost</source>
+        <translation>localhost</translation>
+    </message>
+    <message>
+        <source>Programs without administrator privileges such as Veyon Master query the directory and the user groups through the Veyon Service, so that they never need the directory credentials. Veyon Master therefore needs access to the local Veyon Service.</source>
+        <translation>Програми без прав адміністратора, наприклад Veyon Master, запитують каталог і групи користувачів через службу Veyon, тому їм ніколи не потрібні реєстраційні дані каталогу. Отже, Veyon Master потребує доступу до локальної служби Veyon.</translation>
     </message>
     <message>
         <source>Logging</source>
@@ -2179,11 +3813,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Rotate log files</source>
-        <translation>Освіжити файли журналу</translation>
+        <translation>Ротація файлів журналу</translation>
     </message>
     <message>
         <source> MB</source>
-        <translation>МБ</translation>
+        <translation> МБ</translation>
     </message>
     <message>
         <source>Limit log file size</source>
@@ -2206,8 +3840,24 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>На цьому комп&apos;ютері належним чином налаштовано розпізнавання.</translation>
     </message>
     <message>
+        <source>Logon failed with given username and password.</source>
+        <translation>Не вдалося увійти з вказаними іменем користувача і паролем.</translation>
+    </message>
+    <message>
+        <source>Logon authentication can only be tested while Veyon Server is running on this computer.</source>
+        <translation>Розпізнавання під час входу можна перевірити, лише коли на цьому комп’ютері запущено сервер Veyon.</translation>
+    </message>
+    <message>
+        <source>Logon authentication could not be tested since the Veyon Server on this computer did not prove the host certificate of this computer. The password was not sent.</source>
+        <translation>Не вдалося перевірити розпізнавання під час входу, оскільки сервер Veyon на цьому комп’ютері не підтвердив сертифікат вузла цього комп’ютера. Пароль не надіслано.</translation>
+    </message>
+    <message>
         <source>Authentication keys are not set up properly on this computer.</source>
         <translation>На цьому комп&apos;ютері ключі розпізнавання налаштовано не так, як слід.</translation>
+    </message>
+    <message>
+        <source>Log files of the Veyon Service and other privileged processes are written to %1, log files of processes of logged on users to %2.</source>
+        <translation>Файли журналу служби Veyon та інших привілейованих процесів записуються до %1, файли журналу процесів користувачів, які увійшли до системи, — до %2.</translation>
     </message>
     <message>
         <source>Veyon service</source>
@@ -2267,10 +3917,291 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>HardenDialog</name>
+    <message>
+        <source>Test connections</source>
+        <translation>Перевірити з’єднання</translation>
+    </message>
+    <message>
+        <source>Require verified TLS</source>
+        <translation>Вимагати перевірений TLS</translation>
+    </message>
+    <message>
+        <source>Harden (require verified TLS)</source>
+        <translation>Посилити захист (вимагати перевірений TLS)</translation>
+    </message>
+    <message>
+        <source>Tests whether Veyon Master can verify the computers once only verified TLS connections are allowed. No logon data is sent. One computer per line:</source>
+        <translation>Перевіряє, чи зможе Veyon Master перевірити комп’ютери, коли буде дозволено лише перевірені з’єднання TLS. Дані входу не надсилаються. По одному комп’ютеру на рядок:</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Комп’ютер</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Результат</translation>
+    </message>
+    <message>
+        <source>Logon data over unverified connections: %1 (unchanged).</source>
+        <translation>Дані входу через неперевірені з’єднання: %1 (без змін).</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>ніколи</translation>
+    </message>
+    <message>
+        <source>always (insecure)</source>
+        <translation>завжди (небезпечно)</translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation>автоматично</translation>
+    </message>
+    <message>
+        <source>Requiring TLS for incoming connections locks out Veyon Master 4.11, which only connects without TLS. Harden once the last Veyon Master 4.11 has been updated.</source>
+        <translation>Вимога TLS для вхідних з’єднань заблокує Veyon Master 4.11, який з’єднується лише без TLS. Посильте захист, коли останній Veyon Master 4.11 буде оновлено.</translation>
+    </message>
+    <message>
+        <source>testing…</source>
+        <translation>перевірка…</translation>
+    </message>
+    <message>
+        <source>%1 of %2 computers verified</source>
+        <translation>Перевірено %1 з %2 комп’ютерів</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n not reachable</source>
+        <translation>
+            <numerusform>%n недоступний</numerusform>
+            <numerusform>%n недоступні</numerusform>
+            <numerusform>%n недоступних</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These computers were reached but not verified. Veyon Master won&apos;t connect to them after hardening:
+
+%1
+
+Require verified TLS anyway?</source>
+        <translation>З цими комп’ютерами вдалося зв’язатися, але їх не перевірено. Після посилення захисту Veyon Master не з’єднуватиметься з ними:
+
+%1
+
+Все одно вимагати перевірений TLS?</translation>
+    </message>
+    <message>
+        <source>This computer now only accepts and makes verified TLS connections. Distribute the configuration (export, group policy or software distribution) so that it takes effect on the other computers.</source>
+        <translation>Тепер цей комп’ютер приймає і встановлює лише перевірені з’єднання TLS. Поширте налаштування (експортування, групова політика або система розповсюдження програм), щоб вони набули чинності на інших комп’ютерах.</translation>
+    </message>
+    <message>
+        <source>Export configuration…</source>
+        <translation>Експортувати налаштування…</translation>
+    </message>
+    <message>
+        <source>The directory doesn&apos;t know the addresses of the computers; enter them manually.</source>
+        <translation>Каталогу невідомі адреси комп’ютерів; введіть їх вручну.</translation>
+    </message>
+</context>
+<context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
-        <translation>Автоматичний сервер VNC</translation>
+        <translation>Сервер VNC без монітора</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificateModel</name>
+    <message>
+        <source>Key fingerprint: sha256:%1
+Approver: %2
+Source address: %3</source>
+        <translation>Відбиток ключа: sha256:%1
+Схвалив: %2
+Адреса джерела: %3</translation>
+    </message>
+    <message>
+        <source>this computer</source>
+        <translation>цей комп’ютер</translation>
+    </message>
+    <message>
+        <source>%1 (expired)</source>
+        <translation>%1 (строк дії вичерпано)</translation>
+    </message>
+    <message>
+        <source>%1 (renewal)</source>
+        <translation>%1 (поновлення)</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Вузол</translation>
+    </message>
+    <message>
+        <source>Names/addresses</source>
+        <translation>Назви/адреси</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Серійний номер</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Чинний до</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>Issued / last renewal</source>
+        <translation>Видано / останнє поновлення</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Джерело назви</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Назви</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Видано</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Схвалив</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Адреса джерела</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Відбиток ключа</translation>
+    </message>
+    <message>
+        <source>issued</source>
+        <translation>видано</translation>
+    </message>
+    <message>
+        <source>superseded</source>
+        <translation>замінено</translation>
+    </message>
+    <message>
+        <source>revoked</source>
+        <translation>відкликано</translation>
+    </message>
+</context>
+<context>
+    <name>IssuedCertificatesTab</name>
+    <message>
+        <source>Revoke and reset host…</source>
+        <translation>Відкликати і скинути вузол…</translation>
+    </message>
+    <message>
+        <source>Revoke…</source>
+        <translation>Відкликати…</translation>
+    </message>
+    <message>
+        <source>Remove superseded…</source>
+        <translation>Вилучити замінені…</translation>
+    </message>
+    <message>
+        <source>Removes the superseded certificates of the selected computer from the issue log</source>
+        <translation>Вилучає замінені сертифікати вибраного комп’ютера з журналу видачі</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Фільтр</translation>
+    </message>
+    <message>
+        <source>All states</source>
+        <translation>Усі стани</translation>
+    </message>
+    <message>
+        <source>Export list (CSV)…</source>
+        <translation>Експортувати список (CSV)…</translation>
+    </message>
+    <message>
+        <source>Export list</source>
+        <translation>Експортувати список</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv);;All files (*)</source>
+        <translation>Файли CSV (*.csv);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>The issue log can&apos;t be read: %1</source>
+        <translation>Не вдалося прочитати журнал видачі: %1</translation>
+    </message>
+    <message>
+        <source>%1 renewed its certificate from different addresses (%2): the key of the computer may have been copied. Revoke its certificates and reset the host if you don&apos;t know why.</source>
+        <translation>%1 поновлював свій сертифікат з різних адрес (%2): ключ комп’ютера могло бути скопійовано. Відкличте його сертифікати і скиньте вузол, якщо не знаєте причини.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) expire within %1 days. Computers renew their certificates automatically; check computers that are switched off for a long time.</source>
+        <translation>
+            <numerusform>Строк дії %n сертифіката завершується протягом %1 днів. Комп’ютери поновлюють свої сертифікати автоматично; перевірте комп’ютери, які тривалий час вимкнені.</numerusform>
+            <numerusform>Строк дії %n сертифікатів завершується протягом %1 днів. Комп’ютери поновлюють свої сертифікати автоматично; перевірте комп’ютери, які тривалий час вимкнені.</numerusform>
+            <numerusform>Строк дії %n сертифікатів завершується протягом %1 днів. Комп’ютери поновлюють свої сертифікати автоматично; перевірте комп’ютери, які тривалий час вимкнені.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Revoke certificate</source>
+        <translation>Відкликати сертифікат</translation>
+    </message>
+    <message>
+        <source>Revoke the certificate %1 of %2? Veyon Master rejects the computer with this certificate once the updated configuration has been distributed; the computer needs a new certificate (reset host).</source>
+        <translation>Відкликати сертифікат %1 комп’ютера %2? Veyon Master відхилятиме комп’ютер з цим сертифікатом, щойно оновлені налаштування буде поширено; комп’ютеру знадобиться новий сертифікат (скидання вузла).</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
+    </message>
+    <message>
+        <source>Revoke and reset host</source>
+        <translation>Відкликати і скинути вузол</translation>
+    </message>
+    <message>
+        <source>Revoke all certificates of %1 and pre-approve its next request? Reinstall Veyon on the computer or let it request a new certificate.</source>
+        <translation>Відкликати всі сертифікати %1 і попередньо схвалити його наступний запит? Перевстановіть Veyon на комп’ютері або дозвольте йому запросити новий сертифікат.</translation>
+    </message>
+    <message>
+        <source>Remove superseded certificates</source>
+        <translation>Вилучити замінені сертифікати</translation>
+    </message>
+    <message>
+        <source>Remove all superseded certificates with the name %1 from the issue log, e.g. after many renewals filled it? They can&apos;t be revoked through the issue log afterwards.</source>
+        <translation>Вилучити всі замінені сертифікати з назвою %1 з журналу видачі, наприклад, якщо його переповнили численні поновлення? Після цього їх не можна буде відкликати через журнал видачі.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n superseded certificate(s) removed from the issue log.</source>
+        <translation>
+            <numerusform>З журналу видачі вилучено %n замінений сертифікат.</numerusform>
+            <numerusform>З журналу видачі вилучено %n замінені сертифікати.</numerusform>
+            <numerusform>З журналу видачі вилучено %n замінених сертифікатів.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These of them are still valid: %1. Add them to TLS/RevokedSerials? Do so if their keys may be in other hands (renewals the computer didn&apos;t make).</source>
+        <translation>Серед них ще чинні такі: %1. Додати їх до TLS/RevokedSerials? Зробіть це, якщо їхні ключі можуть бути в чужих руках (поновлення, яких комп’ютер не виконував).</translation>
+    </message>
+    <message>
+        <source>Add these serial numbers to TLS/RevokedSerials on the page Connection security: %1</source>
+        <translation>Додайте ці серійні номери до TLS/RevokedSerials на сторінці «Захист з’єднання»: %1</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins on the page Connection security (pinned keys) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints містить закріплення для цих назв: %1. Відкликання не впливає на закріплення самопідписаного ключа: вилучіть або замініть ці закріплення на сторінці «Захист з’єднання» (закріплені ключі) і поширте налаштування.</translation>
+    </message>
+    <message>
+        <source>Certificates revoked</source>
+        <translation>Сертифікати відкликано</translation>
+    </message>
+    <message>
+        <source>Revoked: %1. TLS/RevokedSerials has been saved. Distribute the updated configuration (export) so that Veyon Master on other computers rejects the certificate.</source>
+        <translation>Відкликано: %1. TLS/RevokedSerials збережено. Поширте оновлені налаштування (експортування), щоб Veyon Master на інших комп’ютерах відхиляв цей сертифікат.</translation>
     </message>
 </context>
 <context>
@@ -2315,7 +4246,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source> ms</source>
-        <translation>мс</translation>
+        <translation> мс</translation>
     </message>
     <message>
         <source>LDAP server and port</source>
@@ -2347,7 +4278,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Custom CA certificate file</source>
-        <translation>Нетиповий файл служби сертифікації (CA)</translation>
+        <translation>Нетиповий файл сертифіката центру сертифікації (CA)</translation>
     </message>
     <message>
         <source>None</source>
@@ -2488,6 +4419,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>e.g. cn or displayName</source>
         <translation>наприклад cn або displayName</translation>
+    </message>
+    <message>
+        <source>Computer DNS name attribute</source>
+        <translation>Атрибут назви DNS комп’ютера</translation>
+    </message>
+    <message>
+        <source>Holds the computer&apos;s DNS name. It is used to verify the identity of computers whose hostname attribute contains an IP address (connection security).</source>
+        <translation>Містить назву DNS комп’ютера. Використовується для перевірки справжності комп’ютерів, атрибут назви вузла яких містить IP-адресу (захист з’єднання).</translation>
     </message>
     <message>
         <source>Advanced settings</source>
@@ -2760,6 +4699,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Вкажіть DN комп’ютера</translation>
     </message>
     <message>
+        <source>Please enter the DN of a computer whose DNS name to query:</source>
+        <translation>Будь ласка, вкажіть DN комп’ютера, назву DNS якого слід запитати:</translation>
+    </message>
+    <message>
+        <source>computer DNS names</source>
+        <translation>назви DNS комп’ютерів</translation>
+    </message>
+    <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
         <translation>Будь ласка, вкажіть DN комп’ютера, запит щодо MAC-адреси якого слід надіслати:</translation>
     </message>
@@ -2868,6 +4815,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>файли сертифікатів (*.pem)</translation>
     </message>
     <message>
+        <source>LDAP test</source>
+        <translation>Перевірка LDAP</translation>
+    </message>
+    <message>
+        <source>The bind password has been changed. Please apply the configuration first to test with the new password.</source>
+        <translation>Пароль прив’язки змінено. Будь ласка, спочатку застосуйте налаштування, щоб виконати перевірку з новим паролем.</translation>
+    </message>
+    <message>
         <source>LDAP connection failed</source>
         <translation>Невдала спроба встановити LDAP-з’єднання</translation>
     </message>
@@ -2877,9 +4832,7 @@ Make sure that the names of the keys belonging to each other are identical on al
 %1</source>
         <translation>Не вдалося з&apos;єднатися із сервером LDAP. Будь ласка, перевірте, чи правильно вказано параметри сервера.
 
-%1
-
-</translation>
+%1</translation>
     </message>
     <message>
         <source>LDAP bind failed</source>
@@ -3065,13 +5018,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
-    <name>LinuxPlatformPlugin</name>
-    <message>
-        <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation>Додаток, який реалізуває абстрактні функції на платформі Linux</translation>
-    </message>
-</context>
-<context>
     <name>LocationDialog</name>
     <message>
         <source>Select location</source>
@@ -3148,8 +5094,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Зберегти параметри до файла</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3228,6 +5174,14 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Засіб налаштовування Veyon %1</translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Застосувати налаштування (%1)</translation>
+    </message>
+    <message>
+        <source>Could not save a secret in the secure secret storage. Secrets changed before it may already have been saved, the configuration was not saved. Please check the log file for details.</source>
+        <translation>Не вдалося зберегти секрет у захищеному сховищі секретів. Секрети, змінені до нього, могло вже бути збережено, налаштування не збережено. Подробиці можна знайти у файлі журналу.</translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation>Завантажити параметри з файла</translation>
     </message>
@@ -3236,8 +5190,44 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>файли JSON (*.json)</translation>
     </message>
     <message>
-        <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
-        <translation>Ви справді хочете скинути локальні налаштування і повернути усі параметри до типових значень?</translation>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Не вдалося відкрити файл %1 для читання: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Файл %1 не містить коректних параметрів.</translation>
+    </message>
+    <message>
+        <source>The file contains legacy encrypted passwords. Loading it requires administrator privileges so that they can be moved to the secure secret storage.</source>
+        <translation>Файл містить застарілі зашифровані паролі. Для його завантаження потрібні права адміністратора, щоб перенести їх до захищеного сховища секретів.</translation>
+    </message>
+    <message>
+        <source>The following stored secrets have been replaced with the imported values: %1</source>
+        <translation>Такі збережені секрети замінено імпортованими значеннями: %1</translation>
+    </message>
+    <message>
+        <source>Could not migrate the legacy encrypted passwords of the file.</source>
+        <translation>Не вдалося перенести застарілі зашифровані паролі з файла.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Не вдалося відкрити файл %1 для запису: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Не вдалося записати параметри до файла %1.</translation>
+    </message>
+    <message>
+        <source>Do you really want to reset the local configuration and revert all settings to their defaults? All stored secrets such as the LDAP bind password are deleted as well, except host keys, CA keys and the backup of the configuration before the migration of legacy passwords.</source>
+        <translation>Ви справді хочете скинути локальні налаштування і повернути всі параметри до типових значень? Усі збережені секрети, зокрема пароль прив’язки LDAP, також буде вилучено, окрім ключів вузла, ключів CA і резервної копії налаштувань до міграції застарілих паролів.</translation>
+    </message>
+    <message>
+        <source>Could not remove secret %1.</source>
+        <translation>Не вдалося вилучити секрет %1.</translation>
+    </message>
+    <message>
+        <source>Stored secrets have not been removed (requires administrator privileges).</source>
+        <translation>Збережені секрети не вилучено (потрібні права адміністратора).</translation>
     </message>
     <message>
         <source>Unsaved settings</source>
@@ -3297,11 +5287,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Load computer positions</source>
-        <translation>Звантажити місця комп&apos;ютерів</translation>
+        <translation>Завантажити розташування комп’ютерів</translation>
     </message>
     <message>
         <source>Save computer positions</source>
-        <translation>Зберегти місця комп&apos;ютерів</translation>
+        <translation>Зберегти розташування комп’ютерів</translation>
     </message>
 </context>
 <context>
@@ -3328,7 +5318,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source> ms</source>
-        <translation>мс</translation>
+        <translation> мс</translation>
     </message>
     <message>
         <source>Background color</source>
@@ -3336,7 +5326,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source> px</source>
-        <translation>пк</translation>
+        <translation> пк</translation>
     </message>
     <message>
         <source>Auto</source>
@@ -3512,7 +5502,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>&lt;no feature&gt;</source>
-        <translation>&lt;no feature&gt;</translation>
+        <translation>&lt;немає можливості&gt;</translation>
     </message>
     <message>
         <source>Always expand all locations</source>
@@ -3628,6 +5618,73 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
+    <name>MasterScreenshotsTest</name>
+    <message>
+        <source>Online and connected</source>
+        <translation>У мережі і з’єднано</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Назва: %1</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>Місце: %1</translation>
+    </message>
+    <message>
+        <source>IP address: %1</source>
+        <translation>IP-адреса: %1</translation>
+    </message>
+    <message>
+        <source>pc01 verified, pc02 encrypted not verified, pc03 unencrypted, pc04 temporary key, pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, pc09 plain own computer (no icon), pc10 not connected (no icon)</source>
+        <translation>pc01 перевірено, pc02 зашифровано, не перевірено, pc03 без шифрування, pc04 тимчасовий ключ, pc05 потребує оновлення, pc06 пароль не надіслано, pc07 невідповідність закріплення, pc08 строк дії вичерпано, pc09 власний комп’ютер без шифрування (без піктограми), pc10 не з’єднано (без піктограми)</translation>
+    </message>
+    <message>
+        <source>no unverified computers: hidden</source>
+        <translation>немає неперевірених комп’ютерів: приховано</translation>
+    </message>
+    <message>
+        <source>unverified computers, passwords are sent</source>
+        <translation>неперевірені комп’ютери, паролі надсилаються</translation>
+    </message>
+    <message>
+        <source>unverified computers, some refuse passwords</source>
+        <translation>неперевірені комп’ютери, деякі відмовляються приймати паролі</translation>
+    </message>
+    <message>
+        <source>filter active</source>
+        <translation>фільтр активний</translation>
+    </message>
+    <message>
+        <source>[computer filter and size controls]</source>
+        <translation>[фільтр комп’ютерів і керування розміром]</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Потребує перевіреного захисту з’єднання</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Увійти</translation>
+    </message>
+    <message>
+        <source>Click this button to log in a specific user on all computers.</source>
+        <translation>Натисніть цю кнопку, щоб увійти від імені вказаного користувача на усіх комп’ютерах.</translation>
+    </message>
+    <message>
+        <source>Log off</source>
+        <translation>Завершити сеанс</translation>
+    </message>
+    <message>
+        <source>Click this button to log off users from all computers.</source>
+        <translation>Натисніть цю кнопку, щоб завершити сеанси користувачів на усіх комп’ютерах.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Повторити</translation>
+    </message>
+</context>
+<context>
     <name>MonitoringMode</name>
     <message>
         <source>Monitoring</source>
@@ -3650,8 +5707,12 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Опитати віддалені доступні екрани щодо властивостей</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation>Ідентифікувати користувачів у гостьових сеансах</translation>
+        <source>Identify users</source>
+        <translation>Ідентифікувати користувачів</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Натисніть цю кнопку, щоб попросити користувачів у гостьових сеансах на позначених комп&apos;ютерах повторно ввести свої імена.</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3668,13 +5729,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Builtin monitoring mode</source>
         <translation>Вбудований режим стеження</translation>
-    </message>
-</context>
-<context>
-    <name>DirectoryTreeModel</name>
-    <message>
-        <source>Locations/Computers</source>
-        <translation>Місця/Комп&apos;ютери</translation>
     </message>
 </context>
 <context>
@@ -3705,6 +5759,41 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
 </context>
 <context>
+    <name>PassphraseWidget</name>
+    <message>
+        <source>Passphrase</source>
+        <translation>Парольна фраза</translation>
+    </message>
+    <message>
+        <source>Confirmation</source>
+        <translation>Підтвердження</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n characters</source>
+        <translation>
+            <numerusform>Принаймні %n символ</numerusform>
+            <numerusform>Принаймні %n символи</numerusform>
+            <numerusform>Принаймні %n символів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Weak – use a longer passphrase, e.g. several words</source>
+        <translation>Слабка – використайте довшу парольну фразу, наприклад, кілька слів</translation>
+    </message>
+    <message>
+        <source>Fair – a longer passphrase is stronger</source>
+        <translation>Посередня – довша парольна фраза надійніша</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Надійна</translation>
+    </message>
+    <message>
+        <source>The passphrases differ.</source>
+        <translation>Парольні фрази не збігаються.</translation>
+    </message>
+</context>
+<context>
     <name>PasswordDialog</name>
     <message>
         <source>Veyon Logon</source>
@@ -3730,6 +5819,226 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Не вдалося увійти на основі вказаних імені користувача і пароля. Будь ласка, повторіть спробу!</translation>
     </message>
+    <message>
+        <source>Authentication</source>
+        <translation>Розпізнавання</translation>
+    </message>
+    <message>
+        <source>The password of the account &quot;%1&quot; cannot be verified on this computer. It will be verified by the computers you connect to. If it is wrong, access will be denied and the account may get locked. Continue?</source>
+        <translation>Пароль облікового запису «%1» не можна перевірити на цьому комп’ютері. Його перевірять комп’ютери, з якими ви з’єднуватиметеся. Якщо пароль помилковий, у доступі буде відмовлено, а обліковий запис може бути заблоковано. Продовжити?</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectDialog</name>
+    <message>
+        <source>Collect keys from computers</source>
+        <translation>Зібрати ключі з комп’ютерів</translation>
+    </message>
+    <message>
+        <source>Veyon connects to the selected computers and shows the key each one presents. Collect keys at a trusted moment, e.g. right after imaging: the accepted keys identify these computers from now on.</source>
+        <translation>Veyon з’єднується з вибраними комп’ютерами і показує ключ, який надає кожен із них. Збирайте ключі в момент, коли їм можна довіряти, наприклад, одразу після розгортання образу: відтепер прийняті ключі ідентифікуватимуть ці комп’ютери.</translation>
+    </message>
+    <message>
+        <source>Locations:</source>
+        <translation>Місця:</translation>
+    </message>
+    <message>
+        <source>Computers (one name or address per line):</source>
+        <translation>Комп’ютери (одна назва або адреса на рядок):</translation>
+    </message>
+    <message>
+        <source>Network ranges:</source>
+        <translation>Діапазони мережі:</translation>
+    </message>
+    <message>
+        <source>e.g. 192.168.1.0/24 or 10.0.0.10-10.0.0.50</source>
+        <translation>наприклад, 192.168.1.0/24 або 10.0.0.10-10.0.0.50</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>Сканувати</translation>
+    </message>
+    <message>
+        <source>Accept selected</source>
+        <translation>Прийняти вибрані</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) with a changed key.</source>
+        <translation>
+            <numerusform>%n комп’ютер зі зміненим ключем.</numerusform>
+            <numerusform>%n комп’ютери зі зміненим ключем.</numerusform>
+            <numerusform>%n комп’ютерів зі зміненим ключем.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) found.</source>
+        <translation>
+            <numerusform>Знайдено %n комп’ютер.</numerusform>
+            <numerusform>Знайдено %n комп’ютери.</numerusform>
+            <numerusform>Знайдено %n комп’ютерів.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n address(es) of the network ranges did not answer.</source>
+        <translation>
+            <numerusform>%n адреса з діапазонів мережі не відповіла.</numerusform>
+            <numerusform>%n адреси з діапазонів мережі не відповіли.</numerusform>
+            <numerusform>%n адрес з діапазонів мережі не відповіли.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Please select locations, enter computers or network ranges.</source>
+        <translation>Будь ласка, виберіть місця, введіть комп’ютери або діапазони мережі.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Connecting to %n computer(s)…</source>
+        <translation>
+            <numerusform>З’єднання з %n комп’ютером…</numerusform>
+            <numerusform>З’єднання з %n комп’ютерами…</numerusform>
+            <numerusform>З’єднання з %n комп’ютерами…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Connecting to computers… %1 of %2 done</source>
+        <translation>З’єднання з комп’ютерами… виконано %1 з %2</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectModel</name>
+    <message>
+        <source>new</source>
+        <translation>новий</translation>
+    </message>
+    <message>
+        <source>matches</source>
+        <translation>збігається</translation>
+    </message>
+    <message>
+        <source>differs</source>
+        <translation>відрізняється</translation>
+    </message>
+    <message>
+        <source>conflict</source>
+        <translation>конфлікт</translation>
+    </message>
+    <message>
+        <source>cannot be pinned</source>
+        <translation>не можна закріпити</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>немає TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>недоступний</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>самопідписаний</translation>
+    </message>
+    <message>
+        <source>CA-issued</source>
+        <translation>виданий CA</translation>
+    </message>
+    <message>
+        <source>temporary</source>
+        <translation>тимчасовий</translation>
+    </message>
+    <message>
+        <source>The key of this computer changed – reinstalled or attack? Accept only if you know why.</source>
+        <translation>Ключ цього комп’ютера змінився – перевстановлення чи атака? Приймайте, лише якщо знаєте причину.</translation>
+    </message>
+    <message>
+        <source>Directory name: %1</source>
+        <translation>Назва в каталозі: %1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Комп’ютер</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Відбиток</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Сертифікат</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Стан</translation>
+    </message>
+</context>
+<context>
+    <name>PinCollectTargets</name>
+    <message>
+        <source>the directory could not be queried, check the computer name</source>
+        <translation>не вдалося опитати каталог, перевірте назву комп’ютера</translation>
+    </message>
+    <message>
+        <source>no name for this address, the pin applies only if Veyon Master connects to the address</source>
+        <translation>для цієї адреси немає назви, закріплення діє, лише якщо Veyon Master з’єднується за цією адресою</translation>
+    </message>
+    <message>
+        <source>several computers of the directory have this name</source>
+        <translation>цю назву мають декілька комп’ютерів у каталозі</translation>
+    </message>
+    <message>
+        <source>the directory does not list this name</source>
+        <translation>цієї назви немає в каталозі</translation>
+    </message>
+    <message>
+        <source>the certificate is not issued for %1</source>
+        <translation>сертифікат видано не для %1</translation>
+    </message>
+    <message>
+        <source>Invalid network range &quot;%1&quot;</source>
+        <translation>Некоректний діапазон мережі «%1»</translation>
+    </message>
+    <message>
+        <source>The network range &quot;%1&quot; contains more than %2 addresses.</source>
+        <translation>Діапазон мережі «%1» містить понад %2 адрес.</translation>
+    </message>
+    <message>
+        <source>The network ranges contain more than %1 addresses.</source>
+        <translation>Діапазони мережі містять понад %1 адрес.</translation>
+    </message>
+</context>
+<context>
+    <name>PinEntryDialog</name>
+    <message>
+        <source>Pinned server key</source>
+        <translation>Закріплений ключ сервера</translation>
+    </message>
+    <message>
+        <source>Computer:</source>
+        <translation>Комп’ютер:</translation>
+    </message>
+    <message>
+        <source>DNS name or IP address the master connects to</source>
+        <translation>Назва DNS або IP-адреса, з якою з’єднується основний комп’ютер</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Відбиток ключа:</translation>
+    </message>
+    <message>
+        <source>sha256:…</source>
+        <translation>sha256:…</translation>
+    </message>
+    <message>
+        <source>A pinned key is trusted only for this computer; remove the entry to revoke it.</source>
+        <translation>Закріпленому ключу довіряють лише для цього комп’ютера; вилучіть запис, щоб відкликати його.</translation>
+    </message>
+    <message>
+        <source>Please enter the DNS name or IP address of the computer.</source>
+        <translation>Будь ласка, введіть назву DNS або IP-адресу комп’ютера.</translation>
+    </message>
+    <message>
+        <source>Please enter the key fingerprint as sha256: followed by 64 hexadecimal digits.</source>
+        <translation>Будь ласка, введіть відбиток ключа у форматі sha256:, за яким ідуть 64 шістнадцяткові цифри.</translation>
+    </message>
 </context>
 <context>
     <name>PipeWireVncConfigurationWidget</name>
@@ -3742,8 +6051,8 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Запам&apos;ятовувати стан підтвердження оприлюднення екрана між перезапусками</translation>
     </message>
     <message>
-        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation>Жетон дозволу зберігається в каталозі стану користувача. Будь-яка програма, що працює від імені того самого користувача, може прочитати його та надати спільний доступ до екрана без запиту.</translation>
+        <source>The approval is remembered where the portal supports it (xdg-desktop-portal 1.17 or newer, e.g. GNOME 45 or newer). Its token is kept in the user&apos;s state directory and readable only by the user, but like the approval the portal stores itself, any program running as the same user can use it to share the screen without asking.</source>
+        <translation>Підтвердження запам’ятовується, якщо портал це підтримує (xdg-desktop-portal 1.17 або новіший, наприклад, GNOME 45 або новіший). Його токен зберігається в каталозі стану користувача і доступний для читання лише цьому користувачеві, але, як і підтвердженням, яке зберігає сам портал, ним може скористатися будь-яка програма, запущена від імені того самого користувача, щоб без запиту оприлюднити екран.</translation>
     </message>
 </context>
 <context>
@@ -3751,6 +6060,1139 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
         <translation>Сервер VNC Wayland (Портал PipeWire/стільниці XDG)</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityOperations</name>
+    <message>
+        <source>The certificate authority can only be managed with administrator privileges.</source>
+        <translation>Керувати центром сертифікації можна лише з правами адміністратора.</translation>
+    </message>
+    <message>
+        <source>The secure secret storage can&apos;t be read. Please check the log file for details.</source>
+        <translation>Не вдалося прочитати захищене сховище секретів. Подробиці можна знайти у файлі журналу.</translation>
+    </message>
+    <message>
+        <source>This computer is not the certificate authority.</source>
+        <translation>Цей комп’ютер не є центром сертифікації.</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>Для запису налаштувань потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>Вікно реєстрації можна відкрити на період від %1 до %2 годин.</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate. Correct the clock before opening the enrollment window.</source>
+        <translation>Годинник цього комп’ютера показує час, раніший за час видачі найновішого сертифіката. Виправте годинник, перш ніж відкривати вікно реєстрації.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open, but no enrollment token could be created (trust bundles can&apos;t be exported until this is fixed)</source>
+        <translation>Вікно реєстрації відкрито, але не вдалося створити токен реєстрації (пакети довіри не можна експортувати, доки це не буде виправлено)</translation>
+    </message>
+    <message>
+        <source>Could not open the enrollment window</source>
+        <translation>Не вдалося відкрити вікно реєстрації</translation>
+    </message>
+    <message>
+        <source>Could not close the enrollment window</source>
+        <translation>Не вдалося закрити вікно реєстрації</translation>
+    </message>
+    <message>
+        <source>Could not change the enrollment policy</source>
+        <translation>Не вдалося змінити політику реєстрації</translation>
+    </message>
+    <message>
+        <source>No further token generation is available.</source>
+        <translation>Наступне покоління токенів недоступне.</translation>
+    </message>
+    <message>
+        <source>Could not revoke the enrollment tokens</source>
+        <translation>Не вдалося відкликати токени реєстрації</translation>
+    </message>
+    <message>
+        <source>The user name &quot;%1&quot; is reserved for the certificates the enrollment server issues itself. Log on with another user account to approve, deny or pre-approve requests.</source>
+        <translation>Ім’я користувача «%1» зарезервовано для сертифікатів, які сервер реєстрації видає сам собі. Увійдіть з іншим обліковим записом, щоб схвалювати, відхиляти або попередньо схвалювати запити.</translation>
+    </message>
+    <message>
+        <source>Could not approve request %1</source>
+        <translation>Не вдалося схвалити запит %1</translation>
+    </message>
+    <message>
+        <source>Could not deny request %1</source>
+        <translation>Не вдалося відхилити запит %1</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Некоректна назва або адреса комп’ютера «%1».</translation>
+    </message>
+    <message>
+        <source>Could not pre-approve %1</source>
+        <translation>Не вдалося попередньо схвалити %1</translation>
+    </message>
+    <message>
+        <source>The alarm names no computer.</source>
+        <translation>У тривозі не вказано жодного комп’ютера.</translation>
+    </message>
+    <message>
+        <source>Could not read the issue log</source>
+        <translation>Не вдалося прочитати журнал видачі</translation>
+    </message>
+    <message>
+        <source>Could not revoke %1</source>
+        <translation>Не вдалося відкликати %1</translation>
+    </message>
+    <message>
+        <source>Invalid serial &quot;%1&quot;.</source>
+        <translation>Некоректний серійний номер «%1».</translation>
+    </message>
+    <message>
+        <source>Could not read the key-theft alarms</source>
+        <translation>Не вдалося прочитати тривоги викрадення ключа</translation>
+    </message>
+    <message>
+        <source>There is no key-theft alarm for the serial %1.</source>
+        <translation>Для серійного номера %1 немає тривоги викрадення ключа.</translation>
+    </message>
+    <message>
+        <source>Could not acknowledge the key-theft alarm</source>
+        <translation>Не вдалося підтвердити тривогу викрадення ключа</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is neither a serial of the issue log nor a computer name or address.</source>
+        <translation>«%1» не є ні серійним номером з журналу видачі, ні назвою або адресою комп’ютера.</translation>
+    </message>
+    <message>
+        <source>No certificate has been issued for %1.</source>
+        <translation>Для %1 не видано жодного сертифіката.</translation>
+    </message>
+    <message>
+        <source>Could not read the revoked certificates</source>
+        <translation>Не вдалося прочитати відкликані сертифікати</translation>
+    </message>
+    <message>
+        <source>Could not remove the superseded certificates of %1 from the issue log</source>
+        <translation>Не вдалося вилучити замінені сертифікати %1 з журналу видачі</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate; restore the CA from its backup</source>
+        <translation>Ключ CA відсутній або не відповідає сертифікату CA; відновіть CA з резервної копії</translation>
+    </message>
+    <message>
+        <source>TLS/CaCertificate is not valid.</source>
+        <translation>TLS/CaCertificate є некоректним.</translation>
+    </message>
+    <message>
+        <source>Could not read the CA certificate</source>
+        <translation>Не вдалося прочитати сертифікат CA</translation>
+    </message>
+    <message>
+        <source>The enrollment address (TLS/Enrollment/Url) is not set or not valid.</source>
+        <translation>Адресу реєстрації (TLS/Enrollment/Url) не встановлено або вона некоректна.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed. Open it first; the bundle is valid while the window is open.</source>
+        <translation>Вікно реєстрації закрито. Спочатку відкрийте його; пакет придатний, доки вікно відкрите.</translation>
+    </message>
+    <message>
+        <source>Could not create the enrollment token</source>
+        <translation>Не вдалося створити токен реєстрації</translation>
+    </message>
+    <message>
+        <source>The trust bundle is not valid.</source>
+        <translation>Пакет довіри є некоректним.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage.</source>
+        <translation>Не вдалося зберегти токен реєстрації у захищеному сховищі секретів.</translation>
+    </message>
+    <message>
+        <source>The enrollment token can&apos;t be saved in the secure secret storage. Please check the log file for details.</source>
+        <translation>Не вдалося зберегти токен реєстрації у захищеному сховищі секретів. Подробиці можна знайти у файлі журналу.</translation>
+    </message>
+    <message>
+        <source>This build of Veyon can&apos;t act as certificate authority: it contains no enrollment server.</source>
+        <translation>Ця збірка Veyon не може бути центром сертифікації: вона не містить сервера реєстрації.</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already.</source>
+        <translation>Цей комп’ютер вже є центром сертифікації.</translation>
+    </message>
+    <message>
+        <source>Could not create the backup</source>
+        <translation>Не вдалося створити резервну копію</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified: %2</source>
+        <translation>Не вдалося перевірити резервну копію %1: %2</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid.</source>
+        <translation>Адреса реєстрації «%1» є некоректною.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority</source>
+        <translation>Не вдалося створити центр сертифікації</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Не вдалося прочитати %1: %2</translation>
+    </message>
+    <message>
+        <source>Could not restore the certificate authority</source>
+        <translation>Не вдалося відновити центр сертифікації</translation>
+    </message>
+    <message>
+        <source>%1 could not be verified as a backup of the certificate authority of this computer (%2). Nothing has been changed.</source>
+        <translation>Не вдалося підтвердити, що %1 є резервною копією центру сертифікації цього комп’ютера (%2). Нічого не змінено.</translation>
+    </message>
+    <message>
+        <source>The configuration has been saved, but could not be applied completely (e.g. the firewall exception of the enrollment server): fix the problem and apply the configuration again in Veyon Configurator.</source>
+        <translation>Налаштування збережено, але не вдалося застосувати повністю (наприклад, виключення брандмауера для сервера реєстрації): усуньте проблему і знову застосуйте налаштування у засобі налаштовування Veyon.</translation>
+    </message>
+    <message>
+        <source>Fix the problem and run &quot;%1&quot; again: it completes the configuration of this certificate authority.</source>
+        <translation>Усуньте проблему і знову виконайте «%1»: це завершить налаштування цього центру сертифікації.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer is being requested by another process (Veyon Service); it will be installed shortly.</source>
+        <translation>Сертифікат цього комп’ютера запитує інший процес (служба Veyon); незабаром його буде встановлено.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>Цей комп’ютер не запитує сертифікат: TLS вимкнено для вхідних з’єднань (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer could not be issued: %1</source>
+        <translation>Не вдалося видати сертифікат цього комп’ютера: %1</translation>
+    </message>
+    <message>
+        <source>The backup %1 could not be verified</source>
+        <translation>Не вдалося перевірити резервну копію %1</translation>
+    </message>
+    <message>
+        <source>The revoked certificates could not be saved in the configuration.</source>
+        <translation>Не вдалося зберегти відкликані сертифікати у налаштуваннях.</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Файл є надто великим.</translation>
+    </message>
+    <message>
+        <source>The file is not a valid JSON document.</source>
+        <translation>Файл не є коректним документом JSON.</translation>
+    </message>
+</context>
+<context>
+    <name>PkiAuthorityPlugin</name>
+    <message>
+        <source>Create, show, back up and restore the certificate authority</source>
+        <translation>Створити, показати, скопіювати до резервної копії і відновити центр сертифікації</translation>
+    </message>
+    <message>
+        <source>Create and import trust bundles</source>
+        <translation>Створити та імпортувати пакети довіри</translation>
+    </message>
+    <message>
+        <source>Open, close and show the enrollment window</source>
+        <translation>Відкрити, закрити і показати вікно реєстрації</translation>
+    </message>
+    <message>
+        <source>Show and set the enrollment policy (Auto, Approve, Closed)</source>
+        <translation>Показати і встановити політику реєстрації (Auto, Approve, Closed)</translation>
+    </message>
+    <message>
+        <source>Revoke all enrollment tokens</source>
+        <translation>Відкликати всі токени реєстрації</translation>
+    </message>
+    <message>
+        <source>List, approve and deny enrollment requests</source>
+        <translation>Вивести список, схвалити і відхилити запити на реєстрацію</translation>
+    </message>
+    <message>
+        <source>List the issued certificates</source>
+        <translation>Вивести список виданих сертифікатів</translation>
+    </message>
+    <message>
+        <source>Pre-approve the next enrollment request of a reinstalled computer</source>
+        <translation>Попередньо схвалити наступний запит на реєстрацію перевстановленого комп’ютера</translation>
+    </message>
+    <message>
+        <source>Revoke a certificate or all certificates of a computer</source>
+        <translation>Відкликати сертифікат або всі сертифікати комп’ютера</translation>
+    </message>
+    <message>
+        <source>Certificate authority</source>
+        <translation>Центр сертифікації</translation>
+    </message>
+    <message>
+        <source>Enrollment requests</source>
+        <translation>Запити на реєстрацію</translation>
+    </message>
+    <message>
+        <source>Issued certificates</source>
+        <translation>Видані сертифікати</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Налаштувати довіру в класі</translation>
+    </message>
+    <message>
+        <source>can&apos;t be read: %1</source>
+        <translation>не вдалося прочитати: %1</translation>
+    </message>
+    <message>
+        <source>this computer (%1)</source>
+        <translation>цей комп’ютер (%1)</translation>
+    </message>
+    <message>
+        <source>CA key</source>
+        <translation>Ключ CA</translation>
+    </message>
+    <message>
+        <source>missing or doesn&apos;t match the CA certificate: restore the CA from its backup</source>
+        <translation>відсутній або не відповідає сертифікату CA: відновіть CA з резервної копії</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Реєстрація</translation>
+    </message>
+    <message>
+        <source>open until %1</source>
+        <translation>відкрито до %1</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>закрито</translation>
+    </message>
+    <message>
+        <source>policy %1</source>
+        <translation>політика %1</translation>
+    </message>
+    <message>
+        <source>Pending requests</source>
+        <translation>Запити, що очікують</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>Резервна копія</translation>
+    </message>
+    <message>
+        <source>no verified backup of the CA key</source>
+        <translation>немає перевіреної резервної копії ключа CA</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Годинник</translation>
+    </message>
+    <message>
+        <source>earlier than the newest issued certificate: no certificates are issued until it is corrected</source>
+        <translation>показує час, раніший за час видачі найновішого сертифіката: сертифікати не видаватимуться, доки його не буде виправлено</translation>
+    </message>
+    <message>
+        <source>Alarm</source>
+        <translation>Тривога</translation>
+    </message>
+    <message numerus="yes">
+        <source>possible key theft (%n alarm(s)): renewal attempted with the key of a replaced certificate</source>
+        <translation>
+            <numerusform>можливе викрадення ключа (%n тривога): спроба поновлення з ключем заміненого сертифіката</numerusform>
+            <numerusform>можливе викрадення ключа (%n тривоги): спроба поновлення з ключем заміненого сертифіката</numerusform>
+            <numerusform>можливе викрадення ключа (%n тривог): спроба поновлення з ключем заміненого сертифіката</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) renewed from different addresses</source>
+        <translation>
+            <numerusform>%n комп’ютер поновлював сертифікат з різних адрес</numerusform>
+            <numerusform>%n комп’ютери поновлювали сертифікат з різних адрес</numerusform>
+            <numerusform>%n комп’ютерів поновлювали сертифікат з різних адрес</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Name check</source>
+        <translation>Перевірка назв</translation>
+    </message>
+    <message>
+        <source>policy Auto accepts mDNS or reverse DNS names, which any device on the local network can answer; use policy Approve</source>
+        <translation>політика Auto приймає назви mDNS або зворотного DNS, на запити щодо яких може відповісти будь-який пристрій у локальній мережі; використовуйте політику Approve</translation>
+    </message>
+    <message>
+        <source>NAME</source>
+        <translation>НАЗВА</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>ФАЙЛ</translation>
+    </message>
+    <message>
+        <source>ORGANIZATION</source>
+        <translation>ОРГАНІЗАЦІЯ</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>ВУЗОЛ</translation>
+    </message>
+    <message>
+        <source>PORT</source>
+        <translation>ПОРТ</translation>
+    </message>
+    <message>
+        <source>SERIAL</source>
+        <translation>СЕРІЙНИЙ НОМЕР</translation>
+    </message>
+    <message>
+        <source>&quot;ca create&quot; makes this computer the certificate authority (CA) of the classroom network. The CA key is written to the encrypted backup file and verified before anything is stored; keep the backup and its passphrase in a safe place, without it all computers have to enroll again when this computer is lost. Afterwards this computer gets its own certificate, TLS/CaCertificate and TLS/Enrollment/Url are set. &quot;ca export-key&quot; writes a further verified backup, &quot;ca import-key&quot; restores a backup on a computer without CA; on a CA whose configuration couldn&apos;t be saved it completes the configuration with a backup of this CA (other backups are refused). &quot;ca show&quot; also lists the key-theft alarms (a renewal with the key of a replaced certificate) and exits with 1 while there are any or the CA key doesn&apos;t match; &quot;ca acknowledge-alarm&quot; removes an alarm once the computer has been checked. The passphrase is read from the terminal (without echo) or from the first line of the passphrase file, which must be accessible by its owner only. Exit codes: 0 success, 1 error, 2 invalid arguments, 3 insufficient privileges, 4 not the CA host.</source>
+        <translation>«ca create» робить цей комп’ютер центром сертифікації (CA) мережі класу. Ключ CA записується до зашифрованого файла резервної копії і перевіряється перед збереженням будь-чого; зберігайте резервну копію і її парольну фразу в безпечному місці, без неї в разі втрати цього комп’ютера всім комп’ютерам доведеться реєструватися повторно. Після цього комп’ютер отримує власний сертифікат, встановлюються TLS/CaCertificate і TLS/Enrollment/Url. «ca export-key» записує ще одну перевірену резервну копію, «ca import-key» відновлює резервну копію на комп’ютері без CA; на CA, налаштування якого не вдалося зберегти, команда завершує налаштування за допомогою резервної копії цього CA (інші резервні копії відхиляються). «ca show» також виводить список тривог викрадення ключа (поновлення з ключем заміненого сертифіката) і завершує роботу з кодом 1, якщо вони є або ключ CA не відповідає; «ca acknowledge-alarm» вилучає тривогу після перевірки комп’ютера. Парольна фраза читається з термінала (без відлуння) або з першого рядка файла парольної фрази, доступ до якого повинен мати лише його власник. Коди виходу: 0 — успіх, 1 — помилка, 2 — некоректні аргументи, 3 — недостатні права, 4 — не вузол CA.</translation>
+    </message>
+    <message>
+        <source>&quot;bundle create&quot; writes the trust bundle for the current enrollment window (default file name %1): the CA certificates, the enrollment address and an enrollment token, which is valid while the window is open. The file is readable by the current user only; it is a secret like a password. --with-modes adds the TLS modes of this computer. &quot;bundle import&quot; shows the CA and asks before applying a bundle to this computer (--yes for unattended use).</source>
+        <translation>«bundle create» записує пакет довіри для поточного вікна реєстрації (типова назва файла %1): сертифікати CA, адресу реєстрації і токен реєстрації, який дійсний, доки вікно відкрите. Файл доступний для читання лише поточному користувачеві; це секрет, як і пароль. --with-modes додає режими TLS цього комп’ютера. «bundle import» показує CA і запитує підтвердження перед застосуванням пакета до цього комп’ютера (--yes для автоматичного використання).</translation>
+    </message>
+    <message>
+        <source>While the enrollment window is open (default 24 hours), computers with a trust bundle can request their certificates.</source>
+        <translation>Доки вікно реєстрації відкрите (типово 24 години), комп’ютери з пакетом довіри можуть запитувати свої сертифікати.</translation>
+    </message>
+    <message>
+        <source>Auto issues certificates to known computers right away, Approve waits for an administrator, Closed refuses all new requests (renewals continue).</source>
+        <translation>Auto одразу видає сертифікати відомим комп’ютерам, Approve очікує на адміністратора, Closed відхиляє всі нові запити (поновлення тривають).</translation>
+    </message>
+    <message>
+        <source>Makes every trust bundle created so far useless for enrollment.</source>
+        <translation>Робить усі досі створені пакети довіри непридатними для реєстрації.</translation>
+    </message>
+    <message>
+        <source>NUMBER</source>
+        <translation>НОМЕР</translation>
+    </message>
+    <message>
+        <source>ADDRESS</source>
+        <translation>АДРЕСА</translation>
+    </message>
+    <message>
+        <source>Names claimed by unknown computers are unverified: compare the key fingerprint with the one shown on the computer before approving. --dns and --ip replace the names of the certificate (repeatable).</source>
+        <translation>Назви, заявлені невідомими комп’ютерами, не перевірено: перед схваленням порівняйте відбиток ключа з тим, що показано на комп’ютері. --dns і --ip замінюють назви в сертифікаті (можна повторювати).</translation>
+    </message>
+    <message>
+        <source>&quot;compact&quot; removes the superseded certificates of a computer (name or address) from the issue log, e.g. after many renewals filled it. They can&apos;t be revoked through the issue log any more: --revoke-unexpired adds those that are still valid to TLS/RevokedSerials.</source>
+        <translation>«compact» вилучає замінені сертифікати комп’ютера (назва або адреса) з журналу видачі, наприклад, якщо його переповнили численні поновлення. Після цього їх не можна буде відкликати через журнал видачі: --revoke-unexpired додає ще чинні з них до TLS/RevokedSerials.</translation>
+    </message>
+    <message>
+        <source>Issues the next certificate request for this name within 24 hours without approval, e.g. after reinstalling the computer.</source>
+        <translation>Виконує наступний запит сертифіката для цієї назви протягом 24 годин без схвалення, наприклад, після перевстановлення комп’ютера.</translation>
+    </message>
+    <message>
+        <source>Revokes a certificate (serial of the issue log) or all certificates of a computer and adds them to TLS/RevokedSerials. Distribute the configuration afterwards.</source>
+        <translation>Відкликає сертифікат (серійний номер з журналу видачі) або всі сертифікати комп’ютера і додає їх до TLS/RevokedSerials. Після цього поширте налаштування.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Будь ласка, вкажіть команду, для якої слід показати довідку.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is closed.</source>
+        <translation>Вікно реєстрації закрито.</translation>
+    </message>
+    <message>
+        <source>The enrollment window can be opened for %1 to %2 hours.</source>
+        <translation>Вікно реєстрації можна відкрити на період від %1 до %2 годин.</translation>
+    </message>
+    <message>
+        <source>The enrollment window is open until %1.</source>
+        <translation>Вікно реєстрації відкрито до %1.</translation>
+    </message>
+    <message>
+        <source>Trust bundles exported earlier are no longer valid for enrollment: create a new one (veyon-cli tls bundle create).</source>
+        <translation>Раніше експортовані пакети довіри більше не придатні для реєстрації: створіть новий (veyon-cli tls bundle create).</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto, Approve or Closed.</source>
+        <translation>Некоректна політика «%1»: використовуйте Auto, Approve або Closed.</translation>
+    </message>
+    <message>
+        <source>All trust bundles created so far are no longer valid for enrollment. Create a new bundle for computers which still have to enroll.</source>
+        <translation>Усі досі створені пакети довіри більше не придатні для реєстрації. Створіть новий пакет для комп’ютерів, які ще мають зареєструватися.</translation>
+    </message>
+    <message>
+        <source>Invalid state &quot;%1&quot;: use issued, superseded or revoked.</source>
+        <translation>Некоректний стан «%1»: використовуйте issued, superseded або revoked.</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Серійний номер</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Назви</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Чинний до</translation>
+    </message>
+    <message>
+        <source>Issued</source>
+        <translation>Видано</translation>
+    </message>
+    <message>
+        <source>Approver</source>
+        <translation>Схвалив</translation>
+    </message>
+    <message>
+        <source>Name source</source>
+        <translation>Джерело назви</translation>
+    </message>
+    <message>
+        <source>Source address</source>
+        <translation>Адреса джерела</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Відбиток ключа</translation>
+    </message>
+    <message>
+        <source>The next certificate request of %1 within 24 hours is issued without approval.</source>
+        <translation>Наступний запит сертифіката %1 протягом 24 годин буде виконано без схвалення.</translation>
+    </message>
+    <message>
+        <source>The certificates were revoked already.</source>
+        <translation>Сертифікати вже відкликано.</translation>
+    </message>
+    <message>
+        <source>Option %1 requires a value.</source>
+        <translation>Параметр %1 потребує значення.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Невідомий параметр %1</translation>
+    </message>
+    <message>
+        <source>--name and --backup are required: the CA is created only with a verified backup of its key.</source>
+        <translation>--name і --backup є обов’язковими: CA створюється лише з перевіреною резервною копією його ключа.</translation>
+    </message>
+    <message>
+        <source>Invalid policy &quot;%1&quot;: use Auto or Approve.</source>
+        <translation>Некоректна політика «%1»: використовуйте Auto або Approve.</translation>
+    </message>
+    <message>
+        <source>The enrollment address &quot;%1&quot; is not valid; use --url https://&lt;host&gt;:&lt;port&gt;.</source>
+        <translation>Адреса реєстрації «%1» є некоректною; використовуйте --url https://&lt;вузол&gt;:&lt;порт&gt;.</translation>
+    </message>
+    <message>
+        <source>The configuration of the existing certificate authority has been completed; no new certificate authority and no backup were created.</source>
+        <translation>Налаштування наявного центру сертифікації завершено; новий центр сертифікації і резервну копію не створено.</translation>
+    </message>
+    <message>
+        <source>Could not create the certificate authority: %1</source>
+        <translation>Не вдалося створити центр сертифікації: %1</translation>
+    </message>
+    <message>
+        <source>Writing and verifying the backup %1 …</source>
+        <translation>Записуємо і перевіряємо резервну копію %1 …</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been created, but the configuration could not be saved: %1</source>
+        <translation>Центр сертифікації створено, але не вдалося зберегти налаштування: %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority created: %1</source>
+        <translation>Створено центр сертифікації: %1</translation>
+    </message>
+    <message>
+        <source>Key fingerprint (SHA-256): %1</source>
+        <translation>Відбиток ключа (SHA-256): %1</translation>
+    </message>
+    <message>
+        <source>Enrollment address: %1</source>
+        <translation>Адреса реєстрації: %1</translation>
+    </message>
+    <message>
+        <source>Next steps: open the enrollment window (&quot;veyon-cli tls enrollment open&quot;), create the trust bundle (&quot;veyon-cli tls bundle create&quot;) and import it on all computers.</source>
+        <translation>Наступні кроки: відкрийте вікно реєстрації («veyon-cli tls enrollment open»), створіть пакет довіри («veyon-cli tls bundle create») та імпортуйте його на всіх комп’ютерах.</translation>
+    </message>
+    <message>
+        <source>TLS is disabled for incoming connections (TLS/ServerMode): this computer gets its certificate when it is enabled.</source>
+        <translation>TLS вимкнено для вхідних з’єднань (TLS/ServerMode): цей комп’ютер отримає свій сертифікат, коли TLS буде увімкнено.</translation>
+    </message>
+    <message>
+        <source>The Veyon Service of this computer retries it within a minute.</source>
+        <translation>Служба Veyon цього комп’ютера повторить спробу протягом хвилини.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate has been issued.</source>
+        <translation>Сертифікат цього комп’ютера видано.</translation>
+    </message>
+    <message>
+        <source>Subject: %1</source>
+        <translation>Суб’єкт: %1</translation>
+    </message>
+    <message>
+        <source>Valid until: %1</source>
+        <translation>Чинний до: %1</translation>
+    </message>
+    <message>
+        <source>The CA key is missing or doesn&apos;t match the CA certificate (%1). Restore the CA from its backup.</source>
+        <translation>Ключ CA відсутній або не відповідає сертифікату CA (%1). Відновіть CA з резервної копії.</translation>
+    </message>
+    <message>
+        <source>Backup verified: %1</source>
+        <translation>Резервну копію перевірено: %1</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>ніколи</translation>
+    </message>
+    <message>
+        <source>The issue log is incomplete since %1 (restored without issue log).</source>
+        <translation>Журнал видачі неповний з %1 (відновлено без журналу видачі).</translation>
+    </message>
+    <message>
+        <source>Commands: %1.</source>
+        <translation>Команди: %1.</translation>
+    </message>
+    <message>
+        <source>The key-theft alarm has been acknowledged. A further renewal with this key raises it again.</source>
+        <translation>Тривогу викрадення ключа підтверджено. Подальше поновлення з цим ключем знову спричинить її.</translation>
+    </message>
+    <message>
+        <source>The backup %1 has been written and verified.</source>
+        <translation>Резервну копію %1 записано і перевірено.</translation>
+    </message>
+    <message>
+        <source>Could not read %1.</source>
+        <translation>Не вдалося прочитати %1.</translation>
+    </message>
+    <message>
+        <source>The configuration of the restored certificate authority has been completed; nothing was imported.</source>
+        <translation>Налаштування відновленого центру сертифікації завершено; нічого не імпортовано.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been restored: %1</source>
+        <translation>Центр сертифікації відновлено: %1</translation>
+    </message>
+    <message>
+        <source>The backup contains no issue log: renewals of earlier certificates need approval.</source>
+        <translation>Резервна копія не містить журналу видачі: поновлення раніше виданих сертифікатів потребуватимуть схвалення.</translation>
+    </message>
+    <message>
+        <source>The configuration could not be saved: %1</source>
+        <translation>Не вдалося зберегти налаштування: %1</translation>
+    </message>
+    <message>
+        <source>If this computer has a new name or address, change the enrollment address (TLS/Enrollment/Url) and distribute a new trust bundle.</source>
+        <translation>Якщо цей комп’ютер має нову назву або адресу, змініть адресу реєстрації (TLS/Enrollment/Url) і поширте новий пакет довіри.</translation>
+    </message>
+    <message>
+        <source>The trust bundle %1 has been written. It is valid for enrollment until %2.</source>
+        <translation>Пакет довіри %1 записано. Він придатний для реєстрації до %2.</translation>
+    </message>
+    <message>
+        <source>Import it on all computers (&quot;veyon-cli tls bundle import&quot;, the configurator or the installer). Treat it like a password.</source>
+        <translation>Імпортуйте його на всіх комп’ютерах («veyon-cli tls bundle import», засіб налаштовування або засіб встановлення). Поводьтеся з ним, як з паролем.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Не вдалося прочитати %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 is not a valid trust bundle.</source>
+        <translation>%1 не є коректним пакетом довіри.</translation>
+    </message>
+    <message>
+        <source>Certificate authority:</source>
+        <translation>Центр сертифікації:</translation>
+    </message>
+    <message>
+        <source>%1: %2 (less secure than the current setting)</source>
+        <translation>%1: %2 (менш безпечно, ніж поточне значення)</translation>
+    </message>
+    <message>
+        <source>Trust this certificate authority? [y/N] </source>
+        <translation>Довіряти цьому центру сертифікації? [y/N] </translation>
+    </message>
+    <message>
+        <source>Confirm with --yes when not running on a terminal.</source>
+        <translation>Підтвердьте за допомогою --yes, якщо програму запущено не в терміналі.</translation>
+    </message>
+    <message>
+        <source>Not imported.</source>
+        <translation>Не імпортовано.</translation>
+    </message>
+    <message>
+        <source>The trust bundle has been imported.</source>
+        <translation>Пакет довіри імпортовано.</translation>
+    </message>
+    <message>
+        <source>Enrollment window: open until %1</source>
+        <translation>Вікно реєстрації: відкрито до %1</translation>
+    </message>
+    <message>
+        <source>Enrollment window: closed</source>
+        <translation>Вікно реєстрації: закрито</translation>
+    </message>
+    <message>
+        <source>Policy: %1</source>
+        <translation>Політика: %1</translation>
+    </message>
+    <message>
+        <source>Pending requests: %1</source>
+        <translation>Запити, що очікують: %1</translation>
+    </message>
+    <message>
+        <source>The clock of this computer is earlier than the newest issued certificate: no certificates are issued until it is corrected.</source>
+        <translation>Годинник цього комп’ютера показує час, раніший за час видачі найновішого сертифіката: сертифікати не видаватимуться, доки його не буде виправлено.</translation>
+    </message>
+    <message>
+        <source>known</source>
+        <translation>відомий</translation>
+    </message>
+    <message>
+        <source>unverified</source>
+        <translation>не перевірено</translation>
+    </message>
+    <message>
+        <source>There are no enrollment requests.</source>
+        <translation>Немає запитів на реєстрацію.</translation>
+    </message>
+    <message>
+        <source>There are no pending enrollment requests.</source>
+        <translation>Немає запитів на реєстрацію, що очікують.</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Номер</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Вид</translation>
+    </message>
+    <message>
+        <source>Identity</source>
+        <translation>Ідентифікація</translation>
+    </message>
+    <message>
+        <source>Claimed name</source>
+        <translation>Заявлена назва</translation>
+    </message>
+    <message>
+        <source>Certificate names</source>
+        <translation>Назви в сертифікаті</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <translation>Вік</translation>
+    </message>
+    <message>
+        <source>Invalid request number &quot;%1&quot;.</source>
+        <translation>Некоректний номер запиту «%1».</translation>
+    </message>
+    <message>
+        <source>Invalid IP address &quot;%1&quot;.</source>
+        <translation>Некоректна IP-адреса «%1».</translation>
+    </message>
+    <message>
+        <source>Request %1 has been approved; the computer gets its certificate with its next attempt.</source>
+        <translation>Запит %1 схвалено; комп’ютер отримає свій сертифікат під час наступної спроби.</translation>
+    </message>
+    <message>
+        <source>an unknown computer</source>
+        <translation>невідомий комп’ютер</translation>
+    </message>
+    <message>
+        <source>unknown address</source>
+        <translation>невідома адреса</translation>
+    </message>
+    <message numerus="yes">
+        <source>Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has a copy of the key of this computer, unless the computer lost the answer of a renewal.</source>
+        <translation>
+            <numerusform>Можливе викрадення ключа: спробу поновлення сертифіката для %1 було здійснено з ключем заміненого сертифіката %2 (з %3, перша %4, остання %5, принаймні %n спроба). Імовірно, хтось інший має копію ключа цього комп’ютера, якщо тільки комп’ютер не втратив відповідь на запит поновлення.</numerusform>
+            <numerusform>Можливе викрадення ключа: спробу поновлення сертифіката для %1 було здійснено з ключем заміненого сертифіката %2 (з %3, перша %4, остання %5, принаймні %n спроби). Імовірно, хтось інший має копію ключа цього комп’ютера, якщо тільки комп’ютер не втратив відповідь на запит поновлення.</numerusform>
+            <numerusform>Можливе викрадення ключа: спробу поновлення сертифіката для %1 було здійснено з ключем заміненого сертифіката %2 (з %3, перша %4, остання %5, принаймні %n спроб). Імовірно, хтось інший має копію ключа цього комп’ютера, якщо тільки комп’ютер не втратив відповідь на запит поновлення.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its certificates and reset the host so it enrolls with a new key.</source>
+        <translation>Перевірте комп’ютер, потім відкличте його сертифікати і скиньте вузол, щоб він зареєструвався з новим ключем.</translation>
+    </message>
+    <message>
+        <source>Check the computer, then revoke its current certificate %1 and reset the host so it enrolls with a new key.</source>
+        <translation>Перевірте комп’ютер, потім відкличте його поточний сертифікат %1 і скиньте вузол, щоб він зареєструвався з новим ключем.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation>
+            <numerusform>%n хвилина</numerusform>
+            <numerusform>%n хвилини</numerusform>
+            <numerusform>%n хвилин</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s)</source>
+        <translation>
+            <numerusform>%n година</numerusform>
+            <numerusform>%n години</numerusform>
+            <numerusform>%n годин</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n день</numerusform>
+            <numerusform>%n дні</numerusform>
+            <numerusform>%n днів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Auto (known computers get their certificates right away)</source>
+        <translation>Auto (відомі комп’ютери одразу отримують свої сертифікати)</translation>
+    </message>
+    <message>
+        <source>Approve (every request waits for an administrator)</source>
+        <translation>Approve (кожен запит очікує на адміністратора)</translation>
+    </message>
+    <message>
+        <source>Closed (no new certificates, renewals continue)</source>
+        <translation>Closed (нових сертифікатів немає, поновлення тривають)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log. Add these serial numbers to TLS/RevokedSerials by hand (page Connection security): %1</source>
+        <translation>
+            <numerusform>З журналу видачі вилучено %n замінений сертифікат. Додайте ці серійні номери до TLS/RevokedSerials вручну (сторінка «Захист з’єднання»): %1</numerusform>
+            <numerusform>З журналу видачі вилучено %n замінені сертифікати. Додайте ці серійні номери до TLS/RevokedSerials вручну (сторінка «Захист з’єднання»): %1</numerusform>
+            <numerusform>З журналу видачі вилучено %n замінених сертифікатів. Додайте ці серійні номери до TLS/RevokedSerials вручну (сторінка «Захист з’єднання»): %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Removed %n superseded certificate(s) from the issue log.</source>
+        <translation>
+            <numerusform>З журналу видачі вилучено %n замінений сертифікат.</numerusform>
+            <numerusform>З журналу видачі вилучено %n замінені сертифікати.</numerusform>
+            <numerusform>З журналу видачі вилучено %n замінених сертифікатів.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These removed certificates are still valid: %1. If their keys may be in other hands, add them to TLS/RevokedSerials on the page Connection security (they are no longer in the issue log, so --revoke-unexpired can&apos;t do it any more) or revoke the computer.</source>
+        <translation>Ці вилучені сертифікати ще чинні: %1. Якщо їхні ключі можуть бути в чужих руках, додайте їх до TLS/RevokedSerials на сторінці «Захист з’єднання» (їх більше немає в журналі видачі, тому --revoke-unexpired вже не може цього зробити) або відкличте комп’ютер.</translation>
+    </message>
+    <message>
+        <source>TLS/PinnedFingerprints has pins for these names: %1. Revocation doesn&apos;t affect a pin of a self-signed key: remove or replace these pins (veyon-cli tls pins remove &lt;NAME&gt;) and distribute the configuration.</source>
+        <translation>TLS/PinnedFingerprints містить закріплення для цих назв: %1. Відкликання не впливає на закріплення самопідписаного ключа: вилучіть або замініть ці закріплення (veyon-cli tls pins remove &lt;НАЗВА&gt;) і поширте налаштування.</translation>
+    </message>
+    <message>
+        <source>Revoked: %1</source>
+        <translation>Відкликано: %1</translation>
+    </message>
+    <message>
+        <source>TLS/RevokedSerials has been updated. Distribute the configuration to all computers (e.g. export and import it, or GPO), so that they reject the revoked certificates.</source>
+        <translation>TLS/RevokedSerials оновлено. Поширте налаштування на всі комп’ютери (наприклад, експортуйте та імпортуйте їх або скористайтеся GPO), щоб вони відхиляли відкликані сертифікати.</translation>
+    </message>
+    <message>
+        <source>Certificate authority for TLS connection security</source>
+        <translation>Центр сертифікації для захисту з’єднань TLS</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Команди для захисту з’єднань TLS</translation>
+    </message>
+</context>
+<context>
+    <name>PkiPlugin</name>
+    <message>
+        <source>Collect, list and remove pinned server keys (TLS/PinnedFingerprints)</source>
+        <translation>Зібрати, вивести список і вилучити закріплені ключі серверів (TLS/PinnedFingerprints)</translation>
+    </message>
+    <message>
+        <source>Request this computer&apos;s certificate from the enrollment server now</source>
+        <translation>Запросити сертифікат цього комп’ютера у сервера реєстрації зараз</translation>
+    </message>
+    <message>
+        <source>Show the certificates of a file</source>
+        <translation>Показати сертифікати з файла</translation>
+    </message>
+    <message>
+        <source>Print the key fingerprint (pin) of a certificate file</source>
+        <translation>Вивести відбиток ключа (закріплення) файла сертифіката</translation>
+    </message>
+    <message>
+        <source>Check the connection security of this computer</source>
+        <translation>Перевірити захист з’єднань цього комп’ютера</translation>
+    </message>
+    <message>
+        <source>Writing the configuration requires administrator privileges.</source>
+        <translation>Для запису налаштувань потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>Requests this computer&apos;s certificate from the enrollment server (TLS/Enrollment/Url) now instead of waiting for the Veyon Service; on the certificate authority it is issued directly. Exit codes: 0 certificate installed or request waiting for approval, 1 error (e.g. denied, enrollment window closed, invalid token), 3 insufficient privileges, 5 enrollment server not reachable.</source>
+        <translation>Запитує сертифікат цього комп’ютера у сервера реєстрації (TLS/Enrollment/Url) зараз, не очікуючи на службу Veyon; у центрі сертифікації він видається безпосередньо. Коди виходу: 0 — сертифікат встановлено або запит очікує на схвалення, 1 — помилка (наприклад, відхилено, вікно реєстрації закрито, некоректний токен), 3 — недостатні права, 5 — сервер реєстрації недоступний.</translation>
+    </message>
+    <message>
+        <source>FILE</source>
+        <translation>ФАЙЛ</translation>
+    </message>
+    <message>
+        <source>Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of each certificate in a PEM or DER file.</source>
+        <translation>Показує суб’єкт, видавця, серійний номер, строк дії, назви, розширене використання ключа і відбиток ключа кожного сертифіката у файлі PEM або DER.</translation>
+    </message>
+    <message>
+        <source>Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER file, in the format of TLS/PinnedFingerprints.</source>
+        <translation>Виводить відбиток ключа (SHA-256 відкритого ключа) першого сертифіката у файлі PEM або DER у форматі TLS/PinnedFingerprints.</translation>
+    </message>
+    <message>
+        <source>Checks this computer&apos;s certificate, the TLS settings, the trust anchors and whether the own Veyon Server uses this computer&apos;s certificate. Without administrator privileges the host key can&apos;t be checked. Exit codes: 0 no errors (warnings possible), 1 errors.</source>
+        <translation>Перевіряє сертифікат цього комп’ютера, параметри TLS, якорі довіри і те, чи використовує власний сервер Veyon сертифікат цього комп’ютера. Без прав адміністратора ключ вузла перевірити не можна. Коди виходу: 0 — немає помилок (можливі попередження), 1 — помилки.</translation>
+    </message>
+    <message>
+        <source>Please specify the command to display help for.</source>
+        <translation>Будь ласка, вкажіть команду, для якої слід показати довідку.</translation>
+    </message>
+    <message>
+        <source>HOST</source>
+        <translation>ВУЗОЛ</translation>
+    </message>
+    <message>
+        <source>LOCATION</source>
+        <translation>МІСЦЕ</translation>
+    </message>
+    <message>
+        <source>FINGERPRINT</source>
+        <translation>ВІДБИТОК</translation>
+    </message>
+    <message>
+        <source>&quot;pins collect&quot; connects to the given computers (host names, addresses or locations of the configured directory) with TLS and shows the key of each computer&apos;s certificate and how it relates to TLS/PinnedFingerprints. Pins are written only with --accept-new (computers without pin) and/or --accept-changed (computers whose key differs from their pin). --accept-changed replaces a pin only if the key was reviewed beforehand and given with --expect, e.g. --expect pc01=sha256:… from an earlier run; --expect also applies to new pins, and nothing is written if a key differs from its expectation. Collect pins at a trusted moment, e.g. right after imaging: whoever answers now is trusted afterwards. Computers sharing a name or a key are reported as conflict and never pinned. &quot;pins list&quot; shows the configured pins, &quot;pins remove&quot; removes all pins of a computer (this revokes its key), &quot;pins remove --invalid&quot; removes the entries that can&apos;t be parsed. Computers without TLS (Veyon 4.11, or TLS disabled on them) are listed as &quot;no TLS&quot;; Veyon Master doesn&apos;t connect to them unless TLS/ClientMode is &quot;Disabled&quot;. Computers without host key answer with a temporary key, which is never pinned. Exit codes: 0 success, 1 error (also if a computer an --accept-* option applies to was not pinned, e.g. without --expect or because of a conflict), 2 invalid arguments, 3 insufficient privileges, 5 no computer reachable. Computers that can&apos;t be reached while others can don&apos;t change the exit code; they are listed as unreachable.</source>
+        <translation>«pins collect» з’єднується з вказаними комп’ютерами (назви вузлів, адреси або місця налаштованого каталогу) через TLS і показує ключ сертифіката кожного комп’ютера та його відношення до TLS/PinnedFingerprints. Закріплення записуються лише з --accept-new (комп’ютери без закріплення) і/або --accept-changed (комп’ютери, ключ яких відрізняється від закріплення). --accept-changed замінює закріплення, лише якщо ключ було попередньо перевірено і вказано за допомогою --expect, наприклад, --expect pc01=sha256:… з попереднього запуску; --expect також стосується нових закріплень, і нічого не буде записано, якщо ключ відрізняється від очікуваного. Збирайте закріплення в момент, коли їм можна довіряти, наприклад, одразу після розгортання образу: той, хто відповідає зараз, вважатиметься довіреним і надалі. Комп’ютери зі спільною назвою або ключем позначаються як «conflict» (конфлікт) і ніколи не закріплюються. «pins list» показує налаштовані закріплення, «pins remove» вилучає всі закріплення комп’ютера (це відкликає його ключ), «pins remove --invalid» вилучає записи, які не вдається обробити. Комп’ютери без TLS (Veyon 4.11 або TLS на них вимкнено) позначаються як «no TLS»; Veyon Master не з’єднується з ними, якщо TLS/ClientMode не має значення «Disabled». Комп’ютери без ключа вузла відповідають тимчасовим ключем, який ніколи не закріплюється. Коди виходу: 0 — успіх, 1 — помилка (також якщо комп’ютер, до якого застосовується параметр --accept-*, не було закріплено, наприклад, без --expect або через конфлікт), 2 — некоректні аргументи, 3 — недостатні права, 5 — жоден комп’ютер не доступний. Недоступні комп’ютери, коли інші доступні, не змінюють код виходу; їх позначено як «unreachable» (недоступні).</translation>
+    </message>
+    <message>
+        <source>Show the keys of all computers of a location</source>
+        <translation>Показати ключі всіх комп’ютерів місця</translation>
+    </message>
+    <message>
+        <source>Pin all new computers</source>
+        <translation>Закріпити всі нові комп’ютери</translation>
+    </message>
+    <message>
+        <source>Accept the reviewed new key of a reinstalled computer</source>
+        <translation>Прийняти перевірений новий ключ перевстановленого комп’ютера</translation>
+    </message>
+    <message>
+        <source>Remove the pin of a computer</source>
+        <translation>Вилучити закріплення комп’ютера</translation>
+    </message>
+    <message>
+        <source>Invalid expected key &quot;%1&quot;: use &lt;host&gt;=sha256:&lt;64 hex digits&gt;.</source>
+        <translation>Некоректний очікуваний ключ «%1»: використовуйте &lt;вузол&gt;=sha256:&lt;64 шістнадцяткові цифри&gt;.</translation>
+    </message>
+    <message>
+        <source>Different keys expected for %1.</source>
+        <translation>Для %1 очікуються різні ключі.</translation>
+    </message>
+    <message>
+        <source>Unknown option %1</source>
+        <translation>Невідомий параметр %1</translation>
+    </message>
+    <message>
+        <source>No computers found.</source>
+        <translation>Комп’ютерів не знайдено.</translation>
+    </message>
+    <message>
+        <source>No computer could be reached.</source>
+        <translation>Не вдалося зв’язатися з жодним комп’ютером.</translation>
+    </message>
+    <message>
+        <source>The key of %1 (%2) is not the expected one.</source>
+        <translation>Ключ %1 (%2) не є очікуваним.</translation>
+    </message>
+    <message>
+        <source>A key is expected for %1, but the computer is not among the given ones.</source>
+        <translation>Для %1 очікується ключ, але цього комп’ютера немає серед вказаних.</translation>
+    </message>
+    <message>
+        <source>No key of %1 was collected.</source>
+        <translation>Ключ %1 не зібрано.</translation>
+    </message>
+    <message>
+        <source>No pins written.</source>
+        <translation>Закріплення не записано.</translation>
+    </message>
+    <message>
+        <source>Not replacing the pin of %1: review the new key and confirm it with --expect %2.</source>
+        <translation>Закріплення %1 не замінюється: перевірте новий ключ і підтвердьте його за допомогою --expect %2.</translation>
+    </message>
+    <message>
+        <source>No pins written: confirm with --accept-new and/or --accept-changed.</source>
+        <translation>Закріплення не записано: підтвердьте за допомогою --accept-new і/або --accept-changed.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) not pinned although requested, see above.</source>
+        <translation>
+            <numerusform>%n комп’ютер не закріплено, хоча це було запитано, див. вище.</numerusform>
+            <numerusform>%n комп’ютери не закріплено, хоча це було запитано, див. вище.</numerusform>
+            <numerusform>%n комп’ютерів не закріплено, хоча це було запитано, див. вище.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No pins to write.</source>
+        <translation>Немає закріплень для запису.</translation>
+    </message>
+    <message>
+        <source>would pin %1</source>
+        <translation>було б закріплено %1</translation>
+    </message>
+    <message>
+        <source>pinning %1</source>
+        <translation>закріплюємо %1</translation>
+    </message>
+    <message>
+        <source>Invalid computer name or address &quot;%1&quot;.</source>
+        <translation>Некоректна назва або адреса комп’ютера «%1».</translation>
+    </message>
+    <message>
+        <source>There are no invalid pin entries.</source>
+        <translation>Немає некоректних записів закріплень.</translation>
+    </message>
+    <message>
+        <source>There is no pin for %1.</source>
+        <translation>Для %1 немає закріплення.</translation>
+    </message>
+    <message>
+        <source>removing %1</source>
+        <translation>вилучаємо %1</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Комп’ютер</translation>
+    </message>
+    <message>
+        <source>Directory name</source>
+        <translation>Назва в каталозі</translation>
+    </message>
+    <message>
+        <source>Pin name</source>
+        <translation>Назва закріплення</translation>
+    </message>
+    <message>
+        <source>Key fingerprint</source>
+        <translation>Відбиток ключа</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Сертифікат</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Подробиці</translation>
+    </message>
+    <message>
+        <source>Requesting this computer&apos;s certificate requires administrator privileges.</source>
+        <translation>Для запиту сертифіката цього комп’ютера потрібні права адміністратора.</translation>
+    </message>
+    <message>
+        <source>This computer doesn&apos;t request a certificate: no enrollment address (TLS/Enrollment/Url) is configured or TLS is disabled for incoming connections (TLS/ServerMode).</source>
+        <translation>Цей комп’ютер не запитує сертифікат: не налаштовано адресу реєстрації (TLS/Enrollment/Url) або TLS вимкнено для вхідних з’єднань (TLS/ServerMode).</translation>
+    </message>
+    <message>
+        <source>State: %1</source>
+        <translation>Стан: %1</translation>
+    </message>
+    <message>
+        <source>Result: %1</source>
+        <translation>Результат: %1</translation>
+    </message>
+    <message>
+        <source>The installed certificate belongs to another computer (cloned or renamed). This computer requests a new one with a new key.</source>
+        <translation>Встановлений сертифікат належить іншому комп’ютеру (клонованому або перейменованому). Цей комп’ютер запитує новий з новим ключем.</translation>
+    </message>
+    <message>
+        <source>The request %1… waits for approval on the certificate authority.</source>
+        <translation>Запит %1… очікує на схвалення у центрі сертифікації.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s certificate is installed.</source>
+        <translation>Сертифікат цього комп’ютера встановлено.</translation>
+    </message>
+    <message>
+        <source>The enrollment server %1 is not reachable.</source>
+        <translation>Сервер реєстрації %1 недоступний.</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Не вдалося прочитати %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 is too large.</source>
+        <translation>%1 є надто великим.</translation>
+    </message>
+    <message>
+        <source>%1 contains no valid certificate (PEM or DER).</source>
+        <translation>%1 не містить коректного сертифіката (PEM або DER).</translation>
+    </message>
+    <message>
+        <source>certificate authority</source>
+        <translation>центр сертифікації</translation>
+    </message>
+    <message>
+        <source>self-signed</source>
+        <translation>самопідписаний</translation>
+    </message>
+    <message>
+        <source>Certificate %1 of %2</source>
+        <translation>Сертифікат %1 з %2</translation>
+    </message>
+    <message>
+        <source>Subject:</source>
+        <translation>Суб’єкт:</translation>
+    </message>
+    <message>
+        <source>Issuer:</source>
+        <translation>Видавець:</translation>
+    </message>
+    <message>
+        <source>Serial:</source>
+        <translation>Серійний номер:</translation>
+    </message>
+    <message>
+        <source>Valid:</source>
+        <translation>Чинний:</translation>
+    </message>
+    <message>
+        <source>Names:</source>
+        <translation>Назви:</translation>
+    </message>
+    <message>
+        <source>Extended key usage:</source>
+        <translation>Розширене використання ключа:</translation>
+    </message>
+    <message>
+        <source>Key fingerprint:</source>
+        <translation>Відбиток ключа:</translation>
+    </message>
+    <message>
+        <source>Kind:</source>
+        <translation>Вид:</translation>
+    </message>
+    <message>
+        <source>Enrollment: %1</source>
+        <translation>Реєстрація: %1</translation>
+    </message>
+    <message>
+        <source>Connection security (TLS) settings and commands</source>
+        <translation>Параметри і команди захисту з’єднань (TLS)</translation>
+    </message>
+    <message>
+        <source>Commands for TLS connection security</source>
+        <translation>Команди для захисту з’єднань TLS</translation>
     </message>
 </context>
 <context>
@@ -3762,6 +7204,10 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Show table with details of all installed plugins</source>
         <translation>Показати таблицю із подробицями щодо усіх встановлених додатків</translation>
+    </message>
+    <message>
+        <source>Revert changes of the system state made by plugins at runtime (e.g. before uninstalling)</source>
+        <translation>Скасувати зміни стану системи, внесені додатками під час роботи (наприклад, перед вилученням програми)</translation>
     </message>
     <message>
         <source>Name</source>
@@ -3778,6 +7224,14 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>UID</source>
         <translation>UID</translation>
+    </message>
+    <message>
+        <source>Reverted runtime state of plugin &quot;%1&quot;</source>
+        <translation>Скасовано зміни стану роботи додатка «%1»</translation>
+    </message>
+    <message>
+        <source>Failed to revert runtime state of plugin &quot;%1&quot;</source>
+        <translation>Не вдалося скасувати зміни стану роботи додатка «%1»</translation>
     </message>
     <message>
         <source>Plugin-related CLI operations</source>
@@ -3899,7 +7353,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Please specify a timeout for powering down the selected computers:</source>
-        <translation>Будь ласка, вкажіть час очікування на вимикання вибраного комп&apos;ютера.</translation>
+        <translation>Будь ласка, вкажіть час очікування на вимикання вибраних комп’ютерів:</translation>
     </message>
     <message>
         <source>minutes</source>
@@ -4040,6 +7494,25 @@ Please save your work and close all programs.</source>
     </message>
 </context>
 <context>
+    <name>RemoteObjectDirectory</name>
+    <message>
+        <source>Connecting to directory service…</source>
+        <translation>З’єднуємося зі службою каталогу…</translation>
+    </message>
+    <message>
+        <source>invalid reply</source>
+        <translation>некоректна відповідь</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>невідома помилка</translation>
+    </message>
+    <message>
+        <source>Directory not available: %1</source>
+        <translation>Каталог недоступний: %1</translation>
+    </message>
+</context>
+<context>
     <name>ScreenLockFeaturePlugin</name>
     <message>
         <source>Lock</source>
@@ -4116,7 +7589,7 @@ Please save your work and close all programs.</source>
     <name>ScreenshotManagementPanel</name>
     <message>
         <source>All screenshots taken by you are listed here. You can take screenshots by clicking the &quot;Screenshot&quot; item in the context menu of a computer. The screenshots can be managed using the buttons below.</source>
-        <translation>Тут наведено список усіх зроблених вами знімків вікон. Ви моете створювати знімки вікон, вибираючи пункт «Знімок вікна» у меню запису комп’ютера. Керувати знімками вікон можна за допомогою розташованих нижче кнопок.</translation>
+        <translation>Тут наведено список усіх зроблених вами знімків вікон. Ви можете створювати знімки вікон, вибираючи пункт «Знімок вікна» у меню запису комп’ютера. Керувати знімками вікон можна за допомогою розташованих нижче кнопок.</translation>
     </message>
     <message>
         <source>User:</source>
@@ -4152,6 +7625,120 @@ Please save your work and close all programs.</source>
     </message>
 </context>
 <context>
+    <name>SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Змінити…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Вилучити</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>не встановлено</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>збережено безпечно</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>застаріле значення, буде перенесено</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>потрібні права адміністратора</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>збережено, але недоступне для читання</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>недоступно</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Змінити секрет</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Значення не збігаються.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Нове значення:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Підтвердження:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Вилучити секрет</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Ви справді хочете вилучити збережений секрет? Його буде вилучено під час застосування налаштувань.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>змінено, буде безпечно збережено під час застосування</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>буде вилучено під час застосування</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Потрібні права адміністратора</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Цей секретний параметр не зареєстровано з його секретним ключем. Подробиці можна знайти у файлі журналу.</translation>
+    </message>
+</context>
+<context>
+    <name>SecretInputOutput</name>
+    <message>
+        <source>Could not read the input.</source>
+        <translation>Не вдалося прочитати вхідні дані.</translation>
+    </message>
+    <message>
+        <source>No value given.</source>
+        <translation>Не вказано значення.</translation>
+    </message>
+    <message>
+        <source>Repeat: </source>
+        <translation>Повторіть: </translation>
+    </message>
+    <message>
+        <source>The entered values do not match.</source>
+        <translation>Введені значення не збігаються.</translation>
+    </message>
+    <message>
+        <source>Passphrase: </source>
+        <translation>Парольна фраза: </translation>
+    </message>
+    <message>
+        <source>Could not open the passphrase file.</source>
+        <translation>Не вдалося відкрити файл парольної фрази.</translation>
+    </message>
+    <message>
+        <source>The passphrase file must belong to you and must be accessible by its owner only (e.g. chmod 600).</source>
+        <translation>Файл парольної фрази має належати вам, і доступ до нього повинен мати лише власник (наприклад, chmod 600).</translation>
+    </message>
+    <message>
+        <source>Could not read the passphrase file.</source>
+        <translation>Не вдалося прочитати файл парольної фрази.</translation>
+    </message>
+    <message>
+        <source>The passphrase must have at least %1 characters.</source>
+        <translation>Парольна фраза повинна містити принаймні %1 символів.</translation>
+    </message>
+</context>
+<context>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
@@ -4172,6 +7759,10 @@ Please save your work and close all programs.</source>
     <message>
         <source>Accessing user not member of an authorized user group</source>
         <translation>Доступ для користувача, який не є учасником уповноваженої групи користувачів</translation>
+    </message>
+    <message>
+        <source>Directory for access control not available</source>
+        <translation>Каталог для керування доступом недоступний</translation>
     </message>
     <message>
         <source>User has denied access</source>
@@ -4243,6 +7834,14 @@ Typically this is required to support terminal servers.</source>
 Типово, таке налаштування потрібне для реалізації підтримки термінальних серверів.</translation>
     </message>
     <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Введіть повний шлях до значення реєстру, яке слід прочитати в контексті користувача сеансу.
+
+Приклад: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
+    </message>
+    <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
         <translation>Режим активного сеансу (один екземпляр сервера для активного локального або віддаленого сеансу)</translation>
     </message>
@@ -4275,6 +7874,14 @@ Typically this is required to support terminal servers.</source>
         <translation>Демосервер</translation>
     </message>
     <message>
+        <source>Enrollment (certificate authority)</source>
+        <translation>Реєстрація (центр сертифікації)</translation>
+    </message>
+    <message>
+        <source>Port of the enrollment server, which issues certificates on the computer with the certificate authority (see Connection security)</source>
+        <translation>Порт сервера реєстрації, який видає сертифікати на комп’ютері з центром сертифікації (див. «Захист з’єднання»)</translation>
+    </message>
+    <message>
         <source>Miscellaneous settings</source>
         <translation>Інші параметри</translation>
     </message>
@@ -4304,7 +7911,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>All settings were saved successfully. In order to take effect the Veyon service needs to be restarted. Restart it now?</source>
-        <translation>Всі параметри було збережено. З метою набуття чинності нових параметрів слід перезапустити службу Veyon. Перезапусти службу зараз?</translation>
+        <translation>Всі параметри було збережено. З метою набуття чинності нових параметрів слід перезапустити службу Veyon. Перезапустити службу зараз?</translation>
     </message>
     <message>
         <source>Running</source>
@@ -4331,14 +7938,6 @@ Typically this is required to support terminal servers.</source>
         <translation>Значення ключа реєстру</translation>
     </message>
     <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Якщо хочете, введіть формальний вираз із використанням захоплення даних для видобування частини назви комп&apos;ютера і використання її як показану назву комп&apos;ютера.
-
-Приклад: [^-]*-(PC[0-9]*)</translation>
-    </message>
-    <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
         <translation>Увімкніть, якщо єдиний екземпляр Veyon Server має бути запущено для поточного активного сеансу, локального чи віддаленого.</translation>
     </message>
@@ -4348,34 +7947,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation>Назва ключа реєстра</translation>
-    </message>
-</context>
-<context>
-    <name>ServiceController</name>
-    <message>
-        <source>Service control</source>
-        <translation>Керування службами</translation>
-    </message>
-    <message>
-        <source>Starting %1</source>
-        <translation>Запускаємо %1</translation>
-    </message>
-    <message>
-        <source>Stopping %1</source>
-        <translation>Зупиняємо %1</translation>
-    </message>
-    <message>
-        <source>Restarting %1</source>
-        <translation>Перезапускаємо %1</translation>
-    </message>
-    <message>
-        <source>Registering %1</source>
-        <translation>Реєструємо %1</translation>
-    </message>
-    <message>
-        <source>Unregistering %1</source>
-        <translation>Скасовуємо реєстрацію %1</translation>
+        <translation>Назва ключа реєстру</translation>
     </message>
 </context>
 <context>
@@ -4419,6 +7991,33 @@ Example: [^-]*-(PC[0-9]*)</source>
     <message>
         <source>Commands for configuring and controlling Veyon Service</source>
         <translation>Команди для налаштовування і керування службою Veyon</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceController</name>
+    <message>
+        <source>Service control</source>
+        <translation>Керування службами</translation>
+    </message>
+    <message>
+        <source>Starting %1</source>
+        <translation>Запускаємо %1</translation>
+    </message>
+    <message>
+        <source>Stopping %1</source>
+        <translation>Зупиняємо %1</translation>
+    </message>
+    <message>
+        <source>Restarting %1</source>
+        <translation>Перезапускаємо %1</translation>
+    </message>
+    <message>
+        <source>Registering %1</source>
+        <translation>Реєструємо %1</translation>
+    </message>
+    <message>
+        <source>Unregistering %1</source>
+        <translation>Скасовуємо реєстрацію %1</translation>
     </message>
 </context>
 <context>
@@ -4601,6 +8200,579 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
 </context>
 <context>
+    <name>TlsError</name>
+    <message>
+        <source>certificate expired</source>
+        <translation>строк дії сертифіката вичерпано</translation>
+    </message>
+    <message>
+        <source>certificate not yet valid</source>
+        <translation>сертифікат ще не чинний</translation>
+    </message>
+    <message>
+        <source>system clock differs from the clock of the peer</source>
+        <translation>системний годинник відрізняється від годинника іншої сторони</translation>
+    </message>
+    <message>
+        <source>system clock differs by %1 min from peer</source>
+        <translation>системний годинник відрізняється від годинника іншої сторони на %1 хв</translation>
+    </message>
+    <message>
+        <source>certificate does not match the computer name or address</source>
+        <translation>сертифікат не відповідає назві або адресі комп’ютера</translation>
+    </message>
+    <message>
+        <source>certificate not issued by a trusted certificate authority</source>
+        <translation>сертифікат видано не довіреним центром сертифікації</translation>
+    </message>
+    <message>
+        <source>certificate revoked</source>
+        <translation>сертифікат відкликано</translation>
+    </message>
+    <message>
+        <source>server key does not match the pinned fingerprint</source>
+        <translation>ключ сервера не відповідає закріпленому відбитку</translation>
+    </message>
+    <message>
+        <source>TLS handshake failed</source>
+        <translation>помилка узгодження TLS</translation>
+    </message>
+    <message>
+        <source>the computer does not support encrypted connections (Veyon older than 4.12, or encryption disabled on it)</source>
+        <translation>комп’ютер не підтримує шифровані з’єднання (Veyon старіший за 4.12 або шифрування на ньому вимкнено)</translation>
+    </message>
+    <message>
+        <source>possible downgrade attack</source>
+        <translation>можлива атака зниження рівня захисту</translation>
+    </message>
+    <message>
+        <source>credentials not sent: server identity not verified</source>
+        <translation>реєстраційні дані не надіслано: справжність сервера не перевірено</translation>
+    </message>
+    <message>
+        <source>the Veyon Server on this computer answered without its host key although this computer has a host certificate - it did not get the host key (key missing or not matching, Veyon Service not reachable, or certificate enrolled while it was running; restart Veyon Service) or another program uses its port</source>
+        <translation>сервер Veyon на цьому комп’ютері відповів без свого ключа вузла, хоча цей комп’ютер має сертифікат вузла — він не отримав ключ вузла (ключ відсутній або не відповідає, служба Veyon недоступна або сертифікат зареєстровано, коли сервер працював; перезапустіть службу Veyon) або інша програма використовує його порт</translation>
+    </message>
+</context>
+<context>
+    <name>TlsPinCollector</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>некоректна назва вузла</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>скасовано</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>Перевищено час очікування дії із сокетом</translation>
+    </message>
+    <message>
+        <source>invalid peer certificate</source>
+        <translation>некоректний сертифікат іншої сторони</translation>
+    </message>
+    <message>
+        <source>temporary key (the computer has no host key)</source>
+        <translation>тимчасовий ключ (комп’ютер не має ключа вузла)</translation>
+    </message>
+    <message>
+        <source>CA certificate</source>
+        <translation>сертифікат CA</translation>
+    </message>
+    <message>
+        <source>unsupported critical extension</source>
+        <translation>непідтримуване критичне розширення</translation>
+    </message>
+    <message>
+        <source>no name to bind the pin to</source>
+        <translation>немає назви, до якої можна прив’язати закріплення</translation>
+    </message>
+    <message>
+        <source>give the computer name explicitly to pin it</source>
+        <translation>вкажіть назву комп’ютера явно, щоб закріпити його</translation>
+    </message>
+    <message>
+        <source>certificate is not issued for %1</source>
+        <translation>сертифікат видано не для %1</translation>
+    </message>
+    <message>
+        <source>temporary key, but a key is pinned for %1 (host key lost, or another computer answers) - refused by Veyon Master</source>
+        <translation>тимчасовий ключ, але для %1 закріплено ключ (ключ вузла втрачено або відповідає інший комп’ютер) — Veyon Master відхиляє</translation>
+    </message>
+    <message>
+        <source>several keys for %1</source>
+        <translation>декілька ключів для %1</translation>
+    </message>
+    <message>
+        <source>the same key on several computers (cloned image?)</source>
+        <translation>однаковий ключ на декількох комп’ютерах (клонований образ?)</translation>
+    </message>
+    <message>
+        <source>the key is already pinned for %1</source>
+        <translation>ключ вже закріплено для %1</translation>
+    </message>
+</context>
+<context>
+    <name>TlsVerificationProbe</name>
+    <message>
+        <source>invalid host name</source>
+        <translation>некоректна назва вузла</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>скасовано</translation>
+    </message>
+    <message>
+        <source>Socket operation timed out</source>
+        <translation>Перевищено час очікування дії із сокетом</translation>
+    </message>
+    <message>
+        <source>The TLS handshake did not complete in time.</source>
+        <translation>Узгодження TLS не завершилося вчасно.</translation>
+    </message>
+    <message>
+        <source>verified</source>
+        <translation>перевірено</translation>
+    </message>
+    <message>
+        <source>not verified</source>
+        <translation>не перевірено</translation>
+    </message>
+    <message>
+        <source>no TLS</source>
+        <translation>немає TLS</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>недоступний</translation>
+    </message>
+    <message>
+        <source>timed out</source>
+        <translation>перевищено час очікування</translation>
+    </message>
+</context>
+<context>
+    <name>TransportStateInfo</name>
+    <message>
+        <source>encrypted, identity verified</source>
+        <translation>зашифровано, справжність перевірено</translation>
+    </message>
+    <message>
+        <source>encrypted, identity not verified</source>
+        <translation>зашифровано, справжність не перевірено</translation>
+    </message>
+    <message>
+        <source>encrypted with a temporary key, identity not verifiable</source>
+        <translation>зашифровано тимчасовим ключем, справжність неможливо перевірити</translation>
+    </message>
+    <message>
+        <source>unencrypted</source>
+        <translation>не зашифровано</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>помилка</translation>
+    </message>
+    <message>
+        <source>Connection: %1</source>
+        <translation>З’єднання: %1</translation>
+    </message>
+    <message>
+        <source>Workaround until the update: TLS/ClientMode &quot;Disabled&quot; in the configuration of Veyon Master (unencrypted connections to all computers)</source>
+        <translation>Тимчасове рішення до оновлення: TLS/ClientMode «Disabled» у налаштуваннях Veyon Master (нешифровані з’єднання з усіма комп’ютерами)</translation>
+    </message>
+    <message>
+        <source>Password not sent: identity of this computer not verified</source>
+        <translation>Пароль не надіслано: справжність цього комп’ютера не перевірено</translation>
+    </message>
+    <message>
+        <source>No encrypted connection – update Veyon on this computer to 4.12</source>
+        <translation>Немає шифрованого з’єднання – оновіть Veyon на цьому комп’ютері до 4.12</translation>
+    </message>
+    <message>
+        <source>Security problem – please contact your administrator</source>
+        <translation>Проблема безпеки – будь ласка, зверніться до адміністратора</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer is not running or not reachable. Please start Veyon Service. Until then the directory service and the demo are not available.</source>
+        <translation>Сервер Veyon на цьому комп’ютері не запущено або він недоступний. Будь ласка, запустіть службу Veyon. До того часу служба каталогу і демонстрація недоступні.</translation>
+    </message>
+    <message>
+        <source>The Veyon Server on this computer did not accept the authentication. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>Сервер Veyon на цьому комп’ютері не прийняв розпізнавання. Доки це не буде виправлено, служба каталогу і демонстрація недоступні.</translation>
+    </message>
+    <message>
+        <source>Access to the Veyon Server on this computer was denied by the access control rules. Until this is fixed the directory service and the demo are not available.</source>
+        <translation>Доступ до сервера Veyon на цьому комп’ютері заборонено правилами керування доступом. Доки це не буде виправлено, служба каталогу і демонстрація недоступні.</translation>
+    </message>
+    <message>
+        <source>%1 (%2). Until this is fixed the directory service and the demo are not available.</source>
+        <translation>%1 (%2). Доки це не буде виправлено, служба каталогу і демонстрація недоступні.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n computer(s) without verified identity</source>
+        <translation>
+            <numerusform>%n комп’ютер без перевіреної справжності</numerusform>
+            <numerusform>%n комп’ютери без перевіреної справжності</numerusform>
+            <numerusform>%n комп’ютерів без перевіреної справжності</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>status bar: joins the counts of computers (without verified identity, refusing logon passwords, without encryption support)</comment>
+        <translation>%1, %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n refuse logon passwords</source>
+        <translation>
+            <numerusform>%n відмовляється приймати паролі входу</numerusform>
+            <numerusform>%n відмовляються приймати паролі входу</numerusform>
+            <numerusform>%n відмовляються приймати паролі входу</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n without encryption support</source>
+        <translation>
+            <numerusform>%n без підтримки шифрування</numerusform>
+            <numerusform>%n без підтримки шифрування</numerusform>
+            <numerusform>%n без підтримки шифрування</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The TLS (OpenSSL) libraries are not available, so Veyon Master can&apos;t connect to any computer. Please check the installation of Veyon or set TLS/ClientMode to &quot;Disabled&quot; (not recommended).</source>
+        <translation>Бібліотеки TLS (OpenSSL) недоступні, тому Veyon Master не може з’єднатися з жодним комп’ютером. Будь ласка, перевірте, чи правильно встановлено Veyon, або встановіть для TLS/ClientMode значення «Disabled» (не рекомендовано).</translation>
+    </message>
+</context>
+<context>
+    <name>TransportSummaryButton</name>
+    <message>
+        <source>Show only computers without verified identity</source>
+        <translation>Показувати лише комп’ютери без перевіреної справжності</translation>
+    </message>
+</context>
+<context>
+    <name>TrustSetupWizard</name>
+    <message>
+        <source>Scope</source>
+        <translation>Охоплення</translation>
+    </message>
+    <message>
+        <source>Which computers should trust this certificate authority?</source>
+        <translation>Які комп’ютери мають довіряти цьому центру сертифікації?</translation>
+    </message>
+    <message>
+        <source>One class / room</source>
+        <translation>Один клас / кабінет</translation>
+    </message>
+    <message>
+        <source>Any number of teacher computers can use the certificate authority of one room.</source>
+        <translation>Центром сертифікації одного класу може користуватися будь-яка кількість комп’ютерів учителів.</translation>
+    </message>
+    <message>
+        <source>Whole school</source>
+        <translation>Уся школа</translation>
+    </message>
+    <message>
+        <source>One certificate authority for all rooms; a dedicated administrator computer is recommended.</source>
+        <translation>Один центр сертифікації для всіх класів; рекомендовано окремий комп’ютер адміністратора.</translation>
+    </message>
+    <message>
+        <source>Several schools (authority)</source>
+        <translation>Декілька шкіл (орган управління освітою)</translation>
+    </message>
+    <message>
+        <source>Set up the certificate authority on a dedicated administrator computer that is backed up and reachable from all schools.</source>
+        <translation>Налаштуйте центр сертифікації на окремому комп’ютері адміністратора, резервні копії якого створюються і який доступний з усіх шкіл.</translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation>Організація</translation>
+    </message>
+    <message>
+        <source>CA name</source>
+        <translation>Назва CA</translation>
+    </message>
+    <message>
+        <source>Certificate name: Veyon CA %1</source>
+        <translation>Назва сертифіката: Veyon CA %1</translation>
+    </message>
+    <message>
+        <source>Certificate authority on this computer</source>
+        <translation>Центр сертифікації на цьому комп’ютері</translation>
+    </message>
+    <message>
+        <source>This computer will issue certificates. The other computers request them from the enrollment address.</source>
+        <translation>Цей комп’ютер видаватиме сертифікати. Інші комп’ютери запитуватимуть їх за адресою реєстрації.</translation>
+    </message>
+    <message>
+        <source>Computer name</source>
+        <translation>Назва комп’ютера</translation>
+    </message>
+    <message>
+        <source>Addresses</source>
+        <translation>Адреси</translation>
+    </message>
+    <message>
+        <source>Enrollment address</source>
+        <translation>Адреса реєстрації</translation>
+    </message>
+    <message>
+        <source>The Windows firewall exception of the Veyon Service is added for the enrollment port when the settings are saved.</source>
+        <translation>Під час збереження параметрів для порту реєстрації буде додано виключення брандмауера Windows для служби Veyon.</translation>
+    </message>
+    <message>
+        <source>Allow incoming connections to TCP port %1 (enrollment) in the firewall of this computer.</source>
+        <translation>Дозвольте вхідні з’єднання на порт TCP %1 (реєстрація) у брандмауері цього комп’ютера.</translation>
+    </message>
+    <message>
+        <source>Create backup</source>
+        <translation>Створити резервну копію</translation>
+    </message>
+    <message>
+        <source>I have stored the backup and the passphrase in a safe place</source>
+        <translation>Резервну копію і парольну фразу збережено в безпечному місці</translation>
+    </message>
+    <message>
+        <source>Backup of the CA key</source>
+        <translation>Резервна копія ключа CA</translation>
+    </message>
+    <message>
+        <source>Without the backup a lost or reinstalled computer means setting up trust again on all computers. The key is created now and stored only after the backup has been verified.</source>
+        <translation>Без резервної копії втрата або перевстановлення комп’ютера означатиме повторне налаштування довіри на всіх комп’ютерах. Ключ створюється зараз і зберігається лише після перевірки резервної копії.</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <source>Backup file</source>
+        <translation>Файл резервної копії</translation>
+    </message>
+    <message>
+        <source>CA key backups (*.json);;All files (*)</source>
+        <translation>Резервні копії ключа CA (*.json);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>The file is on the system drive of this computer. Copy it to a USB stick or another computer afterwards.</source>
+        <translation>Файл розташовано на системному диску цього комп’ютера. Згодом скопіюйте його на USB-накопичувач або інший комп’ютер.</translation>
+    </message>
+    <message>
+        <source>The key could not be created: %1</source>
+        <translation>Не вдалося створити ключ: %1</translation>
+    </message>
+    <message>
+        <source>The file %1 exists. Replace it?</source>
+        <translation>Файл %1 вже існує. Замінити його?</translation>
+    </message>
+    <message>
+        <source>Backup verified ✓</source>
+        <translation>Резервну копію перевірено ✓</translation>
+    </message>
+    <message>
+        <source>Enrollment</source>
+        <translation>Реєстрація</translation>
+    </message>
+    <message>
+        <source>How computers get their certificates.</source>
+        <translation>Як комп’ютери отримують свої сертифікати.</translation>
+    </message>
+    <message>
+        <source>Auto – computers known from the directory or DNS get their certificates right away</source>
+        <translation>Авто – комп’ютери, відомі з каталогу або DNS, одразу отримують свої сертифікати</translation>
+    </message>
+    <message>
+        <source>Approve – every request waits for an administrator</source>
+        <translation>Схвалювати – кожен запит очікує на адміністратора</translation>
+    </message>
+    <message>
+        <source> hours</source>
+        <translation> год.</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Додатково</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> дн.</translation>
+    </message>
+    <message>
+        <source>Accept mDNS (.local) names</source>
+        <translation>Приймати назви mDNS (.local)</translation>
+    </message>
+    <message>
+        <source>Accept reverse DNS names</source>
+        <translation>Приймати назви зворотного DNS</translation>
+    </message>
+    <message>
+        <source>Any device on the local network can answer these queries. Use policy Approve.</source>
+        <translation>На ці запити може відповісти будь-який пристрій у локальній мережі. Використовуйте політику «Схвалювати».</translation>
+    </message>
+    <message>
+        <source>Certificate validity</source>
+        <translation>Строк дії сертифіката</translation>
+    </message>
+    <message>
+        <source>Renewal before expiry</source>
+        <translation>Поновлення до завершення строку дії</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window for</source>
+        <translation>Відкрити вікно реєстрації на</translation>
+    </message>
+    <message>
+        <source>Computers can request certificates while the window is open. Renewals work at any time.</source>
+        <translation>Комп’ютери можуть запитувати сертифікати, доки вікно відкрите. Поновлення працюють будь-коли.</translation>
+    </message>
+    <message>
+        <source>Rollout</source>
+        <translation>Розгортання</translation>
+    </message>
+    <message>
+        <source>Introduce connection security without disrupting lessons.</source>
+        <translation>Запровадьте захист з’єднань, не порушуючи перебігу уроків.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Створити</translation>
+    </message>
+    <message>
+        <source>Recommended: accept TLS and unencrypted connections (Optional) and connect with TLS (default)</source>
+        <translation>Рекомендовано: приймати TLS і нешифровані з’єднання (Необов’язково) і з’єднуватися через TLS (типово)</translation>
+    </message>
+    <message>
+        <source>Keep the current settings</source>
+        <translation>Зберегти поточні параметри</translation>
+    </message>
+    <message>
+        <source>Now the computers request their certificates while all connections keep working. Once all computers are enrolled, use &quot;Harden (require verified TLS)…&quot; on the Settings tab.</source>
+        <translation>Тепер комп’ютери запитують свої сертифікати, а всі з’єднання продовжують працювати. Коли всі комп’ютери буде зареєстровано, скористайтеся кнопкою «Посилити захист (вимагати перевірений TLS)…» на вкладці «Параметри».</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Повторити</translation>
+    </message>
+    <message>
+        <source>The certificate authority is stored and the settings are saved.</source>
+        <translation>Центр сертифікації збережено, параметри збережено.</translation>
+    </message>
+    <message>
+        <source>Store the certificate authority</source>
+        <translation>Зберегти центр сертифікації</translation>
+    </message>
+    <message>
+        <source>Issue the certificate of this computer</source>
+        <translation>Видати сертифікат цього комп’ютера</translation>
+    </message>
+    <message>
+        <source>Open the enrollment window</source>
+        <translation>Відкрити вікно реєстрації</translation>
+    </message>
+    <message>
+        <source>Save the settings</source>
+        <translation>Зберегти параметри</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been set up.</source>
+        <translation>Центр сертифікації налаштовано.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but a step failed. Fix the cause and retry; the certificate authority and its backup stay valid.</source>
+        <translation>Центр сертифікації збережено, але один із кроків завершився помилкою. Усуньте причину і повторіть спробу; центр сертифікації та його резервна копія залишаються чинними.</translation>
+    </message>
+    <message>
+        <source>The certificate authority could not be stored. Nothing has been changed.</source>
+        <translation>Не вдалося зберегти центр сертифікації. Нічого не змінено.</translation>
+    </message>
+    <message>
+        <source>Distribute</source>
+        <translation>Поширення</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on all Veyon computers.</source>
+        <translation>Імпортуйте пакет довіри на всіх комп’ютерах Veyon.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle…</source>
+        <translation>Експортувати пакет довіри…</translation>
+    </message>
+    <message>
+        <source>Import the trust bundle on the other computers in one of these ways:
+• Veyon Configurator: Connection security → Status → Import trust bundle…
+• veyon-cli tls bundle import &lt;file&gt;
+• your software distribution or group policy (installer option /TrustBundle=)
+
+The bundle contains the enrollment token: distribute it through a channel students can&apos;t read, like a password.
+
+Start with the controlled computers and update the teacher computers (Veyon Master) last: logon passwords are then only sent to verified computers.
+
+Enrolled computers need no further steps; they renew their certificates automatically.</source>
+        <translation>Імпортуйте пакет довіри на інших комп’ютерах одним із таких способів:
+• Засіб налаштовування Veyon: Захист з’єднання → Стан → Імпортувати пакет довіри…
+• veyon-cli tls bundle import &lt;файл&gt;
+• ваша система розповсюдження програм або групова політика (параметр засобу встановлення /TrustBundle=)
+
+Пакет містить токен реєстрації: поширюйте його каналом, до якого учні не мають доступу, як пароль.
+
+Почніть з керованих комп’ютерів, а комп’ютери вчителів (Veyon Master) оновіть останніми: тоді паролі входу надсилатимуться лише на перевірені комп’ютери.
+
+Зареєстровані комп’ютери не потребують подальших дій; вони поновлюють свої сертифікати автоматично.</translation>
+    </message>
+    <message>
+        <source>Export trust bundle</source>
+        <translation>Експортувати пакет довіри</translation>
+    </message>
+    <message>
+        <source>Trust bundles (*.json);;All files (*)</source>
+        <translation>Пакети довіри (*.json);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>Записано: %1</translation>
+    </message>
+    <message>
+        <source>No trust bundle has been exported. You can export it later on the tab &quot;Certificate authority&quot;. Finish anyway?</source>
+        <translation>Пакет довіри не експортовано. Ви можете експортувати його пізніше на вкладці «Центр сертифікації». Все одно завершити?</translation>
+    </message>
+    <message>
+        <source>Set up classroom trust</source>
+        <translation>Налаштувати довіру в класі</translation>
+    </message>
+    <message>
+        <source>The enrollment address must have the form https://&lt;host name&gt;:&lt;port&gt;.</source>
+        <translation>Адреса реєстрації повинна мати вигляд https://&lt;назва вузла&gt;:&lt;порт&gt;.</translation>
+    </message>
+    <message>
+        <source>The certificate of this computer contains no IP addresses: the other computers can&apos;t verify the enrollment server at an IP address. Use the DNS name of this computer.</source>
+        <translation>Сертифікат цього комп’ютера не містить IP-адрес: інші комп’ютери не зможуть перевірити сервер реєстрації за IP-адресою. Використовуйте назву DNS цього комп’ютера.</translation>
+    </message>
+    <message>
+        <source>Names ending in .local are resolved by mDNS, which any device on the local network can answer. Use a DNS name if possible.</source>
+        <translation>Назви, що закінчуються на .local, визначаються через mDNS, на запити якого може відповісти будь-який пристрій у локальній мережі. Якщо можливо, використовуйте назву DNS.</translation>
+    </message>
+    <message>
+        <source>A name without domain only works if all computers resolve it (e.g. same DNS search domain). Use the full DNS name if possible.</source>
+        <translation>Назва без домену працює, лише якщо її визначають усі комп’ютери (наприклад, той самий домен пошуку DNS). Якщо можливо, використовуйте повну назву DNS.</translation>
+    </message>
+    <message>
+        <source>The certificate authority has been stored, but the setup isn&apos;t complete. You can finish it later (veyon-cli tls). Close the wizard anyway?</source>
+        <translation>Центр сертифікації збережено, але налаштування не завершено. Ви можете завершити його пізніше (veyon-cli tls). Все одно закрити майстер?</translation>
+    </message>
+    <message>
+        <source>This computer is the certificate authority already, with another key than the one of the backup.</source>
+        <translation>Цей комп’ютер вже є центром сертифікації, але з іншим ключем, ніж у резервній копії.</translation>
+    </message>
+    <message>
+        <source>The backup has not been verified.</source>
+        <translation>Резервну копію не перевірено.</translation>
+    </message>
+    <message>
+        <source>skipped: TLS is disabled for incoming connections</source>
+        <translation>пропущено: TLS вимкнено для вхідних з’єднань</translation>
+    </message>
+</context>
+<context>
     <name>UltraVncConfigurationWidget</name>
     <message>
         <source>Builtin UltraVNC server configuration</source>
@@ -4658,15 +8830,39 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Click this button to log in a specific user on all computers.</source>
-        <translation>Натисніть цю кнопку, щоб увійти від імені вказаного користувача на усі комп&apos;ютери.</translation>
+        <translation>Натисніть цю кнопку, щоб увійти від імені вказаного користувача на усіх комп’ютерах.</translation>
     </message>
     <message>
         <source>Log off</source>
-        <translation>Викинути</translation>
+        <translation>Завершити сеанс</translation>
     </message>
     <message>
         <source>Click this button to log off users from all computers.</source>
         <translation>Натисніть цю кнопку, щоб виконати примусовий вихід користувачів з систем усіх комп&apos;ютерів.</translation>
+    </message>
+    <message>
+        <source>Computer does not support encrypted connections</source>
+        <translation>Комп’ютер не підтримує шифровані з’єднання</translation>
+    </message>
+    <message>
+        <source>Computer has no host key (temporary key)</source>
+        <translation>Комп’ютер не має ключа вузла (тимчасовий ключ)</translation>
+    </message>
+    <message>
+        <source>Computer not connected</source>
+        <translation>Комп’ютер не з’єднано</translation>
+    </message>
+    <message>
+        <source>Requires verified connection security</source>
+        <translation>Потребує перевіреного захисту з’єднання</translation>
+    </message>
+    <message>
+        <source>For security reasons the login credentials are not sent to the following computers because their connection is not encrypted or their identity could not be verified:
+
+%1</source>
+        <translation>З міркувань безпеки реєстраційні дані для входу не надсилаються на такі комп’ютери, оскільки з’єднання з ними не зашифровано або їхню справжність не вдалося перевірити:
+
+%1</translation>
     </message>
     <message>
         <source>Confirm user logoff</source>
@@ -4774,6 +8970,14 @@ Example: [^-]*-(PC[0-9]*)</source>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
         <translation>Не вдалося зберегти ваші особисті параметри! Будь ласка, перевірте, чи правильно вказано шлях до файла налаштувань користувачів за допомогою засобу налаштовування Veyon.</translation>
     </message>
+    <message>
+        <source>Connection security</source>
+        <translation>Захист з’єднання</translation>
+    </message>
+    <message>
+        <source>Veyon Server on this computer</source>
+        <translation>Сервер Veyon на цьому комп’ютері</translation>
+    </message>
 </context>
 <context>
     <name>VeyonServiceController</name>
@@ -4810,11 +9014,11 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source> h</source>
-        <translation>год.</translation>
+        <translation> год.</translation>
     </message>
     <message>
         <source> s</source>
-        <translation>с</translation>
+        <translation> с</translation>
     </message>
     <message>
         <source>Idle timeout</source>
@@ -4852,8 +9056,16 @@ Example: [^-]*-(PC[0-9]*)</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Показати довідку щодо команди</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>Запустити сервер WebAPI</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Запускає сервер WebAPI на передньому плані з налаштованими параметрами, доки роботу програми не буде завершено.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -4980,10 +9192,6 @@ Example: [^-]*-(PC[0-9]*)</source>
         <source>Internal display</source>
         <translation>Внутрішній дисплей</translation>
     </message>
-    <message>
-        <source>Plugin implementing abstract functions for the Windows platform</source>
-        <translation>Додаток, який реалізуває абстрактні функції на платформі Windows</translation>
-    </message>
 </context>
 <context>
     <name>WindowsServiceControl</name>
@@ -5013,7 +9221,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>The start type of service &quot;%1&quot; could not be changed (error %2).</source>
-        <translation>TНе вдалося змінити тип запуску служби «%1» (помилка %2).</translation>
+        <translation>Не вдалося змінити тип запуску служби «%1» (помилка %2).</translation>
     </message>
     <message>
         <source>Service &quot;%1&quot; could not be found.</source>
