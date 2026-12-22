@@ -147,7 +147,7 @@ void CertificateAuthorityTab::updateState()
 		const QSignalBlocker blocker(m_policy);
 		m_policy->setCurrentIndex(m_policy->findData(int(state->policy)));
 	}
-	m_policyDescription->setText(PkiAuthorityPlugin::policyText(state->policy));
+	m_policyDescription->setText(PkiAuthorityPlugin::policyDescription(state->policy));
 
 	QStringList alarms;
 	if (m_caKeyMatches.has_value() && *m_caKeyMatches == false)

@@ -124,7 +124,7 @@ public:
 	}
 	static QString age(qint64 seconds, qint64 now);
 	static std::optional<PkiState::Policy> policyFromName(const QString& name);
-	static QString policyText(PkiState::Policy policy);
+	static QString policyDescription(PkiState::Policy policy);
 	// what a key-theft alarm (06-pki.md §9) means and what to do, for the CA tab and `tls ca show`
 	static QString keyTheftAlarmText(const PkiState::KeyTheftAlarm& alarm, DateTimeFormat format = DateTimeFormat::Iso);
 	SecretExport::Kdf kdf() const

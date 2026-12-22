@@ -1350,7 +1350,7 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::enrollmentStatus()
 	}
 
 	print(isOpen ? tr("Enrollment window: open until %1").arg(dateTime(state->openUntil)) : tr("Enrollment window: closed"));
-	print(tr("Policy: %1").arg(policyText(state->policy)));
+	print(tr("Policy: %1 (%2)").arg(PkiState::policyName(state->policy), policyDescription(state->policy)));
 	print(tr("Pending requests: %1").arg(requests->pendingCount()));
 	if (authority.isClockRolledBack())
 	{
@@ -1590,13 +1590,13 @@ std::optional<PkiState::Policy> PkiAuthorityPlugin::policyFromName(const QString
 
 
 
-QString PkiAuthorityPlugin::policyText(PkiState::Policy policy)
+QString PkiAuthorityPlugin::policyDescription(PkiState::Policy policy)
 {
 	switch (policy)
 	{
-	case PkiState::Policy::Auto: return tr("Auto (known computers get their certificates right away)");
-	case PkiState::Policy::Approve: return tr("Approve (every request waits for an administrator)");
-	case PkiState::Policy::Closed: return tr("Closed (no new certificates, renewals continue)");
+	case PkiState::Policy::Auto: return tr("Known computers get their certificates right away.");
+	case PkiState::Policy::Approve: return tr("Every request waits for an administrator.");
+	case PkiState::Policy::Closed: return tr("No new certificates, renewals continue.");
 	}
 
 	return {};
