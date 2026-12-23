@@ -28,6 +28,7 @@
 #include "ConnectionSecurityInfoBar.h"
 #include "ConnectionSecurityPage.h"
 #include "ConnectionSecurityStatus.h"
+#include "FigureLanguage.h"
 #include "PinCollectDialog.h"
 #include "PinEntryDialog.h"
 #include "SecretStore.h"
@@ -35,6 +36,7 @@
 #include "TlsTestHostCredentials.h"
 #include "VeyonConfiguration.h"
 
+#include <functional>
 #include <map>
 
 #include "ui_GeneralConfigurationPage.h"
@@ -149,7 +151,8 @@ public:
 	{
 	}
 
-	void render(QWidget* widget, const QString& name, int width) const
+	// crop: the part the documentation shows, saved as "<name>-crop-<scheme>.png" in addition
+	void render(QWidget* widget, const QString& name, int width, const std::function<QRect()>& crop = {}) const
 	{
 		widget->resize(width, widget->sizeHint().height());
 		widget->show();
@@ -170,6 +173,15 @@ public:
 		if (widget->grab().save(fileName) == false)
 		{
 			qCritical() << "could not write" << fileName;
+		}
+		if (crop)
+		{
+			const auto cropFileName = QDir(m_outputDirectory).filePath(QStringLiteral("%1-crop-%2.png").arg(name, m_scheme));
+			const auto rect = FigureLanguage::cropRect(widget, crop());
+			if (rect.isEmpty() || widget->grab(rect).save(cropFileName) == false)
+			{
+				qCritical() << "could not write" << cropFileName;
+			}
 		}
 		widget->hide();
 	}
@@ -238,7 +250,15 @@ void renderStatus(const FigureRenderer& renderer, const QString& name, bool priv
 	ConnectionSecurityPage page;
 	page.resetWidgets();
 	page.showTab(int(ConnectionSecurityPage::Tab::Status));
-	renderer.render(&page, name, 760);
+	// the documentation shows the tab down to its buttons
+	renderer.render(&page, name, 760, [&page]() {
+		const auto button = page.findChild<QWidget*>(QStringLiteral("importTrustBundleButton"));
+		if (button == nullptr)
+		{
+			return QRect();
+		}
+		return QRect(0, 0, page.width(), FigureLanguage::childRect(&page, button).bottom() + 8);
+	});
 	setPrivileged(true);
 }
 
@@ -363,7 +383,12 @@ void renderDirectoryAccess(const FigureRenderer& renderer)
 														  .arg(page.palette().color(QPalette::Window).lightness() < 128 ?
 																   QStringLiteral("#ffb74d") :
 																   QStringLiteral("#b35c00")));
-	renderer.render(&page, QStringLiteral("directory-access"), 760);
+	// the documentation shows "Directory access" only
+	renderer.render(&page, QStringLiteral("directory-access"), 760, [&page, &ui]() {
+		const auto top = FigureLanguage::childRect(&page, ui.groupBox).bottom() + 1;
+		const auto bottom = FigureLanguage::childRect(&page, ui.directoryAccessGroupBox).bottom() + 2;
+		return QRect(0, top, page.width(), bottom - top + 1);
+	});
 }
 
 }
@@ -378,15 +403,18 @@ int main(int argc, char** argv)
 	}
 	QApplication app(argc, argv);
 	QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
-	// dates as in the English documentation, independent of the locale of the build environment (e.g. C);
-	// stays in effect as VeyonCore is initialized without translations (TranslationLoader sets the default locale)
-	QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
+	// English with US dates or the language of VEYON_FIGURES_LANGUAGE, see FigureLanguage.h
+	FigureLanguage::setDefaultLocale();
 
 	const auto outputDirectory = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QDir::currentPath();
 	QDir().mkpath(outputDirectory);
 
 	new VeyonCore(&app, VeyonCore::Component::Configurator, QStringLiteral("ConnectionSecurityFigures"),
 				  VeyonCore::minimalInitialization());
+	if (FigureLanguage::loadTranslations() == false)
+	{
+		return 1;
+	}
 	setPrivileged(true);
 
 	QTemporaryDir directory;

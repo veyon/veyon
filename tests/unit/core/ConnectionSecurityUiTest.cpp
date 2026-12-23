@@ -19,6 +19,7 @@
 #include "ConnectionSecurityInfoBar.h"
 #include "ConnectionSecurityPage.h"
 #include "ConnectionSecurityStatus.h"
+#include "FigureLanguage.h"
 #include "HardenDialog.h"
 #include "MemorySecretStorage.h"
 #include "ModalDriver.h"
@@ -165,6 +166,7 @@ private:
 		}
 		widget->show();
 		QCoreApplication::processEvents();
+		FigureLanguage::fitHeight(widget);
 		QVERIFY(widget->grab().save(QDir(directory).filePath(name + QStringLiteral(".png"))));
 	}
 
@@ -208,8 +210,10 @@ private:
 private Q_SLOTS:
 	void initTestCase()
 	{
+		FigureLanguage::setDefaultLocale();
 		new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::Configurator,
 					  QStringLiteral("ConnectionSecurityUiTest"), VeyonCore::minimalInitialization());
+		QVERIFY(FigureLanguage::loadTranslations());
 	}
 
 	void init()
@@ -301,9 +305,9 @@ private Q_SLOTS:
 		QCOMPARE(table->rowCount(), 3);
 		QCOMPARE(table->item(0, 0)->text(), QStringLiteral("pc01.school.example"));
 		QCOMPARE(table->item(0, 1)->text(), fingerprint('a'));
-		QCOMPARE(table->item(0, 2)->text(), QStringLiteral("valid"));
-		QCOMPARE(table->item(1, 2)->text(), QStringLiteral("ignored: no computer"));
-		QCOMPARE(table->item(2, 2)->text(), QStringLiteral("ignored: invalid entry"));
+		COMPARE_ENGLISH(table->item(0, 2)->text(), QStringLiteral("valid"));
+		COMPARE_ENGLISH(table->item(1, 2)->text(), QStringLiteral("ignored: no computer"));
+		COMPARE_ENGLISH(table->item(2, 2)->text(), QStringLiteral("ignored: invalid entry"));
 
 		// a new key for the same computer replaces the old one, the rest stays as it is
 		page.addPinEntries({QStringLiteral("pc01.school.example=") + fingerprint('c')});
@@ -400,11 +404,11 @@ private Q_SLOTS:
 		const auto questionLines = question.split(QLatin1Char('\n'));
 		const auto serverLine = QStringLiteral("Incoming connections: %1").arg(modeText(serverModeComboBox, int(VeyonCore::TlsServerMode::Disabled)));
 		const auto clientLine = QStringLiteral("Outgoing connections: %1").arg(modeText(clientModeComboBox, int(VeyonCore::TlsClientMode::Required)));
-		QVERIFY2(std::any_of(questionLines.cbegin(), questionLines.cend(), [&](const QString& line) {
+		VERIFY2_ENGLISH(std::any_of(questionLines.cbegin(), questionLines.cend(), [&](const QString& line) {
 			return line.startsWith(serverLine) && line.contains(QStringLiteral("less secure"));
 		}),
 				 qPrintable(question));
-		QVERIFY2(questionLines.contains(clientLine), qPrintable(question));
+		VERIFY2_ENGLISH(questionLines.contains(clientLine), qPrintable(question));
 		QVERIFY(question.contains(QStringLiteral("Bundle CA")));
 		// refused: nothing changed
 		QVERIFY(configuration.tlsCaCertificate().isEmpty());
@@ -577,9 +581,9 @@ private Q_SLOTS:
 		}
 
 		QCOMPARE(model.data(model.index(0, int(PinCollectModel::Column::Fingerprint))).toString(), fingerprint('a'));
-		QCOMPARE(model.data(model.index(0, int(PinCollectModel::Column::Certificate))).toString(), QStringLiteral("self-signed"));
-		QCOMPARE(model.data(model.index(1, int(PinCollectModel::Column::State))).toString(), QStringLiteral("differs"));
-		QCOMPARE(model.data(model.index(5, int(PinCollectModel::Column::State))).toString(), QStringLiteral("unreachable"));
+		COMPARE_ENGLISH(model.data(model.index(0, int(PinCollectModel::Column::Certificate))).toString(), QStringLiteral("self-signed"));
+		COMPARE_ENGLISH(model.data(model.index(1, int(PinCollectModel::Column::State))).toString(), QStringLiteral("differs"));
+		COMPARE_ENGLISH(model.data(model.index(5, int(PinCollectModel::Column::State))).toString(), QStringLiteral("unreachable"));
 
 		QCOMPARE(model.checkedEntries().size(), 1);
 		QCOMPARE(model.checkedEntries().first().pinHost, QStringLiteral("pc01"));
@@ -810,13 +814,13 @@ private Q_SLOTS:
 		state.phase = State::Phase::Enrolling;
 		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
 		QCOMPARE(enrollment.state.level, Level::Warning);
-		QVERIFY(enrollment.state.text.contains(QStringLiteral("another computer")));
+		VERIFY_ENGLISH(enrollment.state.text.contains(QStringLiteral("another computer")));
 		QVERIFY(enrollment.state.text.contains(state.lastError));
 		state.phase = State::Phase::Pending;
 		state.pendingReference = QStringLiteral("01234567");
 		enrollment = ConnectionSecurityStatus::enrollment(configuration, state, now);
 		QCOMPARE(enrollment.state.level, Level::Warning);
-		QVERIFY(enrollment.state.text.contains(QStringLiteral("another computer")));
+		VERIFY_ENGLISH(enrollment.state.text.contains(QStringLiteral("another computer")));
 		state.pendingReference.clear();
 		state.foreignCertificate = false;
 
@@ -1022,7 +1026,7 @@ private Q_SLOTS:
 		QSignalSpy finished(&dialog, &HardenDialog::testFinished);
 		dialog.runTest();
 		QVERIFY(finished.wait(5000));
-		QCOMPARE(dialog.summary(), QStringLiteral("1 of 3 computers verified (1 not reachable)"));
+		COMPARE_ENGLISH(dialog.summary(), QStringLiteral("1 of 3 computers verified (1 not reachable)"));
 		QCOMPARE(dialog.unverifiedHosts().size(), 1);
 		QVERIFY(dialog.applyButton()->isEnabled());
 		figure(&dialog, QStringLiteral("harden-dialog"));
@@ -1067,7 +1071,7 @@ private Q_SLOTS:
 		timedOut.runTest();
 		QVERIFY(timedOutFinished.wait(5000));
 		QCOMPARE(timedOut.unverifiedHosts().size(), 3);
-		QCOMPARE(timedOut.summary(), QStringLiteral("0 of 3 computers verified"));
+		COMPARE_ENGLISH(timedOut.summary(), QStringLiteral("0 of 3 computers verified"));
 	}
 
 	// targets from the directory as Veyon Master connects: the address, with the directory's DNS name
@@ -1103,7 +1107,7 @@ private Q_SLOTS:
 		QCOMPARE(directoryHostNames.value(QStringLiteral("10.0.0.11")), QStringLiteral("pc01.school.example"));
 		QCOMPARE(directoryHostNames.value(QStringLiteral("10.0.0.12")), QString());
 		QCOMPARE(directoryHostNames.value(QStringLiteral("pc03.school.example")), QString());
-		QCOMPARE(dialog.summary(), QStringLiteral("3 of 3 computers verified"));
+		COMPARE_ENGLISH(dialog.summary(), QStringLiteral("3 of 3 computers verified"));
 	}
 
 	// 05-tls.md: plain servers (4.11) and closed ports
@@ -1167,7 +1171,7 @@ private Q_SLOTS:
 		page.setExtension(nullptr);
 		auto tabWidget = page.findChild<QTabWidget*>(QStringLiteral("tabWidget"));
 		QCOMPARE(tabWidget->count(), 3);
-		QCOMPARE(tabWidget->tabText(2), QStringLiteral("Certificate authority"));
+		COMPARE_ENGLISH(tabWidget->tabText(2), QStringLiteral("Certificate authority"));
 
 		FakeExtension extension;
 		page.setExtension(&extension);

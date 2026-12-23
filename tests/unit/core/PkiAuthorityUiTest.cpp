@@ -27,6 +27,7 @@
 #include "CertificateAuthorityTab.h"
 #include "EnrollmentRequestModel.h"
 #include "EnrollmentRequestsTab.h"
+#include "FigureLanguage.h"
 #include "IssuedCertificateModel.h"
 #include "IssuedCertificatesTab.h"
 #include "MemorySecretStorage.h"
@@ -37,6 +38,8 @@
 #include "VeyonConfiguration.h"
 #include "pki/TlsConfiguration.h"
 #include "pki/TrustBundle.h"
+
+#include <functional>
 
 using Veyon::Crypto::CertificateRequest;
 using Veyon::Crypto::PrivateKey;
@@ -155,7 +158,7 @@ private:
 			[&request](PkiRequestStore& store) { return store.addRequest(request).has_value(); }));
 	}
 
-	static void figure(QWidget* widget, const QString& name)
+	static void figure(QWidget* widget, const QString& name, const std::function<QRect()>& crop = {})
 	{
 		const auto directory = qEnvironmentVariable("VEYON_FIGURES_DIR");
 		if (directory.isEmpty())
@@ -164,7 +167,14 @@ private:
 		}
 		widget->show();
 		QCoreApplication::processEvents();
+		FigureLanguage::fitHeight(widget);
 		QVERIFY(widget->grab().save(QDir(directory).filePath(name + QStringLiteral(".png"))));
+		if (crop)
+		{
+			const auto rect = FigureLanguage::cropRect(widget, crop());
+			QVERIFY(rect.isEmpty() == false);
+			QVERIFY(widget->grab(rect).save(QDir(directory).filePath(name + QStringLiteral("-crop.png"))));
+		}
 	}
 
 	static PkiIssueLogEntry entry(const QString& serial, const QString& name, PkiIssueLogEntry::State state,
@@ -187,10 +197,11 @@ private Q_SLOTS:
 	void initTestCase()
 	{
 		// dates in the figures as in the English documentation, independent of the locale of the build
-		// environment (e.g. C); stays in effect as VeyonCore is initialized without translations
-		QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
+		// environment (e.g. C), or the language of VEYON_FIGURES_LANGUAGE (see FigureLanguage.h)
+		FigureLanguage::setDefaultLocale();
 		new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::Configurator,
 					  QStringLiteral("PkiAuthorityUiTest"), VeyonCore::minimalInitialization());
+		QVERIFY(FigureLanguage::loadTranslations());
 		QVERIFY(m_directory.isValid());
 	}
 
@@ -232,7 +243,7 @@ private Q_SLOTS:
 		// newest first
 		QCOMPARE(model.index(0, 0).data(IssuedCertificateModel::SerialRole).toString(), QStringLiteral("3c"));
 		QCOMPARE(model.index(2, 0).data(IssuedCertificateModel::SerialRole).toString(), QStringLiteral("1a"));
-		QVERIFY(model.index(0, int(IssuedCertificateModel::Column::ValidUntil)).data().toString().contains(QStringLiteral("expired")));
+		VERIFY_ENGLISH(model.index(0, int(IssuedCertificateModel::Column::ValidUntil)).data().toString().contains(QStringLiteral("expired")));
 		QCOMPARE(model.index(1, 0).data(IssuedCertificateModel::StateRole).toInt(), int(PkiIssueLogEntry::State::Revoked));
 
 		const auto csv = PkiAuthorityOperations::csvLine(
@@ -259,7 +270,7 @@ private Q_SLOTS:
 		const auto unverified = tab.model()->match(tab.model()->index(0, int(EnrollmentRequestModel::Column::ClaimedName)),
 												   Qt::DisplayRole, QStringLiteral("pc02"), 1, Qt::MatchContains);
 		QCOMPARE(unverified.size(), 1);
-		QVERIFY(unverified.first().data().toString().contains(QStringLiteral("unverified")));
+		VERIFY_ENGLISH(unverified.first().data().toString().contains(QStringLiteral("unverified")));
 		figure(&tab, QStringLiteral("enrollment-requests-tab"));
 
 		// approve pc01 with edited names
@@ -324,7 +335,7 @@ private Q_SLOTS:
 			MessageBoxAnswerer answerer(QMessageBox::Yes);
 			tab.approveSelected();
 			QCOMPARE(answerer.texts.size(), 1);
-			QVERIFY(answerer.texts.constFirst().contains(QStringLiteral("skipped")));
+			VERIFY_ENGLISH(answerer.texts.constFirst().contains(QStringLiteral("skipped")));
 		}
 		QCOMPARE(dialogCalls, 0);
 		QCOMPARE(tab.model()->rowCount(), 1);
@@ -340,7 +351,7 @@ private Q_SLOTS:
 			MessageBoxAnswerer answerer(QMessageBox::Ok);
 			tab.approveSelected();
 			QCOMPARE(answerer.texts.size(), 1);
-			QVERIFY(answerer.texts.constFirst().contains(QStringLiteral("one at a time")));
+			VERIFY_ENGLISH(answerer.texts.constFirst().contains(QStringLiteral("one at a time")));
 		}
 		QCOMPARE(tab.model()->rowCount(), 2);
 	}
@@ -512,7 +523,7 @@ private Q_SLOTS:
 												QHostAddress(QStringLiteral("10.0.0.98"))));
 
 		const auto rows = authority->caStatusRows();
-		QVERIFY(std::any_of(rows.cbegin(), rows.cend(), [](const ConnectionSecurityExtension::StatusRow& row) {
+		VERIFY_ENGLISH(std::any_of(rows.cbegin(), rows.cend(), [](const ConnectionSecurityExtension::StatusRow& row) {
 			return row.level == ConnectionSecurityExtension::StatusRow::Level::Error &&
 				row.text.contains(QStringLiteral("key theft"));
 		}));
@@ -543,12 +554,20 @@ private Q_SLOTS:
 		// both in local time
 		const auto localDate = m_now.toLocalTime().date();
 		const auto isoDate = localDate.toString(Qt::ISODate) + QLatin1Char('T');
-		QVERIFY(text.contains(QLocale().toString(localDate, QStringLiteral("M/d/yyyy"))));
+		VERIFY_ENGLISH(text.contains(QLocale().toString(localDate, QStringLiteral("M/d/yyyy"))));
 		QVERIFY(text.contains(isoDate) == false);
 		QVERIFY(PkiAuthorityPlugin::keyTheftAlarmText(pkiAuthority.keyTheftAlarms()->constFirst()).contains(isoDate));
 		QCOMPARE(PkiAuthorityPlugin::displayDateTime(0), QStringLiteral("-"));
 		QCOMPARE(PkiAuthorityPlugin::dateTime(0), QStringLiteral("-"));
-		figure(&tab, QStringLiteral("ca-tab-key-theft-alarm"));
+		// the documentation shows the alarms only
+		figure(&tab, QStringLiteral("ca-tab-key-theft-alarm"), [&tab, &shownAlarms]() {
+			const auto alarms = shownAlarms();
+			if (alarms.isEmpty())
+			{
+				return QRect();
+			}
+			return QRect(0, 0, tab.width(), FigureLanguage::childRect(&tab, alarms.constLast()).bottom() + 4);
+		});
 
 		// unchanged alarms: the rows are kept (no flicker every StateUpdateInterval)
 		const auto firstRow = shownAlarms().constFirst();
@@ -591,7 +610,7 @@ private Q_SLOTS:
 												QHostAddress(QStringLiteral("10.0.0.97"))));
 		tab.updateState();
 		QCOMPARE(shownAlarms().size(), 1);
-		QVERIFY(shownAlarms().constFirst()->findChild<QLabel*>(QStringLiteral("keyTheftAlarmLabel"))->text().contains(
+		VERIFY_ENGLISH(shownAlarms().constFirst()->findChild<QLabel*>(QStringLiteral("keyTheftAlarmLabel"))->text().contains(
 			QStringLiteral("revoke its certificates")));
 	}
 
@@ -782,7 +801,7 @@ private Q_SLOTS:
 		QTRY_VERIFY(retry->isVisible());
 		QVERIFY(wizard.isCaCreated());
 		QCOMPARE(TlsConfiguration::isCaHost(), std::optional<bool>(true));
-		QVERIFY(wizard.findChild<QLabel*>(QStringLiteral("createStatusLabel"))->text().contains(QStringLiteral("has been stored")));
+		VERIFY_ENGLISH(wizard.findChild<QLabel*>(QStringLiteral("createStatusLabel"))->text().contains(QStringLiteral("has been stored")));
 		QVERIFY(wizard.currentPage()->isComplete() == false);
 
 		m_failConfigurationWrites = false;
@@ -825,7 +844,7 @@ private Q_SLOTS:
 		QCOMPARE(wizard.currentId(), int(TrustSetupWizard::CreatePage));
 		QTRY_VERIFY(wizard.findChild<QPushButton*>(QStringLiteral("retryButton"))->isVisible());
 		QVERIFY(wizard.isCaCreated() == false);
-		QVERIFY(wizard.findChild<QLabel*>(QStringLiteral("createStatusLabel"))->text().contains(QStringLiteral("could not be stored")));
+		VERIFY_ENGLISH(wizard.findChild<QLabel*>(QStringLiteral("createStatusLabel"))->text().contains(QStringLiteral("could not be stored")));
 		QCOMPARE(configurationChanged.count(), 0);
 		QCOMPARE(authority->operations().authority().caCertificate(), otherCa);
 	}

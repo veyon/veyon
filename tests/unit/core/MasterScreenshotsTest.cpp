@@ -23,6 +23,7 @@
 #include "DirectoryBrokerClient.h"
 #include "DirectoryBrokerMessage.h"
 #include "DirectoryTreeModel.h"
+#include "FigureLanguage.h"
 #include "RemoteObjectDirectory.h"
 #include "ToolButton.h"
 #include "TransportStateInfo.h"
@@ -141,7 +142,7 @@ private:
 			{
 				QTimer::singleShot(0, [handler]() {
 					handler(DirectoryBrokerMessage::error(1, DirectoryBrokerProtocol::Error::Unavailable,
-														  QStringLiteral("the Veyon Server on this computer is not running")));
+														  QCoreApplication::translate("DirectoryBrokerConnectionClient", "the Veyon Server of this computer is not running")));
 				});
 			}
 		}
@@ -185,7 +186,8 @@ private:
 		return dark ? QStringLiteral("dark") : QStringLiteral("light");
 	}
 
-	void save(QWidget* widget, const QString& name, bool dark)
+	// crop: the part the documentation shows, saved as "<name>-crop-<scheme>.png" in addition
+	void save(QWidget* widget, const QString& name, bool dark, const QWidget* crop = nullptr, int cropMargin = 0)
 	{
 		widget->setAttribute(Qt::WA_DontShowOnScreen);
 		widget->show();
@@ -194,6 +196,13 @@ private:
 		QVERIFY(image.isNull() == false);
 		QVERIFY2(image.save(QDir(m_outputDirectory).filePath(QStringLiteral("%1-%2.png").arg(name, suffix(dark)))),
 				 qPrintable(name));
+		if (crop)
+		{
+			const auto rect = FigureLanguage::childRect(widget, crop, cropMargin);
+			QVERIFY(rect.isEmpty() == false);
+			QVERIFY(widget->grab(rect)
+						.save(QDir(m_outputDirectory).filePath(QStringLiteral("%1-crop-%2.png").arg(name, suffix(dark)))));
+		}
 	}
 
 	// the tooltip as shown by Qt
@@ -236,10 +245,12 @@ private Q_SLOTS:
 		QSettings::setPath(QSettings::NativeFormat, QSettings::SystemScope, m_temporaryDirectory.filePath(QStringLiteral("system")));
 		QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, m_temporaryDirectory.filePath(QStringLiteral("user")));
 
+		FigureLanguage::setDefaultLocale();
 		m_core = new VeyonCore(QCoreApplication::instance(), VeyonCore::Component::CLI, QStringLiteral("MasterScreenshotsTest"),
 							   VeyonCore::InitializationFlags(VeyonCore::InitializationFlag::Plugins) |
 								   VeyonCore::InitializationFlag::Managers | VeyonCore::InitializationFlag::Features |
 								   VeyonCore::InitializationFlag::LegacyCrypto);
+		QVERIFY(FigureLanguage::loadTranslations());
 
 		m_outputDirectory = qEnvironmentVariable("VEYON_SCREENSHOT_DIR", m_temporaryDirectory.filePath(QStringLiteral("screenshots")));
 		QVERIFY(QDir().mkpath(m_outputDirectory));
@@ -287,7 +298,7 @@ private Q_SLOTS:
 										"pc05 needs an update, pc06 password not sent, pc07 pin mismatch, pc08 expired, "
 										"pc09 plain own computer (no icon), pc10 not connected (no icon)")));
 		layout->addWidget(view);
-		save(&window, QStringLiteral("tiles"), dark);
+		save(&window, QStringLiteral("tiles"), dark, view);
 
 		// tooltips of two states
 		saveToolTip(&window, tooltip(sampleList.at(1)), QStringLiteral("tooltip-unverified"), dark);
@@ -342,6 +353,7 @@ private Q_SLOTS:
 			{tr("filter active"), {5, 2}},
 		};
 		auto index = 0;
+		const QWidget* summaryButton = nullptr;
 		for (const auto& variant : variants)
 		{
 			layout->addWidget(new QLabel(variant.first));
@@ -353,10 +365,15 @@ private Q_SLOTS:
 			button->setSummary(variant.second);
 			button->setChecked(++index == variants.size());
 			layout->addWidget(statusBar);
+			if (index == 3)
+			{
+				// the documentation shows the summary of the third variant
+				summaryButton = button;
+			}
 			QCOMPARE(button->isVisibleTo(&window), variant.second.withoutVerifiedIdentity > 0);
 		}
 		window.setMinimumWidth(900);
-		save(&window, QStringLiteral("status-bar"), dark);
+		save(&window, QStringLiteral("status-bar"), dark, summaryButton, 4);
 	}
 
 	// UserLogin for computers the credential rule refuses
@@ -421,7 +438,7 @@ private Q_SLOTS:
 			if (failed)
 			{
 				QTRY_COMPARE(directory.status(), RemoteObjectDirectory::Status::Failed);
-				QVERIFY(directory.errorString().contains(QLatin1String("not running")));
+				VERIFY_ENGLISH(directory.errorString().contains(QLatin1String("not running")));
 			}
 			else
 			{
@@ -430,7 +447,7 @@ private Q_SLOTS:
 			QCoreApplication::processEvents();
 			QCOMPARE(model.rowCount(), 1);
 			const auto text = model.data(model.index(0, 0)).toString();
-			QVERIFY2(text.contains(failed ? QLatin1String("not running") : QLatin1String("Connecting to directory service")), qPrintable(text));
+			VERIFY2_ENGLISH(text.contains(failed ? QLatin1String("not running") : QLatin1String("Connecting to directory service")), qPrintable(text));
 			save(&window, failed ? QStringLiteral("directory-error") : QStringLiteral("directory-busy"), dark);
 		}
 	}
