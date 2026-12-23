@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>更改…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>未设置</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>已安全存储</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>旧版值，将被迁移</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>需要管理员权限</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>已存储，但无法读取</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>不可用</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>更改机密</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>两次输入的值不一致。</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>新值：</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>确认：</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>移除机密</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>您确定要移除已存储的机密吗？它将在应用配置时被移除。</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>已更改，将在应用时安全存储</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>将在应用时被移除</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>需要管理员权限</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>此机密属性未使用其机密键注册。详情请查看日志文件。</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7579,81 +7654,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>您确定要删除所有选中的屏幕截图吗？</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>更改…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>移除</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>未设置</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>已安全存储</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>旧版值，将被迁移</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>需要管理员权限</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>已存储，但无法读取</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>不可用</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>更改机密</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>两次输入的值不一致。</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>新值：</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>确认：</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>移除机密</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>您确定要移除已存储的机密吗？它将在应用配置时被移除。</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>已更改，将在应用时安全存储</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>将在应用时被移除</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>需要管理员权限</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>此机密属性未使用其机密键注册。详情请查看日志文件。</translation>
     </message>
 </context>
 <context>

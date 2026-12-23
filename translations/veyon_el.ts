@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Αλλαγή…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Αφαίρεση</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>δεν έχει οριστεί</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>αποθηκευμένο με ασφάλεια</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>παλαιά τιμή, θα μεταφερθεί</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>απαιτούνται δικαιώματα διαχειριστή</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>αποθηκευμένο, αλλά μη αναγνώσιμο</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>μη διαθέσιμο</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Αλλαγή μυστικού</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Οι τιμές δεν ταιριάζουν.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Νέα τιμή:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Επιβεβαίωση:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Αφαίρεση μυστικού</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Θέλετε πραγματικά να αφαιρέσετε το αποθηκευμένο μυστικό; Θα αφαιρεθεί όταν εφαρμοστεί η διαμόρφωση.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>άλλαξε, θα αποθηκευτεί με ασφάλεια κατά την εφαρμογή</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>θα αφαιρεθεί κατά την εφαρμογή</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Απαιτούνται δικαιώματα διαχειριστή</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Αυτή η μυστική ιδιότητα δεν είναι καταχωρημένη με το μυστικό κλειδί της. Δείτε το αρχείο καταγραφής για λεπτομέρειες.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7604,81 +7679,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Θέλετε πραγματικά να διαγράψετε όλα τα επιλεγμένα στιγμιότυπα οθόνης;</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Αλλαγή…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Αφαίρεση</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>δεν έχει οριστεί</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>αποθηκευμένο με ασφάλεια</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>παλαιά τιμή, θα μεταφερθεί</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>απαιτούνται δικαιώματα διαχειριστή</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>αποθηκευμένο, αλλά μη αναγνώσιμο</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>μη διαθέσιμο</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Αλλαγή μυστικού</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Οι τιμές δεν ταιριάζουν.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Νέα τιμή:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Επιβεβαίωση:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Αφαίρεση μυστικού</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Θέλετε πραγματικά να αφαιρέσετε το αποθηκευμένο μυστικό; Θα αφαιρεθεί όταν εφαρμοστεί η διαμόρφωση.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>άλλαξε, θα αποθηκευτεί με ασφάλεια κατά την εφαρμογή</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>θα αφαιρεθεί κατά την εφαρμογή</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Απαιτούνται δικαιώματα διαχειριστή</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Αυτή η μυστική ιδιότητα δεν είναι καταχωρημένη με το μυστικό κλειδί της. Δείτε το αρχείο καταγραφής για λεπτομέρειες.</translation>
     </message>
 </context>
 <context>

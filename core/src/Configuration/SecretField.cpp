@@ -12,7 +12,7 @@
 
 #include "Configuration/Object.h"
 #include "Configuration/Property.h"
-#include "Configuration/SecretField.h"
+#include "SecretField.h"
 #include "Configuration/SecretPropertyRegistry.h"
 #include "SecretStore.h"
 

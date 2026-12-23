@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>변경…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>제거</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>설정되지 않음</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>안전하게 저장됨</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>레거시 값, 마이그레이션 예정</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>관리자 권한 필요</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>저장되었지만 읽을 수 없음</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>사용할 수 없음</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>비밀 정보 변경</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>값이 일치하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>새 값:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>확인:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>비밀 정보 제거</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>저장된 비밀 정보를 제거하시겠습니까? 설정을 적용하면 제거됩니다.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>변경됨, 적용 시 안전하게 저장됨</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>적용 시 제거됨</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>관리자 권한 필요</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>이 비밀 속성은 해당 비밀 키로 등록되어 있지 않습니다. 자세한 내용은 로그 파일을 참조하세요.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7579,81 +7654,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>선택한 화면캡쳐를 모두 삭제하시겠습니까?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>변경…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>제거</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>설정되지 않음</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>안전하게 저장됨</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>레거시 값, 마이그레이션 예정</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>관리자 권한 필요</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>저장되었지만 읽을 수 없음</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>사용할 수 없음</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>비밀 정보 변경</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>값이 일치하지 않습니다.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>새 값:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>확인:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>비밀 정보 제거</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>저장된 비밀 정보를 제거하시겠습니까? 설정을 적용하면 제거됩니다.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>변경됨, 적용 시 안전하게 저장됨</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>적용 시 제거됨</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>관리자 권한 필요</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>이 비밀 속성은 해당 비밀 키로 등록되어 있지 않습니다. 자세한 내용은 로그 파일을 참조하세요.</translation>
     </message>
 </context>
 <context>

@@ -1779,6 +1779,81 @@ Nó chứa mã đăng ký: hãy phân phối nó qua một kênh mà học sinh 
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Thay đổi…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>chưa đặt</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>được lưu an toàn</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>giá trị cũ, sẽ được di chuyển</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>cần quyền quản trị viên</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>đã lưu, nhưng không đọc được</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>không khả dụng</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Thay đổi bí mật</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Các giá trị không khớp.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Giá trị mới:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Xác nhận:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Xóa bí mật</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Bạn có thực sự muốn xóa bí mật đã lưu không? Nó sẽ bị xóa khi cấu hình được áp dụng.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>đã thay đổi, sẽ được lưu an toàn khi áp dụng</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>sẽ bị xóa khi áp dụng</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Cần quyền quản trị viên</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Thuộc tính bí mật này không được đăng ký với khóa bí mật của nó. Xem tập tin nhật ký để biết chi tiết.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7579,81 +7654,6 @@ Vui lòng lưu công việc của bạn và đóng tất cả các chương trì
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Bạn có thực sự muốn xóa tất cả ảnh chụp màn hình đã chọn không?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Thay đổi…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Xóa</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>chưa đặt</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>được lưu an toàn</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>giá trị cũ, sẽ được di chuyển</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>cần quyền quản trị viên</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>đã lưu, nhưng không đọc được</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>không khả dụng</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Thay đổi bí mật</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Các giá trị không khớp.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Giá trị mới:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Xác nhận:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Xóa bí mật</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Bạn có thực sự muốn xóa bí mật đã lưu không? Nó sẽ bị xóa khi cấu hình được áp dụng.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>đã thay đổi, sẽ được lưu an toàn khi áp dụng</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>sẽ bị xóa khi áp dụng</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Cần quyền quản trị viên</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Thuộc tính bí mật này không được đăng ký với khóa bí mật của nó. Xem tập tin nhật ký để biết chi tiết.</translation>
     </message>
 </context>
 <context>

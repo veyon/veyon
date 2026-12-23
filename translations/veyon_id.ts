@@ -1779,6 +1779,81 @@ Bundel ini berisi token pendaftaran: distribusikan melalui saluran yang tidak da
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Ubah…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>belum ditetapkan</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>tersimpan dengan aman</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>nilai lama, akan dimigrasikan</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>memerlukan hak administrator</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>tersimpan, tetapi tidak dapat dibaca</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>tidak tersedia</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Ubah rahasia</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Nilai tidak cocok.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nilai baru:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Konfirmasi:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Hapus rahasia</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Apakah Anda benar-benar ingin menghapus rahasia yang tersimpan? Rahasia dihapus saat konfigurasi diterapkan.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>diubah, akan disimpan dengan aman saat diterapkan</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>akan dihapus saat diterapkan</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Hak administrator diperlukan</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Properti rahasia ini tidak terdaftar dengan kunci rahasianya. Lihat berkas log untuk detailnya.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7579,81 +7654,6 @@ Silakan simpan pekerjaan Anda dan tutup semua program.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Apakah Anda benar-benar ingin menghapus semua tangkapan layar yang dipilih?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Ubah…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Hapus</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>belum ditetapkan</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>tersimpan dengan aman</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>nilai lama, akan dimigrasikan</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>memerlukan hak administrator</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>tersimpan, tetapi tidak dapat dibaca</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>tidak tersedia</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Ubah rahasia</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Nilai tidak cocok.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Nilai baru:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Konfirmasi:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Hapus rahasia</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Apakah Anda benar-benar ingin menghapus rahasia yang tersimpan? Rahasia dihapus saat konfigurasi diterapkan.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>diubah, akan disimpan dengan aman saat diterapkan</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>akan dihapus saat diterapkan</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Hak administrator diperlukan</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Properti rahasia ini tidak terdaftar dengan kunci rahasianya. Lihat berkas log untuk detailnya.</translation>
     </message>
 </context>
 <context>

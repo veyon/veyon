@@ -1779,6 +1779,81 @@ Kayıt belirtecini içerir: öğrencilerin okuyamayacağı bir kanal üzerinden 
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Değiştir…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Kaldır</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>ayarlanmamış</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>güvenli şekilde saklanıyor</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>eski değer, taşınacak</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>yönetici ayrıcalıkları gerektirir</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>saklanıyor, ancak okunamıyor</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>kullanılamıyor</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Gizli bilgiyi değiştir</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Değerler eşleşmiyor.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Yeni değer:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Onay:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Gizli bilgiyi kaldır</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Saklanan gizli bilgiyi gerçekten kaldırmak istiyor musunuz? Yapılandırma uygulandığında kaldırılır.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>değiştirildi, uygulandığında güvenli şekilde saklanacak</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>uygulandığında kaldırılacak</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Yönetici ayrıcalıkları gerekli</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Bu gizli bilgi özelliği, gizli bilgi anahtarıyla kaydedilmemiş. Ayrıntılar için günlük dosyasına bakın.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7579,81 +7654,6 @@ Lütfen çalışmalarınızı kaydedip tüm açık pencereleri kapatın.</transl
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Seçili tüm ekran görüntülerini gerçekten silmek istiyor musunuz?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Değiştir…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Kaldır</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>ayarlanmamış</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>güvenli şekilde saklanıyor</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>eski değer, taşınacak</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>yönetici ayrıcalıkları gerektirir</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>saklanıyor, ancak okunamıyor</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>kullanılamıyor</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Gizli bilgiyi değiştir</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Değerler eşleşmiyor.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Yeni değer:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Onay:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Gizli bilgiyi kaldır</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Saklanan gizli bilgiyi gerçekten kaldırmak istiyor musunuz? Yapılandırma uygulandığında kaldırılır.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>değiştirildi, uygulandığında güvenli şekilde saklanacak</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>uygulandığında kaldırılacak</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Yönetici ayrıcalıkları gerekli</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Bu gizli bilgi özelliği, gizli bilgi anahtarıyla kaydedilmemiş. Ayrıntılar için günlük dosyasına bakın.</translation>
     </message>
 </context>
 <context>

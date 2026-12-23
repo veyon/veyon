@@ -1776,6 +1776,81 @@ Contiene il token di registrazione: distribuiscilo attraverso un canale che gli 
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Modifica…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Rimuovi</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>non impostato</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>memorizzato in modo sicuro</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>valore legacy, verrà migrato</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>richiede privilegi di amministratore</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>memorizzato, ma non leggibile</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>non disponibile</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Modifica segreto</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>I valori non coincidono.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nuovo valore:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Conferma:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Rimuovi segreto</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Vuoi davvero rimuovere il segreto memorizzato? Verrà rimosso quando la configurazione sarà applicata.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>modificato, verrà memorizzato in modo sicuro all&apos;applicazione</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>verrà rimosso all&apos;applicazione</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Privilegi di amministratore richiesti</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Questa proprietà segreta non è registrata con la sua chiave segreta. Consulta il file di log per i dettagli.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7601,81 +7676,6 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Vuoi davvero eliminare tutti gli screenshot selezionati?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Modifica…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Rimuovi</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>non impostato</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>memorizzato in modo sicuro</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>valore legacy, verrà migrato</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>richiede privilegi di amministratore</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>memorizzato, ma non leggibile</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>non disponibile</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Modifica segreto</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>I valori non coincidono.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Nuovo valore:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Conferma:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Rimuovi segreto</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Vuoi davvero rimuovere il segreto memorizzato? Verrà rimosso quando la configurazione sarà applicata.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>modificato, verrà memorizzato in modo sicuro all&apos;applicazione</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>verrà rimosso all&apos;applicazione</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Privilegi di amministratore richiesti</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Questa proprietà segreta non è registrata con la sua chiave segreta. Consulta il file di log per i dettagli.</translation>
     </message>
 </context>
 <context>

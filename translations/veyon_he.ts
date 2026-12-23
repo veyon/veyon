@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>שינוי…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>הסרה</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>לא מוגדר</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>מאוחסן באופן מאובטח</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>ערך מדור קודם, יוגר</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>נדרשות הרשאות מנהל מערכת</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>מאוחסן, אך לא קריא</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>לא זמין</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>שינוי סוד</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>הערכים אינם תואמים.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>ערך חדש:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>אימות:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>הסרת סוד</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>להסיר את הסוד המאוחסן? הוא יוסר כאשר ההגדרות יוחלו.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>שונה, יאוחסן באופן מאובטח עם ההחלה</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>יוסר עם ההחלה</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>נדרשות הרשאות מנהל מערכת</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>מאפיין סודי זה אינו רשום עם מפתח הסוד שלו. לפרטים, נא לעיין בקובץ היומן.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7604,81 +7679,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>למחוק את כל צילומי המסך הנבחרים?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>שינוי…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>הסרה</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>לא מוגדר</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>מאוחסן באופן מאובטח</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>ערך מדור קודם, יוגר</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>נדרשות הרשאות מנהל מערכת</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>מאוחסן, אך לא קריא</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>לא זמין</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>שינוי סוד</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>הערכים אינם תואמים.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>ערך חדש:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>אימות:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>הסרת סוד</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>להסיר את הסוד המאוחסן? הוא יוסר כאשר ההגדרות יוחלו.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>שונה, יאוחסן באופן מאובטח עם ההחלה</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>יוסר עם ההחלה</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>נדרשות הרשאות מנהל מערכת</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>מאפיין סודי זה אינו רשום עם מפתח הסוד שלו. לפרטים, נא לעיין בקובץ היומן.</translation>
     </message>
 </context>
 <context>

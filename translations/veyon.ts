@@ -1766,6 +1766,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7535,81 +7610,6 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -1779,6 +1779,81 @@ Contém o token de inscrição: distribua-o através de um canal que os alunos n
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Alterar…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>não definido</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>guardado de forma segura</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>valor antigo, será migrado</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>requer privilégios de administrador</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>guardado, mas não legível</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>não disponível</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Alterar segredo</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Os valores não coincidem.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Novo valor:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Confirmação:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Remover segredo</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Tem a certeza de que pretende remover o segredo guardado? É removido quando a configuração for aplicada.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>alterado, será guardado de forma segura ao aplicar</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>será removido ao aplicar</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>São necessários privilégios de administrador</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Esta propriedade secreta não está registada com a respetiva chave secreta. Consulte o ficheiro de registo para mais detalhes.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7604,81 +7679,6 @@ Guarde o seu trabalho e feche todos os programas.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Tem a certeza de que pretende eliminar todas as capturas de ecrã selecionadas?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Alterar…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Remover</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>não definido</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>guardado de forma segura</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>valor antigo, será migrado</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>requer privilégios de administrador</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>guardado, mas não legível</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>não disponível</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Alterar segredo</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Os valores não coincidem.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Novo valor:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Confirmação:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Remover segredo</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Tem a certeza de que pretende remover o segredo guardado? É removido quando a configuração for aplicada.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>alterado, será guardado de forma segura ao aplicar</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>será removido ao aplicar</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>São necessários privilégios de administrador</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Esta propriedade secreta não está registada com a respetiva chave secreta. Consulte o ficheiro de registo para mais detalhes.</translation>
     </message>
 </context>
 <context>

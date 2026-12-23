@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Изменить…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>не задано</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>хранится в защищённом виде</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>устаревшее значение, будет перенесено</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>требуются права администратора</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>сохранено, но не читается</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>недоступно</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Изменить секрет</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Значения не совпадают.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Новое значение:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Подтверждение:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Удалить секрет</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Действительно удалить сохранённый секрет? Он будет удалён при применении конфигурации.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>изменено, будет сохранено в защищённом виде при применении</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>будет удалено при применении</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Требуются права администратора</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Это секретное свойство не зарегистрировано со своим секретным ключом. Подробности см. в файле журнала.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7629,81 +7704,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Действительно удалить выбранные снимки экрана?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Изменить…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>не задано</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>хранится в защищённом виде</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>устаревшее значение, будет перенесено</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>требуются права администратора</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>сохранено, но не читается</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>недоступно</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Изменить секрет</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Значения не совпадают.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Новое значение:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Подтверждение:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Удалить секрет</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Действительно удалить сохранённый секрет? Он будет удалён при применении конфигурации.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>изменено, будет сохранено в защищённом виде при применении</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>будет удалено при применении</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Требуются права администратора</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Это секретное свойство не зарегистрировано со своим секретным ключом. Подробности см. в файле журнала.</translation>
     </message>
 </context>
 <context>

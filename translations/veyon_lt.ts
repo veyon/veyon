@@ -1779,6 +1779,81 @@ Jame yra registracijos žetonas: platinkite jį kanalu, kurio mokiniai negali pe
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Keisti…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Pašalinti</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>nenustatyta</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>saugoma saugiai</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>sena reikšmė, bus perkelta</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>reikia administratoriaus teisių</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>saugoma, bet neperskaitoma</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nepasiekiama</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Keisti paslaptį</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Reikšmės nesutampa.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nauja reikšmė:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Patvirtinimas:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Pašalinti paslaptį</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Ar tikrai norite pašalinti saugomą paslaptį? Ji bus pašalinta pritaikius konfigūraciją.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>pakeista, pritaikius bus saugoma saugiai</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>bus pašalinta pritaikius</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Reikia administratoriaus teisių</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Ši slaptoji ypatybė neužregistruota su savo slaptuoju raktu. Daugiau informacijos rasite žurnalo faile.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7629,81 +7704,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Ar tikrai norite ištrinti visus pasirinktus ekrano vaizdus?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Keisti…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Pašalinti</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>nenustatyta</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>saugoma saugiai</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>sena reikšmė, bus perkelta</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>reikia administratoriaus teisių</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>saugoma, bet neperskaitoma</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>nepasiekiama</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Keisti paslaptį</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Reikšmės nesutampa.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Nauja reikšmė:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Patvirtinimas:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Pašalinti paslaptį</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Ar tikrai norite pašalinti saugomą paslaptį? Ji bus pašalinta pritaikius konfigūraciją.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>pakeista, pritaikius bus saugoma saugiai</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>bus pašalinta pritaikius</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Reikia administratoriaus teisių</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Ši slaptoji ypatybė neužregistruota su savo slaptuoju raktu. Daugiau informacijos rasite žurnalo faile.</translation>
     </message>
 </context>
 <context>

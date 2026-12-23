@@ -1779,6 +1779,81 @@ De bundel bevat het inschrijvingstoken: verspreid hem via een kanaal dat leerlin
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Wijzigen…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>niet ingesteld</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>veilig opgeslagen</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>verouderde waarde, wordt gemigreerd</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>vereist beheerdersrechten</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>opgeslagen, maar niet leesbaar</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>niet beschikbaar</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Geheim wijzigen</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>De waarden komen niet overeen.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nieuwe waarde:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Bevestiging:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Geheim verwijderen</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Wilt u het opgeslagen geheim echt verwijderen? Het wordt verwijderd wanneer de configuratie wordt toegepast.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>gewijzigd, wordt bij toepassen veilig opgeslagen</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>wordt bij toepassen verwijderd</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Beheerdersrechten vereist</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Deze geheime eigenschap is niet geregistreerd met de bijbehorende geheimsleutel. Zie het logbestand voor details.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7604,81 +7679,6 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Wil je echt alle geselecteerde schermafbeeldingen verwijderen?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Wijzigen…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Verwijderen</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>niet ingesteld</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>veilig opgeslagen</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>verouderde waarde, wordt gemigreerd</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>vereist beheerdersrechten</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>opgeslagen, maar niet leesbaar</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>niet beschikbaar</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Geheim wijzigen</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>De waarden komen niet overeen.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Nieuwe waarde:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Bevestiging:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Geheim verwijderen</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Wilt u het opgeslagen geheim echt verwijderen? Het wordt verwijderd wanneer de configuratie wordt toegepast.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>gewijzigd, wordt bij toepassen veilig opgeslagen</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>wordt bij toepassen verwijderd</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Beheerdersrechten vereist</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Deze geheime eigenschap is niet geregistreerd met de bijbehorende geheimsleutel. Zie het logbestand voor details.</translation>
     </message>
 </context>
 <context>

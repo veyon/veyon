@@ -1779,6 +1779,81 @@ Det innehåller registreringstoken: distribuera det via en kanal som elever inte
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Ändra…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Ta bort</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>inte angiven</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>säkert lagrad</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>äldre värde, kommer att migreras</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>kräver administratörsbehörighet</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>lagrad, men inte läsbar</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>inte tillgänglig</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Ändra hemlighet</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Värdena matchar inte.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nytt värde:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Bekräftelse:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Ta bort hemlighet</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Vill du verkligen ta bort den lagrade hemligheten? Den tas bort när konfigurationen tillämpas.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>ändrad, lagras säkert när den tillämpas</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>tas bort när den tillämpas</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Administratörsbehörighet krävs</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Den här hemliga egenskapen är inte registrerad med sin hemliga nyckel. Se loggfilen för detaljer.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7604,81 +7679,6 @@ Spara ditt arbete och stäng alla program.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Vill du verkligen ta bort alla valda skärmbilder?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Ändra…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Ta bort</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>inte angiven</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>säkert lagrad</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>äldre värde, kommer att migreras</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>kräver administratörsbehörighet</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>lagrad, men inte läsbar</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>inte tillgänglig</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Ändra hemlighet</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Värdena matchar inte.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Nytt värde:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Bekräftelse:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Ta bort hemlighet</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Vill du verkligen ta bort den lagrade hemligheten? Den tas bort när konfigurationen tillämpas.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>ändrad, lagras säkert när den tillämpas</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>tas bort när den tillämpas</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Administratörsbehörighet krävs</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Den här hemliga egenskapen är inte registrerad med sin hemliga nyckel. Se loggfilen för detaljer.</translation>
     </message>
 </context>
 <context>

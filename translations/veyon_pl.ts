@@ -1779,6 +1779,81 @@ Zawiera token rejestracji: rozprowadzaj go kanałem, którego uczniowie nie mog�
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Zmień…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Usuń</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>nieustawiony</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>zapisano bezpiecznie</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>starsza wartość, zostanie zmigrowana</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>wymaga uprawnień administratora</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>zapisany, ale nie można go odczytać</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>niedostępny</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Zmień sekret</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Wartości nie są zgodne.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nowa wartość:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Potwierdzenie:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Usuń sekret</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Czy na pewno chcesz usunąć zapisany sekret? Zostanie on usunięty po zastosowaniu konfiguracji.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>zmieniony, zostanie bezpiecznie zapisany po zastosowaniu</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>zostanie usunięty po zastosowaniu</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Wymagane uprawnienia administratora</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Ta tajna właściwość nie jest zarejestrowana ze swoim kluczem sekretu. Szczegóły znajdziesz w pliku dziennika.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7629,81 +7704,6 @@ Zapisz swoją pracę i zamknij wszystkie programy.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Czy na pewno chcesz usunąć wszystkie zaznaczone zrzuty ekranu?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Zmień…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Usuń</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>nieustawiony</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>zapisano bezpiecznie</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>starsza wartość, zostanie zmigrowana</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>wymaga uprawnień administratora</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>zapisany, ale nie można go odczytać</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>niedostępny</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Zmień sekret</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Wartości nie są zgodne.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Nowa wartość:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Potwierdzenie:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Usuń sekret</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Czy na pewno chcesz usunąć zapisany sekret? Zostanie on usunięty po zastosowaniu konfiguracji.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>zmieniony, zostanie bezpiecznie zapisany po zastosowaniu</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>zostanie usunięty po zastosowaniu</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Wymagane uprawnienia administratora</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Ta tajna właściwość nie jest zarejestrowana ze swoim kluczem sekretu. Szczegóły znajdziesz w pliku dziennika.</translation>
     </message>
 </context>
 <context>

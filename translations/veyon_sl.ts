@@ -1779,6 +1779,81 @@ Vsebuje žeton za včlanitev: razdelite ga po poti, do katere učenci nimajo dos
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Spremeni…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Odstrani</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>ni nastavljeno</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>varno shranjeno</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>stara vrednost, bo preseljena</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>potrebne so skrbniške pravice</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>shranjeno, vendar ni berljivo</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>ni na voljo</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Spremeni skrivnost</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Vrednosti se ne ujemata.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nova vrednost:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Potrditev:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Odstrani skrivnost</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Ali res želite odstraniti shranjeno skrivnost? Odstranjena bo, ko bo konfiguracija uveljavljena.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>spremenjeno, bo varno shranjeno ob uveljavitvi</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>bo odstranjeno ob uveljavitvi</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Potrebne so skrbniške pravice</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Ta skrivna lastnost ni registrirana s svojim skrivnim ključem. Podrobnosti najdete v dnevniški datoteki.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7654,81 +7729,6 @@ Shranite svoje delo in zaprite vse programe.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Ali res želite izbrisati vse izbrane posnetke zaslona?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Spremeni…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Odstrani</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>ni nastavljeno</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>varno shranjeno</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>stara vrednost, bo preseljena</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>potrebne so skrbniške pravice</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>shranjeno, vendar ni berljivo</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>ni na voljo</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Spremeni skrivnost</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Vrednosti se ne ujemata.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Nova vrednost:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Potrditev:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Odstrani skrivnost</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Ali res želite odstraniti shranjeno skrivnost? Odstranjena bo, ko bo konfiguracija uveljavljena.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>spremenjeno, bo varno shranjeno ob uveljavitvi</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>bo odstranjeno ob uveljavitvi</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Potrebne so skrbniške pravice</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Ta skrivna lastnost ni registrirana s svojim skrivnim ključem. Podrobnosti najdete v dnevniški datoteki.</translation>
     </message>
 </context>
 <context>

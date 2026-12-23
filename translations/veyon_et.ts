@@ -1779,6 +1779,81 @@ See sisaldab registreerimistõendit: levitage seda kanali kaudu, mida õpilased 
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Muuda…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eemalda</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>pole määratud</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>turvaliselt salvestatud</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>pärandväärtus, migreeritakse</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>vajab administraatoriõigusi</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>salvestatud, kuid pole loetav</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>pole saadaval</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Muuda saladust</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Väärtused ei ühti.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Uus väärtus:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Kinnitus:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Eemalda saladus</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Kas soovite tõesti salvestatud saladuse eemaldada? See eemaldatakse konfiguratsiooni rakendamisel.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>muudetud, salvestatakse rakendamisel turvaliselt</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>eemaldatakse rakendamisel</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Vaja on administraatoriõigusi</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>See saladusatribuut pole oma saladusvõtmega registreeritud. Üksikasjad leiate logifailist.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7604,81 +7679,6 @@ Salvestage oma töö ja sulgege kõik programmid.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Kas soovite tõesti kõik valitud ekraanipildid kustutada?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Muuda…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Eemalda</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>pole määratud</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>turvaliselt salvestatud</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>pärandväärtus, migreeritakse</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>vajab administraatoriõigusi</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>salvestatud, kuid pole loetav</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>pole saadaval</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Muuda saladust</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Väärtused ei ühti.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Uus väärtus:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Kinnitus:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Eemalda saladus</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Kas soovite tõesti salvestatud saladuse eemaldada? See eemaldatakse konfiguratsiooni rakendamisel.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>muudetud, salvestatakse rakendamisel turvaliselt</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>eemaldatakse rakendamisel</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Vaja on administraatoriõigusi</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>See saladusatribuut pole oma saladusvõtmega registreeritud. Üksikasjad leiate logifailist.</translation>
     </message>
 </context>
 <context>

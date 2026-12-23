@@ -1781,6 +1781,81 @@ Conté el testimoni d&apos;inscripció: distribuïu-lo per un canal que els alum
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Canvia…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Suprimeix</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>no establert</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>emmagatzemat de manera segura</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>valor antic, es migrarà</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>requereix privilegis d&apos;administrador</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>emmagatzemat, però no es pot llegir</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>no disponible</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Canvia el secret</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Els valors no coincideixen.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Valor nou:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Confirmació:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Suprimeix el secret</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Esteu segur que voleu suprimir el secret emmagatzemat? Se suprimirà quan s&apos;apliqui la configuració.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>canviat, s&apos;emmagatzemarà de manera segura quan s&apos;apliqui</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>se suprimirà quan s&apos;apliqui</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Calen privilegis d&apos;administrador</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Aquesta propietat secreta no està registrada amb la seva clau secreta. Vegeu el fitxer de registre per a més detalls.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7606,81 +7681,6 @@ Deseu la vostra feina i tanqueu tots els programes.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Esteu segur que voleu suprimir totes les captures de pantalla seleccionades?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Canvia…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Suprimeix</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>no establert</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>emmagatzemat de manera segura</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>valor antic, es migrarà</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>requereix privilegis d&apos;administrador</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>emmagatzemat, però no es pot llegir</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>no disponible</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Canvia el secret</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Els valors no coincideixen.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Valor nou:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Confirmació:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Suprimeix el secret</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Esteu segur que voleu suprimir el secret emmagatzemat? Se suprimirà quan s&apos;apliqui la configuració.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>canviat, s&apos;emmagatzemarà de manera segura quan s&apos;apliqui</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>se suprimirà quan s&apos;apliqui</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Calen privilegis d&apos;administrador</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Aquesta propietat secreta no està registrada amb la seva clau secreta. Vegeu el fitxer de registre per a més detalls.</translation>
     </message>
 </context>
 <context>

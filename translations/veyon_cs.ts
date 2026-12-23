@@ -1779,6 +1779,81 @@ Obsahuje registrační token: rozešlete ho cestou, ke které studenti nemají p
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Změnit…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Odebrat</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>nenastaveno</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>bezpečně uloženo</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>stará hodnota, bude převedena</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>vyžaduje oprávnění správce</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>uloženo, ale nečitelné</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>není k dispozici</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Změnit tajný údaj</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Hodnoty se neshodují.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Nová hodnota:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Potvrzení:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Odebrat tajný údaj</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Opravdu chcete odebrat uložený tajný údaj? Bude odebrán při uplatnění nastavení.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>změněno, při uplatnění bude bezpečně uloženo</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>při uplatnění bude odebráno</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Vyžadována oprávnění správce</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Tato tajná vlastnost není zaregistrována s klíčem svého tajného údaje. Podrobnosti naleznete v souboru se záznamy událostí.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7629,81 +7704,6 @@ Uložte si rozdělanou práci a ukončete všechny aplikace.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Opravdu chcete smazat všechny označené snímky obrazovky?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Změnit…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Odebrat</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>nenastaveno</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>bezpečně uloženo</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>stará hodnota, bude převedena</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>vyžaduje oprávnění správce</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>uloženo, ale nečitelné</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>není k dispozici</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Změnit tajný údaj</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Hodnoty se neshodují.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Nová hodnota:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Potvrzení:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Odebrat tajný údaj</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Opravdu chcete odebrat uložený tajný údaj? Bude odebrán při uplatnění nastavení.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>změněno, při uplatnění bude bezpečně uloženo</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>při uplatnění bude odebráno</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Vyžadována oprávnění správce</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Tato tajná vlastnost není zaregistrována s klíčem svého tajného údaje. Podrobnosti naleznete v souboru se záznamy událostí.</translation>
     </message>
 </context>
 <context>

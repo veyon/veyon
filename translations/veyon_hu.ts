@@ -1779,6 +1779,81 @@ Tartalmazza a regisztrációs tokent: olyan csatornán terjeszd, amelyet a tanul
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Módosítás…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eltávolítás</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>nincs beállítva</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>biztonságosan tárolva</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>régi érték, migrálásra kerül</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>rendszergazdai jogosultság szükséges</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>tárolva, de nem olvasható</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nem érhető el</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Titkos adat módosítása</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Az értékek nem egyeznek.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Új érték:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Megerősítés:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Titkos adat eltávolítása</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Biztos, hogy eltávolítod a tárolt titkos adatot? A konfiguráció alkalmazásakor kerül eltávolításra.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>módosítva, alkalmazáskor biztonságosan tárolásra kerül</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>alkalmazáskor eltávolításra kerül</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Rendszergazdai jogosultság szükséges</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Ez a titkos tulajdonság nincs regisztrálva a titkos adat kulcsával. A részletekért lásd a naplófájlt.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7579,81 +7654,6 @@ Mentsd a munkádat, és zárd be az összes programot.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Biztos, hogy eltávolítod a kiválasztott képernyőképeket?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Módosítás…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Eltávolítás</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>nincs beállítva</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>biztonságosan tárolva</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>régi érték, migrálásra kerül</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>rendszergazdai jogosultság szükséges</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>tárolva, de nem olvasható</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>nem érhető el</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Titkos adat módosítása</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Az értékek nem egyeznek.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Új érték:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Megerősítés:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Titkos adat eltávolítása</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Biztos, hogy eltávolítod a tárolt titkos adatot? A konfiguráció alkalmazásakor kerül eltávolításra.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>módosítva, alkalmazáskor biztonságosan tárolásra kerül</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>alkalmazáskor eltávolításra kerül</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Rendszergazdai jogosultság szükséges</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Ez a titkos tulajdonság nincs regisztrálva a titkos adat kulcsával. A részletekért lásd a naplófájlt.</translation>
     </message>
 </context>
 <context>

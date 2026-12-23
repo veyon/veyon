@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>変更…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>安全に保存済み</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>旧形式の値、移行されます</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>管理者権限が必要です</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>保存済みですが読み取れません</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>利用不可</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>シークレットを変更</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>値が一致しません。</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>新しい値:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>確認:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>シークレットを削除</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>保存されているシークレットを削除しますか？設定を適用したときに削除されます。</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>変更済み、適用時に安全に保存されます</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>適用時に削除されます</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>管理者権限が必要です</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>このシークレットプロパティは、そのシークレットキーで登録されていません。詳細はログファイルを確認してください。</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7580,81 +7655,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>選択したスクリーンショットを削除しても良いですか？</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>変更…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>削除</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>未設定</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>安全に保存済み</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>旧形式の値、移行されます</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>管理者権限が必要です</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>保存済みですが読み取れません</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>利用不可</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>シークレットを変更</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>値が一致しません。</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>新しい値:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>確認:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>シークレットを削除</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>保存されているシークレットを削除しますか？設定を適用したときに削除されます。</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>変更済み、適用時に安全に保存されます</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>適用時に削除されます</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>管理者権限が必要です</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>このシークレットプロパティは、そのシークレットキーで登録されていません。詳細はログファイルを確認してください。</translation>
     </message>
 </context>
 <context>

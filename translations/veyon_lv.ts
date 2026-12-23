@@ -1779,6 +1779,81 @@ Tā satur reģistrācijas marķieri: izplatiet to pa kanālu, ko skolēni nevar 
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Mainīt…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Noņemt</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>nav iestatīts</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>saglabāts droši</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>novecojusi vērtība, tiks migrēta</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>nepieciešamas administratora tiesības</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>saglabāts, bet nav nolasāms</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nav pieejams</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Mainīt noslēpumu</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Vērtības nesakrīt.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Jaunā vērtība:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Apstiprinājums:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Noņemt noslēpumu</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Vai tiešām vēlaties noņemt saglabāto noslēpumu? Tas tiks noņemts, kad konfigurācija tiks lietota.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>mainīts, tiks droši saglabāts, lietojot konfigurāciju</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>tiks noņemts, lietojot konfigurāciju</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Nepieciešamas administratora tiesības</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Šī slepenā īpašība nav reģistrēta ar savu slepeno atslēgu. Sīkāku informāciju skatiet žurnālfailā.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7629,81 +7704,6 @@ Lūdzu, saglabājiet savu darbu un aizveriet visas programmas.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Vai tiešām vēlaties izdzēst visus atlasītos ekrānšāviņus?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Mainīt…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Noņemt</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>nav iestatīts</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>saglabāts droši</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>novecojusi vērtība, tiks migrēta</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>nepieciešamas administratora tiesības</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>saglabāts, bet nav nolasāms</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>nav pieejams</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Mainīt noslēpumu</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Vērtības nesakrīt.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Jaunā vērtība:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Apstiprinājums:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Noņemt noslēpumu</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Vai tiešām vēlaties noņemt saglabāto noslēpumu? Tas tiks noņemts, kad konfigurācija tiks lietota.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>mainīts, tiks droši saglabāts, lietojot konfigurāciju</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>tiks noņemts, lietojot konfigurāciju</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Nepieciešamas administratora tiesības</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Šī slepenā īpašība nav reģistrēta ar savu slepeno atslēgu. Sīkāku informāciju skatiet žurnālfailā.</translation>
     </message>
 </context>
 <context>

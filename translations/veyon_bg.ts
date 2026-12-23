@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Промени…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Премахни</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>не е зададено</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>съхранено защитено</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>стара стойност, ще бъде мигрирана</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>изисква администраторски права</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>съхранено, но не може да бъде прочетено</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>не е налично</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Промяна на тайна</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Стойностите не съвпадат.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Нова стойност:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Потвърждение:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Премахване на тайна</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Наистина ли искате да премахнете съхранената тайна? Тя се премахва при прилагане на конфигурацията.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>променено, ще бъде съхранено защитено при прилагане</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>ще бъде премахнато при прилагане</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Изискват се администраторски права</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Това тайно свойство не е регистрирано със своя таен ключ. Вижте журналния файл за подробности.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7604,81 +7679,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Наистина ли искате да изтриете всички избрани екранни снимки?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Промени…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Премахни</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>не е зададено</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>съхранено защитено</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>стара стойност, ще бъде мигрирана</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>изисква администраторски права</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>съхранено, но не може да бъде прочетено</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>не е налично</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Промяна на тайна</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Стойностите не съвпадат.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Нова стойност:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Потвърждение:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Премахване на тайна</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Наистина ли искате да премахнете съхранената тайна? Тя се премахва при прилагане на конфигурацията.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>променено, ще бъде съхранено защитено при прилагане</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>ще бъде премахнато при прилагане</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Изискват се администраторски права</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Това тайно свойство не е регистрирано със своя таен ключ. Вижте журналния файл за подробности.</translation>
     </message>
 </context>
 <context>

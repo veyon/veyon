@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>تغییر…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>تنظیم نشده</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>به‌صورت امن ذخیره شده</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>مقدار قدیمی، مهاجرت داده خواهد شد</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>نیاز به دسترسی مدیر دارد</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>ذخیره شده، اما قابل خواندن نیست</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>در دسترس نیست</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>تغییر راز</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>مقادیر مطابقت ندارند.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>مقدار جدید:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>تکرار:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>حذف راز</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>آیا واقعاً می‌خواهید راز ذخیره‌شده را حذف کنید؟ با اعمال پیکربندی حذف می‌شود.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>تغییر کرده، با اعمال به‌صورت امن ذخیره می‌شود</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>با اعمال حذف خواهد شد</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>نیاز به دسترسی مدیر</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>این ویژگی محرمانه با کلید راز خود ثبت نشده است. برای جزئیات فایل گزارش را ببینید.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7579,81 +7654,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>آیا واقعاً می‌خواهید همه اسکرین‌شات‌های انتخاب‌شده را حذف کنید؟</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>تغییر…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>حذف</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>تنظیم نشده</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>به‌صورت امن ذخیره شده</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>مقدار قدیمی، مهاجرت داده خواهد شد</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>نیاز به دسترسی مدیر دارد</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>ذخیره شده، اما قابل خواندن نیست</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>در دسترس نیست</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>تغییر راز</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>مقادیر مطابقت ندارند.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>مقدار جدید:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>تکرار:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>حذف راز</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>آیا واقعاً می‌خواهید راز ذخیره‌شده را حذف کنید؟ با اعمال پیکربندی حذف می‌شود.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>تغییر کرده، با اعمال به‌صورت امن ذخیره می‌شود</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>با اعمال حذف خواهد شد</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>نیاز به دسترسی مدیر</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>این ویژگی محرمانه با کلید راز خود ثبت نشده است. برای جزئیات فایل گزارش را ببینید.</translation>
     </message>
 </context>
 <context>

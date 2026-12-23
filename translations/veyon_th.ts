@@ -1779,6 +1779,81 @@ It contains the enrollment token: distribute it through a channel students can&a
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>เปลี่ยน…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>ลบ</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>ไม่ได้ตั้งค่า</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>จัดเก็บอย่างปลอดภัยแล้ว</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>ค่าแบบเดิม จะถูกย้ายข้อมูล</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>ต้องใช้สิทธิ์ผู้ดูแลระบบ</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>จัดเก็บแล้ว แต่อ่านไม่ได้</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>ไม่พร้อมใช้งาน</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>เปลี่ยนความลับ</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>ค่าไม่ตรงกัน</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>ค่าใหม่:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>การยืนยัน:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>ลบความลับ</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>คุณต้องการลบความลับที่จัดเก็บไว้จริงหรือไม่? ความลับจะถูกลบเมื่อใช้การตั้งค่า</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>เปลี่ยนแล้ว จะถูกจัดเก็บอย่างปลอดภัยเมื่อใช้การตั้งค่า</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>จะถูกลบเมื่อใช้การตั้งค่า</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>ต้องใช้สิทธิ์ผู้ดูแลระบบ</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>คุณสมบัติความลับนี้ไม่ได้ลงทะเบียนไว้กับคีย์ความลับของมัน ดูรายละเอียดในไฟล์บันทึก</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7579,81 +7654,6 @@ Please save your work and close all programs.</source>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>คุณต้องการลบภาพหน้าจอที่เลือกทั้งหมดจริงหรือไม่?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>เปลี่ยน…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>ลบ</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>ไม่ได้ตั้งค่า</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>จัดเก็บอย่างปลอดภัยแล้ว</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>ค่าแบบเดิม จะถูกย้ายข้อมูล</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>ต้องใช้สิทธิ์ผู้ดูแลระบบ</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>จัดเก็บแล้ว แต่อ่านไม่ได้</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>ไม่พร้อมใช้งาน</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>เปลี่ยนความลับ</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>ค่าไม่ตรงกัน</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>ค่าใหม่:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>การยืนยัน:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>ลบความลับ</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>คุณต้องการลบความลับที่จัดเก็บไว้จริงหรือไม่? ความลับจะถูกลบเมื่อใช้การตั้งค่า</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>เปลี่ยนแล้ว จะถูกจัดเก็บอย่างปลอดภัยเมื่อใช้การตั้งค่า</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>จะถูกลบเมื่อใช้การตั้งค่า</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>ต้องใช้สิทธิ์ผู้ดูแลระบบ</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>คุณสมบัติความลับนี้ไม่ได้ลงทะเบียนไว้กับคีย์ความลับของมัน ดูรายละเอียดในไฟล์บันทึก</translation>
     </message>
 </context>
 <context>

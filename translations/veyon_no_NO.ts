@@ -1779,6 +1779,81 @@ Den inneholder registreringstokenet: distribuer den via en kanal elevene ikke ka
     </message>
 </context>
 <context>
+    <name>Configuration::SecretField</name>
+    <message>
+        <source>Change…</source>
+        <translation>Endre…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Fjern</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>ikke angitt</translation>
+    </message>
+    <message>
+        <source>stored securely</source>
+        <translation>lagret sikkert</translation>
+    </message>
+    <message>
+        <source>legacy value, will be migrated</source>
+        <translation>eldre verdi, vil bli migrert</translation>
+    </message>
+    <message>
+        <source>requires administrator privileges</source>
+        <translation>krever administratorrettigheter</translation>
+    </message>
+    <message>
+        <source>stored, but not readable</source>
+        <translation>lagret, men ikke lesbar</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>ikke tilgjengelig</translation>
+    </message>
+    <message>
+        <source>Change secret</source>
+        <translation>Endre hemmelighet</translation>
+    </message>
+    <message>
+        <source>The values do not match.</source>
+        <translation>Verdiene samsvarer ikke.</translation>
+    </message>
+    <message>
+        <source>New value:</source>
+        <translation>Ny verdi:</translation>
+    </message>
+    <message>
+        <source>Confirmation:</source>
+        <translation>Bekreftelse:</translation>
+    </message>
+    <message>
+        <source>Remove secret</source>
+        <translation>Fjern hemmelighet</translation>
+    </message>
+    <message>
+        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
+        <translation>Vil du virkelig fjerne den lagrede hemmeligheten? Den fjernes når konfigurasjonen tas i bruk.</translation>
+    </message>
+    <message>
+        <source>changed, will be stored securely when applied</source>
+        <translation>endret, lagres sikkert når konfigurasjonen tas i bruk</translation>
+    </message>
+    <message>
+        <source>will be removed when applied</source>
+        <translation>fjernes når konfigurasjonen tas i bruk</translation>
+    </message>
+    <message>
+        <source>Administrator privileges required</source>
+        <translation>Administratorrettigheter kreves</translation>
+    </message>
+    <message>
+        <source>This secret property is not registered with its secret key. See the log file for details.</source>
+        <translation>Denne hemmelige egenskapen er ikke registrert med sin hemmelige nøkkel. Se loggfilen for detaljer.</translation>
+    </message>
+</context>
+<context>
     <name>Configuration::UiMapping</name>
     <message>
         <source>requires administrator privileges</source>
@@ -7604,81 +7679,6 @@ Lagre arbeidet ditt og lukk alle programmer.</translation>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
         <translation>Vil du virkelig slette alle valgte skjermbilder?</translation>
-    </message>
-</context>
-<context>
-    <name>SecretField</name>
-    <message>
-        <source>Change…</source>
-        <translation>Endre…</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Fjern</translation>
-    </message>
-    <message>
-        <source>not set</source>
-        <translation>ikke angitt</translation>
-    </message>
-    <message>
-        <source>stored securely</source>
-        <translation>lagret sikkert</translation>
-    </message>
-    <message>
-        <source>legacy value, will be migrated</source>
-        <translation>eldre verdi, vil bli migrert</translation>
-    </message>
-    <message>
-        <source>requires administrator privileges</source>
-        <translation>krever administratorrettigheter</translation>
-    </message>
-    <message>
-        <source>stored, but not readable</source>
-        <translation>lagret, men ikke lesbar</translation>
-    </message>
-    <message>
-        <source>not available</source>
-        <translation>ikke tilgjengelig</translation>
-    </message>
-    <message>
-        <source>Change secret</source>
-        <translation>Endre hemmelighet</translation>
-    </message>
-    <message>
-        <source>The values do not match.</source>
-        <translation>Verdiene samsvarer ikke.</translation>
-    </message>
-    <message>
-        <source>New value:</source>
-        <translation>Ny verdi:</translation>
-    </message>
-    <message>
-        <source>Confirmation:</source>
-        <translation>Bekreftelse:</translation>
-    </message>
-    <message>
-        <source>Remove secret</source>
-        <translation>Fjern hemmelighet</translation>
-    </message>
-    <message>
-        <source>Do you really want to remove the stored secret? It is removed when the configuration is applied.</source>
-        <translation>Vil du virkelig fjerne den lagrede hemmeligheten? Den fjernes når konfigurasjonen tas i bruk.</translation>
-    </message>
-    <message>
-        <source>changed, will be stored securely when applied</source>
-        <translation>endret, lagres sikkert når konfigurasjonen tas i bruk</translation>
-    </message>
-    <message>
-        <source>will be removed when applied</source>
-        <translation>fjernes når konfigurasjonen tas i bruk</translation>
-    </message>
-    <message>
-        <source>Administrator privileges required</source>
-        <translation>Administratorrettigheter kreves</translation>
-    </message>
-    <message>
-        <source>This secret property is not registered with its secret key. See the log file for details.</source>
-        <translation>Denne hemmelige egenskapen er ikke registrert med sin hemmelige nøkkel. Se loggfilen for detaljer.</translation>
     </message>
 </context>
 <context>
