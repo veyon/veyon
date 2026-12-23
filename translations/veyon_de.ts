@@ -2376,7 +2376,7 @@ Schlüssel-Fingerabdruck (SHA-256): %2</translation>
     </message>
     <message>
         <source>%1 failed: %2</source>
-        <translation>%1 fehlgeschlagen: %2</translation>
+        <translation>%1 – fehlgeschlagen: %2</translation>
     </message>
     <message>
         <source>waiting for the administrator to approve request %1 on the CA computer</source>
