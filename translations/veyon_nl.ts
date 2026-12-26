@@ -168,7 +168,7 @@ Als u geïnteresseerd bent in het vertalen van Veyon in uw eigen taal of een and
     </message>
     <message>
         <source>Invert all conditions (&quot;is/has&quot; interpreted as &quot;is/has not&quot;)</source>
-        <translation>Keer all condities om (&quot;is/heeft&quot; geïnterpreteerd als &quot;is/heeft niet&quot;)</translation>
+        <translation>Keer alle condities om (&quot;is/heeft&quot; geïnterpreteerd als &quot;is/heeft niet&quot;)</translation>
     </message>
     <message>
         <source>Always process rule and ignore conditions</source>

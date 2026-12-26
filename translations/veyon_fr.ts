@@ -5349,9 +5349,9 @@ Adresse source : %3</translation>
         <source>Use custom computer arrangement.
 
 Press and hold to load arrangement from a file or save current arrangement to a file.</source>
-        <translation>Utiliser une configuration personnalisée de l&apos;ordinateur.
+        <translation>Utiliser une disposition personnalisée des ordinateurs.
 
-Appuyez et maintenez enfoncé pour charger une configuration à partir d&apos;un fichier ou pour enregistrer la configuration actuelle dans un fichier.</translation>
+Appuyez et maintenez enfoncé pour charger une disposition à partir d&apos;un fichier ou pour enregistrer la disposition actuelle dans un fichier.</translation>
     </message>
     <message>
         <source>Load computer positions</source>
