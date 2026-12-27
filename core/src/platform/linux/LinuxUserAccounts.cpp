@@ -15,65 +15,153 @@
 #include <vector>
 
 
-LinuxUserAccounts::UserId LinuxUserAccounts::userIdFromName(const QString& username)
-{
-	const auto pw_entry = getpwnam(username.toUtf8().constData());
+namespace {
 
-	if (pw_entry)
+constexpr int MaximumLookupBufferSize = 1024 * 1024;
+
+int initialLookupBufferSize(int name)
+{
+	const auto suggestedBufferSize = sysconf(name);
+	return suggestedBufferSize > 0 ? int(suggestedBufferSize) : 16384;
+}
+
+// calls a getpw*_r()/getgr*_r() function with a buffer that grows as long as it reports ERANGE
+template<typename Entry, typename Lookup>
+bool lookUp(int bufferSizeName, Entry& entry, QByteArray& buffer, const Lookup& lookup)
+{
+	buffer.resize(initialLookupBufferSize(bufferSizeName));
+
+	Entry* result = nullptr;
+	int error = 0;
+	while ((error = lookup(&entry, buffer.data(), size_t(buffer.size()), &result)) == ERANGE &&
+		   buffer.size() < MaximumLookupBufferSize)
 	{
-		return pw_entry->pw_uid;
+		buffer.resize(buffer.size() * 2);
 	}
 
-	return InvalidUserId;
+	return error == 0 && result != nullptr;
+}
+
+LinuxUserAccounts::UserEntry toUserEntry(const struct passwd& pwEntry)
+{
+	LinuxUserAccounts::UserEntry entry;
+	entry.name = pwEntry.pw_name;
+	entry.userId = pwEntry.pw_uid;
+	entry.groupId = pwEntry.pw_gid;
+	entry.fullName = pwEntry.pw_gecos;
+	entry.homeDirectory = pwEntry.pw_dir;
+	entry.shell = pwEntry.pw_shell;
+	return entry;
+}
+
+} // namespace
+
+
+
+std::optional<LinuxUserAccounts::UserEntry> LinuxUserAccounts::userEntry(const QByteArray& username)
+{
+	struct passwd pwEntry{};
+	QByteArray buffer;
+	if (lookUp(_SC_GETPW_R_SIZE_MAX, pwEntry, buffer,
+			   [&username](struct passwd* entry, char* data, size_t size, struct passwd** result) {
+		return getpwnam_r(username.constData(), entry, data, size, result);
+	}) == false)
+	{
+		return std::nullopt;
+	}
+
+	return toUserEntry(pwEntry);
+}
+
+
+
+std::optional<LinuxUserAccounts::UserEntry> LinuxUserAccounts::userEntry(UserId userId)
+{
+	struct passwd pwEntry{};
+	QByteArray buffer;
+	if (lookUp(_SC_GETPW_R_SIZE_MAX, pwEntry, buffer,
+			   [userId](struct passwd* entry, char* data, size_t size, struct passwd** result) {
+		return getpwuid_r(userId, entry, data, size, result);
+	}) == false)
+	{
+		return std::nullopt;
+	}
+
+	return toUserEntry(pwEntry);
+}
+
+
+
+std::optional<LinuxUserAccounts::GroupEntry> LinuxUserAccounts::groupEntry(const QByteArray& groupName)
+{
+	struct group grEntry{};
+	QByteArray buffer;
+	if (lookUp(_SC_GETGR_R_SIZE_MAX, grEntry, buffer,
+			   [&groupName](struct group* entry, char* data, size_t size, struct group** result) {
+		return getgrnam_r(groupName.constData(), entry, data, size, result);
+	}) == false)
+	{
+		return std::nullopt;
+	}
+
+	return GroupEntry{grEntry.gr_name, grEntry.gr_gid};
+}
+
+
+
+std::optional<LinuxUserAccounts::GroupEntry> LinuxUserAccounts::groupEntry(GroupId groupId)
+{
+	struct group grEntry{};
+	QByteArray buffer;
+	if (lookUp(_SC_GETGR_R_SIZE_MAX, grEntry, buffer,
+			   [groupId](struct group* entry, char* data, size_t size, struct group** result) {
+		return getgrgid_r(groupId, entry, data, size, result);
+	}) == false)
+	{
+		return std::nullopt;
+	}
+
+	return GroupEntry{grEntry.gr_name, grEntry.gr_gid};
+}
+
+
+
+LinuxUserAccounts::UserId LinuxUserAccounts::userIdFromName(const QString& username)
+{
+	const auto entry = userEntry(username.toUtf8());
+
+	return entry ? entry->userId : InvalidUserId;
 }
 
 
 
 LinuxUserAccounts::GroupId LinuxUserAccounts::userGroupIdFromName(const QString& username)
 {
-	const auto pw_entry = getpwnam(username.toUtf8().constData());
+	const auto entry = userEntry(username.toUtf8());
 
-	if (pw_entry)
-	{
-		return pw_entry->pw_gid;
-	}
-
-	return InvalidGroupId;
+	return entry ? entry->groupId : InvalidGroupId;
 }
 
 
 
-// sets HOME, USER, LOGNAME and SHELL from the password database and removes XDG base directory
-// variables which point outside the user's home directory
 bool LinuxUserAccounts::setUserEnvironment(QProcessEnvironment& environment, UserId userId)
 {
-	const auto suggestedBufferSize = sysconf(_SC_GETPW_R_SIZE_MAX);
-	QByteArray buffer(suggestedBufferSize > 0 ? int(suggestedBufferSize) : 16384, Qt::Uninitialized);
-
-	struct passwd pwEntry{};
-	struct passwd* result = nullptr;
-	int error = 0;
-	while ((error = getpwuid_r(userId, &pwEntry, buffer.data(), size_t(buffer.size()), &result)) == ERANGE &&
-		   buffer.size() < 1024 * 1024)
+	const auto entry = userEntry(userId);
+	if (entry.has_value() == false)
 	{
-		buffer.resize(buffer.size() * 2);
-	}
-
-	if (error != 0 || result == nullptr)
-	{
-		vWarning() << "could not look up user with ID" << userId << "-" << (error != 0 ? strerror(error) : "user not found");
+		vWarning() << "could not look up user with ID" << userId;
 		return false;
 	}
 
-	const auto homeDirectory = QDir::cleanPath(QString::fromUtf8(pwEntry.pw_dir));
-	const auto userName = QString::fromUtf8(pwEntry.pw_name);
+	const auto homeDirectory = QDir::cleanPath(QString::fromUtf8(entry->homeDirectory));
+	const auto userName = QString::fromUtf8(entry->name);
 
 	environment.insert(QStringLiteral("HOME"), homeDirectory);
 	environment.insert(QStringLiteral("USER"), userName);
 	environment.insert(QStringLiteral("LOGNAME"), userName);
-	if (pwEntry.pw_shell && *pwEntry.pw_shell)
+	if (entry->shell.isEmpty() == false)
 	{
-		environment.insert(QStringLiteral("SHELL"), QString::fromUtf8(pwEntry.pw_shell));
+		environment.insert(QStringLiteral("SHELL"), QString::fromUtf8(entry->shell));
 	}
 	else
 	{

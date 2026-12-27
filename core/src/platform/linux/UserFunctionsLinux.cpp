@@ -186,11 +186,11 @@ QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomai
 	// query group memberships through NSS first - this also works with directory services
 	// (SSSD, winbind, nslcd) which do not enumerate all groups (e.g. SSSD with enumerate=false)
 	const auto user = username.toUtf8();
-	const auto pw_entry = getpwnam(user.constData());
-	if (pw_entry)
+	const auto userEntry = LinuxUserAccounts::userEntry(user);
+	if (userEntry)
 	{
 		static constexpr int MaxGroupCount = 65536;
-		const auto primaryGroupId = pw_entry->pw_gid;
+		const auto primaryGroupId = userEntry->groupId;
 		std::vector<gid_t> groupIds(64);
 		auto groupCount = int(groupIds.size());
 		while (getgrouplist(user.constData(), primaryGroupId, groupIds.data(), &groupCount) < 0)
@@ -207,10 +207,10 @@ QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomai
 
 		for (int i = 0; i < groupCount; ++i)
 		{
-			const auto gr_entry = getgrgid(groupIds[i]);
-			if (gr_entry && gr_entry->gr_name)
+			const auto groupEntry = LinuxUserAccounts::groupEntry(groupIds[i]);
+			if (groupEntry)
 			{
-				groupList.append(QString::fromUtf8(gr_entry->gr_name)); // clazy:exclude=reserve-candidates
+				groupList.append(QString::fromUtf8(groupEntry->name)); // clazy:exclude=reserve-candidates
 			}
 		}
 
@@ -248,10 +248,10 @@ QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomai
 
 QString UserFunctions::userGroupSecurityIdentifier(const QString& groupName)
 {
-	const auto group = getgrnam(groupName.toUtf8().constData());
+	const auto group = LinuxUserAccounts::groupEntry(groupName.toUtf8());
 	if (group)
 	{
-		return QString::number(group->gr_gid);
+		return QString::number(group->groupId);
 	}
 
 	return {};
@@ -415,20 +415,20 @@ QString UserFunctionsPrivate::currentUserLoginName() const
 
 	const auto envUser = qgetenv("USER");
 
-	struct passwd* pw_entry = nullptr;
+	std::optional<LinuxUserAccounts::UserEntry> userEntry;
 	if (envUser.isEmpty() == false)
 	{
-		pw_entry = getpwnam(envUser.constData());
+		userEntry = LinuxUserAccounts::userEntry(envUser);
 	}
 
-	if (pw_entry == nullptr)
+	if (userEntry.has_value() == false)
 	{
-		pw_entry = getpwuid(getuid());
+		userEntry = LinuxUserAccounts::userEntry(getuid());
 	}
 
-	if (pw_entry)
+	if (userEntry)
 	{
-		const auto shell = QString::fromUtf8(pw_entry->pw_shell);
+		const auto shell = QString::fromUtf8(userEntry->shell);
 
 		// Skip not real users
 		if (!(shell.endsWith(QLatin1String("/false")) ||
@@ -436,7 +436,7 @@ QString UserFunctionsPrivate::currentUserLoginName() const
 			  shell.endsWith(QLatin1String("/null")) ||
 			  shell.endsWith(QLatin1String("/nologin"))))
 		{
-			username = QString::fromUtf8(pw_entry->pw_name);
+			username = QString::fromUtf8(userEntry->name);
 		}
 	}
 
@@ -453,11 +453,11 @@ QString UserFunctionsPrivate::currentUserLoginName() const
 QString UserFunctionsPrivate::currentUserFullName() const
 {
 	const auto username = currentUserLoginName();
-	const auto pw_entry = getpwnam(username.toUtf8().constData());
+	const auto userEntry = LinuxUserAccounts::userEntry(username.toUtf8());
 
-	if (pw_entry)
+	if (userEntry)
 	{
-		auto shell = QString::fromUtf8(pw_entry->pw_shell);
+		auto shell = QString::fromUtf8(userEntry->shell);
 
 		// Skip not real users
 		if (!(shell.endsWith(QLatin1String("/false")) ||
@@ -465,7 +465,7 @@ QString UserFunctionsPrivate::currentUserFullName() const
 			  shell.endsWith(QLatin1String("/null")) ||
 			  shell.endsWith(QLatin1String("/nologin"))))
 		{
-			return QString::fromUtf8(pw_entry->pw_gecos).split(QLatin1Char(',')).first();
+			return QString::fromUtf8(userEntry->fullName).split(QLatin1Char(',')).first();
 		}
 	}
 

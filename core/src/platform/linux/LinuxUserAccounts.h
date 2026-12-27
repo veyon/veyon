@@ -7,6 +7,7 @@
 
 #include "VeyonCore.h"
 
+#include <optional>
 #include <sys/types.h>
 
 // user and group accounts of the password and group database
@@ -18,6 +19,30 @@ public:
 
 	static constexpr UserId InvalidUserId = -1;
 	static constexpr GroupId InvalidGroupId = -1;
+
+	struct UserEntry
+	{
+		QByteArray name;
+		UserId userId = InvalidUserId;
+		GroupId groupId = InvalidGroupId;
+		QByteArray fullName; // GECOS field
+		QByteArray homeDirectory;
+		QByteArray shell;
+	};
+
+	struct GroupEntry
+	{
+		QByteArray name;
+		GroupId groupId = InvalidGroupId;
+	};
+
+	// Lookups in the user and group database with the reentrant functions: getpwnam(), getpwuid(),
+	// getgrnam() and getgrgid() return pointers to static storage that a lookup in another thread
+	// (e.g. the connection threads, which query the name of the current user) overwrites.
+	static std::optional<UserEntry> userEntry(const QByteArray& username);
+	static std::optional<UserEntry> userEntry(UserId userId);
+	static std::optional<GroupEntry> groupEntry(const QByteArray& groupName);
+	static std::optional<GroupEntry> groupEntry(GroupId groupId);
 
 	static UserId userIdFromName(const QString& username);
 	static GroupId userGroupIdFromName(const QString& username);

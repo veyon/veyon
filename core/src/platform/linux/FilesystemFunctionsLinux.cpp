@@ -4,6 +4,7 @@
 #include <QDir>
 
 #include "FilesystemFunctions.h"
+#include "LinuxUserAccounts.h"
 #include "UnixLogFileDirectory.h"
 
 #include <fcntl.h>
@@ -51,14 +52,14 @@ bool FilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QStri
 		return false;
 	}
 
-	const auto grp = getgrnam(ownerGroup.toUtf8().constData());
-	if (grp == nullptr)
+	const auto group = LinuxUserAccounts::groupEntry(ownerGroup.toUtf8());
+	if (group.has_value() == false)
 	{
 		vCritical() << "failed to get gid for" << ownerGroup;
 		return false;
 	}
 
-	const auto gid = grp->gr_gid;
+	const auto gid = group->groupId;
 
 	if (chown(filePath.toUtf8().constData(), statBuffer.st_uid, gid) != 0) // Flawfinder:ignore
 	{

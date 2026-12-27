@@ -92,12 +92,12 @@ void LinuxServerProcess::start()
 	// a root server never runs with the toolkit, desktop or XDG configuration of the session user
 	// (02-ipc.md §1a.8, security review S1); a server running as that user gets no toolkit plugin
 	// chosen by the user
-	const auto* serviceAccount = getpwuid(geteuid());
+	const auto serviceAccount = LinuxUserAccounts::userEntry(geteuid());
 	setProcessEnvironment(LinuxSessionEnvironment::forServer(
 		m_sessionEnvironment,
 		runAsSessionUser ? LinuxSessionEnvironment::ServerUser::SessionUser : LinuxSessionEnvironment::ServerUser::Root,
 		m_sessionUserId,
-		serviceAccount && serviceAccount->pw_dir ? QString::fromLocal8Bit(serviceAccount->pw_dir) : QStringLiteral("/root"),
+		serviceAccount && serviceAccount->homeDirectory.isEmpty() == false ? QString::fromLocal8Bit(serviceAccount->homeDirectory) : QStringLiteral("/root"),
 		m_sessionType == LinuxLogind::Type::Wayland));
 
 	if (runAsSessionUser == false && m_sessionType != LinuxLogind::Type::Wayland &&
@@ -213,7 +213,8 @@ void LinuxServerProcess::setProcessUserId()
 {
 	if (m_sessionUserId != LinuxUserAccounts::InvalidUserId)
 	{
-		// Look up the user's full credential data before dropping privileges
+		// Look up the user's full credential data before dropping privileges (in the child process,
+		// which has this thread only)
 		const auto pw_entry = getpwuid(m_sessionUserId);
 		if (pw_entry != nullptr)
 		{

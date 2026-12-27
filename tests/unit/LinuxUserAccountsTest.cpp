@@ -12,6 +12,7 @@
 
 #include "LinuxUserAccounts.h"
 
+#include <grp.h>
 #include <pwd.h>
 #include <unistd.h>
 
@@ -19,6 +20,44 @@ class LinuxUserAccountsTest : public QObject
 {
 	Q_OBJECT
 private Q_SLOTS:
+	void userAndGroupEntries()
+	{
+		const auto pwEntry = getpwuid(getuid());
+		QVERIFY(pwEntry != nullptr);
+		const QByteArray userName(pwEntry->pw_name);
+		const QByteArray homeDirectory(pwEntry->pw_dir);
+		const auto groupId = pwEntry->pw_gid;
+
+		const auto byId = LinuxUserAccounts::userEntry(getuid());
+		QVERIFY(byId.has_value());
+		QCOMPARE(byId->name, userName);
+		QCOMPARE(byId->userId, getuid());
+		QCOMPARE(byId->groupId, groupId);
+		QCOMPARE(byId->homeDirectory, homeDirectory);
+
+		const auto byName = LinuxUserAccounts::userEntry(userName);
+		QVERIFY(byName.has_value());
+		QCOMPARE(byName->userId, getuid());
+		QCOMPARE(LinuxUserAccounts::userIdFromName(QString::fromUtf8(userName)), getuid());
+		QCOMPARE(LinuxUserAccounts::userGroupIdFromName(QString::fromUtf8(userName)), groupId);
+
+		QVERIFY(LinuxUserAccounts::userEntry(QByteArrayLiteral("no-such-user-veyon-test")).has_value() == false);
+		QCOMPARE(LinuxUserAccounts::userIdFromName(QStringLiteral("no-such-user-veyon-test")), LinuxUserAccounts::InvalidUserId);
+		QVERIFY(LinuxUserAccounts::groupEntry(QByteArrayLiteral("no-such-group-veyon-test")).has_value() == false);
+
+		// not every environment has a group database entry for the primary group
+		if (const auto grEntry = getgrgid(groupId))
+		{
+			const QByteArray groupName(grEntry->gr_name);
+			const auto groupById = LinuxUserAccounts::groupEntry(groupId);
+			QVERIFY(groupById.has_value());
+			QCOMPARE(groupById->name, groupName);
+			const auto groupByName = LinuxUserAccounts::groupEntry(groupName);
+			QVERIFY(groupByName.has_value());
+			QCOMPARE(groupByName->groupId, groupId);
+		}
+	}
+
 	void setUserEnvironment()
 	{
 		const auto pwEntry = getpwuid(getuid());
