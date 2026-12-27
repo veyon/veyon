@@ -221,9 +221,14 @@ private Q_SLOTS:
 		const QString systemLink = parent + QStringLiteral("/logs");
 		QVERIFY(createJunction(systemLink, target));
 
+		// the junction itself is moved aside and replaced with a directory, its target is not touched
 		const auto systemResult = WindowsLogFileDirectory::prepareSystemDirectory(systemLink);
-		QVERIFY(systemResult.path.isEmpty());
-		QVERIFY2(systemResult.error.contains(QStringLiteral("symlink or junction")), qPrintable(systemResult.error));
+		QVERIFY2(systemResult.error.isEmpty(), qPrintable(systemResult.error));
+		QCOMPARE(systemResult.path, systemLink);
+		QVERIFY(QFileInfo(systemLink).isJunction() == false);
+		QCOMPARE(ownerOf(systemLink), administratorsSid());
+		QCOMPARE(QDir(parent).entryList({QStringLiteral("logs.untrusted-*")}, QDir::Dirs | QDir::System).size(), 1);
+		QVERIFY(QDir(target).exists());
 	}
 
 	void createsSystemDirectoryWithProtectedDacl()
@@ -277,7 +282,7 @@ private Q_SLOTS:
 		QCOMPARE(aces, expectedAces());
 	}
 
-	void systemDirectoryOfOtherOwnerRefused()
+	void systemDirectoryOfOtherOwnerReplaced()
 	{
 		if (WindowsLogFileDirectory::isPrivilegedProcess() == false)
 		{
@@ -296,15 +301,25 @@ private Q_SLOTS:
 		QVERIFY(createDirectory(path, QStringLiteral("O:%1").arg(userSid)));
 		QCOMPARE(ownerOf(path), userSid);
 
-		auto result = WindowsLogFileDirectory::prepareSystemDirectory(path);
-		QVERIFY(result.path.isEmpty());
-		QVERIFY2(result.error.contains(QStringLiteral("is not owned by SYSTEM or the Administrators group")),
-				 qPrintable(result.error));
-		// not changed
-		AceList aces;
-		QVERIFY(readDirectoryDacl(path, aces) == false);
+		QVERIFY(QFile(path + QStringLiteral("/veyon.log")).open(QIODevice::WriteOnly));
 
-		// the same for %ProgramData%\Veyon
+		// moved aside (unchanged) and replaced with a new directory
+		auto result = WindowsLogFileDirectory::prepareSystemDirectory(path);
+		QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+		QCOMPARE(result.path, path);
+		QCOMPARE(ownerOf(path), administratorsSid());
+		AceList aces;
+		QVERIFY(readDirectoryDacl(path, aces));
+		QCOMPARE(aces, expectedAces());
+		QVERIFY(QDir(path).isEmpty());
+
+		const auto movedDirectories = QDir(parent).entryList({QStringLiteral("logs.untrusted-*")}, QDir::Dirs);
+		QCOMPARE(movedDirectories.size(), 1);
+		const QString movedPath = parent + QLatin1Char('/') + movedDirectories.constFirst();
+		QCOMPARE(ownerOf(movedPath), userSid);
+		QVERIFY(QFileInfo::exists(movedPath + QStringLiteral("/veyon.log")));
+
+		// %ProgramData%\Veyon of another owner is refused
 		const auto userParent = canonicalPath(directory, QStringLiteral("VeyonOfUser"));
 		QVERIFY(createDirectory(userParent, QStringLiteral("O:%1").arg(userSid)));
 		result = WindowsLogFileDirectory::prepareSystemDirectory(userParent + QStringLiteral("/logs"));

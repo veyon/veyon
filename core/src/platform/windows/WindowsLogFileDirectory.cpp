@@ -9,6 +9,7 @@
 #include <aclapi.h>
 #include <sddl.h>
 
+#include "Random.h"
 #include "WindowsLogFileDirectory.h"
 #include "WindowsSmartObjects.h"
 
@@ -119,12 +120,28 @@ WindowsLogFileDirectory::Result WindowsLogFileDirectory::prepareSystemDirectory(
 	attributes.bInheritHandle = FALSE;
 
 	const auto directoryPath = nativePath(path);
-	const auto created = CreateDirectoryW(directoryPath.c_str(), &attributes) != FALSE;
+	auto created = CreateDirectoryW(directoryPath.c_str(), &attributes) != FALSE;
 	if (created == false)
 	{
 		if (const auto error = GetLastError(); error != ERROR_ALREADY_EXISTS)
 		{
 			return {{}, QStringLiteral("could not create log directory %1: error %2").arg(path).arg(error)};
+		}
+
+		if (checkDirectory(path).isEmpty() == false || checkOwner(path).isEmpty() == false)
+		{
+			// created by someone else while users could still write to the parent directory: keep it
+			// for inspection and continue with a new directory, otherwise nothing was logged for good
+			if (const auto error = moveAside(path); error.isEmpty() == false)
+			{
+				return {{}, error};
+			}
+
+			created = CreateDirectoryW(directoryPath.c_str(), &attributes) != FALSE;
+			if (created == false)
+			{
+				return {{}, QStringLiteral("could not create log directory %1: error %2").arg(path).arg(GetLastError())};
+			}
 		}
 	}
 
@@ -232,6 +249,27 @@ QString WindowsLogFileDirectory::checkOwner(const QString& path)
 	}
 
 	return QStringLiteral("directory %1 is not owned by SYSTEM or the Administrators group").arg(path);
+}
+
+
+
+QString WindowsLogFileDirectory::moveAside(const QString& path)
+{
+	const auto randomSuffix = Veyon::Crypto::Random::hex(8);
+	if (randomSuffix.has_value() == false)
+	{
+		return QStringLiteral("could not move untrusted log directory %1 aside: no random name").arg(path);
+	}
+
+	// renames a symlink or junction itself, not its target
+	const auto asidePath = path + QStringLiteral(".untrusted-") + *randomSuffix;
+	if (MoveFileExW(nativePath(path).c_str(), nativePath(asidePath).c_str(), 0) == FALSE)
+	{
+		const auto error = GetLastError();
+		return QStringLiteral("could not move untrusted log directory %1 aside: error %2").arg(path).arg(error);
+	}
+
+	return {};
 }
 
 

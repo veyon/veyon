@@ -29,7 +29,9 @@ public:
 
 	// creates the directory (and its parent) owned by the Administrators group with the protected
 	// DACL or, if it exists and is owned by SYSTEM or the Administrators group, reapplies the DACL;
-	// refuses reparse points and any other owner
+	// an existing directory of any other owner, reparse point or file of that name is renamed to
+	// <name>.untrusted-<random> and replaced with a new directory; a parent directory that is a
+	// reparse point or has any other owner is refused
 	[[nodiscard]] static Result prepareSystemDirectory(const QString& path);
 
 	// creates the directory with an inherited DACL if missing; refuses reparse points
@@ -39,6 +41,7 @@ private:
 	[[nodiscard]] static QString checkDirectory(const QString& path);
 	[[nodiscard]] static QString checkCanonicalPath(const QString& path);
 	[[nodiscard]] static QString checkOwner(const QString& path);
+	[[nodiscard]] static QString moveAside(const QString& path);
 	[[nodiscard]] static QString createSecurityDescriptor(const QString& securityDescriptorString,
 														  SmartSecurityDescriptor& securityDescriptor);
 	[[nodiscard]] static QString applySecurityDescriptor(const QString& path, PSECURITY_DESCRIPTOR securityDescriptor);
