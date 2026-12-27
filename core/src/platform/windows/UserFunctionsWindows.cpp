@@ -635,7 +635,14 @@ bool UserFunctions::authenticate(const QString& username, const Password& passwo
 
 	auto domainWide = WindowsStrings::toWCharArray(domain);
 	auto userWide = WindowsStrings::toWCharArray(user);
-	auto passwordWide = WindowsStrings::toWCharArray(QString::fromUtf8(password.constData(), password.size()));
+	auto passwordString = QString::fromUtf8(password.constData(), password.size());
+	const auto passwordLength = size_t(passwordString.size());
+	auto passwordWide = WindowsStrings::toWCharArray(passwordString);
+	passwordString.fill(QChar(0));
+	// no copy of the password stays behind on the heap
+	const auto wipePassword = qScopeGuard([&passwordWide, passwordLength]() {
+		SecureZeroMemory(passwordWide.get(), passwordLength * sizeof(wchar_t));
+	});
 
 #ifdef VEYON_WITH_ULTRAVNC
 	if (WindowsPlatformConfiguration(&VeyonCore::config()).disableSSPIBasedUserAuthentication() == false)
