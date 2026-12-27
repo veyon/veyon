@@ -76,12 +76,12 @@ WebApiController::Response WebApiController::getAuthenticationMethods(const Requ
 
 	Q_UNUSED(request)
 
-	WebApiConnection connection(host.isEmpty() ? QStringLiteral("localhost") : host);
-
 	const auto proxy = new WebApiAuthenticationProxy(m_configuration);
 	proxy->populateCredentials(proxy->dummyAuthenticationMethod(), {});
 
-	connection.controlInterface()->start({}, ComputerController::UpdateMode::Basic, proxy);
+	// in the worker thread like all connections: the threads serving the requests have no event loop
+	// that would delete the objects of the connection
+	const auto connection = createConnection(host, proxy);
 
 	if (proxy->waitForAuthenticationMethods(
 			m_configuration.connectionAuthenticationTimeout() * MillisecondsPerSecond) == false)
@@ -115,6 +115,26 @@ WebApiController::Response WebApiController::getAuthenticationMethods(const Requ
 
 
 
+WebApiController::WebApiConnectionPointer WebApiController::createConnection(const QString& host, AuthenticationProxy* proxy)
+{
+	// create connection (including timer resources) in the worker thread
+	return runInWorkerThread<WebApiConnectionPointer>([this, host, proxy]() {
+		auto connection = new WebApiConnection{host.isEmpty() ? QStringLiteral("localhost") : host};
+		connection->controlInterface()->start({}, ComputerController::UpdateMode::Basic, proxy);
+		// API clients receive the framebuffer as one image, which must not be an update half decoded
+		if (const auto vncConnection = connection->controlInterface()->vncConnection())
+		{
+			vncConnection->setPresentCompleteUpdates(true);
+		}
+
+		// make shared pointer destroy the connection in the worker thread again
+		return WebApiConnectionPointer{connection,
+									   [this](WebApiConnection* c) { runInWorkerThreadNonBlocking([c] { delete c; }); }};
+	});
+}
+
+
+
 WebApiController::Response WebApiController::performAuthentication(const Request& request, const QString& host)
 {
 	m_apiTotalRequestsCounter++;
@@ -142,20 +162,7 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 
 	auto proxy = new WebApiAuthenticationProxy(m_configuration);
 
-	// create connection (including timer resources) in main thread
-	auto connection = runInWorkerThread<WebApiConnectionPointer>([this, host, proxy]() {
-		auto connection = new WebApiConnection{host.isEmpty() ? QStringLiteral("localhost") : host};
-		connection->controlInterface()->start({}, ComputerController::UpdateMode::Basic, proxy);
-		// API clients receive the framebuffer as one image, which must not be an update half decoded
-		if (const auto vncConnection = connection->controlInterface()->vncConnection())
-		{
-			vncConnection->setPresentCompleteUpdates(true);
-		}
-
-		// make shared pointer destroy the connection in management thread again
-		return WebApiConnectionPointer{connection,
-									   [this](WebApiConnection* c) { runInWorkerThreadNonBlocking([c] { delete c; }); }};
-	});
+	auto connection = createConnection(host, proxy);
 
 	const auto authTimeout = m_configuration.connectionAuthenticationTimeout() * MillisecondsPerSecond;
 	if (proxy->waitForAuthenticationMethods(authTimeout) == false)

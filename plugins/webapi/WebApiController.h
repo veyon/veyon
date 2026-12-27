@@ -16,6 +16,7 @@
 	else \
 		qDebug() << "[WebAPI]"
 
+class AuthenticationProxy;
 class WebApiConfiguration;
 
 class WebApiController : public QObject
@@ -178,6 +179,7 @@ private:
 	using LockingConnectionPointer = LockingPointer<WebApiConnectionPointer>;
 
 	LockingConnectionPointer lookupConnection(const Request& request);
+	WebApiConnectionPointer createConnection(const QString& host, AuthenticationProxy* proxy);
 
 	using CheckFunction = std::function<Response(const WebApiController*, const QVariantMap&)>;
 
