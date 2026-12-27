@@ -197,7 +197,7 @@ QString WtsSessionManager::queryUserSid(SessionId sessionId)
 
 
 
-WtsSessionManager::ProcessId WtsSessionManager::findUserProcessId(const QString& userName)
+WtsSessionManager::ProcessId WtsSessionManager::findUserProcessId(const QString& userName, SessionId sessionId)
 {
 	WindowsSecurity::SecurityIdentifierBuffer userSIDBuffer{};
 	const auto userSID = reinterpret_cast<PSID>(userSIDBuffer.data());
@@ -239,6 +239,11 @@ WtsSessionManager::ProcessId WtsSessionManager::findUserProcessId(const QString&
 		return _wcsicmp(processName, L"explorer.exe") == 0;
 	};
 
+	// the same user may be logged on in several sessions
+	const auto isInSession = [sessionId](const WTS_PROCESS_INFO& process) {
+		return sessionId == InvalidSession || process.SessionId == sessionId;
+	};
+
 	const auto isProcessAccessible = [](DWORD processId) {
 		if (processId == 0)
 		{
@@ -252,6 +257,7 @@ WtsSessionManager::ProcessId WtsSessionManager::findUserProcessId(const QString&
 	for (DWORD i = 0; i < processCount; ++i)
 	{
 		if (processInfo[i].ProcessId > 0 &&
+			isInSession(processInfo[i]) &&
 			processInfo[i].pUserSid != nullptr &&
 			EqualSid(processInfo[i].pUserSid, userSID) &&
 			isExplorerProcess(processInfo[i].pProcessName) &&
@@ -267,6 +273,7 @@ WtsSessionManager::ProcessId WtsSessionManager::findUserProcessId(const QString&
 		for (DWORD i = 0; i < processCount; ++i)
 		{
 			if (processInfo[i].ProcessId > 0 &&
+				isInSession(processInfo[i]) &&
 				processInfo[i].pUserSid != nullptr &&
 				EqualSid(processInfo[i].pUserSid, userSID) &&
 				isProcessAccessible(processInfo[i].ProcessId))
@@ -274,6 +281,55 @@ WtsSessionManager::ProcessId WtsSessionManager::findUserProcessId(const QString&
 				pid = processInfo[i].ProcessId;
 				break;
 			}
+		}
+	}
+
+	WTSFreeMemory(processInfo);
+
+	return pid;
+}
+
+
+
+WtsSessionManager::ProcessId WtsSessionManager::findSystemProcessId(const QString& processName, SessionId sessionId)
+{
+	PWTS_PROCESS_INFO processInfo = nullptr;
+	DWORD processCount = 0;
+
+	if (WTSEnumerateProcesses(WTS_CURRENT_SERVER_HANDLE, 0, 1, &processInfo, &processCount) == false)
+	{
+		return InvalidProcess;
+	}
+
+	const auto isSystemProcess = [](const WTS_PROCESS_INFO& process) {
+		if (process.pUserSid)
+		{
+			return IsWellKnownSid(process.pUserSid, WinLocalSystemSid) != FALSE;
+		}
+
+		// no SID reported: ask the process itself
+		SmartHandle processHandle{OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process.ProcessId)};
+		SmartToken processToken;
+		std::array<std::byte, sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE> tokenUserBuffer{};
+		DWORD tokenUserSize = 0;
+		return processHandle.isValid() &&
+			OpenProcessToken(processHandle.get(), TOKEN_QUERY, processToken.put()) &&
+			GetTokenInformation(processToken.get(), TokenUser, tokenUserBuffer.data(), DWORD(tokenUserBuffer.size()),
+								&tokenUserSize) &&
+			IsWellKnownSid(reinterpret_cast<const TOKEN_USER*>(tokenUserBuffer.data())->User.Sid, WinLocalSystemSid);
+	};
+
+	auto pid = InvalidProcess;
+
+	for (DWORD proc = 0; proc < processCount; ++proc)
+	{
+		if (processInfo[proc].ProcessId != 0 &&
+			processInfo[proc].SessionId == sessionId &&
+			isSystemProcess(processInfo[proc]) &&
+			processName.compare(QString::fromWCharArray(processInfo[proc].pProcessName), Qt::CaseInsensitive) == 0)
+		{
+			pid = processInfo[proc].ProcessId;
+			break;
 		}
 	}
 

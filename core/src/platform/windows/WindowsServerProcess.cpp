@@ -112,7 +112,7 @@ void VeyonServerProcess::start()
 	m_dataManager.removeServerEndpoint(m_ipcEndpointName);
 	m_ipcEndpointName.clear();
 
-	const auto baseProcessId = WtsSessionManager::findProcessId(QStringLiteral("winlogon.exe"), m_wtsSessionId);
+	const auto baseProcessId = WtsSessionManager::findSystemProcessId(QStringLiteral("winlogon.exe"), m_wtsSessionId);
 	const auto user = WtsSessionManager::querySessionInformation(m_wtsSessionId, WtsSessionManager::SessionInfo::UserName);
 
 	// one endpoint and token per start, accessible for SYSTEM and administrators only; the

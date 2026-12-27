@@ -39,6 +39,9 @@ public:
 	static QString querySessionInformation(SessionId sessionId, SessionInfo sessionInfo);
 	static QString queryUserSid(SessionId sessionId);
 
-	static ProcessId findUserProcessId(const QString& userName);
+	// process of the given user, preferably its shell, in the given session (InvalidSession: any)
+	static ProcessId findUserProcessId(const QString& userName, SessionId sessionId = InvalidSession);
 	static ProcessId findProcessId(const QString& processName, SessionId sessionId = InvalidSession);
+	// only a process running as SYSTEM: users can start programs with any name in their sessions
+	static ProcessId findSystemProcessId(const QString& processName, SessionId sessionId);
 };

@@ -367,7 +367,8 @@ bool CoreFunctions::runProgramAsUser(const QString& program,
 {
 	vDebug() << program << parameters << username << desktop;
 
-	const auto baseProcessId = WtsSessionManager::findUserProcessId(username);
+	// a process of the session of this process: the user may be logged on in other sessions as well
+	const auto baseProcessId = WtsSessionManager::findUserProcessId(username, WtsSessionManager::currentSession());
 	if (baseProcessId == WtsSessionManager::InvalidProcess)
 	{
 		vCritical() << "could not determine base process ID for user" << username;
