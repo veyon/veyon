@@ -476,6 +476,22 @@ if(WITH_TESTS)
 	target_link_libraries(MasterTransportStateTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-core)
 	add_test(NAME MasterTransportStateTest COMMAND MasterTransportStateTest)
 
+	# location of the own computer in the master with directories filled asynchronously (04-directory-broker.md §3)
+	add_executable(MasterComputerManagerTest
+		MasterComputerManagerTest.cpp
+		${CMAKE_SOURCE_DIR}/master/src/CheckableItemProxyModel.cpp
+		${CMAKE_SOURCE_DIR}/master/src/ComputerManager.cpp
+		${CMAKE_SOURCE_DIR}/master/src/DirectoryFilterProxyModel.cpp
+		${CMAKE_SOURCE_DIR}/master/src/DirectoryOverlayDataModel.cpp
+		${CMAKE_SOURCE_DIR}/master/src/DirectoryTreeModel.cpp
+		${CMAKE_SOURCE_DIR}/master/src/KExtraColumnsProxyModel.cpp
+		${CMAKE_SOURCE_DIR}/master/src/UserConfiguration.cpp
+		)
+	set_default_target_properties(MasterComputerManagerTest)
+	target_include_directories(MasterComputerManagerTest PRIVATE ${CMAKE_SOURCE_DIR}/master/src)
+	target_link_libraries(MasterComputerManagerTest PRIVATE Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets veyon-core)
+	add_test(NAME MasterComputerManagerTest COMMAND MasterComputerManagerTest)
+
 	# screenshots of the master's connection security UI for the visual check (09-ui.md §0); set
 	# VEYON_SCREENSHOT_DIR to keep the images
 	add_executable(MasterScreenshotsTest

@@ -20,16 +20,17 @@
 #include "MonitoringMode.h"
 #include "ObjectDirectory.h"
 #include "ObjectDirectoryManager.h"
+#include "RemoteObjectDirectory.h"
 #include "UserConfiguration.h"
 #include "VeyonConfiguration.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
 
 
-ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent) :
+ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent, ObjectDirectory* objectDirectory) :
 	QObject(parent),
 	m_config(config),
-	m_objectDirectory(VeyonCore::objectDirectoryManager().configuredDirectory()),
+	m_objectDirectory(objectDirectory ? objectDirectory : VeyonCore::objectDirectoryManager().configuredDirectory()),
 	m_directoryObjectModel(new DirectoryTreeModel(m_objectDirectory, this)),
 	m_directoryOverlayDataModel(new DirectoryOverlayDataModel({tr("User"), tr("Logged in since")}, this)),
 	m_computerTreeModel(new CheckableItemProxyModel(DirectoryObjectModel::UidRole, this)),
@@ -63,8 +64,8 @@ ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent) :
 	}
 
 	initDirectoryObjectLayer();
-	initLocations();
 	initComputerTreeModel();
+	initLocations();
 }
 
 
@@ -231,6 +232,11 @@ void ComputerManager::checkChangedData(const QModelIndex& topLeft, const QModelI
 
 	if (roles.contains(Qt::CheckStateRole))
 	{
+		if (m_selectingComputersAtCurrentLocation == false)
+		{
+			m_computerSelectionModified = true;
+		}
+
 		Q_EMIT computerSelectionChanged();
 	}
 }
@@ -249,30 +255,143 @@ void ComputerManager::initLocations()
 		vDebug() << "initializing locations for host address" << address.toString();
 	}
 
-	const auto currentLocation = findLocationOfComputer(m_localHostNames, m_localHostAddresses, {});
-	if (currentLocation.isEmpty() == false)
+	if (VeyonCore::config().showCurrentLocationOnly())
 	{
-		m_currentLocations.append(currentLocation);
+		// nothing but the labels of the directory until the location is known
+		m_currentLocations = QStringList{tr("Unknown location")};
+		m_locationFilterList = m_currentLocations;
+		updateLocationFilterList();
 	}
+
+	m_locationUpdateTimer.setSingleShot(true);
+	m_locationUpdateTimer.setInterval(LocationUpdateInterval);
+	connect(&m_locationUpdateTimer, &QTimer::timeout, this, &ComputerManager::updateCurrentLocation);
+
+	// the computer may appear in the directory later
+	connect(directoryObjectModel(), &QAbstractItemModel::rowsInserted, this, &ComputerManager::scheduleCurrentLocationUpdate);
+	connect(directoryObjectModel(), &QAbstractItemModel::modelReset, this, &ComputerManager::scheduleCurrentLocationUpdate);
+
+	updateCurrentLocation();
+}
+
+
+
+void ComputerManager::scheduleCurrentLocationUpdate()
+{
+	if (m_locationDetection != LocationDetection::Succeeded && m_locationUpdateTimer.isActive() == false)
+	{
+		m_locationUpdateTimer.start();
+	}
+}
+
+
+
+void ComputerManager::updateCurrentLocation()
+{
+	if (m_locationDetection == LocationDetection::Succeeded)
+	{
+		return;
+	}
+
+	auto directoryComplete = true;
+	const auto locationIndex = findLocationOfComputer(m_localHostNames, m_localHostAddresses, {}, &directoryComplete);
+	if (locationIndex.isValid())
+	{
+		setCurrentLocation(directoryObjectModel()->data(locationIndex, DirectoryObjectModel::NameRole).toString());
+		return;
+	}
+
+	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(m_objectDirectory);
+	if (remoteDirectory == nullptr)
+	{
+		// all other directories provide their objects when asked for them
+		directoryComplete = true;
+	}
+	else if (remoteDirectory->status() != RemoteObjectDirectory::Status::Ready)
+	{
+		// neither the busy label nor the error label of a directory which is not available means
+		// that the computer is unknown
+		directoryComplete = false;
+	}
+
+	if (directoryComplete == false)
+	{
+		// objects being marked as populated are not announced by the model
+		m_locationDetection = LocationDetection::Pending;
+		m_locationUpdateTimer.start();
+		return;
+	}
+
+	if (m_locationDetection == LocationDetection::Failed)
+	{
+		return;
+	}
+
+	m_locationDetection = LocationDetection::Failed;
+
+	vWarning() << "location detection failed";
+
+	if (VeyonCore::config().showCurrentLocationOnly() && m_locationDetectionFailureReported == false)
+	{
+		m_locationDetectionFailureReported = true;
+		QMessageBox::warning(nullptr,
+							 tr("Location detection failed"),
+							 tr("The location of this computer could not be determined. "
+								"This indicates a problem with the system configuration. "
+								"No locations and computers will be displayed in the \"Locations & computers\" panel."));
+	}
+}
+
+
+
+void ComputerManager::setCurrentLocation(const QString& location)
+{
+	const auto previousLocations = m_currentLocations;
+
+	m_locationDetection = LocationDetection::Succeeded;
+	m_locationUpdateTimer.stop();
+	m_currentLocations = QStringList{location};
 
 	vDebug() << "found locations" << m_currentLocations;
 
 	if (VeyonCore::config().showCurrentLocationOnly())
 	{
-		if (m_currentLocations.isEmpty())
+		// keep the locations added meanwhile
+		for (const auto& previousLocation : previousLocations)
 		{
-			QMessageBox::warning(nullptr,
-								 tr("Location detection failed"),
-								 tr("The location of this computer could not be determined. "
-									"This indicates a problem with the system configuration. "
-									"No locations and computers will be displayed in the \"Locations & computers\" panel."));
-			vWarning() << "location detection failed";
-			m_currentLocations = QStringList{tr("Unknown location")};
+			m_locationFilterList.removeAll(previousLocation);
 		}
-
-		m_locationFilterList = m_currentLocations;
+		if (m_locationFilterList.contains(location) == false)
+		{
+			m_locationFilterList.prepend(location);
+		}
 		updateLocationFilterList();
 	}
+
+	// not if computers have been selected or deselected meanwhile
+	if (VeyonCore::config().autoSelectCurrentLocation() && m_computerSelectionModified == false)
+	{
+		selectComputersAtCurrentLocation();
+	}
+}
+
+
+
+void ComputerManager::selectComputersAtCurrentLocation()
+{
+	QJsonArray checkedDirectoryObjects;
+	for (const auto& location : std::as_const(m_currentLocations))
+	{
+		const auto computersAtLocation = getComputersAtLocation(location);
+		for (const auto& computer : computersAtLocation)
+		{
+			checkedDirectoryObjects += computer.directoryObjectUid().toString();
+		}
+	}
+
+	m_selectingComputersAtCurrentLocation = true;
+	m_computerTreeModel->loadStates(checkedDirectoryObjects);
+	m_selectingComputersAtCurrentLocation = false;
 }
 
 
@@ -337,24 +456,11 @@ void ComputerManager::initDirectoryObjectLayer()
 
 void ComputerManager::initComputerTreeModel()
 {
-	QJsonArray checkedDirectoryObjects;
-	if (VeyonCore::config().autoSelectCurrentLocation())
+	// the computers at the current location are selected as soon as the location is known
+	if (VeyonCore::config().autoSelectCurrentLocation() == false)
 	{
-		for (const auto& location : std::as_const(m_currentLocations))
-		{
-			const auto computersAtLocation = getComputersAtLocation(location);
-			for (const auto& computer : computersAtLocation)
-			{
-				checkedDirectoryObjects += computer.directoryObjectUid().toString();
-			}
-		}
+		m_computerTreeModel->loadStates(m_config.checkedDirectoryObjects());
 	}
-	else
-	{
-		checkedDirectoryObjects = m_config.checkedDirectoryObjects();
-	}
-
-	m_computerTreeModel->loadStates(checkedDirectoryObjects);
 
 	connect(computerTreeModel(), &QAbstractItemModel::modelReset,
 			this, &ComputerManager::computerSelectionReset);
@@ -381,8 +487,8 @@ void ComputerManager::updateLocationFilterList()
 
 
 
-QString ComputerManager::findLocationOfComputer(const QStringList& hostNames, const QList<QHostAddress>& hostAddresses,
-												const QModelIndex& parent) const
+QModelIndex ComputerManager::findLocationOfComputer(const QStringList& hostNames, const QList<QHostAddress>& hostAddresses,
+													const QModelIndex& parent, bool* directoryComplete) const
 {
 	QAbstractItemModel* model = directoryObjectModel();
 
@@ -398,15 +504,20 @@ QString ComputerManager::findLocationOfComputer(const QStringList& hostNames, co
 			if (model->canFetchMore(entryIndex))
 			{
 				model->fetchMore(entryIndex);
+				// the objects arrive later
+				if (model->canFetchMore(entryIndex))
+				{
+					*directoryComplete = false;
+				}
 			}
 
-			const auto location = findLocationOfComputer(hostNames, hostAddresses, entryIndex);
-			if (location.isEmpty() == false)
+			const auto locationIndex = findLocationOfComputer(hostNames, hostAddresses, entryIndex, directoryComplete);
+			if (locationIndex.isValid())
 			{
-				return location;
+				return locationIndex;
 			}
 		}
-		else if (objectType == DirectoryObject::Type::Host)
+		else if (objectType == DirectoryObject::Type::Host && parent.isValid())
 		{
 			QString currentHost = model->data(entryIndex, DirectoryObjectModel::HostAddressRole).toString().toLower();
 			QHostAddress currentHostAddress;
@@ -414,7 +525,7 @@ QString ComputerManager::findLocationOfComputer(const QStringList& hostNames, co
 			if (hostNames.contains(currentHost) ||
 				(currentHostAddress.setAddress(currentHost) && hostAddresses.contains(currentHostAddress)))
 			{
-				return model->data(parent, DirectoryObjectModel::NameRole).toString();
+				return parent;
 			}
 		}
 	}

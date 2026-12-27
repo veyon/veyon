@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <QTimer>
+
 #include "CheckableItemProxyModel.h"
 #include "ComputerController.h"
 #include "ObjectDirectory.h"
@@ -18,7 +20,8 @@ class ComputerManager : public QObject
 {
 	Q_OBJECT
 public:
-	ComputerManager(UserConfiguration& config, QObject* parent);
+	// objectDirectory: the configured directory unless given (tests)
+	ComputerManager(UserConfiguration& config, QObject* parent, ObjectDirectory* objectDirectory = nullptr);
 	~ComputerManager() override;
 
 	QAbstractItemModel* directoryObjectModel() const
@@ -49,13 +52,28 @@ Q_SIGNALS:
 private:
 	void checkChangedData(const QModelIndex& topLeft, const QModelIndex& bottomRight, const QVector<int>& roles);
 
+	// the location of this computer is looked up in the directory: at once if the directory has its
+	// objects already, otherwise as soon as they arrive (directories read through the directory
+	// service fill their locations asynchronously)
+	enum class LocationDetection {
+		Pending,
+		Succeeded,
+		Failed,
+	};
+
 	void initLocations();
 	void initDirectoryObjectLayer();
 	void initComputerTreeModel();
 	void updateLocationFilterList();
+	void updateCurrentLocation();
+	void scheduleCurrentLocationUpdate();
+	void setCurrentLocation(const QString& location);
+	void selectComputersAtCurrentLocation();
 
-	QString findLocationOfComputer(const QStringList& hostNames, const QList<QHostAddress>& hostAddresses,
-								   const QModelIndex& parent) const;
+	// index of the location in the directory object model; directoryComplete is set to false if
+	// objects of the directory are still missing
+	QModelIndex findLocationOfComputer(const QStringList& hostNames, const QList<QHostAddress>& hostAddresses,
+									   const QModelIndex& parent, bool* directoryComplete) const;
 
 	ComputerList getComputersAtLocation(const QString& locationName, const QModelIndex& parent = {}, bool parentMatches = false) const;
 	Computer computerFromModel(const QModelIndex& index, const QString& name, const QString& location) const;
@@ -77,8 +95,15 @@ private:
 	CheckableItemProxyModel* m_computerTreeModel;
 	DirectoryFilterProxyModel* m_directoryFilterProxyModel;
 
+	static constexpr int LocationUpdateInterval = 250;
+
 	QStringList m_currentLocations;
 	QStringList m_locationFilterList;
+	LocationDetection m_locationDetection = LocationDetection::Pending;
+	bool m_locationDetectionFailureReported = false;
+	bool m_selectingComputersAtCurrentLocation = false;
+	bool m_computerSelectionModified = false;
+	QTimer m_locationUpdateTimer;
 
 	QStringList m_localHostNames;
 	QList<QHostAddress> m_localHostAddresses;
