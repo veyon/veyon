@@ -4,6 +4,8 @@
 #include "WindowsServiceControl.h"
 #include "WindowsStrings.h"
 
+#include <QElapsedTimer>
+
 #include <array>
 
 
@@ -75,14 +77,16 @@ bool WindowsServiceControl::start()
 		return false;
 	}
 
-	SERVICE_STATUS status;
+	SERVICE_STATUS status{};
 	status.dwCurrentState = SERVICE_START_PENDING;
 
 	if (StartService(m_serviceHandle, 0, nullptr))
 	{
+		QElapsedTimer waitTimer;
+		waitTimer.start();
 		while (QueryServiceStatus(m_serviceHandle, &status))
 		{
-			if (status.dwCurrentState == SERVICE_START_PENDING)
+			if (status.dwCurrentState == SERVICE_START_PENDING && waitTimer.elapsed() < MaximumServiceWaitTime)
 			{
 				Sleep(ServiceWaitSleepInterval);
 			}
@@ -111,14 +115,18 @@ bool WindowsServiceControl::stop()
 		return false;
 	}
 
-	SERVICE_STATUS status;
+	// stays zero-initialized (no known state) if the query fails
+	SERVICE_STATUS status{};
 	if (QueryServiceStatus(m_serviceHandle, &status) &&
 		status.dwCurrentState == SERVICE_STOPPED)
 	{
 		return true;
 	}
 
-	while (status.dwCurrentState == SERVICE_STOP_PENDING)
+	QElapsedTimer waitTimer;
+	waitTimer.start();
+
+	while (status.dwCurrentState == SERVICE_STOP_PENDING && waitTimer.elapsed() < MaximumServiceWaitTime)
 	{
 		Sleep(1000);
 		if (QueryServiceStatus(m_serviceHandle, &status) == false)
@@ -140,7 +148,7 @@ bool WindowsServiceControl::stop()
 	{
 		while (QueryServiceStatus(m_serviceHandle, &status))
 		{
-			if (status.dwCurrentState == SERVICE_STOP_PENDING)
+			if (status.dwCurrentState == SERVICE_STOP_PENDING && waitTimer.elapsed() < MaximumServiceWaitTime)
 			{
 				Sleep(ServiceWaitSleepInterval);
 			}

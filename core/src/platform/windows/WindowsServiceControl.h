@@ -27,6 +27,8 @@ private:
 
 	static constexpr auto ServiceActionDelay = 10000;
 	static constexpr auto ServiceWaitSleepInterval = 1000;
+	// a service which neither starts nor stops must not block the caller (e.g. the installer) forever
+	static constexpr auto MaximumServiceWaitTime = 120000;
 
 	const QString m_name;
 	SC_HANDLE m_serviceManager;
