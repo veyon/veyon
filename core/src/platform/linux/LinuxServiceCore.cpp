@@ -435,12 +435,6 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 		return;
 	}
 
-	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi)
-	{
-		// make sure no other server is still running
-		stopAllServers();
-	}
-
 	const auto sessionUptime = LinuxLogind::getSessionUptimeSeconds(sessionPath);
 	const auto minimumSessionUptime = LinuxPlatformConfiguration(&VeyonCore::config()).minimumUserSessionLifetime();
 
@@ -451,6 +445,13 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 		// MinimumUserSessionLifetime and the session uptime are in seconds
 		deferServerStart(sessionPath, int(minimumSessionUptime - sessionUptime) * 1000);
 		return;
+	}
+
+	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi)
+	{
+		// make sure no other server is still running - not before the new server can be started,
+		// since the port is free for other programs in between
+		stopAllServers();
 	}
 
 	auto serverEnvironment = sessionToServerEnvironment(sessionEnvironment);
