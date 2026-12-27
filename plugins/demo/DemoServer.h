@@ -32,7 +32,10 @@ public:
 	static constexpr auto DefaultBandwidthLimit = 100;
 
 	// own limits of the demo listener (05-tls.md §8): a whole class (or many viewers on one terminal
-	// server) starts at the same moment, no per-address backoff since the demo access token is the gate
+	// server) starts at the same moment, no per-address backoff since the demo access token is the gate.
+	// All viewers reconnect whenever the stream is restarted (reconnectToVncServer()), so an address
+	// with an authenticated viewer is not rate limited at all: its viewers must be back before the
+	// first messages of the new stream are discarded.
 	static constexpr int ConnectionLimitPreAuthMax = 256;
 	static constexpr int ConnectionLimitPerIpBurst = 64;
 	static constexpr int ConnectionLimitPerIpRefillSeconds = 1;
@@ -51,8 +54,10 @@ public:
 
 	static ConnectionLimiter::Config connectionLimits()
 	{
-		return {ConnectionLimitPreAuthMax, ConnectionLimitPerIpBurst, ConnectionLimitPerIpRefillSeconds,
-				ConnectionLimitBackoffMaxSeconds};
+		ConnectionLimiter::Config limits{ConnectionLimitPreAuthMax, ConnectionLimitPerIpBurst,
+										 ConnectionLimitPerIpRefillSeconds, ConnectionLimitBackoffMaxSeconds};
+		limits.rateLimitTrustedPeers = false;
+		return limits;
 	}
 
 	bool isListening() const;

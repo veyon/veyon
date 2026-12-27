@@ -34,6 +34,10 @@ public:
 		// failures of an address are forgotten after this long without one (after the end of its
 		// backoff); 0: kept until a successful authentication or the eviction of the address
 		int backoffDecaySeconds = 0;
+		// false: connections of an address with a successful authentication (TrustedPeerSeconds) take no
+		// token, only the cap of concurrent unauthenticated connections applies to them. For listeners
+		// whose clients all reconnect at the same moment and may share one address.
+		bool rateLimitTrustedPeers = true;
 	};
 
 	using Clock = std::function<qint64()>;
@@ -62,7 +66,8 @@ public:
 
 	// resets failures and reserves a budget for this address (TrustedPeerSeconds); for listeners
 	// whose peers have to pass a further check after authentication (access control) before their
-	// address is exempt from the backoff
+	// address is exempt from the backoff (and, with Config::rateLimitTrustedPeers disabled, from the
+	// rate limit)
 	void trustPeer(const QHostAddress& address);
 
 	// frees the slot; on authentication failure doubles the backoff (base 1 s, capped by Config::backoffMaxSeconds)

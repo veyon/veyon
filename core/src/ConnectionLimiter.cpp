@@ -37,7 +37,8 @@ ConnectionLimiter::ConnectionLimiter(const Config& config, const Clock& nowMs, c
 			 std::max(config.perIpBurst, 1),
 			 std::max(config.perIpRefillSeconds, 1),
 			 std::max(config.backoffMaxSeconds, 0),
-			 std::max(config.backoffDecaySeconds, 0)},
+			 std::max(config.backoffDecaySeconds, 0),
+			 config.rateLimitTrustedPeers},
 	m_nowMs(nowMs ? nowMs : Clock(steadyNow)),
 	m_isOnLink(isOnLink ? isOnLink : OnLinkResolver(isOnLinkOfLocalInterface))
 {
@@ -130,7 +131,7 @@ bool ConnectionLimiter::admit(const QHostAddress& address)
 
 	if (isTrusted(entry, now))
 	{
-		if (takeToken(entry.trustedBucket, now) == false)
+		if (m_config.rateLimitTrustedPeers && takeToken(entry.trustedBucket, now) == false)
 		{
 			vDebug() << "refusing connection from" << address.toString() << "- trusted peer budget exhausted";
 			return false;

@@ -81,6 +81,12 @@ public:
 		return m_server.serverPort();
 	}
 
+	// every (re)start of the demo server's stream is a new connection
+	int connectionCount() const
+	{
+		return m_connectionCount;
+	}
+
 private:
 	enum class State {
 		Version,
@@ -91,6 +97,7 @@ private:
 
 	void handleConnection(QTcpSocket* socket)
 	{
+		++m_connectionCount;
 		socket->setParent(this);
 		auto state = std::make_shared<State>(State::Version);
 		connect(socket, &QTcpSocket::readyRead, socket, [socket, state]() {
@@ -184,6 +191,102 @@ private:
 	}
 
 	QTcpServer m_server;
+	int m_connectionCount = 0;
+};
+
+
+
+// Viewers that share one source address which is not loopback (sessions of a terminal server, computers
+// behind NAT): the listener tests run on loopback, which the limiter of the demo listener exempts from
+// its per-address limits. This gateway forwards connections to the demo server and applies a
+// ConnectionLimiter with the demo listener's limits for one shared address in its place: refused
+// connections are closed at once, a connection counts as authenticated with the first framebuffer update
+// (everything the server sends before is smaller).
+class SharedAddressGateway : public QObject
+{
+	Q_OBJECT
+public:
+	SharedAddressGateway(const ConnectionLimiter::Config& limits, quint16 demoServerPort) :
+		m_limiter(limits),
+		m_demoServerPort(demoServerPort)
+	{
+		connect(&m_server, &QTcpServer::newConnection, this, [this]() {
+			while (m_server.hasPendingConnections())
+			{
+				handleConnection(m_server.nextPendingConnection());
+			}
+		});
+	}
+
+	bool listen()
+	{
+		return m_server.listen(QHostAddress::LocalHost);
+	}
+
+	quint16 port() const
+	{
+		return m_server.serverPort();
+	}
+
+	int refusedCount() const
+	{
+		return m_refusedCount;
+	}
+
+private:
+	static constexpr qint64 AuthenticatedByteCount = 1000;
+
+	struct Link
+	{
+		qint64 bytesFromServer = 0;
+		bool reported = false;
+	};
+
+	void handleConnection(QTcpSocket* client)
+	{
+		client->setParent(this);
+		if (m_limiter.admit(m_sharedAddress) == false)
+		{
+			++m_refusedCount;
+			client->abort();
+			client->deleteLater();
+			return;
+		}
+
+		auto upstream = new QTcpSocket(client);
+		auto link = std::make_shared<Link>();
+		connect(client, &QTcpSocket::readyRead, upstream, [client, upstream]() {
+			upstream->write(client->readAll());
+		});
+		connect(upstream, &QTcpSocket::readyRead, client, [this, client, upstream, link]() {
+			const auto data = upstream->readAll();
+			link->bytesFromServer += data.size();
+			if (link->reported == false && link->bytesFromServer >= AuthenticatedByteCount)
+			{
+				link->reported = true;
+				m_limiter.authenticated(m_sharedAddress);
+			}
+			client->write(data);
+		});
+		const auto close = [this, client, link]() {
+			if (link->reported == false)
+			{
+				link->reported = true;
+				m_limiter.closed(m_sharedAddress, false);
+			}
+			client->abort();
+			client->deleteLater();
+		};
+		connect(client, &QTcpSocket::disconnected, client, close);
+		connect(upstream, &QTcpSocket::disconnected, client, close);
+		upstream->connectToHost(QHostAddress::LocalHost, m_demoServerPort);
+	}
+
+	const QHostAddress m_sharedAddress{QStringLiteral("192.0.2.10")};
+	ConnectionLimiter m_limiter;
+	const quint16 m_demoServerPort;
+	QTcpServer m_server;
+	int m_refusedCount = 0;
 };
 
 
@@ -1126,6 +1229,49 @@ private Q_SLOTS:
 		QCOMPARE(limiter.preAuthCount(), DemoServer::ConnectionLimitPreAuthMax);
 	}
 
+	// a restart of the stream (late viewer, lagging viewer, restart of the VNC server) makes all viewers
+	// reconnect at once, several times within a minute: none of them may be held back by the limits
+	// of their shared address
+	void connectionLimitsAdmitRestartsOfAClassFromOneAddress()
+	{
+		qint64 now = 1000;
+		ConnectionLimiter limiter(
+			DemoServer::connectionLimits(), [&now]() { return now; }, [](const QHostAddress&) { return false; });
+		const QHostAddress terminalServer(QStringLiteral("192.0.2.10"));
+
+		for (int restart = 0; restart < 4; ++restart)
+		{
+			for (int i = 0; i < ViewerCount; ++i)
+			{
+				QVERIFY2(limiter.admit(terminalServer), qPrintable(QStringLiteral("restart %1, viewer %2").arg(restart).arg(i)));
+			}
+			for (int i = 0; i < ViewerCount; ++i)
+			{
+				limiter.authenticated(terminalServer);
+			}
+			now += 10000;
+		}
+
+		// the cap of unauthenticated connections still applies to such an address
+		for (int i = 0; i < 2 * DemoServer::ConnectionLimitPreAuthMax; ++i)
+		{
+			(void)limiter.admit(terminalServer);
+		}
+		QCOMPARE(limiter.preAuthCount(), DemoServer::ConnectionLimitPreAuthMax);
+
+		// and an address without an authenticated viewer keeps its bucket
+		const QHostAddress other(QStringLiteral("198.51.100.1"));
+		for (int i = 0; i < DemoServer::ConnectionLimitPreAuthMax; ++i)
+		{
+			limiter.closed(terminalServer, false);
+		}
+		for (int i = 0; i < DemoServer::ConnectionLimitPerIpBurst; ++i)
+		{
+			QVERIFY(limiter.admit(other));
+		}
+		QVERIFY(limiter.admit(other) == false);
+	}
+
 	// the pre-auth timeout also applies once the socket was handed over to its connection thread
 	void preAuthTimeoutAfterHandover()
 	{
@@ -1179,6 +1325,62 @@ private Q_SLOTS:
 			stopDemoClient(client);
 		}
 		stopDemoServer(std::move(demoServer));
+	}
+
+	// A viewer that joins after the first messages of the stream were discarded makes the demo server
+	// restart the stream, and all viewers reconnect. With all viewers behind one address every restart
+	// must be over once they are back, also for the second late viewer within a short time (a rate
+	// limit for their address lets the remaining viewers in one by one, each of them late again).
+	void lateViewersBehindOneAddress()
+	{
+		static constexpr int SharedAddressViewerCount = 60;
+		static constexpr int DiscardWaitTime = 12000;
+
+		auto demoServer = startDemoServer(*DemoTls::serverPolicy(configuredPolicy(VeyonCore::TlsServerMode::Optional), nullptr));
+		QVERIFY(demoServer);
+
+		SharedAddressGateway gateway(DemoServer::connectionLimits(), demoServer->serverPort());
+		QVERIFY(gateway.listen());
+
+		QList<ComputerConnection*> clients;
+		// also if a check fails: the server must not be destroyed with running connection threads
+		const auto cleanup = qScopeGuard([&clients, &demoServer]() {
+			for (auto client : std::as_const(clients))
+			{
+				stopDemoClient(client);
+			}
+			stopDemoServer(std::move(demoServer));
+		});
+		const auto connectedCount = [&clients]() {
+			return int(std::count_if(clients.cbegin(), clients.cend(), [](ComputerConnection* client) {
+				return client->vncConnection()->state() == VncConnection::State::Connected;
+			}));
+		};
+
+		for (int i = 0; i < SharedAddressViewerCount; ++i)
+		{
+			clients.append(startDemoClient(gateway.port(), clientPolicy({})));
+		}
+		QTRY_COMPARE_WITH_TIMEOUT(connectedCount(), SharedAddressViewerCount, Timeout);
+		const auto streamCount = m_vncServer.connectionCount();
+
+		for (int lateViewer = 1; lateViewer <= 2; ++lateViewer)
+		{
+			// until the first messages of the stream are discarded
+			QTest::qWait(DiscardWaitTime);
+			QCOMPARE(m_vncServer.connectionCount(), streamCount + lateViewer - 1);
+			QCOMPARE(connectedCount(), int(clients.size()));
+
+			clients.append(startDemoClient(gateway.port(), clientPolicy({})));
+			QTRY_COMPARE_WITH_TIMEOUT(m_vncServer.connectionCount(), streamCount + lateViewer, Timeout);
+			QTRY_COMPARE_WITH_TIMEOUT(connectedCount(), int(clients.size()), Timeout);
+		}
+
+		// no further restart
+		QTest::qWait(DiscardWaitTime);
+		QCOMPARE(m_vncServer.connectionCount(), streamCount + 2);
+		QCOMPARE(connectedCount(), int(clients.size()));
+		QCOMPARE(gateway.refusedCount(), 0);
 	}
 
 private:
