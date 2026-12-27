@@ -1033,15 +1033,60 @@ bool PkiAuthority::closeEnrollmentWindow()
 
 
 
+bool PkiAuthority::isClockRolledBack(const PkiIssueLog& log, const PkiState& state, qint64 currentSeconds)
+{
+	const auto newestIssueTime = log.newestIssueTime();
+	return currentSeconds < newestIssueTime - ClockRollbackToleranceSeconds && newestIssueTime > state.clockAcceptedIssueTime;
+}
+
+
+
 bool PkiAuthority::isClockRolledBack()
 {
 	const auto log = loadIssueLog();
-	if (log.has_value() == false)
+	const auto state = loadState();
+	if (log.has_value() == false || state.has_value() == false)
 	{
 		return true;
 	}
 
-	return now().toSecsSinceEpoch() < log->newestIssueTime() - ClockRollbackToleranceSeconds;
+	return isClockRolledBack(*log, *state, now().toSecsSinceEpoch());
+}
+
+
+
+bool PkiAuthority::acceptClock()
+{
+	const auto lock = SecretStore::lockScope(QLatin1String(Scope));
+	if (lock == nullptr)
+	{
+		fail(QStringLiteral("can't lock the PKI state"));
+		return false;
+	}
+
+	auto state = loadState();
+	const auto log = loadIssueLog();
+	if (state.has_value() == false || log.has_value() == false)
+	{
+		return false;
+	}
+
+	const auto currentSeconds = now().toSecsSinceEpoch();
+	if (isClockRolledBack(*log, *state, currentSeconds) == false)
+	{
+		return true;
+	}
+
+	state->clockAcceptedIssueTime = log->newestIssueTime();
+	if (writeState(*state) == false)
+	{
+		return false;
+	}
+
+	vWarning() << "pki: clock accepted by an administrator: the issue-log entries up to" << state->clockAcceptedIssueTime
+			   << "(later than the current time" << currentSeconds << ") no longer count as a clock rollback";
+
+	return true;
 }
 
 
@@ -1063,7 +1108,7 @@ bool PkiAuthority::isEnrollmentWindowOpen()
 	}
 
 	const auto currentSeconds = now().toSecsSinceEpoch();
-	if (currentSeconds < log->newestIssueTime() - ClockRollbackToleranceSeconds)
+	if (isClockRolledBack(*log, *state, currentSeconds))
 	{
 		vWarning() << "pki: clock-rollback - the current time is earlier than the newest issue-log entry,"
 				   << "treating the enrollment window as closed";

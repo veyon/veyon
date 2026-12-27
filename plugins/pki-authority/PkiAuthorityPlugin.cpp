@@ -346,7 +346,8 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_help(const QStr
 	}
 	if (command == QLatin1String("enrollment"))
 	{
-		printUsage(module, command, {{QStringLiteral("open"), {}}}, {{QStringLiteral("1-168"), QStringLiteral("--hours")}});
+		printUsage(module, command, {{QStringLiteral("open"), {}}},
+				   {{QStringLiteral("1-168"), QStringLiteral("--hours")}, {QStringLiteral("--accept-clock"), {}}});
 		printUsage(module, command, {{QStringLiteral("close"), {}}});
 		printUsage(module, command, {{QStringLiteral("status"), {}}});
 		printDescription(tr("While the enrollment window is open (default 24 hours), computers with a trust "
@@ -478,7 +479,9 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_enrollment(cons
 	}
 	if (subCommand == QLatin1String("open"))
 	{
-		const auto options = parseOptions(arguments.mid(1), {QStringLiteral("--hours")}, {});
+		// --accept-clock: the clock of this computer is right now, certificates issued while it was
+		// ahead no longer keep the window closed
+		const auto options = parseOptions(arguments.mid(1), {QStringLiteral("--hours")}, {QStringLiteral("--accept-clock")});
 		if (options.has_value() == false)
 		{
 			return InvalidArguments;
@@ -506,7 +509,8 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::handle_enrollment(cons
 		{
 			return check;
 		}
-		const auto opened = result(m_operations.setEnrollmentWindow(hours));
+		const auto opened =
+			result(m_operations.setEnrollmentWindow(hours, options->flags.contains(QStringLiteral("--accept-clock"))));
 		if (opened == Successful)
 		{
 			const auto state = m_operations.authority().state();

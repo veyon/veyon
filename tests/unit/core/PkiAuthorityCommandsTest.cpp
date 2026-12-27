@@ -381,6 +381,34 @@ private Q_SLOTS:
 		QCOMPARE(m_configurationWrites, 1);
 	}
 
+	void enrollmentOpenAcceptsClock()
+	{
+		// a certificate issued while the clock was ahead keeps the window closed until the
+		// administrator accepts the clock
+		const auto authority = plugin();
+		createCa(*authority);
+		auto& pki = authority->operations().authority();
+
+		const auto realTime = m_now;
+		m_now = m_now.addDays(30);
+		const auto key = PrivateKey::generate(Veyon::Crypto::KeyAlgorithm::EcP256);
+		PkiAuthority::IssueRequest request;
+		request.request = *CertificateRequest::create(*key, QStringLiteral("pc01.school.example"));
+		request.dnsNames = QStringList{QStringLiteral("pc01.school.example")};
+		request.sourceAddress = QHostAddress(QStringLiteral("10.0.0.9"));
+		request.approver = QStringLiteral("admin");
+		QVERIFY(pki.issue(request).has_value());
+		m_now = realTime;
+
+		QCOMPARE(authority->handle_enrollment({QStringLiteral("open")}), RunResult::Failed);
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+		QCOMPARE(authority->handle_enrollment({QStringLiteral("open"), QStringLiteral("--accept-clock"), QStringLiteral("--hours=2")}),
+				 RunResult::Successful);
+		QVERIFY(pki.isEnrollmentWindowOpen());
+		QCOMPARE(pki.state()->openUntil, m_now.toSecsSinceEpoch() + 2 * 60 * 60);
+		QCOMPARE(authority->handle_enrollment({QStringLiteral("open"), QStringLiteral("--accept-clock=1")}), RunResult::InvalidArguments);
+	}
+
 	void bundleCreateAndImport()
 	{
 		const auto authority = plugin();

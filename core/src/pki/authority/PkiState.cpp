@@ -17,6 +17,7 @@ inline constexpr auto OpenUntil = QLatin1String("openUntil");
 inline constexpr auto TokenGeneration = QLatin1String("tokenGeneration");
 inline constexpr auto CaBackupVerifiedAt = QLatin1String("caBackupVerifiedAt");
 inline constexpr auto IssueLogIncompleteSince = QLatin1String("issueLogIncompleteSince");
+inline constexpr auto ClockAcceptedIssueTime = QLatin1String("clockAcceptedIssueTime");
 inline constexpr auto KeyTheftAlarms = QLatin1String("keyTheftAlarms");
 inline constexpr auto Names = QLatin1String("names");
 inline constexpr auto Serial = QLatin1String("serial");
@@ -163,7 +164,8 @@ std::optional<PkiState> PkiState::parse(Veyon::Crypto::ByteView json)
 	if (readInteger(object, PkiStateKeys::OpenUntil, 0, MaximumStateTime, state.openUntil) == false ||
 		readInteger(object, PkiStateKeys::TokenGeneration, 1, PkiState::MaximumTokenGeneration, state.tokenGeneration) == false ||
 		readInteger(object, PkiStateKeys::CaBackupVerifiedAt, 0, MaximumStateTime, state.caBackupVerifiedAt) == false ||
-		readInteger(object, PkiStateKeys::IssueLogIncompleteSince, 0, MaximumStateTime, state.issueLogIncompleteSince) == false)
+		readInteger(object, PkiStateKeys::IssueLogIncompleteSince, 0, MaximumStateTime, state.issueLogIncompleteSince) == false ||
+		readInteger(object, PkiStateKeys::ClockAcceptedIssueTime, 0, MaximumStateTime, state.clockAcceptedIssueTime) == false)
 	{
 		return {};
 	}
@@ -202,6 +204,10 @@ QByteArray PkiState::toJson() const
 		{PkiStateKeys::CaBackupVerifiedAt, caBackupVerifiedAt},
 		{PkiStateKeys::IssueLogIncompleteSince, issueLogIncompleteSince},
 	};
+	if (clockAcceptedIssueTime != 0)
+	{
+		object[PkiStateKeys::ClockAcceptedIssueTime] = clockAcceptedIssueTime;
+	}
 
 	if (keyTheftAlarms.isEmpty() == false)
 	{

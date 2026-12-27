@@ -420,6 +420,8 @@ private Q_SLOTS:
 		m_storage.m_secrets.clear();
 		m_storage.m_unreadable.clear();
 		m_storage.m_failWrites = false;
+		m_storage.m_failWritesOf.clear();
+		m_storage.m_failWritesOnce.clear();
 		SecretStore::setTestBackend(&m_storage, VeyonCore::InitializationFlag::SecretStore);
 		m_now = QDateTime::fromSecsSinceEpoch(1798761600).toUTC();
 		m_monotonicOffset = 0;
@@ -1856,6 +1858,46 @@ private Q_SLOTS:
 		QVERIFY(denied(renewBody(nonce(handler, source), current->certificate, *currentKey, newKey().csr)));
 
 		QCOMPARE(pki.issueLog()->entries().size(), 1);
+	}
+
+	void acceptClock()
+	{
+		// one certificate issued while the clock of the CA host was ahead keeps the window closed
+		// until an administrator accepts the clock
+		setupCa(PkiState::Policy::Auto);
+		addKnownHost();
+		auto pki = authority();
+		const auto realTime = m_now;
+		m_now = m_now.addDays(40);
+		QVERIFY(issueFor(*PrivateKey::generate(KeyAlgorithm::EcP256), {QStringLiteral("pc09.school.example")}).has_value());
+		m_now = realTime;
+
+		QVERIFY(pki.isClockRolledBack());
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+		QVERIFY(pki.openEnrollmentWindow(Day).has_value() == false);
+
+		QVERIFY(pki.acceptClock());
+		QVERIFY(pki.isClockRolledBack() == false);
+		QCOMPARE(pki.state()->clockAcceptedIssueTime, realTime.addDays(40).toSecsSinceEpoch());
+		QVERIFY(pki.openEnrollmentWindow(Day).has_value());
+		QVERIFY(pki.isEnrollmentWindowOpen());
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		QCOMPARE(issuance(handler.enroll(enrollBody(token(), QStringLiteral("pc01"), newKey().csr), address("10.0.0.5")),
+						  Protocol::Endpoint::Enroll)
+					 ->state,
+				 Protocol::State::Issued);
+
+		// nothing to accept
+		const auto state = *pki.state();
+		QVERIFY(pki.acceptClock());
+		QCOMPARE(*pki.state(), state);
+
+		// a later issuance from the future counts again
+		m_now = realTime.addDays(80);
+		QVERIFY(issueFor(*PrivateKey::generate(KeyAlgorithm::EcP256), {QStringLiteral("pc10.school.example")}).has_value());
+		m_now = realTime;
+		QVERIFY(pki.isClockRolledBack());
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
 	}
 
 	void renewIncompleteIssueLog()

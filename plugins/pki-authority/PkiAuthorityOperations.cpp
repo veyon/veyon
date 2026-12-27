@@ -118,12 +118,16 @@ QString PkiAuthorityOperations::approver()
 
 
 
-PkiAuthorityOperations::Result PkiAuthorityOperations::setEnrollmentWindow(int hours)
+PkiAuthorityOperations::Result PkiAuthorityOperations::setEnrollmentWindow(int hours, bool acceptClock)
 {
 	if (hours != 0 && (hours < MinimumWindowHours || hours > MaximumWindowHours))
 	{
 		return fail(Status::InvalidArguments,
 					tr("The enrollment window can be opened for %1 to %2 hours.").arg(MinimumWindowHours).arg(MaximumWindowHours));
+	}
+	if (hours > 0 && acceptClock && m_authority.acceptClock() == false)
+	{
+		return authorityError(tr("Could not open the enrollment window"));
 	}
 	if (hours > 0 && m_authority.isClockRolledBack())
 	{

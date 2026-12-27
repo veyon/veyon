@@ -14,7 +14,7 @@
 // CA-host state (06-pki.md §3), stored as the secret pki/state, never in the configuration, so that
 // a re-applied configuration export or GPO can't roll it back (T-PKI-17):
 //   {"policy":"Auto|Approve|Closed","openUntil":<Unix s>,"tokenGeneration":<int>,
-//    "caBackupVerifiedAt":<Unix s>,"issueLogIncompleteSince":<Unix s>,
+//    "caBackupVerifiedAt":<Unix s>,"issueLogIncompleteSince":<Unix s>,"clockAcceptedIssueTime":<Unix s>,
 //    "keyTheftAlarms":[{"names":[…],"serial":"…","currentSerial":"…","sourceAddress":"…",
 //                       "time":<Unix s>,"lastTime":<Unix s>,"count":<int>}, …]}
 // Missing members take their defaults; members of other types or out of range make the state
@@ -63,6 +63,10 @@ struct PkiState
 	// set when the CA key was restored without an issue log (06-pki.md §11.1): renewals of serials
 	// missing from the log can't be checked against it (WP11d treats them as `replace`), 0 = complete
 	qint64 issueLogIncompleteSince = 0;
+	// issue-log entries up to this issue time don't count as a clock rollback although they are later
+	// than the current time: an admin declared the clock right after the CA host had issued with a
+	// clock that was ahead (PkiAuthority::acceptClock()), 0 = never
+	qint64 clockAcceptedIssueTime = 0;
 	// unacknowledged alarms, oldest first; a further attempt with the key of an alarm updates it, a
 	// new alarm beyond MaximumKeyTheftAlarms drops the oldest one
 	QList<KeyTheftAlarm> keyTheftAlarms;
@@ -87,7 +91,8 @@ struct PkiState
 	{
 		return policy == other.policy && openUntil == other.openUntil && tokenGeneration == other.tokenGeneration &&
 			caBackupVerifiedAt == other.caBackupVerifiedAt &&
-			issueLogIncompleteSince == other.issueLogIncompleteSince && keyTheftAlarms == other.keyTheftAlarms;
+			issueLogIncompleteSince == other.issueLogIncompleteSince &&
+			clockAcceptedIssueTime == other.clockAcceptedIssueTime && keyTheftAlarms == other.keyTheftAlarms;
 	}
 
 	bool operator!=(const PkiState& other) const

@@ -109,8 +109,10 @@ public:
 	// --- CA host ---
 
 	// opens the enrollment window for hours (MinimumWindowHours..MaximumWindowHours) from now, or
-	// closes it (hours = 0)
-	Result setEnrollmentWindow(int hours);
+	// closes it (hours = 0); acceptClock: the admin declares the clock of this computer right, so
+	// that certificates issued while it was ahead don't keep the window closed
+	// (PkiAuthority::acceptClock())
+	Result setEnrollmentWindow(int hours, bool acceptClock = false);
 	Result setPolicy(PkiState::Policy policy);
 	// increments the token generation: every bundle created so far is invalid (06-pki.md §5)
 	Result revokeAllTokens();

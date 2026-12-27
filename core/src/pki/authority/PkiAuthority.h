@@ -249,9 +249,15 @@ public:
 	// removes the alarm of the superseded serial (e.g. after the host has been revoked and reset,
 	// or the admin knows the host lost a renewal answer); false on errors or if there is no such alarm
 	[[nodiscard]] bool acknowledgeKeyTheftAlarm(const QString& serial);
-	// 06-pki.md §3: now earlier than the newest issue-log entry minus 5 minutes; true (fail closed)
-	// if the issue log can't be read
+	// 06-pki.md §3: now earlier than the newest issue-log entry minus 5 minutes, unless an admin
+	// accepted the clock since that entry was written (acceptClock()); true (fail closed) if the
+	// issue log or the state can't be read
 	[[nodiscard]] bool isClockRolledBack();
+	// for an issue log with entries from the future, written while the clock of the CA host was
+	// ahead (e.g. one renewal served with a wrong date): the admin declares the current clock right,
+	// and these entries no longer count as a clock rollback (PkiState::clockAcceptedIssueTime). An
+	// entry issued later than them counts again. Nothing changes if the clock is not rolled back.
+	[[nodiscard]] bool acceptClock();
 	// 06-pki.md §3/§5: window open and no clock rollback; an expired window is persisted as 0;
 	// false (fail closed) on errors
 	[[nodiscard]] bool isEnrollmentWindowOpen();
@@ -308,6 +314,7 @@ private:
 
 	QDateTime now() const;
 	std::nullopt_t fail(const QString& error);
+	static bool isClockRolledBack(const PkiIssueLog& log, const PkiState& state, qint64 currentSeconds);
 
 	std::optional<CaMaterial> loadCa();
 	static bool isUsableCaCertificate(const Certificate& certificate);
