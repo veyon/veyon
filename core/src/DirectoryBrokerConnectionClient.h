@@ -9,6 +9,7 @@
 
 #include "DirectoryBrokerClient.h"
 #include "DirectoryBrokerPendingRequests.h"
+#include "DirectoryBrokerRequestQueue.h"
 #include "VncConnection.h"
 
 class ComputerController;
@@ -23,7 +24,8 @@ class ComputerConnection;
 // build does not provide, so requests to other hosts are refused.
 //
 // request() may be called from any thread (replies are received in the connection's thread),
-// requestAsync() only in the thread of this object.
+// requestAsync() only in the thread of this object; asynchronous requests are sent through a
+// DirectoryBrokerRequestQueue.
 class VEYON_CORE_EXPORT DirectoryBrokerConnectionClient : public QObject, public DirectoryBrokerClient
 {
 	Q_OBJECT
@@ -38,29 +40,21 @@ private:
 	static constexpr int RateLimitRetryDelay = 100;
 	static constexpr int ShutdownTimeout = 5000;
 
-	void sendAsyncRequest(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler,
-						  QDeadlineTimer deadline);
 	void start();
 	void updateState();
 	void handleFeatureMessage(const FeatureMessage& message);
-	void sendQueuedRequests();
+	void sendRequest(const DirectoryBrokerMessage::Request& request);
+	void updateRequestQueue();
 
 	static bool isFailedState(VncConnection::State state);
 	static QString stateErrorMessage(VncConnection::State state);
-
-	struct QueuedRequest
-	{
-		quint32 requestId;
-		QString command;
-		QVariantMap arguments;
-	};
 
 	const QString m_host;
 	const bool m_isLocalHost;
 
 	// main thread only
 	ComputerController* m_computerController = nullptr;
-	QList<QueuedRequest> m_queuedRequests;
+	DirectoryBrokerRequestQueue* m_requestQueue;
 
 	mutable QMutex m_stateMutex;
 	QWaitCondition m_stateChanged;

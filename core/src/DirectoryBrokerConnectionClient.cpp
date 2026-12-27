@@ -4,7 +4,6 @@
 #include <QDeadlineTimer>
 #include <QHostAddress>
 #include <QThread>
-#include <QTimer>
 
 #include "ComputerConnection.h"
 #include "ComputerController.h"
@@ -20,7 +19,10 @@ using namespace DirectoryBrokerProtocol;
 DirectoryBrokerConnectionClient::DirectoryBrokerConnectionClient(const QString& host, QObject* parent) :
 	QObject(parent),
 	m_host(host),
-	m_isLocalHost(isLocalHost(host))
+	m_isLocalHost(isLocalHost(host)),
+	m_requestQueue(new DirectoryBrokerRequestQueue(
+		m_pendingRequests, [this](const DirectoryBrokerMessage::Request& request) { sendRequest(request); },
+		tr("no reply from the directory broker"), this))
 {
 	if (m_isLocalHost == false)
 	{
@@ -140,37 +142,9 @@ void DirectoryBrokerConnectionClient::requestAsync(const QString& command, const
 		return;
 	}
 
-	sendAsyncRequest(command, arguments, handler, QDeadlineTimer(DirectoryBrokerLimits::RequestTimeout));
-}
-
-
-
-void DirectoryBrokerConnectionClient::sendAsyncRequest(const QString& command, const QVariantMap& arguments,
-													   const ReplyHandler& handler, QDeadlineTimer deadline)
-{
-	const auto requestId = m_pendingRequests.add(command, [=, this](const Reply& reply) {
-		// see request()
-		if (reply.errorCode() == Error::RateLimited && deadline.remainingTime() > RateLimitRetryDelay)
-		{
-			QTimer::singleShot(RateLimitRetryDelay, this, [=, this]() { sendAsyncRequest(command, arguments, handler, deadline); });
-			return;
-		}
-		handler(reply);
-	});
-
-	QTimer::singleShot(int(qMax<qint64>(0, deadline.remainingTime())), this, [this, requestId, command]() {
-		const auto timedOutHandler = m_pendingRequests.remove(requestId);
-		if (timedOutHandler.has_value())
-		{
-			vWarning() << "no reply from directory broker for" << command;
-			(*timedOutHandler)(DirectoryBrokerMessage::error(requestId, Error::Timeout, tr("no reply from the directory broker")));
-		}
-	});
-
-	m_queuedRequests.append({requestId, command, arguments});
+	m_requestQueue->enqueue(command, arguments, handler);
 
 	start();
-	sendQueuedRequests();
 }
 
 
@@ -203,6 +177,8 @@ void DirectoryBrokerConnectionClient::start()
 		locker.relock();
 		m_state = VncConnection::State::ConnectionFailed;
 		m_stateChanged.wakeAll();
+		locker.unlock();
+		QMetaObject::invokeMethod(this, [this]() { updateRequestQueue(); }, Qt::QueuedConnection);
 		return;
 	}
 
@@ -230,7 +206,7 @@ void DirectoryBrokerConnectionClient::updateState()
 	m_stateChanged.wakeAll();
 	m_stateMutex.unlock();
 
-	QMetaObject::invokeMethod(this, [this]() { sendQueuedRequests(); }, Qt::QueuedConnection);
+	QMetaObject::invokeMethod(this, [this]() { updateRequestQueue(); }, Qt::QueuedConnection);
 }
 
 
@@ -259,13 +235,25 @@ void DirectoryBrokerConnectionClient::handleFeatureMessage(const FeatureMessage&
 
 
 
-void DirectoryBrokerConnectionClient::sendQueuedRequests()
+void DirectoryBrokerConnectionClient::sendRequest(const DirectoryBrokerMessage::Request& request)
 {
-	if (m_queuedRequests.isEmpty())
-	{
-		return;
-	}
+	m_stateMutex.lock();
+	const auto connection = m_connection;
+	m_stateMutex.unlock();
 
+	// without connection the request times out
+	if (connection)
+	{
+		FeatureMessage message{DirectoryBrokerMessage::featureUid()};
+		DirectoryBrokerMessage::toFeatureMessage(request, message);
+		connection->sendFeatureMessage(message);
+	}
+}
+
+
+
+void DirectoryBrokerConnectionClient::updateRequestQueue()
+{
 	m_stateMutex.lock();
 	const auto state = m_state;
 	const auto connection = m_connection;
@@ -273,30 +261,12 @@ void DirectoryBrokerConnectionClient::sendQueuedRequests()
 
 	if (state == VncConnection::State::Connected && connection)
 	{
-		const auto requests = m_queuedRequests;
-		m_queuedRequests.clear();
-		for (const auto& request : requests)
-		{
-			FeatureMessage message{DirectoryBrokerMessage::featureUid()};
-			DirectoryBrokerMessage::toFeatureMessage(DirectoryBrokerMessage::Request{request.requestId, request.command, request.arguments},
-													 message);
-			connection->sendFeatureMessage(message);
-		}
+		m_requestQueue->setTransportState(DirectoryBrokerRequestQueue::TransportState::Ready);
 	}
-	else if (isFailedState(state))
+	else
 	{
-		const auto requests = m_queuedRequests;
-		m_queuedRequests.clear();
-		const auto message = stateErrorMessage(state);
-		vWarning() << "directory broker not available:" << message;
-		for (const auto& request : requests)
-		{
-			const auto handler = m_pendingRequests.remove(request.requestId);
-			if (handler.has_value())
-			{
-				(*handler)(DirectoryBrokerMessage::error(request.requestId, Error::Unavailable, message));
-			}
-		}
+		m_requestQueue->setTransportState(isFailedState(state) ? DirectoryBrokerRequestQueue::TransportState::Failed : DirectoryBrokerRequestQueue::TransportState::Connecting,
+										  stateErrorMessage(state));
 	}
 }
 

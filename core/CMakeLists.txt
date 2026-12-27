@@ -55,6 +55,8 @@ set(veyoncore_SOURCES
 	src/DirectoryBrokerPendingRequests.cpp
 	src/DirectoryBrokerPendingRequests.h
 	src/DirectoryBrokerProtocol.h
+	src/DirectoryBrokerRequestQueue.cpp
+	src/DirectoryBrokerRequestQueue.h
 	src/DirectoryBrokerRateLimiter.h
 	src/DirectoryBrokerService.cpp
 	src/DirectoryBrokerService.h
