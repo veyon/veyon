@@ -117,6 +117,8 @@ private:
 	const FeatureList m_features;
 
 	ForwardFunction m_forwardFunction{};
+	// the shared client of this process, kept for replies which are delivered asynchronously
+	std::shared_ptr<DirectoryBrokerClient> m_client;
 	Clock m_clock;
 
 	QHash<QObject*, Connection> m_connections;

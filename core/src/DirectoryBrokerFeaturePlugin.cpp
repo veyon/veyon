@@ -109,8 +109,14 @@ bool DirectoryBrokerFeaturePlugin::handleFeatureMessage(VeyonServerInterface& se
 
 	vDebug() << request->command << "for" << client->username() << "at" << client->hostAddress();
 
-	const auto forward = m_forwardFunction ? m_forwardFunction : [](const QString& command, const QVariantMap& arguments, const DirectoryBrokerClient::ReplyHandler& replyHandler) {
-		DirectoryBrokerClient::configuredClient()->requestAsync(command, arguments, replyHandler);
+	// the client has to exist until it has called the reply handler
+	if (m_forwardFunction == nullptr && m_client == nullptr)
+	{
+		m_client = DirectoryBrokerClient::configuredClient();
+	}
+
+	const auto forward = m_forwardFunction ? m_forwardFunction : [client = m_client](const QString& command, const QVariantMap& arguments, const DirectoryBrokerClient::ReplyHandler& replyHandler) {
+		client->requestAsync(command, arguments, replyHandler);
 	};
 
 	const QPointer<DirectoryBrokerFeaturePlugin> plugin(this);
