@@ -287,6 +287,29 @@ private Q_SLOTS:
 		QVERIFY(field.applyPendingChange());
 		QVERIFY(m_secrets.m_secrets.empty());
 	}
+
+	// the password of a loaded settings file (configurator): pending in the field of its secret key,
+	// the stored secret is replaced on apply and untouched by a reset
+	void pendingSecretOfLoadedFile()
+	{
+		m_secrets.m_secrets[SecretKey] = SecureBuffer::fromByteArray("stored secret");
+
+		SecretField field;
+		QVERIFY(field.secretKey().isEmpty());
+		Configuration::UiMapping::initWidgetFromProperty(*m_property, &field);
+		QCOMPARE(field.secretKey(), SecretKey);
+
+		field.setPendingSecret(SecureBuffer::fromByteArray("secret of the file"));
+		QCOMPARE(storedValue(), QByteArray("stored secret"));
+		field.reset();
+		QCOMPARE(field.pendingChange(), SecretField::PendingChange::None);
+		QVERIFY(field.applyPendingChange());
+		QCOMPARE(storedValue(), QByteArray("stored secret"));
+
+		field.setPendingSecret(SecureBuffer::fromByteArray("secret of the file"));
+		QVERIFY(field.applyPendingChange());
+		QCOMPARE(storedValue(), QByteArray("secret of the file"));
+	}
 };
 
 

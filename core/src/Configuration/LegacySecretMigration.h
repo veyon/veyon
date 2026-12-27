@@ -3,7 +3,11 @@
 
 #pragma once
 
+#include "SecureBuffer.h"
 #include "VeyonCore.h"
+
+#include <optional>
+#include <vector>
 
 class CryptoCore;
 
@@ -61,6 +65,19 @@ public:
 	[[nodiscard]] static Result migrate(Object& configuration, const CryptoCore& cryptoCore,
 										ExistingSecrets existingSecrets = ExistingSecrets::Keep,
 										QStringList* replacedSecretKeys = nullptr);
+
+	// a legacy value in plain form; an empty secret stands for "no secret" (to be removed)
+	struct LegacySecret
+	{
+		QString secretKey;
+		Veyon::Crypto::SecureBuffer secret;
+	};
+
+	// for an editor that writes the secrets later (configurator: when the configuration is applied):
+	// decrypts all legacy values and replaces them with their references without touching the
+	// SecretStore; std::nullopt, and the configuration unchanged, if one of them can't be decrypted
+	[[nodiscard]] static std::optional<std::vector<LegacySecret>> takeLegacySecrets(Object& configuration,
+																					const CryptoCore& cryptoCore);
 
 	// keys of secrets the secret properties of the configuration refer to but which are not stored
 	[[nodiscard]] static QStringList missingSecretKeys(const Object& configuration);

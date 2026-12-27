@@ -121,6 +121,7 @@ void MainWindow::reset(bool onlyUI)
 		VeyonCore::config().clear();
 		VeyonCore::config().reloadFromStore();
 		m_storedConfiguration = storedConfiguration();
+		m_pendingSecrets.clear();
 	}
 
 	const auto pages = findChildren<ConfigurationPage*>();
@@ -164,6 +165,14 @@ void MainWindow::apply()
 			return;
 		}
 	}
+	if (applyPendingSecrets() == false)
+	{
+		QMessageBox::critical(this, tr("Veyon Configurator"),
+							  tr("Could not save a secret in the secure secret storage. Secrets changed "
+								 "before it may already have been saved, the configuration was not saved. "
+								 "Please check the log file for details."));
+		return;
+	}
 
 	// saving replaces the whole stored configuration: keep what other programs changed meanwhile,
 	// unless the same value was changed here as well
@@ -200,6 +209,58 @@ void MainWindow::apply()
 	{
 		showError(configurationManager);
 	}
+}
+
+
+
+void MainWindow::showPendingSecrets()
+{
+	const auto secretFields = findChildren<Configuration::SecretField*>();
+	for (auto secretField : secretFields)
+	{
+		const auto pendingSecret = m_pendingSecrets.find(secretField->secretKey());
+		if (pendingSecret == m_pendingSecrets.end())
+		{
+			continue;
+		}
+		if (pendingSecret->second.isEmpty())
+		{
+			secretField->setPendingRemoval();
+		}
+		else
+		{
+			secretField->setPendingSecret(pendingSecret->second.clone());
+		}
+	}
+}
+
+
+
+bool MainWindow::applyPendingSecrets()
+{
+	// the secret fields have applied theirs (also if the user changed or removed them again since)
+	QStringList fieldKeys;
+	const auto secretFields = findChildren<Configuration::SecretField*>();
+	for (auto secretField : secretFields)
+	{
+		fieldKeys.append(secretField->secretKey());
+	}
+
+	for (auto it = m_pendingSecrets.begin(); it != m_pendingSecrets.end(); it = m_pendingSecrets.erase(it))
+	{
+		if (fieldKeys.contains(it->first))
+		{
+			continue;
+		}
+		const auto stored = it->second.isEmpty() ? SecretStore::remove(it->first) : SecretStore::write(it->first, it->second);
+		if (stored == false)
+		{
+			vCritical() << "failed to store secret" << it->first;
+			return false;
+		}
+	}
+
+	return true;
 }
 
 
@@ -292,26 +353,43 @@ void MainWindow::loadSettingsFromFile()
 										 "secret storage."));
 				return;
 			}
-			QStringList replacedSecretKeys;
-			const auto result = Configuration::LegacySecretMigration::migrate(
-				importedConfiguration, VeyonCore::cryptoCore(),
-				Configuration::LegacySecretMigration::ExistingSecrets::Overwrite, &replacedSecretKeys);
-			if (replacedSecretKeys.isEmpty() == false)
-			{
-				QMessageBox::warning(this, tr("Load settings from file"),
-									 tr("The following stored secrets have been replaced with the imported values: %1")
-										 .arg(replacedSecretKeys.join(QStringLiteral(", "))));
-			}
-			if (result != Configuration::LegacySecretMigration::Result::Migrated)
+			// the SecretStore is only written when the configuration is applied
+			auto secrets = Configuration::LegacySecretMigration::takeLegacySecrets(importedConfiguration, VeyonCore::cryptoCore());
+			if (secrets.has_value() == false)
 			{
 				QMessageBox::critical(this, tr("Load settings from file"),
 									  tr("Could not migrate the legacy encrypted passwords of the file."));
 				return;
 			}
+
+			const auto storedKeys = SecretStore::keys();
+			QStringList replacedSecretKeys;
+			for (const auto& secret : *secrets)
+			{
+				if (storedKeys.contains(secret.secretKey))
+				{
+					replacedSecretKeys.append(secret.secretKey);
+				}
+			}
+			if (replacedSecretKeys.isEmpty() == false &&
+				QMessageBox::question(this, tr("Load settings from file"),
+									  tr("The file contains passwords for the following stored secrets: %1\n\n"
+										 "The stored secrets are replaced when the configuration is applied. "
+										 "Load the file?")
+										  .arg(replacedSecretKeys.join(QStringLiteral(", ")))) != QMessageBox::Yes)
+			{
+				return;
+			}
+
+			for (auto& secret : *secrets)
+			{
+				m_pendingSecrets.insert_or_assign(secret.secretKey, std::move(secret.secret));
+			}
 		}
 
 		VeyonCore::config() += importedConfiguration;
 		reset(true);
+		showPendingSecrets();
 		configurationChanged(); // give user a chance to apply possible changes
 	}
 }

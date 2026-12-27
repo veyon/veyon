@@ -70,6 +70,9 @@ public:
 		return m_pendingChange;
 	}
 
+	// the key of the secret in the SecretStore; empty if the property is not registered
+	QString secretKey() const;
+
 	// the text shown for the current state (without a pending change)
 	QString stateText() const;
 

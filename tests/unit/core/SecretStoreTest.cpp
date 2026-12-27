@@ -925,6 +925,53 @@ private Q_SLOTS:
 		QCOMPARE(value(configuration, QStringLiteral("Password"), QStringLiteral("ExternalVncServer")), vncPassword);
 	}
 
+	// the configurator loads a file: the legacy values are decrypted and replaced by references, the
+	// SecretStore is written later (when the configuration is applied) or never (reset)
+	void takeLegacySecrets()
+	{
+		Configuration::JsonStore store(Configuration::Store::Scope::System, configurationFile(QStringLiteral("take")));
+		VeyonConfiguration configuration(&store);
+		const auto vncPassword = legacyValue("vnc-password");
+		configuration.setValue(QStringLiteral("Password"), vncPassword, QStringLiteral("ExternalVncServer"));
+		configuration.setValue(QStringLiteral("BindPassword"), legacyValue(QByteArray()), QStringLiteral("LDAP"));
+		m_backend.m_secrets[QStringLiteral("vncserver-external/password")] = SecureBuffer::fromByteArray("stored-password");
+		m_backend.m_secrets[QStringLiteral("ldap/bindPassword")] = SecureBuffer::fromByteArray("stored-bind-password");
+
+		auto secrets = LegacySecretMigration::takeLegacySecrets(configuration, *m_cryptoCore);
+		QVERIFY(secrets.has_value());
+		QCOMPARE(secrets->size(), size_t(2));
+		for (const auto& secret : *secrets)
+		{
+			if (secret.secretKey == QStringLiteral("vncserver-external/password"))
+			{
+				QCOMPARE(secret.secret.toUnprotectedByteArray(), QByteArray("vnc-password"));
+			}
+			else
+			{
+				// an empty password: no secret
+				QCOMPARE(secret.secretKey, QStringLiteral("ldap/bindPassword"));
+				QVERIFY(secret.secret.isEmpty());
+			}
+		}
+		QCOMPARE(value(configuration, QStringLiteral("Password"), QStringLiteral("ExternalVncServer")),
+				 QStringLiteral("secret:vncserver-external/password"));
+		QCOMPARE(value(configuration, QStringLiteral("BindPassword"), QStringLiteral("LDAP")), QStringLiteral("secret:ldap/bindPassword"));
+		QVERIFY(LegacySecretMigration::hasLegacySecrets(configuration) == false);
+		// nothing written or removed
+		QCOMPARE(m_backend.value(QStringLiteral("vncserver-external/password")), QByteArray("stored-password"));
+		QCOMPARE(m_backend.value(QStringLiteral("ldap/bindPassword")), QByteArray("stored-bind-password"));
+		QCOMPARE(m_backend.m_secrets.size(), size_t(2));
+		verifyNoSecretInLog("vnc-password");
+
+		// one value that can't be decrypted: nothing is taken, the configuration stays as it is
+		const auto undecryptable = QString(QString(1024, u'0'));
+		configuration.setValue(QStringLiteral("Password"), vncPassword, QStringLiteral("ExternalVncServer"));
+		configuration.setValue(QStringLiteral("BindPassword"), undecryptable, QStringLiteral("LDAP"));
+		QVERIFY(LegacySecretMigration::takeLegacySecrets(configuration, *m_cryptoCore).has_value() == false);
+		QCOMPARE(value(configuration, QStringLiteral("Password"), QStringLiteral("ExternalVncServer")), vncPassword);
+		QCOMPARE(value(configuration, QStringLiteral("BindPassword"), QStringLiteral("LDAP")), undecryptable);
+	}
+
 	void migrationUnprivileged()
 	{
 		Configuration::JsonStore store(Configuration::Store::Scope::System, configurationFile(QStringLiteral("unprivileged")));

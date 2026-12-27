@@ -160,6 +160,41 @@ LegacySecretMigration::Result LegacySecretMigration::migrate(Object& configurati
 
 
 
+std::optional<std::vector<LegacySecretMigration::LegacySecret>> LegacySecretMigration::takeLegacySecrets(
+	Object& configuration, const CryptoCore& cryptoCore)
+{
+	std::vector<LegacySecret> secrets;
+	std::vector<SecretProperty> properties;
+
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
+	{
+		const auto legacyValue = storedValue(configuration, secretProperty);
+		if (secretProperty.isLegacyPassword == false || SecretReference::isLegacyValue(legacyValue) == false)
+		{
+			continue;
+		}
+
+		auto secret = decryptLegacyValue(legacyValue, cryptoCore);
+		if (secret.has_value() == false)
+		{
+			vCritical() << "failed to decrypt legacy value of" << secretProperty.propertyKey();
+			return std::nullopt;
+		}
+
+		secrets.push_back({secretProperty.secretKey, std::move(*secret)});
+		properties.push_back(secretProperty);
+	}
+
+	for (const auto& secretProperty : properties)
+	{
+		configuration.setValue(secretProperty.key, SecretReference(secretProperty.secretKey).toString(), secretProperty.parentKey);
+	}
+
+	return secrets;
+}
+
+
+
 QStringList LegacySecretMigration::missingSecretKeys(const Object& configuration)
 {
 	const auto storedKeys = SecretStore::keys();

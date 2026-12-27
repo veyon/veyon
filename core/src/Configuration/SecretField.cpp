@@ -76,6 +76,13 @@ QString SecretField::stateText() const
 
 
 
+QString SecretField::secretKey() const
+{
+	return m_property ? SecretPropertyRegistry::ownReference(*m_property).key() : QString{};
+}
+
+
+
 void SecretField::setPendingSecret(Veyon::Crypto::SecureBuffer&& secret)
 {
 	if (secret.isEmpty())
