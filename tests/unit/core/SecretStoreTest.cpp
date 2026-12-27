@@ -849,6 +849,31 @@ private Q_SLOTS:
 		QCOMPARE(value(configuration, QStringLiteral("BindPassword"), QStringLiteral("LDAP")), legacyPassword);
 	}
 
+	// an import (configurator, veyon-cli) with a legacy value that can't be decrypted replaces no
+	// stored secret
+	void importWithUndecryptableValue()
+	{
+		Configuration::JsonStore store(Configuration::Store::Scope::System, configurationFile(QStringLiteral("import")));
+		VeyonConfiguration configuration(&store);
+		const auto undecryptable = QString(QString(1024, u'0'));
+		const auto vncPassword = legacyValue("vnc-password");
+		// the registry is sorted: one value before and one after the undecryptable one
+		configuration.setValue(QStringLiteral("Secret"), legacyValue("add-on-secret"), QStringLiteral("AddOn/Client"));
+		configuration.setValue(QStringLiteral("BindPassword"), undecryptable, QStringLiteral("LDAP"));
+		configuration.setValue(QStringLiteral("Password"), vncPassword, QStringLiteral("ExternalVncServer"));
+		m_backend.m_secrets[QStringLiteral("vncserver-external/password")] = SecureBuffer::fromByteArray("stored-password");
+		m_backend.m_secrets[QStringLiteral("add-on/clientSecret")] = SecureBuffer::fromByteArray("stored-secret");
+
+		QStringList replacedSecretKeys;
+		QCOMPARE(LegacySecretMigration::migrate(configuration, *m_cryptoCore, LegacySecretMigration::ExistingSecrets::Overwrite,
+												&replacedSecretKeys),
+				 LegacySecretMigration::Result::Failed);
+		QVERIFY(replacedSecretKeys.isEmpty());
+		QCOMPARE(m_backend.value(QStringLiteral("vncserver-external/password")), QByteArray("stored-password"));
+		QCOMPARE(m_backend.value(QStringLiteral("add-on/clientSecret")), QByteArray("stored-secret"));
+		QCOMPARE(value(configuration, QStringLiteral("Password"), QStringLiteral("ExternalVncServer")), vncPassword);
+	}
+
 	void migrationUnprivileged()
 	{
 		Configuration::JsonStore store(Configuration::Store::Scope::System, configurationFile(QStringLiteral("unprivileged")));

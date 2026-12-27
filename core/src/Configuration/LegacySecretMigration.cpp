@@ -79,6 +79,22 @@ LegacySecretMigration::Result LegacySecretMigration::migrate(Object& configurati
 
 	const auto storedKeys = SecretStore::keys();
 
+	// an import replaces stored secrets: all of its legacy values or none, so that a file with a
+	// value that can't be decrypted is refused before any stored secret has been replaced
+	if (existingSecrets == ExistingSecrets::Overwrite)
+	{
+		for (const auto& secretProperty : SecretPropertyRegistry::properties())
+		{
+			const auto legacyValue = storedValue(configuration, secretProperty);
+			if (secretProperty.isLegacyPassword && SecretReference::isLegacyValue(legacyValue) &&
+				decryptLegacyValue(legacyValue, cryptoCore).has_value() == false)
+			{
+				vCritical() << "failed to decrypt legacy value of" << secretProperty.propertyKey() << "- nothing imported";
+				return Result::Failed;
+			}
+		}
+	}
+
 	auto result = Result::Migrated;
 
 	for (const auto& secretProperty : SecretPropertyRegistry::properties())

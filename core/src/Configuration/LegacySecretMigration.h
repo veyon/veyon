@@ -56,7 +56,8 @@ public:
 	// With ExistingSecrets::Keep a secret that is already stored is never replaced or deleted:
 	// the legacy value is only removed from the configuration (with a warning). The keys of stored
 	// secrets replaced (or deleted) with ExistingSecrets::Overwrite are appended to
-	// replacedSecretKeys, so that the admin can be told about them.
+	// replacedSecretKeys, so that the admin can be told about them; with ExistingSecrets::Overwrite
+	// nothing is written if one of the legacy values can't be decrypted.
 	[[nodiscard]] static Result migrate(Object& configuration, const CryptoCore& cryptoCore,
 										ExistingSecrets existingSecrets = ExistingSecrets::Keep,
 										QStringList* replacedSecretKeys = nullptr);
