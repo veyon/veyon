@@ -68,7 +68,7 @@ void InputDeviceFunctions::enableInputDevices()
 {
 	if (d->m_isWaylandSession)
 	{
-		// Always send unblock — the daemon tracks state, unblock is idempotent
+		// always, unblocking is idempotent
 		d->enableInputDevicesWayland();
 		d->m_inputDevicesDisabled = false;
 		return;
@@ -182,7 +182,7 @@ void InputDeviceFunctionsPrivate::restoreKeyMapTable()
 
 
 // ---------------------------------------------------------------------------
-// Wayland input device blocking via privileged daemon (EVIOCGRAB)
+// Wayland input device blocking via privileged helper (EVIOCGRAB)
 // ---------------------------------------------------------------------------
 
 void InputDeviceFunctionsPrivate::disableInputDevicesWayland()

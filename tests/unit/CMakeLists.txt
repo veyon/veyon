@@ -353,6 +353,23 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	add_test(NAME LinuxUserProcessTest COMMAND LinuxUserProcessTest)
 	set_tests_properties(LinuxUserProcessTest PROPERTIES TIMEOUT 60)
 
+	# InputBlockHelperTest: veyon-input-helper only serves processes started by the service, through
+	# inherited descriptors, and releases the devices when its parent is gone
+	add_executable(InputBlockHelperTest
+		InputBlockHelperTest.cpp
+	)
+	set_default_target_properties(InputBlockHelperTest)
+	target_link_libraries(InputBlockHelperTest PRIVATE
+		Qt${QT_MAJOR_VERSION}::Test
+		Qt${QT_MAJOR_VERSION}::Core
+		veyon-core
+	)
+	add_dependencies(InputBlockHelperTest veyon-input-helper-test)
+	add_test(NAME InputBlockHelperTest COMMAND InputBlockHelperTest)
+	set_tests_properties(InputBlockHelperTest PROPERTIES
+		TIMEOUT 120
+		ENVIRONMENT "VEYON_INPUT_HELPER_TEST_BINARY=$<TARGET_FILE:veyon-input-helper-test>")
+
 	# LinuxUserAccountsTest: user environment (HOME etc.) of servers from the password database
 	# (LinuxUserAccounts::setUserEnvironment())
 	add_executable(LinuxUserAccountsTest

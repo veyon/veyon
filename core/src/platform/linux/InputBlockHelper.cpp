@@ -2,15 +2,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QCoreApplication>
-#include <QElapsedTimer>
-#include <QLocalSocket>
+#include <QDir>
 #include <QProcess>
-#include <QThread>
 
 #include "InputBlockHelper.h"
 #include "VeyonCore.h"
-
-static const auto SocketPath = QStringLiteral("/run/veyon/input-block.sock");
 
 InputBlockHelper::InputBlockHelper(QObject* parent) :
 	QObject(parent)
@@ -22,6 +18,16 @@ InputBlockHelper::~InputBlockHelper()
 	stop();
 }
 
+void InputBlockHelper::setProgram(const QString& program)
+{
+	m_program = program;
+}
+
+qint64 InputBlockHelper::helperProcessId() const
+{
+	return m_process ? m_process->processId() : 0;
+}
+
 bool InputBlockHelper::start()
 {
 	if (m_process)
@@ -30,11 +36,16 @@ bool InputBlockHelper::start()
 		return true;
 	}
 
+	// The helper only serves the process which started it and takes commands from its stdin
+	// only. It releases the devices and exits when its stdin is closed or this process is gone.
 	m_process = new QProcess(this);
-	m_process->start(QStringLiteral("veyon-input-helper"),
-					 QStringList{QString::number(QCoreApplication::applicationPid())});
+	m_process->setProcessChannelMode(QProcess::ForwardedErrorChannel);
+	m_process->start(m_program.isEmpty() ?
+						 QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("veyon-input-helper")) :
+						 m_program,
+					 QStringList{});
 
-	if (m_process->waitForStarted(5000) == false)
+	if (m_process->waitForStarted(StartTimeout) == false)
 	{
 		vWarning() << "Failed to start veyon-input-helper:" << m_process->errorString();
 		delete m_process;
@@ -51,64 +62,18 @@ void InputBlockHelper::stop()
 	if (m_process == nullptr)
 		return;
 
-	unblock(); // release any held grabs
-
-	m_process->terminate();
-	if (m_process->waitForFinished(5000) == false)
+	m_process->closeWriteChannel();
+	if (m_process->waitForFinished(StopTimeout) == false)
 	{
 		m_process->kill();
-		m_process->waitForFinished(3000);
+		m_process->waitForFinished(StopTimeout);
 	}
 	delete m_process;
 	m_process = nullptr;
+	m_blocked = false;
 }
 
 bool InputBlockHelper::block()
-{
-	if (ensureRunning() == false)
-		return false;
-
-	const bool ok = sendCommand(QStringLiteral("block"));
-	if (ok)
-		m_blocked = true;
-	return ok;
-}
-
-bool InputBlockHelper::unblock()
-{
-	if (ensureRunning() == false)
-		return false;
-
-	const bool ok = sendCommand(QStringLiteral("unblock"));
-	if (ok)
-		m_blocked = false;
-	return ok;
-}
-
-bool InputBlockHelper::sendCommand(const QString& cmd)
-{
-	QLocalSocket socket;
-	socket.connectToServer(SocketPath);
-	if (socket.waitForConnected(3000) == false)
-	{
-		vWarning() << "InputBlockHelper: failed to connect to socket";
-		return false;
-	}
-
-	socket.write(cmd.toUtf8() + '\n');
-	socket.flush();
-
-	if (socket.waitForReadyRead(3000) == false)
-	{
-		vWarning() << "InputBlockHelper: no response";
-		return false;
-	}
-
-	const auto response = socket.readAll().trimmed();
-	return response == "ok";
-}
-
-bool InputBlockHelper::ensureRunning()
 {
 	// restart a helper which crashed or got killed - otherwise input blocking silently stops working
 	if (m_process && m_process->state() == QProcess::NotRunning)
@@ -116,35 +81,48 @@ bool InputBlockHelper::ensureRunning()
 		vWarning() << "veyon-input-helper is not running anymore - restarting it";
 		delete m_process;
 		m_process = nullptr;
+		m_blocked = false;
 	}
 
 	if (m_process == nullptr && start() == false)
-	{
 		return false;
+
+	const bool ok = sendCommand(QByteArrayLiteral("block"));
+	if (ok)
+		m_blocked = true;
+	return ok;
+}
+
+bool InputBlockHelper::unblock()
+{
+	// a helper which is not running holds no devices
+	if (m_process == nullptr || m_process->state() == QProcess::NotRunning)
+	{
+		m_blocked = false;
+		return true;
 	}
 
-	QElapsedTimer socketWaitTimer;
-	socketWaitTimer.start();
+	const bool ok = sendCommand(QByteArrayLiteral("unblock"));
+	if (ok)
+		m_blocked = false;
+	return ok;
+}
 
-	while (socketWaitTimer.elapsed() < SocketWaitTimeout)
+bool InputBlockHelper::sendCommand(const QByteArray& command)
+{
+	// answers of commands which timed out
+	m_process->readAllStandardOutput();
+
+	m_process->write(command + '\n');
+
+	while (m_process->canReadLine() == false)
 	{
-		QLocalSocket socket;
-		socket.connectToServer(SocketPath);
-		if (socket.waitForConnected(SocketWaitTimeout))
+		if (m_process->waitForReadyRead(CommandTimeout) == false)
 		{
-			return true;
-		}
-
-		if (socket.error() == QLocalSocket::ServerNotFoundError)
-		{
-			socket.abort();
-			QThread::msleep(50);
-		}
-		else
-		{
+			vWarning() << "InputBlockHelper: no response";
 			return false;
 		}
 	}
 
-	return false;
+	return m_process->readLine().trimmed() == "ok";
 }
