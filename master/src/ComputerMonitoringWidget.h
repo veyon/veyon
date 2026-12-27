@@ -52,6 +52,7 @@ private:
 	void addFeatureToMenu(const Feature& feature, const QString& label, const QString& unavailableReason);
 	void addSubFeaturesToMenu(const Feature& parentFeature, const FeatureList& subFeatures, const QString& label);
 
+	void runFeatureFromMenu(const Feature& feature);
 	void runDoubleClickFeature(const QModelIndex& index);
 	void runMousePressAndHoldFeature();
 	void stopMousePressAndHoldFeature();
@@ -65,6 +66,9 @@ private:
 	void wheelEvent(QWheelEvent* event) override;
 
 	QMenu* m_featureMenu{};
+	// the computers the feature menu has been opened for, while it is open
+	ComputerControllerList m_featureMenuComputerControllers;
+	bool m_featureMenuOpen{false};
 	bool m_ignoreMousePressAndHoldEvent{false};
 	bool m_ignoreWheelEvent{false};
 	bool m_ignoreResizeEvent{false};

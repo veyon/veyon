@@ -166,6 +166,13 @@ void ComputerMonitoringView::runFeature(const Feature& feature)
 		computerControllers = m_master->filteredComputerControllers();
 	}
 
+	runFeature(feature, computerControllers);
+}
+
+
+
+void ComputerMonitoringView::runFeature(const Feature& feature, const ComputerControllerList& computerControllers)
+{
 	const auto alreadyActive = feature.testFlag(Feature::Flag::Mode) &&
 		isFeatureOrRelatedFeatureActive(computerControllers, feature.uid());
 

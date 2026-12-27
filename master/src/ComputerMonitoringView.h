@@ -71,7 +71,9 @@ protected:
 		return m_master;
 	}
 
+	// for the selected computers or, if none is selected, for all computers shown
 	void runFeature(const Feature& feature);
+	void runFeature(const Feature& feature, const ComputerControllerList& computerControllers);
 
 	bool isFeatureOrRelatedFeatureActive(const ComputerControllerList& computerControllers,
 										 Feature::Uid featureUid) const;

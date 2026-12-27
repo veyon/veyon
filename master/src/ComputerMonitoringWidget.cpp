@@ -159,9 +159,49 @@ void ComputerMonitoringWidget::alignComputers()
 
 void ComputerMonitoringWidget::showContextMenu(QPoint globalPos)
 {
-	populateFeatureMenu(selectedComputerControllers());
+	// the selection can get lost while the menu is open (e.g. a computer leaving a filtered view):
+	// the chosen feature is run for the computers the menu has been opened for
+	m_featureMenuComputerControllers = selectedComputerControllers();
+	m_featureMenuOpen = true;
+
+	populateFeatureMenu(m_featureMenuComputerControllers);
 
 	m_featureMenu->exec(globalPos);
+
+	m_featureMenuOpen = false;
+	m_featureMenuComputerControllers.clear();
+}
+
+
+
+void ComputerMonitoringWidget::runFeatureFromMenu(const Feature& feature)
+{
+	// opened without a selection (or triggered otherwise): all computers shown
+	if (m_featureMenuOpen == false || m_featureMenuComputerControllers.isEmpty())
+	{
+		runFeature(feature);
+		return;
+	}
+
+	// never fall back to all computers, and leave out those removed from the list meanwhile
+	const auto& allComputerControllers = master()->computerControllerListModel().computerControllers();
+	ComputerControllerList computerControllers;
+	computerControllers.reserve(m_featureMenuComputerControllers.size());
+	for (const auto& controlInterface : std::as_const(m_featureMenuComputerControllers))
+	{
+		if (allComputerControllers.contains(controlInterface))
+		{
+			computerControllers.append(controlInterface);
+		}
+	}
+
+	if (computerControllers.isEmpty())
+	{
+		vWarning() << "the computers the menu was opened for are no longer available";
+		return;
+	}
+
+	runFeature(feature, computerControllers);
 }
 
 
@@ -263,7 +303,7 @@ void ComputerMonitoringWidget::addFeatureToMenu(const Feature& feature, const QS
 {
 	auto action = m_featureMenu->addAction(QIcon(feature.iconUrl()),
 										   label,
-										   this, [=, this]() { runFeature(feature); });
+										   this, [=, this]() { runFeatureFromMenu(feature); });
 	if (unavailableReason.isEmpty() == false)
 	{
 		action->setEnabled(false);
@@ -283,7 +323,7 @@ void ComputerMonitoringWidget::addSubFeaturesToMenu(const Feature& parentFeature
 #if QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
 						subFeature.shortcut(),
 #endif
-						this, [=, this]() { runFeature(subFeature); }
+						this, [=, this]() { runFeatureFromMenu(subFeature); }
 #if QT_VERSION < QT_VERSION_CHECK(6, 3, 0)
 						,
 						subFeature.shortcut()
