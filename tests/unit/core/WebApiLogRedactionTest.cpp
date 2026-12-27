@@ -5,7 +5,8 @@
 
 #include "WebApiLogRedaction.h"
 
-// debug output of the WebAPI (WebApiHttpServer) never contains the session token or credentials (05-tls.md §7a)
+// debug output of the WebAPI (WebApiHttpServer) never contains the session token or credentials (05-tls.md §7a);
+// status codes and limits of requests
 class WebApiLogRedactionTest : public QObject
 {
 	Q_OBJECT
@@ -23,6 +24,31 @@ private Q_SLOTS:
 		QCOMPARE(WebApiController::httpStatusCode(WebApiController::Error::NoError), 200);
 		QCOMPARE(WebApiController::httpStatusCode(WebApiController::Error::InvalidConnection), 401);
 		QCOMPARE(WebApiController::httpStatusCode(WebApiController::Error::ProtocolMismatch), 501);
+	}
+
+	// GET framebuffer: the image size of the request is limited
+	void framebufferSizes()
+	{
+		const QSize fullHd{1920, 1080};
+		// no size: the framebuffer as it is, however large
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({}, fullHd));
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({}, {11520, 2160}));
+		// thumbnails, the framebuffer size, moderate enlargements
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({320, 180}, fullHd));
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed(fullHd, fullHd));
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({3840, 2160}, fullHd));
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({7680, 4320}, fullHd));
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({4320, 7680}, fullHd));
+		// a framebuffer of several screens in its own size
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({11520, 2160}, {11520, 2160}));
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({15360, 4320}, {15360, 4320}));
+
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({30000, 30000}, fullHd) == false);
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({8192, 8192}, fullHd) == false);
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({8193, 16}, fullHd) == false);
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({16, 8193}, fullHd) == false);
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({2000000000, 2000000000}, fullHd) == false);
+		QVERIFY(WebApiConnection::isFramebufferSizeAllowed({15360, 4321}, {15360, 4320}) == false);
 	}
 
 	void sensitiveHeaders_data()

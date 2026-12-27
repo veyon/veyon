@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QElapsedTimer>
+#include <QSize>
 #include <QtConcurrent>
 
 #include "ComputerController.h"
@@ -44,6 +45,25 @@ public:
 
 	QSize scaledFramebufferSize(int width, int height) const;
 
+	// Whether an image of the given size is scaled and encoded for a framebuffer of the given size: the
+	// size comes from the request and decides how much memory and time one request takes.
+	static bool isFramebufferSizeAllowed(QSize size, QSize framebufferSize)
+	{
+		if (size.isEmpty())
+		{
+			// the framebuffer as it is
+			return true;
+		}
+
+		const auto pixelCount = [](QSize s) {
+			return qint64(s.width()) * s.height();
+		};
+
+		return size.width() <= qMax(framebufferSize.width(), MaximumImageDimension) &&
+			size.height() <= qMax(framebufferSize.height(), MaximumImageDimension) &&
+			pixelCount(size) <= qMax(pixelCount(framebufferSize), MaximumScaledImagePixelCount);
+	}
+
 	QByteArray encodedFramebufferData(QSize size, const QByteArray& format, int compression, int quality);
 
 	const QString& framebufferEncodingError() const
@@ -78,6 +98,9 @@ private:
 	};
 
 	static constexpr auto MinimumPreencodeInterval = 10;
+	static constexpr int MaximumImageDimension = 8192;
+	// 7680x4320, unless the framebuffer itself is larger
+	static constexpr qint64 MaximumScaledImagePixelCount = 7680 * 4320;
 
 	// context of the timers that encode the next image in advance, so that none of them outlives the
 	// connection (the controller may: other users can hold a reference to it)

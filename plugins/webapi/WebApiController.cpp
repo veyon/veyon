@@ -323,6 +323,10 @@ WebApiController::Response WebApiController::getFramebuffer(const Request& reque
 	const auto width = request.data[k2s(Key::Width)].toInt();
 	const auto height = request.data[k2s(Key::Height)].toInt();
 	const auto size = connection->scaledFramebufferSize(width, height);
+	if (WebApiConnection::isFramebufferSizeAllowed(size, connection->controlInterface()->framebuffer().size()) == false)
+	{
+		return Error::InvalidData;
+	}
 
 	const auto compression = request.data[k2s(Key::Compression)].toString().toInt();
 	const auto quality = request.data[k2s(Key::Quality)].toString().toInt();
