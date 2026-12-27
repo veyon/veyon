@@ -59,6 +59,9 @@ private:
 
 	const QMap<int, int> m_rfbClientToServerMessageSizes;
 
+	// copied in the thread of the demo server, which replaces its message when it restarts the stream
+	const QByteArray m_serverInitMessage;
+
 	QAtomicInteger<qsizetype> m_fbuSequenceNumber = 0;
 	int m_epochId;
 

@@ -24,6 +24,7 @@ DemoServerConnection::DemoServerConnection(DemoServer* demoServer,
 		std::pair<int, int>(rfbKeyEvent, sz_rfbKeyEventMsg),
 		std::pair<int, int>(rfbPointerEvent, sz_rfbPointerEventMsg),
 	}),
+	m_serverInitMessage(demoServer->serverInitMessage()),
 	m_epochId(demoServer->epochId()),
 	m_framebufferUpdateInterval(m_demoServer->configuration().framebufferUpdateInterval())
 {
@@ -52,7 +53,7 @@ void DemoServerConnection::run()
 
 	m_serverProtocol = new DemoServerProtocol(m_demoAccessToken, m_socket, &m_vncServerClient),
 
-	m_serverProtocol->setServerInitMessage(m_demoServer->serverInitMessage());
+	m_serverProtocol->setServerInitMessage(m_serverInitMessage);
 	m_serverProtocol->start();
 
 	// the client may have gone away while the socket was handed over
