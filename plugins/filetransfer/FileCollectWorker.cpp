@@ -3,19 +3,30 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QSet>
 
 #include "FileCollectWorker.h"
 #include "FileTransferPlugin.h"
 #include "Paths.h"
 
 
-static QStringList listFilesInDirectory(const QString& dirPath, const QList<QRegularExpression>& excludeRegExes, bool recursive = false)
+static QStringList listFilesInDirectory(const QString& dirPath, const QList<QRegularExpression>& excludeRegExes, bool recursive,
+										QSet<QString>& visitedDirectories)
 {
 	QStringList fileList;
 	QDir dir(dirPath);
 
 	if (!dir.exists())
 		return fileList;
+
+	// links may lead back into the tree or several times to the same directory
+	const auto canonicalPath = dir.canonicalPath();
+	if (canonicalPath.isEmpty() || visitedDirectories.contains(canonicalPath))
+	{
+		vDebug() << "skipping directory listed before" << dirPath;
+		return fileList;
+	}
+	visitedDirectories.insert(canonicalPath);
 
 	const QFileInfoList entries = dir.entryInfoList(QDir::Files | QDir::NoDotAndDotDot);
 	fileList.reserve(entries.size());
@@ -43,7 +54,7 @@ static QStringList listFilesInDirectory(const QString& dirPath, const QList<QReg
 		const QFileInfoList subdirs = dir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
 		for (const QFileInfo& subdirInfo : subdirs)
 		{
-			fileList.append(listFilesInDirectory(subdirInfo.absoluteFilePath(), excludeRegExes, true));
+			fileList.append(listFilesInDirectory(subdirInfo.absoluteFilePath(), excludeRegExes, true, visitedDirectories));
 		}
 	}
 
@@ -170,7 +181,8 @@ void FileCollectWorker::initFiles()
 
 QStringList FileCollectWorker::listFiles(const QString& directory, const QList<QRegularExpression>& excludePatterns, bool recursive)
 {
-	return listFilesInDirectory(directory, excludePatterns, recursive);
+	QSet<QString> visitedDirectories;
+	return listFilesInDirectory(directory, excludePatterns, recursive, visitedDirectories);
 }
 
 

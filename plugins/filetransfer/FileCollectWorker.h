@@ -60,7 +60,8 @@ public:
 	static bool matchesAnyPattern(const QString& fileName, const QList<QRegularExpression>& patterns);
 
 	// the readable files of a directory (native absolute paths) whose names match none of the patterns,
-	// with the files of its subdirectories if requested
+	// with the files of its subdirectories if requested; every directory is listed once, whatever
+	// links lead to it
 	static QStringList listFiles(const QString& directory, const QList<QRegularExpression>& excludePatterns, bool recursive);
 
 private:

@@ -463,6 +463,36 @@ private Q_SLOTS:
 		QCOMPARE(files, QStringList({native(QStringLiteral("Report Desktop Publishing.odt")), native(QStringLiteral("essay.odt")), native(QStringLiteral("sub/nested.odt"))}));
 	}
 
+	// links to directories listed before (e.g. to the source directory itself) are not followed again
+	void listFilesFollowsNoLinkCycles()
+	{
+#ifdef Q_OS_WIN
+		QSKIP("needs symbolic links to directories");
+#else
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		QFile file(dir.filePath(QStringLiteral("essay.odt")));
+		QVERIFY(file.open(QFile::WriteOnly));
+		file.close();
+		QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("sub")));
+		QFile nested(dir.filePath(QStringLiteral("sub/nested.odt")));
+		QVERIFY(nested.open(QFile::WriteOnly));
+		nested.close();
+
+		// without the check the list doubles with every link and level
+		for (int i = 0; i < 4; ++i)
+		{
+			QVERIFY(QFile::link(dir.path(), dir.filePath(QStringLiteral("self%1").arg(i))));
+			QVERIFY(QFile::link(dir.path(), dir.filePath(QStringLiteral("sub/up%1").arg(i))));
+		}
+		QVERIFY(QFile::link(dir.filePath(QStringLiteral("sub")), dir.filePath(QStringLiteral("zz-sub-again"))));
+
+		const auto files = FileCollectWorker::listFiles(dir.path(), {}, true);
+		QCOMPARE(files.size(), 2);
+		QCOMPARE(QSet<QString>(files.cbegin(), files.cend()).size(), 2);
+#endif
+	}
+
 private:
 	static bool openOutputFile(FileCollection& collection, const QString& filePath)
 	{
