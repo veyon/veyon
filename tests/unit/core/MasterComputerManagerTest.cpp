@@ -314,7 +314,7 @@ private Q_SLOTS:
 		QCOMPARE(names(computerManager.selectedComputers({})), QStringList{QStringLiteral("pc0-0")});
 	}
 
-	// the message is shown once all locations have been fetched without finding the computer
+	// the message is shown once all locations have been fetched and the computer is in none of them
 	void unknownComputerWithRemoteDirectory()
 	{
 		VeyonCore::config().setShowCurrentLocationOnly(true);
