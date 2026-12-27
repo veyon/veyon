@@ -20,8 +20,10 @@
 
 VncView::VncView(const ComputerController::Pointer& computerController) :
 	m_computerController([computerController]() {
-		if (computerController->state() == ComputerController::State::Disconnected ||
-			computerController->connection() == nullptr)
+		// only without a connection: start() replaces an existing one, which other views of this
+		// controller keep using, and a connection that is disconnected at the moment reconnects
+		// on its own
+		if (computerController->connection() == nullptr)
 		{
 			computerController->start();
 		}
