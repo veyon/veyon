@@ -412,6 +412,8 @@ elseif(VEYON_BUILD_LINUX)
 		src/platform/linux/SessionFunctionsLinux.cpp
 		src/platform/linux/LinuxUserAccounts.cpp
 		src/platform/linux/LinuxUserAccounts.h
+		src/platform/linux/LinuxUserProcess.cpp
+		src/platform/linux/LinuxUserProcess.h
 		src/platform/linux/UserFunctionsLinux.cpp
 		)
 elseif(VEYON_BUILD_MACOS)

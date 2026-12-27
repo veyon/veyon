@@ -4,7 +4,9 @@
 
 // CoreFunctions::runProgramAsUser() on Linux: programs started for the user (and everything they
 // start) must survive the exit of the starting process, e.g. a one-shot feature worker opening a
-// website through a URL handler that writes diagnostics later on.
+// website through a URL handler that writes diagnostics later on. They get none of the descriptors of
+// the starting process, which may be a privileged one. LinuxUserProcess: a child which can't switch
+// to the given user does not run the program.
 
 #include <QCoreApplication>
 #include <QDir>
@@ -16,10 +18,12 @@
 #include <QTimer>
 #include <QtTest>
 
+#include "LinuxUserProcess.h"
 #include "platform/CoreFunctions.h"
 
 #include <cerrno>
 #include <csignal>
+#include <fcntl.h>
 #include <pwd.h>
 #include <sys/prctl.h>
 #include <sys/wait.h>
@@ -33,6 +37,10 @@ constexpr auto ReadyFileName = "ready";
 constexpr auto InputFileName = "input";
 constexpr auto ReleaseFileName = "release";
 constexpr auto CompletedFileName = "completed";
+constexpr auto DescriptorFileName = "descriptor";
+
+// a descriptor of the launcher without the close-on-exec flag, e.g. a socket of a library
+constexpr auto LauncherDescriptor = 200;
 
 
 
@@ -68,7 +76,11 @@ int runWriter(const QDir& directory, int channel)
 		input.append(buffer, count);
 	}
 
+	const auto descriptorState = ::fcntl(LauncherDescriptor, F_GETFD) >= 0 ? QByteArrayLiteral("inherited") :
+																			 QByteArrayLiteral("closed");
+
 	if (writeFile(directory.filePath(QLatin1String(InputFileName)), input) == false ||
+		writeFile(directory.filePath(QLatin1String(DescriptorFileName)), descriptorState) == false ||
 		writeFile(directory.filePath(QLatin1String(ReadyFileName)), QByteArray::number(::getpid())) == false)
 	{
 		return 32;
@@ -105,6 +117,11 @@ int runLauncher(QCoreApplication& application, const QDir& directory, int channe
 	if (user == nullptr)
 	{
 		return 21;
+	}
+
+	if (::dup2(STDIN_FILENO, LauncherDescriptor) != LauncherDescriptor)
+	{
+		return 24;
 	}
 
 	Veyon::Platform::CoreFunctions coreFunctions;
@@ -192,6 +209,10 @@ private Q_SLOTS:
 		QVERIFY(inputFile.open(QFile::ReadOnly));
 		QCOMPARE(inputFile.readAll(), InputPayload);
 
+		QFile descriptorFile(directory.filePath(QLatin1String(DescriptorFileName)));
+		QVERIFY(descriptorFile.open(QFile::ReadOnly));
+		QCOMPARE(descriptorFile.readAll(), QByteArrayLiteral("closed"));
+
 		QVERIFY(writeFile(directory.filePath(QLatin1String(ReleaseFileName)), QByteArrayLiteral("go")));
 
 		int status = 0;
@@ -199,6 +220,64 @@ private Q_SLOTS:
 		QVERIFY2(WIFEXITED(status), qPrintable(QStringLiteral("user program terminated by signal %1").arg(WIFSIGNALED(status) ? WTERMSIG(status) : -1)));
 		QCOMPARE(WEXITSTATUS(status), 0);
 		QVERIFY(QFileInfo::exists(directory.filePath(QLatin1String(CompletedFileName))));
+	}
+
+	void credentialsOfUser()
+	{
+		const auto credentials = LinuxUserProcess::credentials(::getuid());
+		QVERIFY(credentials.has_value());
+		QCOMPARE(credentials->userId, ::getuid());
+		QCOMPARE(credentials->groupId, ::getpwuid(::getuid())->pw_gid);
+		QVERIFY(std::find(credentials->supplementaryGroupIds.cbegin(), credentials->supplementaryGroupIds.cend(),
+						  credentials->groupId) != credentials->supplementaryGroupIds.cend());
+		QVERIFY(credentials->homeDirectory.isEmpty() == false);
+
+		// no such user
+		QVERIFY(LinuxUserProcess::credentials(uid_t(-2)).has_value() == false || ::getpwuid(uid_t(-2)) != nullptr);
+	}
+
+	void programDoesNotRunWithoutUserSwitch()
+	{
+		const auto ownCredentials = LinuxUserProcess::credentials(::getuid());
+		QVERIFY(ownCredentials.has_value());
+
+		QTemporaryDir temporaryDirectory;
+		QVERIFY(temporaryDirectory.isValid());
+		const auto markerFilePath = temporaryDirectory.filePath(QStringLiteral("ran"));
+		const QStringList arguments{QStringLiteral("-c"), QStringLiteral("echo ran > \"$0\""), markerFilePath};
+
+		// without a user the program runs as this user
+		{
+			LinuxUserProcess process;
+			process.start(QStringLiteral("/bin/sh"), arguments);
+			QVERIFY(process.waitForFinished());
+			QCOMPARE(process.exitCode(), 0);
+			QVERIFY(QFile::remove(markerFilePath));
+		}
+
+		if (::getuid() == 0)
+		{
+			QSKIP("a privileged process can switch to every user");
+		}
+
+		// another user, another group and other supplementary groups each fail without privileges
+		auto otherUser = *ownCredentials;
+		otherUser.userId += 1;
+		auto otherGroup = *ownCredentials;
+		otherGroup.groupId += 1;
+		auto otherGroups = *ownCredentials;
+		otherGroups.supplementaryGroupIds = {0};
+
+		for (const auto& credentials : {otherUser, otherGroup, otherGroups})
+		{
+			LinuxUserProcess process;
+			process.setUser(credentials);
+			process.start(QStringLiteral("/bin/sh"), arguments);
+			QVERIFY(process.waitForFinished());
+			QCOMPARE(process.exitStatus(), QProcess::NormalExit);
+			QCOMPARE(process.exitCode(), 126);
+			QVERIFY(QFileInfo::exists(markerFilePath) == false);
+		}
 	}
 
 private:

@@ -338,7 +338,8 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	add_test(NAME UnixLogFileDirectoryTest COMMAND UnixLogFileDirectoryTest)
 
 	# LinuxUserProcessTest: programs started by CoreFunctions::runProgramAsUser() on Linux outlive the
-	# starting process without being killed by SIGPIPE
+	# starting process without being killed by SIGPIPE and inherit no descriptors; processes for
+	# another user never run with other credentials
 	add_executable(LinuxUserProcessTest
 		LinuxUserProcessTest.cpp
 	)

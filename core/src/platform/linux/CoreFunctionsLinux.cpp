@@ -14,6 +14,7 @@
 #include "LinuxSessionControl.h"
 #include "LinuxSessionEnvironment.h"
 #include "LinuxUserAccounts.h"
+#include "LinuxUserProcess.h"
 #include "Platform.h"
 #include "UserFunctions.h"
 
@@ -400,6 +401,10 @@ bool CoreFunctions::runProgramAsUser(const QString& program, const QStringList& 
 	}
 
 	const auto adjustChildProcessPrivileges = [uid, gid]() {
+		// the program of the user gets no descriptors of this (possibly privileged) process, such
+		// as the sockets of the VNC server
+		LinuxUserProcess::closeInheritedDescriptorsOnExec();
+
 		const auto isRoot = getuid() == 0 || geteuid() == 0;
 		if (setgroups(0, nullptr) != 0 && isRoot)
 		{
