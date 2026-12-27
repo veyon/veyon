@@ -34,6 +34,9 @@ InstallDirRegKey "${REG_ROOT}" "${REG_APP_PATH}" ""
 InstallDir "$PROGRAMFILES64\Veyon"
 ShowInstDetails hide
 RequestExecutionLevel admin
+# a file which can't be replaced must not be skipped (silently in a silent installation): the result
+# would be a mix of the files of two versions
+AllowSkipFiles off
 
 ######################################################################
 
@@ -184,6 +187,15 @@ Function ParametersContain
 	Exch $R9
 FunctionEnd
 
+# terminates all processes of a program; $R9 is set to 1 if there were any
+!macro TerminateProgram NAME
+nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM ${NAME}'
+Pop $R8
+${If} $R8 == 0
+  StrCpy $R9 1
+${EndIf}
+!macroend
+
 Section "Veyon Service" SEC_SERVICE
 SectionIn RO
 ${INSTALL_TYPE}
@@ -193,6 +205,17 @@ ${If} $0 != 0
   ExecWait '"$INSTDIR\veyon-ctl.exe" service unregister'
 ${EndIf}
 Delete "$INSTDIR\*.dll"
+# programs of the installed version which are still running keep their files open
+StrCpy $R9 0
+!insertmacro TerminateProgram "veyon-server.exe"
+!insertmacro TerminateProgram "veyon-worker.exe"
+!insertmacro TerminateProgram "veyon-master.exe"
+!insertmacro TerminateProgram "veyon-configurator.exe"
+!insertmacro TerminateProgram "veyon-cli.exe"
+!insertmacro TerminateProgram "veyon-wcli.exe"
+${If} $R9 == 1
+  Sleep 2000
+${EndIf}
 Delete "$INSTDIR\*.exe"
 Delete "$INSTDIR\plugins\*.dll"
 RmDir /r "$INSTDIR\plugins"
