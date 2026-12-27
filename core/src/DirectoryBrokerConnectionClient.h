@@ -42,6 +42,7 @@ private:
 
 	void start();
 	void updateState();
+	void updateAccessControlState();
 	void handleFeatureMessage(const FeatureMessage& message);
 	void sendRequest(const DirectoryBrokerMessage::Request& request);
 	void updateRequestQueue();
@@ -60,6 +61,8 @@ private:
 	QWaitCondition m_stateChanged;
 	bool m_started = false;
 	VncConnection::State m_state = VncConnection::State::None;
+	// the server closed the connection after denying access: failed until the next connection attempt
+	bool m_accessControlFailed = false;
 	ComputerConnection* m_connection = nullptr;
 
 	DirectoryBrokerPendingRequests m_pendingRequests;

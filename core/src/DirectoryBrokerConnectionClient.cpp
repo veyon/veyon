@@ -186,6 +186,8 @@ void DirectoryBrokerConnectionClient::start()
 			this, &DirectoryBrokerConnectionClient::handleFeatureMessage, Qt::DirectConnection);
 	connect(connection->vncConnection(), &VncConnection::stateChanged,
 			this, &DirectoryBrokerConnectionClient::updateState, Qt::DirectConnection);
+	connect(m_computerController, &ComputerController::stateChanged,
+			this, &DirectoryBrokerConnectionClient::updateAccessControlState);
 
 	locker.relock();
 	m_connection = connection;
@@ -201,12 +203,34 @@ void DirectoryBrokerConnectionClient::updateState()
 	m_stateMutex.lock();
 	if (m_connection)
 	{
-		m_state = m_connection->state();
+		// the connection is stopped after access has been denied
+		const auto state = m_connection->state();
+		if (m_accessControlFailed == false || state != VncConnection::State::Disconnected)
+		{
+			m_state = state;
+			m_accessControlFailed = false;
+		}
 	}
 	m_stateChanged.wakeAll();
 	m_stateMutex.unlock();
 
 	QMetaObject::invokeMethod(this, [this]() { updateRequestQueue(); }, Qt::QueuedConnection);
+}
+
+
+
+void DirectoryBrokerConnectionClient::updateAccessControlState()
+{
+	if (m_computerController && m_computerController->state() == ComputerController::State::AccessControlFailed)
+	{
+		m_stateMutex.lock();
+		m_accessControlFailed = true;
+		m_state = VncConnection::State::AccessControlFailed;
+		m_stateChanged.wakeAll();
+		m_stateMutex.unlock();
+
+		updateRequestQueue();
+	}
 }
 
 
