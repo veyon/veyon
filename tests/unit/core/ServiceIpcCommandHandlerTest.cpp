@@ -352,6 +352,45 @@ private Q_SLOTS:
 		QVERIFY(handler.handleRequest(retryingServer, request(IpcProtocol::Command::GetTlsHostKey)).ok);
 		QVERIFY(handler.handleRequest(retryingServer, request(IpcProtocol::Command::GetTlsHostKey)).ok == false);
 
+		// a replaced key and certificate (renewal, revocation) are handed out again, as often as they
+		// change; the requests are limited per period
+		QByteArray chain = "-----BEGIN CERTIFICATE-----";
+		handler.setTlsHostKeyProvider([&chain]() -> std::optional<ServiceIpcCommandHandler::TlsHostKey> {
+			return ServiceIpcCommandHandler::TlsHostKey{SecureBuffer::fromByteArray("secret-key-der"), chain};
+		});
+		auto longRunningServer = client(5);
+		QVERIFY(handler.handleRequest(longRunningServer, request(IpcProtocol::Command::GetTlsHostKey)).ok);
+		for (int i = 1; i < IpcProtocol::MaximumTlsHostKeyAttempts; ++i)
+		{
+			chain = "-----BEGIN CERTIFICATE-----" + QByteArray::number(i);
+			const auto renewed = handler.handleRequest(longRunningServer, request(IpcProtocol::Command::GetTlsHostKey));
+			QVERIFY(renewed.ok);
+			QCOMPARE(renewed.result.value(IpcProtocol::Key::CertificateChain).toString(), QString::fromLatin1(chain));
+		}
+		chain = "-----BEGIN CERTIFICATE-----new";
+		QCOMPARE(handler.handleRequest(longRunningServer, request(IpcProtocol::Command::GetTlsHostKey)).error,
+				 QStringLiteral("denied"));
+		m_now += IpcProtocol::TlsHostKeyAttemptsPeriod - 1;
+		QCOMPARE(handler.handleRequest(longRunningServer, request(IpcProtocol::Command::GetTlsHostKey)).error,
+				 QStringLiteral("denied"));
+		m_now += 1;
+		QVERIFY(handler.handleRequest(longRunningServer, request(IpcProtocol::Command::GetTlsHostKey)).ok);
+		QVERIFY(handler.handleRequest(longRunningServer, request(IpcProtocol::Command::GetTlsHostKey)).ok);
+		// the same key and certificate twice at most, also in a later period
+		QCOMPARE(handler.handleRequest(longRunningServer, request(IpcProtocol::Command::GetTlsHostKey)).error,
+				 QStringLiteral("denied"));
+		m_now += IpcProtocol::TlsHostKeyAttemptsPeriod;
+		QCOMPARE(handler.handleRequest(longRunningServer, request(IpcProtocol::Command::GetTlsHostKey)).error,
+				 QStringLiteral("denied"));
+		handler.setTlsHostKeyProvider([&available]() -> std::optional<ServiceIpcCommandHandler::TlsHostKey> {
+			if (available == false)
+			{
+				return {};
+			}
+			return ServiceIpcCommandHandler::TlsHostKey{SecureBuffer::fromByteArray("secret-key-der"),
+														"-----BEGIN CERTIFICATE-----"};
+		});
+
 		// compat-bootstrapped servers get the key with a warning (02 §2a.2)
 		available = true;
 		m_logMessages.clear();

@@ -303,8 +303,7 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 		}
 		installed = classify(configuration, policy, m_now);
 		// an installation interrupted earlier is complete now: running servers may switch, but only
-		// to a certificate of the CA (recover() also reports removed leftovers as completed, and a
-		// server reloads once only)
+		// to a certificate of the CA (recover() also reports removed leftovers as completed)
 		if (recovery == TlsHostCredentialInstaller::Recovery::Completed && installed.localError == false &&
 			installed.leaf.has_value())
 		{
@@ -428,8 +427,7 @@ qint64 PkiEnrollmentClient::localStep(const VeyonConfiguration& configuration, b
 		}
 		installed = classify(configuration, policy, m_now);
 		// an installation interrupted earlier is complete now: running servers may switch, but only
-		// to a certificate of the CA (recover() also reports removed leftovers as completed, and a
-		// server reloads once only)
+		// to a certificate of the CA (recover() also reports removed leftovers as completed)
 		if (recovery == TlsHostCredentialInstaller::Recovery::Completed && installed.localError == false &&
 			installed.leaf.has_value())
 		{

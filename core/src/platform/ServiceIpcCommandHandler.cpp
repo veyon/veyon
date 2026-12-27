@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QCryptographicHash>
 #include <QScopeGuard>
 #include <QSet>
 
@@ -150,10 +151,16 @@ IpcMessage::Response ServiceIpcCommandHandler::setSessionData(const Client& clie
 
 IpcMessage::Response ServiceIpcCommandHandler::getTlsHostKey(Client& client, int requestId)
 {
-	// only answers with a key count towards the handouts, so that a failed request doesn't keep a server
-	// from switching to new credentials later (02-ipc.md §6d)
-	if (client.tlsHostKeyHandouts >= IpcProtocol::MaximumTlsHostKeyRequests ||
-		++client.tlsHostKeyRequests > IpcProtocol::MaximumTlsHostKeyAttempts)
+	// the number of requests is limited per period, so that a server that runs for months can still
+	// switch to every renewed certificate
+	const auto now = m_clock();
+	if (client.tlsHostKeyPeriodStart.has_value() == false ||
+		now - *client.tlsHostKeyPeriodStart >= IpcProtocol::TlsHostKeyAttemptsPeriod)
+	{
+		client.tlsHostKeyPeriodStart = now;
+		client.tlsHostKeyRequests = 0;
+	}
+	if (++client.tlsHostKeyRequests > IpcProtocol::MaximumTlsHostKeyAttempts)
 	{
 		vWarning() << "too many TLS host key requests from session" << client.sessionId;
 		return IpcMessage::failure(requestId, IpcProtocol::Error::DeniedError);
@@ -170,6 +177,21 @@ IpcMessage::Response ServiceIpcCommandHandler::getTlsHostKey(Client& client, int
 	if (hostKey.has_value() == false)
 	{
 		vDebug() << "no TLS host key available";
+		return IpcMessage::failure(requestId, IpcProtocol::Error::DeniedError);
+	}
+
+	// only answers with a key count towards the handouts, so that a failed request doesn't keep a server
+	// from switching to new credentials later (02-ipc.md §6d); a key the server has got twice is not
+	// handed out again, a replaced one (renewal, revocation) is
+	const auto chainHash = QCryptographicHash::hash(hostKey->certificateChainPem, QCryptographicHash::Sha256);
+	if (chainHash != client.tlsHostKeyChainHash)
+	{
+		client.tlsHostKeyChainHash = chainHash;
+		client.tlsHostKeyHandouts = 0;
+	}
+	if (client.tlsHostKeyHandouts >= IpcProtocol::MaximumTlsHostKeyRequests)
+	{
+		vWarning() << "too many TLS host key requests from session" << client.sessionId;
 		return IpcMessage::failure(requestId, IpcProtocol::Error::DeniedError);
 	}
 

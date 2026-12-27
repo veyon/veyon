@@ -79,9 +79,12 @@ public:
 		// reason (with remedy) is logged on every refused request
 		bool tlsHostKeyAllowed = false;
 		QString tlsHostKeyRefusal{};
-		// all GetTlsHostKey requests and those answered with the key
+		// GetTlsHostKey requests in the current period (IpcProtocol::TlsHostKeyAttemptsPeriod) and
+		// those answered with the key since it changed last (SHA-256 of the certificate chain)
 		int tlsHostKeyRequests = 0;
 		int tlsHostKeyHandouts = 0;
+		std::optional<qint64> tlsHostKeyPeriodStart{};
+		QByteArray tlsHostKeyChainHash{};
 		std::shared_ptr<PluginRequestBudget> pluginRequestBudget{};
 	};
 

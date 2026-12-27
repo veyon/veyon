@@ -131,10 +131,12 @@ inline constexpr auto Event = QLatin1String("event");
 
 // §6 session data
 inline constexpr int SessionDataLifetime = 120 * 1000;
-// GetTlsHostKey, per server connection: at most MaximumTlsHostKeyRequests answers with the key (at
-// start and after one change of the credentials) and at most MaximumTlsHostKeyAttempts requests in all
+// GetTlsHostKey, per server connection: at most MaximumTlsHostKeyRequests answers with the same key
+// and certificate (a server never needs them twice; replaced ones are handed out again, e.g. after
+// each renewal) and at most MaximumTlsHostKeyAttempts requests per TlsHostKeyAttemptsPeriod
 inline constexpr int MaximumTlsHostKeyRequests = 2;
 inline constexpr int MaximumTlsHostKeyAttempts = 8;
+inline constexpr qint64 TlsHostKeyAttemptsPeriod = 24LL * 60 * 60 * 1000;
 
 // §6c plugin requests, per server connection: unanswered requests and a token bucket
 inline constexpr int MaximumPendingPluginRequests = 8;

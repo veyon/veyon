@@ -166,14 +166,8 @@ void ComputerControlServer::reloadTlsCredentials()
 		}
 	}
 
-	if (m_tlsCredentialsReloaded)
-	{
-		// veyon-service hands the key to a server twice at most (02-ipc.md §6)
-		vWarning() << "tls: the host certificate has been replaced again - connections keep using the "
-					  "previous one until this server is restarted (next logon)";
-		return;
-	}
-
+	// every replacement is picked up (a server may run longer than a certificate is valid);
+	// veyon-service limits how often a server may ask (02-ipc.md §6)
 	m_tlsCredentialsReloadPending = true;
 
 	serviceIpcClient->callAsync(IpcProtocol::Command::GetTlsHostKey, {},
@@ -210,7 +204,6 @@ void ComputerControlServer::reloadTlsCredentials()
 
 		if (self->m_vncProxyServer.setTlsCredentials(newPolicy.certificateChain, newPolicy.privateKey))
 		{
-			self->m_tlsCredentialsReloaded = true;
 			vInfo() << "tls: using the host certificate"
 					<< newPolicy.certificateChain.first().serialNumber().replace(':', QByteArray{})
 					<< "issued by the CA for new connections";
