@@ -37,6 +37,15 @@ void DirectoryBrokerRequestQueue::enqueue(const QString& command, const QVariant
 
 void DirectoryBrokerRequestQueue::setTransportState(TransportState state, const QString& errorMessage)
 {
+	if (state == TransportState::Connecting && m_transportState == TransportState::Ready)
+	{
+		// the requests have been waiting for their turn so far, not for the transport
+		for (const auto& entry : m_queue)
+		{
+			entry->queueDeadline = QDeadlineTimer(DirectoryBrokerLimits::RequestTimeout);
+		}
+	}
+
 	m_transportState = state;
 	m_errorMessage = errorMessage;
 

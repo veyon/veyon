@@ -1947,6 +1947,18 @@ private Q_SLOTS:
 		}
 		QVERIFY(timer.elapsed() >= 1900);
 		QCOMPARE(replies.size(), 3 + 2 * DirectoryBrokerRequestQueue::MaximumRequestsPerSecond);
+
+		// requests wait for a lost transport again, and fail with it
+		replies.clear();
+		enqueue();
+		enqueue();
+		QVERIFY(QTest::qWaitFor([&sentRequests]() { return sentRequests.size() == DirectoryBrokerRequestQueue::MaximumRequestsInFlight; }, 2000));
+		queue.setTransportState(DirectoryBrokerRequestQueue::TransportState::Connecting, QStringLiteral("no connection"));
+		QTest::qWait(50);
+		QVERIFY(replies.isEmpty());
+		queue.setTransportState(DirectoryBrokerRequestQueue::TransportState::Failed, QStringLiteral("server not running"));
+		QCOMPARE(replies.size(), 2 - DirectoryBrokerRequestQueue::MaximumRequestsInFlight);
+		QCOMPARE(replies.first().errorMessage(), QStringLiteral("server not running"));
 	}
 
 	// a location must not stay empty because the broker was busy when its objects were requested
