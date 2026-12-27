@@ -45,16 +45,14 @@ QVector<QUuid> WebApiAuthenticationProxy::authenticationMethods()
 
 WebApiAuthenticationProxy::AuthenticationMethod WebApiAuthenticationProxy::initCredentials()
 {
+	// the selection is checked and the wait begun under the mutex populateCredentials() changes it with,
+	// so its notification is never missed
+	QDeadlineTimer deadline(m_waitConditionWaitTime);
 	QMutexLocker l(mutex());
 
-	if (m_selectedAuthenticationMethod.isNull())
+	while (m_selectedAuthenticationMethod.isNull())
 	{
-		l.unlock();
-
-		QMutex credentialsWaitMutex;
-		QMutexLocker credentialsWaitMutexLocker(&credentialsWaitMutex);
-
-		if (m_credentialsPopulated.wait(&credentialsWaitMutex, m_waitConditionWaitTime) == false)
+		if (m_credentialsPopulated.wait(mutex(), deadline) == false)
 		{
 			vWarning() << "waiting for credentials timed out";
 #if VEYON_VERSION_MAJOR >= 5
@@ -63,7 +61,6 @@ WebApiAuthenticationProxy::AuthenticationMethod WebApiAuthenticationProxy::initC
 			return RfbVeyonAuth::Invalid;
 #endif
 		}
-		l.relock();
 	}
 
 #if VEYON_VERSION_MAJOR >= 5
