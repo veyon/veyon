@@ -364,6 +364,7 @@ PSID CXEventLog::GetUserSid()
 	if (GetTokenInformation(hToken, TokenUser, nullptr, 0, &cbti))
 	{
 		// call should have failed due to zero-length buffer.
+		CloseHandle(hToken);
 		return nullptr;
 	}
 	else
@@ -371,6 +372,7 @@ PSID CXEventLog::GetUserSid()
 		// call should have failed due to zero-length buffer
 		if (GetLastError() != ERROR_INSUFFICIENT_BUFFER)
 		{
+			CloseHandle(hToken);
 			return nullptr;
 		}
 	}
@@ -379,6 +381,7 @@ PSID CXEventLog::GetUserSid()
 	auto ptiUser = reinterpret_cast<PTOKEN_USER>( HeapAlloc(GetProcessHeap(), 0, cbti) );
 	if (!ptiUser)
 	{
+		CloseHandle(hToken);
 		return nullptr;
 	}
 
