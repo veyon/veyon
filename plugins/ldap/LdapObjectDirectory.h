@@ -21,13 +21,6 @@ public:
 													   DirectoryObject::Attribute attribute, const QVariant& value) override;
 	std::optional<DirectoryObjectList> tryQueryParents(const DirectoryObject& child) override;
 
-	// veyon-service never resolves host names sent by clients (the session server sends the FQDN),
-	// so that a client cannot block the directory worker with name lookups
-	void setHostNameResolutionEnabled(bool enabled)
-	{
-		m_hostNameResolutionEnabled = enabled;
-	}
-
 	static DirectoryObject computerToObject(LdapDirectory* directory, const QString& computerDn);
 	static DirectoryObject computerToObject(LdapDirectory* directory, const QString& computerDn,
 											const QMap<QString, QStringList>& attributes);
@@ -48,5 +41,4 @@ private:
 	void updateComputers(const DirectoryObject& parent);
 
 	LdapDirectory m_ldapDirectory;
-	bool m_hostNameResolutionEnabled = true;
 };

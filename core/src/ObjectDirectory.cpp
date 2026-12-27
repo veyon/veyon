@@ -3,6 +3,7 @@
 
 #include <QTimer>
 
+#include "HostAddress.h"
 #include "ObjectDirectory.h"
 
 
@@ -195,6 +196,21 @@ DirectoryObjectList ObjectDirectory::queryObjects(DirectoryObject::Type type,
 
 	DirectoryObjectList objects;
 
+	// comparing host addresses of different kinds resolves the given name or address, except for
+	// a fully qualified name which only has to be shortened to compare it with a host name
+	const auto compareHostAddressesLiterally = attribute == DirectoryObject::Attribute::HostAddress &&
+		m_hostNameResolutionEnabled == false;
+	const auto hostAddress = compareHostAddressesLiterally ? value.toString() : QString();
+	const auto hostName = compareHostAddressesLiterally && HostAddress(hostAddress).type() == HostAddress::Type::FullyQualifiedDomainName ? HostAddress(hostAddress).convert(HostAddress::Type::HostName) : QString();
+	const auto hasAttributeValue = [&](const DirectoryObject& object) {
+		if (compareHostAddressesLiterally)
+		{
+			return object.hostAddress().compare(hostAddress, Qt::CaseInsensitive) == 0 ||
+				(hostName.isEmpty() == false && object.hostAddress().compare(hostName, Qt::CaseInsensitive) == 0);
+		}
+		return object.isAttributeValueEqual(attribute, value, Qt::CaseInsensitive);
+	};
+
 	for (auto it = m_objects.constBegin(); it != m_objects.constEnd(); ++it)
 	{
 		const auto& objectList = it.value();
@@ -202,8 +218,7 @@ DirectoryObjectList ObjectDirectory::queryObjects(DirectoryObject::Type type,
 		for (const auto& object : objectList)
 		{
 			if ((type == DirectoryObject::Type::None || object.type() == type) &&
-				(attribute == DirectoryObject::Attribute::None ||
-				 object.isAttributeValueEqual(attribute, value, Qt::CaseInsensitive)))
+				(attribute == DirectoryObject::Attribute::None || hasAttributeValue(object)))
 			{
 				objects.append(object);
 			}

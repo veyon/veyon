@@ -301,6 +301,11 @@ private:
 			{
 				m_directoryFailure.start();
 			}
+			else
+			{
+				// values of requests are used literally, whatever the directory
+				m_directory->setHostNameResolutionEnabled(false);
+			}
 		}
 
 		if (m_directory == nullptr)

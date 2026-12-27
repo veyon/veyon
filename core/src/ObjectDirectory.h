@@ -61,6 +61,19 @@ public:
 		return true;
 	}
 
+	// veyon-service never resolves host names sent by clients (the session server sends the FQDN),
+	// so that a client cannot block the directory worker with name lookups: host addresses are
+	// then compared as they are (a fully qualified name also without its domain)
+	void setHostNameResolutionEnabled(bool enabled)
+	{
+		m_hostNameResolutionEnabled = enabled;
+	}
+
+	bool isHostNameResolutionEnabled() const
+	{
+		return m_hostNameResolutionEnabled;
+	}
+
 	virtual void update() = 0;
 	virtual void fetchObjects(const DirectoryObject& object);
 
@@ -98,6 +111,7 @@ private:
 	DirectoryObjectList m_defaultObjectList;
 	QList<DirectoryObject::ModelId> m_changedObjectIds;
 	bool m_updateFailed = false;
+	bool m_hostNameResolutionEnabled = true;
 
 Q_SIGNALS:
 	void objectsAboutToBeInserted(DirectoryObject::ModelId parentId, int index, int count);

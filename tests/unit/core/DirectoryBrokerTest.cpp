@@ -220,6 +220,27 @@ private:
 
 
 
+// directory which answers queries from its objects, like the builtin directory
+class LoopbackHostDirectory : public ObjectDirectory
+{
+public:
+	LoopbackHostDirectory() :
+		ObjectDirectory(nullptr)
+	{
+	}
+
+	void update() override
+	{
+		const DirectoryObject location(DirectoryObject::Type::Location, QStringLiteral("Room"));
+		addOrUpdateObject(location, rootObject());
+		addOrUpdateObject(DirectoryObject(DirectoryObject::Type::Host, QStringLiteral("loopback"), QStringLiteral("127.0.0.1")), location);
+		addOrUpdateObject(DirectoryObject(DirectoryObject::Type::Host, QStringLiteral("pc1"), QStringLiteral("pc1.example.org")), location);
+		addOrUpdateObject(DirectoryObject(DirectoryObject::Type::Host, QStringLiteral("pc2"), QStringLiteral("pc2")), location);
+	}
+};
+
+
+
 // Directory and user-groups broker (docs/specs/04-directory-broker.md §7)
 class DirectoryBrokerTest : public QObject
 {
@@ -626,6 +647,36 @@ private Q_SLOTS:
 		QCOMPARE(failedParents.errorCode(), QString(Error::Unavailable));
 
 		QCOMPARE(plugin.directoryInstantiations.load(), 1);
+	}
+
+	// the service never resolves host names sent by clients (04 §2), whatever the directory
+	void serviceLiteralHostAddresses()
+	{
+		const auto queryArguments = [](const QString& value) {
+			return QVariantMap{{Key::Type, QStringLiteral("Host")}, {Key::Attribute, QStringLiteral("HostAddress")}, {Key::Value, value}};
+		};
+
+		DirectoryBrokerService service([]() { return new LoopbackHostDirectory; }, []() { return nullptr; });
+
+		const auto hosts = [&](const QString& value) {
+			const auto reply = call(service, Command::DirectoryQueryObjects, queryArguments(value));
+			return reply.isError() ? -1 : int(reply.arguments.value(Key::Objects).toList().size());
+		};
+
+		QCOMPARE(hosts(QStringLiteral("127.0.0.1")), 1);
+		QCOMPARE(hosts(QStringLiteral("PC1.example.org")), 1);
+		// the session server sends fully qualified names: shortened without a lookup
+		QCOMPARE(hosts(QStringLiteral("pc2.example.org")), 1);
+		QCOMPARE(hosts(QStringLiteral("pc3.example.org")), 0);
+		// names which would have to be resolved to match the address or the name of an object
+		QCOMPARE(hosts(QStringLiteral("localhost")), 0);
+		QCOMPARE(hosts(QStringLiteral("pc1")), 0);
+
+		LoopbackHostDirectory directory;
+		QVERIFY(directory.isHostNameResolutionEnabled());
+		directory.setHostNameResolutionEnabled(false);
+		QCOMPARE(directory.queryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress, QStringLiteral("localhost")).size(), 0);
+		QCOMPARE(directory.queryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress, QStringLiteral("127.0.0.1")).size(), 1);
 	}
 
 	void serviceUserGroups()

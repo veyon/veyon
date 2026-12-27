@@ -222,7 +222,7 @@ DirectoryObjectList LdapObjectDirectory::queryHosts(DirectoryObject::Attribute a
 
 	case DirectoryObject::Attribute::HostAddress:
 		filterAttribute = m_ldapDirectory.computerHostNameAttribute();
-		filterValue = m_hostNameResolutionEnabled ? m_ldapDirectory.hostToLdapFormat(value.toString()) : m_ldapDirectory.hostNameToLdapFormat(value.toString());
+		filterValue = isHostNameResolutionEnabled() ? m_ldapDirectory.hostToLdapFormat(value.toString()) : m_ldapDirectory.hostNameToLdapFormat(value.toString());
 		if (filterValue.isEmpty())
 		{
 			return {};
