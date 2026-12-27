@@ -40,15 +40,17 @@ set(CPACK_DEBIAN_PACKAGE_SECTION "Education")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_COMPRESSION_TYPE "xz")
 
-# revert runtime state of plugins (e.g. disabled devices) when uninstalling but not when upgrading
-configure_file(${CMAKE_CURRENT_LIST_DIR}/packaging/prerm.in ${CMAKE_BINARY_DIR}/packaging/prerm @ONLY
-	FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
-configure_file(${CMAKE_CURRENT_LIST_DIR}/packaging/preun.in ${CMAKE_BINARY_DIR}/packaging/preun @ONLY)
-# apply the shipped sysctl settings (11-veyon-ptrace.conf) at once
-configure_file(${CMAKE_CURRENT_LIST_DIR}/packaging/postinst.in ${CMAKE_BINARY_DIR}/packaging/postinst @ONLY
-	FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
-set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA ${CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA}
-	${CMAKE_BINARY_DIR}/packaging/prerm ${CMAKE_BINARY_DIR}/packaging/postinst)
+# maintainer scripts: restart the service on upgrades, stop it and revert the runtime state of plugins
+# (e.g. disabled devices) when uninstalling but not when upgrading, apply the shipped sysctl
+# setting (11-veyon-ptrace.conf) at once
+foreach(script prerm postinst postrm)
+	configure_file(${CMAKE_CURRENT_LIST_DIR}/packaging/${script}.in ${CMAKE_BINARY_DIR}/packaging/${script} @ONLY
+		FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+	list(APPEND CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA ${CMAKE_BINARY_DIR}/packaging/${script})
+endforeach()
+foreach(script post preun postun)
+	configure_file(${CMAKE_CURRENT_LIST_DIR}/packaging/${script}.in ${CMAKE_BINARY_DIR}/packaging/${script} @ONLY)
+endforeach()
 
 function(ReadRelease valuename FROM filename INTO varname)
 	file (STRINGS ${filename} _distrib
@@ -76,7 +78,8 @@ set(CPACK_RPM_PACKAGE_LICENSE "GPLv2")
 set(CPACK_RPM_PACKAGE_DESCRIPTION ${CPACK_DEBIAN_PACKAGE_DESCRIPTION})
 set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /lib)
 set(CPACK_RPM_PRE_UNINSTALL_SCRIPT_FILE ${CMAKE_BINARY_DIR}/packaging/preun)
-set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE ${CMAKE_CURRENT_LIST_DIR}/packaging/post.in)
+set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE ${CMAKE_BINARY_DIR}/packaging/post)
+set(CPACK_RPM_POST_UNINSTALL_SCRIPT_FILE ${CMAKE_BINARY_DIR}/packaging/postun)
 set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION ${CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION}
 	/usr/lib/sysctl.d)
 

@@ -1,16 +1,44 @@
 #!/bin/sh
-# Debian maintainer script: apply the sysctl settings shipped by Veyon (ptrace scope)
-# without waiting for a reboot; settings of the administrator in /etc still win
+# Debian maintainer script
 set -e
 
 if [ "$1" = "configure" ]; then
-	for SYSCTL in /usr/lib/systemd/systemd-sysctl /lib/systemd/systemd-sysctl; do
-		if [ -x "$SYSCTL" ]; then
-			"$SYSCTL" >/dev/null 2>&1 || true
-			exit 0
+	# Apply the ptrace scope shipped by Veyon (11-veyon-ptrace.conf) without waiting for a
+	# reboot, but only this setting and only if ptrace is unrestricted at the moment: other
+	# settings of the system are not touched and a stricter value set at runtime is kept.
+	# Settings of the administrator in /etc still win.
+	if [ "$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null)" = "0" ]; then
+		for SYSCTL in /usr/lib/systemd/systemd-sysctl /lib/systemd/systemd-sysctl; do
+			if [ -x "$SYSCTL" ]; then
+				"$SYSCTL" --prefix=/kernel/yama/ptrace_scope >/dev/null 2>&1 || true
+				break
+			fi
+		done
+	fi
+
+	# no systemd in containers and chroots
+	if [ -d /run/systemd/system ]; then
+		systemctl daemon-reload >/dev/null 2>&1 || true
+
+		# On upgrades restart a running service, so that it does not keep running the old
+		# program with the new servers. $2 is the version configured before (empty when the
+		# package is installed for the first time). A service stopped by the administrator
+		# is not started.
+		if [ -n "$2" ]; then
+			case "$(systemctl show -p ActiveState veyon.service 2>/dev/null)" in
+			ActiveState=active|ActiveState=activating|ActiveState=reloading)
+				systemctl stop veyon.service >/dev/null 2>&1 || true
+				# Servers of Veyon < 4.12 in Wayland sessions were started through the
+				# session bus and are not stopped with the service. They would keep the
+				# port and thus prevent the new servers from starting.
+				if dpkg --compare-versions "$2" lt 4.12 && command -v pkill >/dev/null 2>&1; then
+					pkill -x veyon-server >/dev/null 2>&1 || true
+				fi
+				systemctl start veyon.service >/dev/null 2>&1 || true
+				;;
+			esac
 		fi
-	done
-	sysctl --system >/dev/null 2>&1 || true
+	fi
 fi
 
 exit 0

@@ -1,0 +1,4 @@
+# RPM scriptlet: make systemd forget the removed unit; $1 is 0 when the package is erased
+if [ "$1" -eq 0 ] && [ -d /run/systemd/system ]; then
+	systemctl daemon-reload >/dev/null 2>&1 || :
+fi

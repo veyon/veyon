@@ -1,7 +1,33 @@
-# RPM scriptlet: apply the sysctl settings shipped by Veyon (ptrace scope) without
-# waiting for a reboot; settings of the administrator in /etc still win
-if [ -x /usr/lib/systemd/systemd-sysctl ]; then
-	/usr/lib/systemd/systemd-sysctl >/dev/null 2>&1 || :
-else
-	sysctl --system >/dev/null 2>&1 || :
+# RPM scriptlet; $1 is 1 when the package is installed and 2 when it's upgraded
+
+# Apply the ptrace scope shipped by Veyon (11-veyon-ptrace.conf) without waiting for a
+# reboot, but only this setting and only if ptrace is unrestricted at the moment: other
+# settings of the system are not touched and a stricter value set at runtime is kept.
+# Settings of the administrator in /etc still win.
+if [ "$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null)" = "0" ] && [ -x /usr/lib/systemd/systemd-sysctl ]; then
+	/usr/lib/systemd/systemd-sysctl --prefix=/kernel/yama/ptrace_scope >/dev/null 2>&1 || :
+fi
+
+# no systemd in containers and chroots
+if [ -d /run/systemd/system ]; then
+	systemctl daemon-reload >/dev/null 2>&1 || :
+
+	# On upgrades restart a running service, so that it does not keep running the old program
+	# with the new servers. A service stopped by the administrator is not started.
+	if [ "$1" -ge 2 ]; then
+		case "$(systemctl show -p ActiveState veyon.service 2>/dev/null)" in
+		ActiveState=active|ActiveState=activating|ActiveState=reloading)
+			systemctl stop veyon.service >/dev/null 2>&1 || :
+			# Servers of Veyon < 4.12 in Wayland sessions were started through the session
+			# bus (the file below is still there while such a release is being replaced) and
+			# are not stopped with the service. They would keep the port and thus prevent the
+			# new servers from starting.
+			if [ -e "@CMAKE_INSTALL_FULL_DATADIR@/dbus-1/services/io.veyon.veyon-server.service" ] &&
+				command -v pkill >/dev/null 2>&1; then
+				pkill -x veyon-server >/dev/null 2>&1 || :
+			fi
+			systemctl start veyon.service >/dev/null 2>&1 || :
+			;;
+		esac
+	fi
 fi

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Debian maintainer script: make systemd forget the removed unit
+set -e
+
+if [ "$1" = "remove" ] && [ -d /run/systemd/system ]; then
+	systemctl daemon-reload >/dev/null 2>&1 || true
+fi
+
+exit 0
