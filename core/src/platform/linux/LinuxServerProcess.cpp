@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2021-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QDBusConnection>
-#include <QDBusConnectionInterface>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
+#include <QThread>
 
 #include "LinuxLogind.h"
 #include "LinuxProcesses.h"
@@ -20,8 +20,6 @@
 #include "VeyonConfiguration.h"
 
 #include <csignal>
-#include <grp.h>
-#include <pwd.h>
 #include <sys/errno.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -36,7 +34,7 @@ LinuxServerProcess::LinuxServerProcess(const QProcessEnvironment& processEnviron
 									   LinuxLogind::Type sessionType,
 									   ServiceDataManager& dataManager,
 									   QObject* parent) :
-	QProcess(parent),
+	LinuxUserProcess(parent),
 	m_sessionPath(sessionPath),
 	m_sessionId(sessionId),
 	m_sessionType(sessionType),
@@ -58,7 +56,7 @@ LinuxServerProcess::~LinuxServerProcess()
 
 
 
-void LinuxServerProcess::start()
+bool LinuxServerProcess::start()
 {
 	if (VeyonCore::config().logToSystem())
 	{
@@ -92,12 +90,15 @@ void LinuxServerProcess::start()
 	// a root server never runs with the toolkit, desktop or XDG configuration of the session user
 	// (02-ipc.md §1a.8, security review S1); a server running as that user gets no toolkit plugin
 	// chosen by the user
-	const auto serviceAccount = LinuxUserAccounts::userEntry(geteuid());
+	const auto serviceAccount = credentials(geteuid());
+	const auto serviceHomeDirectory = serviceAccount.has_value() && serviceAccount->homeDirectory.isEmpty() == false ?
+		serviceAccount->homeDirectory :
+		QStringLiteral("/root");
 	setProcessEnvironment(LinuxSessionEnvironment::forServer(
 		m_sessionEnvironment,
 		runAsSessionUser ? LinuxSessionEnvironment::ServerUser::SessionUser : LinuxSessionEnvironment::ServerUser::Root,
 		m_sessionUserId,
-		serviceAccount && serviceAccount->homeDirectory.isEmpty() == false ? QString::fromLocal8Bit(serviceAccount->homeDirectory) : QStringLiteral("/root"),
+		serviceHomeDirectory,
 		m_sessionType == LinuxLogind::Type::Wayland));
 
 	if (runAsSessionUser == false && m_sessionType != LinuxLogind::Type::Wayland &&
@@ -118,8 +119,11 @@ void LinuxServerProcess::start()
 	if (createIpcEndpoint(runAsSessionUser ? m_sessionUserId : 0, LinuxServerHostKeyPolicy::refusal(hostKeyConditions)) == false)
 	{
 		vCritical() << "not starting server for session" << m_sessionPath << "without IPC endpoint";
-		return;
+		return false;
 	}
+
+	// only a server in a Wayland session runs as the session user
+	unsetUser();
 
 	if (qEnvironmentVariableIsSet("VEYON_VALGRIND_SERVERS"))
 	{
@@ -138,25 +142,38 @@ void LinuxServerProcess::start()
 		{
 			vCritical() << "failed to determine user ID of session user for" << m_sessionPath;
 		}
-
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-		setChildProcessModifier([this] { setProcessUserId(); });
-#endif
+		else
+		{
+			// never a server with the user ID of the session user and the groups of the service
+			const auto sessionUser = credentials(m_sessionUserId);
+			if (sessionUser.has_value() == false)
+			{
+				vCritical() << "not starting server for session" << m_sessionPath << "without the groups of its user";
+				removeIpcEndpoint();
+				return false;
+			}
+			setUser(*sessionUser);
+		}
 
 		if (systemdRun.isEmpty())
 		{
 			vDebug() << "launching server directly";
 			QProcess::start(VeyonCore::paths().serverFilePath(), QStringList{});
 		}
-		else
+		else if (startInSystemdScope(systemdRun) == false)
 		{
-			startInSystemdScope(systemdRun);
+			removeIpcEndpoint();
+			return false;
 		}
 	}
 	else
 	{
 		QProcess::start(VeyonCore::paths().serverFilePath(), QStringList{});
 	}
+
+	m_started = true;
+
+	return true;
 }
 
 
@@ -178,29 +195,32 @@ void LinuxServerProcess::stop()
 			{
 				vCritical() << "kill() failed with" << errno;
 			}
-
-			// clean up process
-			waitpid(pid, nullptr, WNOHANG);
 		}
 	};
 
-	const auto pid = pid_t(processId());
+	// processId() still is the ID of a server which was reaped below, so never signal twice
+	// (stopping and destroying the object): the ID may belong to another process by then
+	const auto pid = m_started ? pid_t(processId()) : 0;
+	m_started = false;
 
 	// manually set process state since we're managing the process termination on our own
 	setProcessState(QProcess::NotRunning);
 
-	// tell x11vnc and child processes (in case spawned via catchsegv) to shutdown
-	sendSignalRecursively(pid, SIGINT);
-
-	if (LinuxProcesses::waitForProcess(pid, ServerShutdownTimeout, ServerWaitSleepInterval) == false)
+	if (pid > 0)
 	{
-		sendSignalRecursively(pid, SIGTERM);
+		// tell x11vnc and child processes (in case spawned via catchsegv) to shutdown
+		sendSignalRecursively(pid, SIGINT);
 
-		if (LinuxProcesses::waitForProcess(pid, ServerTerminateTimeout, ServerWaitSleepInterval) == false)
+		if (waitForExit(pid, ServerShutdownTimeout) == false)
 		{
-			vWarning() << "server for session" << m_sessionPath << "still running - killing now";
-			sendSignalRecursively(pid, SIGKILL);
-			LinuxProcesses::waitForProcess(pid, ServerKillTimeout, ServerWaitSleepInterval);
+			sendSignalRecursively(pid, SIGTERM);
+
+			if (waitForExit(pid, ServerTerminateTimeout) == false)
+			{
+				vWarning() << "server for session" << m_sessionPath << "still running - killing now";
+				sendSignalRecursively(pid, SIGKILL);
+				waitForExit(pid, ServerKillTimeout);
+			}
 		}
 	}
 
@@ -209,28 +229,32 @@ void LinuxServerProcess::stop()
 
 
 
-void LinuxServerProcess::setProcessUserId()
+bool LinuxServerProcess::waitForExit(pid_t pid, int timeout)
 {
-	if (m_sessionUserId != LinuxUserAccounts::InvalidUserId)
+	QElapsedTimer timer;
+	timer.start();
+
+	for (;;)
 	{
-		// Look up the user's full credential data before dropping privileges (in the child process,
-		// which has this thread only)
-		const auto pw_entry = getpwuid(m_sessionUserId);
-		if (pw_entry != nullptr)
+		// an exited child stays in /proc until it is reaped
+		const auto result = waitpid(pid, nullptr, WNOHANG | __WALL);
+		if (result == pid)
 		{
-			// Set supplementary groups first (needs EUID=root)
-			initgroups(pw_entry->pw_name, pw_entry->pw_gid);
-			// Set primary group GID
-			if (setgid(pw_entry->pw_gid) != 0)
-			{
-				vCritical() << "failed to set GID";
-			}
+			return true;
 		}
-		// Set UID last — after this the process has no more root privileges
-		if (setuid(m_sessionUserId) != 0)
+
+		// not our child (any more), e.g. reaped by QProcess already
+		if (result < 0 && errno != EINTR && QFileInfo::exists(QStringLiteral("/proc/%1").arg(pid)) == false)
 		{
-			vCritical() << "failed to set UID";
+			return true;
 		}
+
+		if (timer.elapsed() >= timeout)
+		{
+			return false;
+		}
+
+		QThread::msleep(ServerWaitSleepInterval);
 	}
 }
 
@@ -307,59 +331,75 @@ void LinuxServerProcess::sendIpcCredentials()
 
 bool LinuxServerProcess::hasDesktopPortalRegistry()
 {
-	const auto originalUserId = getuid();
-	if (seteuid(m_sessionUserId) != 0)
+	if (m_hasDesktopPortalRegistry.has_value())
 	{
-		vWarning() << "failed to impersonate session user - xdg-desktop-portal version detection likely will fail";
+		return *m_hasDesktopPortalRegistry;
 	}
-	const auto revertUserIdGuard = qScopeGuard([=]() {
-		if (seteuid(originalUserId) != 0)
+
+	// The session bus and the portal belong to the session user, who thus decides whether and when
+	// they answer. Therefore they are queried by a short-lived process of that user with a deadline
+	// instead of this process (xdg-desktop-portal >= 1.20 has the interface
+	// org.freedesktop.host.portal.Registry).
+	const auto fail = [this](const char* reason) {
+		vWarning() << "could not query xdg-desktop-portal of session" << m_sessionPath << "-" << reason;
+		// not asked forever, e.g. on every restart of a server which the user keeps killing
+		if (++m_portalProbeFailures >= MaximumPortalProbeFailures)
 		{
-			vWarning() << "failed to revert session user impersonation";
+			m_hasDesktopPortalRegistry = false;
 		}
-	});
-
-	// Connect to the user's session D-Bus via the known socket path to
-	// check for xdg-desktop-portal >= 1.20 (presence of the
-	// org.freedesktop.host.portal.Registry service). The system service
-	// runs as root and cannot rely on DBUS_SESSION_BUS_ADDRESS in its
-	// own environment, so we connect directly.
-	const auto busAddress = QStringLiteral("unix:path=/run/user/%1/bus").arg(m_sessionUserId);
-	const auto portalBusName = QStringLiteral("portal-check");
-
-	auto portalBus = QDBusConnection::connectToBus(busAddress, portalBusName);
-	if (portalBus.isConnected() == false)
-	{
-		vCritical() << "could not connect to session bus";
 		return false;
+	};
+
+	const auto busctl = QStandardPaths::findExecutable(QStringLiteral("busctl"), {QStringLiteral("/usr/bin"), QStringLiteral("/bin")});
+	if (busctl.isEmpty())
+	{
+		m_hasDesktopPortalRegistry = false;
+		return fail("busctl not available");
 	}
 
-	auto portalConnectionGuard = qScopeGuard([=]() { QDBusConnection::disconnectFromBus(portalBusName); });
-
-	QDBusInterface introspectIface(
-		QStringLiteral("org.freedesktop.portal.Desktop"),
-		QStringLiteral("/org/freedesktop/portal/desktop"),
-		QStringLiteral("org.freedesktop.DBus.Introspectable"),
-		portalBus);
-
-
-	if (!introspectIface.isValid())
+	const auto sessionUser = credentials(m_sessionUserId);
+	if (sessionUser.has_value() == false)
 	{
-		return false;
+		return fail("unknown user");
 	}
 
-	QDBusReply<QString> reply = introspectIface.call(QStringLiteral("Introspect"));
-	if (!reply.isValid())
+	QProcessEnvironment environment;
+	environment.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
+
+	LinuxUserProcess probe;
+	probe.setUser(*sessionUser);
+	probe.setProcessEnvironment(environment);
+	probe.setStandardInputFile(QProcess::nullDevice());
+	probe.setStandardErrorFile(QProcess::nullDevice());
+	probe.start(busctl, {
+							QStringLiteral("--address=unix:path=/run/user/%1/bus").arg(m_sessionUserId),
+							QStringLiteral("call"),
+							QStringLiteral("org.freedesktop.portal.Desktop"),
+							QStringLiteral("/org/freedesktop/portal/desktop"),
+							QStringLiteral("org.freedesktop.DBus.Introspectable"),
+							QStringLiteral("Introspect"),
+						});
+
+	if (probe.waitForFinished(PortalProbeTimeout) == false)
 	{
-		return false;
+		probe.kill();
+		probe.waitForFinished(PortalProbeTimeout);
+		return fail("no answer in time");
 	}
 
-	return reply.value().contains(QStringLiteral("org.freedesktop.host.portal.Registry"));
+	if (probe.exitStatus() != QProcess::NormalExit || probe.exitCode() != 0)
+	{
+		return fail("query failed");
+	}
+
+	m_hasDesktopPortalRegistry = probe.readAllStandardOutput().contains("org.freedesktop.host.portal.Registry");
+
+	return *m_hasDesktopPortalRegistry;
 }
 
 
 
-void LinuxServerProcess::startInSystemdScope(const QString& systemdRun)
+bool LinuxServerProcess::startInSystemdScope(const QString& systemdRun)
 {
 	// xdg-desktop-portal < 1.20 derives the app ID from the systemd unit of the caller. Instead of
 	// D-Bus activation (the server would not be our child and not get the IPC token via stdin)
@@ -371,7 +411,7 @@ void LinuxServerProcess::startInSystemdScope(const QString& systemdRun)
 	if (unitSuffix.has_value() == false)
 	{
 		vCritical() << "failed to generate systemd unit name";
-		return;
+		return false;
 	}
 
 	vDebug() << "xdg-desktop-portal < 1.20, launching server in systemd scope";
@@ -385,6 +425,8 @@ void LinuxServerProcess::startInSystemdScope(const QString& systemdRun)
 	const auto unitName = QStringLiteral("app-io.veyon.veyon\\x2dserver-s%1%2").arg(m_sessionId).arg(*unitSuffix);
 
 	QProcess::start(systemdRun, {QStringLiteral("--user"), QStringLiteral("--scope"), QStringLiteral("--collect"), QStringLiteral("--unit=%1").arg(unitName), QStringLiteral("--"), VeyonCore::paths().serverFilePath()});
+
+	return true;
 }
 
 

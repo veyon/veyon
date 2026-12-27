@@ -638,12 +638,27 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 	auto serverProcess = new LinuxServerProcess(serverEnvironment, sessionPath, sessionId,
 												serverUserId,
 												sessionType, m_dataManager, this);
-	serverProcess->start();
-
 	connect(serverProcess, &QProcess::stateChanged, this, [=, this]() { checkSessionState(sessionPath); });
 
 	m_serverProcesses[sessionPath] = serverProcess;
 	m_deferredServerSessions.removeAll(sessionPath);
+
+	if (serverProcess->start() == false)
+	{
+		retryServerStart(sessionPath);
+	}
+}
+
+
+
+void LinuxServiceCore::retryServerStart(const QString& sessionPath)
+{
+	// no state change will follow for a server which could not be started at all, so the regular
+	// supervision does not apply
+	vWarning() << "server for session" << sessionPath << "could not be started - retrying in"
+			   << ServerRestartInterval << "msecs";
+	stopServer(sessionPath);
+	deferServerStart(sessionPath, ServerRestartInterval);
 }
 
 
@@ -744,7 +759,12 @@ void LinuxServiceCore::checkSessionState(const QString& sessionPath)
 		const auto serverProcess = m_serverProcesses.value(sessionPath);
 		if (serverProcess && serverProcess->state() == QProcess::NotRunning)
 		{
-			QTimer::singleShot(ServerRestartInterval, serverProcess, [serverProcess]() { serverProcess->start(); });
+			QTimer::singleShot(ServerRestartInterval, serverProcess, [this, serverProcess, sessionPath]() {
+				if (serverProcess->start() == false)
+				{
+					retryServerStart(sessionPath);
+				}
+			});
 		}
 	}
 }

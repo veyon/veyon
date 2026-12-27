@@ -41,6 +41,7 @@ private:
 	void startServers();
 	void startServer(const QString& sessionPath);
 	void deferServerStart(const QString& sessionPath, int delay);
+	void retryServerStart(const QString& sessionPath);
 	void stopServer(const QString& sessionPath);
 	void stopAllServers();
 
