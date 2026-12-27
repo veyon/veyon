@@ -107,7 +107,8 @@ void ComputerSelectPanel::addLocation()
 void ComputerSelectPanel::removeLocation()
 {
 	auto model = m_computerManager.computerTreeModel();
-	const auto index = ui->treeView->selectionModel()->currentIndex();
+	// the tree view shows the computer tree model through a filter model
+	const auto index = m_filterProxyModel->mapToSource(ui->treeView->selectionModel()->currentIndex());
 
 	if (index.isValid() &&
 		model->data(index, DirectoryObjectModel::TypeRole).value<DirectoryObject::Type>() == DirectoryObject::Type::Location)

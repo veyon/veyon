@@ -481,10 +481,12 @@ if(WITH_TESTS)
 		MasterComputerManagerTest.cpp
 		${CMAKE_SOURCE_DIR}/master/src/CheckableItemProxyModel.cpp
 		${CMAKE_SOURCE_DIR}/master/src/ComputerManager.cpp
+		${CMAKE_SOURCE_DIR}/master/src/ComputerSelectPanel.cpp
 		${CMAKE_SOURCE_DIR}/master/src/DirectoryFilterProxyModel.cpp
 		${CMAKE_SOURCE_DIR}/master/src/DirectoryOverlayDataModel.cpp
 		${CMAKE_SOURCE_DIR}/master/src/DirectoryTreeModel.cpp
 		${CMAKE_SOURCE_DIR}/master/src/KExtraColumnsProxyModel.cpp
+		${CMAKE_SOURCE_DIR}/master/src/LocationDialog.cpp
 		${CMAKE_SOURCE_DIR}/master/src/UserConfiguration.cpp
 		)
 	set_default_target_properties(MasterComputerManagerTest)

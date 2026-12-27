@@ -4,9 +4,11 @@
 #include <QHostInfo>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QTreeView>
 #include <QtTest>
 
 #include "ComputerManager.h"
+#include "ComputerSelectPanel.h"
 #include "Configuration/JsonStore.h"
 #include "DirectoryBrokerClient.h"
 #include "DirectoryObjectModel.h"
@@ -419,6 +421,43 @@ private Q_SLOTS:
 		QVERIFY(modalDriver.isDone());
 		QVERIFY(message.contains(QLatin1String("location of this computer")));
 		QCOMPARE(computerManager.computerTreeModel()->rowCount(), 0);
+	}
+
+	// the Delete key in the tree of the panel, which shows the computers sorted
+	void removeLocationInPanel()
+	{
+		VeyonCore::config().setShowCurrentLocationOnly(true);
+
+		ImmediateDirectory directory(true);
+		ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+		computerManager.addLocation(DelayedBrokerClient::location(0).name());
+		computerManager.addLocation(DelayedBrokerClient::location(2).name());
+		const auto model = computerManager.computerTreeModel();
+		QCOMPARE(rows(model).size(), 3);
+
+		ComputerSelectPanel panel(computerManager);
+		const auto treeView = panel.findChild<QTreeView*>();
+		QVERIFY(treeView);
+		// not the order of the directory
+		treeView->sortByColumn(0, Qt::DescendingOrder);
+		const auto viewModel = treeView->model();
+		QCOMPARE(rows(viewModel), (QStringList{QStringLiteral("Room 2"), QStringLiteral("Room 1"), QStringLiteral("Room 0")}));
+
+		// a computer is not a location
+		treeView->expandAll();
+		treeView->setCurrentIndex(viewModel->index(0, 0, viewModel->index(0, 0)));
+		QTest::keyClick(treeView, Qt::Key_Delete);
+		QCOMPARE(rows(model).size(), 3);
+
+		// the location of the computer itself stays
+		treeView->setCurrentIndex(viewModel->index(1, 0));
+		QTest::keyClick(treeView, Qt::Key_Delete);
+		QCOMPARE(rows(model).size(), 3);
+
+		// the selected location is removed, not the one at its position in the directory
+		treeView->setCurrentIndex(viewModel->index(0, 0));
+		QTest::keyClick(treeView, Qt::Key_Delete);
+		QCOMPARE(rows(model), (QStringList{QStringLiteral("Room 0"), QStringLiteral("Room 1")}));
 	}
 
 	// the selection of the last session is restored for objects which arrive later
