@@ -6,6 +6,10 @@
 #include <userenv.h>
 #include <tlhelp32.h>
 
+#include <algorithm>
+#include <array>
+#include <vector>
+
 #include "WindowsProcesses.h"
 #include "WindowsSecurity.h"
 #include "WindowsStrings.h"
@@ -68,8 +72,10 @@ SmartHandle WindowsProcesses::runProgramInSession(const QString& program,
 		desktopWide = WindowsStrings::toWCharArray(QStringLiteral("Winsta0\\Default"));
 	}
 
-	STARTUPINFO si{};
-	si.cb = sizeof(STARTUPINFO);
+	STARTUPINFOEX startupInfo{};
+	auto& si = startupInfo.StartupInfo;
+	si.cb = sizeof(si);
+	DWORD creationFlags = CREATE_UNICODE_ENVIRONMENT | NORMAL_PRIORITY_CLASS;
 	si.lpDesktop = desktopWide.get();
 
 	const SmartWCharPtr fullEnvironment{appendToEnvironmentBlock(reinterpret_cast<const wchar_t*>(userEnvironment.get()), extraEnvironment)};
@@ -85,6 +91,15 @@ SmartHandle WindowsProcesses::runProgramInSession(const QString& program,
 
 	SmartFileHandle stdinRead;
 	SmartFileHandle stdinWrite;
+
+	std::vector<std::byte> attributeListBuffer;
+	std::array<HANDLE, 1> inheritedHandles{};
+	const auto attributeListGuard = qScopeGuard([&startupInfo]() {
+		if (startupInfo.lpAttributeList)
+		{
+			DeleteProcThreadAttributeList(startupInfo.lpAttributeList);
+		}
+	});
 
 	if (stdInData.isEmpty() == false)
 	{
@@ -106,8 +121,32 @@ SmartHandle WindowsProcesses::runProgramInSession(const QString& program,
 
 		si.dwFlags |= STARTF_USESTDHANDLES;
 		si.hStdInput = stdinRead.get();
-		si.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-		si.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+
+		// the read end of the pipe is the only handle the new process inherits: other inheritable
+		// handles of this process (e.g. sockets) must not end up in a process of the session user
+		SIZE_T attributeListSize = 0;
+		InitializeProcThreadAttributeList(nullptr, 1, 0, &attributeListSize);
+		attributeListBuffer.resize(attributeListSize);
+		const auto attributeList = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attributeListBuffer.data());
+		if (attributeListSize == 0 ||
+			InitializeProcThreadAttributeList(attributeList, 1, 0, &attributeListSize) == false)
+		{
+			vCritical() << "InitializeProcThreadAttributeList()" << GetLastError();
+			return {};
+		}
+
+		startupInfo.lpAttributeList = attributeList;
+		inheritedHandles[0] = stdinRead.get();
+
+		if (UpdateProcThreadAttribute(attributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inheritedHandles.data(),
+									  inheritedHandles.size() * sizeof(HANDLE), nullptr, nullptr) == false)
+		{
+			vCritical() << "UpdateProcThreadAttribute()" << GetLastError();
+			return {};
+		}
+
+		si.cb = sizeof(startupInfo);
+		creationFlags |= EXTENDED_STARTUPINFO_PRESENT;
 	}
 
 	const auto commandLine = WindowsStrings::toWCharArray(QStringLiteral("\"%1\" %2").arg(program, parameters.join(QLatin1Char(' '))));
@@ -120,10 +159,10 @@ SmartHandle WindowsProcesses::runProgramInSession(const QString& program,
 			nullptr,														 // pointer to process SECURITY_ATTRIBUTES
 			nullptr,														 // pointer to thread SECURITY_ATTRIBUTES
 			stdInData.isEmpty() == false,									 // handles are inheritable when we need to pass data via stdin
-			CREATE_UNICODE_ENVIRONMENT | NORMAL_PRIORITY_CLASS,				 // creation flags
+			creationFlags,													 // creation flags
 			fullEnvironment ? fullEnvironment.get() : userEnvironment.get(), // pointer to new environment block
 			profileDir.get(),												 // name of current directory
-			&si,															 // pointer to STARTUPINFO structure
+			&si,															 // pointer to STARTUPINFO(EX) structure
 			&pi																 // receives information about new process
 			) == false)
 	{
