@@ -10,6 +10,8 @@
 #include "LockingPointer.h"
 #include "WebApiConnection.h"
 
+#include <limits>
+
 #define waDebug() \
 	if (VeyonCore::isDebugging() == false) \
 		; \
@@ -167,6 +169,7 @@ private:
 	static constexpr auto MillisecondsPerSecond = 1000;
 	static constexpr auto MillisecondsPerHour = MillisecondsPerSecond * 60 * 60;
 	static constexpr auto StatisticsUpdateIntervalSeconds = 10;
+	static constexpr int MaximumConnectionLifetimeHours = std::numeric_limits<int>::max() / MillisecondsPerHour;
 
 	static QString k2s(Key key)
 	{
