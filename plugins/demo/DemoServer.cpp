@@ -61,7 +61,10 @@ DemoServer::DemoServer(const VncServerEndpoint& vncServerEndpoint, const Passwor
 
 	connect(&m_framebufferUpdateTimer, &QTimer::timeout, this, &DemoServer::requestFramebufferUpdate);
 
-	connect(m_server, &QTcpServer::newConnection, this, &DemoServer::acceptConnections);
+	// Queued: the signal for a TLS client is emitted while its socket still completes the handshake
+	// further up the call stack. The socket is moved to the thread of its connection, so it must not be
+	// handed over before this thread is done with it.
+	connect(m_server, &QTcpServer::newConnection, this, &DemoServer::acceptConnections, Qt::QueuedConnection);
 
 	if (m_server->listen(QHostAddress::Any, static_cast<quint16>(demoServerPort)) == false)
 	{
