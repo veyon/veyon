@@ -2107,7 +2107,8 @@ private Q_SLOTS:
 		const auto client = std::make_shared<TestBrokerClient>(service.get());
 
 		RemoteObjectDirectory directory(client, nullptr);
-		directory.setFetchRetryDelay(100);
+		// long enough to check the state before the objects are requested again, also on a busy machine
+		directory.setFetchRetryDelay(500);
 		directory.update();
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 5; }, 2000));
 		const auto location = [&directory](int index) { return directory.objects(directory.rootObject()).at(index); };
@@ -2143,6 +2144,8 @@ private Q_SLOTS:
 			QCOMPARE(client->sentRequestCount, requests + 2);
 			++locationIndex;
 		}
+
+		directory.setFetchRetryDelay(100);
 
 		// busy for long: given up (after 100 + 200 + 400 + 800 + 1600 ms), the next update requests the objects again
 		errorCode = Error::Timeout;
