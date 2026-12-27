@@ -600,6 +600,14 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 		return renewDenied(serial, QStringLiteral("the new key belongs to another request"), sourceText, RenewDenial::AfterProof);
 	}
 
+	// the directory can't tell right now whether the address is still the host's: postponed like an
+	// enrollment, the certificate must not lose its IP SAN for its whole next validity period
+	const auto directoryUnavailable = [&]() {
+		vWarning() << "pki: renewal of serial" << serial << "from" << sourceText << "postponed: directory unavailable";
+		return error(Protocol::ErrorCode::RateLimited, QStringLiteral("directory unavailable, retry later"),
+					 DirectoryRetrySeconds);
+	};
+
 	// not earlier than the client would renew: a holder of the key must not be able to fill the
 	// issue log with renewals (each entry stays until notAfter plus the retention time)
 	const auto earliestTime = renewalEarliestTime(*certificate);
@@ -646,7 +654,12 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 
 		// no stale addresses: IP SAN only if the directory has this address for the host now
 		QList<QHostAddress> currentAddresses;
-		if (PkiNameBinding::isStaticAddress(m_resolver, dnsNames, sourceAddress, m_settings.nameBinding).value_or(false))
+		const auto isStatic = PkiNameBinding::isStaticAddress(m_resolver, dnsNames, sourceAddress, m_settings.nameBinding);
+		if (isStatic.has_value() == false)
+		{
+			return directoryUnavailable();
+		}
+		if (*isStatic)
 		{
 			currentAddresses.append(sourceAddress);
 		}
@@ -720,9 +733,19 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 
 	// 5. IP SAN only if the directory has this address for the host now (check 3a)
 	QList<QHostAddress> ipAddresses;
-	if (PkiNameBinding::isStaticAddress(m_resolver, dnsNames, sourceAddress, m_settings.nameBinding).value_or(false))
+	const auto isStatic = PkiNameBinding::isStaticAddress(m_resolver, dnsNames, sourceAddress, m_settings.nameBinding);
+	if (isStatic.has_value() == false)
+	{
+		return directoryUnavailable();
+	}
+	if (*isStatic)
 	{
 		ipAddresses.append(sourceAddress);
+	}
+	if (dnsNames.isEmpty() && ipAddresses.isEmpty())
+	{
+		// an IP-only certificate whose address is not static any more
+		return renewDenied(serial, QStringLiteral("no current name for the certificate"), sourceText, RenewDenial::AfterProof);
 	}
 
 	// 6. issue

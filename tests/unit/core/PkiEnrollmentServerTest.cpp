@@ -1910,6 +1910,68 @@ private Q_SLOTS:
 		QCOMPARE(pki.keyTheftAlarms()->size(), 0);
 	}
 
+	void renewDirectoryUnavailable()
+	{
+		// postponed like an enrollment: the renewed certificate must not lose its IP SAN
+		setupCa();
+		addKnownHost();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")}, {address("10.0.0.5")});
+		m_now = dueTime(current->certificate);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		const auto next = newKey();
+		const auto source = address("10.0.0.5");
+
+		m_resolver.directoryAvailable = false;
+		const auto postponed = handler.renew(renewBody(nonce(handler, source), current->certificate, *currentKey, next.csr), source);
+		QCOMPARE(postponed.status, 429);
+		QCOMPARE(postponed.retryAfter, PkiEnrollmentHandler::DirectoryRetrySeconds);
+		QCOMPARE(pki.issueLog()->entries().size(), 1);
+
+		m_resolver.directoryAvailable = true;
+		const auto renewed = issuance(
+			handler.renew(renewBody(nonce(handler, source), current->certificate, *currentKey, next.csr), source),
+			Protocol::Endpoint::Renew);
+		QCOMPARE(renewed->state, Protocol::State::Issued);
+		QCOMPARE(Certificate::chainFromPem(renewed->certificateChain)->constFirst().ipAddresses(),
+				 QList<QHostAddress>{source});
+	}
+
+	void renewAddressOnlyCertificate()
+	{
+		// a certificate with an IP SAN only (directory entry without usable name)
+		setupCa();
+		m_resolver.addHost(QStringLiteral("Room 1 / PC 5"), QStringLiteral("10.0.0.5"));
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {}, {address("10.0.0.5")});
+		QVERIFY(current.has_value());
+		m_now = dueTime(current->certificate);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		const auto source = address("10.0.0.5");
+		const auto attempt = [&]() {
+			return handler.renew(renewBody(nonce(handler, source), current->certificate, *currentKey, newKey().csr), source);
+		};
+
+		// no verdict while the directory can't be asked
+		m_resolver.directoryAvailable = false;
+		QCOMPARE(attempt().status, 429);
+		m_resolver.directoryAvailable = true;
+
+		// the address is not the host's any more: nothing is left to certify
+		const auto objects = m_resolver.objects;
+		m_resolver.objects.clear();
+		QCOMPARE(issuance(attempt(), Protocol::Endpoint::Renew)->state, Protocol::State::Denied);
+		QCOMPARE(pki.issueLog()->entries().size(), 1);
+
+		m_resolver.objects = objects;
+		const auto renewed = issuance(attempt(), Protocol::Endpoint::Renew);
+		QCOMPARE(renewed->state, Protocol::State::Issued);
+		QCOMPARE(Certificate::chainFromPem(renewed->certificateChain)->constFirst().ipAddresses(),
+				 QList<QHostAddress>{source});
+	}
+
 	void enrollIssuingUnavailable()
 	{
 		// the CA can't issue right now: no pending request that would stick to the key, the client
