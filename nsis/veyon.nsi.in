@@ -200,7 +200,8 @@ Section "Veyon Service" SEC_SERVICE
 SectionIn RO
 ${INSTALL_TYPE}
 ClearErrors
-ExecWait '"$INSTDIR\veyon-wcli.exe" service unregister'
+StrCpy $0 1
+ExecWait '"$INSTDIR\veyon-wcli.exe" service unregister' $0
 ${If} $0 != 0
   ExecWait '"$INSTDIR\veyon-ctl.exe" service unregister'
 ${EndIf}
