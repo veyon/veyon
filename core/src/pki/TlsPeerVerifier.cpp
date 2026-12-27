@@ -207,7 +207,10 @@ TlsPeerVerifier::Result TlsPeerVerifier::verify(const QList<QSslCertificate>& pe
 				{
 					// a host pin ignores the validity, but not the revocation of a certificate issued by
 					// a CA (a pin collected before the host got it, 05-tls.md §5.1); bare pins (demo,
-					// loopback) are taken from the server's current key
+					// loopback) are taken from the server's current key. This only stops a host that
+					// still presents its revoked certificate: a pin vouches for the key, so whoever
+					// holds the key passes with a self-signed certificate for it. A pinned key is
+					// revoked by removing its pin (revoking names the pins of the host for that).
 					if (applicablePinHosts.at(index).isEmpty() == false && leaf->isSelfSigned() == false &&
 						m_policy.revokedSerials.contains(TlsClientPolicy::normalizedSerialNumber(leaf->serialNumberHex())))
 					{
