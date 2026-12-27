@@ -331,7 +331,7 @@ private:
 	QString m_host;
 	int m_port;
 	int m_defaultPort{-1};
-	bool m_useRemoteCursor{false};
+	std::atomic_bool m_useRemoteCursor{false};
 	QString m_directoryHostName;
 	bool m_addressIsAuthoritative{true};
 	std::optional<TlsClientPolicy> m_tlsClientPolicy;

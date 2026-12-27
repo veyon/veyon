@@ -380,6 +380,7 @@ void VncConnection::applyQualityChange()
 	{
 		setControlFlag(ControlFlag::UpdateQuality, false);
 		updateEncodingSettingsFromQuality();
+		m_client->appData.useRemoteCursor = m_useRemoteCursor ? TRUE : FALSE;
 		SetFormatAndEncodings(m_client);
 	}
 }
@@ -390,12 +391,10 @@ void VncConnection::setUseRemoteCursor(bool enabled)
 {
 	m_useRemoteCursor = enabled;
 
-	if (m_client)
-	{
-		m_client->appData.useRemoteCursor = enabled ? TRUE : FALSE;
-
-		enqueueEvent(new VncUpdateFormatAndEncodingsEvent);
-	}
+	// applied by the connection thread together with the other encoding settings, as m_client
+	// belongs to it (see setQuality())
+	setControlFlag(ControlFlag::UpdateQuality, true);
+	m_updateIntervalSleeper.wakeAll();
 }
 
 
