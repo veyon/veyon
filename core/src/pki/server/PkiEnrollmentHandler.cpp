@@ -203,7 +203,14 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 		return *answer;
 	}
 
-	if (state->policy == PkiState::Policy::Closed || m_authority.isEnrollmentWindowOpen() == false)
+	// a state that can't be read right now says nothing about the window: no "closed" (the client
+	// backs off for up to an hour then)
+	const auto windowOpen = state->policy == PkiState::Policy::Closed ? std::optional<bool>(false) : m_authority.checkEnrollmentWindow();
+	if (windowOpen.has_value() == false)
+	{
+		return internalError(m_authority.lastError());
+	}
+	if (*windowOpen == false)
 	{
 		vInfo() << "pki: enrollment from" << sourceText << "refused: enrollment closed (jti" << claims->jti << ")";
 		return error(Protocol::ErrorCode::EnrollmentClosed, QStringLiteral("enrollment closed"));
@@ -273,6 +280,8 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 	record.createdAt = now();
 	record.stateChangedAt = record.createdAt;
 
+	// the CA couldn't issue for a reason that says nothing about the request (lock, storage, clock)
+	QString issueUnavailableReason;
 	const auto issue = [&](IssueKind kind, const QString& approver) {
 		PkiAuthority::IssueRequest issueRequest;
 		issueRequest.kind = kind;
@@ -288,6 +297,10 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 		{
 			// e.g. the names or the key were taken meanwhile: never issue silently, ask the admin
 			vWarning() << "pki: issuing for" << dnsNames << "failed:" << m_authority.lastError();
+			if (m_authority.lastFailureKind() == PkiAuthority::FailureKind::Unavailable)
+			{
+				issueUnavailableReason = m_authority.lastError();
+			}
 		}
 		return result;
 	};
@@ -360,6 +373,13 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::enroll(const QByteArray& bo
 		auto issued = issuance(response, Endpoint::Enroll);
 		issued.authSucceeded = true;
 		return issued;
+	}
+
+	if (issueUnavailableReason.isEmpty() == false)
+	{
+		// no pending request for the admin (it would stick to the key): the client repeats the request
+		uncountEnrollment(keys);
+		return internalError(issueUnavailableReason);
 	}
 
 	record.state = PkiRequest::State::Pending;
@@ -509,8 +529,13 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 	{
 		return renewDenied(serial, QStringLiteral("not issued by this CA"), sourceText, RenewDenial::ProofFailed);
 	}
-	if (currentTime < certificate->notBefore().toSecsSinceEpoch() - RenewalNotBeforeToleranceSeconds ||
-		currentTime > certificate->notAfter().toSecsSinceEpoch() + RenewalGraceSeconds)
+	if (currentTime < certificate->notBefore().toSecsSinceEpoch() - RenewalNotBeforeToleranceSeconds)
+	{
+		// this CA issued the certificate, so the clock of this host is behind now: no verdict on the
+		// certificate (a denied renewal makes the client give up renewing it)
+		return internalError(QStringLiteral("the clock of this computer is earlier than the validity of serial %1 - check the clock").arg(serial));
+	}
+	if (currentTime > certificate->notAfter().toSecsSinceEpoch() + RenewalGraceSeconds)
 	{
 		return renewDenied(serial, QStringLiteral("outside the validity period and grace time"), sourceText, RenewDenial::Unverified);
 	}
@@ -713,7 +738,8 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 	issueRequest.validityDays = m_settings.validityDays;
 
 	auto result = m_authority.issue(issueRequest);
-	if (result.has_value() == false && ipAddresses.isEmpty() == false)
+	if (result.has_value() == false && m_authority.lastFailureKind() == PkiAuthority::FailureKind::Refused &&
+		ipAddresses.isEmpty() == false && dnsNames.isEmpty() == false)
 	{
 		// the address may still be in a valid certificate of another host (WP11c F9): renew without it
 		vInfo() << "pki: renewal of serial" << serial << "with IP SAN failed (" << m_authority.lastError()
@@ -723,7 +749,14 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 	}
 	if (result.has_value() == false)
 	{
-		return renewDenied(serial, m_authority.lastError(), sourceText, RenewDenial::AfterProof);
+		// only a conflict with the issue log is a verdict on this renewal; a CA that can't issue right
+		// now (lock, storage, full issue log, clock, CA certificate) must not make the client give up
+		// renewing this certificate: it retries after an internal error
+		if (m_authority.lastFailureKind() == PkiAuthority::FailureKind::Refused)
+		{
+			return renewDenied(serial, m_authority.lastError(), sourceText, RenewDenial::AfterProof);
+		}
+		return internalError(QStringLiteral("renewal of serial %1 failed: %2").arg(serial, m_authority.lastError()));
 	}
 
 	PkiRequest record;

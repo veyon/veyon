@@ -1860,6 +1860,93 @@ private Q_SLOTS:
 		QCOMPARE(pki.issueLog()->entries().size(), 1);
 	}
 
+	// a CA host that can't issue right now gives no verdict on the renewal: the client retries after
+	// an internal error, but gives up renewing the certificate after two denials
+	void renewInternalFailureIsNoDenial()
+	{
+		setupCa(PkiState::Policy::Closed, false);
+		addKnownHost();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")}, {address("10.0.0.5")});
+		QVERIFY(current.has_value());
+		const auto issuedAt = m_now;
+		m_now = dueTime(current->certificate);
+
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		const auto next = newKey();
+		const auto source = address("10.0.0.5");
+		const auto attempt = [&]() {
+			return handler.renew(renewBody(nonce(handler, source), current->certificate, *currentKey, next.csr), source);
+		};
+
+		// the issue log can't be written (e.g. disk full)
+		m_storage.m_failWritesOf = QStringList{QLatin1String(PkiAuthority::IssueLogSecret)};
+		auto response = attempt();
+		QCOMPARE(response.status, 500);
+		QVERIFY(response.authFailed == false);
+		m_storage.m_failWritesOf.clear();
+
+		// the PKI state is locked by another process for too long
+		{
+			const auto lock = SecretStore::lockScope(QLatin1String(PkiAuthority::Scope));
+			QVERIFY(lock != nullptr);
+			QCOMPARE(attempt().status, 500);
+		}
+
+		// the clock of the CA host is behind the certificate it issued (e.g. before the time sync)
+		const auto dueNow = m_now;
+		m_now = issuedAt.addSecs(-Day);
+		QCOMPARE(attempt().status, 500);
+		m_now = dueNow;
+
+		// nothing was issued, and the same request succeeds once the cause is gone, with its IP SAN
+		QCOMPARE(pki.issueLog()->entries().size(), 1);
+		const auto renewed = issuance(attempt(), Protocol::Endpoint::Renew);
+		QVERIFY(renewed.has_value());
+		QCOMPARE(renewed->state, Protocol::State::Issued);
+		QCOMPARE(Certificate::chainFromPem(renewed->certificateChain)->constFirst().ipAddresses(),
+				 QList<QHostAddress>{source});
+		QCOMPARE(pki.keyTheftAlarms()->size(), 0);
+	}
+
+	void enrollIssuingUnavailable()
+	{
+		// the CA can't issue right now: no pending request that would stick to the key, the client
+		// repeats the request
+		setupCa(PkiState::Policy::Auto);
+		addKnownHost();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		const auto body = enrollBody(token(), QStringLiteral("pc01"), newKey().csr);
+
+		m_storage.m_failWritesOf = QStringList{QLatin1String(PkiAuthority::IssueLogSecret)};
+		QCOMPARE(handler.enroll(body, address("10.0.0.5")).status, 500);
+		QVERIFY(store()->requests().isEmpty());
+		m_storage.m_failWritesOf.clear();
+
+		QCOMPARE(issuance(handler.enroll(body, address("10.0.0.5")), Protocol::Endpoint::Enroll)->state, Protocol::State::Issued);
+	}
+
+	void enrollWindowStateUnavailable()
+	{
+		// a PKI state that can't be locked says nothing about the window: no "enrollment closed"
+		setupCa(PkiState::Policy::Auto);
+		addKnownHost();
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		const auto body = enrollBody(token(), QStringLiteral("pc01"), newKey().csr);
+		{
+			const auto lock = SecretStore::lockScope(QLatin1String(PkiAuthority::Scope));
+			QVERIFY(lock != nullptr);
+			QVERIFY(pki.checkEnrollmentWindow().has_value() == false);
+			QVERIFY(pki.isEnrollmentWindowOpen() == false);
+			QCOMPARE(handler.enroll(body, address("10.0.0.5")).status, 500);
+		}
+		QCOMPARE(pki.checkEnrollmentWindow(), std::optional<bool>(true));
+		QCOMPARE(issuance(handler.enroll(body, address("10.0.0.5")), Protocol::Endpoint::Enroll)->state, Protocol::State::Issued);
+	}
+
 	void acceptClock()
 	{
 		// one certificate issued while the clock of the CA host was ahead keeps the window closed

@@ -337,13 +337,14 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 	const auto lock = SecretStore::lockScope(QLatin1String(Scope));
 	if (lock == nullptr)
 	{
-		return fail(QStringLiteral("can't lock the PKI state"));
+		return fail(QStringLiteral("can't lock the PKI state"), FailureKind::Unavailable);
 	}
 
 	auto ca = loadCa();
 	auto log = loadIssueLog();
 	if (ca.has_value() == false || log.has_value() == false)
 	{
+		m_lastFailureKind = FailureKind::Unavailable;
 		return std::nullopt;
 	}
 
@@ -352,12 +353,12 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 
 	if (ca->certificate.isValidAt(currentTime) == false)
 	{
-		return fail(QStringLiteral("the CA certificate is not valid now"));
+		return fail(QStringLiteral("the CA certificate is not valid now"), FailureKind::Unavailable);
 	}
 
 	if (subjectKey == ca->key.publicKey())
 	{
-		return fail(QStringLiteral("refusing to issue a certificate for the CA key"));
+		return fail(QStringLiteral("refusing to issue a certificate for the CA key"), FailureKind::Refused);
 	}
 
 	// entries due for removal no longer block names or keys
@@ -374,7 +375,8 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 			(request.kind != IssueKind::Local || entry.nameSource != PkiIssueLogEntry::NameSource::Local ||
 			 entry.state == PkiIssueLogEntry::State::Revoked))
 		{
-			return fail(QStringLiteral("the key has been certified already (serial %1)").arg(entry.serial));
+			return fail(QStringLiteral("the key has been certified already (serial %1)").arg(entry.serial),
+						FailureKind::Refused);
 		}
 	}
 
@@ -386,7 +388,8 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 		if (renewedEntry == nullptr || renewedEntry->state != PkiIssueLogEntry::State::Issued || renewedEntry->issuer != issuer ||
 			log->latestEntryForNames(renewedEntry->dnsNames, renewedEntry->ipAddresses) != renewedEntry)
 		{
-			return fail(QStringLiteral("serial %1 is not the current certificate of its names").arg(renewedSerial));
+			return fail(QStringLiteral("serial %1 is not the current certificate of its names").arg(renewedSerial),
+						FailureKind::Refused);
 		}
 		// DNS names are copied from the renewed certificate (06-pki.md §9 step 5)
 		auto sortedNames = dnsNames;
@@ -395,11 +398,11 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 		sortedRenewedNames.sort();
 		if (sortedNames != sortedRenewedNames || renewedEntry->sharesNameWith(dnsNames, ipAddressNames) == false)
 		{
-			return fail(QStringLiteral("the names differ from the renewed certificate"));
+			return fail(QStringLiteral("the names differ from the renewed certificate"), FailureKind::Refused);
 		}
 		if (renewedEntry->spki == subjectSpki)
 		{
-			return fail(QStringLiteral("the renewal doesn't change the key"));
+			return fail(QStringLiteral("the renewal doesn't change the key"), FailureKind::Refused);
 		}
 	}
 
@@ -408,7 +411,7 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 		const auto conflict = nameConflict(*log, dnsNames, ipAddressNames, currentSeconds, request.kind, renewedEntry);
 		if (conflict.isEmpty() == false)
 		{
-			return fail(conflict);
+			return fail(conflict, FailureKind::Refused);
 		}
 	}
 
@@ -439,7 +442,7 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 	}
 	if (validityDays < 1)
 	{
-		return fail(QStringLiteral("the CA certificate expires too soon"));
+		return fail(QStringLiteral("the CA certificate expires too soon"), FailureKind::Unavailable);
 	}
 
 	CertificateAuthority::IssuanceProfile profile;
@@ -460,7 +463,7 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 #endif
 		if (candidate.has_value() == false)
 		{
-			return fail(QStringLiteral("issuing failed: %1").arg(Veyon::Crypto::lastError()));
+			return fail(QStringLiteral("issuing failed: %1").arg(Veyon::Crypto::lastError()), FailureKind::Unavailable);
 		}
 
 		serial = PkiIssueLog::normalizedSerial(candidate->serialNumberHex());
@@ -476,7 +479,7 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 
 	if (certificate.has_value() == false)
 	{
-		return fail(QStringLiteral("no unique serial number"));
+		return fail(QStringLiteral("no unique serial number"), FailureKind::Unavailable);
 	}
 	if (certificate->publicKey() != subjectKey || certificate->isSignedBy(ca->certificate.publicKey()) == false)
 	{
@@ -530,12 +533,13 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 
 	if (log->append(entry) == false)
 	{
-		return fail(QStringLiteral("the issue log is full"));
+		return fail(QStringLiteral("the issue log is full"), FailureKind::Unavailable);
 	}
 
 	// the certificate is only handed out once it is recorded
 	if (writeIssueLog(*log) == false)
 	{
+		m_lastFailureKind = FailureKind::Unavailable;
 		return std::nullopt;
 	}
 
@@ -1091,20 +1095,19 @@ bool PkiAuthority::acceptClock()
 
 
 
-bool PkiAuthority::isEnrollmentWindowOpen()
+std::optional<bool> PkiAuthority::checkEnrollmentWindow()
 {
 	const auto lock = SecretStore::lockScope(QLatin1String(Scope));
 	if (lock == nullptr)
 	{
-		fail(QStringLiteral("can't lock the PKI state"));
-		return false;
+		return fail(QStringLiteral("can't lock the PKI state"));
 	}
 
 	const auto state = loadState();
 	const auto log = loadIssueLog();
 	if (state.has_value() == false || log.has_value() == false)
 	{
-		return false;
+		return std::nullopt;
 	}
 
 	const auto currentSeconds = now().toSecsSinceEpoch();
@@ -1126,7 +1129,7 @@ bool PkiAuthority::isEnrollmentWindowOpen()
 		closedState.openUntil = 0;
 		if (writeState(closedState) == false)
 		{
-			return false;
+			return std::nullopt;
 		}
 		vInfo() << "pki: enrollment window expired";
 		return false;
@@ -1733,9 +1736,10 @@ QDateTime PkiAuthority::now() const
 
 
 
-std::nullopt_t PkiAuthority::fail(const QString& error)
+std::nullopt_t PkiAuthority::fail(const QString& error, FailureKind kind)
 {
 	m_lastError = error;
+	m_lastFailureKind = kind;
 	vWarning() << "pki:" << qUtf8Printable(error);
 	return std::nullopt;
 }

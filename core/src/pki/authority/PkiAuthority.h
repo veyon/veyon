@@ -114,6 +114,18 @@ public:
 		int validityDays = DefaultValidityDays;
 	};
 
+	// what a failed issue() says about its request (lastFailureKind())
+	enum class FailureKind {
+		// nothing in particular (also the kind of failures of all other calls)
+		Other,
+		// nothing: the CA can't issue right now (lock, storage, clock, CA certificate, full issue
+		// log); the same request may succeed later
+		Unavailable,
+		// the request conflicts with the issue log (key certified already, names taken, renewed
+		// serial not current): repeating it doesn't help
+		Refused,
+	};
+
 	// 06-pki.md §8 for an enrollment request with the given names (WP11c F5): New iff
 	// issue(IssueKind::New) would accept the names now (the same rule), otherwise Replace with the
 	// serials of the names that are not revoked yet
@@ -259,8 +271,13 @@ public:
 	// entry issued later than them counts again. Nothing changes if the clock is not rolled back.
 	[[nodiscard]] bool acceptClock();
 	// 06-pki.md §3/§5: window open and no clock rollback; an expired window is persisted as 0;
-	// false (fail closed) on errors
-	[[nodiscard]] bool isEnrollmentWindowOpen();
+	// std::nullopt if the state can't be locked, read or written (no statement about the window)
+	[[nodiscard]] std::optional<bool> checkEnrollmentWindow();
+	// checkEnrollmentWindow(), false (fail closed) on errors
+	[[nodiscard]] bool isEnrollmentWindowOpen()
+	{
+		return checkEnrollmentWindow().value_or(false);
+	}
 	// 06-pki.md §3 retention; returns the number of removed entries
 	[[nodiscard]] std::optional<int> applyRetention();
 
@@ -285,6 +302,12 @@ public:
 	const QString& lastError() const
 	{
 		return m_lastError;
+	}
+
+	// of the last failed call
+	FailureKind lastFailureKind() const
+	{
+		return m_lastFailureKind;
 	}
 
 #if defined(VEYON_WITH_TESTS)
@@ -313,7 +336,7 @@ private:
 	};
 
 	QDateTime now() const;
-	std::nullopt_t fail(const QString& error);
+	std::nullopt_t fail(const QString& error, FailureKind kind = FailureKind::Other);
 	static bool isClockRolledBack(const PkiIssueLog& log, const PkiState& state, qint64 currentSeconds);
 
 	std::optional<CaMaterial> loadCa();
@@ -337,6 +360,7 @@ private:
 
 	Clock m_clock;
 	QString m_lastError;
+	FailureKind m_lastFailureKind = FailureKind::Other;
 
 #if defined(VEYON_WITH_TESTS)
 	CertificateIssuer m_certificateIssuer{};
