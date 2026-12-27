@@ -57,4 +57,6 @@ public:
 private:
 	const Feature m_screenshotFeature;
 	const FeatureList m_features;
+	// by the last controlFeature()
+	int m_screenshotsTaken = 0;
 };

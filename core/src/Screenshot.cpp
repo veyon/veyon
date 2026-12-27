@@ -32,8 +32,16 @@ Screenshot::Screenshot(const QString& fileName, QObject* parent) :
 
 
 
-void Screenshot::take(const ComputerController::Pointer& computerController)
+bool Screenshot::take(const ComputerController::Pointer& computerController)
 {
+	// nothing to save for a computer which is not connected (no empty file either)
+	const auto framebuffer = computerController->framebuffer();
+	if (framebuffer.isNull())
+	{
+		vWarning() << "no screen content of" << computerController->computer().hostName() << "available";
+		return false;
+	}
+
 	auto userLogin = computerController->userLoginName();
 	if (userLogin.isEmpty())
 	{
@@ -51,7 +59,7 @@ void Screenshot::take(const ComputerController::Pointer& computerController)
 			QMessageBox::critical(nullptr, tr("Screenshot"), msg);
 		}
 
-		return;
+		return false;
 	}
 
 	// construct filename
@@ -70,7 +78,7 @@ void Screenshot::take(const ComputerController::Pointer& computerController)
 			QMessageBox::critical(nullptr, tr("Screenshot"), msg);
 		}
 
-		return;
+		return false;
 	}
 
 	// construct caption
@@ -86,7 +94,7 @@ void Screenshot::take(const ComputerController::Pointer& computerController)
 
 	const auto caption = QStringLiteral("%1@%2 %3 %4").arg(user, host, date, time);
 
-	m_image = computerController->framebuffer();
+	m_image = framebuffer;
 
 	QPixmap icon(QStringLiteral(":/core/icon16.png"));
 
@@ -121,9 +129,11 @@ void Screenshot::take(const ComputerController::Pointer& computerController)
 	m_image.setText(metaDataKey(MetaData::Date), date);
 	m_image.setText(metaDataKey(MetaData::Time), time);
 
-	m_image.save(&outputFile, "PNG", 50);
+	const auto saved = m_image.save(&outputFile, "PNG", 50);
 
 	Q_EMIT VeyonCore::paths().screenshotDirectoryModified();
+
+	return saved;
 }
 
 

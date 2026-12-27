@@ -25,7 +25,8 @@ public:
 
 	explicit Screenshot(const QString& fileName = {}, QObject* parent = nullptr);
 
-	void take(const ComputerController::Pointer& computerController);
+	// false if no screenshot has been saved, e.g. for a computer which is not connected
+	bool take(const ComputerController::Pointer& computerController);
 
 	bool isValid() const
 	{

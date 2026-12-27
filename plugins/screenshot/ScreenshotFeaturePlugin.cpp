@@ -39,6 +39,8 @@ bool ScreenshotFeaturePlugin::controlFeature(Feature::Uid featureUid,
 
 	if (hasFeature(featureUid) && operation == Operation::Start)
 	{
+		m_screenshotsTaken = 0;
+
 		for (const auto& controlInterface : computerControllers)
 		{
 			if (VeyonCore::component() == VeyonCore::Component::CLI &&
@@ -67,7 +69,10 @@ bool ScreenshotFeaturePlugin::controlFeature(Feature::Uid featureUid,
 				}
 			}
 
-			Screenshot().take(controlInterface);
+			if (Screenshot().take(controlInterface))
+			{
+				++m_screenshotsTaken;
+			}
 		}
 
 		return true;
@@ -83,10 +88,14 @@ bool ScreenshotFeaturePlugin::startFeature(VeyonMasterInterface& master, const F
 {
 	if (controlFeature(feature.uid(), Operation::Start, {}, computerControllers))
 	{
-		QMessageBox::information(master.mainWindow(),
-								 tr("Screenshots taken"),
-								 tr("Screenshots of %n computer(s) have been taken successfully.", nullptr,
-									 int(computerControllers.count())));
+		// computers which are not connected have no screen content to save
+		if (m_screenshotsTaken > 0)
+		{
+			QMessageBox::information(master.mainWindow(),
+									 tr("Screenshots taken"),
+									 tr("Screenshots of %n computer(s) have been taken successfully.", nullptr,
+										m_screenshotsTaken));
+		}
 
 		return true;
 	}
