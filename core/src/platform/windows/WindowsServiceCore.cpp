@@ -88,8 +88,13 @@ void WindowsServiceCore::manageServerInstances()
 
 	terminateOrphanedServers();
 
-	m_serverShutdownEvent = CreateEvent(nullptr, false, false, L"Global\\SessionEventVeyon");
-	ResetEvent(m_serverShutdownEvent);
+	// without the event (e.g. created by someone else before) the servers are shut down through
+	// their IPC endpoints only
+	m_serverShutdownEvent = WindowsSecurity::createProtectedEvent(L"Global\\SessionEventVeyon");
+	if (m_serverShutdownEvent)
+	{
+		ResetEvent(m_serverShutdownEvent);
+	}
 
 	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Local)
 	{
@@ -100,7 +105,11 @@ void WindowsServiceCore::manageServerInstances()
 		manageServerForConsoleSession();
 	}
 
-	CloseHandle(m_serverShutdownEvent);
+	if (m_serverShutdownEvent)
+	{
+		CloseHandle(m_serverShutdownEvent);
+		m_serverShutdownEvent = nullptr;
+	}
 }
 
 

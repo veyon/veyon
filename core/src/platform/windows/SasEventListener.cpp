@@ -5,6 +5,7 @@
 
 #include "VeyonCore.h"
 #include "SasEventListener.h"
+#include "WindowsSecurity.h"
 
 SasEventListener::SasEventListener()
 {
@@ -19,13 +20,14 @@ SasEventListener::SasEventListener()
 		vWarning() << "SendSAS is not supported by operating system!";
 	}
 
-	m_sasEvent.reset(CreateEvent(nullptr, false, false, L"Global\\VeyonServiceSasEvent"));
+	m_sasEvent.reset(WindowsSecurity::createProtectedEvent(L"Global\\VeyonServiceSasEvent"));
 	if (m_sasEvent.isInvalid())
 	{
 		vWarning() << "failed to create SAS event";
 	}
 
-	m_stopEvent.reset(CreateEvent(nullptr, false, false, L"StopEvent"));
+	// only used inside this process
+	m_stopEvent.reset(CreateEvent(nullptr, false, false, nullptr));
 	if (m_stopEvent.isInvalid())
 	{
 		vWarning() << "failed to create stop event";

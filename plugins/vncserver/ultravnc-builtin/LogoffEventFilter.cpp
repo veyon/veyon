@@ -5,6 +5,7 @@
 
 #include "VeyonCore.h"
 #include "LogoffEventFilter.h"
+#include "WindowsSecurity.h"
 
 LogoffEventFilter::LogoffEventFilter() :
 	m_shutdownEventHandle(OpenEvent(EVENT_ALL_ACCESS, false, "Global\\SessionEventVeyon"))
@@ -24,6 +25,14 @@ LogoffEventFilter::LogoffEventFilter() :
 		{
 			vWarning() << "Could not open or create session event";
 		}
+	}
+
+	// an event somebody else created before the service did must not be signalled or waited for
+	if (m_shutdownEventHandle && WindowsSecurity::isKernelObjectOwnerTrusted(m_shutdownEventHandle) == false)
+	{
+		vCritical() << "session event has been created by an untrusted user - not using it";
+		CloseHandle(m_shutdownEventHandle);
+		m_shutdownEventHandle = nullptr;
 	}
 
 	QCoreApplication::instance()->installNativeEventFilter(this);
@@ -48,7 +57,10 @@ bool LogoffEventFilter::nativeEventFilter(const QByteArray& eventType, void* mes
 		vInfo() << "Got WM_ENDSESSION - initiating server shutdown";
 
 		// tell UltraVNC server to quit
-		SetEvent(m_shutdownEventHandle);
+		if (m_shutdownEventHandle)
+		{
+			SetEvent(m_shutdownEventHandle);
+		}
 	}
 
 	return false;

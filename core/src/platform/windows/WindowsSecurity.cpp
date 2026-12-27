@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <aclapi.h>
 #include <sddl.h>
 
 #include "WindowsSecurity.h"
@@ -38,6 +39,72 @@ bool WindowsSecurity::enablePrivilege(LPCWSTR privilegeName, bool enable)
 	}
 
 	return true;
+}
+
+
+
+HANDLE WindowsSecurity::createProtectedEvent(LPCWSTR name)
+{
+	SmartSecurityDescriptor securityDescriptor;
+	if (ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:P(A;;GA;;;SY)(A;;GA;;;BA)", SDDL_REVISION_1,
+															 securityDescriptor.put(), nullptr) == false)
+	{
+		vCritical() << "could not create security descriptor:" << GetLastError();
+		return nullptr;
+	}
+
+	SECURITY_ATTRIBUTES securityAttributes{};
+	securityAttributes.nLength = sizeof(securityAttributes);
+	securityAttributes.lpSecurityDescriptor = securityDescriptor.get();
+	securityAttributes.bInheritHandle = false;
+
+	SmartHandle event{CreateEventW(&securityAttributes, false, false, name)};
+	const auto error = GetLastError();
+	if (event.isInvalid())
+	{
+		vCritical() << "could not create event" << QString::fromWCharArray(name) << error;
+		return nullptr;
+	}
+
+	// the security descriptor is not applied to an existing event, which anybody may have created
+	if (error == ERROR_ALREADY_EXISTS && isKernelObjectOwnerTrusted(event.get()) == false)
+	{
+		vCritical() << "event" << QString::fromWCharArray(name) << "has been created by an untrusted user - not using it";
+		return nullptr;
+	}
+
+	return event.release();
+}
+
+
+
+bool WindowsSecurity::isKernelObjectOwnerTrusted(HANDLE object)
+{
+	PSID owner = nullptr;
+	SmartSecurityDescriptor securityDescriptor;
+	if (GetSecurityInfo(object, SE_KERNEL_OBJECT, OWNER_SECURITY_INFORMATION, &owner, nullptr, nullptr, nullptr,
+						securityDescriptor.put()) != ERROR_SUCCESS ||
+		owner == nullptr || IsValidSid(owner) == false)
+	{
+		return false;
+	}
+
+	if (IsWellKnownSid(owner, WinLocalSystemSid) || IsWellKnownSid(owner, WinBuiltinAdministratorsSid))
+	{
+		return true;
+	}
+
+	SmartToken processToken;
+	std::array<std::byte, sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE> tokenUserBuffer{};
+	DWORD tokenUserSize = 0;
+	if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, processToken.put()) == false ||
+		GetTokenInformation(processToken.get(), TokenUser, tokenUserBuffer.data(), DWORD(tokenUserBuffer.size()),
+							&tokenUserSize) == false)
+	{
+		return false;
+	}
+
+	return EqualSid(owner, reinterpret_cast<const TOKEN_USER*>(tokenUserBuffer.data())->User.Sid);
 }
 
 

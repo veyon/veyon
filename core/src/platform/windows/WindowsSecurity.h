@@ -19,6 +19,13 @@ public:
 
 	static bool enablePrivilege(LPCWSTR privilegeName, bool enable);
 
+	// creates a named event which only SYSTEM and administrators can open; fails (nullptr) if an
+	// event of that name exists already and has been created by someone else
+	static HANDLE createProtectedEvent(LPCWSTR name);
+
+	// kernel object (event, mutex, ...) created by SYSTEM, an administrator or the user of this process
+	static bool isKernelObjectOwnerTrusted(HANDLE object);
+
 	static QString securityIdentifierToString(const SecurityIdentifierBuffer& sidBuffer);
 	static bool stringToSecurityIdentifier(const QString& sidString, SecurityIdentifierBuffer& sidBuffer);
 };
