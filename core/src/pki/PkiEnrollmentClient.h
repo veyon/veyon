@@ -43,7 +43,10 @@ class PrivateKey;
 //   pending request. While inactive, enrollment.json is neither created nor rewritten.
 // - Renewal from notAfter - min(TLS/Enrollment/RenewBeforeDays, lifetime / 2); a denied renewal is
 //   retried once with a fresh challenge (the server also denies after losing the nonce), a second
-//   denial makes the client enroll with a new key; 180 days after notAfter it enrolls instead.
+//   denial makes the client enroll with a new key; while that doesn't yield a request or a
+//   certificate (e.g. no valid token any more), the renewal is tried again once per
+//   RenewalDenialRetrySeconds, unless an administrator denied it; 180 days after notAfter it
+//   enrolls instead.
 // - An installed certificate of another computer (a cloned disk image or a renamed computer) is
 //   replaced with a new key: for a certificate installed by this client the host name recorded at
 //   installation decides (isSameHostName() with the current host name or FQDN), never the names of
@@ -79,6 +82,9 @@ public:
 	static constexpr qint64 MinimumRetryAfterSeconds = 60;
 	static constexpr qint64 MaximumRetryAfterSeconds = PkiEnrollmentProtocol::MaximumRetryAfterSeconds;
 	static constexpr qint64 RenewalGraceSeconds = 180LL * 24 * 60 * 60;
+	// a renewal the enrollment server refused twice is tried again after this time: what the server
+	// refused it for may be over (e.g. a CA restored from an older backup and corrected since)
+	static constexpr qint64 RenewalDenialRetrySeconds = 24 * 60 * 60;
 	static constexpr qint64 ClockToleranceSeconds = 5 * 60;
 	static constexpr double Jitter = 0.2;
 	// step() of another process (veyon-service, `veyon-cli tls enroll`, "Enroll now"): interactive

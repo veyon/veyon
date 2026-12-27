@@ -211,6 +211,7 @@ std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const
 	readString("pendingId", state.pendingId, PkiEnrollmentProtocol::RequestIdSize, true);
 	readTime("pendingSince", state.pendingSince);
 	readString("renewalDeniedSerial", state.renewalDeniedSerial, 64, true);
+	readTime("renewalDeniedAt", state.renewalDeniedAt);
 	readString("configurationHash", state.configurationHash, 64, true);
 
 	const auto attempt = object->value(QStringLiteral("attempt"));
@@ -356,6 +357,10 @@ QByteArray PkiEnrollmentClientState::toJson() const
 	{
 		object[QStringLiteral("renewalDeniedSerial")] = renewalDeniedSerial;
 		object[QStringLiteral("renewalDenials")] = renewalDenials;
+		if (renewalDeniedAt != 0)
+		{
+			object[QStringLiteral("renewalDeniedAt")] = renewalDeniedAt;
+		}
 	}
 	if (configurationHash.isEmpty() == false)
 	{

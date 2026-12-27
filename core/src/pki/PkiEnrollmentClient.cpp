@@ -334,6 +334,7 @@ qint64 PkiEnrollmentClient::step(const VeyonConfiguration& configuration, bool f
 		}
 		m_state.renewalDeniedSerial.clear();
 		m_state.renewalDenials = 0;
+		m_state.renewalDeniedAt = 0;
 		setPhase(Phase::Enrolled);
 		setEnrolledResult(installed);
 		m_state.backoff = Backoff::None;
@@ -580,10 +581,21 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 
 	installed.leaf = leaf;
 
-	if (now.toSecsSinceEpoch() > leaf->notAfter().toSecsSinceEpoch() + RenewalGraceSeconds ||
-		(normalizedSerial(*leaf) == m_state.renewalDeniedSerial && m_state.renewalDenials >= State::MaximumRenewalDenials))
+	if (now.toSecsSinceEpoch() > leaf->notAfter().toSecsSinceEpoch() + RenewalGraceSeconds)
 	{
 		return installed;
+	}
+	if (normalizedSerial(*leaf) == m_state.renewalDeniedSerial && m_state.renewalDenials >= State::MaximumRenewalDenials)
+	{
+		// enroll instead; a renewal the server refused (not one an administrator denied) is tried
+		// again from time to time, but never while an enrollment request is pending
+		const auto deniedAt = m_state.renewalDeniedAt;
+		const auto currentSeconds = now.toSecsSinceEpoch();
+		const auto retryDue = deniedAt > 0 && (currentSeconds < deniedAt || currentSeconds >= deniedAt + RenewalDenialRetrySeconds);
+		if (retryDue == false || m_state.isPending())
+		{
+			return installed;
+		}
 	}
 
 	if (now.toSecsSinceEpoch() < leaf->notBefore().toSecsSinceEpoch() - ClockToleranceSeconds)
@@ -895,6 +907,7 @@ void PkiEnrollmentClient::handleResponse(const VeyonConfiguration& configuration
 		clearPending();
 		m_state.renewalDeniedSerial.clear();
 		m_state.renewalDenials = 0;
+		m_state.renewalDeniedAt = 0;
 		setPhase(Phase::Enrolled);
 		setResult(Result::Issued);
 		m_state.backoff = Backoff::None;
@@ -936,12 +949,14 @@ void PkiEnrollmentClient::handleResponse(const VeyonConfiguration& configuration
 		{
 			m_state.renewalDeniedSerial = renewedSerial;
 			m_state.renewalDenials = 0;
+			m_state.renewalDeniedAt = 0;
 		}
 		// a renewal request an administrator denied (GET /requests/<id>) is final; a direct refusal of
 		// POST /renew is tried once more
 		m_state.renewalDenials = endpoint == Protocol::Endpoint::Renew ?
 			std::min(m_state.renewalDenials + 1, State::MaximumRenewalDenials) :
 			State::MaximumRenewalDenials;
+		m_state.renewalDeniedAt = endpoint == Protocol::Endpoint::Renew ? m_now.toSecsSinceEpoch() : 0;
 		setPhase(Phase::Renewing);
 		if (m_state.renewalDenials < State::MaximumRenewalDenials)
 		{

@@ -101,6 +101,10 @@ public:
 	// a row: renewed once more with a fresh challenge, then enrolled instead (06-pki.md §10)
 	QString renewalDeniedSerial;
 	int renewalDenials = 0; // 0..MaximumRenewalDenials
+	// when the enrollment server refused the renewal last (Unix s): the renewal is tried again later
+	// (PkiEnrollmentClient::RenewalDenialRetrySeconds); 0: refused for good (an administrator denied
+	// the renewal request) or unknown
+	qint64 renewalDeniedAt = 0;
 	// SHA-256 (hex, first 32 digits) over TLS/Enrollment/Url, the token and TLS/CaCertificate:
 	// a change resets the backoff (06-pki.md §10)
 	QString configurationHash;
