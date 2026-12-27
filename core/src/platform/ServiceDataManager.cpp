@@ -587,11 +587,17 @@ bool ServiceDataManager::dispatchPluginRequest(Plugin::Uid pluginUid, const Serv
 		}
 	};
 
-	// plugin objects live in the main thread
 	auto handler = it->second.handler;
+#ifdef Q_OS_WIN
+	// the main thread, in which plugin objects live, is blocked in StartServiceCtrlDispatcher() for the
+	// lifetime of a Windows service and never delivers queued calls, so call the handler right here
+	handler->handleServiceIpcRequest(client, command, arguments, relayedResponseHandler);
+#else
+	// plugin objects live in the main thread
 	QMetaObject::invokeMethod(it->second.object, [handler, client, command, arguments, relayedResponseHandler]() {
 		handler->handleServiceIpcRequest(client, command, arguments, relayedResponseHandler);
 	}, Qt::QueuedConnection);
+#endif
 
 	return true;
 }

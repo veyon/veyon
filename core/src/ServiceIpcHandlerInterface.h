@@ -27,7 +27,9 @@ public:
 		QString platformSessionId{};
 	};
 
-	// called in the thread of the plugin object for every PluginRequest addressed to this plugin;
+	// called for every PluginRequest addressed to this plugin: in the thread of the plugin object, on
+	// Windows in the IPC thread of the service instead (its main thread runs no event loop), so the
+	// handler has to be thread-safe and must not block there;
 	// command and arguments come from a session server and have to be validated strictly (unknown
 	// command: IpcProtocol::Error::UnknownCommandError, invalid arguments: BadRequestError);
 	// responseHandler has to be called exactly once, also later; never pass secrets in either direction
