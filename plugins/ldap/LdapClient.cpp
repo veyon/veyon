@@ -15,6 +15,14 @@
 
 #include <ldap.h>
 
+#ifdef Q_OS_WIN
+#include <QCoreApplication>
+#include <QDir>
+
+#include <mutex>
+#include <sasl/sasl.h>
+#endif
+
 
 static inline KLDAPCore::LdapUrl::Scope kldapUrlScope(LdapClient::Scope scope)
 {
@@ -30,10 +38,61 @@ static inline KLDAPCore::LdapUrl::Scope kldapUrlScope(LdapClient::Scope scope)
 
 
 
+#ifdef Q_OS_WIN
+// The directories compiled into the LDAP libraries are not safe on Windows: they are resolved
+// against the current drive (plugin directory of Cyrus SASL, default CA file and directory of
+// OpenSSL), libldap additionally reads ldap.conf from the root of the current drive and ldaprc from
+// the working directory and %HOME%. Unprivileged users can create some of these locations, so only
+// directories below the installation directory are used and libldap is told to skip its files.
+static void restrictLdapLibraryLookups()
+{
+	static std::once_flag restricted;
+	std::call_once(restricted, []() {
+		// before the first libldap call of the process: no ldap.conf, ldaprc and LDAP* variables
+		qputenv("LDAPNOINIT", "1");
+
+		const auto applicationDirectory = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+
+		// before sasl_client_init(): neither the compiled-in directory nor the registry
+		auto saslDirectory = (applicationDirectory + QStringLiteral("\\sasl2")).toUtf8();
+		if (sasl_set_path(SASL_PATH_TYPE_PLUGIN, saslDirectory.data()) != SASL_OK ||
+			sasl_set_path(SASL_PATH_TYPE_CONFIG, saslDirectory.data()) != SASL_OK)
+		{
+			vCritical() << "could not set the SASL plugin directory";
+		}
+
+		// used by libldap if no CA certificate file is configured; variables set by the
+		// administrator (system environment) or by the user of this process are kept
+		const auto sslDirectory = applicationDirectory + QStringLiteral("\\ssl");
+		if (qEnvironmentVariableIsSet("SSL_CERT_FILE") == false)
+		{
+			qputenv("SSL_CERT_FILE", (sslDirectory + QStringLiteral("\\cert.pem")).toLocal8Bit());
+		}
+		if (qEnvironmentVariableIsSet("SSL_CERT_DIR") == false)
+		{
+			qputenv("SSL_CERT_DIR", (sslDirectory + QStringLiteral("\\certs")).toLocal8Bit());
+		}
+	});
+}
+#endif
+
+
+
+static KLDAPCore::LdapServer* createLdapServer()
+{
+#ifdef Q_OS_WIN
+	// LdapClient creates its server object first, so this runs before any LDAP library is used
+	restrictLdapLibraryLookups();
+#endif
+	return new KLDAPCore::LdapServer;
+}
+
+
+
 LdapClient::LdapClient(const LdapConfiguration& configuration, const QUrl& url, QObject* parent) :
 	QObject(parent),
 	m_configuration(configuration),
-	m_server(new KLDAPCore::LdapServer),
+	m_server(createLdapServer()),
 	m_connection(new KLDAPCore::LdapConnection),
 	m_operation(new KLDAPCore::LdapOperation),
 	m_queryTimeout(m_configuration.queryTimeout())
