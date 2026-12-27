@@ -424,16 +424,14 @@ void ComputerControlServer::showClientMessage(VncServerClient* client, const QSt
 																  m_featureWorkerManager);
 	};
 
-#ifdef Q_OS_MACOS
-	// A reverse lookup can take more than half a minute on macOS (e.g. as long as access to the local network
-	// has not been granted), during which no client would be served - so never resolve in the event loop
+	// A reverse lookup can take long (more than half a minute on macOS as long as access to the local
+	// network has not been granted, several seconds with an unreachable DNS server elsewhere), during
+	// which no client would be served, and a failed authentication of a peer that is not authenticated
+	// triggers it - so never resolve in the event loop
 	auto watcher = resolveFQDNs({host});
 	connect(watcher, &QFutureWatcher<QMap<QString, QString>>::finished, this, [watcher, host, showMessage]() {
 		showMessage(watcher->result().value(host, host));
 	});
-#else
-	showMessage(HostAddress(host).tryConvert(HostAddress::Type::FullyQualifiedDomainName));
-#endif
 }
 
 
