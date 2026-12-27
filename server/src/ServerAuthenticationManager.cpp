@@ -17,10 +17,22 @@
 #include "platform/Platform.h"
 #include "platform/UserFunctions.h"
 
+#include <atomic>
+
 
 ServerAuthenticationManager::ServerAuthenticationManager(QObject* parent) :
 	QObject(parent)
 {
+	m_logonKeyGenerationThreadPool.setMaxThreadCount(1);
+}
+
+
+
+ServerAuthenticationManager::~ServerAuthenticationManager()
+{
+	// a key generation that is running posts its result to this object, so wait for it here
+	m_logonKeyGenerationThreadPool.clear();
+	m_logonKeyGenerationThreadPool.waitForDone();
 }
 
 
@@ -219,26 +231,14 @@ VncServerClient::AuthState ServerAuthenticationManager::performLogonAuthenticati
 	switch (client->authState())
 	{
 	case VncServerClient::AuthState::Init:
-	{
-		auto privateKey = Veyon::Crypto::LegacyRsaPrivateKey::generate();
-		if (privateKey.has_value() == false)
-		{
-			vCritical() << "failed to create key pair:" << Veyon::Crypto::lastError();
-			return VncServerClient::AuthState::Failed;
-		}
-		client->setPrivateKey(std::move(*privateKey));
+		// every connection gets its own key pair (the password encrypted with it can't be replayed
+		// on another connection); the public key is sent once the key pair exists
+		startLogonKeyGeneration(client, message.ioDevice());
+		return VncServerClient::AuthState::Preparing;
 
-		// a string as sent by Veyon 4.x, which reads it as such
-		if (VariantArrayMessage(message.ioDevice(), VariantArrayMessage::MaxAuthenticationMessageSize)
-				.write(QString::fromLatin1(client->privateKey().publicKey().toPem()))
-				.send())
-		{
-			return VncServerClient::AuthState::Password;
-		}
-
-		vDebug() << "failed to send public key";
+	case VncServerClient::AuthState::Preparing:
+		vWarning() << "message received before the public key was sent";
 		return VncServerClient::AuthState::Failed;
-	}
 
 	case VncServerClient::AuthState::Password:
 	{
@@ -274,6 +274,82 @@ VncServerClient::AuthState ServerAuthenticationManager::performLogonAuthenticati
 	}
 
 	return VncServerClient::AuthState::Failed;
+}
+
+
+
+// Generating the key pair (RSA 4096) takes up to some seconds and is requested by every peer that
+// chooses this method, before any authentication: in the event loop it would stall all connections
+// of this server.
+void ServerAuthenticationManager::startLogonKeyGeneration(VncServerClient* client, QIODevice* device)
+{
+	const QPointer<VncServerClient> clientPointer(client);
+	const QPointer<QIODevice> devicePointer(device);
+
+	// no key for a connection that is gone when its turn comes
+	const auto cancelled = std::make_shared<std::atomic_bool>(false);
+	connect(client, &QObject::destroyed, this, [cancelled]() { cancelled->store(true); });
+
+	m_logonKeyGenerationThreadPool.start([this, clientPointer, devicePointer, cancelled]() {
+		const auto key = std::make_shared<std::optional<Veyon::Crypto::LegacyRsaPrivateKey>>();
+		QString error;
+		if (cancelled->load() == false)
+		{
+			*key = Veyon::Crypto::LegacyRsaPrivateKey::generate();
+			if (key->has_value() == false)
+			{
+				error = Veyon::Crypto::lastError();
+			}
+		}
+
+		QMetaObject::invokeMethod(this, [this, clientPointer, devicePointer, key, error]() {
+			finishLogonKeyGeneration(clientPointer, devicePointer, key, error);
+		}, Qt::QueuedConnection);
+	});
+}
+
+
+
+void ServerAuthenticationManager::finishLogonKeyGeneration(const QPointer<VncServerClient>& client,
+														   const QPointer<QIODevice>& device,
+														   const GeneratedKey& key, const QString& error)
+{
+	if (client.isNull() || device.isNull() || device->isOpen() == false ||
+		client->authState() != VncServerClient::AuthState::Preparing)
+	{
+		return;
+	}
+
+	auto authState = VncServerClient::AuthState::Failed;
+
+	if (key->has_value() == false)
+	{
+		vCritical() << "failed to create key pair:" << error;
+	}
+	else
+	{
+		client->setPrivateKey(std::move(**key));
+
+		// a string as sent by Veyon 4.x, which reads it as such
+		if (VariantArrayMessage(device, VariantArrayMessage::MaxAuthenticationMessageSize)
+				.write(QString::fromLatin1(client->privateKey().publicKey().toPem()))
+				.send())
+		{
+			authState = VncServerClient::AuthState::Password;
+		}
+		else
+		{
+			vDebug() << "failed to send public key";
+		}
+	}
+
+	client->setAuthState(authState);
+
+	if (authState == VncServerClient::AuthState::Failed)
+	{
+		Q_EMIT finished(client);
+		device->close();
+	}
 }
 
 

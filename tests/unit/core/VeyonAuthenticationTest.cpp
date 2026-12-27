@@ -957,6 +957,10 @@ private Q_SLOTS:
 		QCOMPARE(server.startHandshake(), (QVariantList{1, int(AuthType::Logon)}));
 		server.sendToServer(serverMessage({int(AuthType::Logon), QString::fromLatin1(Username)}));
 		QCOMPARE(server.receiveFromServer(), QVariantList{});
+		// the key pair of the connection is generated outside the event loop
+		QCOMPARE(server.client.authState(), VncServerClient::AuthState::Preparing);
+		QTRY_COMPARE_WITH_TIMEOUT(server.client.authState(), VncServerClient::AuthState::Password, 60000);
+		server.socket->flush();
 		const auto publicKeyMessage = server.receiveFromServer().value_or(QVariantList{}).value(0);
 		// 4.11 masters read the public key as string
 		QCOMPARE(publicKeyMessage.userType(), int(QMetaType::QString));
@@ -970,6 +974,34 @@ private Q_SLOTS:
 		// no such user here
 		QVERIFY(server.isClosed());
 		QCOMPARE(server.client.authState(), VncServerClient::AuthState::Failed);
+	}
+
+	// a peer that does not wait for the public key of the connection is not served
+	void serverLogonMessageBeforePublicKey()
+	{
+		ServerAuthenticationManager authenticationManager(nullptr);
+		ServerConnection server(authenticationManager);
+
+		QCOMPARE(server.startHandshake(), (QVariantList{1, int(AuthType::Logon)}));
+		server.sendToServer(serverMessage({int(AuthType::Logon), QString::fromLatin1(Username)}) +
+							serverMessage({QByteArray(512, 'x')}));
+		QVERIFY(server.isClosed());
+		QCOMPARE(server.client.authState(), VncServerClient::AuthState::Failed);
+	}
+
+	// a connection that ends while its key pair is generated: the result is dropped
+	void serverLogonClientGoneBeforePublicKey()
+	{
+		auto authenticationManager = std::make_unique<ServerAuthenticationManager>(nullptr);
+		{
+			ServerConnection server(*authenticationManager);
+			QCOMPARE(server.startHandshake(), (QVariantList{1, int(AuthType::Logon)}));
+			server.sendToServer(serverMessage({int(AuthType::Logon), QString::fromLatin1(Username)}));
+			QCOMPARE(server.client.authState(), VncServerClient::AuthState::Preparing);
+		}
+		// waits for the key generation
+		authenticationManager.reset();
+		QCoreApplication::processEvents();
 	}
 
 	void serverRejectsUnofferedType()

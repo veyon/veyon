@@ -4,10 +4,15 @@
 #pragma once
 
 #include <QMutex>
+#include <QPointer>
 #include <QStringList>
+#include <QThreadPool>
 
 #include "RfbVeyonAuth.h"
 #include "VncServerClient.h"
+
+#include <memory>
+#include <optional>
 
 class QTcpSocket;
 
@@ -25,6 +30,7 @@ public:
 	Q_ENUM(AuthResult)
 
 	explicit ServerAuthenticationManager(QObject* parent);
+	~ServerAuthenticationManager() override;
 
 	// secureTransport: the connection is TLS (VeyonCore::isSecureTransport()); loopbackPeer: the
 	// connection comes from this computer (e.g. LocalCredentialsVerifier)
@@ -49,4 +55,12 @@ private:
 														bool boundToServerCertificate);
 	VncServerClient::AuthState performLogonAuthentication(VncServerClient* client, VariantArrayMessage& message);
 	VncServerClient::AuthState performTokenAuthentication(VncServerClient* client, VariantArrayMessage& message);
+
+	using GeneratedKey = std::shared_ptr<std::optional<Veyon::Crypto::LegacyRsaPrivateKey>>;
+	void startLogonKeyGeneration(VncServerClient* client, QIODevice* device);
+	void finishLogonKeyGeneration(const QPointer<VncServerClient>& client, const QPointer<QIODevice>& device,
+								  const GeneratedKey& key, const QString& error);
+
+	// one key at a time, so that peers asking for many keys keep one processor busy at most
+	QThreadPool m_logonKeyGenerationThreadPool;
 };

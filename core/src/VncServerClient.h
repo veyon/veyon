@@ -19,6 +19,8 @@ public:
 		Token,
 		Successful,
 		Failed,
+		// waiting for something the server prepares before the next message of the peer
+		Preparing,
 	};
 	Q_ENUM(AuthState)
 
