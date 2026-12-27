@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QEventLoop>
 #include <QFileInfo>
+#include <QSocketNotifier>
 #include <QTimer>
 
 #include "LinuxAuthHelperClient.h"
@@ -16,6 +17,10 @@
 #include "LinuxUserAccounts.h"
 #include "VeyonConfiguration.h"
 
+#include <array>
+#include <cerrno>
+#include <csignal>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -247,9 +252,27 @@ static bool isValidDBusSessionBusAddress(const QString& address, uint expectedUi
 
 
 
+// written to by the signal handler, read by the event loop of LinuxServiceCore::run()
+static std::array<int, 2> terminationSignalPipe{-1, -1};
+
+static void handleTerminationSignal(int)
+{
+	const auto savedErrno = errno;
+	const char byte = 0;
+	(void)!::write(terminationSignalPipe[1], &byte, sizeof(byte));
+	errno = savedErrno;
+}
+
+
+
 LinuxServiceCore::LinuxServiceCore(QObject* parent) :
 	QObject(parent)
 {
+	if (terminationSignalPipe[0] < 0 && pipe2(terminationSignalPipe.data(), O_CLOEXEC | O_NONBLOCK) != 0)
+	{
+		vWarning() << "could not create pipe for termination signals";
+	}
+
 	connectToLoginManager();
 
 	connect(&m_dataManager, &ServiceDataManager::serverEndpointFailed, this, [this](const QString& endpointName) {
@@ -295,7 +318,30 @@ void LinuxServiceCore::run()
 	serverWatchdog.start(ServerWatchdogInterval);
 
 	QEventLoop eventLoop;
+
+	// systemd stops the service with SIGTERM: leave the event loop, so that the servers are stopped
+	// by this process. Servers in a scope of the session user (see LinuxServerProcess) are not
+	// members of the control group of the service and thus not stopped by systemd.
+	QSocketNotifier terminationNotifier(terminationSignalPipe[0], QSocketNotifier::Read);
+	connect(&terminationNotifier, &QSocketNotifier::activated, &eventLoop, [&]() {
+		terminationNotifier.setEnabled(false);
+		vInfo() << "termination requested - stopping servers";
+		eventLoop.quit();
+	});
+
+	if (terminationSignalPipe[0] >= 0)
+	{
+		struct sigaction action{};
+		action.sa_handler = handleTerminationSignal;
+		action.sa_flags = SA_RESTART;
+		sigemptyset(&action.sa_mask);
+		sigaction(SIGTERM, &action, nullptr);
+		sigaction(SIGINT, &action, nullptr);
+	}
+
 	eventLoop.exec();
+
+	stopAllServers();
 }
 
 

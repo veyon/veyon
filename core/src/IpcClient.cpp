@@ -50,6 +50,7 @@ bool IpcClient::connectAndHandshake(const QString& directory, IpcEndpointCredent
 	connect(m_connection, &IpcConnection::closed, this, [this]() {
 		vWarning() << "IPC connection closed";
 		failAsyncCalls();
+		Q_EMIT connectionClosed();
 	});
 
 	m_connection->start();

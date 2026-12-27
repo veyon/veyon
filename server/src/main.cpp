@@ -4,6 +4,7 @@
 #include <QGuiApplication>
 
 #include "ComputerControlServer.h"
+#include "IpcClient.h"
 #include "IpcEndpointCredentials.h"
 #include "Logger.h"
 #include "ProcessHardening.h"
@@ -46,6 +47,15 @@ int main(int argc, char** argv)
 			vCritical() << "Failed to connect to service";
 			return -1;
 		}
+
+		// The connection is never established again, so a server without it can't authenticate
+		// users or obtain keys any longer. It also means that the service is gone (stopped,
+		// restarted or crashed) while this server would keep the port of the server which a new
+		// service starts.
+		QObject::connect(VeyonCore::serviceIpcClient(), &IpcClient::connectionClosed, &app, []() {
+			vCritical() << "Connection to service lost - exiting";
+			QCoreApplication::exit(-1);
+		}, Qt::QueuedConnection);
 	}
 	else
 	{

@@ -55,6 +55,8 @@ public:
 Q_SIGNALS:
 	// a notification (§6d) of the peer, emitted from the event loop of this object's thread
 	void notificationReceived(const QString& event);
+	// the connection was lost, which is final (see above)
+	void connectionClosed();
 
 private:
 	void handleMessage(const QByteArray& message);

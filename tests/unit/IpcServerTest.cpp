@@ -239,6 +239,56 @@ private Q_SLOTS:
 		QCOMPARE(handlerCalls, 3);
 	}
 
+	// the client reports the loss of its connection (e.g. the session server when the service is
+	// gone), which is final
+	void clientReportsClosedConnection()
+	{
+		QTemporaryDir directory;
+		auto server = std::make_unique<IpcServer>(IpcProtocol::Role::SessionServer, SessionId);
+		QVERIFY(server->listen(directory.path(), ownPolicy()));
+		server->setExpectedProcessId(QCoreApplication::applicationPid());
+
+		QAtomicInt established = 0;
+		connect(server.get(), &IpcServer::connectionEstablished, server.get(), [&established]() { established = 1; });
+
+		auto credentials = std::make_shared<IpcEndpointCredentials>(parseLine(*server));
+		bool connected = false;
+		int closedSignals = 0;
+		bool connectedAfterwards = true;
+		std::unique_ptr<QThread> thread(QThread::create([&]() {
+			IpcClient client(IpcProtocol::Role::SessionServer, SessionId);
+			QEventLoop loop;
+			connect(&client, &IpcClient::connectionClosed, &loop, [&]() {
+				++closedSignals;
+				loop.quit();
+			});
+			connected = client.connectAndHandshake(directory.path(), std::move(*credentials));
+			if (connected == false)
+			{
+				return;
+			}
+
+			QTimer::singleShot(10000, &loop, &QEventLoop::quit);
+			loop.exec();
+			connectedAfterwards = client.isConnected();
+		}));
+		thread->start();
+		while (thread->isFinished() == false)
+		{
+			QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+			if (established.loadRelaxed() == 1 && server)
+			{
+				// the peer is gone
+				server.reset();
+			}
+		}
+		thread->wait();
+
+		QVERIFY(connected);
+		QCOMPARE(closedSignals, 1);
+		QVERIFY(connectedAfterwards == false);
+	}
+
 	// DoD 3: neither the token nor message contents show up in log output
 	void noSecretsInLogs()
 	{
