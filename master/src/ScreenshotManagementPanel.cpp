@@ -20,6 +20,12 @@ ScreenshotManagementPanel::ScreenshotManagementPanel(QWidget* parent) :
 {
 	ui->setupUi(this);
 
+	// the texts come from the computers and from the files: never interpret them as rich text
+	for (auto label : {ui->userLbl, ui->hostLbl, ui->dateLbl, ui->timeLbl})
+	{
+		label->setTextFormat(Qt::PlainText);
+	}
+
 	VeyonCore::paths().ensurePathExists(VeyonCore::config().screenshotDirectory());
 
 	m_fsWatcher.addPath(VeyonCore::paths().screenshotDirectoryPath());
