@@ -626,10 +626,9 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	switch (message.command<FeatureCommand>())
 	{
 	case FeatureCommand::StartFileTransfer:
-		m_currentFile.close();
-		m_currentFile.setFileName({});
+		// a file whose transfer was never finished is incomplete
+		discardCurrentFile();
 		m_currentFileName.clear();
-		m_currentTransferId = QUuid();
 
 		{
 			QString destDir;
@@ -699,7 +698,17 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	case FeatureCommand::ContinueFileTransfer:
 		if (m_currentFile.isOpen() && message.argument(Argument::TransferId).toUuid() == m_currentTransferId)
 		{
-			m_currentFile.write(message.argument(Argument::DataChunk).toByteArray());
+			const auto dataChunk = message.argument(Argument::DataChunk).toByteArray();
+			// flushed so that a full disk or an exceeded quota shows up here
+			if (m_currentFile.write(dataChunk) != dataChunk.size() || m_currentFile.flush() == false)
+			{
+				vCritical() << "failed to write file transfer data" << m_currentFileName << m_currentFile.errorString();
+				const auto fileName = m_currentFileName;
+				// no truncated file under the final name; further chunks of this transfer are ignored
+				discardCurrentFile();
+				QMessageBox::critical(nullptr, tr("File transfer"),
+									  tr("Could not receive file %1 as it could not be opened for writing!").arg(fileName));
+			}
 		}
 		else
 		{
@@ -710,12 +719,8 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	case FeatureCommand::CancelFileTransfer:
 		if (m_currentFile.isOpen() && message.argument(Argument::TransferId).toUuid() == m_currentTransferId)
 		{
-			// QFile::remove() does not work after opening via openFileSafely() (no file name)
-			m_currentFile.close();
-			m_currentFile.setFileName({});
-			QFile::remove(m_currentFileName);
+			discardCurrentFile();
 			m_currentFileName.clear();
-			m_currentTransferId = QUuid();
 		}
 		else
 		{
@@ -745,6 +750,7 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 		return true;
 
 	case FeatureCommand::StopWorker:
+		discardCurrentFile();
 		QCoreApplication::quit();
 		return true;
 
@@ -753,6 +759,21 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	}
 
 	return false;
+}
+
+
+
+void FileTransferPlugin::discardCurrentFile()
+{
+	if (m_currentFile.isOpen())
+	{
+		// QFile::remove() does not work after opening via openFileSafely() (no file name)
+		m_currentFile.close();
+		QFile::remove(m_currentFileName);
+	}
+
+	m_currentFile.setFileName({});
+	m_currentTransferId = QUuid();
 }
 
 

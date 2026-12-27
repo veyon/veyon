@@ -147,6 +147,8 @@ private:
 	};
 
 	bool handleDistributeFilesMessage(const FeatureMessage& message);
+	// ends the reception of a file that was not finished and removes what was received of it
+	void discardCurrentFile();
 	bool handleCollectFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message);
 
 	bool controlDistributeFilesFeature(Operation operation, const QVariantMap& arguments,
