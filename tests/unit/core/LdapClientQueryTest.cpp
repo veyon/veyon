@@ -495,6 +495,24 @@ private Q_SLOTS:
 		QVERIFY(hosts->first().dnsHostName().isEmpty());
 	}
 
+	// attribute names are configured in another spelling than the server uses
+	void attributeNameSpelling()
+	{
+		FakeLdapServer server;
+		Setup setup(server.port());
+		setup.ldapConfiguration.setComputerDnsNameAttribute(QStringLiteral("DNSHostname"));
+		setup.ldapConfiguration.setComputerHostNameAttribute(QStringLiteral("CN"));
+		LdapObjectDirectory directory(setup.ldapConfiguration, nullptr);
+		directory.setHostNameResolutionEnabled(false);
+
+		const auto hosts = directory.tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress,
+													 QStringLiteral("pc1.example.org"));
+		QVERIFY(hosts.has_value());
+		QCOMPARE(hosts->size(), 1);
+		QCOMPARE(hosts->first().hostAddress(), QStringLiteral("pc1"));
+		QCOMPARE(hosts->first().dnsHostName(), QStringLiteral("pc1.ad.example.org"));
+	}
+
 	// the fail-closed directory queries used for access control
 	void directoryTryQueries()
 	{

@@ -157,43 +157,29 @@ LdapClient::Objects LdapClient::queryObjects(const QString& dn, const QStringLis
 
 	Objects entries;
 
-	auto realAttributeNames = attributes;
-	for (auto& attribute : realAttributeNames)
-	{
-		attribute = attribute.toLower();
-	}
-
-	auto isFirstResult = true;
+	// attribute names are case-insensitive and servers return them in their own spelling: the values
+	// are returned under the names which were asked for, independent of what any entry contains
+	auto requestedAttributes = attributes;
+	requestedAttributes.removeDuplicates();
 
 	search(dn, scope, filter, attributes, [&](const KLDAPCore::LdapObject& object) {
-		if (isFirstResult)
-		{
-			isFirstResult = false;
-
-			// match attribute name from result with requested attribute name in order
-			// to keep result aggregation below case-insensitive
-			const auto objectAttributes = object.attributes();
-			for (auto it = objectAttributes.constBegin(), end = objectAttributes.constEnd(); it != end; ++it)
-			{
-				for (auto& attribute : realAttributeNames)
-				{
-					if (QString::compare(it.key().toLower(), attribute, Qt::CaseInsensitive) == 0)
-					{
-						attribute = it.key();
-						break;
-					}
-				}
-			}
-		}
-
-		// convert result list from type QList<QByteArray> to QStringList
 		const auto objectDn = object.dn().toString();
-		for (const auto& attribute : std::as_const(realAttributeNames))
+		const auto objectAttributes = object.attributes();
+		for (auto it = objectAttributes.constBegin(), end = objectAttributes.constEnd(); it != end; ++it)
 		{
-			const auto values = object.values(attribute);
-			for (const auto& value : values)
+			for (const auto& attribute : std::as_const(requestedAttributes))
 			{
-				entries[objectDn][attribute] += QString::fromUtf8(value);
+				if (attribute.compare(it.key(), Qt::CaseInsensitive) != 0)
+				{
+					continue;
+				}
+
+				// convert result list from type QList<QByteArray> to QStringList
+				auto& values = entries[objectDn][attribute];
+				for (const auto& value : it.value())
+				{
+					values += QString::fromUtf8(value);
+				}
 			}
 		}
 	});
