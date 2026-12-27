@@ -28,6 +28,9 @@ public:
 		StateCount
 	};
 
+	// width and height a server may announce
+	static constexpr auto MaximumFramebufferDimension = 16384;
+
 	VncClientProtocol(QIODevice* socket, const Password& vncPassword);
 
 	State state() const
@@ -88,7 +91,6 @@ protected:
 
 private:
 	static constexpr auto MaxMessageSize = 64 * 1024 * 1024;
-	static constexpr auto MaximumFramebufferDimension = 16384;
 	static constexpr auto MaximumRectanglesPerUpdate = 16384;
 
 	bool readProtocol();

@@ -12,12 +12,14 @@
 #include "SocketDevice.h"
 #include "TlsHostCredentials.h"
 #include "VeyonConfiguration.h"
+#include "VncClientProtocol.h"
 #include "VncConnection.h"
 #include "VncEvents.h"
 #include "platform/NetworkFunctions.h"
 #include "platform/Platform.h"
 
 #include <cstdio>
+#include <new>
 #include <rfb/rfbclient.h>
 
 
@@ -617,6 +619,7 @@ void VncConnection::establishConnection()
 		m_globalMutex.unlock();
 
 		setControlFlag(ControlFlag::ServerReachable, false);
+		m_framebufferSizeRejected = false;
 
 		const auto clientInitialized = rfbInitClient(m_client, nullptr, nullptr);
 		if (clientInitialized == FALSE)
@@ -652,6 +655,10 @@ void VncConnection::establishConnection()
 			if (m_transport.error() != TlsError::None)
 			{
 				setState(State::TransportSecurityFailed);
+			}
+			else if (m_framebufferSizeRejected)
+			{
+				setState(State::ConnectionFailed);
 			}
 			// guess reason why connection failed
 			else if (isControlFlagSet(ControlFlag::ServerReachable) == false)
@@ -868,6 +875,17 @@ bool VncConnection::isControlFlagSet(VncConnection::ControlFlag flag)
 
 
 
+bool VncConnection::isFramebufferSizeSupported(int width, int height)
+{
+	// a server denying access announces an empty framebuffer before it sends the reason
+	return width >= 0 && height >= 0 &&
+		width <= VncClientProtocol::MaximumFramebufferDimension &&
+		height <= VncClientProtocol::MaximumFramebufferDimension &&
+		qint64(width) * height <= MaximumFramebufferPixels;
+}
+
+
+
 bool VncConnection::initFrameBuffer()
 {
 	if (m_client->format.bitsPerPixel != RfbBitsPerSample * RfbBytesPerPixel)
@@ -876,11 +894,26 @@ bool VncConnection::initFrameBuffer()
 		return false;
 	}
 
-	const auto pixelCount = static_cast<uint32_t>(m_client->width) * m_client->height;
+	// the size comes from the server (ServerInit and every later size change)
+	if (isFramebufferSizeSupported(m_client->width, m_client->height) == false)
+	{
+		vCritical() << "unsupported framebuffer size" << m_client->width << m_client->height << "of host" << host();
+		m_framebufferSizeRejected = true;
+		return false;
+	}
 
-	m_client->frameBuffer = reinterpret_cast<uint8_t*>(new RfbPixel[pixelCount]);
+	const auto pixelCount = static_cast<size_t>(m_client->width) * static_cast<size_t>(m_client->height);
 
-	memset(m_client->frameBuffer, '\0', pixelCount * RfbBytesPerPixel);
+	// value-initialized, i.e. black
+	auto pixels = new (std::nothrow) RfbPixel[pixelCount]();
+	if (pixels == nullptr)
+	{
+		vCritical() << "could not allocate a framebuffer of" << m_client->width << m_client->height << "for host" << host();
+		m_framebufferSizeRejected = true;
+		return false;
+	}
+
+	m_client->frameBuffer = reinterpret_cast<uint8_t*>(pixels);
 
 	// initialize framebuffer image which just wraps the allocated memory and ensures cleanup after last
 	// image copy using the framebuffer gets destroyed

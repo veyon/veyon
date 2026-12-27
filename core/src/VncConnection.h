@@ -244,6 +244,8 @@ private:
 	static constexpr int RfbBitsPerSample = 8;
 	static constexpr int RfbSamplesPerPixel = 3;
 	static constexpr int RfbBytesPerPixel = sizeof(RfbPixel);
+	// 512 MiB per framebuffer, e.g. 16384x8192
+	static constexpr qint64 MaximumFramebufferPixels = 128 * 1024 * 1024;
 
 	enum class ControlFlag {
 		ScaledFramebufferNeedsUpdate = 0x01,
@@ -272,6 +274,7 @@ private:
 	void setControlFlag(ControlFlag flag, bool on);
 	bool isControlFlagSet(ControlFlag flag);
 
+	static bool isFramebufferSizeSupported(int width, int height);
 	bool initFrameBuffer();
 	void requestFrameufferUpdate(FramebufferUpdateType updateType);
 	void finishFrameBufferUpdate();
@@ -318,6 +321,8 @@ private:
 	std::atomic<State> m_state;
 	std::atomic<quint64> m_connectionSerial{0};
 	std::atomic<FramebufferState> m_framebufferState;
+	// connection thread only
+	bool m_framebufferSizeRejected{false};
 	QAtomicInt m_controlFlags;
 
 	// connection parameters and data

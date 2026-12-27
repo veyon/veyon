@@ -86,6 +86,13 @@ QByteArray cutTextMessage(const QByteArray& text)
 	return QByteArray(1, char(rfbServerCutText)) + QByteArray(3, 0) + u32(quint32(text.size())) + text;
 }
 
+// the pseudo rectangle announcing a new framebuffer size
+QByteArray framebufferSizeMessage(int width, int height)
+{
+	return QByteArray(1, char(rfbFramebufferUpdate)) + QByteArray(1, 0) + u16(1) + u16(0) + u16(0) +
+		u16(quint16(width)) + u16(quint16(height)) + u32(quint32(rfbEncodingNewFBSize));
+}
+
 // a raw encoded rectangle; the pixels only need the size the client expects
 QByteArray framebufferUpdateMessage(int width, int height)
 {
@@ -117,8 +124,9 @@ struct Step
 class ScriptedRfbServer
 {
 public:
-	explicit ScriptedRfbServer(const QList<Step>& steps) :
-		m_steps(steps)
+	explicit ScriptedRfbServer(const QList<Step>& steps, QSize framebufferSize = {FramebufferWidth, FramebufferHeight}) :
+		m_steps(steps),
+		m_framebufferSize(framebufferSize)
 	{
 		m_thread.reset(QThread::create([this]() { run(); }));
 		m_thread->start();
@@ -178,7 +186,7 @@ private:
 		}
 	}
 
-	static bool handshake(QTcpSocket* socket)
+	bool handshake(QTcpSocket* socket) const
 	{
 		write(socket, QByteArrayLiteral("RFB 003.008\n"));
 		if (readExactly(socket, 12) == false)
@@ -200,7 +208,7 @@ private:
 			u16(255) + u16(255) + u16(255) + QByteArray(1, 16) + QByteArray(1, 8) + QByteArray(1, 0) +
 			QByteArray(3, 0);
 		const QByteArray name = QByteArrayLiteral("scripted");
-		write(socket, u16(FramebufferWidth) + u16(FramebufferHeight) + pixelFormat + u32(quint32(name.size())) + name);
+		write(socket, u16(quint16(m_framebufferSize.width())) + u16(quint16(m_framebufferSize.height())) + pixelFormat + u32(quint32(name.size())) + name);
 		return true;
 	}
 
@@ -269,6 +277,7 @@ private:
 	}
 
 	const QList<Step> m_steps;
+	const QSize m_framebufferSize;
 	std::unique_ptr<QThread> m_thread;
 	QSemaphore m_ready;
 	std::atomic<quint16> m_port{0};
@@ -546,6 +555,71 @@ private Q_SLOTS:
 		const auto message = featureMessage(4, 4000);
 		run({{0, message.left(5)}, {SegmentGap, message.mid(5, 1000)}, {SegmentGap, message.mid(5 + 1000)}},
 			{{QStringLiteral("feature-4"), 2, 4000}}, true);
+	}
+
+	// a server announcing a framebuffer the master can't or shouldn't allocate (up to 65535x65535,
+	// 16 GiB) is refused instead of ending the process with an allocation failure
+	void unsupportedInitialFramebufferSize_data()
+	{
+		QTest::addColumn<QSize>("size");
+
+		QTest::newRow("maximum") << QSize(65535, 65535);
+		QTest::newRow("too wide") << QSize(16385, 16);
+		QTest::newRow("too many pixels") << QSize(16384, 16384);
+	}
+
+	void unsupportedInitialFramebufferSize()
+	{
+		QFETCH(QSize, size);
+
+		auto server = std::make_unique<ScriptedRfbServer>(QList<Step>{}, size);
+		ConnectionRecorder recorder;
+		auto connection = new VncConnection;
+		recorder.connect(connection);
+		connection->setHost(QStringLiteral("127.0.0.1"));
+		connection->setPort(server->port());
+		TlsClientPolicy plainPolicy;
+		plainPolicy.mode = VeyonCore::TlsClientMode::Disabled;
+		connection->setTlsClientPolicy(plainPolicy);
+		connection->start();
+
+		QTRY_COMPARE_WITH_TIMEOUT(connection->state(), VncConnection::State::ConnectionFailed, 10000);
+		QVERIFY(recorder.isConnected() == false);
+		QVERIFY(connection->image().isNull());
+
+		recorder.setTearingDown();
+		server.reset();
+		const QPointer<VncConnection> guard(connection);
+		connection->stopAndDeleteLater();
+		QTRY_VERIFY_WITH_TIMEOUT(guard.isNull(), 15000);
+	}
+
+	// the same for a size change of an established connection
+	void unsupportedFramebufferSizeChange()
+	{
+		auto server = std::make_unique<ScriptedRfbServer>(
+			QList<Step>{{0, framebufferSizeMessage(32, 32)}, {300, framebufferSizeMessage(65535, 65535)}});
+		ConnectionRecorder recorder;
+		auto connection = new VncConnection;
+		recorder.connect(connection);
+		connection->setHost(QStringLiteral("127.0.0.1"));
+		connection->setPort(server->port());
+		TlsClientPolicy plainPolicy;
+		plainPolicy.mode = VeyonCore::TlsClientMode::Disabled;
+		connection->setTlsClientPolicy(plainPolicy);
+		connection->start();
+
+		QTRY_VERIFY_WITH_TIMEOUT(recorder.isConnected(), 10000);
+		// the supported size change is applied, the unsupported one ends the connection
+		QTRY_COMPARE_WITH_TIMEOUT(connection->image().size(), QSize(32, 32), 10000);
+		QTRY_VERIFY_WITH_TIMEOUT(recorder.connectionLost(), 10000);
+		QCOMPARE(connection->image().size(), QSize(32, 32));
+
+		recorder.setTearingDown();
+		server.reset();
+		const QPointer<VncConnection> guard(connection);
+		connection->stopAndDeleteLater();
+		QTRY_VERIFY_WITH_TIMEOUT(guard.isNull(), 15000);
 	}
 };
 
