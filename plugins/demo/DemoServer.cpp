@@ -19,7 +19,6 @@ DemoServer::DemoServer(const VncServerEndpoint& vncServerEndpoint, const Passwor
 					   QObject* parent) :
 	QObject(parent),
 	m_configuration(configuration),
-	m_memoryLimit(m_configuration.memoryLimit() * BytesPerMB),
 	m_keyFrameInterval(m_configuration.keyFrameInterval() * 1000),
 	m_demoAccessToken(demoAccessToken.clone()),
 	m_server(new TlsSniffingServer(tlsServerPolicy, connectionLimits(),

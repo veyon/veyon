@@ -127,7 +127,6 @@ private:
 	static constexpr auto BytesPerMB = BytesPerKB * BytesPerKB;
 
 	const DemoConfiguration& m_configuration;
-	const qint64 m_memoryLimit;
 	const int m_keyFrameInterval;
 	const Password m_demoAccessToken;
 
