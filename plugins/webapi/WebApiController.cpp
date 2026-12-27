@@ -231,7 +231,14 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 	{
 		connection->lock();
 
+		// checked again together with the insertion: other authentications may have finished meanwhile
 		m_connectionsLock.lockForWrite();
+		if (m_connections.size() >= m_configuration.connectionLimit())
+		{
+			m_connectionsLock.unlock();
+			connection->unlock();
+			return Error::ConnectionLimitReached;
+		}
 		m_connections[uuid] = connection;
 		m_connectionsLock.unlock();
 
