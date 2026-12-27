@@ -28,6 +28,19 @@ static bool writeKeyFile(const QString& fileName, const char* data, qsizetype si
 
 
 
+// A private key file is never readable by others, also not while it is being written: it is created
+// for its owner only (the group gets read access once the file is complete) and never replaces or
+// follows an existing file.
+static bool writePrivateKeyData(const QString& fileName, const char* data, qsizetype size)
+{
+	QFile file(fileName);
+	return VeyonCore::platform().filesystemFunctions().openFileSafely(
+			   &file, QFile::WriteOnly | QFile::NewOnly | QFile::Unbuffered, QFile::ReadOwner | QFile::WriteOwner) &&
+		file.write(data, size) == size;
+}
+
+
+
 AuthKeysManager::AuthKeysManager(QObject* parent) :
 	QObject(parent),
 	m_keyTypePrivate(QStringLiteral("private")),
@@ -207,7 +220,24 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 		return false;
 	}
 
-	if (QFile::copy(inputFile, keyFileName) == false)
+	auto written = false;
+	if (type == m_keyTypePrivate)
+	{
+		// not QFile::copy(), which creates the file with the permissions of the input file
+		QFile input(inputFile);
+		if (input.open(QFile::ReadOnly | QFile::Unbuffered))
+		{
+			auto data = input.read(LegacyRsaPrivateKey::MaximumPemSize);
+			written = input.atEnd() && writePrivateKeyData(keyFileName, data.constData(), data.size());
+			data.fill(0);
+		}
+	}
+	else
+	{
+		written = QFile::copy(inputFile, keyFileName);
+	}
+
+	if (written == false)
 	{
 		m_resultMessage = tr("Failed to write key file \"%1\".").arg(keyFileName) + QLatin1Char(' ') + m_checkPermissions;
 		return false;
@@ -307,7 +337,7 @@ bool AuthKeysManager::writePrivateKeyFile(const LegacyRsaPrivateKey& privateKey,
 	}
 
 	const auto pem = privateKey.toPem();
-	if (pem.has_value() == false || writeKeyFile(privateKeyFileName, pem->constData(), pem->size()) == false)
+	if (pem.has_value() == false || writePrivateKeyData(privateKeyFileName, pem->constData(), pem->size()) == false)
 	{
 		m_resultMessage = tr("Failed to save private key in file \"%1\"!").arg(privateKeyFileName) + QLatin1Char(' ') + m_checkPermissions;
 		return false;
