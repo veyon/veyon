@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <QTimer>
 
 #include "IpcChannel.h"
@@ -66,5 +67,7 @@ private:
 	QLocalSocket* m_socket;
 	IpcChannel m_channel;
 	QTimer m_timeoutTimer{this};
+	// time since the previous checkTimeout()
+	QElapsedTimer m_timeoutCheckTimer;
 	bool m_closed = false;
 };

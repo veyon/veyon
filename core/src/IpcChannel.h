@@ -82,9 +82,13 @@ public:
 
 	[[nodiscard]] Outputs feed(Veyon::Crypto::ByteView data);
 
-	// to be called periodically (and by feed()): fails the channel when the handshake deadline
-	// (§3: 3 s total) or the deadline of a partially received post-auth frame (10 s) is exceeded
+	// to be called periodically: fails the channel when the handshake deadline (§3: 3 s total,
+	// also checked by feed()) or the deadline of a partially received post-auth frame (10 s) is
+	// exceeded
 	[[nodiscard]] Outputs checkTimeout();
+	// for time (in milliseconds) during which the receiver did not read, which does not count for
+	// the deadline of a frame started by the sender
+	void extendFrameDeadline(qint64 duration);
 
 	// returns the complete frame for the encrypted record, or nothing if the channel is not
 	// established or the message exceeds maximumRecordPlaintextSize() of the role

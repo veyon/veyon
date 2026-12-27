@@ -584,6 +584,26 @@ private Q_SLOTS:
 			pair.now += 1;
 			QVERIFY(contains(pair.server->checkTimeout(), Type::Failed));
 		}
+		{
+			// the rest of a frame which is read late by a busy receiver is accepted
+			Pair pair(tokenA(), tokenA());
+			handshake(pair);
+			const auto record = *pair.client->encrypt(QByteArray("stalled"));
+			(void)pair.server->feed(record.left(6));
+			pair.now += IpcProtocol::FrameTimeout + 1;
+			QVERIFY(pair.server->feed(record.mid(6, 2)).isEmpty());
+			QCOMPARE(int(messages(pair.server->feed(record.mid(8))).size()), 1);
+			QVERIFY(pair.server->hasFailed() == false);
+
+			// the time the receiver did not read does not count for the deadline
+			const auto next = *pair.client->encrypt(QByteArray("incomplete"));
+			(void)pair.server->feed(next.left(6));
+			pair.now += IpcProtocol::FrameTimeout + 5000;
+			pair.server->extendFrameDeadline(5000);
+			QVERIFY(pair.server->checkTimeout().isEmpty());
+			pair.now += 1;
+			QVERIFY(contains(pair.server->checkTimeout(), Type::Failed));
+		}
 	}
 
 	void invalidParameters()

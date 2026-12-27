@@ -116,7 +116,9 @@ IpcChannel::Outputs IpcChannel::start()
 
 IpcChannel::Outputs IpcChannel::feed(ByteView data)
 {
-	auto outputs = checkTimeout();
+	// The deadline of a started frame is left to checkTimeout(): the rest of the frame may have
+	// arrived in time and is only read late by a receiver which was busy.
+	auto outputs = m_state == State::Established ? Outputs{} : checkTimeout();
 	if (m_state == State::Failed)
 	{
 		return outputs;
@@ -173,6 +175,16 @@ IpcChannel::Outputs IpcChannel::feed(ByteView data)
 	}
 
 	return outputs;
+}
+
+
+
+void IpcChannel::extendFrameDeadline(qint64 duration)
+{
+	if (m_frameStartTime >= 0 && duration > 0)
+	{
+		m_frameStartTime += duration;
+	}
 }
 
 

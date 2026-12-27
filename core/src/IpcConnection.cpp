@@ -182,5 +182,20 @@ void IpcConnection::processOutputs(const IpcChannel::Outputs& outputs)
 
 void IpcConnection::checkTimeout()
 {
+	// This thread did not get round to reading, e.g. during a blocking call without event loop:
+	// that time is not the sender's, whose data may be waiting in the socket.
+	if (m_timeoutCheckTimer.isValid())
+	{
+		const auto elapsed = m_timeoutCheckTimer.restart();
+		if (elapsed > 2 * qint64(m_timeoutTimer.interval()))
+		{
+			m_channel.extendFrameDeadline(elapsed);
+		}
+	}
+	else
+	{
+		m_timeoutCheckTimer.start();
+	}
+
 	processOutputs(m_channel.checkTimeout());
 }
