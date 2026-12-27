@@ -91,8 +91,7 @@ void RemoteObjectDirectory::retry()
 		// F5) is already pending: its answer is the one awaited, update() sends no second request
 		clearError();
 		setStatus(Status::Connecting);
-		replaceObjects({DirectoryObject(DirectoryObject::Type::Label, tr("Connecting to directory service…"))}, rootObject());
-		setObjectPopulated(rootObject());
+		showLabel(tr("Connecting to directory service…"));
 		update();
 	}
 }
@@ -112,8 +111,7 @@ void RemoteObjectDirectory::update()
 	{
 		// busy item until the first answer; a later failure replaces it by the error label
 		setStatus(Status::Connecting);
-		replaceObjects({DirectoryObject(DirectoryObject::Type::Label, tr("Connecting to directory service…"))}, rootObject());
-		setObjectPopulated(rootObject());
+		showLabel(tr("Connecting to directory service…"));
 	}
 
 	const QPointer<RemoteObjectDirectory> directory(this);
@@ -133,12 +131,25 @@ void RemoteObjectDirectory::update()
 			return;
 		}
 
+		// after an outage or a restart of the service (its generation starts again) the objects of the
+		// locations may have changed and the service no longer knows the ones it had returned
+		const auto generation = reply.arguments.value(Key::Generation).toInt();
+		const auto refreshLocations = directory->m_objectsLoaded &&
+			(directory->m_status != Status::Ready || generation < directory->m_generation);
+
 		directory->clearError();
-		directory->setStatus(Status::Ready);
-		directory->m_generation = reply.arguments.value(Key::Generation).toInt();
+		directory->m_generation = generation;
+		directory->m_objectsLoaded = true;
+		// in place: objects which have not changed keep their state and their child objects, the label
+		// is removed
 		directory->replaceObjects(*objects, directory->rootObject());
 		directory->setObjectPopulated(directory->rootObject());
+		directory->setStatus(Status::Ready);
 		directory->retryFailedFetches();
+		if (refreshLocations)
+		{
+			directory->fetchPopulatedObjects(directory->rootObject());
+		}
 	});
 }
 
@@ -293,9 +304,54 @@ void RemoteObjectDirectory::setError(const QString& errorString)
 	m_errorString = message;
 	setStatus(Status::Failed);
 
-	// persistent, visible error state instead of the (possibly stale) objects
-	replaceObjects({DirectoryObject(DirectoryObject::Type::Label, tr("Directory not available: %1").arg(message))}, rootObject());
+	// persistent, visible error state
+	showLabel(tr("Directory not available: %1").arg(message));
+}
+
+
+
+void RemoteObjectDirectory::showLabel(const QString& text)
+{
+	const DirectoryObject label(DirectoryObject::Type::Label, text);
+
+	if (m_objectsLoaded)
+	{
+		// next to the objects loaded before: they may be outdated, but computers must not disappear
+		// from the model (and lose their connections and running features) during an outage
+		removeObjects(rootObject(), [&label](const DirectoryObject& object) {
+			return object.type() == DirectoryObject::Type::Label && (object == label) == false;
+		});
+		addOrUpdateObject(label, rootObject());
+	}
+	else
+	{
+		replaceObjects({label}, rootObject());
+	}
+
 	setObjectPopulated(rootObject());
+}
+
+
+
+void RemoteObjectDirectory::fetchPopulatedObjects(const DirectoryObject& parent)
+{
+	const auto children = objects(parent);
+	for (const auto& child : children)
+	{
+		if (child.isContainer() == false)
+		{
+			continue;
+		}
+
+		fetchPopulatedObjects(child);
+
+		// all others are fetched when they are asked for
+		if (child.isPopulated() && m_pendingFetches.contains(child.uid()) == false &&
+			m_failedFetches.value(child.uid()).retryScheduled == false)
+		{
+			startFetch(child);
+		}
+	}
 }
 
 

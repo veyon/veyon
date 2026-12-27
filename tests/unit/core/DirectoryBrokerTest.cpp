@@ -84,6 +84,11 @@ public:
 		});
 	}
 
+	void setService(DirectoryBrokerService* service)
+	{
+		m_service = service;
+	}
+
 	bool available = true;
 	// answers requests instead of the service
 	std::function<std::optional<Reply>(const QString& command)> intercept;
@@ -1490,11 +1495,25 @@ private Q_SLOTS:
 		QVERIFY(directory.tryQueryObjects(DirectoryObject::Type::Host, DirectoryObject::Attribute::Name, longString(300)).has_value() == false);
 		QCOMPARE(client->requestCount, requests);
 
-		// broker goes down: error label replaces the objects, queries fail
+		// broker goes down: error label next to the objects loaded before, queries fail
+		const auto labels = [&directory]() {
+			QStringList names;
+			const auto objects = directory.objects(directory.rootObject());
+			for (const auto& object : objects)
+			{
+				if (object.type() == DirectoryObject::Type::Label)
+				{
+					names.append(object.name());
+				}
+			}
+			return names;
+		};
 		client->available = false;
 		directory.update();
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.errorString().isEmpty() == false; }, 2000));
-		QCOMPARE(directory.objects(directory.rootObject()).size(), 1);
+		QCOMPARE(directory.objects(directory.rootObject()).size(), 3);
+		QCOMPARE(labels().size(), 1);
+		QVERIFY(labels().first().contains(QLatin1String("broker down")));
 		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Failed);
 		QVERIFY(directory.tryQueryParents(host).has_value() == false);
 		QVERIFY(directory.queryObjectAttribute(host.uid(), DirectoryObject::Attribute::MacAddress).isValid() == false);
@@ -1503,7 +1522,8 @@ private Q_SLOTS:
 		directory.retry();
 		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Connecting);
 		QVERIFY(directory.errorString().isEmpty());
-		QVERIFY(directory.objects(directory.rootObject()).first().name().contains(QLatin1String("Connecting to directory service")));
+		QCOMPARE(labels().size(), 1);
+		QVERIFY(labels().first().contains(QLatin1String("Connecting to directory service")));
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
 
 		// retry while an update (timer, F5) is already pending: busy item too, but no second request (B9)
@@ -1514,7 +1534,8 @@ private Q_SLOTS:
 		directory.retry();
 		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Connecting);
 		QVERIFY(directory.errorString().isEmpty());
-		QVERIFY(directory.objects(directory.rootObject()).first().name().contains(QLatin1String("Connecting to directory service")));
+		QCOMPARE(labels().size(), 1);
+		QVERIFY(labels().first().contains(QLatin1String("Connecting to directory service")));
 		QCOMPARE(client->sentRequestCount, requestsBeforeRetry);
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
 
@@ -1523,6 +1544,123 @@ private Q_SLOTS:
 		directory.retry();
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.errorString().isEmpty(); }, 2000));
 		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 2; }, 2000));
+		QVERIFY(labels().isEmpty());
+	}
+
+	// an outage of the broker must not remove the objects loaded before: the master would drop the
+	// computers with their connections, selection and running features
+	void remoteDirectoryKeepsObjectsDuringOutage()
+	{
+		DummyDirectoryPlugin plugin(3, 2);
+		auto service = createService(plugin);
+		const auto client = std::make_shared<TestBrokerClient>(service.get());
+
+		RemoteObjectDirectory directory(client, nullptr);
+		QVERIFY(directory.hasLoadedObjects() == false);
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Ready; }, 2000));
+		QVERIFY(directory.hasLoadedObjects());
+		const auto location = [&directory](int index) { return directory.objects(directory.rootObject()).at(index); };
+		directory.fetchObjects(location(0));
+		directory.fetchObjects(location(1));
+		QVERIFY(QTest::qWaitFor([&]() { return location(0).isPopulated() && location(1).isPopulated(); }, 2000));
+		const auto locationsBefore = directory.objects(directory.rootObject());
+		const auto hostsBefore = directory.objects(location(0));
+		QCOMPARE(hostsBefore.size(), 2);
+
+		// removed objects: labels only
+		int removedObjects = 0;
+		int removedRootObjects = 0;
+		connect(&directory, &ObjectDirectory::objectsAboutToBeRemoved, this, [&](DirectoryObject::ModelId parentId, int index, int count) {
+			Q_UNUSED(index)
+			if (parentId == directory.rootId())
+			{
+				removedRootObjects += count;
+				QCOMPARE(directory.objects(directory.rootObject()).at(index).type(), DirectoryObject::Type::Label);
+			}
+			else
+			{
+				removedObjects += count;
+			}
+		});
+		QSignalSpy objectsInserted(&directory, &ObjectDirectory::objectsInserted);
+
+		const auto sameObjects = [&]() {
+			const auto locations = directory.objects(directory.rootObject()).mid(0, locationsBefore.size());
+			if (locations.size() != locationsBefore.size() || directory.objects(location(0)).size() != hostsBefore.size())
+			{
+				return false;
+			}
+			for (int index = 0; index < locations.size(); ++index)
+			{
+				if (locations.at(index).exactMatch(locationsBefore.at(index)) == false ||
+					(locationsBefore.at(index).isPopulated() && locations.at(index).isPopulated() == false))
+				{
+					return false;
+				}
+			}
+			return directory.objects(location(0)).first().exactMatch(hostsBefore.first());
+		};
+
+		// failed update (timer, F5)
+		client->available = false;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
+		QVERIFY(directory.errorString().contains(QLatin1String("broker down")));
+		QVERIFY(sameObjects());
+		QCOMPARE(directory.objects(directory.rootObject()).size(), locationsBefore.size() + 1);
+		QCOMPARE(directory.objects(directory.rootObject()).last().type(), DirectoryObject::Type::Label);
+		QCOMPARE(objectsInserted.count(), 1);
+
+		// further failed updates and retries, a failed fetch of a location not fetched before
+		directory.update();
+		QTest::qWait(50);
+		directory.retry();
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Connecting);
+		QVERIFY(sameObjects());
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
+		directory.fetchObjects(location(2));
+		QTest::qWait(50);
+		QVERIFY(sameObjects());
+		QCOMPARE(directory.objects(directory.rootObject()).size(), locationsBefore.size() + 1);
+		QCOMPARE(removedObjects, 0);
+
+		// recovery: updated in place, the locations fetched before are fetched again
+		client->available = true;
+		const auto requests = client->sentRequestCount;
+		directory.retry();
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Ready; }, 2000));
+		QVERIFY(directory.errorString().isEmpty());
+		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(location(2).modelId()) == 2; }, 5000));
+		QVERIFY(QTest::qWaitFor([&]() { return client->sentRequestCount == requests + 4; }, 2000));
+		QTest::qWait(50);
+		QCOMPARE(client->sentRequestCount, requests + 4);
+		QVERIFY(sameObjects());
+		QCOMPARE(directory.objects(directory.rootObject()).size(), locationsBefore.size());
+		QCOMPARE(removedObjects, 0);
+		QVERIFY(removedRootObjects >= 1);
+
+		// a restart of the service (its generation starts again) is handled like that as well
+		for (int index = 0; index < 2; ++index)
+		{
+			m_now += 60000;
+			const auto generation = directory.generation();
+			directory.update();
+			QVERIFY(QTest::qWaitFor([&]() { return directory.generation() > generation; }, 2000));
+		}
+		QTest::qWait(50);
+		QCOMPARE(client->sentRequestCount, requests + 6);
+
+		auto restartedService = createService(plugin);
+		client->setService(restartedService.get());
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return directory.generation() == 1; }, 2000));
+		QVERIFY(QTest::qWaitFor([&]() { return client->sentRequestCount == requests + 10; }, 2000));
+		QTest::qWait(50);
+		QCOMPARE(client->sentRequestCount, requests + 10);
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Ready);
+		QVERIFY(sameObjects());
+		QCOMPARE(removedObjects, 0);
 	}
 
 	void remoteUserGroupsFailClosed()
@@ -1964,14 +2102,14 @@ private Q_SLOTS:
 	// a location must not stay empty because the broker was busy when its objects were requested
 	void remoteDirectoryFetchRetry()
 	{
-		DummyDirectoryPlugin plugin(2, 3);
+		DummyDirectoryPlugin plugin(5, 3);
 		auto service = createService(plugin);
 		const auto client = std::make_shared<TestBrokerClient>(service.get());
 
 		RemoteObjectDirectory directory(client, nullptr);
 		directory.setFetchRetryDelay(100);
 		directory.update();
-		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 2; }, 2000));
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 5; }, 2000));
 		const auto location = [&directory](int index) { return directory.objects(directory.rootObject()).at(index); };
 
 		int failures = 0;
@@ -1986,6 +2124,7 @@ private Q_SLOTS:
 			return {};
 		};
 
+		int locationIndex = 0;
 		for (const auto transientError : {Error::RateLimited, Error::Timeout, Error::Unavailable})
 		{
 			// once the broker was busy: requested again, meanwhile not populated and not requested by views
@@ -1993,52 +2132,44 @@ private Q_SLOTS:
 			failures = 1;
 			failedRequests = 0;
 			const auto requests = client->sentRequestCount;
-			directory.fetchObjects(location(0));
+			directory.fetchObjects(location(locationIndex));
 			QVERIFY(QTest::qWaitFor([&failedRequests]() { return failedRequests == 1; }, 2000));
 			QTest::qWait(1);
-			directory.fetchObjects(location(0));
+			directory.fetchObjects(location(locationIndex));
 			QCOMPARE(client->sentRequestCount, requests + 1);
-			QVERIFY(location(0).isPopulated() == false);
-			QVERIFY(QTest::qWaitFor([&]() { return location(0).isPopulated(); }, 2000));
-			QCOMPARE(directory.childCount(location(0).modelId()), 3);
+			QVERIFY(location(locationIndex).isPopulated() == false);
+			QVERIFY(QTest::qWaitFor([&]() { return location(locationIndex).isPopulated(); }, 2000));
+			QCOMPARE(directory.childCount(location(locationIndex).modelId()), 3);
 			QCOMPARE(client->sentRequestCount, requests + 2);
-
-			// start over with an unpopulated location
-			client->available = false;
-			directory.update();
-			QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
-			client->available = true;
-			directory.retry();
-			QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 2; }, 2000));
-			QVERIFY(location(0).isPopulated() == false);
+			++locationIndex;
 		}
 
 		// busy for long: given up (after 100 + 200 + 400 + 800 + 1600 ms), the next update requests the objects again
 		errorCode = Error::Timeout;
 		failures = 1000;
 		failedRequests = 0;
-		directory.fetchObjects(location(0));
-		QVERIFY(QTest::qWaitFor([&]() { return location(0).isPopulated(); }, 10000));
+		directory.fetchObjects(location(3));
+		QVERIFY(QTest::qWaitFor([&]() { return location(3).isPopulated(); }, 10000));
 		QCOMPARE(failedRequests, 6);
-		QCOMPARE(directory.childCount(location(0).modelId()), 0);
+		QCOMPARE(directory.childCount(location(3).modelId()), 0);
 		QTest::qWait(300);
 		QCOMPARE(failedRequests, 6);
 
 		failures = 0;
 		directory.update();
-		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(location(0).modelId()) == 3; }, 2000));
+		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(location(3).modelId()) == 3; }, 2000));
 
 		// other errors are not repeated before the next update
 		errorCode = Error::Denied;
 		failures = 1;
 		failedRequests = 0;
-		directory.fetchObjects(location(1));
-		QVERIFY(QTest::qWaitFor([&]() { return location(1).isPopulated(); }, 2000));
-		QCOMPARE(directory.childCount(location(1).modelId()), 0);
+		directory.fetchObjects(location(4));
+		QVERIFY(QTest::qWaitFor([&]() { return location(4).isPopulated(); }, 2000));
+		QCOMPARE(directory.childCount(location(4).modelId()), 0);
 		QTest::qWait(100);
 		QCOMPARE(failedRequests, 1);
 		directory.update();
-		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(location(1).modelId()) == 3; }, 2000));
+		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(location(4).modelId()) == 3; }, 2000));
 
 		// nothing is requested again without a failure
 		const auto requests = client->sentRequestCount;

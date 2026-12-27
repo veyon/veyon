@@ -16,8 +16,10 @@ class DirectoryBrokerClient;
 // Network object directory of components that must not run a directory requiring secrets
 // (04-directory-broker.md §3): the model is filled from the directory broker (update() and
 // fetchObjects() asynchronously, the query functions synchronously). While the broker is not
-// available the root contains a single label object describing the error, the query functions
-// return empty results and the try…() variants std::nullopt (fail closed). The objects of a location
+// available the root contains a label object describing the error, the query functions
+// return empty results and the try…() variants std::nullopt (fail closed). Objects which have been
+// loaded once are kept while the broker is not available (next to the label) and updated in place
+// when it answers again, so that the users of the model do not lose them during an outage. The objects of a location
 // which could not be fetched because the broker was busy or not reachable are requested again
 // after a growing delay and, after several failed attempts, with every further update().
 class VEYON_CORE_EXPORT RemoteObjectDirectory : public ObjectDirectory
@@ -40,7 +42,7 @@ public:
 
 	enum class Status {
 		Idle,		// nothing requested yet
-		Connecting, // first update pending: the root contains a busy label
+		Connecting, // first update or retry pending: the root contains a busy label
 		Ready,
 		Failed, // the root contains an error label, see errorString()
 	};
@@ -48,6 +50,12 @@ public:
 	Status status() const
 	{
 		return m_status;
+	}
+
+	// whether the objects of the directory have been received at least once
+	bool hasLoadedObjects() const
+	{
+		return m_objectsLoaded;
 	}
 
 	// asks the broker again after a failure, showing the busy label meanwhile
@@ -89,6 +97,8 @@ private:
 	bool hasObject(const DirectoryObject& object) const;
 
 	void setStatus(Status status);
+	void showLabel(const QString& text);
+	void fetchPopulatedObjects(const DirectoryObject& parent);
 	void setError(const QString& errorString);
 	void clearError();
 
@@ -97,6 +107,7 @@ private:
 	const std::shared_ptr<DirectoryBrokerClient> m_client;
 
 	bool m_updatePending = false;
+	bool m_objectsLoaded = false;
 	QSet<DirectoryObject::Uid> m_pendingFetches;
 	QHash<DirectoryObject::Uid, FailedFetch> m_failedFetches;
 	int m_fetchRetryDelay = DefaultFetchRetryDelay;
