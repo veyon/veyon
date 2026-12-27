@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QDirIterator>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QMetaEnum>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "Configuration/JsonStore.h"
 #include "Configuration/LegacySecretMigration.h"
+#include "Configuration/LocalStore.h"
 #include "Configuration/Proxy.h"
 #include "Configuration/SecretPropertyRegistry.h"
 #include "CryptoCore.h"
@@ -559,6 +562,54 @@ private Q_SLOTS:
 
 		// nothing changed in the store: nothing taken over
 		QCOMPARE(edited.adoptChanges(changed.data(), changed.data()), 0);
+	}
+
+	// saving to the local store (registry, configuration file) replaces its content without clearing
+	// it first
+	void localStoreFlush()
+	{
+		QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, m_temporaryDirectory.filePath(QStringLiteral("settings")));
+		const auto organizationName = QCoreApplication::organizationName();
+		const auto applicationName = QCoreApplication::applicationName();
+		QCoreApplication::setOrganizationName(QStringLiteral("Veyon Test"));
+		QCoreApplication::setApplicationName(QStringLiteral("LocalStoreFlush"));
+		const auto restoreNames = qScopeGuard([&]() {
+			QCoreApplication::setOrganizationName(organizationName);
+			QCoreApplication::setApplicationName(applicationName);
+		});
+
+		Configuration::LocalStore store(Configuration::Store::Scope::User);
+		Configuration::Object first;
+		first.setValue(QStringLiteral("Port"), 11100, QStringLiteral("Network"));
+		first.setValue(QStringLiteral("Obsolete"), 1, QStringLiteral("Network"));
+		first.setValue(QStringLiteral("Rules"), QJsonArray{QStringLiteral("rule")}, QStringLiteral("AccessControl"));
+		first.setValue(QStringLiteral("Value"), QStringLiteral("x"), QStringLiteral("ObsoleteGroup/Sub"));
+		first.setValue(QStringLiteral("Value"), QStringLiteral("y"), QStringLiteral("Kept/Sub"));
+		store.flush(&first);
+
+		auto second = first;
+		second.setValue(QStringLiteral("Port"), 11200, QStringLiteral("Network"));
+		second.removeValue(QStringLiteral("Obsolete"), QStringLiteral("Network"));
+		second.removeValue(QStringLiteral("Value"), QStringLiteral("ObsoleteGroup/Sub"));
+		second.setValue(QStringLiteral("Added"), true, QStringLiteral("New/Group"));
+		store.flush(&second);
+
+		Configuration::Object loaded;
+		store.load(&loaded);
+		QCOMPARE(loaded.value(QStringLiteral("Port"), QStringLiteral("Network"), {}).toInt(), 11200);
+		QVERIFY(loaded.hasValue(QStringLiteral("Obsolete"), QStringLiteral("Network")) == false);
+		QVERIFY(loaded.hasValue(QStringLiteral("Value"), QStringLiteral("ObsoleteGroup/Sub")) == false);
+		QCOMPARE(loaded.value(QStringLiteral("Rules"), QStringLiteral("AccessControl"), {}).toJsonArray(),
+				 QJsonArray{QStringLiteral("rule")});
+		QCOMPARE(value(loaded, QStringLiteral("Value"), QStringLiteral("Kept/Sub")), QStringLiteral("y"));
+		QCOMPARE(loaded.value(QStringLiteral("Added"), QStringLiteral("New/Group"), {}).toBool(), true);
+
+		// an empty configuration removes everything
+		const Configuration::Object empty;
+		store.flush(&empty);
+		Configuration::Object cleared;
+		store.load(&cleared);
+		QVERIFY(cleared.data().isEmpty());
 	}
 
 	// H1: configuration files never load or save the secrets document of an export

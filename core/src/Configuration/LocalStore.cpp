@@ -11,6 +11,8 @@
 #include "Configuration/LocalStore.h"
 #include "Configuration/Object.h"
 
+#include <algorithm>
+
 
 namespace Configuration {
 
@@ -134,13 +136,56 @@ static void saveSettingsTree(const Object::DataMap& dataMap, QSettings* s)
 
 
 
+// the keys saveSettingsTree() writes
+static void collectSettingsKeys(const Object::DataMap& dataMap, const QString& parentKey, QStringList& keys)
+{
+	for (auto it = dataMap.begin(); it != dataMap.end(); ++it)
+	{
+		const auto key = parentKey.isEmpty() ? it.key() : parentKey + QLatin1Char('/') + it.key();
+		if (it.value().userType() == QMetaType::QVariantMap)
+		{
+			collectSettingsKeys(it.value().toMap(), key, keys);
+		}
+		else
+		{
+			keys.append(key);
+		}
+	}
+}
+
+
+
 void LocalStore::flush(const Object* obj)
 {
 	auto s = createSettingsObject();
-	// clear previously saved items
 	s->setFallbacksEnabled(false);
-	s->clear();
+
+	// The values are written in place and the obsolete ones removed afterwards, instead of clearing
+	// everything first: the Windows registry is changed immediately, so a process starting meanwhile
+	// would read an empty or partial configuration (e.g. without access control rules) and keep it.
+	const auto previousKeys = s->allKeys();
 	saveSettingsTree(obj->data(), s);
+
+	QStringList savedKeys;
+	collectSettingsKeys(obj->data(), {}, savedKeys);
+#ifdef Q_OS_WIN
+	// registry keys and value names are case-insensitive
+	static constexpr auto KeyCaseSensitivity = Qt::CaseInsensitive;
+#else
+	static constexpr auto KeyCaseSensitivity = Qt::CaseSensitive;
+#endif
+	for (const auto& previousKey : previousKeys)
+	{
+		// QSettings::remove() also removes everything below the key
+		const auto prefix = previousKey + QLatin1Char('/');
+		if (savedKeys.contains(previousKey, KeyCaseSensitivity) == false &&
+			std::none_of(savedKeys.cbegin(), savedKeys.cend(),
+						 [&prefix](const QString& savedKey) { return savedKey.startsWith(prefix, KeyCaseSensitivity); }))
+		{
+			s->remove(previousKey);
+		}
+	}
+
 	delete s;
 }
 
