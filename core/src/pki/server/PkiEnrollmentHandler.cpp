@@ -762,6 +762,9 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 		return renewDenied(serial, QStringLiteral("no current name for the certificate"), sourceText, RenewDenial::AfterProof);
 	}
 
+	// renewals fill the issue log as well
+	(void)isIssueLogNearlyFull(*log);
+
 	// 6. issue
 	PkiAuthority::IssueRequest issueRequest;
 	issueRequest.kind = IssueKind::Renew;
@@ -1170,17 +1173,19 @@ void PkiEnrollmentHandler::recordAutomaticIssuance(const LimitKeys& keys)
 
 
 
-bool PkiEnrollmentHandler::isIssueLogNearlyFull(const PkiIssueLog& log) const
+bool PkiEnrollmentHandler::isIssueLogNearlyFull(const PkiIssueLog& log)
 {
-	const auto size = log.toJson().size();
-	const auto percent = qMax(qint64(log.entries().size()) * 100 / PkiIssueLog::MaximumEntries,
-							  qint64(size) * 100 / PkiIssueLog::MaximumEncodedSize);
+	const auto percent = log.usagePercent();
 
-	if (percent >= IssueLogWarningPercent && m_issueLogWarningLogged == false)
+	// once a day while it lasts: entries leave the log only with the retention time or by compacting
+	const auto currentTime = monotonicNow();
+	if (percent >= IssueLogWarningPercent &&
+		(m_issueLogWarnedAt.has_value() == false || currentTime - *m_issueLogWarnedAt >= DaySeconds))
 	{
-		vWarning() << "pki: the issue log is" << percent << "% full - automatic issuance stops at"
-				   << IssueLogAutomaticIssuanceLimitPercent << "%";
-		const_cast<PkiEnrollmentHandler*>(this)->m_issueLogWarningLogged = true;
+		vWarning() << "pki: the issue log is" << percent << "% full (" << log.entries().size() << "of"
+				   << PkiIssueLog::MaximumEntries << "entries) - automatic issuance for new computers stops at"
+				   << IssueLogAutomaticIssuanceLimitPercent << "%, renewals at 100 %";
+		m_issueLogWarnedAt = currentTime;
 	}
 
 	return percent >= IssueLogAutomaticIssuanceLimitPercent;

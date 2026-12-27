@@ -2107,6 +2107,38 @@ private Q_SLOTS:
 		QVERIFY(pki.isEnrollmentWindowOpen() == false);
 	}
 
+	void issueLogUsage()
+	{
+		// what the capacity figures of the documentation rest on: an entry with typical names (FQDN,
+		// IPv4 address) takes about 550 bytes, a bit more than MaximumEncodedSize / MaximumEntries, so
+		// the encoded size limits the log to about 15000 such entries
+		PkiIssueLog log;
+		QCOMPARE(log.usagePercent(), 0);
+		for (int i = 0; i < PkiIssueLog::MaximumEntries / 4; ++i)
+		{
+			PkiIssueLogEntry entry;
+			entry.serial = QStringLiteral("a%1").arg(i, 31, 16, QLatin1Char('0'));
+			entry.issuer = QString(64, QLatin1Char('b'));
+			entry.commonName = QStringLiteral("workstation-%1.classrooms.school.example").arg(i);
+			entry.dnsNames = QStringList{entry.commonName};
+			entry.ipAddresses = QStringList{QStringLiteral("192.168.100.200")};
+			entry.spki = QString(64, QLatin1Char('c'));
+			entry.notBefore = 1800000000;
+			entry.notAfter = 1900000000;
+			entry.issuedAt = 1800000000;
+			entry.stateChangedAt = 1800000000;
+			entry.approver = QStringLiteral("renew");
+			entry.sourceAddress = QStringLiteral("192.168.100.200");
+			QVERIFY(log.append(entry));
+		}
+		const auto json = log.toJson();
+		QVERIFY(PkiIssueLog::parse(Veyon::Crypto::ByteView(json.constData(), json.size())).has_value());
+		const auto bytesPerEntry = json.size() / log.entries().size();
+		QVERIFY2(bytesPerEntry > 500 && bytesPerEntry < 600, qPrintable(QString::number(bytesPerEntry)));
+		QCOMPARE(log.usagePercent(), int(qint64(json.size()) * 100 / PkiIssueLog::MaximumEncodedSize));
+		QVERIFY(log.usagePercent() >= 25 && log.usagePercent() <= 28);
+	}
+
 	void renewIncompleteIssueLog()
 	{
 		// CA restored without its issue log: renewals of unknown serials are decided by the admin (Q5)

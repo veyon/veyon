@@ -60,7 +60,7 @@ public:
 	static constexpr int MaximumAutomaticIssuancesPerPrefixPerDay = 64 * MaximumAutomaticIssuancesPerSourcePerDay;
 	static constexpr int MaximumTrackedPrefixes = 1024;
 	static constexpr int IssueLogAutomaticIssuanceLimitPercent = 90;
-	static constexpr int IssueLogWarningPercent = 80;
+	static constexpr int IssueLogWarningPercent = PkiIssueLog::WarningUsagePercent;
 	static constexpr qint64 RenewalNotBeforeToleranceSeconds = 5 * 60;
 	static constexpr qint64 RenewalGraceSeconds = 180LL * 24 * 60 * 60; // 06-pki.md §9
 	static constexpr qint64 TheftAlarmSeconds = 24 * 60 * 60;
@@ -169,7 +169,9 @@ private:
 	void uncountEnrollment(const LimitKeys& keys);
 	bool isAutomaticIssuanceAllowed(const LimitKeys& keys);
 	void recordAutomaticIssuance(const LimitKeys& keys);
-	bool isIssueLogNearlyFull(const PkiIssueLog& log) const;
+	// whether automatic issuance has to stop (IssueLogAutomaticIssuanceLimitPercent); warns from
+	// IssueLogWarningPercent on
+	bool isIssueLogNearlyFull(const PkiIssueLog& log);
 
 	// adds the request (pending or issued) to pki/requests; the request id, empty on errors,
 	// std::nullopt if a limit is reached
@@ -201,7 +203,7 @@ private:
 	EventTable m_automaticIssuancesPerSource;
 	EventTable m_automaticIssuancesPerPrefix;
 	std::deque<qint64> m_automaticIssuances;
-	bool m_issueLogWarningLogged = false;
+	std::optional<qint64> m_issueLogWarnedAt; // monotonicNow()
 	struct KeyTheftAlarmThrottle
 	{
 		qint64 loggedAt = 0;

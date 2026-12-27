@@ -76,6 +76,8 @@ public:
 	static constexpr int MaximumNamesPerEntry = 32;
 	static constexpr int MaximumApproverLength = 256;
 	static constexpr qint64 RetentionSeconds = 180LL * 24 * 60 * 60;
+	// usagePercent() from which the enrollment server and the CLI warn
+	static constexpr int WarningUsagePercent = 75;
 
 	[[nodiscard]] static std::optional<PkiIssueLog> parse(Veyon::Crypto::ByteView json);
 	QByteArray toJson() const;
@@ -100,6 +102,10 @@ public:
 
 	// newest issuedAt of all entries, 0 for an empty log
 	qint64 newestIssueTime() const;
+
+	// how full the log is (0..100): the larger of its entries and its encoded size relative to
+	// MaximumEntries and MaximumEncodedSize; nothing is issued any more at 100
+	int usagePercent() const;
 
 	// appends the entry with the next sequence number; false if the log is full or the serial exists
 	bool append(PkiIssueLogEntry newEntry);

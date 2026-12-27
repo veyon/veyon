@@ -1012,12 +1012,16 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::showCa(const QStringLi
 									  {QStringLiteral("lastAttempt"), utc(alarm.lastTime)},
 									  {QStringLiteral("attempts"), alarm.count}});
 		}
+		const auto issueLog = authority.issueLog();
 		QJsonObject object{{QStringLiteral("subject"), caCertificate->subject()},
 						   {QStringLiteral("keyFingerprint"), caCertificate->spkiFingerprint()},
 						   {QStringLiteral("validUntil"), caCertificate->notAfter().toUTC().toString(Qt::ISODate)},
 						   {QStringLiteral("caKeyMatches"), caKeyOk},
 						   {QStringLiteral("backupVerified"), utc(state->caBackupVerifiedAt)},
 						   {QStringLiteral("issueLogIncompleteSince"), utc(state->issueLogIncompleteSince)},
+						   {QStringLiteral("issueLogEntries"), issueLog.has_value() ? int(issueLog->entries().size()) : -1},
+						   {QStringLiteral("issueLogMaximumEntries"), PkiIssueLog::MaximumEntries},
+						   {QStringLiteral("issueLogUsagePercent"), issueLog.has_value() ? issueLog->usagePercent() : -1},
 						   {QStringLiteral("keyTheftAlarms"), alarms}};
 		if (caKeyOk == false)
 		{
@@ -1040,6 +1044,22 @@ CommandLinePluginInterface::RunResult PkiAuthorityPlugin::showCa(const QStringLi
 	if (state->issueLogIncompleteSince > 0)
 	{
 		warning(tr("The issue log is incomplete since %1 (restored without issue log).").arg(dateTime(state->issueLogIncompleteSince)));
+	}
+	if (const auto issueLog = authority.issueLog(); issueLog.has_value())
+	{
+		// automatic issuance for new computers stops at 90 %, everything at 100 %
+		const auto usage = tr("Issue log: %1 of %2 entries (%3 % full)")
+							   .arg(issueLog->entries().size())
+							   .arg(PkiIssueLog::MaximumEntries)
+							   .arg(issueLog->usagePercent());
+		if (issueLog->usagePercent() >= PkiIssueLog::WarningUsagePercent)
+		{
+			warning(usage);
+		}
+		else
+		{
+			print(usage);
+		}
 	}
 	for (const auto& alarm : std::as_const(state->keyTheftAlarms))
 	{

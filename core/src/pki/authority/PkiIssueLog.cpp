@@ -428,6 +428,15 @@ qint64 PkiIssueLog::newestIssueTime() const
 
 
 
+int PkiIssueLog::usagePercent() const
+{
+	const auto entriesPercent = qint64(m_entries.size()) * 100 / MaximumEntries;
+	const auto sizePercent = qint64(toJson().size()) * 100 / MaximumEncodedSize;
+	return int(std::clamp<qint64>(std::max(entriesPercent, sizePercent), 0, 100));
+}
+
+
+
 bool PkiIssueLog::append(PkiIssueLogEntry newEntry)
 {
 	if (m_entries.size() >= MaximumEntries || entry(newEntry.serial) != nullptr)
