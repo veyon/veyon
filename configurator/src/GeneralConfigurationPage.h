@@ -33,7 +33,13 @@ private:
 	void openLogFileDirectory();
 	void updateLogFileLocations();
 	void clearLogFiles();
-	static QStringList logFileDirectories();
+	// all directories with log files; perUserDirectories: those of them a user owns
+	static QStringList logFileDirectories(QStringList* perUserDirectories = nullptr);
+	// removes the log files of the directory; false if one of them (other than the log file of this
+	// process) could not be removed. A directory of a user is never reached through a symbolic link
+	// (ownerControlled): this process may run as root, and the owner could replace the directory by
+	// a link to another one.
+	static bool removeLogFiles(const QString& directory, bool ownerControlled);
 
 	void populateObjectDirectories();
 

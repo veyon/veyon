@@ -22,6 +22,15 @@
 
 #include <algorithm>
 
+#ifdef Q_OS_UNIX
+#include <cerrno>
+#include <cstring>
+#include <dirent.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
+
 #include "ui_GeneralConfigurationPage.h"
 
 
@@ -275,25 +284,11 @@ void GeneralConfigurationPage::clearLogFiles()
 	}
 
 	bool success = true;
-	const QStringList logFilesFilter({QStringLiteral("Veyon*.log"), QStringLiteral("Veyon*.log.*")});
-
-	for (const auto& directory : logFileDirectories())
+	QStringList perUserDirectories;
+	const auto directories = logFileDirectories(&perUserDirectories);
+	for (const auto& directory : directories)
 	{
-		QDir logFileDirectory(directory);
-		const auto logFileNames = logFileDirectory.entryList(logFilesFilter, QDir::Files | QDir::System);
-
-		for (const auto& logFileName : logFileNames)
-		{
-			// the log file of this process is still open
-			if (logFileName.startsWith(QLatin1String("VeyonConfigurator")))
-			{
-				logFileDirectory.remove(logFileName);
-			}
-			else
-			{
-				success &= logFileDirectory.remove(logFileName);
-			}
-		}
+		success &= removeLogFiles(directory, perUserDirectories.contains(directory));
 	}
 
 	if (serviceStopped)
@@ -315,7 +310,79 @@ void GeneralConfigurationPage::clearLogFiles()
 
 
 
-QStringList GeneralConfigurationPage::logFileDirectories()
+bool GeneralConfigurationPage::removeLogFiles(const QString& directory, bool ownerControlled)
+{
+	const QStringList logFilesFilter({QStringLiteral("Veyon*.log"), QStringLiteral("Veyon*.log.*")});
+	// the log file of this process is still open
+	const auto ownLogFilePrefix = QLatin1String("VeyonConfigurator");
+	auto success = true;
+
+#ifdef Q_OS_UNIX
+	// the files are removed relative to the opened directory, so that it can't be exchanged between
+	// listing and removing
+	const auto directoryFd = ::open(QFile::encodeName(directory).constData(),
+									O_RDONLY | O_DIRECTORY | O_CLOEXEC | (ownerControlled ? O_NOFOLLOW : 0));
+	if (directoryFd < 0)
+	{
+		if (errno != ENOENT)
+		{
+			vWarning() << "not removing log files from" << directory << "-" << strerror(errno);
+		}
+		return true;
+	}
+
+	auto directoryStream = fdopendir(directoryFd);
+	if (directoryStream == nullptr)
+	{
+		::close(directoryFd);
+		return false;
+	}
+
+	while (const auto entry = readdir(directoryStream))
+	{
+		const auto name = QFile::decodeName(entry->d_name);
+		struct stat status{};
+		if (QDir::match(logFilesFilter, name) == false ||
+			fstatat(directoryFd, entry->d_name, &status, AT_SYMLINK_NOFOLLOW) != 0 || S_ISDIR(status.st_mode))
+		{
+			continue;
+		}
+		if (unlinkat(directoryFd, entry->d_name, 0) != 0 && name.startsWith(ownLogFilePrefix) == false)
+		{
+			success = false;
+		}
+	}
+
+	closedir(directoryStream);
+#else
+	const QFileInfo directoryInfo(directory);
+	if (ownerControlled && (directoryInfo.isSymLink()
+#if QT_VERSION >= QT_VERSION_CHECK(6, 2, 0)
+							|| directoryInfo.isJunction()
+#endif
+								))
+	{
+		vWarning() << "not removing log files from" << directory << "- it is a link";
+		return true;
+	}
+
+	QDir logFileDirectory(directory);
+	const auto logFileNames = logFileDirectory.entryList(logFilesFilter, QDir::Files | QDir::System);
+	for (const auto& logFileName : logFileNames)
+	{
+		if (logFileDirectory.remove(logFileName) == false && logFileName.startsWith(ownLogFilePrefix) == false)
+		{
+			success = false;
+		}
+	}
+#endif
+
+	return success;
+}
+
+
+
+QStringList GeneralConfigurationPage::logFileDirectories(QStringList* perUserDirectories)
 {
 	const auto& filesystemFunctions = VeyonCore::platform().filesystemFunctions();
 	const auto baseDirectory = VeyonCore::paths().expandPath(VeyonCore::config().logFileDirectory());
@@ -332,6 +399,10 @@ QStringList GeneralConfigurationPage::logFileDirectories()
 		for (const auto& name : names)
 		{
 			directories.append(parentDirectory.filePath(name));
+			if (perUserDirectories)
+			{
+				perUserDirectories->append(parentDirectory.filePath(name));
+			}
 		}
 	}
 	else
