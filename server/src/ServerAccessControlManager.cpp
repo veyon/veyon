@@ -327,6 +327,14 @@ void ServerAccessControlManager::finishDesktopAccessConfirmation(VncServerClient
 	{
 		client->setAccessControlState(VncServerClient::AccessControlState::Failed);
 		client->setAccessControlDetails(tr("User has denied access"));
+
+		// a connection that is being set up evaluates the state itself and reports the denial to the
+		// peer; an established one (asked again after a re-check) only ends when it is closed here
+		if (client->protocolState() != VncServerProtocol::State::AccessControl)
+		{
+			vDebug() << "closing connection as the user did not confirm access again";
+			client->setProtocolState(VncServerProtocol::State::Close);
+		}
 	}
 }
 

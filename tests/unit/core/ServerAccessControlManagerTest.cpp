@@ -59,8 +59,9 @@ public:
 
 
 
-// access decisions per user: allowed, denied, directory unavailable, or allowed only while another
-// user is connected (like AccessControlRule::Condition::AccessFromAlreadyConnectedUser)
+// access decisions per user: allowed, denied, directory unavailable, allowed only while another
+// user is connected (like AccessControlRule::Condition::AccessFromAlreadyConnectedUser), or to be
+// confirmed by the logged-on user
 class ScriptedAccessControlProvider : public AccessControlProvider
 {
 public:
@@ -69,6 +70,7 @@ public:
 		Deny,
 		DirectoryUnavailable,
 		AllowIfConnected,
+		Confirm,
 	};
 
 	ScriptedAccessControlProvider() :
@@ -94,6 +96,8 @@ public:
 				return {Access::Allow};
 			}
 			break;
+		case Decision::Confirm:
+			return {Access::ToBeConfirmed};
 		case Decision::Deny:
 			break;
 		}
@@ -104,6 +108,47 @@ public:
 	QMap<QString, Decision> decisions;
 	QString requiredConnectedUser;
 	QMap<QString, int> checks;
+};
+
+
+
+// desktop access dialog without worker process: the test answers in place of the user
+class ScriptedDesktopAccessDialog : public DesktopAccessDialog
+{
+public:
+	bool isBusy(FeatureWorkerManager* featureWorkerManager) const override
+	{
+		Q_UNUSED(featureWorkerManager)
+		return m_open;
+	}
+
+	void exec(FeatureWorkerManager* featureWorkerManager, const QString& user, const QString& host) override
+	{
+		Q_UNUSED(featureWorkerManager)
+		Q_UNUSED(user)
+		Q_UNUSED(host)
+		m_open = true;
+		++requests;
+	}
+
+	Choice choice() const override
+	{
+		return m_answer;
+	}
+
+	// ChoiceNone: the dialog timed out
+	void answer(Choice choice)
+	{
+		m_answer = choice;
+		m_open = false;
+		Q_EMIT finished();
+	}
+
+	int requests = 0;
+
+private:
+	bool m_open = false;
+	Choice m_answer = ChoiceNone;
 };
 
 
@@ -282,6 +327,80 @@ private Q_SLOTS:
 		QTRY_VERIFY(isClosed(teacher));
 		QVERIFY(isClosed(assistant));
 		QCOMPARE(assistant->accessControlState(), VncServerClient::AccessControlState::Failed);
+	}
+
+	// a connection that was confirmed by the user is asked again when the conditions change (another
+	// authorised connection ends); without a new confirmation it must not stay open
+	void deniedConfirmationClosesEstablishedConnection_data()
+	{
+		QTest::addColumn<DesktopAccessDialog::Choice>("secondAnswer");
+		QTest::addColumn<bool>("closed");
+
+		QTest::newRow("yes") << DesktopAccessDialog::ChoiceYes << false;
+		QTest::newRow("no") << DesktopAccessDialog::ChoiceNo << true;
+		QTest::newRow("never") << DesktopAccessDialog::ChoiceNever << true;
+		QTest::newRow("timeout") << DesktopAccessDialog::ChoiceNone << true;
+	}
+
+	void deniedConfirmationClosesEstablishedConnection()
+	{
+		QFETCH(DesktopAccessDialog::Choice, secondAnswer);
+		QFETCH(bool, closed);
+
+		FeatureWorkerManager featureWorkerManager(m_server);
+		ScriptedDesktopAccessDialog desktopAccessDialog;
+		ScriptedAccessControlProvider provider;
+		ServerAccessControlManager manager(featureWorkerManager, desktopAccessDialog, provider, nullptr,
+										   [this]() { return m_now; });
+
+		provider.decisions = {{QStringLiteral("teacher"), Decision::Confirm}, {QStringLiteral("other"), Decision::Allow}};
+		auto teacher = client(QStringLiteral("teacher"));
+		manager.addClient(teacher.get());
+		QCOMPARE(teacher->accessControlState(), VncServerClient::AccessControlState::Pending);
+		QCOMPARE(desktopAccessDialog.requests, 1);
+
+		desktopAccessDialog.answer(DesktopAccessDialog::ChoiceYes);
+		QCOMPARE(teacher->accessControlState(), VncServerClient::AccessControlState::Successful);
+		QVERIFY(isClosed(teacher) == false);
+		// the session is set up and running
+		teacher->setProtocolState(VncServerProtocol::State::Running);
+
+		auto other = client(QStringLiteral("other"));
+		manager.addClient(other.get());
+		manager.removeClient(other.get());
+
+		// asked again; the answer is still open
+		QCOMPARE(desktopAccessDialog.requests, 2);
+		QCOMPARE(teacher->accessControlState(), VncServerClient::AccessControlState::Pending);
+		QVERIFY(isClosed(teacher) == false);
+
+		desktopAccessDialog.answer(secondAnswer);
+		QCOMPARE(isClosed(teacher), closed);
+		QCOMPARE(teacher->accessControlState(), closed ? VncServerClient::AccessControlState::Failed : VncServerClient::AccessControlState::Successful);
+
+		manager.removeClient(teacher.get());
+	}
+
+	// a new connection reports the denial to its peer itself (VncServerProtocol), so its protocol
+	// state is left alone
+	void deniedConfirmationOfNewConnection()
+	{
+		FeatureWorkerManager featureWorkerManager(m_server);
+		ScriptedDesktopAccessDialog desktopAccessDialog;
+		ScriptedAccessControlProvider provider;
+		ServerAccessControlManager manager(featureWorkerManager, desktopAccessDialog, provider, nullptr,
+										   [this]() { return m_now; });
+
+		provider.decisions = {{QStringLiteral("teacher"), Decision::Confirm}};
+		auto teacher = client(QStringLiteral("teacher"));
+		manager.addClient(teacher.get());
+		QCOMPARE(teacher->accessControlState(), VncServerClient::AccessControlState::Pending);
+
+		desktopAccessDialog.answer(DesktopAccessDialog::ChoiceNo);
+		QCOMPARE(teacher->accessControlState(), VncServerClient::AccessControlState::Failed);
+		QCOMPARE(teacher->protocolState(), VncServerProtocol::State::AccessControl);
+
+		manager.removeClient(teacher.get());
 	}
 };
 

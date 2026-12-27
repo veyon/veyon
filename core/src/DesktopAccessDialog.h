@@ -34,12 +34,12 @@ public:
 	explicit DesktopAccessDialog(QObject* parent = nullptr);
 	~DesktopAccessDialog() override = default;
 
-	bool isBusy(FeatureWorkerManager* featureWorkerManager) const;
+	virtual bool isBusy(FeatureWorkerManager* featureWorkerManager) const;
 
-	void exec(FeatureWorkerManager* featureWorkerManager, const QString& user, const QString& host);
+	virtual void exec(FeatureWorkerManager* featureWorkerManager, const QString& user, const QString& host);
 	void abort(FeatureWorkerManager* featureWorkerManager);
 
-	Choice choice() const
+	virtual Choice choice() const
 	{
 		return m_choice;
 	}
