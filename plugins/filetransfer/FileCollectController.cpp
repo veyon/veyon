@@ -385,11 +385,21 @@ void FileCollectController::initCollection(ComputerController::Pointer computerC
 		return;
 	}
 
-	Q_EMIT collectionAboutToInitialize(collectionId, files.size());
+	if (collection->state != FileCollection::State::Initializing)
+	{
+		// the rows of the first list are in use
+		vWarning() << "ignoring another file list for collection" << collectionId;
+		return;
+	}
 
-	collection->files = files;
+	if (files.isEmpty() == false)
+	{
+		Q_EMIT collectionAboutToInitialize(collectionId, files.size());
 
-	Q_EMIT collectionInitialized(collectionId);
+		collection->files = files;
+
+		Q_EMIT collectionInitialized(collectionId);
+	}
 
 	initiateNextFileTransfer(computerController, *collection);
 }
