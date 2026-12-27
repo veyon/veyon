@@ -142,8 +142,10 @@ void VeyonServerProcess::start()
 	endpoint->credentialsLine.clear();
 
 	vInfo() << "Starting server for WTS session" << m_wtsSessionId << "with user" << user;
+	// the server uses the session ID its endpoint has been created for instead of resolving it once
+	// more through the session map of the service
 	m_processHandle = WindowsProcesses::runProgramInSession(VeyonCore::paths().serverFilePath(), {},
-															{},
+															{QStringLiteral("%1=%2").arg(VeyonCore::sessionIdEnvironmentVariable()).arg(m_sessionId)},
 															baseProcessId, {}, stdInData);
 
 	SecureZeroMemory(stdInData.data(), size_t(stdInData.size()));

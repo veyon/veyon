@@ -374,7 +374,15 @@ bool CoreFunctions::runProgramAsUser(const QString& program,
 		return false;
 	}
 
-	return WindowsProcesses::runProgramInSession(program, parameters, {}, baseProcessId, desktop, stdInData).isValid();
+	// the environment is created from the user's token, so pass the session ID of this process on
+	// (as inherited by child processes), otherwise the program had to ask the service for it
+	QStringList extraEnvironment;
+	if (VeyonCore::config().multiSessionModeEnabled())
+	{
+		extraEnvironment.append(QStringLiteral("%1=%2").arg(VeyonCore::sessionIdEnvironmentVariable()).arg(VeyonCore::sessionId()));
+	}
+
+	return WindowsProcesses::runProgramInSession(program, parameters, extraEnvironment, baseProcessId, desktop, stdInData).isValid();
 }
 
 

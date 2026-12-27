@@ -282,19 +282,40 @@ wchar_t* WindowsProcesses::appendToEnvironmentBlock(const wchar_t* env, const QS
 		return nullptr;
 	}
 
+	// a variable which is set already (e.g. in the environment of the user) must not take
+	// precedence over the one to append, so skip it
+	const auto isReplaced = [&strings](const wchar_t* variable) {
+		const auto name = QString::fromWCharArray(variable).section(QLatin1Char('='), 0, 0);
+		return name.isEmpty() == false &&
+			std::any_of(strings.cbegin(), strings.cend(), [&name](const QString& string) {
+			return string.startsWith(name + QLatin1Char('='), Qt::CaseInsensitive);
+		});
+	};
+
 	auto newEnv = new wchar_t[envPos + stringsTotalLength + 2];
-	memcpy(newEnv, env, envPos * 2); // Flawfinder: ignore
+	size_t newEnvPos = 0;
+
+	for (size_t variableStart = 0; variableStart < envPos && env[variableStart] != 0;)
+	{
+		const auto variableLength = wcslen(&env[variableStart]) + 1;
+		if (isReplaced(&env[variableStart]) == false)
+		{
+			memcpy(&newEnv[newEnvPos], &env[variableStart], variableLength * sizeof(wchar_t)); // Flawfinder: ignore
+			newEnvPos += variableLength;
+		}
+		variableStart += variableLength;
+	}
 
 	for (const auto& string : strings)
 	{
 		const auto stringLength = size_t(string.size());
-		memcpy(&newEnv[envPos], WindowsStrings::toConstWCharArray(string), stringLength * sizeof(wchar_t)); // Flawfinder: ignore
-		envPos += stringLength;
-		newEnv[envPos] = 0;
-		++envPos;
+		memcpy(&newEnv[newEnvPos], WindowsStrings::toConstWCharArray(string), stringLength * sizeof(wchar_t)); // Flawfinder: ignore
+		newEnvPos += stringLength;
+		newEnv[newEnvPos] = 0;
+		++newEnvPos;
 	}
 
-	newEnv[envPos] = 0;
+	newEnv[newEnvPos] = 0;
 
 	return newEnv;
 }
