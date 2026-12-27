@@ -9,6 +9,7 @@
 #include "AccessControlProvider.h"
 #include "Configuration/JsonStore.h"
 #include "ConfigurationManager.h"
+#include "DirectoryBrokerMessage.h"
 #include "UserGroupsBackendInterface.h"
 #include "VeyonConfiguration.h"
 
@@ -41,7 +42,8 @@ public:
 	{
 		Q_UNUSED(queryDomainGroups)
 		++queries;
-		if (available == false)
+		// like RemoteUserGroupsBackend: such names are not sent to the directory broker
+		if (available == false || username.isEmpty() || DirectoryBrokerMessage::isValidString(username) == false)
 		{
 			return {};
 		}
@@ -148,6 +150,27 @@ private Q_SLOTS:
 		backend.groups[QStringLiteral("teacher")] = QStringList{QStringLiteral("teachers")};
 		QVERIFY(provider.processAccessControlRules(QStringLiteral("teacher"), {}, {}, {}, {}).isNull() == false);
 		QCOMPARE(backend.queries, 2);
+	}
+
+	// a user name which cannot be queried is denied without holding off the queries for other users
+	void invalidNameDoesNotOpenCircuitBreaker()
+	{
+		SwitchableUserGroupsBackend backend;
+		backend.groups[QStringLiteral("teacher")] = QStringList{QStringLiteral("teachers")};
+		const QJsonArray rules{memberRule(QStringLiteral("no students"), AccessControlRule::Action::Allow,
+										  AccessControlRule::Subject::AccessingUser, QStringLiteral("students"), true)};
+		AccessControlProvider provider(&backend, nullptr, rules, clock());
+
+		for (const auto& invalidName : {QStringLiteral("teacher\u0001"), QString(300, QLatin1Char('x'))})
+		{
+			QVERIFY(provider.processAccessControlRules(invalidName, {}, {}, {}, {}).isNull());
+			QVERIFY(provider.hasDirectoryQueryFailed());
+
+			const auto queries = backend.queries;
+			QVERIFY(provider.processAccessControlRules(QStringLiteral("teacher"), {}, {}, {}, {}).isNull() == false);
+			QVERIFY(provider.hasDirectoryQueryFailed() == false);
+			QCOMPARE(backend.queries, queries + 1);
+		}
 	}
 
 	// within one check pass every user's groups are queried once

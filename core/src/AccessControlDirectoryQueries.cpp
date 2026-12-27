@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "AccessControlDirectoryQueries.h"
+#include "DirectoryBrokerMessage.h"
 #include "ObjectDirectory.h"
 #include "UserGroupsBackendInterface.h"
 
@@ -93,7 +94,12 @@ std::optional<QStringList> AccessControlDirectoryQueries::queryGroupsOfUser(cons
 	if (groups.has_value() == false)
 	{
 		vWarning() << "groups of user" << user << "not available";
-		recordFailure();
+		// a name which is not even sent to the directory says nothing about its availability and
+		// must not hold off the queries for other users
+		if (user.isEmpty() == false && DirectoryBrokerMessage::isValidString(user))
+		{
+			recordFailure();
+		}
 	}
 
 	return groups;
@@ -113,7 +119,11 @@ std::optional<QStringList> AccessControlDirectoryQueries::queryLocationsOfComput
 	if (computers.has_value() == false)
 	{
 		vWarning() << "directory not available - could not query network objects for host" << fullyQualifiedDomainName;
-		recordFailure();
+		// see queryGroupsOfUser()
+		if (DirectoryBrokerMessage::isValidString(fullyQualifiedDomainName))
+		{
+			recordFailure();
+		}
 		return {};
 	}
 
