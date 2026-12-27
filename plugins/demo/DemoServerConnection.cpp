@@ -28,6 +28,9 @@ DemoServerConnection::DemoServerConnection(DemoServer* demoServer,
 	m_epochId(demoServer->epochId()),
 	m_framebufferUpdateInterval(m_demoServer->configuration().framebufferUpdateInterval())
 {
+	// not from run(): the thread must have finished before its object is deleted
+	connect(this, &QThread::finished, this, &QObject::deleteLater);
+
 	// owned by run() from now on
 	socket->setParent(nullptr);
 	socket->moveToThread(this);
@@ -68,8 +71,6 @@ void DemoServerConnection::run()
 	delete m_socket;
 
 	m_socket = nullptr;
-
-	deleteLater();
 }
 
 
