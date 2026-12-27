@@ -519,6 +519,48 @@ private Q_SLOTS:
 		QCOMPARE(value(configuration, QStringLiteral("BindDN"), QStringLiteral("LDAP")), QStringLiteral("cn=veyon"));
 	}
 
+	// an editor that saves the whole configuration (configurator) keeps what another program
+	// (veyon-cli) changed in the store meanwhile
+	void adoptChanges()
+	{
+		const auto tls = QStringLiteral("TLS");
+		Configuration::Object base;
+		base.setValue(QStringLiteral("PinnedFingerprints"), QStringList{QStringLiteral("a=1"), QStringLiteral("b=2")}, tls);
+		base.setValue(QStringLiteral("RevokedSerials"), QStringList{QStringLiteral("01")}, tls);
+		base.setValue(QStringLiteral("ServerMode"), 1, tls);
+		base.setValue(QStringLiteral("ClientMode"), 1, tls);
+		base.setValue(QStringLiteral("Port"), 11100, QStringLiteral("Network"));
+		base.setValue(QStringLiteral("Obsolete"), 1, QStringLiteral("Network/Sub"));
+
+		// the other program: a pin removed, a serial revoked, values changed, added and removed
+		auto changed = base;
+		changed.setValue(QStringLiteral("PinnedFingerprints"), QStringList{QStringLiteral("b=2")}, tls);
+		changed.setValue(QStringLiteral("RevokedSerials"), QStringList{QStringLiteral("01"), QStringLiteral("02")}, tls);
+		changed.setValue(QStringLiteral("ServerMode"), 2, tls);
+		changed.setValue(QStringLiteral("ClientMode"), 2, tls);
+		changed.setValue(QStringLiteral("Url"), QStringLiteral("https://ca:11500"), QStringLiteral("TLS/Enrollment"));
+		changed.removeValue(QStringLiteral("Obsolete"), QStringLiteral("Network/Sub"));
+
+		// the editor: one of these values changed as well, and an unrelated one
+		auto edited = base;
+		edited.setValue(QStringLiteral("ClientMode"), 0, tls);
+		edited.setValue(QStringLiteral("Port"), 11200, QStringLiteral("Network"));
+
+		QCOMPARE(edited.adoptChanges(base.data(), changed.data()), 5);
+		QCOMPARE(edited.value(QStringLiteral("PinnedFingerprints"), tls, {}).toStringList(), QStringList{QStringLiteral("b=2")});
+		QCOMPARE(edited.value(QStringLiteral("RevokedSerials"), tls, {}).toStringList(),
+				 QStringList({QStringLiteral("01"), QStringLiteral("02")}));
+		QCOMPARE(edited.value(QStringLiteral("ServerMode"), tls, {}).toInt(), 2);
+		QCOMPARE(value(edited, QStringLiteral("Url"), QStringLiteral("TLS/Enrollment")), QStringLiteral("https://ca:11500"));
+		QVERIFY(edited.hasValue(QStringLiteral("Obsolete"), QStringLiteral("Network/Sub")) == false);
+		// changed on both sides: the editor's value
+		QCOMPARE(edited.value(QStringLiteral("ClientMode"), tls, {}).toInt(), 0);
+		QCOMPARE(edited.value(QStringLiteral("Port"), QStringLiteral("Network"), {}).toInt(), 11200);
+
+		// nothing changed in the store: nothing taken over
+		QCOMPARE(edited.adoptChanges(changed.data(), changed.data()), 0);
+	}
+
 	// H1: configuration files never load or save the secrets document of an export
 	void jsonStoreSkipsSecretsDocument()
 	{

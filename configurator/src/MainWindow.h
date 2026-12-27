@@ -5,6 +5,8 @@
 
 #include <QMainWindow>
 
+#include "Configuration/Object.h"
+
 class QAbstractButton;
 class ConfigurationPage;
 
@@ -52,6 +54,12 @@ private:
 	void showConnectionSecurityPage(int tab);
 
 	void closeEvent(QCloseEvent* closeEvent) override;
+
+	// the system configuration as stored when it was loaded or saved last: apply() takes over what
+	// other programs (veyon-cli, e.g. removed pins or revoked serials) have changed in the store since,
+	// instead of overwriting it with the values loaded earlier
+	static Configuration::Object::DataMap storedConfiguration();
+	Configuration::Object::DataMap m_storedConfiguration;
 
 	Ui::MainWindow* ui;
 	bool m_configChanged;

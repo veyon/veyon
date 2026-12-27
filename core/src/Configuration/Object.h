@@ -35,6 +35,12 @@ public:
 
 	void addSubObject(Object* obj, const QString& parentKey);
 
+	// three-way merge for an editor that saves the whole object: every value that differs between
+	// base (the store when this object was loaded or saved last) and changed (the store now) is taken
+	// over from changed (set or removed), unless the value of this object differs from base as well
+	// (then this object's value is kept). Returns the number of values taken over.
+	int adoptChanges(const DataMap& base, const DataMap& changed);
+
 	void reloadFromStore()
 	{
 		if (m_store)

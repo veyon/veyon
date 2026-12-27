@@ -40,6 +40,7 @@ static constexpr auto ConnectionSecurityPageName = QLatin1String("ConnectionSecu
 
 MainWindow::MainWindow(QWidget* parent) :
 	QMainWindow(parent),
+	m_storedConfiguration(storedConfiguration()),
 	ui(new Ui::MainWindow),
 	m_configChanged(false)
 {
@@ -119,6 +120,7 @@ void MainWindow::reset(bool onlyUI)
 	{
 		VeyonCore::config().clear();
 		VeyonCore::config().reloadFromStore();
+		m_storedConfiguration = storedConfiguration();
 	}
 
 	const auto pages = findChildren<ConfigurationPage*>();
@@ -163,9 +165,19 @@ void MainWindow::apply()
 		}
 	}
 
+	// saving replaces the whole stored configuration: keep what other programs changed meanwhile,
+	// unless the same value was changed here as well
+	const auto adoptedValues = VeyonCore::config().adoptChanges(m_storedConfiguration, storedConfiguration());
+	if (adoptedValues > 0)
+	{
+		vInfo() << "kept" << adoptedValues << "configuration value(s) changed by another program since the configuration was loaded";
+	}
+
 	ConfigurationManager configurationManager;
 	if (configurationManager.saveConfiguration())
 	{
+		m_storedConfiguration = storedConfiguration();
+
 		if (configurationManager.applyConfiguration() == false)
 		{
 			showError(configurationManager);
@@ -175,6 +187,10 @@ void MainWindow::apply()
 		for (auto page : pages)
 		{
 			page->applyConfiguration();
+			if (adoptedValues > 0)
+			{
+				page->resetWidgets();
+			}
 		}
 
 		ui->buttonBox->setEnabled(false);
@@ -184,6 +200,13 @@ void MainWindow::apply()
 	{
 		showError(configurationManager);
 	}
+}
+
+
+
+Configuration::Object::DataMap MainWindow::storedConfiguration()
+{
+	return VeyonConfiguration().data();
 }
 
 
