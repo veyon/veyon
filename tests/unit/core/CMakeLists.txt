@@ -9,6 +9,13 @@ if(WITH_TESTS)
 	target_link_libraries(VeyonCryptoPrimitivesTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-crypto)
 	add_test(NAME VeyonCryptoPrimitivesTest COMMAND VeyonCryptoPrimitivesTest)
 
+	# Windows: no OpenSSL configuration file is loaded, wherever OpenSSL looks for one
+	add_executable(VeyonCryptoLibraryInitializationTest VeyonCryptoLibraryInitializationTest.cpp)
+	set_default_target_properties(VeyonCryptoLibraryInitializationTest)
+	target_compile_definitions(VeyonCryptoLibraryInitializationTest PRIVATE OPENSSL_API_COMPAT=10101)
+	target_link_libraries(VeyonCryptoLibraryInitializationTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-crypto OpenSSL::Crypto)
+	add_test(NAME VeyonCryptoLibraryInitializationTest COMMAND VeyonCryptoLibraryInitializationTest)
+
 	add_executable(VeyonCryptoJwsTest VeyonCryptoJwsTest.cpp)
 	set_default_target_properties(VeyonCryptoJwsTest)
 	target_link_libraries(VeyonCryptoJwsTest PRIVATE Qt${QT_MAJOR_VERSION}::Test veyon-crypto)

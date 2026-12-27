@@ -34,6 +34,8 @@ set(veyoncrypto_SOURCES
 	src/LegacyRsaPrivateKey.h
 	src/LegacyRsaPublicKey.cpp
 	src/LegacyRsaPublicKey.h
+	src/LibraryInitialization.cpp
+	src/LibraryInitialization.h
 	src/OpenSslCompat.cpp
 	src/OpenSslCompat.h
 	src/OpenSslUtils.cpp

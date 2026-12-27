@@ -23,6 +23,7 @@
 #include "HostAddress.h"
 #include "IpcClient.h"
 #include "IpcServer.h"
+#include "LibraryInitialization.h"
 #include "Logger.h"
 #include "ObjectDirectoryManager.h"
 #include "PasswordDialog.h"
@@ -867,6 +868,12 @@ bool VeyonCore::isTlsAvailable()
 
 void VeyonCore::initTlsBackend()
 {
+	// done when veyon-crypto has been loaded, i.e. before any other code could use OpenSSL
+	if (Veyon::Crypto::initializeLibrary() == false)
+	{
+		vCritical() << "tls: could not initialize OpenSSL without its default configuration file";
+	}
+
 #if QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)
 	// Schannel is not supported (05-tls.md, spike S8)
 	if (QSslSocket::activeBackend() != TlsBackendName &&
