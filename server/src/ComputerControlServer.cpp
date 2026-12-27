@@ -315,9 +315,15 @@ void ComputerControlServer::checkForIncompleteAuthentication(VncServerClient* cl
 		client->protocolState() == VncServerProtocol::State::Authenticating)
 	{
 		// then mark as failed authentication and report it
+		const auto authenticationStarted = client->protocolState() == VncServerProtocol::State::Authenticating;
 		client->setAuthState(VncServerClient::AuthState::Failed);
 
-		showAuthenticationMessage(client);
+		// no notification for a peer that left without choosing an authentication method and a user
+		// name, e.g. a master that does not send its credentials over this connection and retries
+		if (authenticationStarted)
+		{
+			showAuthenticationMessage(client);
+		}
 		reportAuthenticationResult(client);
 	}
 }
