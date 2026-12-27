@@ -54,9 +54,17 @@ public:
 	QByteArray readNextChunk();
 	bool currentFileAtEnd() const;
 
+	// File name patterns separated by ';', ',' or spaces. A pattern stands for whole file names, without
+	// regard to case; '*' (any characters) and '?' (one character) are its only wildcards.
+	static QList<QRegularExpression> fileNamePatterns(const QString& patterns);
+	static bool matchesAnyPattern(const QString& fileName, const QList<QRegularExpression>& patterns);
+
+	// the readable files of a directory (native absolute paths) whose names match none of the patterns,
+	// with the files of its subdirectories if requested
+	static QStringList listFiles(const QString& directory, const QList<QRegularExpression>& excludePatterns, bool recursive);
+
 private:
 	void initFiles();
-	QList<QRegularExpression> excludeRegExes() const;
 	QStringList filterFilesByPattern(const QStringList& files, const QString& pattern) const;
 
 	static constexpr int ChunkSize = 256 * 1024;

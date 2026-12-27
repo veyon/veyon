@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 // FileCollect: grouping values used as file name prefix or subdirectory, handling of output files
-// opened via openFileSafely(), files that could not be collected
+// opened via openFileSafely(), files that could not be collected, file name patterns and the file list
+// of the computer
 
 #include <QCoreApplication>
 #include <QDir>
@@ -11,7 +12,9 @@
 #include <QtTest>
 
 #include "FileCollectController.h"
+#include "FileCollectWorker.h"
 #include "FileCollection.h"
+#include "FileTransferConfiguration.h"
 #include "VeyonCore.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
@@ -364,6 +367,100 @@ private Q_SLOTS:
 		QVERIFY(VeyonCore::platform().filesystemFunctions().openFileSafely(&fresh, QFile::WriteOnly | QFile::NewOnly,
 																		   QFile::ReadOwner | QFile::WriteOwner));
 		fresh.close();
+	}
+
+	void fileNamePatterns_data()
+	{
+		QTest::addColumn<QString>("patterns");
+		QTest::addColumn<QString>("fileName");
+		QTest::addColumn<bool>("matches");
+
+		const auto defaultExcludePatterns = FileTransferConfiguration(&VeyonCore::config()).filesToExcludeFromCollecting();
+		QCOMPARE(defaultExcludePatterns, QStringLiteral("*.lnk;*.desktop"));
+
+		// a pattern stands for the whole name
+		QTest::newRow("default-desktop-in-name") << defaultExcludePatterns << QStringLiteral("Report Desktop Publishing.odt") << false;
+		QTest::newRow("default-lnk-in-name") << defaultExcludePatterns << QStringLiteral("Wolkenlnks.txt") << false;
+		QTest::newRow("default-suffix-in-name") << defaultExcludePatterns << QStringLiteral("notes.lnk.txt") << false;
+		QTest::newRow("default-no-dot") << defaultExcludePatterns << QStringLiteral("my desktop") << false;
+		QTest::newRow("default-lnk") << defaultExcludePatterns << QStringLiteral("Editor.lnk") << true;
+		QTest::newRow("default-desktop") << defaultExcludePatterns << QStringLiteral("firefox.desktop") << true;
+		QTest::newRow("default-upper-case") << defaultExcludePatterns << QStringLiteral("EDITOR.LNK") << true;
+		QTest::newRow("default-suffix-only") << defaultExcludePatterns << QStringLiteral(".desktop") << true;
+
+		QTest::newRow("suffix-longer") << QStringLiteral("*.doc") << QStringLiteral("essay.docx") << false;
+		QTest::newRow("suffix") << QStringLiteral("*.doc") << QStringLiteral("essay.doc") << true;
+		QTest::newRow("case") << QStringLiteral("*.DOC") << QStringLiteral("Essay.doc") << true;
+		QTest::newRow("prefix") << QStringLiteral("essay*") << QStringLiteral("essay final.odt") << true;
+		QTest::newRow("prefix-inside") << QStringLiteral("essay*") << QStringLiteral("my essay.odt") << false;
+		QTest::newRow("inside") << QStringLiteral("*essay*") << QStringLiteral("my essay.odt") << true;
+		QTest::newRow("no-wildcard") << QStringLiteral("thumbs.db") << QStringLiteral("Thumbs.db") << true;
+		QTest::newRow("no-wildcard-part") << QStringLiteral("thumbs.db") << QStringLiteral("thumbs.db.bak") << false;
+		QTest::newRow("one-character") << QStringLiteral("page?.txt") << QStringLiteral("page1.txt") << true;
+		QTest::newRow("one-character-none") << QStringLiteral("page?.txt") << QStringLiteral("page.txt") << false;
+		QTest::newRow("one-character-two") << QStringLiteral("page?.txt") << QStringLiteral("page10.txt") << false;
+
+		// everything else is literal
+		QTest::newRow("dot") << QStringLiteral("*.txt") << QStringLiteral("readme_txt") << false;
+		QTest::newRow("parentheses") << QStringLiteral("essay(1).*") << QStringLiteral("essay(1).odt") << true;
+		QTest::newRow("parentheses-other") << QStringLiteral("essay(1).*") << QStringLiteral("essay1.odt") << false;
+		QTest::newRow("brackets") << QStringLiteral("*[1].odt") << QStringLiteral("essay[1].odt") << true;
+		QTest::newRow("brackets-other") << QStringLiteral("*[1].odt") << QStringLiteral("essay1.odt") << false;
+		QTest::newRow("plus") << QStringLiteral("c++*") << QStringLiteral("c++ notes.txt") << true;
+		QTest::newRow("dollar") << QStringLiteral("~$*") << QStringLiteral("~$essay.docx") << true;
+		QTest::newRow("dollar-other") << QStringLiteral("~$*") << QStringLiteral("essay~.docx") << false;
+		QTest::newRow("backslash") << QStringLiteral("\\d*") << QStringLiteral("1.txt") << false;
+
+		// lists
+		QTest::newRow("list-semicolon") << QStringLiteral("*.odt;*.docx") << QStringLiteral("a.docx") << true;
+		QTest::newRow("list-comma-space") << QStringLiteral("*.odt, *.docx") << QStringLiteral("a.docx") << true;
+		QTest::newRow("list-none") << QStringLiteral("*.odt;*.docx") << QStringLiteral("a.pdf") << false;
+		QTest::newRow("empty") << QString{} << QStringLiteral("a.pdf") << false;
+		QTest::newRow("separators-only") << QStringLiteral(" ;, ") << QStringLiteral("a.pdf") << false;
+	}
+
+	void fileNamePatterns()
+	{
+		QFETCH(QString, patterns);
+		QFETCH(QString, fileName);
+		QFETCH(bool, matches);
+
+		const auto regularExpressions = FileCollectWorker::fileNamePatterns(patterns);
+		for (const auto& regularExpression : regularExpressions)
+		{
+			QVERIFY2(regularExpression.isValid(), qPrintable(regularExpression.pattern()));
+		}
+		QCOMPARE(FileCollectWorker::matchesAnyPattern(fileName, regularExpressions), matches);
+	}
+
+	void listFilesExcludesByWholeName()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QStringList names{QStringLiteral("Report Desktop Publishing.odt"), QStringLiteral("Editor.lnk"),
+								QStringLiteral("firefox.desktop"), QStringLiteral("essay.odt")};
+		for (const auto& name : names)
+		{
+			QFile file(dir.filePath(name));
+			QVERIFY(file.open(QFile::WriteOnly));
+		}
+		QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("sub")));
+		QFile nested(dir.filePath(QStringLiteral("sub/nested.odt")));
+		QVERIFY(nested.open(QFile::WriteOnly));
+		nested.close();
+
+		const auto excludePatterns = FileCollectWorker::fileNamePatterns(QStringLiteral("*.lnk;*.desktop"));
+		const auto native = [&dir](const QString& name) {
+			return QDir::toNativeSeparators(QDir(dir.path()).absoluteFilePath(name));
+		};
+
+		auto files = FileCollectWorker::listFiles(dir.path(), excludePatterns, false);
+		files.sort();
+		QCOMPARE(files, QStringList({native(QStringLiteral("Report Desktop Publishing.odt")), native(QStringLiteral("essay.odt"))}));
+
+		files = FileCollectWorker::listFiles(dir.path(), excludePatterns, true);
+		files.sort();
+		QCOMPARE(files, QStringList({native(QStringLiteral("Report Desktop Publishing.odt")), native(QStringLiteral("essay.odt")), native(QStringLiteral("sub/nested.odt"))}));
 	}
 
 private:

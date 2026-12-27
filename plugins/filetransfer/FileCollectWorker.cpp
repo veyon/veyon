@@ -28,18 +28,11 @@ static QStringList listFilesInDirectory(const QString& dirPath, const QList<QReg
 			continue;
 		}
 
-		bool exclude = false;
-		for (const auto& excludeRegEx : excludeRegExes)
+		if (FileCollectWorker::matchesAnyPattern(fi.fileName(), excludeRegExes))
 		{
-			if (excludeRegEx.match(fi.fileName()).hasMatch())
-			{
-				vDebug() << "excluding" << fi.fileName() << "as it matches" << excludeRegEx;
-				exclude = true;
-				break;
-			}
+			vDebug() << "excluding" << fi.fileName();
 		}
-
-		if (exclude == false)
+		else
 		{
 			fileList.append(QDir::toNativeSeparators(fi.absoluteFilePath()));
 		}
@@ -144,7 +137,7 @@ bool FileCollectWorker::currentFileAtEnd() const
 
 void FileCollectWorker::initFiles()
 {
-	m_files = listFilesInDirectory(m_sourceDirectory, excludeRegExes(), m_collectRecursively);
+	m_files = listFiles(m_sourceDirectory, fileNamePatterns(m_configuration.filesToExcludeFromCollecting()), m_collectRecursively);
 
 	m_files = filterFilesByPattern(m_files, m_filePattern);
 
@@ -175,63 +168,73 @@ void FileCollectWorker::initFiles()
 
 
 
-QList<QRegularExpression> FileCollectWorker::excludeRegExes() const
+QStringList FileCollectWorker::listFiles(const QString& directory, const QList<QRegularExpression>& excludePatterns, bool recursive)
 {
-	const auto excludePatterns = m_configuration.filesToExcludeFromCollecting().replace(u';', u' ').replace(u',', u' ').split(u' ', Qt::SkipEmptyParts);
+	return listFilesInDirectory(directory, excludePatterns, recursive);
+}
+
+
+
+QList<QRegularExpression> FileCollectWorker::fileNamePatterns(const QString& patterns)
+{
+	const auto wildcardPatterns = QString(patterns).replace(u';', u' ').replace(u',', u' ').split(u' ', Qt::SkipEmptyParts);
 
 	QList<QRegularExpression> regExes;
-	std::transform(excludePatterns.begin(), excludePatterns.end(),
-				   std::back_inserter(regExes),
-				   [](const QString& pattern) {
-		return QRegularExpression(QString(pattern).replace(u'*', QStringLiteral(".*")),
-								  QRegularExpression::CaseInsensitiveOption);
-	});
+	regExes.reserve(wildcardPatterns.size());
+
+	for (const auto& wildcardPattern : wildcardPatterns)
+	{
+		// only '*' and '?' are wildcards, everything else (e.g. '.', '(', '[', '+') stands for itself
+		QString regExPattern;
+		for (const auto character : wildcardPattern)
+		{
+			if (character == u'*')
+			{
+				regExPattern += QStringLiteral(".*");
+			}
+			else if (character == u'?')
+			{
+				regExPattern += u'.';
+			}
+			else
+			{
+				regExPattern += QRegularExpression::escape(QString(character));
+			}
+		}
+
+		regExes.append(QRegularExpression(QRegularExpression::anchoredPattern(regExPattern),
+										  QRegularExpression::CaseInsensitiveOption |
+											  QRegularExpression::DotMatchesEverythingOption));
+	}
 
 	return regExes;
 }
 
 
 
+bool FileCollectWorker::matchesAnyPattern(const QString& fileName, const QList<QRegularExpression>& patterns)
+{
+	return std::any_of(patterns.cbegin(), patterns.cend(), [&fileName](const QRegularExpression& pattern) {
+		return pattern.match(fileName).hasMatch();
+	});
+}
+
+
+
 QStringList FileCollectWorker::filterFilesByPattern(const QStringList& files, const QString& pattern) const
 {
-	if (pattern.isEmpty())
+	const auto patterns = fileNamePatterns(pattern);
+	if (patterns.isEmpty())
 	{
 		return files;
 	}
-
-	auto patternStr = pattern;
-	const auto globPatterns = patternStr.replace(u';', u' ')
-								  .replace(u',', u' ')
-								  .split(u' ', Qt::SkipEmptyParts);
-	if (globPatterns.isEmpty())
-	{
-		return files;
-	}
-
-	QList<QRegularExpression> regExes;
-	std::transform(globPatterns.begin(), globPatterns.end(),
-				   std::back_inserter(regExes),
-				   [](const QString& glob) {
-		return QRegularExpression(QString(glob).replace(u'*', QStringLiteral(".*")),
-								  QRegularExpression::CaseInsensitiveOption);
-	});
 
 	QStringList filtered;
 	filtered.reserve(files.size());
 
 	for (const auto& file : files)
 	{
-		const auto fileName = QFileInfo(file).fileName();
-		bool matched = false;
-		for (const auto& re : regExes)
-		{
-			if (re.match(fileName).hasMatch())
-			{
-				matched = true;
-				break;
-			}
-		}
-		if (matched)
+		if (matchesAnyPattern(QFileInfo(file).fileName(), patterns))
 		{
 			filtered.append(file);
 		}
