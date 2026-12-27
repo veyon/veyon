@@ -59,6 +59,14 @@ public:
 
 	static void initLogging(bool debug);
 
+	static constexpr int ShutdownTimeout = 3000;
+
+	// Stops the threads of all connections that belong to the calling thread and waits for them
+	// (at most timeout ms in total). For the end of the program: a connection that is released with
+	// stopAndDeleteLater() is deleted by the event loop, which does not run any more then, so its
+	// thread would still use the objects of VeyonCore while they are destroyed.
+	static void stopAllAndWait(int timeout = ShutdownTimeout);
+
 	QImage image();
 
 	void restart();

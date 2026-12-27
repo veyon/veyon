@@ -106,6 +106,9 @@ VeyonCore::~VeyonCore()
 {
 	vDebug();
 
+	// their threads use the configuration, the platform and the logger
+	VncConnection::stopAllAndWait();
+
 	delete m_serviceIpcClient;
 	m_serviceIpcClient = nullptr;
 

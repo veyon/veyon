@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QBitmap>
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QHostAddress>
 #include <QMutexLocker>
@@ -161,6 +162,25 @@ void VncConnection::framebufferCleanup(void* framebuffer)
 
 
 
+namespace {
+
+// all connections, for stopAllAndWait(); never destroyed, as connections may outlive static objects
+struct ConnectionRegistry
+{
+	QMutex mutex;
+	QList<VncConnection*> connections;
+};
+
+ConnectionRegistry& connectionRegistry()
+{
+	static auto* registry = new ConnectionRegistry;
+	return *registry;
+}
+
+} // namespace
+
+
+
 VncConnection::VncConnection(QObject* parent) :
 	QThread(parent),
 	m_state(State::Disconnected),
@@ -175,6 +195,12 @@ VncConnection::VncConnection(QObject* parent) :
 	m_updateIntervalSleeper(),
 	m_framebufferUpdateInterval(0)
 {
+	{
+		auto& registry = connectionRegistry();
+		QMutexLocker locker(&registry.mutex);
+		registry.connections.append(this);
+	}
+
 	m_transport.setStateChangedHandler([this]() { Q_EMIT transportStateChanged(); });
 
 	// the pin of loopback connections is only as trustworthy as the file it comes from (05-tls.md §4.6a)
@@ -207,6 +233,12 @@ VncConnection::VncConnection(QObject* parent) :
 
 VncConnection::~VncConnection()
 {
+	{
+		auto& registry = connectionRegistry();
+		QMutexLocker locker(&registry.mutex);
+		registry.connections.removeAll(this);
+	}
+
 	if (isRunning())
 	{
 		vWarning() << "Waiting for VNC connection thread to finish.";
@@ -219,6 +251,50 @@ VncConnection::~VncConnection()
 
 		terminate();
 		wait();
+	}
+}
+
+
+
+void VncConnection::stopAllAndWait(int timeout)
+{
+	// Connections of this thread only: nobody else deletes them meanwhile. The others stay valid
+	// while the registry is locked, as their destructor starts with unregistering.
+	QList<VncConnection*> connections;
+	{
+		auto& registry = connectionRegistry();
+		QMutexLocker locker(&registry.mutex);
+		for (auto connection : std::as_const(registry.connections))
+		{
+			if (connection->thread() == QThread::currentThread())
+			{
+				connections.append(connection);
+			}
+		}
+	}
+
+	for (auto connection : std::as_const(connections))
+	{
+		if (connection->isRunning())
+		{
+			connection->stop();
+		}
+	}
+
+	// a thread inside a blocking call (connecting to a host that does not answer) may take longer
+	const QDeadlineTimer deadline(timeout);
+	int runningThreads = 0;
+	for (auto connection : std::as_const(connections))
+	{
+		if (connection->isRunning() && connection->wait(deadline) == false)
+		{
+			++runningThreads;
+		}
+	}
+
+	if (runningThreads > 0)
+	{
+		vWarning() << runningThreads << "VNC connection threads still running";
 	}
 }
 
