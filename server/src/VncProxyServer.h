@@ -38,6 +38,8 @@ public:
 	bool setTlsCredentials(const QList<QSslCertificate>& certificateChain, const QSslKey& privateKey);
 
 	// frees the connection's pre-auth slot or marks it as failed authentication (05-tls.md §8)
+	// an authenticated peer becomes a trusted peer of the connection limiter only when its connection
+	// has passed access control (every account authenticates with logon authentication)
 	void reportAuthenticationResult(VncProxyConnection* connection, bool authenticated);
 
 	const VncProxyConnectionList& clients() const

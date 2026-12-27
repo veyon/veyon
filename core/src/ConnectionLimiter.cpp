@@ -157,7 +157,7 @@ bool ConnectionLimiter::admit(const QHostAddress& address)
 
 
 
-void ConnectionLimiter::authenticated(const QHostAddress& address)
+void ConnectionLimiter::authenticated(const QHostAddress& address, bool trustPeer)
 {
 	if (address.isNull())
 	{
@@ -168,6 +168,30 @@ void ConnectionLimiter::authenticated(const QHostAddress& address)
 
 	releaseSlot();
 
+	if (trustPeer)
+	{
+		trustPeerLocked(address);
+	}
+}
+
+
+
+void ConnectionLimiter::trustPeer(const QHostAddress& address)
+{
+	if (address.isNull())
+	{
+		return;
+	}
+
+	QMutexLocker locker(&m_mutex);
+
+	trustPeerLocked(address);
+}
+
+
+
+void ConnectionLimiter::trustPeerLocked(const QHostAddress& address)
+{
 	if (isLoopback(address))
 	{
 		return;

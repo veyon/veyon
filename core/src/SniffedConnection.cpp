@@ -59,7 +59,7 @@ void SniffedConnection::start()
 
 
 
-void SniffedConnection::setAuthenticationResult(bool authenticated)
+void SniffedConnection::setAuthenticationResult(bool authenticated, bool trustPeer)
 {
 	if (m_authenticated)
 	{
@@ -74,7 +74,7 @@ void SniffedConnection::setAuthenticationResult(bool authenticated)
 
 	m_authenticated = true;
 	m_preAuthTimer.stop();
-	m_connectionLimiter->authenticated(m_peerAddress);
+	m_connectionLimiter->authenticated(m_peerAddress, trustPeer);
 
 	// nothing left to do for this connection
 	deleteLater();

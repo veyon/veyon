@@ -79,6 +79,8 @@ private:
 	QByteArray m_pendingServerData{};
 
 Q_SIGNALS:
+	// the client is authenticated and has passed access control
+	void accessGranted();
 	void clientConnectionClosed();
 	void serverConnectionClosed();
 	void clientStreamSynchronized();

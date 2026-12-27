@@ -57,8 +57,13 @@ public:
 	// consumes a token and a pre-auth slot; returns false (nothing consumed) if the connection must be refused
 	[[nodiscard]] bool admit(const QHostAddress& address);
 
-	// frees the slot, resets failures and reserves a budget for this address (TrustedPeerSeconds)
-	void authenticated(const QHostAddress& address);
+	// frees the slot and, with trustPeer, makes the address a trusted peer (see trustPeer())
+	void authenticated(const QHostAddress& address, bool trustPeer = true);
+
+	// resets failures and reserves a budget for this address (TrustedPeerSeconds); for listeners
+	// whose peers have to pass a further check after authentication (access control) before their
+	// address is exempt from the backoff
+	void trustPeer(const QHostAddress& address);
 
 	// frees the slot; on authentication failure doubles the backoff (base 1 s, capped by Config::backoffMaxSeconds)
 	void closed(const QHostAddress& address, bool authFailed);
@@ -92,6 +97,7 @@ private:
 	bool takeToken(Bucket& bucket, qint64 now) const;
 	bool isTrusted(Entry& entry, qint64 now) const;
 	void releaseSlot();
+	void trustPeerLocked(const QHostAddress& address);
 
 	const Config m_config;
 	const Clock m_nowMs;

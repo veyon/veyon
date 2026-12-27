@@ -103,6 +103,8 @@ void VncProxyConnection::readFromClient()
 		clientProtocol().setVncAuthenticationRequired(m_vncServerSocket->endpoint().isLocalSocket());
 		m_vncServerSocket->connectToServer();
 
+		Q_EMIT accessGranted();
+
 		clientProtocol().start();
 	}
 

@@ -45,7 +45,7 @@ public:
 		return m_state;
 	}
 
-	void setAuthenticationResult(bool authenticated);
+	void setAuthenticationResult(bool authenticated, bool trustPeer);
 
 private:
 	void sniff(bool sniffTimeoutExpired);

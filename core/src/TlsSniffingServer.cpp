@@ -100,7 +100,7 @@ TlsSniffingServer::~TlsSniffingServer()
 
 
 
-void TlsSniffingServer::reportAuthenticationResult(QTcpSocket* socket, bool authenticated)
+void TlsSniffingServer::reportAuthenticationResult(QTcpSocket* socket, bool authenticated, PeerTrust peerTrust)
 {
 	if (socket == nullptr)
 	{
@@ -110,7 +110,17 @@ void TlsSniffingServer::reportAuthenticationResult(QTcpSocket* socket, bool auth
 	const auto connection = socket->findChild<SniffedConnection*>(QString(), Qt::FindDirectChildrenOnly);
 	if (connection)
 	{
-		connection->setAuthenticationResult(authenticated);
+		connection->setAuthenticationResult(authenticated, peerTrust == PeerTrust::OnAuthentication);
+	}
+}
+
+
+
+void TlsSniffingServer::reportAccessGranted(const QTcpSocket* socket)
+{
+	if (socket)
+	{
+		m_connectionLimiter->trustPeer(socket->peerAddress());
 	}
 }
 

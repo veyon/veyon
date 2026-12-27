@@ -70,9 +70,21 @@ public:
 	// Disabled or without a TLS backend.
 	bool setCredentials(const QList<QSslCertificate>& certificateChain, const QSslKey& privateKey);
 
+	enum class PeerTrust {
+		// an authenticated peer is a trusted peer of the connection limiter right away
+		OnAuthentication,
+		// only once reportAccessGranted() is called for a connection of the peer
+		OnAccessGranted,
+	};
+
 	// authenticated: frees the pre-auth slot and stops the pre-auth timeout; failed: the
 	// connection counts as failed authentication of its source address when it is closed
-	void reportAuthenticationResult(QTcpSocket* socket, bool authenticated);
+	void reportAuthenticationResult(QTcpSocket* socket, bool authenticated,
+									PeerTrust peerTrust = PeerTrust::OnAuthentication);
+
+	// for listeners reporting with PeerTrust::OnAccessGranted: the authenticated peer passed the
+	// checks that follow authentication (access control)
+	void reportAccessGranted(const QTcpSocket* socket);
 
 protected:
 	void incomingConnection(qintptr socketDescriptor) override;

@@ -42,6 +42,7 @@ private Q_SLOTS:
 	void authenticatedPeerKeepsSeparateBudget();
 	void sharedAddressLockoutDoesNotBlockTrustedPeer();
 	void trustedPeerIsExemptFromBackoff();
+	void authenticationWithoutTrustKeepsBackoff();
 	void trustedPeerExpires();
 	void trustIsPerAddress();
 	void demoConfigurationAdmits64ViewersFromOneAddress();
@@ -670,6 +671,48 @@ void ConnectionLimiterTest::trustedPeerIsExemptFromBackoff()
 	QVERIFY(limiter.admit(address));
 	limiter.authenticated(address);
 
+	for (int i = 0; i < 20; ++i)
+	{
+		QVERIFY(limiter.admit(address));
+		limiter.closed(address, true);
+	}
+}
+
+
+
+// listeners with a check after authentication (access control of the session server): an address
+// neither loses its failures nor becomes a trusted peer by authenticating alone
+void ConnectionLimiterTest::authenticationWithoutTrustKeepsBackoff()
+{
+	TestClock clock;
+	ConnectionLimiter limiter({32, 1000, 1, 300}, clock.clock(), neverOnLink());
+	const QHostAddress address(QStringLiteral("192.168.1.10"));
+
+	// a backoff of 2 s
+	for (int i = 0; i < 2; ++i)
+	{
+		QVERIFY(limiter.admit(address));
+		limiter.closed(address, true);
+		clock.advanceSeconds(10);
+	}
+
+	QVERIFY(limiter.admit(address));
+	QCOMPARE(limiter.preAuthCount(), 1);
+	limiter.authenticated(address, false);
+	// the slot is free
+	QCOMPARE(limiter.preAuthCount(), 0);
+
+	// the next failure continues the backoff (4 s) instead of starting over or being exempt
+	QVERIFY(limiter.admit(address));
+	limiter.closed(address, true);
+	clock.advanceSeconds(3);
+	QVERIFY(limiter.admit(address) == false);
+	clock.advanceSeconds(1);
+
+	// access granted: trusted from now on
+	QVERIFY(limiter.admit(address));
+	limiter.authenticated(address, false);
+	limiter.trustPeer(address);
 	for (int i = 0; i < 20; ++i)
 	{
 		QVERIFY(limiter.admit(address));

@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <utility>
-
 #include <QTcpSocket>
 
 #include "TlsSniffingServer.h"
@@ -11,6 +9,8 @@
 #include "VncProxyConnection.h"
 #include "VncProxyConnectionFactory.h"
 #include "VncProxyServer.h"
+
+#include <utility>
 
 
 VncProxyServer::VncProxyServer(const QHostAddress& listenAddress,
@@ -102,7 +102,8 @@ void VncProxyServer::reportAuthenticationResult(VncProxyConnection* connection, 
 {
 	if (m_server && connection)
 	{
-		m_server->reportAuthenticationResult(connection->proxyClientSocket(), authenticated);
+		m_server->reportAuthenticationResult(connection->proxyClientSocket(), authenticated,
+											 TlsSniffingServer::PeerTrust::OnAccessGranted);
 	}
 }
 
@@ -142,6 +143,13 @@ void VncProxyServer::acceptConnection()
 
 		connect(connection, &VncProxyConnection::clientStreamSynchronized, this,
 				[=, this]() { Q_EMIT connectionSynchronized(connection); }, Qt::DirectConnection);
+
+		connect(connection, &VncProxyConnection::accessGranted, this, [=, this]() {
+			if (m_server)
+			{
+				m_server->reportAccessGranted(connection->proxyClientSocket());
+			}
+		});
 
 		connect(connection, &VncProxyConnection::clientConnectionClosed, this, [=, this]() { closeConnection(connection); });
 		connect(connection, &VncProxyConnection::serverConnectionClosed, this, [=, this]() { closeConnection(connection); });
