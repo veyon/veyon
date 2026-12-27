@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QPointer>
+#include <QTimer>
 
 #include "DirectoryBrokerClient.h"
 #include "DirectoryBrokerLimits.h"
@@ -137,6 +138,7 @@ void RemoteObjectDirectory::update()
 		directory->m_generation = reply.arguments.value(Key::Generation).toInt();
 		directory->replaceObjects(*objects, directory->rootObject());
 		directory->setObjectPopulated(directory->rootObject());
+		directory->retryFailedFetches();
 	});
 }
 
@@ -156,36 +158,125 @@ void RemoteObjectDirectory::fetchObjects(const DirectoryObject& object)
 		return;
 	}
 
-	if (m_pendingFetches.contains(object.uid()))
+	// a failed request is repeated by retryFetch(), not by the views asking again
+	if (m_pendingFetches.contains(object.uid()) || m_failedFetches.value(object.uid()).retryScheduled)
 	{
 		return;
 	}
 
+	startFetch(object);
+}
+
+
+
+void RemoteObjectDirectory::startFetch(const DirectoryObject& object)
+{
 	m_pendingFetches.insert(object.uid());
 
 	const QPointer<RemoteObjectDirectory> directory(this);
 	m_client->requestListAsync(Command::DirectoryFetchObjects, {{Key::ObjectUid, object.uid().toString()}},
 							   [directory, object](const std::optional<QVariantList>& items, const DirectoryBrokerClient::Reply& reply) {
-		if (directory.isNull())
+		if (directory)
 		{
-			return;
+			directory->finishFetch(object, toObjects(items), reply);
 		}
-
-		directory->m_pendingFetches.remove(object.uid());
-
-		const auto objects = toObjects(items);
-		if (objects.has_value())
-		{
-			directory->replaceObjects(*objects, object);
-		}
-		else
-		{
-			vWarning() << "failed to fetch objects of" << object.name() << reply.errorCode() << reply.errorMessage();
-		}
-
-		// also on failure, otherwise views would request the objects over and over again
-		directory->setObjectPopulated(object);
 	});
+}
+
+
+
+void RemoteObjectDirectory::finishFetch(const DirectoryObject& object, const std::optional<DirectoryObjectList>& objects,
+										const DirectoryBrokerMessage::Reply& reply)
+{
+	m_pendingFetches.remove(object.uid());
+
+	// removed meanwhile, e.g. replaced by the error label
+	if (hasObject(object) == false)
+	{
+		m_failedFetches.remove(object.uid());
+		return;
+	}
+
+	if (objects.has_value())
+	{
+		m_failedFetches.remove(object.uid());
+		replaceObjects(*objects, object);
+		setObjectPopulated(object);
+		return;
+	}
+
+	vWarning() << "failed to fetch objects of" << object.name() << reply.errorCode() << reply.errorMessage();
+
+	auto& failedFetch = m_failedFetches[object.uid()];
+	failedFetch.object = object;
+	++failedFetch.attempts;
+
+	// the broker being busy or not reachable must not leave the location empty
+	const auto isTransientError = reply.errorCode() == Error::RateLimited || reply.errorCode() == Error::Timeout ||
+		reply.errorCode() == Error::Unavailable;
+	if (isTransientError && failedFetch.attempts < MaximumFetchAttempts)
+	{
+		failedFetch.retryScheduled = true;
+		const auto objectUid = object.uid();
+		QTimer::singleShot(m_fetchRetryDelay << (failedFetch.attempts - 1), this, [this, objectUid]() { retryFetch(objectUid); });
+		return;
+	}
+
+	// otherwise views would request the objects over and over again; the next update() tries again
+	failedFetch.retryScheduled = false;
+	setObjectPopulated(object);
+}
+
+
+
+void RemoteObjectDirectory::retryFetch(DirectoryObject::Uid objectUid)
+{
+	const auto it = m_failedFetches.find(objectUid);
+	if (it == m_failedFetches.end() || it->retryScheduled == false)
+	{
+		return;
+	}
+
+	it->retryScheduled = false;
+
+	const auto object = it->object;
+	if (hasObject(object) == false)
+	{
+		m_failedFetches.erase(it);
+		return;
+	}
+
+	if (m_pendingFetches.contains(objectUid) == false)
+	{
+		startFetch(object);
+	}
+}
+
+
+
+void RemoteObjectDirectory::retryFailedFetches()
+{
+	const auto failedFetches = m_failedFetches;
+	for (auto it = failedFetches.constBegin(), end = failedFetches.constEnd(); it != end; ++it)
+	{
+		if (hasObject(it->object) == false)
+		{
+			m_failedFetches.remove(it.key());
+		}
+		else if (it->retryScheduled == false && m_pendingFetches.contains(it.key()) == false)
+		{
+			m_failedFetches[it.key()].attempts = 0;
+			startFetch(it->object);
+		}
+	}
+}
+
+
+
+bool RemoteObjectDirectory::hasObject(const DirectoryObject& object) const
+{
+	// the id of the root is also returned for objects which do not exist
+	return index(parentId(object.modelId()), object.modelId()) >= 0;
 }
 
 

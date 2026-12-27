@@ -3,8 +3,10 @@
 
 #pragma once
 
+#include <QHash>
 #include <QSet>
 
+#include "DirectoryBrokerMessage.h"
 #include "ObjectDirectory.h"
 
 #include <memory>
@@ -15,7 +17,9 @@ class DirectoryBrokerClient;
 // (04-directory-broker.md §3): the model is filled from the directory broker (update() and
 // fetchObjects() asynchronously, the query functions synchronously). While the broker is not
 // available the root contains a single label object describing the error, the query functions
-// return empty results and the try…() variants std::nullopt (fail closed).
+// return empty results and the try…() variants std::nullopt (fail closed). The objects of a location
+// which could not be fetched because the broker was busy or not reachable are requested again
+// after a growing delay and, after several failed attempts, with every further update().
 class VEYON_CORE_EXPORT RemoteObjectDirectory : public ObjectDirectory
 {
 	Q_OBJECT
@@ -60,7 +64,30 @@ public:
 		return m_generation;
 	}
 
+	// tests: delay before the objects of a location are requested again for the first time
+	void setFetchRetryDelay(int delay)
+	{
+		m_fetchRetryDelay = delay;
+	}
+
 private:
+	static constexpr int DefaultFetchRetryDelay = 2000;
+	static constexpr int MaximumFetchAttempts = 6;
+
+	struct FailedFetch
+	{
+		DirectoryObject object;
+		int attempts = 0;
+		bool retryScheduled = false;
+	};
+
+	void startFetch(const DirectoryObject& object);
+	void finishFetch(const DirectoryObject& object, const std::optional<DirectoryObjectList>& objects,
+					 const DirectoryBrokerMessage::Reply& reply);
+	void retryFetch(DirectoryObject::Uid objectUid);
+	void retryFailedFetches();
+	bool hasObject(const DirectoryObject& object) const;
+
 	void setStatus(Status status);
 	void setError(const QString& errorString);
 	void clearError();
@@ -71,6 +98,8 @@ private:
 
 	bool m_updatePending = false;
 	QSet<DirectoryObject::Uid> m_pendingFetches;
+	QHash<DirectoryObject::Uid, FailedFetch> m_failedFetches;
+	int m_fetchRetryDelay = DefaultFetchRetryDelay;
 	QString m_errorString;
 	int m_generation = -1;
 	Status m_status = Status::Idle;

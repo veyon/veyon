@@ -13,6 +13,7 @@
 #include "DirectoryBrokerLimits.h"
 #include "DirectoryBrokerMessage.h"
 #include "DirectoryBrokerPendingRequests.h"
+#include "DirectoryBrokerRequestQueue.h"
 #include "DirectoryBrokerService.h"
 #include "DummyDirectoryPlugin.h"
 #include "FeatureMessage.h"
@@ -58,6 +59,13 @@ public:
 		const auto requestId = m_nextRequestId++;
 		++sentRequestCount;
 
+		const auto interceptedReply = intercept ? intercept(command) : std::nullopt;
+		if (interceptedReply.has_value())
+		{
+			QMetaObject::invokeMethod(this, [handler, interceptedReply]() { handler(*interceptedReply); }, Qt::QueuedConnection);
+			return;
+		}
+
 		if (m_service == nullptr || available == false)
 		{
 			QMetaObject::invokeMethod(this, [handler, requestId]() {
@@ -77,6 +85,8 @@ public:
 	}
 
 	bool available = true;
+	// answers requests instead of the service
+	std::function<std::optional<Reply>(const QString& command)> intercept;
 	// synchronous requests
 	int requestCount = 0;
 	// all requests sent, asynchronous ones included
@@ -115,6 +125,10 @@ public:
 		if (decodedReply.has_value())
 		{
 			replies.append(*decodedReply);
+			if (replyHandler)
+			{
+				replyHandler(*decodedReply);
+			}
 		}
 		return true;
 	}
@@ -143,6 +157,65 @@ public:
 
 	VncServerClient client;
 	QList<Reply> replies;
+	std::function<void(const Reply&)> replyHandler;
+};
+
+
+
+// broker client of a master: asynchronous requests are sent through a DirectoryBrokerRequestQueue as
+// feature messages to a DirectoryBrokerFeaturePlugin, i.e. checked against the limits of a session server
+class QueuedBrokerClient : public QObject, public DirectoryBrokerClient
+{
+public:
+	QueuedBrokerClient(DirectoryBrokerFeaturePlugin& plugin, TestServer& server) :
+		m_queue(m_pendingRequests, [this, &plugin, &server](const Request& request) {
+			++sentRequestCount;
+			// as over the network: not before the queue has returned
+			QMetaObject::invokeMethod(this, [this, request, &plugin, &server]() {
+				FeatureMessage message{DirectoryBrokerMessage::featureUid()};
+				DirectoryBrokerMessage::toFeatureMessage(request, message);
+				plugin.handleFeatureMessage(server, MessageContext(&m_device, &m_connection), message);
+			}, Qt::QueuedConnection);
+		}, QStringLiteral("no reply"))
+	{
+		m_device.open(QBuffer::ReadWrite);
+		server.replyHandler = [this](const Reply& reply) {
+			rateLimitedReplyCount += reply.errorCode() == QString(Error::RateLimited) ? 1 : 0;
+			ReplyHandler handler;
+			if (m_pendingRequests.complete(reply, handler) && handler)
+			{
+				QMetaObject::invokeMethod(this, [handler, reply]() { handler(reply); }, Qt::QueuedConnection);
+			}
+		};
+	}
+
+	Reply request(const QString& command, const QVariantMap& arguments) override
+	{
+		std::optional<Reply> reply;
+		requestAsync(command, arguments, [&reply](const Reply& result) { reply = result; });
+		(void)QTest::qWaitFor([&reply]() { return reply.has_value(); }, 2 * DirectoryBrokerLimits::RequestTimeout);
+
+		return reply.value_or(DirectoryBrokerMessage::error(0, Error::Timeout));
+	}
+
+	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler) override
+	{
+		m_queue.enqueue(command, arguments, handler);
+	}
+
+	DirectoryBrokerRequestQueue& queue()
+	{
+		return m_queue;
+	}
+
+	int sentRequestCount = 0;
+	int rateLimitedReplyCount = 0;
+
+private:
+	QBuffer m_device;
+	QObject m_connection;
+	DirectoryBrokerPendingRequests m_pendingRequests;
+	DirectoryBrokerRequestQueue m_queue;
 };
 
 
@@ -1688,6 +1761,228 @@ private Q_SLOTS:
 		}
 		QCOMPARE(send(firstContext, {{Key::Cursor, cursors.first()}}).errorCode(), QString(Error::BadRequest));
 		QVERIFY(send(firstContext, {{Key::Cursor, cursors.last()}}).isError() == false);
+	}
+
+	// the session server accepts far fewer requests than a view asks for when the locations arrive (04 §5)
+	void remoteDirectoryManyLocations()
+	{
+		static constexpr auto LocationCount = 300;
+
+		DummyDirectoryPlugin directoryPlugin(LocationCount, 2);
+		// with the real clock, like the limits of the session server
+		DirectoryBrokerService service([&directoryPlugin]() { return directoryPlugin.createObjectDirectory(nullptr); },
+									   [&directoryPlugin]() { return &directoryPlugin; });
+		TestBrokerClient serviceClient(&service);
+
+		DirectoryBrokerFeaturePlugin featurePlugin;
+		featurePlugin.setForwardFunction([&serviceClient](const QString& command, const QVariantMap& arguments,
+														  const DirectoryBrokerClient::ReplyHandler& replyHandler) {
+			serviceClient.requestAsync(command, arguments, replyHandler);
+		});
+		TestServer server;
+		server.client.setAuthType(RfbVeyonAuth::Logon);
+		server.client.setAccessControlState(VncServerClient::AccessControlState::Successful);
+
+		const auto client = std::make_shared<QueuedBrokerClient>(featurePlugin, server);
+		client->queue().setTransportState(DirectoryBrokerRequestQueue::TransportState::Ready);
+
+		RemoteObjectDirectory directory(client, nullptr);
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == LocationCount; }, 5000));
+
+		// like DirectoryFilterProxyModel does for all locations at once
+		const auto locations = directory.objects(directory.rootObject());
+		for (const auto& location : locations)
+		{
+			directory.fetchObjects(location);
+		}
+		QVERIFY(client->queue().queuedRequests() >= LocationCount - DirectoryBrokerRequestQueue::MaximumRequestsInFlight);
+
+		QElapsedTimer timer;
+		timer.start();
+		const auto populatedLocations = [&directory]() {
+			int count = 0;
+			const auto currentLocations = directory.objects(directory.rootObject());
+			for (const auto& location : currentLocations)
+			{
+				count += location.isPopulated() && directory.childCount(location.modelId()) == 2 ? 1 : 0;
+			}
+			return count;
+		};
+		// longer than the timeout of a single request
+		QVERIFY(QTest::qWaitFor([&populatedLocations]() { return populatedLocations() == LocationCount; }, 120000));
+		QVERIFY(timer.elapsed() > DirectoryBrokerLimits::RequestTimeout);
+
+		// never more than the session server accepts
+		QCOMPARE(client->rateLimitedReplyCount, 0);
+		QCOMPARE(client->sentRequestCount, LocationCount + 1);
+		QCOMPARE(client->queue().queuedRequests(), 0);
+		QCOMPARE(client->queue().requestsInFlight(), 0);
+	}
+
+	void requestQueue()
+	{
+		DirectoryBrokerPendingRequests pendingRequests;
+		QList<Request> sentRequests;
+		DirectoryBrokerRequestQueue queue(pendingRequests, [&sentRequests](const Request& request) { sentRequests.append(request); },
+										  QStringLiteral("no reply"));
+		const auto complete = [&pendingRequests](const Reply& reply) {
+			DirectoryBrokerClient::ReplyHandler handler;
+			QVERIFY(pendingRequests.complete(reply, handler));
+			handler(reply);
+		};
+
+		QList<Reply> replies;
+		const auto enqueue = [&queue, &replies]() {
+			queue.enqueue(QString(Command::UserGroupsList), {}, [&replies](const Reply& reply) { replies.append(reply); });
+		};
+
+		// nothing is sent before the transport is ready
+		enqueue();
+		enqueue();
+		QTest::qWait(50);
+		QVERIFY(sentRequests.isEmpty());
+		QVERIFY(replies.isEmpty());
+
+		// a failed transport fails the queued requests with its error
+		queue.setTransportState(DirectoryBrokerRequestQueue::TransportState::Failed, QStringLiteral("access denied"));
+		QCOMPARE(replies.size(), 2);
+		QCOMPARE(replies.first().errorCode(), QString(Error::Unavailable));
+		QCOMPARE(replies.first().errorMessage(), QStringLiteral("access denied"));
+		enqueue();
+		QVERIFY(replies.size() == 2);
+		QVERIFY(QTest::qWaitFor([&replies]() { return replies.size() == 3; }, 1000));
+		QVERIFY(sentRequests.isEmpty());
+		replies.clear();
+
+		// one after the other
+		queue.setTransportState(DirectoryBrokerRequestQueue::TransportState::Ready);
+		for (int index = 0; index < DirectoryBrokerRequestQueue::MaximumRequestsInFlight + 2; ++index)
+		{
+			enqueue();
+		}
+		QVERIFY(QTest::qWaitFor([&sentRequests]() { return sentRequests.size() == DirectoryBrokerRequestQueue::MaximumRequestsInFlight; }, 1000));
+		QTest::qWait(50);
+		QCOMPARE(sentRequests.size(), DirectoryBrokerRequestQueue::MaximumRequestsInFlight);
+		QCOMPARE(queue.queuedRequests(), 2);
+
+		// a request rejected for the rate is sent again instead of being failed
+		QElapsedTimer timer;
+		timer.start();
+		complete(DirectoryBrokerMessage::error(sentRequests.first().requestId, Error::RateLimited));
+		QVERIFY(replies.isEmpty());
+		QVERIFY(QTest::qWaitFor([&sentRequests]() { return sentRequests.size() == DirectoryBrokerRequestQueue::MaximumRequestsInFlight + 1; }, 1000));
+		QVERIFY(timer.elapsed() >= DirectoryBrokerRequestQueue::RateLimitRetryDelay - 10);
+		QVERIFY(sentRequests.last().requestId != sentRequests.first().requestId);
+
+		// replies are passed on and the next request is sent
+		complete({sentRequests.last().requestId, QString(Command::UserGroupsList), {{Key::Groups, QStringList{}}}});
+		QCOMPARE(replies.size(), 1);
+		QVERIFY(replies.first().isError() == false);
+		QCOMPARE(sentRequests.size(), DirectoryBrokerRequestQueue::MaximumRequestsInFlight + 2);
+
+		// not more than the rate
+		for (int index = 0; index < 2 * DirectoryBrokerRequestQueue::MaximumRequestsPerSecond; ++index)
+		{
+			enqueue();
+		}
+		timer.start();
+		sentRequests.remove(0, sentRequests.size() - 1);
+		while (queue.queuedRequests() > 0 || queue.requestsInFlight() > 0)
+		{
+			QVERIFY(QTest::qWaitFor([&sentRequests]() { return sentRequests.isEmpty() == false; }, 2000));
+			const auto request = sentRequests.takeFirst();
+			complete({request.requestId, QString(Command::UserGroupsList), {{Key::Groups, QStringList{}}}});
+		}
+		QVERIFY(timer.elapsed() >= 1900);
+		QCOMPARE(replies.size(), 3 + 2 * DirectoryBrokerRequestQueue::MaximumRequestsPerSecond);
+	}
+
+	// a location must not stay empty because the broker was busy when its objects were requested
+	void remoteDirectoryFetchRetry()
+	{
+		DummyDirectoryPlugin plugin(2, 3);
+		auto service = createService(plugin);
+		const auto client = std::make_shared<TestBrokerClient>(service.get());
+
+		RemoteObjectDirectory directory(client, nullptr);
+		directory.setFetchRetryDelay(100);
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 2; }, 2000));
+		const auto location = [&directory](int index) { return directory.objects(directory.rootObject()).at(index); };
+
+		int failures = 0;
+		int failedRequests = 0;
+		QLatin1String errorCode = Error::RateLimited;
+		client->intercept = [&](const QString& command) -> std::optional<Reply> {
+			if (command == Command::DirectoryFetchObjects && failedRequests < failures)
+			{
+				++failedRequests;
+				return DirectoryBrokerMessage::error(0, errorCode);
+			}
+			return {};
+		};
+
+		for (const auto transientError : {Error::RateLimited, Error::Timeout, Error::Unavailable})
+		{
+			// once the broker was busy: requested again, meanwhile not populated and not requested by views
+			errorCode = transientError;
+			failures = 1;
+			failedRequests = 0;
+			const auto requests = client->sentRequestCount;
+			directory.fetchObjects(location(0));
+			QVERIFY(QTest::qWaitFor([&failedRequests]() { return failedRequests == 1; }, 2000));
+			QTest::qWait(1);
+			directory.fetchObjects(location(0));
+			QCOMPARE(client->sentRequestCount, requests + 1);
+			QVERIFY(location(0).isPopulated() == false);
+			QVERIFY(QTest::qWaitFor([&]() { return location(0).isPopulated(); }, 2000));
+			QCOMPARE(directory.childCount(location(0).modelId()), 3);
+			QCOMPARE(client->sentRequestCount, requests + 2);
+
+			// start over with an unpopulated location
+			client->available = false;
+			directory.update();
+			QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, 2000));
+			client->available = true;
+			directory.retry();
+			QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == 2; }, 2000));
+			QVERIFY(location(0).isPopulated() == false);
+		}
+
+		// busy for long: given up (after 100 + 200 + 400 + 800 + 1600 ms), the next update requests the objects again
+		errorCode = Error::Timeout;
+		failures = 1000;
+		failedRequests = 0;
+		directory.fetchObjects(location(0));
+		QVERIFY(QTest::qWaitFor([&]() { return location(0).isPopulated(); }, 10000));
+		QCOMPARE(failedRequests, 6);
+		QCOMPARE(directory.childCount(location(0).modelId()), 0);
+		QTest::qWait(300);
+		QCOMPARE(failedRequests, 6);
+
+		failures = 0;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(location(0).modelId()) == 3; }, 2000));
+
+		// other errors are not repeated before the next update
+		errorCode = Error::Denied;
+		failures = 1;
+		failedRequests = 0;
+		directory.fetchObjects(location(1));
+		QVERIFY(QTest::qWaitFor([&]() { return location(1).isPopulated(); }, 2000));
+		QCOMPARE(directory.childCount(location(1).modelId()), 0);
+		QTest::qWait(100);
+		QCOMPARE(failedRequests, 1);
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(location(1).modelId()) == 3; }, 2000));
+
+		// nothing is requested again without a failure
+		const auto requests = client->sentRequestCount;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return client->sentRequestCount == requests + 1; }, 2000));
+		QTest::qWait(100);
+		QCOMPARE(client->sentRequestCount, requests + 1);
 	}
 };
 
