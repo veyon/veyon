@@ -195,6 +195,19 @@ private Q_SLOTS:
 		QCOMPARE(Logger::redacted(arguments, sensitiveKeys), expected);
 	}
 
+	// the arguments of veyon-cli never reach the log (a secret set with "config set", feature arguments)
+	void commandLineArguments()
+	{
+		const QStringList set{QStringLiteral("veyon-cli"), QStringLiteral("config"), QStringLiteral("set"),
+							  QStringLiteral("LDAP/BindPassword"), QStringLiteral("secret-value")};
+		QCOMPARE(Logger::loggableArguments(set, true),
+				 QStringList({QStringLiteral("veyon-cli"), QStringLiteral("config"), QStringLiteral("set"), QStringLiteral("<2 more>")}));
+		QCOMPARE(Logger::loggableArguments(set.mid(0, 3), true), set.mid(0, 3));
+		QCOMPARE(Logger::loggableArguments({}, true), QStringList{});
+		// other components have no secrets on their command line
+		QCOMPARE(Logger::loggableArguments(set, false), set);
+	}
+
 	void sensitiveArgumentRegistrations_data()
 	{
 		QTest::addColumn<QString>("featureName");

@@ -56,6 +56,11 @@ public:
 	// 05-tls.md §7a); pass arguments.keys() to print the keys only
 	static QString redacted(const QVariantMap& arguments, const QStringList& sensitiveKeys);
 
+	// the command line as logged at startup: all of it, except for veyon-cli, whose arguments can be
+	// secrets (e.g. "config set LDAP/BindPassword <password>", arguments of features): only the
+	// program, the module and the command, and the number of further arguments
+	static QStringList loggableArguments(const QStringList& arguments, bool commandLineInterface);
+
 	// writes a line to stderr and the system log (Unix: syslog/journal, Windows: debugger output)
 	// without any Qt logging, for failures before any Logger instance or QCoreApplication exists
 	static void logEarlyCritical(const char* message);

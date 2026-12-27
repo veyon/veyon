@@ -66,7 +66,8 @@ Logger::Logger(const QString& appName) :
 	if (QCoreApplication::instance())
 	{
 		// log current application start up
-		vDebug() << "Startup with arguments" << QCoreApplication::arguments();
+		vDebug() << "Startup with arguments"
+				 << loggableArguments(QCoreApplication::arguments(), VeyonCore::component() == VeyonCore::Component::CLI);
 	}
 	else
 	{
@@ -114,6 +115,23 @@ static QString escapedKey(const QString& key)
 		escaped += QStringLiteral("...");
 	}
 	return escaped;
+}
+
+
+
+QStringList Logger::loggableArguments(const QStringList& arguments, bool commandLineInterface)
+{
+	// program, module, command
+	static constexpr auto LoggedCommandLineInterfaceArguments = 3;
+
+	if (commandLineInterface == false || arguments.size() <= LoggedCommandLineInterfaceArguments)
+	{
+		return arguments;
+	}
+
+	auto loggable = arguments.mid(0, LoggedCommandLineInterfaceArguments);
+	loggable.append(QStringLiteral("<%1 more>").arg(arguments.size() - LoggedCommandLineInterfaceArguments));
+	return loggable;
 }
 
 
