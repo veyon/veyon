@@ -12,15 +12,22 @@
 #include <QElapsedTimer>
 #include <QFileInfo>
 
+#include "Logger.h"
 #include "Paths.h"
 #include "SasEventListener.h"
+#include "VeyonConfiguration.h"
 #include "WindowsInterception.h"
 #include "WindowsProcesses.h"
 #include "WindowsSecurity.h"
 #include "WindowsServerProcess.h"
 #include "WindowsServiceCore.h"
 #include "WindowsStrings.h"
+#include "WindowsTrustedDirectory.h"
 #include "WtsSessionManager.h"
+#include "CoreFunctions.h"
+#include "Platform.h"
+
+#include <aclapi.h>
 
 
 WindowsServiceCore* WindowsServiceCore::s_instance = nullptr;
@@ -88,6 +95,8 @@ void WindowsServiceCore::manageServerInstances()
 
 	terminateOrphanedServers();
 
+	reportUntrustedPublicKeys();
+
 	// without the event (e.g. created by someone else before) the servers are shut down through
 	// their IPC endpoints only
 	m_serverShutdownEvent = WindowsSecurity::createProtectedEvent(L"Global\\SessionEventVeyon");
@@ -109,6 +118,45 @@ void WindowsServiceCore::manageServerInstances()
 	{
 		CloseHandle(m_serverShutdownEvent);
 		m_serverShutdownEvent = nullptr;
+	}
+}
+
+
+
+void WindowsServiceCore::reportUntrustedPublicKeys()
+{
+	// Everybody whose public key is found in the key directory may access this computer. Before
+	// Veyon 4.12 the directory inherited its permissions from %ProgramData%, where users may create
+	// files and directories, so point out every key which has not been stored by an administrator.
+	const QDir keyDirectory(VeyonCore::paths().expandPath(VeyonCore::config().publicKeyBaseDir()));
+	const auto keyNames = keyDirectory.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+
+	for (const auto& keyName : keyNames)
+	{
+		const auto keyPath = keyDirectory.filePath(keyName);
+		for (const auto& path : {keyPath, VeyonCore::paths().publicKeyPath(keyName)})
+		{
+			PSID owner = nullptr;
+			SmartSecurityDescriptor securityDescriptor;
+			if (GetNamedSecurityInfoW(WindowsStrings::toConstWCharArray(QDir::toNativeSeparators(path)), SE_FILE_OBJECT,
+									  OWNER_SECURITY_INFORMATION, &owner, nullptr, nullptr, nullptr,
+									  securityDescriptor.put()) != ERROR_SUCCESS)
+			{
+				// no key file
+				continue;
+			}
+
+			if (WindowsTrustedDirectory::isTrustedSid(owner) == false)
+			{
+				const auto message = QStringLiteral("Public key \"%1\" for key file authentication is not owned by SYSTEM or the "
+													"Administrators group (%2) - remove it unless an administrator has "
+													"stored it there")
+										 .arg(keyName, QDir::toNativeSeparators(path));
+				vCritical() << qUtf8Printable(message);
+				VeyonCore::platform().coreFunctions().writeToNativeLoggingSystem(message, Logger::LogLevel::Warning);
+				break;
+			}
+		}
 	}
 }
 

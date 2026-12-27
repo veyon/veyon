@@ -27,6 +27,7 @@ public:
 
 private:
 	void terminateOrphanedServers();
+	void reportUntrustedPublicKeys();
 	void manageServersForAllSessions();
 	void manageServerForConsoleSession();
 	void waitForSessionChangesToSettle();
