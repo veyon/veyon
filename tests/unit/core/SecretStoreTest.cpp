@@ -952,6 +952,73 @@ private Q_SLOTS:
 		QVERIFY(m_backend.m_secrets.empty());
 	}
 
+	// a system configuration that can't be saved (e.g. a read-only /etc): the secret is in the store,
+	// and this process uses it although the configuration keeps the legacy value
+	void startupMigrationConfigurationNotWritable()
+	{
+		class ReadOnlyStore : public Configuration::JsonStore
+		{
+		public:
+			using Configuration::JsonStore::JsonStore;
+			bool isWritable() const override
+			{
+				return false;
+			}
+		};
+
+		const auto fileName = configurationFile(QStringLiteral("readonly"));
+		const auto legacyPassword = legacyValue(MarkerSecret);
+		{
+			Configuration::JsonStore store(Configuration::Store::Scope::System, fileName);
+			VeyonConfiguration configuration(&store);
+			configuration.setValue(QStringLiteral("BindPassword"), legacyPassword, QStringLiteral("LDAP"));
+			configuration.flushStore();
+		}
+
+		for (int start = 0; start < 2; ++start)
+		{
+			ReadOnlyStore store(Configuration::Store::Scope::System, fileName);
+			VeyonConfiguration stored(&store);
+			VeyonConfiguration running(&store);
+			QCOMPARE(value(running, QStringLiteral("BindPassword"), QStringLiteral("LDAP")), legacyPassword);
+
+			QCOMPARE(LegacySecretMigration::migrateStoredConfiguration(stored, running, *m_cryptoCore),
+					 LegacySecretMigration::Result::Failed);
+			QCOMPARE(m_backend.value(QStringLiteral("ldap/bindPassword")), QByteArray(MarkerSecret));
+			QCOMPARE(value(running, QStringLiteral("BindPassword"), QStringLiteral("LDAP")),
+					 QStringLiteral("secret:ldap/bindPassword"));
+		}
+
+		QFile file(fileName);
+		QVERIFY(file.open(QFile::ReadOnly));
+		QVERIFY(file.readAll().contains(legacyPassword.toLatin1()));
+	}
+
+	// the backup of the first migration can't be read: nothing is migrated, but a secret that is in
+	// the store already is used
+	void startupMigrationBackupUnreadable()
+	{
+		Configuration::JsonStore store(Configuration::Store::Scope::System, configurationFile(QStringLiteral("nobackup")));
+		VeyonConfiguration stored(&store);
+		VeyonConfiguration running(&store);
+		const auto legacyPassword = legacyValue("old-password");
+		stored.setValue(QStringLiteral("BindPassword"), legacyPassword, QStringLiteral("LDAP"));
+		stored.setValue(QStringLiteral("Password"), legacyPassword, QStringLiteral("ExternalVncServer"));
+		running.setValue(QStringLiteral("BindPassword"), legacyPassword, QStringLiteral("LDAP"));
+		running.setValue(QStringLiteral("Password"), legacyPassword, QStringLiteral("ExternalVncServer"));
+		m_backend.m_secrets[QStringLiteral("ldap/bindPassword")] = SecureBuffer::fromByteArray(MarkerSecret);
+		m_backend.m_secrets[QStringLiteral("core/preMigrationConfig")] = SecureBuffer::fromByteArray("not JSON");
+
+		QCOMPARE(LegacySecretMigration::migrateStoredConfiguration(stored, running, *m_cryptoCore),
+				 LegacySecretMigration::Result::Failed);
+		QCOMPARE(value(running, QStringLiteral("BindPassword"), QStringLiteral("LDAP")), QStringLiteral("secret:ldap/bindPassword"));
+		// not in the store: stays as it is
+		QCOMPARE(value(running, QStringLiteral("Password"), QStringLiteral("ExternalVncServer")), legacyPassword);
+		QCOMPARE(value(stored, QStringLiteral("BindPassword"), QStringLiteral("LDAP")), legacyPassword);
+		QVERIFY(m_backend.m_secrets.find(QStringLiteral("vncserver-external/password")) == m_backend.m_secrets.end());
+		verifyNoSecretInLog("old-password");
+	}
+
 	// exports (configurator, veyon-cli) never contain legacy ciphertext
 	void exportWithoutSecrets()
 	{

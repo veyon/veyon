@@ -251,6 +251,27 @@ bool LegacySecretMigration::backUpConfiguration(const Object& storedConfiguratio
 
 
 
+// A migration that can't be completed (configuration not writable, backup not usable) must not leave
+// this process without the secrets that are in the SecretStore already: the running configuration
+// refers to them instead of keeping legacy values, which nothing reads any more.
+static void useStoredSecrets(const Object& storedConfiguration, Object& runningConfiguration)
+{
+	const auto storedKeys = SecretStore::keys();
+
+	for (const auto& secretProperty : SecretPropertyRegistry::properties())
+	{
+		const auto value = storedValue(storedConfiguration, secretProperty);
+		const auto reference = SecretReference(secretProperty.secretKey).toString();
+		if (value == reference ||
+			(secretProperty.isLegacyPassword && SecretReference::isLegacyValue(value) && storedKeys.contains(secretProperty.secretKey)))
+		{
+			runningConfiguration.setValue(secretProperty.key, reference, secretProperty.parentKey);
+		}
+	}
+}
+
+
+
 LegacySecretMigration::Result LegacySecretMigration::migrateStoredConfiguration(Object& storedConfiguration,
 																				Object& runningConfiguration,
 																				const CryptoCore& cryptoCore)
@@ -276,6 +297,7 @@ LegacySecretMigration::Result LegacySecretMigration::migrateStoredConfiguration(
 		if (backUpConfiguration(storedConfiguration) == false)
 		{
 			vCritical() << "failed to back up the configuration - not migrating legacy secrets";
+			useStoredSecrets(storedConfiguration, runningConfiguration);
 			return Result::Failed;
 		}
 
@@ -292,6 +314,7 @@ LegacySecretMigration::Result LegacySecretMigration::migrateStoredConfiguration(
 	if (storedConfiguration.isStoreWritable() == false)
 	{
 		vCritical() << "configuration not writable - legacy secrets remain in the configuration";
+		useStoredSecrets(storedConfiguration, runningConfiguration);
 		return Result::Failed;
 	}
 	storedConfiguration.flushStore();
