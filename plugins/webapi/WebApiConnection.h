@@ -79,6 +79,10 @@ private:
 
 	static constexpr auto MinimumPreencodeInterval = 10;
 
+	// context of the timers that encode the next image in advance, so that none of them outlives the
+	// connection (the controller may: other users can hold a reference to it)
+	QObject m_preencodeContext;
+
 	QFuture<EncodingResult> m_framebufferEncoder;
 	QString m_encodingError;
 

@@ -92,7 +92,7 @@ QByteArray WebApiConnection::encodedFramebufferData(QSize size, const QByteArray
 	if (preencodeInterval >= MinimumPreencodeInterval)
 	{
 		QTimer::singleShot(preencodeInterval,
-						   m_controlInterface.data(), [this]() {
+						   &m_preencodeContext, [this]() {
 			lock();
 			runFramebufferEncoder();
 			unlock();
