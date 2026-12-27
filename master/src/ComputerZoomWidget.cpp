@@ -97,6 +97,12 @@ bool ComputerZoomWidget::eventFilter(QObject* object, QEvent* event)
 			}
 
 			showNormal();
+			// the list comes from the server and may have become shorter since the last selection
+			if (m_currentScreen >= screens.size())
+			{
+				m_currentScreen = -1;
+			}
+
 			if (m_currentScreen == -1)
 			{
 				m_vncView->setViewport({});

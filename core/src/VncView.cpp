@@ -217,7 +217,9 @@ qreal VncView::scaleFactor() const
 
 QPoint VncView::mapToFramebuffer(QPoint pos)
 {
-	if (effectiveFramebufferSize().isEmpty())
+	// the scaled size of an extremely wide or high framebuffer (its size comes from the server) can
+	// be empty as well
+	if (effectiveFramebufferSize().isEmpty() || scaledSize().isEmpty())
 	{
 		return {0, 0};
 	}

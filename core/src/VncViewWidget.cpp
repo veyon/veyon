@@ -282,7 +282,8 @@ void VncViewWidget::paintEvent(QPaintEvent* paintEvent)
 		return;
 	}
 
-	auto source = viewport();
+	// the viewport is a screen geometry reported by the server, which need not lie inside the image
+	auto source = viewport().intersected(image.rect());
 	if (source.isNull() || source.isEmpty())
 	{
 		source = {QPoint{0, 0}, image.size()};

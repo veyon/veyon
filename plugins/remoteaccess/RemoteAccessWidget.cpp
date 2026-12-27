@@ -387,6 +387,12 @@ bool RemoteAccessWidget::eventFilter(QObject* object, QEvent* event)
 				}
 			}
 
+			// the list comes from the server and may have become shorter since the last selection
+			if (m_currentScreen >= screens.size())
+			{
+				m_currentScreen = -1;
+			}
+
 			if (m_currentScreen == -1)
 			{
 				m_vncView->setViewport({});
