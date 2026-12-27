@@ -8,6 +8,22 @@ SpotlightModel::SpotlightModel(QAbstractItemModel* sourceModel, QObject* parent)
 	QSortFilterProxyModel(parent)
 {
 	setSourceModel(sourceModel);
+
+	// computers are removed from the list of all computers, not from a filtered view of it
+	auto model = sourceModel;
+	while (auto proxyModel = qobject_cast<QAbstractProxyModel*>(model))
+	{
+		model = proxyModel->sourceModel();
+	}
+
+	m_computerControllerListModel = qobject_cast<ComputerControllerListModel*>(model);
+	if (m_computerControllerListModel)
+	{
+		connect(m_computerControllerListModel, &QAbstractItemModel::rowsRemoved,
+				this, &SpotlightModel::removeObsoleteControlInterfaces);
+		connect(m_computerControllerListModel, &QAbstractItemModel::modelReset,
+				this, &SpotlightModel::removeObsoleteControlInterfaces);
+	}
 }
 
 
@@ -71,6 +87,28 @@ void SpotlightModel::remove(const ComputerController::Pointer& controlInterface)
 #else
 	invalidateFilter();
 #endif
+}
+
+
+
+void SpotlightModel::removeObsoleteControlInterfaces()
+{
+	const auto& computerControllers = m_computerControllerListModel->computerControllers();
+
+	// a computer which is no longer in the list can neither be shown nor removed: do not keep its
+	// connection (and its live updates) alive
+	for (auto it = m_controlInterfaces.begin(); it != m_controlInterfaces.end();) // clazy:exclude=detaching-member
+	{
+		if (computerControllers.contains(*it))
+		{
+			++it;
+		}
+		else
+		{
+			(*it)->setUpdateMode(ComputerController::UpdateMode::Monitoring);
+			it = m_controlInterfaces.erase(it);
+		}
+	}
 }
 
 

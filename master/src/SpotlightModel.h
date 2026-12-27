@@ -27,6 +27,9 @@ protected:
 	bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
 
 private:
+	void removeObsoleteControlInterfaces();
+
+	ComputerControllerListModel* m_computerControllerListModel = nullptr;
 	QSize m_iconSize;
 	bool m_updateInRealtime{false};
 
