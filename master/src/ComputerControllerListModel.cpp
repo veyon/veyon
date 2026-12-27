@@ -169,9 +169,28 @@ ComputerController::Pointer ComputerControllerListModel::computerController(cons
 
 void ComputerControllerListModel::reload()
 {
-	beginResetModel();
-
 	const auto computerList = m_master->computerManager().selectedComputers(QModelIndex());
+	const auto previousComputerControllers = m_computerControllers;
+
+	// as in update(): features are stopped on the computers which are no longer selected only
+	QHash<DirectoryObject::Uid, Feature::Uid> designatedModeFeatures;
+	for (const auto& controlInterface : previousComputerControllers)
+	{
+		if (computerList.contains(controlInterface->computer()))
+		{
+			designatedModeFeatures[controlInterface->computer().directoryObjectUid()] = controlInterface->designatedModeFeature();
+
+			controlInterface->disconnect(this);
+			controlInterface->disconnect(&m_master->computerManager());
+			m_master->computerManager().clearOverlayModelData(controlInterface);
+		}
+		else
+		{
+			stopComputerController(controlInterface);
+		}
+	}
+
+	beginResetModel();
 
 	m_computerControllers.clear();
 	m_computerControllers.reserve(computerList.size());
@@ -179,6 +198,8 @@ void ComputerControllerListModel::reload()
 	for (const auto& computer : computerList)
 	{
 		const auto controlInterface = ComputerController::Pointer::create(computer);
+		// the mode of the computer stays active, so it has to be known for the new connection as well
+		controlInterface->setDesignatedModeFeature(designatedModeFeatures.value(computer.directoryObjectUid()));
 		m_computerControllers.append(controlInterface);
 		startComputerController(controlInterface.data());
 	}
@@ -215,21 +236,33 @@ void ComputerControllerListModel::update()
 
 	for (const auto& computer : newComputerList)
 	{
-		if (row < m_computerControllers.count() && m_computerControllers[row]->computer() != computer)
+		if (row >= m_computerControllers.count() || m_computerControllers[row]->computer() != computer)
 		{
-			beginInsertRows(QModelIndex(), row, row);
-			const auto controlInterface = ComputerController::Pointer::create(computer);
-			m_computerControllers.insert(row, controlInterface);
-			startComputerController(controlInterface.data());
-			endInsertRows();
-		}
-		else if (row >= m_computerControllers.count())
-		{
-			beginInsertRows(QModelIndex(), row, row);
-			const auto controlInterface = ComputerController::Pointer::create(computer);
-			m_computerControllers.append(controlInterface);
-			startComputerController(controlInterface.data());
-			endInsertRows();
+			// a computer which only changed its position in the directory keeps its connection
+			auto previousRow = -1;
+			for (auto i = row + 1; i < m_computerControllers.count(); ++i)
+			{
+				if (m_computerControllers[i]->computer() == computer)
+				{
+					previousRow = i;
+					break;
+				}
+			}
+
+			if (previousRow >= 0)
+			{
+				beginMoveRows(QModelIndex(), previousRow, previousRow, QModelIndex(), row);
+				m_computerControllers.move(previousRow, row);
+				endMoveRows();
+			}
+			else
+			{
+				beginInsertRows(QModelIndex(), row, row);
+				const auto controlInterface = ComputerController::Pointer::create(computer);
+				m_computerControllers.insert(row, controlInterface);
+				startComputerController(controlInterface.data());
+				endInsertRows();
+			}
 		}
 
 		++row;
@@ -272,8 +305,7 @@ void ComputerControllerListModel::updateState(const QModelIndex& index)
 {
 	Q_EMIT stateChanged(index);
 	// the shown transport state depends on the connection state
-	Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::DecorationRole, Qt::SizeHintRole, Qt::ToolTipRole, FramebufferRole,
-									  TransportStateRole, TransportIconRole});
+	Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::DecorationRole, Qt::SizeHintRole, Qt::ToolTipRole, FramebufferRole, TransportStateRole, TransportIconRole});
 }
 
 
