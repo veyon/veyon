@@ -139,8 +139,11 @@ public:
 
 	void performAccessControl() override
 	{
+		++accessControlChecks;
 		client()->setAccessControlState(VncServerClient::AccessControlState::Successful);
 	}
+
+	int accessControlChecks = 0;
 
 private:
 	ServerAuthenticationManager& m_authenticationManager;
@@ -941,6 +944,16 @@ private Q_SLOTS:
 		if (accepted)
 		{
 			QCOMPARE(server.readFromServer(4), authResultOk());
+
+			// access control waits for a peer that goes on with the session (ClientInit): a client
+			// that only checks credentials ends here
+			server.pump();
+			QCOMPARE(server.protocol->state(), VncServerProtocol::State::AccessControl);
+			QCOMPARE(server.protocol->accessControlChecks, 0);
+
+			server.sendToServer(QByteArray(1, 1));
+			QCOMPARE(server.protocol->accessControlChecks, 1);
+			QCOMPARE(server.protocol->state(), VncServerProtocol::State::FramebufferInit);
 		}
 		else
 		{

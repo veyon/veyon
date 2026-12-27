@@ -281,6 +281,16 @@ bool VncServerProtocol::processAuthentication(VariantArrayMessage& message)
 
 bool VncServerProtocol::processAccessControl()
 {
+	// Only for a peer that goes on with the session, i.e. sends its ClientInit message after the
+	// authentication result: a client that only checks credentials (LocalCredentialsVerifier) closes
+	// the connection instead, and must not make the server ask the user for confirmation or report
+	// denied access.
+	if (m_client->accessControlState() == VncServerClient::AccessControlState::Init &&
+		m_socket->bytesAvailable() < sz_rfbClientInitMsg)
+	{
+		return false;
+	}
+
 	performAccessControl();
 
 	switch (m_client->accessControlState())
