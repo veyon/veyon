@@ -460,6 +460,96 @@ private Q_SLOTS:
 		QCOMPARE(rows(model), (QStringList{QStringLiteral("Room 0"), QStringLiteral("Room 1")}));
 	}
 
+	// an outage of the directory service neither changes the computers nor their selection
+	void outageOfRemoteDirectory()
+	{
+		VeyonCore::config().setAutoSelectCurrentLocation(true);
+
+		const auto client = std::make_shared<DelayedBrokerClient>(true);
+		RemoteObjectDirectory directory(client, nullptr);
+		ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+		const auto model = computerManager.computerTreeModel();
+
+		QVERIFY(QTest::qWaitFor([&]() { return computerManager.selectedComputers({}).size() == DelayedBrokerClient::HostsPerLocation + 1; }, Timeout));
+		QVERIFY(QTest::qWaitFor([&]() { return model->rowCount(model->index(DelayedBrokerClient::LocationCount - 1, 0)) == DelayedBrokerClient::HostsPerLocation; }, Timeout));
+		const auto selectedComputers = computerManager.selectedComputers({});
+		const auto locations = rows(model);
+		QCOMPARE(locations.size(), DelayedBrokerClient::LocationCount);
+
+		QSignalSpy selectionReset(&computerManager, &ComputerManager::computerSelectionReset);
+		QSignalSpy rowsRemoved(model, &QAbstractItemModel::rowsRemoved);
+		const auto sameSelection = [&]() {
+			const auto computers = computerManager.selectedComputers({});
+			if (computers.size() != selectedComputers.size())
+			{
+				return false;
+			}
+			for (int index = 0; index < computers.size(); ++index)
+			{
+				if (computers.at(index) != selectedComputers.at(index))
+				{
+					return false;
+				}
+			}
+			return true;
+		};
+
+		// failed update (timer, F5): the computers stay, the error is shown next to them
+		client->available = false;
+		// (the model testers of test builds request updates as well, one of them may still be answered)
+		QVERIFY(QTest::qWaitFor([&]() {
+			directory.update();
+			return directory.status() == RemoteObjectDirectory::Status::Failed;
+		}, Timeout));
+		QVERIFY(sameSelection());
+		QCOMPARE(rows(model).mid(0, locations.size()), locations);
+		QCOMPARE(rows(model).size(), locations.size() + 1);
+		QVERIFY(rows(model).constLast().contains(QLatin1String("broker down")));
+
+		directory.retry();
+		QVERIFY(sameSelection());
+		QVERIFY(QTest::qWaitFor([&]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, Timeout));
+		QVERIFY(sameSelection());
+		QVERIFY(rowsRemoved.count() <= 2);
+
+		// and are still the same when the directory answers again
+		client->available = true;
+		directory.retry();
+		QVERIFY(QTest::qWaitFor([&]() { return directory.status() == RemoteObjectDirectory::Status::Ready; }, Timeout));
+		QTest::qWait(300);
+		QVERIFY(sameSelection());
+		QCOMPARE(rows(model), locations);
+		QVERIFY(selectionReset.isEmpty());
+	}
+
+	// the saved selection is not lost if the directory has not been available at all
+	void savedSelectionWithUnavailableRemoteDirectory()
+	{
+		const QJsonArray checkedObjects{DelayedBrokerClient::host(2, 1).uid().toString()};
+		m_userConfiguration->setCheckedDirectoryObjects(checkedObjects);
+
+		const auto client = std::make_shared<DelayedBrokerClient>(true);
+		client->available = false;
+		RemoteObjectDirectory directory(client, nullptr);
+		{
+			ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+			QVERIFY(QTest::qWaitFor([&]() { return directory.status() == RemoteObjectDirectory::Status::Failed; }, Timeout));
+			QVERIFY(computerManager.selectedComputers({}).isEmpty());
+		}
+		QCOMPARE(m_userConfiguration->checkedDirectoryObjects(), checkedObjects);
+
+		// saved as usual once the directory has been available
+		client->available = true;
+		{
+			ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+			directory.retry();
+			QVERIFY(QTest::qWaitFor([&]() { return computerManager.selectedComputers({}).size() == 1; }, Timeout));
+			const auto model = computerManager.computerTreeModel();
+			QVERIFY(model->setData(model->index(0, 0, model->index(0, 0)), Qt::Checked, Qt::CheckStateRole));
+		}
+		QCOMPARE(m_userConfiguration->checkedDirectoryObjects().size(), 2);
+	}
+
 	// the selection of the last session is restored for objects which arrive later
 	void savedSelectionWithRemoteDirectory()
 	{

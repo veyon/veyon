@@ -72,7 +72,13 @@ ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent, Obj
 
 ComputerManager::~ComputerManager()
 {
-	m_config.setCheckedDirectoryObjects(m_computerTreeModel->saveStates());
+	// only objects which are in the model are saved: keep the saved selection if a directory read
+	// through the directory service has never been available in this session
+	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(m_objectDirectory);
+	if (remoteDirectory == nullptr || remoteDirectory->hasLoadedObjects())
+	{
+		m_config.setCheckedDirectoryObjects(m_computerTreeModel->saveStates());
+	}
 }
 
 
