@@ -704,7 +704,21 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 		return pending;
 	}
 
-	if (entry->state != PkiIssueLogEntry::State::Issued)
+	// the renewal of this serial was issued for the same new key, but its answer was neither sent nor
+	// recorded (the CA host stopped between writing the issue log and the request store): the host
+	// repeats its request and gets another certificate for its new key, which supersedes the lost one
+	const PkiIssueLogEntry* lostRenewal = nullptr;
+	if (entry->state == PkiIssueLogEntry::State::Superseded)
+	{
+		const auto* current = log->latestEntryForNames(entry->dnsNames, entry->ipAddresses);
+		if (current && current != entry && current->state == PkiIssueLogEntry::State::Issued && current->spki == spki &&
+			current->approver == renewApprover() && current->issuedAt == entry->stateChangedAt)
+		{
+			lostRenewal = current;
+		}
+	}
+
+	if (entry->state != PkiIssueLogEntry::State::Issued && lostRenewal == nullptr)
 	{
 		// a valid proof for a superseded certificate: a copy of the old key in other hands, unless
 		// the host lost a renewal answer and renewed with another key since (a retry with the same new
@@ -720,7 +734,7 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 						   RenewDenial::AfterProof);
 	}
 
-	if (currentTime < earliestTime)
+	if (lostRenewal == nullptr && currentTime < earliestTime)
 	{
 		return notDueYet();
 	}
@@ -755,10 +769,16 @@ PkiEnrollmentHandler::Response PkiEnrollmentHandler::renew(const QByteArray& bod
 	issueRequest.dnsNames = dnsNames;
 	issueRequest.ipAddresses = ipAddresses;
 	issueRequest.sourceAddress = sourceAddress;
-	issueRequest.approver = QStringLiteral("renew");
+	issueRequest.approver = renewApprover();
 	issueRequest.nameSource = entry->nameSource;
-	issueRequest.renewedSerial = serial;
+	issueRequest.renewedSerial = lostRenewal ? lostRenewal->serial : serial;
+	issueRequest.repeatedRenewal = lostRenewal != nullptr;
 	issueRequest.validityDays = m_settings.validityDays;
+	if (lostRenewal)
+	{
+		vWarning() << "pki: renewal of serial" << serial << "from" << sourceText << "was issued as serial"
+				   << lostRenewal->serial << "but never answered - issuing again for the same key";
+	}
 
 	auto result = m_authority.issue(issueRequest);
 	if (result.has_value() == false && m_authority.lastFailureKind() == PkiAuthority::FailureKind::Refused &&
@@ -837,7 +857,7 @@ qint64 PkiEnrollmentHandler::renewalCapDelay(const PkiIssueLog& log, const QStri
 											 const QStringList& ipAddresses, const QString& source) const
 {
 	const auto currentTime = now();
-	const auto renewApprover = QStringLiteral("renew");
+	const auto renewApprover = PkiEnrollmentHandler::renewApprover();
 
 	// issue times of the renewals in the periods, oldest first (the log is sorted by sequence)
 	QList<qint64> namesRenewals;

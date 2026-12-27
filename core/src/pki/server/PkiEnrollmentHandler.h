@@ -152,6 +152,11 @@ private:
 	qint64 monotonicNow() const;
 	static Response issuance(const Protocol::IssuanceResponse& response, Endpoint endpoint);
 	static Response denied(Endpoint endpoint);
+	// approver of renewals in the issue log
+	static QString renewApprover()
+	{
+		return QStringLiteral("renew");
+	}
 	Response internalError(const QString& reason);
 
 	// the stored answer of a key with a request (F14); std::nullopt if there is none

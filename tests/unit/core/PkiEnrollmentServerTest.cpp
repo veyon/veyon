@@ -1972,6 +1972,64 @@ private Q_SLOTS:
 				 QList<QHostAddress>{source});
 	}
 
+	void renewRepeatedAfterLostRecord()
+	{
+		// the CA host stopped between writing the issue log and the request store: the host never got
+		// its certificate and repeats the renewal with the same new key
+		setupCa();
+		addKnownHost();
+		const auto currentKey = PrivateKey::generate(KeyAlgorithm::EcP256);
+		const auto current = issueFor(*currentKey, {QStringLiteral("pc01.school.example")}, {address("10.0.0.5")});
+		m_now = dueTime(current->certificate);
+		auto pki = authority();
+		PkiEnrollmentHandler handler(pki, m_resolver, m_settings, clock(), monotonicClock());
+		const auto next = newKey();
+		const auto source = address("10.0.0.5");
+		const auto attempt = [&](const CertificateRequest& csr) {
+			return issuance(handler.renew(renewBody(nonce(handler, source), current->certificate, *currentKey, csr), source),
+							Protocol::Endpoint::Renew);
+		};
+
+		m_storage.m_failWritesOnce = QStringList{QLatin1String(PkiAuthority::RequestsSecret)};
+		const auto lost = attempt(next.csr);
+		QCOMPARE(lost->state, Protocol::State::Issued);
+		const auto lostSerial = PkiIssueLog::normalizedSerial(Certificate::chainFromPem(lost->certificateChain)->constFirst().serialNumberHex());
+		QVERIFY(store()->requests().isEmpty());
+		QCOMPARE(pki.issueLog()->entry(current->entry.serial)->state, PkiIssueLogEntry::State::Superseded);
+
+		m_now = m_now.addSecs(60);
+		const auto repeated = attempt(next.csr);
+		QVERIFY(repeated.has_value());
+		QCOMPARE(repeated->state, Protocol::State::Issued);
+		const auto certificate = Certificate::chainFromPem(repeated->certificateChain)->constFirst();
+		const auto serial = PkiIssueLog::normalizedSerial(certificate.serialNumberHex());
+		QVERIFY(serial != lostSerial);
+		QVERIFY(certificate.publicKey() == next.csr.publicKey());
+		QCOMPARE(certificate.dnsNames(), QStringList{QStringLiteral("pc01.school.example")});
+		QCOMPARE(certificate.ipAddresses(), QList<QHostAddress>{source});
+		QCOMPARE(pki.keyTheftAlarms()->size(), 0);
+		const auto log = *pki.issueLog();
+		QCOMPARE(log.entries().size(), 3);
+		QCOMPARE(log.entry(lostSerial)->state, PkiIssueLogEntry::State::Superseded);
+		QCOMPARE(log.entry(serial)->state, PkiIssueLogEntry::State::Issued);
+		QCOMPARE(storedRequest(1).renewedSerial, current->entry.serial);
+
+		// from now on the stored answer
+		m_now = m_now.addSecs(60);
+		QCOMPARE(attempt(next.csr)->certificateChain, repeated->certificateChain);
+		QCOMPARE(pki.issueLog()->entries().size(), 3);
+
+		// any other key for the superseded certificate is still an alarm
+		QCOMPARE(attempt(newKey().csr)->state, Protocol::State::Denied);
+		QCOMPARE(pki.keyTheftAlarms()->size(), 1);
+		QCOMPARE(pki.issueLog()->entries().size(), 3);
+
+		// the new certificate renews as usual
+		m_now = dueTime(certificate);
+		const auto later = handler.renew(renewBody(nonce(handler, source), certificate, next.key, newKey().csr), source);
+		QCOMPARE(issuance(later, Protocol::Endpoint::Renew)->state, Protocol::State::Issued);
+	}
+
 	void enrollIssuingUnavailable()
 	{
 		// the CA can't issue right now: no pending request that would stick to the key, the client

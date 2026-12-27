@@ -373,7 +373,8 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 	{
 		if (entry.spki == subjectSpki &&
 			(request.kind != IssueKind::Local || entry.nameSource != PkiIssueLogEntry::NameSource::Local ||
-			 entry.state == PkiIssueLogEntry::State::Revoked))
+			 entry.state == PkiIssueLogEntry::State::Revoked) &&
+			(request.kind != IssueKind::Renew || request.repeatedRenewal == false || entry.serial != renewedSerial))
 		{
 			return fail(QStringLiteral("the key has been certified already (serial %1)").arg(entry.serial),
 						FailureKind::Refused);
@@ -400,7 +401,15 @@ std::optional<PkiAuthority::IssueResult> PkiAuthority::issue(const IssueRequest&
 		{
 			return fail(QStringLiteral("the names differ from the renewed certificate"), FailureKind::Refused);
 		}
-		if (renewedEntry->spki == subjectSpki)
+		if (request.repeatedRenewal)
+		{
+			// only a renewal is repeated, and only for its own key
+			if (renewedEntry->spki != subjectSpki || renewedEntry->approver != request.approver)
+			{
+				return fail(QStringLiteral("serial %1 is no renewal for this key").arg(renewedSerial), FailureKind::Refused);
+			}
+		}
+		else if (renewedEntry->spki == subjectSpki)
 		{
 			return fail(QStringLiteral("the renewal doesn't change the key"), FailureKind::Refused);
 		}

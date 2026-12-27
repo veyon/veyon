@@ -111,6 +111,10 @@ public:
 		QString approver;				 // "auto", "renew", "local" or the admin's user name
 		NameSource nameSource = NameSource::Directory;
 		QString renewedSerial; // IssueKind::Renew only
+		// IssueKind::Renew: renewedSerial is itself a renewal for the key of the request whose
+		// certificate never reached the host (issued, but the answer was neither sent nor recorded):
+		// it is superseded by another certificate for the same key
+		bool repeatedRenewal = false;
 		int validityDays = DefaultValidityDays;
 	};
 
