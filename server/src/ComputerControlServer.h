@@ -103,6 +103,6 @@ private:
 	VncServer m_vncServer;
 	VncProxyServer m_vncProxyServer;
 
-	// once per process: the service answers at most IpcProtocol::MaximumTlsHostKeyRequests
+	// a GetTlsHostKey request for replaced credentials is under way (one at a time)
 	bool m_tlsCredentialsReloadPending = false;
 };
