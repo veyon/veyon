@@ -1009,11 +1009,11 @@ bool VncConnection::initFrameBuffer()
 	m_client->format.greenMax = 0xff;
 	m_client->format.blueMax = 0xff;
 
+	// the current settings are applied right here; the flag is cleared before they are read, so that a
+	// change made meanwhile is applied afterwards
+	setControlFlag(ControlFlag::UpdateQuality, false);
 	m_client->appData.useRemoteCursor = m_useRemoteCursor ? TRUE : FALSE;
 	m_client->appData.useBGR233 = false;
-
-	// the current quality is applied right here
-	setControlFlag(ControlFlag::UpdateQuality, false);
 	updateEncodingSettingsFromQuality();
 
 	m_framebufferState = FramebufferState::Initialized;
