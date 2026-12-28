@@ -130,6 +130,13 @@ bool Screenshot::take(const ComputerController::Pointer& computerController)
 	m_image.setText(metaDataKey(MetaData::Time), time);
 
 	const auto saved = m_image.save(&outputFile, "PNG", 50);
+	if (saved == false)
+	{
+		// no empty or incomplete file in the list of screenshots
+		vCritical() << "could not write screenshot file" << m_fileName;
+		outputFile.close();
+		outputFile.remove();
+	}
 
 	Q_EMIT VeyonCore::paths().screenshotDirectoryModified();
 
