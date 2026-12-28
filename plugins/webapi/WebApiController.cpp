@@ -264,8 +264,8 @@ WebApiController::Response WebApiController::performAuthentication(const Request
 			removeConnection(uuid);
 		});
 
-		const auto connectionIdleTimeout = m_configuration.connectionIdleTimeout() * MillisecondsPerSecond;
 		// a QTimer interval is an int
+		const auto connectionIdleTimeout = qBound(0, m_configuration.connectionIdleTimeout(), MaximumConnectionIdleTimeoutSeconds) * MillisecondsPerSecond;
 		const auto connectionLifetime = qBound(0, m_configuration.connectionLifetime(), MaximumConnectionLifetimeHours) * MillisecondsPerHour;
 
 		connection->unlock();

@@ -170,6 +170,7 @@ private:
 	static constexpr auto MillisecondsPerHour = MillisecondsPerSecond * 60 * 60;
 	static constexpr auto StatisticsUpdateIntervalSeconds = 10;
 	static constexpr int MaximumConnectionLifetimeHours = std::numeric_limits<int>::max() / MillisecondsPerHour;
+	static constexpr int MaximumConnectionIdleTimeoutSeconds = std::numeric_limits<int>::max() / MillisecondsPerSecond;
 
 	static QString k2s(Key key)
 	{
