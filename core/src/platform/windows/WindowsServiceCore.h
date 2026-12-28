@@ -13,6 +13,8 @@
 #include "WindowsSmartObjects.h"
 #include "WtsSessionManager.h"
 
+class QThread;
+
 class VEYON_CORE_EXPORT WindowsServiceCore
 {
 public:
@@ -27,7 +29,8 @@ public:
 
 private:
 	void terminateOrphanedServers();
-	void reportUntrustedPublicKeys();
+	// returns the thread doing the work, if any
+	QThread* reportUntrustedPublicKeys();
 	void manageServersForAllSessions();
 	void manageServerForConsoleSession();
 	void waitForSessionChangesToSettle();
@@ -65,4 +68,5 @@ private:
 	static constexpr auto SessionChangeSettleTime = 2000;
 	static constexpr auto SessionChangeMaximumSettleTime = 10000;
 	static constexpr auto ServiceStartTimeout = 15000;
+	static constexpr auto PublicKeyReportWaitTime = 5000;
 };
