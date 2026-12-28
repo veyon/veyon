@@ -21,7 +21,9 @@ class DirectoryBrokerClient;
 // loaded once are kept while the broker is not available (next to the label) and updated in place
 // when it answers again, so that the users of the model do not lose them during an outage. The objects of a location
 // which could not be fetched because the broker was busy or not reachable are requested again
-// after a growing delay and, after several failed attempts, with every further update().
+// after a growing delay and, after several failed attempts, with every further update(). Every
+// successful update() also requests the objects of the locations loaded before again, with low
+// priority and in place, so that computers added or removed in the directory are noticed.
 class VEYON_CORE_EXPORT RemoteObjectDirectory : public ObjectDirectory
 {
 	Q_OBJECT
@@ -39,6 +41,26 @@ public:
 
 	void update() override;
 	void fetchObjects(const DirectoryObject& object) override;
+
+	// asynchronous variants of the query functions, answered before waiting requests for the objects of
+	// locations; the handler is called with std::nullopt if the directory could not be queried
+	using ObjectsHandler = std::function<void(const std::optional<DirectoryObjectList>& objects)>;
+	void queryObjectsAsync(DirectoryObject::Type type, DirectoryObject::Attribute attribute, const QString& value,
+						   const ObjectsHandler& handler);
+	void queryParentsAsync(const DirectoryObject& child, const ObjectsHandler& handler);
+
+	// requests the objects of a location before those of other locations, e.g. because the user is
+	// waiting for them
+	void prioritizeFetch(DirectoryObject::Uid objectUid);
+
+	// whether objects of locations have been requested and neither arrived nor been given up yet
+	bool hasPendingFetches() const;
+
+	// whether the objects of all locations have been received
+	bool isCompletelyLoaded() const;
+
+	// whether an object with this UID has been received
+	bool containsObject(DirectoryObject::Uid objectUid) const;
 
 	enum class Status {
 		Idle,		// nothing requested yet
@@ -89,7 +111,10 @@ private:
 		bool retryScheduled = false;
 	};
 
-	void startFetch(const DirectoryObject& object);
+	using Priority = DirectoryBrokerClient::Priority;
+
+	void startFetch(const DirectoryObject& object, Priority priority = Priority::Normal);
+	bool areObjectsPopulated(const DirectoryObject& parent) const;
 	void finishFetch(const DirectoryObject& object, const std::optional<DirectoryObjectList>& objects,
 					 const DirectoryBrokerMessage::Reply& reply);
 	void retryFetch(DirectoryObject::Uid objectUid);
@@ -98,7 +123,7 @@ private:
 
 	void setStatus(Status status);
 	void showLabel(const QString& text);
-	void fetchPopulatedObjects(const DirectoryObject& parent);
+	void fetchPopulatedObjects(const DirectoryObject& parent, Priority priority);
 	void setError(const QString& errorString);
 	void clearError();
 
@@ -117,4 +142,6 @@ private:
 
 Q_SIGNALS:
 	void statusChanged();
+	// a request for the objects of a location has been answered or has failed
+	void fetchFinished();
 };

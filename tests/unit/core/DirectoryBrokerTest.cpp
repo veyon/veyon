@@ -54,6 +54,15 @@ public:
 		return reply.value_or(DirectoryBrokerMessage::error(0, Error::Timeout));
 	}
 
+	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler, Priority priority) override
+	{
+		if (requestSent)
+		{
+			requestSent(command, priority);
+		}
+		requestAsync(command, arguments, handler);
+	}
+
 	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler) override
 	{
 		const auto requestId = m_nextRequestId++;
@@ -92,6 +101,8 @@ public:
 	bool available = true;
 	// answers requests instead of the service
 	std::function<std::optional<Reply>(const QString& command)> intercept;
+	// asynchronous requests with their priority
+	std::function<void(const QString& command, Priority priority)> requestSent;
 	// synchronous requests
 	int requestCount = 0;
 	// all requests sent, asynchronous ones included
@@ -175,6 +186,7 @@ public:
 	QueuedBrokerClient(DirectoryBrokerFeaturePlugin& plugin, TestServer& server) :
 		m_queue(m_pendingRequests, [this, &plugin, &server](const Request& request) {
 			++sentRequestCount;
+			sentCommands.append(request.command);
 			// as over the network: not before the queue has returned
 			QMetaObject::invokeMethod(this, [this, request, &plugin, &server]() {
 				FeatureMessage message{DirectoryBrokerMessage::featureUid()};
@@ -208,12 +220,23 @@ public:
 		m_queue.enqueue(command, arguments, handler);
 	}
 
+	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler, Priority priority) override
+	{
+		m_queue.enqueue(command, arguments, handler, priority);
+	}
+
+	void raisePriority(const QString& command, const QVariantMap& arguments, Priority priority) override
+	{
+		m_queue.raisePriority(command, arguments, priority);
+	}
+
 	DirectoryBrokerRequestQueue& queue()
 	{
 		return m_queue;
 	}
 
 	int sentRequestCount = 0;
+	QStringList sentCommands;
 	int rateLimitedReplyCount = 0;
 
 private:
@@ -1647,17 +1670,19 @@ private Q_SLOTS:
 			const auto generation = directory.generation();
 			directory.update();
 			QVERIFY(QTest::qWaitFor([&]() { return directory.generation() > generation; }, 2000));
+			// with the objects of the three locations loaded before
+			QVERIFY(QTest::qWaitFor([&]() { return client->sentRequestCount == requests + 4 + 4 * (index + 1); }, 2000));
 		}
 		QTest::qWait(50);
-		QCOMPARE(client->sentRequestCount, requests + 6);
+		QCOMPARE(client->sentRequestCount, requests + 12);
 
 		auto restartedService = createService(plugin);
 		client->setService(restartedService.get());
 		directory.update();
 		QVERIFY(QTest::qWaitFor([&]() { return directory.generation() == 1; }, 2000));
-		QVERIFY(QTest::qWaitFor([&]() { return client->sentRequestCount == requests + 10; }, 2000));
+		QVERIFY(QTest::qWaitFor([&]() { return client->sentRequestCount == requests + 16; }, 2000));
 		QTest::qWait(50);
-		QCOMPARE(client->sentRequestCount, requests + 10);
+		QCOMPARE(client->sentRequestCount, requests + 16);
 		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Ready);
 		QVERIFY(sameObjects());
 		QCOMPARE(removedObjects, 0);
@@ -2086,6 +2111,32 @@ private Q_SLOTS:
 		QVERIFY(timer.elapsed() >= 1900);
 		QCOMPARE(replies.size(), 3 + 2 * DirectoryBrokerRequestQueue::MaximumRequestsPerSecond);
 
+		// requests of a higher priority are sent first, also if the priority is raised later
+		using Priority = DirectoryBrokerClient::Priority;
+		const auto enqueueFor = [&queue, &replies](const QString& user, Priority priority) {
+			queue.enqueue(QString(Command::UserGroupsGroupsOfUser), {{Key::Username, user}},
+						  [&replies](const Reply& reply) { replies.append(reply); }, priority);
+		};
+		QVERIFY(sentRequests.isEmpty());
+		enqueueFor(QStringLiteral("normal1"), Priority::Normal);
+		enqueueFor(QStringLiteral("low1"), Priority::Low);
+		enqueueFor(QStringLiteral("normal2"), Priority::Normal);
+		enqueueFor(QStringLiteral("low2"), Priority::Low);
+		enqueueFor(QStringLiteral("high1"), Priority::High);
+		enqueueFor(QStringLiteral("high2"), Priority::High);
+		queue.raisePriority(QString(Command::UserGroupsGroupsOfUser), {{Key::Username, QStringLiteral("low2")}}, Priority::High);
+		queue.raisePriority(QString(Command::UserGroupsGroupsOfUser), {{Key::Username, QStringLiteral("high1")}}, Priority::High);
+		queue.raisePriority(QString(Command::UserGroupsGroupsOfUser), {{Key::Username, QStringLiteral("unknown")}}, Priority::High);
+		QStringList sendOrder;
+		while (queue.queuedRequests() > 0 || queue.requestsInFlight() > 0)
+		{
+			QVERIFY(QTest::qWaitFor([&sentRequests]() { return sentRequests.isEmpty() == false; }, 2000));
+			const auto request = sentRequests.takeFirst();
+			sendOrder.append(request.arguments.value(Key::Username).toString());
+			complete({request.requestId, QString(Command::UserGroupsGroupsOfUser), {{Key::Groups, QStringList{}}}});
+		}
+		QCOMPARE(sendOrder, (QStringList{QStringLiteral("high1"), QStringLiteral("high2"), QStringLiteral("low2"), QStringLiteral("normal1"), QStringLiteral("normal2"), QStringLiteral("low1")}));
+
 		// requests wait for a lost transport again, and fail with it
 		replies.clear();
 		enqueue();
@@ -2174,12 +2225,135 @@ private Q_SLOTS:
 		directory.update();
 		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(location(4).modelId()) == 3; }, 2000));
 
-		// nothing is requested again without a failure
+		// without a failure the objects of the loaded locations are requested once with every update
 		const auto requests = client->sentRequestCount;
 		directory.update();
-		QVERIFY(QTest::qWaitFor([&]() { return client->sentRequestCount == requests + 1; }, 2000));
+		QVERIFY(QTest::qWaitFor([&]() { return client->sentRequestCount == requests + 1 + 5; }, 2000));
 		QTest::qWait(100);
-		QCOMPARE(client->sentRequestCount, requests + 1);
+		QCOMPARE(client->sentRequestCount, requests + 1 + 5);
+	}
+
+	// computers added to or removed from a location in the directory are noticed: every update asks for
+	// the objects of the locations loaded before, in place and behind all other requests
+	void remoteDirectoryRefreshesLocations()
+	{
+		DummyDirectoryPlugin plugin(3, 2);
+		auto service = createService(plugin);
+		const auto client = std::make_shared<TestBrokerClient>(service.get());
+
+		QList<DirectoryBrokerClient::Priority> fetchPriorities;
+		client->requestSent = [&fetchPriorities](const QString& command, DirectoryBrokerClient::Priority priority) {
+			if (command == Command::DirectoryFetchObjects)
+			{
+				fetchPriorities.append(priority);
+			}
+		};
+
+		RemoteObjectDirectory directory(client, nullptr);
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Ready; }, 2000));
+		const auto location = [&directory](int index) { return directory.objects(directory.rootObject()).at(index); };
+		directory.fetchObjects(location(0));
+		directory.fetchObjects(location(2));
+		QVERIFY(QTest::qWaitFor([&]() { return location(0).isPopulated() && location(2).isPopulated(); }, 2000));
+		QVERIFY(directory.hasPendingFetches() == false);
+		QVERIFY(directory.isCompletelyLoaded() == false);
+		QCOMPARE(fetchPriorities, (QList<DirectoryBrokerClient::Priority>{DirectoryBrokerClient::Priority::Normal, DirectoryBrokerClient::Priority::Normal}));
+		fetchPriorities.clear();
+
+		QSignalSpy objectsInserted(&directory, &ObjectDirectory::objectsInserted);
+		QSignalSpy objectsRemoved(&directory, &ObjectDirectory::objectsRemoved);
+		QSignalSpy fetchFinished(&directory, &RemoteObjectDirectory::fetchFinished);
+
+		m_now += 60000;
+		const auto requests = client->sentRequestCount;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return fetchFinished.count() == 2; }, 2000));
+		QTest::qWait(50);
+		QCOMPARE(client->sentRequestCount, requests + 3);
+		QCOMPARE(fetchPriorities, (QList<DirectoryBrokerClient::Priority>{DirectoryBrokerClient::Priority::Low, DirectoryBrokerClient::Priority::Low}));
+		QVERIFY(location(1).isPopulated() == false);
+		QCOMPARE(directory.childCount(location(0).modelId()), 2);
+		QVERIFY(objectsInserted.isEmpty());
+		QVERIFY(objectsRemoved.isEmpty());
+
+		// a failed refresh keeps the objects and is not repeated before the next update
+		client->intercept = [](const QString& command) -> std::optional<Reply> {
+			if (command == Command::DirectoryFetchObjects)
+			{
+				return DirectoryBrokerMessage::error(0, Error::Timeout);
+			}
+			return {};
+		};
+		directory.setFetchRetryDelay(20);
+		m_now += 60000;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return fetchFinished.count() == 4; }, 2000));
+		QTest::qWait(200);
+		QCOMPARE(client->sentRequestCount, requests + 6);
+		QVERIFY(directory.hasPendingFetches() == false);
+		QVERIFY(location(0).isPopulated());
+		QCOMPARE(directory.childCount(location(0).modelId()), 2);
+		QVERIFY(objectsRemoved.isEmpty());
+	}
+
+	// the objects of a location the user is waiting for and the state of the directory are not
+	// requested behind the objects of all other locations
+	void remoteDirectoryPrioritizedRequests()
+	{
+		static constexpr auto LocationCount = 40;
+
+		DummyDirectoryPlugin directoryPlugin(LocationCount, 2);
+		DirectoryBrokerService service([&directoryPlugin]() { return directoryPlugin.createObjectDirectory(nullptr); },
+									   [&directoryPlugin]() { return &directoryPlugin; });
+		TestBrokerClient serviceClient(&service);
+
+		DirectoryBrokerFeaturePlugin featurePlugin;
+		featurePlugin.setForwardFunction([&serviceClient](const QString& command, const QVariantMap& arguments,
+														  const DirectoryBrokerClient::ReplyHandler& replyHandler) {
+			serviceClient.requestAsync(command, arguments, replyHandler);
+		});
+		TestServer server;
+		server.client.setAuthType(RfbVeyonAuth::Logon);
+		server.client.setAccessControlState(VncServerClient::AccessControlState::Successful);
+
+		const auto client = std::make_shared<QueuedBrokerClient>(featurePlugin, server);
+		client->queue().setTransportState(DirectoryBrokerRequestQueue::TransportState::Ready);
+
+		RemoteObjectDirectory directory(client, nullptr);
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.childCount(directory.rootId()) == LocationCount; }, 5000));
+
+		const auto locations = directory.objects(directory.rootObject());
+		for (const auto& location : locations)
+		{
+			directory.fetchObjects(location);
+		}
+		const auto populatedLocations = [&directory]() {
+			int count = 0;
+			const auto currentLocations = directory.objects(directory.rootObject());
+			for (const auto& location : currentLocations)
+			{
+				count += location.isPopulated() ? 1 : 0;
+			}
+			return count;
+		};
+
+		// the last location, twice (as views do), and one for which nothing has been requested yet is not affected
+		directory.prioritizeFetch(locations.last().uid());
+		directory.prioritizeFetch(locations.last().uid());
+		directory.prioritizeFetch(QUuid::createUuid());
+		directory.update();
+
+		QVERIFY(QTest::qWaitFor([&]() { return directory.objects(directory.rootObject()).last().isPopulated(); }, 5000));
+		QVERIFY2(populatedLocations() <= 3, QByteArray::number(populatedLocations()).constData());
+		// first update, at most one request which had been sent before, the location, second update
+		QVERIFY(QTest::qWaitFor([&]() { return client->sentCommands.count(QString(Command::DirectoryUpdate)) == 2; }, 5000));
+		QVERIFY2(client->sentCommands.size() <= 4, client->sentCommands.join(QLatin1Char(' ')).toUtf8().constData());
+
+		QVERIFY(QTest::qWaitFor([&]() { return populatedLocations() == LocationCount && directory.hasPendingFetches() == false; }, 30000));
+		QVERIFY(directory.isCompletelyLoaded());
+		QCOMPARE(client->rateLimitedReplyCount, 0);
 	}
 };
 

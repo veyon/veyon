@@ -115,6 +115,7 @@ void RemoteObjectDirectory::update()
 	}
 
 	const QPointer<RemoteObjectDirectory> directory(this);
+	// before all waiting requests for the objects of locations: the state of the directory is shown to the user
 	m_client->requestListAsync(Command::DirectoryUpdate, {},
 							   [directory](const std::optional<QVariantList>& items, const DirectoryBrokerClient::Reply& reply) {
 		if (directory.isNull())
@@ -146,11 +147,126 @@ void RemoteObjectDirectory::update()
 		directory->setObjectPopulated(directory->rootObject());
 		directory->setStatus(Status::Ready);
 		directory->retryFailedFetches();
-		if (refreshLocations)
+		// computers may have been added to or removed from the locations loaded before: behind all
+		// other requests unless the objects are known to be outdated
+		directory->fetchPopulatedObjects(directory->rootObject(), refreshLocations ? Priority::Normal : Priority::Low);
+	}, Priority::High);
+}
+
+
+
+void RemoteObjectDirectory::queryObjectsAsync(DirectoryObject::Type type, DirectoryObject::Attribute attribute,
+											  const QString& value, const ObjectsHandler& handler)
+{
+	if (DirectoryBrokerMessage::isValidString(value) == false)
+	{
+		QTimer::singleShot(0, this, [handler]() { handler(std::nullopt); });
+		return;
+	}
+
+	QVariantMap arguments{{Key::Type, DirectoryBrokerMessage::typeName(type)},
+						  {Key::Attribute, DirectoryBrokerMessage::attributeName(attribute)}};
+	if (value.isEmpty() == false)
+	{
+		arguments[Key::Value] = value;
+	}
+
+	const QPointer<RemoteObjectDirectory> directory(this);
+	m_client->requestListAsync(Command::DirectoryQueryObjects, arguments,
+							   [directory, handler](const std::optional<QVariantList>& items, const DirectoryBrokerClient::Reply& reply) {
+		Q_UNUSED(reply)
+		if (directory)
 		{
-			directory->fetchPopulatedObjects(directory->rootObject());
+			handler(toObjects(items));
 		}
-	});
+	}, Priority::High);
+}
+
+
+
+void RemoteObjectDirectory::queryParentsAsync(const DirectoryObject& child, const ObjectsHandler& handler)
+{
+	const QPointer<RemoteObjectDirectory> directory(this);
+	m_client->requestListAsync(Command::DirectoryQueryParents, {{Key::ObjectUid, child.uid().toString()}},
+							   [directory, handler](const std::optional<QVariantList>& items, const DirectoryBrokerClient::Reply& reply) {
+		Q_UNUSED(reply)
+		if (directory)
+		{
+			handler(toObjects(items));
+		}
+	}, Priority::High);
+}
+
+
+
+void RemoteObjectDirectory::prioritizeFetch(DirectoryObject::Uid objectUid)
+{
+	const auto objectId = DirectoryObject(DirectoryObject::Type::None, {}, {}, {}, {}, objectUid).modelId();
+	const auto object = this->object(parentId(objectId), objectId);
+	if (object.isContainer() == false || object.uid() != objectUid || m_failedFetches.value(objectUid).retryScheduled)
+	{
+		return;
+	}
+
+	if (m_pendingFetches.contains(objectUid))
+	{
+		m_client->raisePriority(Command::DirectoryFetchObjects, {{Key::ObjectUid, objectUid.toString()}}, Priority::High);
+	}
+	else if (object.isPopulated() == false)
+	{
+		startFetch(object, Priority::High);
+	}
+}
+
+
+
+bool RemoteObjectDirectory::hasPendingFetches() const
+{
+	if (m_pendingFetches.isEmpty() == false)
+	{
+		return true;
+	}
+
+	for (const auto& failedFetch : m_failedFetches)
+	{
+		if (failedFetch.retryScheduled)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
+
+bool RemoteObjectDirectory::isCompletelyLoaded() const
+{
+	return m_status == Status::Ready && hasPendingFetches() == false && m_failedFetches.isEmpty() &&
+		areObjectsPopulated(rootObject());
+}
+
+
+
+bool RemoteObjectDirectory::containsObject(DirectoryObject::Uid objectUid) const
+{
+	return hasObject(DirectoryObject(DirectoryObject::Type::None, {}, {}, {}, {}, objectUid));
+}
+
+
+
+bool RemoteObjectDirectory::areObjectsPopulated(const DirectoryObject& parent) const
+{
+	const auto& children = objects(parent);
+	for (const auto& child : children)
+	{
+		if (child.isContainer() && (child.isPopulated() == false || areObjectsPopulated(child) == false))
+		{
+			return false;
+		}
+	}
+
+	return true;
 }
 
 
@@ -159,7 +275,11 @@ void RemoteObjectDirectory::fetchObjects(const DirectoryObject& object)
 {
 	if (object.type() == DirectoryObject::Type::Root)
 	{
-		update();
+		// the objects of the root are requested once and from then on with update() only
+		if (m_status == Status::Idle)
+		{
+			update();
+		}
 		return;
 	}
 
@@ -180,7 +300,7 @@ void RemoteObjectDirectory::fetchObjects(const DirectoryObject& object)
 
 
 
-void RemoteObjectDirectory::startFetch(const DirectoryObject& object)
+void RemoteObjectDirectory::startFetch(const DirectoryObject& object, Priority priority)
 {
 	m_pendingFetches.insert(object.uid());
 
@@ -190,8 +310,9 @@ void RemoteObjectDirectory::startFetch(const DirectoryObject& object)
 		if (directory)
 		{
 			directory->finishFetch(object, toObjects(items), reply);
+			Q_EMIT directory->fetchFinished();
 		}
-	});
+	}, priority);
 }
 
 
@@ -217,6 +338,12 @@ void RemoteObjectDirectory::finishFetch(const DirectoryObject& object, const std
 	}
 
 	vWarning() << "failed to fetch objects of" << object.name() << reply.errorCode() << reply.errorMessage();
+
+	// the objects loaded before are kept, the next update() asks for them again
+	if (this->object(parentId(object.modelId()), object.modelId()).isPopulated() && m_failedFetches.contains(object.uid()) == false)
+	{
+		return;
+	}
 
 	auto& failedFetch = m_failedFetches[object.uid()];
 	failedFetch.object = object;
@@ -333,7 +460,7 @@ void RemoteObjectDirectory::showLabel(const QString& text)
 
 
 
-void RemoteObjectDirectory::fetchPopulatedObjects(const DirectoryObject& parent)
+void RemoteObjectDirectory::fetchPopulatedObjects(const DirectoryObject& parent, Priority priority)
 {
 	const auto children = objects(parent);
 	for (const auto& child : children)
@@ -343,13 +470,13 @@ void RemoteObjectDirectory::fetchPopulatedObjects(const DirectoryObject& parent)
 			continue;
 		}
 
-		fetchPopulatedObjects(child);
+		fetchPopulatedObjects(child, priority);
 
 		// all others are fetched when they are asked for
 		if (child.isPopulated() && m_pendingFetches.contains(child.uid()) == false &&
 			m_failedFetches.value(child.uid()).retryScheduled == false)
 		{
-			startFetch(child);
+			startFetch(child, priority);
 		}
 	}
 }
