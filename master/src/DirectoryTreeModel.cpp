@@ -35,7 +35,8 @@ DirectoryTreeModel::DirectoryTreeModel(ObjectDirectory* directory, QObject* pare
 
 QModelIndex DirectoryTreeModel::index(int row, int column, const QModelIndex& parent) const
 {
-	if (row < 0 || column < 0)
+	// (a missing row would get the id of the root)
+	if (row < 0 || column < 0 || row >= m_directory->childCount(parent.internalId()))
 	{
 		return {};
 	}
