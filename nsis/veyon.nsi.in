@@ -198,9 +198,15 @@ ${EndIf}
 
 # $R7 is set to 1 if a process of the program is running (in any session)
 !macro CheckProgramRunning NAME
-nsExec::Exec '"$SYSDIR\cmd.exe" /c "$SYSDIR\tasklist.exe" /NH /FI "IMAGENAME eq ${NAME}" | "$SYSDIR\find.exe" /I "${NAME}"'
+# tasklist prints one line per process, in CSV format starting with the quoted image name, or a
+# (localised) note without quotes if there is none; its exit code is 0 in both cases
+nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /NH /FO CSV /FI "IMAGENAME eq ${NAME}"'
 Pop $R8
+Pop $R6
+StrLen $R5 "${NAME}"
+StrCpy $R6 $R6 $R5 1
 ${If} $R8 == 0
+${AndIf} $R6 == "${NAME}"
   StrCpy $R7 1
 ${EndIf}
 !macroend
