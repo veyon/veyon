@@ -201,25 +201,43 @@ QList<QRegularExpression> FileCollectWorker::fileNamePatterns(const QString& pat
 		const auto pattern = wildcardPattern == QLatin1String("*.*") ? QStringLiteral("*") : wildcardPattern;
 
 		QString regExPattern;
+		QString literal;
+		const auto appendLiteral = [&regExPattern, &literal]() {
+			// as a whole: a character may consist of two code units
+			regExPattern += QRegularExpression::escape(literal);
+			literal.clear();
+		};
+
 		for (const auto character : pattern)
 		{
 			if (character == u'*')
 			{
+				appendLiteral();
 				regExPattern += QStringLiteral(".*");
 			}
 			else if (character == u'?')
 			{
+				appendLiteral();
 				regExPattern += u'.';
 			}
 			else
 			{
-				regExPattern += QRegularExpression::escape(QString(character));
+				literal += character;
 			}
 		}
+		appendLiteral();
 
-		regExes.append(QRegularExpression(QRegularExpression::anchoredPattern(regExPattern),
-										  QRegularExpression::CaseInsensitiveOption |
-											  QRegularExpression::DotMatchesEverythingOption));
+		const QRegularExpression regEx(QRegularExpression::anchoredPattern(regExPattern),
+									   QRegularExpression::CaseInsensitiveOption |
+										   QRegularExpression::DotMatchesEverythingOption);
+		if (regEx.isValid())
+		{
+			regExes.append(regEx);
+		}
+		else
+		{
+			vWarning() << "ignoring unsupported file name pattern" << wildcardPattern;
+		}
 	}
 
 	return regExes;

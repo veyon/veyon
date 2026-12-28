@@ -410,6 +410,13 @@ private Q_SLOTS:
 		QTest::newRow("dot-required") << QStringLiteral("*.?*") << QStringLiteral("Makefile") << false;
 		QTest::newRow("name-dot-star") << QStringLiteral("essay.*") << QStringLiteral("essay") << false;
 
+		// characters outside the Basic Multilingual Plane (two code units)
+		QTest::newRow("non-bmp-literal") << QString::fromUtf8("\xf0\x9f\x98\x80.txt") << QString::fromUtf8("\xf0\x9f\x98\x80.txt") << true;
+		QTest::newRow("non-bmp-inside") << QString::fromUtf8("*\xf0\x9f\x98\x80*") << QString::fromUtf8("my \xf0\x9f\x98\x80 essay.odt") << true;
+		QTest::newRow("non-bmp-other") << QString::fromUtf8("*\xf0\x9f\x98\x80*") << QString::fromUtf8("my \xf0\x9f\x98\x81 essay.odt") << false;
+		QTest::newRow("non-bmp-one-character") << QStringLiteral("smile?.txt") << QString::fromUtf8("smile\xf0\x9f\x98\x80.txt") << true;
+		QTest::newRow("non-bmp-cjk") << QString::fromUtf8("\xf0\xa0\x80\x80*") << QString::fromUtf8("\xf0\xa0\x80\x80 notes.txt") << true;
+
 		// everything else is literal
 		QTest::newRow("dot") << QStringLiteral("*.txt") << QStringLiteral("readme_txt") << false;
 		QTest::newRow("parentheses") << QStringLiteral("essay(1).*") << QStringLiteral("essay(1).odt") << true;
@@ -436,6 +443,8 @@ private Q_SLOTS:
 		QFETCH(bool, matches);
 
 		const auto regularExpressions = FileCollectWorker::fileNamePatterns(patterns);
+		// every pattern of these lists is usable
+		QCOMPARE(regularExpressions.size(), QString(patterns).replace(u';', u' ').replace(u',', u' ').split(u' ', Qt::SkipEmptyParts).size());
 		for (const auto& regularExpression : regularExpressions)
 		{
 			QVERIFY2(regularExpression.isValid(), qPrintable(regularExpression.pattern()));
