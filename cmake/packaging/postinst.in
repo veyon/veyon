@@ -4,15 +4,35 @@ set -e
 
 HELPER="@CMAKE_INSTALL_PREFIX@/bin/veyon-input-helper"
 
-# terminates the servers left in the PID namespace of this script, i.e. not those of containers
-# which a host can see as well
-terminate_servers() {
+SERVER="@CMAKE_INSTALL_PREFIX@/bin/veyon-server"
+
+# prints the IDs of the servers of this package left in the PID namespace of this script, i.e. not
+# those of containers which a host can see as well
+find_servers() {
 	OWN_NAMESPACE=$(readlink /proc/self/ns/pid 2>/dev/null) || return 0
 	for PROCESS in /proc/[0-9]*; do
 		[ "$(cat "$PROCESS/comm" 2>/dev/null)" = "veyon-server" ] || continue
 		[ "$(readlink "$PROCESS/ns/pid" 2>/dev/null)" = "$OWN_NAMESPACE" ] || continue
-		kill "${PROCESS#/proc/}" 2>/dev/null || true
+		# the file of a running server has been replaced by the new one at this point
+		case "$(readlink "$PROCESS/exe" 2>/dev/null)" in
+		"$SERVER"|"$SERVER (deleted)")
+			echo "${PROCESS#/proc/}"
+			;;
+		esac
 	done
+	return 0
+}
+
+# terminates these servers and gives them a moment to release their port
+terminate_servers() {
+	for SERVER_PID in $(find_servers); do
+		kill "$SERVER_PID" 2>/dev/null || true
+	done
+	for ATTEMPT in 1 2 3 4 5; do
+		[ -n "$(find_servers)" ] || break
+		sleep 1
+	done
+	return 0
 }
 
 if [ "$1" = "configure" ]; then
