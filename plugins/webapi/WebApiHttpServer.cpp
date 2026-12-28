@@ -408,6 +408,10 @@ bool WebApiHttpServer::setupTls()
 	sslConfig.setLocalCertificateChain(certificateChain);
 	sslConfig.setPrivateKey(privateKey);
 	sslConfig.setProtocol(QSsl::TlsV1_3OrLater);
+	// clients are not verified: neither the CA certificates of the system nor the directories Qt
+	// would search for them on demand (on Windows locations which users can create) are needed
+	sslConfig.setPeerVerifyMode(QSslSocket::VerifyNone);
+	sslConfig.setCaCertificates({});
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
 	auto sslServer = new QSslServer(this);
