@@ -52,9 +52,15 @@ static void restrictLdapLibraryLookups()
 		qputenv("LDAPNOINIT", "1");
 
 		const auto applicationDirectory = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+		if (applicationDirectory.isEmpty())
+		{
+			// without an application object: relative to nothing the paths below would name directories
+			// in the root of the current drive, so let the libraries find nothing at all
+			vCritical() << "application directory not available - LDAP libraries will find neither plugins nor CA certificates";
+		}
 
 		// before sasl_client_init(): neither the compiled-in directory nor the registry
-		auto saslDirectory = (applicationDirectory + QStringLiteral("\\sasl2")).toUtf8();
+		auto saslDirectory = (applicationDirectory.isEmpty() ? QStringLiteral("NUL") : applicationDirectory + QStringLiteral("\\sasl2")).toUtf8();
 		if (sasl_set_path(SASL_PATH_TYPE_PLUGIN, saslDirectory.data()) != SASL_OK ||
 			sasl_set_path(SASL_PATH_TYPE_CONFIG, saslDirectory.data()) != SASL_OK)
 		{
@@ -63,7 +69,7 @@ static void restrictLdapLibraryLookups()
 
 		// used by libldap if no CA certificate file is configured; variables set by the
 		// administrator (system environment) or by the user of this process are kept
-		const auto sslDirectory = applicationDirectory + QStringLiteral("\\ssl");
+		const auto sslDirectory = applicationDirectory.isEmpty() ? QStringLiteral("NUL") : applicationDirectory + QStringLiteral("\\ssl");
 		if (qEnvironmentVariableIsSet("SSL_CERT_FILE") == false)
 		{
 			qputenv("SSL_CERT_FILE", (sslDirectory + QStringLiteral("\\cert.pem")).toLocal8Bit());
