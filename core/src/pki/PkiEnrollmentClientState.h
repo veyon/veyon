@@ -97,6 +97,10 @@ public:
 	QString pendingReference;
 	qint64 pendingSince = 0;
 	bool pendingRenewal = false; // pendingId belongs to a renewal (06-pki.md §9, WP11d decision Q5)
+	// an enrollment request was sent with the next key and its outcome is unknown (network error,
+	// internal error of the server, certificate not installed): the server may have recorded the
+	// request, so the key is used for nothing else until an enrollment attempt was answered
+	bool enrollmentUnanswered = false;
 	// serial (normalised hex) of the installed certificate whose renewal was denied, and how often in
 	// a row: renewed once more with a fresh challenge, then enrolled instead (06-pki.md §10)
 	QString renewalDeniedSerial;

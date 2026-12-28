@@ -293,6 +293,13 @@ std::optional<PkiEnrollmentClientState> PkiEnrollmentClientState::fromJson(const
 			isPrintableAscii(state.requestedHostName);
 	}
 
+	const auto enrollmentUnanswered = object->value(QStringLiteral("enrollmentUnanswered"));
+	if (enrollmentUnanswered.isUndefined() == false)
+	{
+		valid = valid && enrollmentUnanswered.isBool();
+		state.enrollmentUnanswered = enrollmentUnanswered.toBool();
+	}
+
 	const auto pendingRenewal = object->value(QStringLiteral("pendingRenewal"));
 	if (pendingRenewal.isUndefined() == false)
 	{
@@ -352,6 +359,10 @@ QByteArray PkiEnrollmentClientState::toJson() const
 		object[QStringLiteral("pendingRef")] = pendingId.isEmpty() ? pendingReference : pendingId.left(PendingReferenceSize);
 		object[QStringLiteral("pendingSince")] = pendingSince;
 		object[QStringLiteral("pendingRenewal")] = pendingRenewal;
+	}
+	if (enrollmentUnanswered)
+	{
+		object[QStringLiteral("enrollmentUnanswered")] = true;
 	}
 	if (renewalDeniedSerial.isEmpty() == false)
 	{

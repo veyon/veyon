@@ -589,14 +589,13 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 		// again from time to time. A retried renewal that is pending now is polled like any other
 		// (enrolling instead would give up its request and key). The enrollment has to be out of the
 		// way first, since both use the same next key: no retry while an enrollment request is
-		// pending, or while the answer to the last one is unknown (network error; the server may have
-		// recorded the request, and the next enrollment attempt gets its stored answer)
+		// pending, or while the answer to the last one is unknown (State::enrollmentUnanswered; the
+		// server may have recorded the request, and the next enrollment attempt gets its stored answer)
 		const auto deniedAt = m_state.renewalDeniedAt;
 		const auto currentSeconds = now.toSecsSinceEpoch();
 		const auto retryDue = deniedAt > 0 && (currentSeconds < deniedAt || currentSeconds >= deniedAt + RenewalDenialRetrySeconds);
 		const auto renewalPending = m_state.isPending() && m_state.pendingRenewal;
-		const auto enrollmentUndecided = m_state.isPending() ||
-			(m_state.phase == State::Phase::Enrolling && m_state.backoff == State::Backoff::Network);
+		const auto enrollmentUndecided = m_state.isPending() || m_state.enrollmentUnanswered;
 		if (renewalPending == false && (retryDue == false || enrollmentUndecided))
 		{
 			return installed;
@@ -646,6 +645,8 @@ void PkiEnrollmentClient::enroll(const VeyonConfiguration& configuration, const 
 	if (Protocol::isTokenSyntaxValid(tokenBytes) == false)
 	{
 		tokenBytes.fill(0);
+		// without a token no enrollment attempt can be answered any more: don't hold up the renewal
+		m_state.enrollmentUnanswered = false;
 		setResult(Result::NoToken, QStringLiteral("no valid enrollment token"));
 		retryAfter(Backoff::Closed);
 		return;
@@ -679,6 +680,8 @@ void PkiEnrollmentClient::enroll(const VeyonConfiguration& configuration, const 
 	request.csr = certificateRequest->toPem();
 
 	auto body = request.toJson();
+	// until the server has answered (handleFailure(), handleResponse())
+	m_state.enrollmentUnanswered = true;
 	const auto result = m_dependencies.transport->exchange(configuration, url, {"POST", Protocol::EnrollPath, body});
 	body.fill(0);
 	request.token.fill(0);
@@ -792,6 +795,13 @@ bool PkiEnrollmentClient::handleFailure(const PkiEnrollmentHttpClient::Result& r
 	if (object.has_value())
 	{
 		code = Protocol::parseErrorDocument(*object);
+	}
+
+	// every refusal but an internal error is the answer to an enrollment request: nothing recorded
+	if (endpoint == Protocol::Endpoint::Enroll &&
+		(response.statusCode == 429 || (code.has_value() && *code != Protocol::ErrorCode::Internal)))
+	{
+		m_state.enrollmentUnanswered = false;
 	}
 
 	if (response.statusCode == 429 || code == Protocol::ErrorCode::RateLimited)
@@ -910,6 +920,7 @@ void PkiEnrollmentClient::handleResponse(const VeyonConfiguration& configuration
 			return;
 		}
 		clearPending();
+		m_state.enrollmentUnanswered = false;
 		m_state.renewalDeniedSerial.clear();
 		m_state.renewalDenials = 0;
 		m_state.renewalDeniedAt = 0;
@@ -922,6 +933,7 @@ void PkiEnrollmentClient::handleResponse(const VeyonConfiguration& configuration
 		return;
 
 	case Protocol::State::Pending:
+		m_state.enrollmentUnanswered = false;
 		if (endpoint != Protocol::Endpoint::Request)
 		{
 			m_state.pendingId = response->id;
@@ -1166,6 +1178,8 @@ void PkiEnrollmentClient::dropNextKey()
 	{
 		vWarning() << "tls: enrollment: can't remove" << TlsHostCredentialInstaller::NextPrivateKeySecret;
 	}
+	// a request for it has no meaning any more
+	m_state.enrollmentUnanswered = false;
 }
 
 

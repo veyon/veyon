@@ -1270,11 +1270,28 @@ private Q_SLOTS:
 		const auto nextKey = secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret);
 		QVERIFY(nextKey.has_value());
 
+		QVERIFY(enrollmentClient.state().enrollmentUnanswered);
+
+		// kept across a restart of the service
 		m_now = m_now.addSecs(PkiEnrollmentClient::RenewalDenialRetrySeconds);
-		enrollmentClient.step(config(), true);
+		{
+			auto restartedClient = client();
+			restartedClient.step(config(), true);
+			QVERIFY(restartedClient.state().enrollmentUnanswered);
+		}
 		QCOMPARE(m_server->count("POST", EnrollPath), 3);
 		QCOMPARE(m_server->count("GET", ChallengePath), challenges);
 		QCOMPARE(secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret)->publicKey(), nextKey->publicKey());
+
+		// an internal error of the server is no answer either
+		m_server->mode = FakeServer::Mode::Error;
+		m_server->errorStatus = 500;
+		m_server->errorCode = Protocol::ErrorCode::Internal;
+		m_now = m_now.addSecs(60 * 60);
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 4);
+		QCOMPARE(m_server->count("GET", ChallengePath), challenges);
+		QVERIFY(enrollmentClient.state().enrollmentUnanswered);
 
 		// answered (the token doesn't work any more): the renewal is tried again
 		m_server->mode = FakeServer::Mode::Error;
@@ -1282,12 +1299,13 @@ private Q_SLOTS:
 		m_server->errorCode = Protocol::ErrorCode::InvalidToken;
 		m_now = m_now.addSecs(60 * 60);
 		enrollmentClient.step(config(), true);
-		QCOMPARE(m_server->count("POST", EnrollPath), 4);
+		QCOMPARE(m_server->count("POST", EnrollPath), 5);
 		QCOMPARE(m_server->count("GET", ChallengePath), challenges);
+		QVERIFY(enrollmentClient.state().enrollmentUnanswered == false);
 		m_server->mode = FakeServer::Mode::Issue;
 		m_now = m_now.addSecs(60 * 60);
 		enrollmentClient.step(config(), true);
-		QCOMPARE(m_server->count("POST", EnrollPath), 4);
+		QCOMPARE(m_server->count("POST", EnrollPath), 5);
 		QCOMPARE(m_server->count("GET", ChallengePath), challenges + 1);
 		QVERIFY(installedLeaf()->serialNumberHex() != first.serialNumberHex());
 	}
