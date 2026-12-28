@@ -69,5 +69,13 @@ int main(int argc, char** argv)
 		return -1;
 	}
 
+	// the exit requested above is lost if the connection was closed while the server started
+	if (serviceIpc.result == IpcStandardInputCredentials::Result::Valid &&
+		VeyonCore::serviceIpcClient()->isConnected() == false)
+	{
+		vCritical() << "Connection to service lost during start - exiting";
+		return -1;
+	}
+
 	return core.exec();
 }
