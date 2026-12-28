@@ -59,6 +59,9 @@ public:
 	// "*.*" stands for all files.
 	static QList<QRegularExpression> fileNamePatterns(const QString& patterns);
 	static bool matchesAnyPattern(const QString& fileName, const QList<QRegularExpression>& patterns);
+	// the files whose names match one of the patterns; all files without a pattern, none if patterns
+	// are given but none of them can be used
+	static QStringList filterFilesByPattern(const QStringList& files, const QString& pattern);
 
 	// the readable files of a directory (native absolute paths) whose names match none of the patterns,
 	// with the files of its subdirectories if requested; every directory is listed once, whatever
@@ -67,7 +70,7 @@ public:
 
 private:
 	void initFiles();
-	QStringList filterFilesByPattern(const QStringList& files, const QString& pattern) const;
+	static QStringList splitPatterns(const QString& patterns);
 
 	static constexpr int ChunkSize = 256 * 1024;
 

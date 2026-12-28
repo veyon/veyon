@@ -187,9 +187,16 @@ QStringList FileCollectWorker::listFiles(const QString& directory, const QList<Q
 
 
 
+QStringList FileCollectWorker::splitPatterns(const QString& patterns)
+{
+	return QString(patterns).replace(u';', u' ').replace(u',', u' ').split(u' ', Qt::SkipEmptyParts);
+}
+
+
+
 QList<QRegularExpression> FileCollectWorker::fileNamePatterns(const QString& patterns)
 {
-	const auto wildcardPatterns = QString(patterns).replace(u';', u' ').replace(u',', u' ').split(u' ', Qt::SkipEmptyParts);
+	const auto wildcardPatterns = splitPatterns(patterns);
 
 	QList<QRegularExpression> regExes;
 	regExes.reserve(wildcardPatterns.size());
@@ -254,12 +261,20 @@ bool FileCollectWorker::matchesAnyPattern(const QString& fileName, const QList<Q
 
 
 
-QStringList FileCollectWorker::filterFilesByPattern(const QStringList& files, const QString& pattern) const
+QStringList FileCollectWorker::filterFilesByPattern(const QStringList& files, const QString& pattern)
 {
 	const auto patterns = fileNamePatterns(pattern);
 	if (patterns.isEmpty())
 	{
-		return files;
+		if (splitPatterns(pattern).isEmpty())
+		{
+			// no selection: all files
+			return files;
+		}
+
+		// a selection was asked for, so it must not turn into all files
+		vWarning() << "collecting no files since none of the file name patterns can be used:" << pattern;
+		return {};
 	}
 
 	QStringList filtered;

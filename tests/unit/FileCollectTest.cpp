@@ -452,6 +452,26 @@ private Q_SLOTS:
 		QCOMPARE(FileCollectWorker::matchesAnyPattern(fileName, regularExpressions), matches);
 	}
 
+	void filterFilesByPattern()
+	{
+		const QStringList files{QStringLiteral("/home/user/essay.odt"), QStringLiteral("/home/user/notes.txt"),
+								QStringLiteral("/home/user/sub/README")};
+
+		// no selection: all files
+		QCOMPARE(FileCollectWorker::filterFilesByPattern(files, {}), files);
+		QCOMPARE(FileCollectWorker::filterFilesByPattern(files, QStringLiteral(" ; ")), files);
+		QCOMPARE(FileCollectWorker::filterFilesByPattern(files, QStringLiteral("*.*")), files);
+
+		QCOMPARE(FileCollectWorker::filterFilesByPattern(files, QStringLiteral("*.odt")), QStringList{files.at(0)});
+		QCOMPARE(FileCollectWorker::filterFilesByPattern(files, QStringLiteral("*.pdf")), QStringList{});
+
+		// a pattern that can't be used (half of a surrogate pair) selects nothing, also on its own
+		const QString unusable = QStringLiteral("*") + QChar(0xd83d) + QStringLiteral("*");
+		QVERIFY(FileCollectWorker::fileNamePatterns(unusable).isEmpty());
+		QCOMPARE(FileCollectWorker::filterFilesByPattern(files, unusable), QStringList{});
+		QCOMPARE(FileCollectWorker::filterFilesByPattern(files, unusable + QStringLiteral(";*.txt")), QStringList{files.at(1)});
+	}
+
 	void listFilesExcludesByWholeName()
 	{
 		QTemporaryDir dir;
