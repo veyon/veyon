@@ -430,16 +430,13 @@ WebApiController::Response WebApiController::setFeatureStatus(const Request& req
 
 	// The worker thread locks connections itself (checkConnection() of other requests, messages and state
 	// changes of the computer), so the connection must not stay locked while waiting for that thread.
-	ComputerController::Pointer controlInterface;
+	// The connection itself is kept until the end: its last reference deletes it in the worker thread,
+	// while a reference to its controller alone would delete the controller in this thread.
+	const WebApiConnectionPointer connection = lookupConnection(request).operator->();
+
+	if (!connection)
 	{
-		const auto connection = lookupConnection(request);
-
-		if (!connection)
-		{
-			return Error::InvalidConnection;
-		}
-
-		controlInterface = connection->controlInterface();
+		return Error::InvalidConnection;
 	}
 
 	const auto operation = request.data[k2s(Key::Active)].toBool() ? FeatureProviderInterface::Operation::Start : FeatureProviderInterface::Operation::Stop;
@@ -447,15 +444,15 @@ WebApiController::Response WebApiController::setFeatureStatus(const Request& req
 
 	const auto featureUid = Feature::Uid{feature};
 	const auto applied = runInWorkerThread<bool>([&] {
-		return VeyonCore::featureManager().controlFeature(featureUid, operation, arguments, {controlInterface});
+		return VeyonCore::featureManager().controlFeature(featureUid, operation, arguments, {connection->controlInterface()});
 	});
 
 	if (applied == false)
 	{
 		// a UserLogin refused by the credential rule (05-tls.md §7); a message dropped right before
 		// sending can't be reported here (asynchronous)
-		const LockingPointer<ComputerController::Pointer> lockedControlInterface{controlInterface};
-		return {Error::FeatureNotApplied, lockedControlInterface->credentialRefusalReason()};
+		const LockingConnectionPointer lockedConnection{connection};
+		return {Error::FeatureNotApplied, lockedConnection->controlInterface()->credentialRefusalReason()};
 	}
 
 	return {};
