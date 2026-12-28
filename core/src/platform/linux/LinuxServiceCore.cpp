@@ -377,6 +377,8 @@ void LinuxServiceCore::stopServer(const QString& login1SessionId, const QDBusObj
 
 	vDebug() << "session removed" << sessionPath;
 
+	LinuxServerProcess::forgetDesktopPortal(sessionPath);
+
 	if (m_serverProcesses.contains(sessionPath))
 	{
 		stopServer(sessionPath);
@@ -503,13 +505,6 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 		return;
 	}
 
-	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi)
-	{
-		// make sure no other server is still running - not before the new server can be started,
-		// since the port is free for other programs in between
-		stopAllServers();
-	}
-
 	auto serverEnvironment = sessionToServerEnvironment(sessionEnvironment);
 	serverEnvironment.insert(LinuxLogind::sessionPathEnvVarName(), sessionPath);
 
@@ -633,6 +628,22 @@ void LinuxServiceCore::startServer(const QString& sessionPath)
 		serverEnvironment.remove(QStringLiteral("XAUTHORITY"));
 		serverEnvironment.remove(QStringLiteral("PULSE_COOKIE"));
 		serverEnvironment.remove(QStringLiteral("DBUS_SESSION_BUS_ADDRESS"));
+	}
+
+	// before the other servers are stopped, since the portal may take a while to answer right
+	// after login
+	if (sessionType == LinuxLogind::Type::Wayland && sessionUid > 0 &&
+		LinuxServerProcess::probeDesktopPortal(sessionPath, sessionUid) == false)
+	{
+		deferServerStart(sessionPath, LinuxServerProcess::PortalProbeRetryInterval);
+		return;
+	}
+
+	if (m_sessionManager.mode() != Veyon::Platform::SessionManager::Mode::Multi)
+	{
+		// make sure no other server is still running - not before the new server can be started,
+		// since the port is free for other programs in between
+		stopAllServers();
 	}
 
 	const auto sessionId = m_sessionManager.openSession(sessionPath);

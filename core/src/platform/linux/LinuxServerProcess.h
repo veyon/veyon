@@ -34,6 +34,14 @@ public:
 		return m_sessionUserId;
 	}
 
+	// Finds out how a server for the Wayland session has to be launched (xdg-desktop-portal with
+	// or without registry), which blocks for PortalProbeTimeout at most. False if the portal did
+	// not answer yet: to be called again after PortalProbeRetryInterval then (the question is
+	// settled after a few attempts in any case). The result is kept until forgetDesktopPortal().
+	static constexpr auto PortalProbeRetryInterval = 2000;
+	[[nodiscard]] static bool probeDesktopPortal(const QString& sessionPath, LinuxUserAccounts::UserId sessionUserId);
+	static void forgetDesktopPortal(const QString& sessionPath);
+
 	const QString& ipcEndpointName() const
 	{
 		return m_ipcEndpointName;
@@ -44,7 +52,7 @@ private:
 	void removeIpcEndpoint();
 	void sendIpcCredentials();
 
-	bool hasDesktopPortalRegistry();
+	bool hasDesktopPortalRegistry() const;
 	static QString nonDumpableFromExecFailure();
 	[[nodiscard]] bool startInSystemdScope(const QString& systemdRun);
 	// whether the process is gone (and reaped if it was a child of this process)
@@ -54,8 +62,10 @@ private:
 	static constexpr auto ServerTerminateTimeout = 3000;
 	static constexpr auto ServerKillTimeout = 3000;
 	static constexpr auto ServerWaitSleepInterval = 20;
-	static constexpr auto PortalProbeTimeout = 3000;
-	static constexpr auto MaximumPortalProbeFailures = 3;
+	static constexpr auto PortalProbeTimeout = 1000;
+	static constexpr auto PortalProbeKillTimeout = 200;
+	static constexpr auto PortalProbeAnswerLimit = 1024 * 1024;
+	static constexpr auto MaximumUnansweredPortalProbes = 3;
 
 	const QString m_sessionPath;
 	int m_sessionId;
@@ -67,10 +77,6 @@ private:
 
 	// a server which was started and not stopped by stop() yet
 	bool m_started{false};
-	// result of the portal probe, which is not repeated for every restart of the server
-	std::optional<bool> m_hasDesktopPortalRegistry;
-	int m_portalProbeFailures{0};
-
 	QString m_ipcEndpointName;
 	Veyon::Crypto::SecureBuffer m_ipcCredentialsLine;
 };

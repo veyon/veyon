@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2021-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QStandardPaths>
 #include <QThread>
 
@@ -26,6 +28,22 @@
 #include <sys/vfs.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
+
+namespace {
+
+// what is known about xdg-desktop-portal of a session (by its path); only used by the thread of
+// the service core
+struct PortalState
+{
+	std::optional<bool> registry;
+	int unansweredProbes = 0;
+};
+
+QHash<QString, PortalState> portalStates;
+
+} // namespace
+
 
 
 LinuxServerProcess::LinuxServerProcess(const QProcessEnvironment& processEnvironment,
@@ -311,38 +329,43 @@ void LinuxServerProcess::sendIpcCredentials()
 
 
 
-bool LinuxServerProcess::hasDesktopPortalRegistry()
+bool LinuxServerProcess::hasDesktopPortalRegistry() const
 {
-	if (m_hasDesktopPortalRegistry.has_value())
+	const auto state = portalStates.constFind(m_sessionPath);
+	return state != portalStates.constEnd() && state->registry.value_or(false);
+}
+
+
+
+bool LinuxServerProcess::probeDesktopPortal(const QString& sessionPath, LinuxUserAccounts::UserId sessionUserId)
+{
+	auto& state = portalStates[sessionPath];
+	if (state.registry.has_value())
 	{
-		return *m_hasDesktopPortalRegistry;
+		return true;
 	}
 
 	// The session bus and the portal belong to the session user, who thus decides whether and when
 	// they answer. Therefore they are queried by a short-lived process of that user with a deadline
 	// instead of this process (xdg-desktop-portal >= 1.20 has the interface
-	// org.freedesktop.host.portal.Registry).
-	const auto fail = [this](const char* reason) {
-		vWarning() << "could not query xdg-desktop-portal of session" << m_sessionPath << "-" << reason;
-		// not asked forever, e.g. on every restart of a server which the user keeps killing
-		if (++m_portalProbeFailures >= MaximumPortalProbeFailures)
-		{
-			m_hasDesktopPortalRegistry = false;
-		}
-		return false;
+	// org.freedesktop.host.portal.Registry). Right after login the portal is often still starting,
+	// so an attempt without answer is repeated later by the caller instead of waiting any longer.
+	const auto decide = [&](bool registry, const char* reason) {
+		vDebug() << "xdg-desktop-portal of session" << sessionPath << (registry ? "has a registry" : "has no registry") << reason;
+		state.registry = registry;
+		return true;
 	};
 
 	const auto busctl = QStandardPaths::findExecutable(QStringLiteral("busctl"), {QStringLiteral("/usr/bin"), QStringLiteral("/bin")});
 	if (busctl.isEmpty())
 	{
-		m_hasDesktopPortalRegistry = false;
-		return fail("busctl not available");
+		return decide(false, "(busctl not available)");
 	}
 
-	const auto sessionUser = credentials(m_sessionUserId);
+	const auto sessionUser = credentials(sessionUserId);
 	if (sessionUser.has_value() == false)
 	{
-		return fail("unknown user");
+		return decide(false, "(unknown user)");
 	}
 
 	QProcessEnvironment environment;
@@ -354,7 +377,9 @@ bool LinuxServerProcess::hasDesktopPortalRegistry()
 	probe.setStandardInputFile(QProcess::nullDevice());
 	probe.setStandardErrorFile(QProcess::nullDevice());
 	probe.start(busctl, {
-							QStringLiteral("--address=unix:path=/run/user/%1/bus").arg(m_sessionUserId),
+							QStringLiteral("--address=unix:path=/run/user/%1/bus").arg(sessionUserId),
+							// only a backstop for the deadline below
+							QStringLiteral("--timeout=%1").arg(2 * PortalProbeTimeout / 1000),
 							QStringLiteral("call"),
 							QStringLiteral("org.freedesktop.portal.Desktop"),
 							QStringLiteral("/org/freedesktop/portal/desktop"),
@@ -362,21 +387,54 @@ bool LinuxServerProcess::hasDesktopPortalRegistry()
 							QStringLiteral("Introspect"),
 						});
 
-	if (probe.waitForFinished(PortalProbeTimeout) == false)
+	// the answer is read in pieces, so that the user's bus can't make this process buffer more
+	// than the limit
+	QByteArray answer;
+	QDeadlineTimer deadline(PortalProbeTimeout);
+	while (probe.state() != QProcess::NotRunning && deadline.hasExpired() == false && answer.size() <= PortalProbeAnswerLimit)
+	{
+		probe.waitForReadyRead(int(qMax<qint64>(1, deadline.remainingTime())));
+		answer += probe.read(PortalProbeAnswerLimit + 1 - answer.size());
+	}
+
+	const auto finished = probe.state() == QProcess::NotRunning;
+	if (finished == false)
 	{
 		probe.kill();
-		probe.waitForFinished(PortalProbeTimeout);
-		return fail("no answer in time");
+		probe.waitForFinished(PortalProbeKillTimeout);
 	}
 
+	if (answer.size() > PortalProbeAnswerLimit)
+	{
+		return decide(false, "(answer too large)");
+	}
+
+	if (finished == false)
+	{
+		if (++state.unansweredProbes >= MaximumUnansweredPortalProbes)
+		{
+			return decide(false, "(no answer)");
+		}
+		vDebug() << "xdg-desktop-portal of session" << sessionPath << "did not answer in time";
+		return false;
+	}
+
+	answer += probe.read(PortalProbeAnswerLimit + 1 - answer.size());
+
+	// an error is an answer as well, e.g. no portal installed
 	if (probe.exitStatus() != QProcess::NormalExit || probe.exitCode() != 0)
 	{
-		return fail("query failed");
+		return decide(false, "(query failed)");
 	}
 
-	m_hasDesktopPortalRegistry = probe.readAllStandardOutput().contains("org.freedesktop.host.portal.Registry");
+	return decide(answer.contains("org.freedesktop.host.portal.Registry"), "");
+}
 
-	return *m_hasDesktopPortalRegistry;
+
+
+void LinuxServerProcess::forgetDesktopPortal(const QString& sessionPath)
+{
+	portalStates.remove(sessionPath);
 }
 
 
