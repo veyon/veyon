@@ -40,5 +40,8 @@ private:
 
 	QString m_program;
 	QProcess* m_process{nullptr};
+	// requested from a running helper, which may still be waiting for devices or for the session
+	// to become active
 	bool m_blocked{false};
+	bool m_waitingReported{false};
 };

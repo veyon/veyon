@@ -197,6 +197,22 @@ private:
 		{
 			return openDeviceCount(helperPid, devices.path());
 		}
+
+		// whether the helper has the file open which has this name now
+		bool holdsDevice(qint64 helperPid, int index) const
+		{
+			const auto target = devices.filePath(QStringLiteral("event%1").arg(index));
+			const QDir descriptors(QStringLiteral("/proc/%1/fd").arg(helperPid));
+			const auto entries = descriptors.entryInfoList(QDir::Files | QDir::System | QDir::NoDotAndDotDot);
+			for (const auto& entry : entries)
+			{
+				if (entry.symLinkTarget() == target)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
 	};
 
 	static Answer execute(QProcess& client, const QByteArray& command)
@@ -316,6 +332,10 @@ private Q_SLOTS:
 		QVERIFY(environment.addDevice(1));
 		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 2, 5000);
 
+		// ... also faster than the helper looks: the device held is not the one of that name
+		QVERIFY(environment.removeDevice(0) && environment.addDevice(0));
+		QTRY_VERIFY_WITH_TIMEOUT(environment.holdsDevice(helperPid, 0), 5000);
+
 		// not while the input is not blocked
 		QCOMPARE(execute(client, "unblock").result, QByteArray("ok"));
 		QVERIFY(environment.addDevice(2));
@@ -373,19 +393,17 @@ private Q_SLOTS:
 		environment.start(client, QStringLiteral("--client"));
 		QVERIFY(client.waitForStarted());
 
+		// The session is locked while another one is in front (e.g. the user switched to a
+		// console): no success, but the request is kept ...
 		auto answer = execute(client, "block");
 		QCOMPARE(answer.result, QByteArray("err"));
-		QVERIFY(answer.blocking == false);
+		QVERIFY(answer.blocking);
 		const auto helperPid = answer.helperPid;
 		QCOMPARE(environment.blockedCount(helperPid), 0);
 
-		// not later on either without another request
+		// ... and carried out when the user switches back to the locked session
 		QVERIFY(environment.setActiveUser(::getuid()));
-		QTest::qWait(1500);
-		QCOMPARE(environment.blockedCount(helperPid), 0);
-
-		QCOMPARE(execute(client, "block").result, QByteArray("ok"));
-		QCOMPARE(environment.blockedCount(helperPid), 2);
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 2, 5000);
 
 		// another session becomes the active one and gets its input devices back ...
 		QVERIFY(environment.setActiveUser(otherUser));
@@ -395,10 +413,49 @@ private Q_SLOTS:
 		QVERIFY(environment.setActiveUser(::getuid()));
 		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 2, 5000);
 
-		// no seat at all, e.g. no login manager
+		// unblocked while another session is in front: nothing happens on return
+		QVERIFY(environment.setActiveUser(otherUser));
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 0, 5000);
+		answer = execute(client, "unblock");
+		QCOMPARE(answer.result, QByteArray("ok"));
+		QVERIFY(answer.blocking == false);
+		QVERIFY(environment.setActiveUser(::getuid()));
+		QTest::qWait(1500);
+		QCOMPARE(environment.blockedCount(helperPid), 0);
+
+		// and blocking works again afterwards
+		QCOMPARE(execute(client, "block").result, QByteArray("ok"));
+		QCOMPARE(environment.blockedCount(helperPid), 2);
+
+		// a login manager without any seat for this user, e.g. a remote session
 		QVERIFY(QFile::remove(environment.seats.filePath(QStringLiteral("seat0"))));
 		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 0, 5000);
 		QCOMPARE(execute(client, "block").result, QByteArray("err"));
+		QCOMPARE(environment.blockedCount(helperPid), 0);
+
+		client.closeWriteChannel();
+		QVERIFY(client.waitForFinished());
+	}
+
+	// no login manager which records seats (neither systemd-logind nor elogind): as without the
+	// restriction to the active session
+	void servesEveryUserWithoutSeatDirectory()
+	{
+		const Environment environment(2, ::getuid() + 1);
+		QVERIFY(environment.isValid());
+
+		auto processEnvironment = environment.processEnvironment();
+		processEnvironment.insert(QLatin1String(SeatDirectoryVariable), environment.seats.filePath(QStringLiteral("missing")));
+
+		QProcess client;
+		client.setProcessEnvironment(processEnvironment);
+		client.setProcessChannelMode(QProcess::ForwardedErrorChannel);
+		client.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--client")});
+		QVERIFY(client.waitForStarted());
+
+		const auto answer = execute(client, "block");
+		QCOMPARE(answer.result, QByteArray("ok"));
+		QCOMPARE(environment.blockedCount(answer.helperPid), 2);
 
 		client.closeWriteChannel();
 		QVERIFY(client.waitForFinished());

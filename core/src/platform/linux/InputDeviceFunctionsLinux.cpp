@@ -89,9 +89,14 @@ void InputDeviceFunctions::disableInputDevices()
 		return;
 
 	if (d->m_isWaylandSession)
+	{
+		// not disabled unless the helper took the request, so that the next call asks again
 		d->disableInputDevicesWayland();
-	else
-		d->setEmptyKeyMapTable();
+		d->m_inputDevicesDisabled = d->m_inputBlockHelper && d->m_inputBlockHelper->isBlocked();
+		return;
+	}
+
+	d->setEmptyKeyMapTable();
 
 	d->m_inputDevicesDisabled = true;
 }

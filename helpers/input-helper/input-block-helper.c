@@ -10,8 +10,16 @@
 // - only if the parent is a Veyon worker or server which descends from the Veyon service of the
 //   system (see is_parent_trusted()),
 // - only while the user it was started by is the user of the active session of a seat, i.e.
-//   sits at this computer (see is_user_active()).
+//   sits at this computer (see is_user_active()). A request made at another time is kept and
+//   carried out as soon as that is the case.
 // The devices are released whenever the helper ends, also when the parent is gone.
+//
+// The restriction to the active session needs a login manager which records the seats in
+// /run/systemd/seats (systemd-logind, elogind). Where that directory does not exist (seatd,
+// ConsoleKit), every trusted parent is served at any time. Where it exists, a session without
+// seat (a remote one) never gets the devices: they are those of the console and never were the
+// input of such a session. With several seats the devices of all seats are grabbed for a user
+// who is active on one of them.
 //
 // What remains: a program which a Veyon server starts for the session user on request of a
 // teacher ("start application", session workers) is a child of that server and runs code chosen
@@ -20,9 +28,10 @@
 // the computer the user sits at and only while the own session is the active one; users of
 // remote or background sessions are refused.
 //
-// Commands (one per line): "block" and "unblock". Answers: "ok", "partial" (blocking is in
-// effect, but not all devices could be grabbed yet; the helper keeps trying) and "err". While
-// blocking is in effect, devices which appear later are grabbed as well.
+// Commands (one per line): "block" and "unblock". Answers to "block": "ok", "partial" (blocking
+// is in effect, but not all devices could be grabbed yet; the helper keeps trying), "waiting"
+// (blocking takes effect as soon as the session of the user is the active one of a seat) and
+// "err". While blocking is in effect, devices which appear later are grabbed as well.
 
 #define _GNU_SOURCE
 
@@ -98,6 +107,12 @@ static int grab_device(int fd)
 	return flock(fd, LOCK_EX | LOCK_NB);
 }
 
+static int is_device_gone(int fd)
+{
+	struct stat status;
+	return fstat(fd, &status) != 0 || status.st_nlink == 0;
+}
+
 static int set_effective_user(uid_t user)
 {
 	(void)user;
@@ -132,6 +147,12 @@ static int is_privileged_user(void)
 static int grab_device(int fd)
 {
 	return ioctl(fd, EVIOCGRAB, (void*)1L);
+}
+
+static int is_device_gone(int fd)
+{
+	int version = 0;
+	return ioctl(fd, EVIOCGVERSION, &version) < 0 && errno == ENODEV;
 }
 
 // The kernel clears the parent death signal whenever the effective user ID changes, so it is
@@ -281,7 +302,8 @@ static int is_parent_trusted(pid_t parent)
 // Whether the user who started the helper is the user of the active session of a seat according
 // to the login manager, which keeps one file per seat with a line "ACTIVE_UID=<uid>". The files
 // are those read by sd_seat_get_active(); a library is deliberately not loaded into this program.
-// Sessions without seat (remote ones) and sessions in the background are never active.
+// Sessions without seat (remote ones) and sessions in the background are never active. Without
+// the directory of the seats there is no such login manager and nothing to tell users apart by.
 static int is_user_active(void)
 {
 	if (is_privileged_user())
@@ -293,7 +315,7 @@ static int is_user_active(void)
 
 	DIR* dir = opendir(directory);
 	if (dir == NULL)
-		return 0;
+		return errno == ENOENT;
 
 	int active = 0;
 	struct dirent* entry;
@@ -341,34 +363,64 @@ static struct device* find_device(const char* name)
 }
 
 // Brings the grabbed devices in line with what is wanted: nothing unless blocking is requested
-// and the user is active, otherwise all event devices which exist now. Returns whether that
-// state has been reached, i.e. no device is left out.
-static int update_devices(void)
+// and the user is active, otherwise all event devices which exist now.
+enum update_result {
+	// the devices can't be grabbed at all
+	UPDATE_FAILED,
+	// nothing is grabbed until the user is active
+	UPDATE_WAITING,
+	// some devices are left out
+	UPDATE_INCOMPLETE,
+	UPDATE_COMPLETE
+};
+
+static enum update_result update_devices(void)
 {
-	if (g_blocking == 0 || is_user_active() == 0)
+	if (g_blocking == 0)
 	{
 		release_devices();
-		return g_blocking == 0;
+		return UPDATE_COMPLETE;
+	}
+
+	if (is_user_active() == 0)
+	{
+		release_devices();
+		return UPDATE_WAITING;
 	}
 
 	const char* directory = device_directory();
 	if (directory == NULL)
-		return 0;
+		return UPDATE_FAILED;
 
 	// privileges are only used for opening the devices
 	const uid_t user = geteuid();
 	if (set_effective_user(0) != 0)
-		return 0;
+	{
+		if (set_effective_user(user) != 0)
+			_exit(1);
+		return UPDATE_FAILED;
+	}
 
-	int complete = 0;
+	enum update_result result = UPDATE_FAILED;
 
 	DIR* dir = opendir(directory);
 	if (dir != NULL)
 	{
-		complete = 1;
+		result = UPDATE_COMPLETE;
 
-		for (int i = 0; i < g_device_count; i++)
-			g_devices[i].present = 0;
+		// A device which was removed is forgotten, also if another one has appeared under its
+		// name since, so that the new one is grabbed below.
+		for (int i = 0; i < g_device_count;)
+		{
+			if (is_device_gone(g_devices[i].fd) == 0)
+			{
+				g_devices[i++].present = 0;
+				continue;
+			}
+
+			close(g_devices[i].fd);
+			g_devices[i] = g_devices[--g_device_count];
+		}
 
 		struct dirent* entry;
 		while ((entry = readdir(dir)) != NULL)
@@ -385,14 +437,14 @@ static int update_devices(void)
 
 			if (g_device_count >= MAX_DEVICES || strlen(entry->d_name) >= MAX_DEVICE_NAME_LENGTH)
 			{
-				complete = 0;
+				result = UPDATE_INCOMPLETE;
 				continue;
 			}
 
 			const int fd = openat(dirfd(dir), entry->d_name, O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW | O_NOCTTY);
 			if (fd < 0)
 			{
-				complete = 0;
+				result = UPDATE_INCOMPLETE;
 				continue;
 			}
 
@@ -400,7 +452,7 @@ static int update_devices(void)
 			if (grab_device(fd) < 0)
 			{
 				close(fd);
-				complete = 0;
+				result = UPDATE_INCOMPLETE;
 				continue;
 			}
 
@@ -430,7 +482,7 @@ static int update_devices(void)
 	if (set_effective_user(user) != 0)
 		_exit(1);
 
-	return complete;
+	return result;
 }
 
 static int reply(const char* answer)
@@ -449,15 +501,23 @@ static int handle_command(const char* command)
 {
 	if (strcmp(command, "block") == 0)
 	{
-		if (is_user_active() == 0)
+		g_blocking = 1;
+
+		switch (update_devices())
 		{
-			g_blocking = 0;
-			release_devices();
-			return reply("err\n");
+		case UPDATE_COMPLETE:
+			return reply("ok\n");
+		case UPDATE_INCOMPLETE:
+			return reply("partial\n");
+		case UPDATE_WAITING:
+			return reply("waiting\n");
+		case UPDATE_FAILED:
+			break;
 		}
 
-		g_blocking = 1;
-		return reply(update_devices() ? "ok\n" : "partial\n");
+		g_blocking = 0;
+		release_devices();
+		return reply("err\n");
 	}
 
 	if (strcmp(command, "unblock") == 0)

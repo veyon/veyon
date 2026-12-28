@@ -88,11 +88,24 @@ bool InputBlockHelper::block()
 		return false;
 
 	// "partial": not all devices could be grabbed (e.g. another process holds them), but the
-	// helper keeps trying
+	// helper keeps trying; "waiting": the helper grabs the devices as soon as this session is the
+	// active one of a seat
 	const auto answer = sendCommand(QByteArrayLiteral("block"));
-	m_blocked = answer == "ok" || answer == "partial";
-	if (answer != "ok")
+	m_blocked = answer == "ok" || answer == "partial" || answer == "waiting";
+	if (answer == "waiting")
+	{
+		if (m_waitingReported == false)
+		{
+			m_waitingReported = true;
+			vWarning() << "The session of this user is not the active session of a seat: the input devices will be"
+					   << "blocked as soon as it is. A session without seat (e.g. a remote one) can't block the input"
+					   << "devices of the computer.";
+		}
+	}
+	else if (answer != "ok")
+	{
 		vWarning() << "veyon-input-helper could not block all input devices:" << answer;
+	}
 	return answer == "ok";
 }
 
