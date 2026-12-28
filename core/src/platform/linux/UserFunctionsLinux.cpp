@@ -205,19 +205,28 @@ QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomai
 			groupIds.resize(groupCount);
 		}
 
+		// a group whose name could not be looked up must not be left out silently (a rule denying
+		// access to its members would no longer match): the enumeration below completes the list then
+		auto complete = true;
 		for (int i = 0; i < groupCount; ++i)
 		{
-			const auto groupEntry = LinuxUserAccounts::groupEntry(groupIds[i]);
+			auto lookupFailed = false;
+			const auto groupEntry = LinuxUserAccounts::groupEntry(groupIds[i], &lookupFailed);
 			if (groupEntry)
 			{
 				groupList.append(QString::fromUtf8(groupEntry->name)); // clazy:exclude=reserve-candidates
+			}
+			else if (lookupFailed)
+			{
+				vWarning() << "could not look up the name of group" << groupIds[i] << "of user" << username;
+				complete = false;
 			}
 		}
 
 		groupList.removeDuplicates();
 		groupList.removeAll(QString());
 
-		if (groupList.isEmpty() == false)
+		if (groupList.isEmpty() == false && complete)
 		{
 			return groupList;
 		}
@@ -239,6 +248,7 @@ QStringList UserFunctions::groupsOfUser(const QString& username, bool queryDomai
 		}
 	}
 
+	groupList.removeDuplicates();
 	groupList.removeAll(QString());
 
 	return groupList;

@@ -41,8 +41,12 @@ public:
 	// (e.g. the connection threads, which query the name of the current user) overwrites.
 	static std::optional<UserEntry> userEntry(const QByteArray& username);
 	static std::optional<UserEntry> userEntry(UserId userId);
-	static std::optional<GroupEntry> groupEntry(const QByteArray& groupName);
-	static std::optional<GroupEntry> groupEntry(GroupId groupId);
+	// lookupFailed: the database could not answer (as opposed to "no such group"), see the log
+	static std::optional<GroupEntry> groupEntry(const QByteArray& groupName, bool* lookupFailed = nullptr);
+	static std::optional<GroupEntry> groupEntry(GroupId groupId, bool* lookupFailed = nullptr);
+
+	// for tests: the buffer size the lookups start with instead of the one the system suggests (0)
+	static void setInitialLookupBufferSize(int size);
 
 	static UserId userIdFromName(const QString& username);
 	static GroupId userGroupIdFromName(const QString& username);

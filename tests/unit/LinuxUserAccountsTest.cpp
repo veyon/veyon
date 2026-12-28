@@ -58,6 +58,34 @@ private Q_SLOTS:
 		}
 	}
 
+	// entries that do not fit into the first buffer (a group with many members) are read with a
+	// larger one
+	void lookupBufferGrows()
+	{
+		const auto pwEntry = getpwuid(getuid());
+		QVERIFY(pwEntry != nullptr);
+		const QByteArray userName(pwEntry->pw_name);
+		const auto groupId = pwEntry->pw_gid;
+		const auto hasGroup = getgrgid(groupId) != nullptr;
+
+		LinuxUserAccounts::setInitialLookupBufferSize(1);
+		const auto resetBufferSize = qScopeGuard([]() { LinuxUserAccounts::setInitialLookupBufferSize(0); });
+
+		const auto byId = LinuxUserAccounts::userEntry(getuid());
+		QVERIFY(byId.has_value());
+		QCOMPARE(byId->name, userName);
+		QVERIFY(LinuxUserAccounts::userEntry(userName).has_value());
+
+		auto lookupFailed = true;
+		QCOMPARE(LinuxUserAccounts::groupEntry(groupId, &lookupFailed).has_value(), hasGroup);
+		QCOMPARE(lookupFailed, false);
+
+		// no such group is not a failed lookup
+		lookupFailed = true;
+		QVERIFY(LinuxUserAccounts::groupEntry(QByteArrayLiteral("no-such-group-veyon-test"), &lookupFailed).has_value() == false);
+		QCOMPARE(lookupFailed, false);
+	}
+
 	void setUserEnvironment()
 	{
 		const auto pwEntry = getpwuid(getuid());
