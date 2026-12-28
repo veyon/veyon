@@ -366,7 +366,6 @@ ${Else}
 	   SetErrorLevel 1
   ${EndIf}
 ${EndIf}
-ExecWait '"$INSTDIR\veyon-wcli.exe" service start'
 SectionEnd
 
 Section "Veyon Master" SEC_MASTER
@@ -438,6 +437,9 @@ WriteRegStr ${REG_ROOT} "${UNINSTALL_PATH}"  "DisplayIcon" "$INSTDIR\${MAIN_APP_
 WriteRegStr ${REG_ROOT} "${UNINSTALL_PATH}"  "DisplayVersion" "${VERSION}"
 WriteRegStr ${REG_ROOT} "${UNINSTALL_PATH}"  "Publisher" "${COMP_NAME}"
 WriteRegStr ${REG_ROOT} "${UNINSTALL_PATH}"  "URLInfoAbout" "${WEB_SITE}"
+# not before all files are in place: the service runs programs from the installation directory when it
+# starts (e.g. the installer of the interception driver), which could not be replaced in that moment
+ExecWait '"$INSTDIR\veyon-wcli.exe" service start'
 SectionEnd
 
 ######################################################################
