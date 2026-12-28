@@ -146,9 +146,13 @@ private:
 		SkipLockedFile,
 	};
 
-	bool handleDistributeFilesMessage(const FeatureMessage& message);
+	bool handleDistributeFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message);
 	// ends the reception of a file that was not finished and removes what was received of it
 	void discardCurrentFile();
+	// the same after a failed write, with a message for the user
+	void discardUnwrittenFile();
+	// one message per run of the worker, i.e. per distribution
+	void showWriteError(const QString& fileName);
 	bool handleCollectFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message);
 
 	bool controlDistributeFilesFeature(Operation operation, const QVariantMap& arguments,
@@ -175,6 +179,7 @@ private:
 	QFile m_currentFile{};
 	QString m_currentFileName{};
 	QUuid m_currentTransferId{};
+	bool m_writeErrorShown{false};
 
 	FileCollectController* m_fileCollectController = nullptr;
 

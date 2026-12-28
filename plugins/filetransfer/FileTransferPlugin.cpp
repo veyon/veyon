@@ -349,14 +349,7 @@ bool FileTransferPlugin::handleFeatureMessage(VeyonServerInterface& server,
 
 	if (message.featureUid() == m_distributeFilesFeature.uid())
 	{
-		if (message.command<FeatureCommand>() == FeatureCommand::FinishFileTransfer)
-		{
-			VeyonCore::builtinFeatures().systemTrayIcon().showMessage(tr("File transfer"),
-																	  tr("Received file %1.").arg(message.argument(Argument::FileName).toString()),
-																	  server.featureWorkerManager());
-		}
-
-		// forward message to worker
+		// forward message to worker, which confirms every file it received completely
 		server.featureWorkerManager().sendMessageToUnmanagedSessionWorker(message);
 
 		return true;
@@ -402,6 +395,18 @@ bool FileTransferPlugin::handleFeatureMessage(VeyonServerInterface& server,
 
 bool FileTransferPlugin::handleFeatureMessageFromWorker(VeyonServerInterface& server, const FeatureMessage& message)
 {
+	if (message.featureUid() == m_distributeFilesFeature.uid())
+	{
+		if (message.command<FeatureCommand>() == FeatureCommand::FinishFileTransfer)
+		{
+			VeyonCore::builtinFeatures().systemTrayIcon().showMessage(tr("File transfer"),
+																	  tr("Received file %1.").arg(message.argument(Argument::FileName).toString()),
+																	  server.featureWorkerManager());
+		}
+
+		return true;
+	}
+
 	if (message.featureUid() == m_collectFilesFeature.uid() &&
 		message.hasArgument(Argument::CollectionId))
 	{
@@ -421,7 +426,7 @@ bool FileTransferPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, cons
 {
 	if (m_distributeFilesFeature.uid() == message.featureUid())
 	{
-		return handleDistributeFilesMessage(message);
+		return handleDistributeFilesMessage(worker, message);
 	}
 
 	if (m_collectFilesFeature.uid() == message.featureUid())
@@ -621,7 +626,7 @@ ConfigurationPage* FileTransferPlugin::createConfigurationPage()
 
 
 
-bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& message)
+bool FileTransferPlugin::handleDistributeFilesMessage(VeyonWorkerInterface& worker, const FeatureMessage& message)
 {
 	switch (message.command<FeatureCommand>())
 	{
@@ -702,12 +707,8 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 			// flushed so that a full disk or an exceeded quota shows up here
 			if (m_currentFile.write(dataChunk) != dataChunk.size() || m_currentFile.flush() == false)
 			{
-				vCritical() << "failed to write file transfer data" << m_currentFileName << m_currentFile.errorString();
-				const auto fileName = m_currentFileName;
 				// no truncated file under the final name; further chunks of this transfer are ignored
-				discardCurrentFile();
-				QMessageBox::critical(nullptr, tr("File transfer"),
-									  tr("Could not receive file %1 as it could not be opened for writing!").arg(fileName));
+				discardUnwrittenFile();
 			}
 		}
 		else
@@ -736,7 +737,27 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 			return true;
 		}
 
+		// some file systems (e.g. network shares with quotas) report a failed write only now
+		if (m_currentFile.flush() == false)
+		{
+			discardUnwrittenFile();
+			return true;
+		}
 		m_currentFile.close();
+		if (m_currentFile.error() != QFile::NoError)
+		{
+			vCritical() << "failed to write file" << m_currentFileName << m_currentFile.errorString();
+			QFile::remove(m_currentFileName);
+			m_currentFile.setFileName({});
+			m_currentTransferId = QUuid();
+			showWriteError(m_currentFileName);
+			return true;
+		}
+
+		// the server tells the user about every file that arrived completely
+		worker.sendFeatureMessageReply(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::FinishFileTransfer)
+										   .addArgument(Argument::FileName, QFileInfo(m_currentFileName).fileName()));
+
 		if (message.argument(Argument::OpenFileInApplication).toBool())
 		{
 			QDesktopServices::openUrl(QUrl::fromLocalFile(m_currentFileName));
@@ -759,6 +780,32 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	}
 
 	return false;
+}
+
+
+
+void FileTransferPlugin::discardUnwrittenFile()
+{
+	vCritical() << "failed to write file transfer data" << m_currentFileName << m_currentFile.errorString();
+
+	const auto fileName = m_currentFileName;
+	discardCurrentFile();
+	showWriteError(fileName);
+}
+
+
+
+void FileTransferPlugin::showWriteError(const QString& fileName)
+{
+	// a full disk affects all remaining files of the distribution as well
+	if (m_writeErrorShown)
+	{
+		return;
+	}
+	m_writeErrorShown = true;
+
+	QMessageBox::critical(nullptr, tr("File transfer"),
+						  tr("Could not receive file %1 as it could not be opened for writing!").arg(fileName));
 }
 
 
