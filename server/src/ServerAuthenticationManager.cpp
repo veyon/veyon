@@ -324,23 +324,26 @@ void ServerAuthenticationManager::finishLogonKeyGeneration(const QPointer<VncSer
 
 	if (key->has_value() == false)
 	{
+		// an error of this server, not a failed authentication of the peer: the connection ends
+		// without notification and without counting against the address of the peer
 		vCritical() << "failed to create key pair:" << error;
+		client->setProtocolState(VncServerProtocol::State::Close);
+		device->close();
+		return;
+	}
+
+	client->setPrivateKey(std::move(**key));
+
+	// a string as sent by Veyon 4.x, which reads it as such
+	if (VariantArrayMessage(device, VariantArrayMessage::MaxAuthenticationMessageSize)
+			.write(QString::fromLatin1(client->privateKey().publicKey().toPem()))
+			.send())
+	{
+		authState = VncServerClient::AuthState::Password;
 	}
 	else
 	{
-		client->setPrivateKey(std::move(**key));
-
-		// a string as sent by Veyon 4.x, which reads it as such
-		if (VariantArrayMessage(device, VariantArrayMessage::MaxAuthenticationMessageSize)
-				.write(QString::fromLatin1(client->privateKey().publicKey().toPem()))
-				.send())
-		{
-			authState = VncServerClient::AuthState::Password;
-		}
-		else
-		{
-			vDebug() << "failed to send public key";
-		}
+		vDebug() << "failed to send public key";
 	}
 
 	client->setAuthState(authState);
