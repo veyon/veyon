@@ -196,9 +196,12 @@ QList<QRegularExpression> FileCollectWorker::fileNamePatterns(const QString& pat
 
 	for (const auto& wildcardPattern : wildcardPatterns)
 	{
-		// only '*' and '?' are wildcards, everything else (e.g. '.', '(', '[', '+') stands for itself
+		// only '*' and '?' are wildcards, everything else (e.g. '.', '(', '[', '+') stands for itself;
+		// "*.*" stands for all files, also those without a dot in their name
+		const auto pattern = wildcardPattern == QLatin1String("*.*") ? QStringLiteral("*") : wildcardPattern;
+
 		QString regExPattern;
-		for (const auto character : wildcardPattern)
+		for (const auto character : pattern)
 		{
 			if (character == u'*')
 			{

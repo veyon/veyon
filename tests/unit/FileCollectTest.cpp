@@ -400,6 +400,16 @@ private Q_SLOTS:
 		QTest::newRow("one-character-none") << QStringLiteral("page?.txt") << QStringLiteral("page.txt") << false;
 		QTest::newRow("one-character-two") << QStringLiteral("page?.txt") << QStringLiteral("page10.txt") << false;
 
+		// all files, whether their names contain a dot or not
+		QTest::newRow("all-files-dot") << QStringLiteral("*.*") << QStringLiteral("essay.odt") << true;
+		QTest::newRow("all-files-no-dot") << QStringLiteral("*.*") << QStringLiteral("README") << true;
+		QTest::newRow("all-files-one-character") << QStringLiteral("*.*") << QStringLiteral("a") << true;
+		QTest::newRow("all-files-hidden") << QStringLiteral("*.*") << QStringLiteral(".profile") << true;
+		QTest::newRow("all-files-in-list") << QStringLiteral("*.pdf;*.*") << QStringLiteral("Makefile") << true;
+		QTest::newRow("star") << QStringLiteral("*") << QStringLiteral("Makefile") << true;
+		QTest::newRow("dot-required") << QStringLiteral("*.?*") << QStringLiteral("Makefile") << false;
+		QTest::newRow("name-dot-star") << QStringLiteral("essay.*") << QStringLiteral("essay") << false;
+
 		// everything else is literal
 		QTest::newRow("dot") << QStringLiteral("*.txt") << QStringLiteral("readme_txt") << false;
 		QTest::newRow("parentheses") << QStringLiteral("essay(1).*") << QStringLiteral("essay(1).odt") << true;

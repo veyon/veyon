@@ -56,6 +56,7 @@ public:
 
 	// File name patterns separated by ';', ',' or spaces. A pattern stands for whole file names, without
 	// regard to case; '*' (any characters) and '?' (one character) are its only wildcards.
+	// "*.*" stands for all files.
 	static QList<QRegularExpression> fileNamePatterns(const QString& patterns);
 	static bool matchesAnyPattern(const QString& fileName, const QList<QRegularExpression>& patterns);
 
