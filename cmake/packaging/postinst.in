@@ -2,22 +2,44 @@
 # Debian maintainer script
 set -e
 
+HELPER="@CMAKE_INSTALL_PREFIX@/bin/veyon-input-helper"
+
+# terminates the servers left in the PID namespace of this script, i.e. not those of containers
+# which a host can see as well
+terminate_servers() {
+	OWN_NAMESPACE=$(readlink /proc/self/ns/pid 2>/dev/null) || return 0
+	for PROCESS in /proc/[0-9]*; do
+		[ "$(cat "$PROCESS/comm" 2>/dev/null)" = "veyon-server" ] || continue
+		[ "$(readlink "$PROCESS/ns/pid" 2>/dev/null)" = "$OWN_NAMESPACE" ] || continue
+		kill "${PROCESS#/proc/}" 2>/dev/null || true
+	done
+}
+
 if [ "$1" = "configure" ]; then
-	# Apply the ptrace scope shipped by Veyon (11-veyon-ptrace.conf) without waiting for a
-	# reboot, but only this setting and only if ptrace is unrestricted at the moment: other
-	# settings of the system are not touched and a stricter value set at runtime is kept.
-	# Settings of the administrator in /etc still win.
-	if [ "$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null)" = "0" ]; then
-		for SYSCTL in /usr/lib/systemd/systemd-sysctl /lib/systemd/systemd-sysctl; do
-			if [ -x "$SYSCTL" ]; then
-				"$SYSCTL" --prefix=/kernel/yama/ptrace_scope >/dev/null 2>&1 || true
-				break
-			fi
-		done
+	# The helper for blocking input devices in Wayland sessions is started by the session user
+	# and needs the privileges of root for that. Make sure of the mode however the package was
+	# built, unless the administrator has registered an override.
+	if [ -f "$HELPER" ] && ! dpkg-statoverride --list "$HELPER" >/dev/null 2>&1; then
+		if ! chown root:root "$HELPER" || ! chmod 4755 "$HELPER"; then
+			echo "veyon: could not set the mode of $HELPER, input devices can't be locked in Wayland sessions" >&2
+		fi
 	fi
 
-	# no systemd in containers and chroots
+	# no systemd in containers and chroots, whose kernel settings are those of the host
 	if [ -d /run/systemd/system ]; then
+		# Apply the ptrace scope shipped by Veyon (11-veyon-ptrace.conf) without waiting for a
+		# reboot, but only this setting and only if ptrace is unrestricted at the moment: other
+		# settings of the system are not touched and a stricter value set at runtime is kept.
+		# Settings of the administrator in /etc still win.
+		if [ "$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null)" = "0" ]; then
+			for SYSCTL in /usr/lib/systemd/systemd-sysctl /lib/systemd/systemd-sysctl; do
+				if [ -x "$SYSCTL" ]; then
+					"$SYSCTL" --prefix=/kernel/yama/ptrace_scope >/dev/null 2>&1 || true
+					break
+				fi
+			done
+		fi
+
 		systemctl daemon-reload >/dev/null 2>&1 || true
 
 		# On upgrades restart a running service, so that it does not keep running the old
@@ -31,10 +53,13 @@ if [ "$1" = "configure" ]; then
 				# Servers of Veyon < 4.12 in Wayland sessions were started through the
 				# session bus and are not stopped with the service. They would keep the
 				# port and thus prevent the new servers from starting.
-				if dpkg --compare-versions "$2" lt 4.12 && command -v pkill >/dev/null 2>&1; then
-					pkill -x veyon-server >/dev/null 2>&1 || true
+				if dpkg --compare-versions "$2" lt 4.12; then
+					terminate_servers
 				fi
-				systemctl start veyon.service >/dev/null 2>&1 || true
+				if ! systemctl start veyon.service >/dev/null 2>&1; then
+					echo "veyon: the Veyon Service could not be started again after the upgrade," \
+						"see 'systemctl status veyon.service'" >&2
+				fi
 				;;
 			esac
 		fi

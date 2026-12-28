@@ -80,6 +80,9 @@ set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /lib)
 set(CPACK_RPM_PRE_UNINSTALL_SCRIPT_FILE ${CMAKE_BINARY_DIR}/packaging/preun)
 set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE ${CMAKE_BINARY_DIR}/packaging/post)
 set(CPACK_RPM_POST_UNINSTALL_SCRIPT_FILE ${CMAKE_BINARY_DIR}/packaging/postun)
+# started by the session user in Wayland sessions, whatever the mode in the staging directory is
+# (the deb package makes sure of it in its postinst script)
+set(CPACK_RPM_USER_FILELIST "%attr(4755,root,root) ${CMAKE_INSTALL_PREFIX}/bin/veyon-input-helper")
 set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION ${CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION}
 	/usr/lib/sysctl.d)
 

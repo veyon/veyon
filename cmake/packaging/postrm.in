@@ -1,9 +1,22 @@
 #!/bin/sh
-# Debian maintainer script: make systemd forget the removed unit
+# Debian maintainer script
 set -e
 
-if [ "$1" = "remove" ] && [ -d /run/systemd/system ]; then
-	systemctl daemon-reload >/dev/null 2>&1 || true
+# no systemd in containers and chroots
+if [ -d /run/systemd/system ]; then
+	case "$1" in
+	remove)
+		# make systemd forget the removed unit
+		systemctl daemon-reload >/dev/null 2>&1 || true
+		;;
+	purge)
+		# A removed package keeps the choice of the administrator whether the service is started
+		# at boot, a purged one does not. The service was enabled with systemctl (by the
+		# administrator or Veyon Configurator), so that is what removes the links again.
+		systemctl --no-reload disable veyon.service >/dev/null 2>&1 || true
+		systemctl daemon-reload >/dev/null 2>&1 || true
+		;;
+	esac
 fi
 
 exit 0

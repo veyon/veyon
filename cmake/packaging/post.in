@@ -1,15 +1,26 @@
 # RPM scriptlet; $1 is 1 when the package is installed and 2 when it's upgraded
 
-# Apply the ptrace scope shipped by Veyon (11-veyon-ptrace.conf) without waiting for a
-# reboot, but only this setting and only if ptrace is unrestricted at the moment: other
-# settings of the system are not touched and a stricter value set at runtime is kept.
-# Settings of the administrator in /etc still win.
-if [ "$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null)" = "0" ] && [ -x /usr/lib/systemd/systemd-sysctl ]; then
-	/usr/lib/systemd/systemd-sysctl --prefix=/kernel/yama/ptrace_scope >/dev/null 2>&1 || :
-fi
+# terminates the servers left in the PID namespace of this script, i.e. not those of containers
+# which a host can see as well
+terminate_servers() {
+	OWN_NAMESPACE=$(readlink /proc/self/ns/pid 2>/dev/null) || return 0
+	for PROCESS in /proc/[0-9]*; do
+		[ "$(cat "$PROCESS/comm" 2>/dev/null)" = "veyon-server" ] || continue
+		[ "$(readlink "$PROCESS/ns/pid" 2>/dev/null)" = "$OWN_NAMESPACE" ] || continue
+		kill "${PROCESS#/proc/}" 2>/dev/null || :
+	done
+}
 
-# no systemd in containers and chroots
+# no systemd in containers and chroots, whose kernel settings are those of the host
 if [ -d /run/systemd/system ]; then
+	# Apply the ptrace scope shipped by Veyon (11-veyon-ptrace.conf) without waiting for a
+	# reboot, but only this setting and only if ptrace is unrestricted at the moment: other
+	# settings of the system are not touched and a stricter value set at runtime is kept.
+	# Settings of the administrator in /etc still win.
+	if [ "$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null)" = "0" ] && [ -x /usr/lib/systemd/systemd-sysctl ]; then
+		/usr/lib/systemd/systemd-sysctl --prefix=/kernel/yama/ptrace_scope >/dev/null 2>&1 || :
+	fi
+
 	systemctl daemon-reload >/dev/null 2>&1 || :
 
 	# On upgrades restart a running service, so that it does not keep running the old program
@@ -22,11 +33,13 @@ if [ -d /run/systemd/system ]; then
 			# bus (the file below is still there while such a release is being replaced) and
 			# are not stopped with the service. They would keep the port and thus prevent the
 			# new servers from starting.
-			if [ -e "@CMAKE_INSTALL_FULL_DATADIR@/dbus-1/services/io.veyon.veyon-server.service" ] &&
-				command -v pkill >/dev/null 2>&1; then
-				pkill -x veyon-server >/dev/null 2>&1 || :
+			if [ -e "@CMAKE_INSTALL_FULL_DATADIR@/dbus-1/services/io.veyon.veyon-server.service" ]; then
+				terminate_servers
 			fi
-			systemctl start veyon.service >/dev/null 2>&1 || :
+			if ! systemctl start veyon.service >/dev/null 2>&1; then
+				echo "veyon: the Veyon Service could not be started again after the upgrade," \
+					"see 'systemctl status veyon.service'" >&2
+			fi
 			;;
 		esac
 	fi
