@@ -160,6 +160,7 @@ private:
 	bool reconnect();
 	bool connectAndBind(const QUrl& url);
 	void initTLS();
+	void logDefaultCertificateVerificationHint() const;
 
 	const LdapConfiguration& m_configuration;
 	KLDAPCore::LdapServer* m_server;

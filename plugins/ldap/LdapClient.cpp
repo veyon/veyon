@@ -711,6 +711,31 @@ void LdapClient::initTLS()
 
 
 
+void LdapClient::logDefaultCertificateVerificationHint() const
+{
+#ifdef Q_OS_WIN
+	// On Windows nothing provides CA certificates for the verification mode "system defaults" unless
+	// the administrator supplies them: the Windows certificate store is not used and the files
+	// libldap and OpenSSL read by default are ignored (see restrictLdapLibraryLookups()). Logged once
+	// per process if OpenSSL could not verify the certificate.
+	static std::atomic_flag hintLogged = ATOMIC_FLAG_INIT;
+	if (m_server->security() != KLDAPCore::LdapServer::None &&
+		m_configuration.tlsVerifyMode() == TLSVerifyDefault &&
+		errorString().contains(QLatin1String("certificate verify failed")) &&
+		hintLogged.test_and_set() == false)
+	{
+		vCritical() << "The certificate of the LDAP server could not be verified with the system defaults. On Windows "
+					   "these only consist of the file named by the environment variable SSL_CERT_FILE or"
+					<< QDir::toNativeSeparators(QCoreApplication::applicationDirPath() + QStringLiteral("/ssl/cert.pem"))
+					<< "- the Windows certificate store, ldap.conf, ldaprc and LDAP* environment variables are not "
+					   "used. Set the TLS certificate verification to a custom CA certificate file "
+					   "(LDAP/TLSCACertificateFile) or provide the CA certificate in one of these files.";
+	}
+#endif
+}
+
+
+
 bool LdapClient::reconnect()
 {
 	m_connection->close();
@@ -736,6 +761,7 @@ bool LdapClient::reconnect()
 	if (m_connection->connect() != 0)
 	{
 		vWarning() << "LDAP connect failed:" << errorString();
+		logDefaultCertificateVerificationHint();
 		return false;
 	}
 
@@ -787,6 +813,7 @@ bool LdapClient::reconnect()
 	if (m_operation->bind_s() != 0)
 	{
 		vWarning() << "LDAP bind failed:" << errorString();
+		logDefaultCertificateVerificationHint();
 		return false;
 	}
 
