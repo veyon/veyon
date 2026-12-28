@@ -196,9 +196,28 @@ ${If} $R8 == 0
 ${EndIf}
 !macroend
 
+# $R7 is set to 1 if a process of the program is running (in any session)
+!macro CheckProgramRunning NAME
+nsExec::Exec '"$SYSDIR\cmd.exe" /c "$SYSDIR\tasklist.exe" /NH /FI "IMAGENAME eq ${NAME}" | "$SYSDIR\find.exe" /I "${NAME}"'
+Pop $R8
+${If} $R8 == 0
+  StrCpy $R7 1
+${EndIf}
+!macroend
+
 Section "Veyon Service" SEC_SERVICE
 SectionIn RO
 ${INSTALL_TYPE}
+# the programs users work with are terminated below: ask first, before anything is changed
+StrCpy $R7 0
+!insertmacro CheckProgramRunning "veyon-master.exe"
+!insertmacro CheckProgramRunning "veyon-configurator.exe"
+${If} $R7 == 1
+  MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Veyon Master or Veyon Configurator is still running on this computer (possibly in the session of another user). The programs have to be closed before Veyon can be installed.$\n$\nClick OK to close them now - changes which have not been saved or applied are lost - or Cancel to abort the installation." /SD IDOK IDOK closeRunningPrograms
+  SetErrorLevel 1
+  Abort
+  closeRunningPrograms:
+${EndIf}
 ClearErrors
 StrCpy $0 1
 ExecWait '"$INSTDIR\veyon-wcli.exe" service unregister' $0
