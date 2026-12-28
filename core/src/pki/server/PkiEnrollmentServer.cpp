@@ -434,6 +434,9 @@ QSslConfiguration PkiEnrollmentServer::sslConfiguration(const QList<QSslCertific
 	configuration.setPrivateKey(privateKey);
 	// no client certificates (06-pki.md §9), HTTP/1.1 only
 	configuration.setPeerVerifyMode(QSslSocket::VerifyNone);
+	// nobody is verified: neither the CA certificates of the system nor the directories Qt would
+	// search for them on demand (on Windows locations which users can create) are needed
+	configuration.setCaCertificates({});
 	configuration.setAllowedNextProtocols({});
 	return configuration;
 }
