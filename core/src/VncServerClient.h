@@ -140,6 +140,14 @@ public:
 		m_privateKey = std::move(privateKey);
 	}
 
+	// Ends an established connection: nothing is forwarded to the peer any more, and the owner of
+	// the connection is asked to close it (it would otherwise stay open until the peer sends something).
+	void requestClose()
+	{
+		setProtocolState(VncServerProtocol::State::Close);
+		Q_EMIT closeRequested();
+	}
+
 public Q_SLOTS:
 	void finishAccessControl()
 	{
@@ -148,6 +156,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
 	void accessControlFinished(VncServerClient*);
+	void closeRequested();
 
 private:
 	VncServerProtocol::State m_protocolState;

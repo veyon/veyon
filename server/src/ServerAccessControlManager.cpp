@@ -127,7 +127,7 @@ bool ServerAccessControlManager::recheckClient(VncServerClient* client)
 		client->accessControlState() != VncServerClient::AccessControlState::Pending)
 	{
 		vDebug() << "closing connection as client does not pass access control any longer";
-		client->setProtocolState(VncServerProtocol::State::Close);
+		client->requestClose();
 		return true;
 	}
 
@@ -333,7 +333,7 @@ void ServerAccessControlManager::finishDesktopAccessConfirmation(VncServerClient
 		if (client->protocolState() != VncServerProtocol::State::AccessControl)
 		{
 			vDebug() << "closing connection as the user did not confirm access again";
-			client->setProtocolState(VncServerProtocol::State::Close);
+			client->requestClose();
 		}
 	}
 }

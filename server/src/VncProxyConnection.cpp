@@ -249,6 +249,14 @@ void VncProxyConnection::closeSockets()
 
 
 
+void VncProxyConnection::abortConnection()
+{
+	m_proxyClientSocket->abort();
+	m_vncServerSocket->device()->close();
+}
+
+
+
 void VncProxyConnection::readFromServerLater()
 {
 	if (m_serverRetryTimer.isActive() == false)

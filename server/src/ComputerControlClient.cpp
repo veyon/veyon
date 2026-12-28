@@ -25,6 +25,10 @@ ComputerControlClient::ComputerControlClient(ComputerControlServer* server,
 	m_clientProtocol(vncServerSocket(), vncServerPassword)
 {
 	m_framebufferUpdateTimer.start();
+
+	// queued: requested while the access control manager goes through its clients
+	connect(&m_serverClient, &VncServerClient::closeRequested, this, &ComputerControlClient::abortConnection,
+			Qt::QueuedConnection);
 }
 
 

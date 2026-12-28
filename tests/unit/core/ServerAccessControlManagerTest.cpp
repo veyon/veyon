@@ -323,9 +323,14 @@ private Q_SLOTS:
 		QVERIFY(isClosed(teacher) == false);
 		QVERIFY(isClosed(assistant) == false);
 
+		QSignalSpy teacherCloseRequestSpy(teacher.get(), &VncServerClient::closeRequested);
+		QSignalSpy assistantCloseRequestSpy(assistant.get(), &VncServerClient::closeRequested);
 		m_now += AccessControlGracePeriod::GracePeriod;
 		QTRY_VERIFY(isClosed(teacher));
 		QVERIFY(isClosed(assistant));
+		// both connections are closed actively
+		QCOMPARE(teacherCloseRequestSpy.count(), 1);
+		QCOMPARE(assistantCloseRequestSpy.count(), 1);
 		QCOMPARE(assistant->accessControlState(), VncServerClient::AccessControlState::Failed);
 	}
 
@@ -374,8 +379,11 @@ private Q_SLOTS:
 		QCOMPARE(teacher->accessControlState(), VncServerClient::AccessControlState::Pending);
 		QVERIFY(isClosed(teacher) == false);
 
+		// the owner of the connection is asked to close it: a peer that stays silent would keep it
+		QSignalSpy closeRequestSpy(teacher.get(), &VncServerClient::closeRequested);
 		desktopAccessDialog.answer(secondAnswer);
 		QCOMPARE(isClosed(teacher), closed);
+		QCOMPARE(closeRequestSpy.count(), closed ? 1 : 0);
 		QCOMPARE(teacher->accessControlState(), closed ? VncServerClient::AccessControlState::Failed : VncServerClient::AccessControlState::Successful);
 
 		manager.removeClient(teacher.get());
@@ -396,9 +404,11 @@ private Q_SLOTS:
 		manager.addClient(teacher.get());
 		QCOMPARE(teacher->accessControlState(), VncServerClient::AccessControlState::Pending);
 
+		QSignalSpy closeRequestSpy(teacher.get(), &VncServerClient::closeRequested);
 		desktopAccessDialog.answer(DesktopAccessDialog::ChoiceNo);
 		QCOMPARE(teacher->accessControlState(), VncServerClient::AccessControlState::Failed);
 		QCOMPARE(teacher->protocolState(), VncServerProtocol::State::AccessControl);
+		QCOMPARE(closeRequestSpy.count(), 0);
 
 		manager.removeClient(teacher.get());
 	}

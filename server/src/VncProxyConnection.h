@@ -49,6 +49,9 @@ protected:
 	void readFromServerLater();
 	void readFromClientLater();
 
+	// closes both sides at once, without waiting for the peer to take data that is still queued
+	void abortConnection();
+
 	virtual bool receiveClientMessage();
 	virtual bool receiveServerMessage();
 
