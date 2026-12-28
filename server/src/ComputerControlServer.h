@@ -89,6 +89,8 @@ private:
 	QMap<QString, QString> m_resolvedHostNames;
 	QSet<QString> m_pendingHostResolutions;
 	static constexpr auto MaximumResolvedHostNames = 1024;
+	// how long a notification waits for the name of the peer
+	static constexpr auto ClientMessageHostNameTimeout = 1000;
 
 	QStringList m_failedAuthHosts;
 	QStringList m_failedAccessControlHosts;

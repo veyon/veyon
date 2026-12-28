@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QPointer>
 #include <QTcpSocket>
+#include <QTimer>
 
 #include "AccessControlProvider.h"
 #include "BuiltinFeatures.h"
@@ -356,6 +357,7 @@ void ComputerControlServer::showAuthenticationMessage(VncServerClient* client)
 					m_failedAuthHosts.removeFirst();
 				}
 				m_failedAuthHosts += client->hostAddress();
+				l.unlock();
 
 				showClientMessage(client, tr("Authentication error"),
 								  tr("User \"%1\" at host \"%2\" attempted to access this computer "
@@ -398,6 +400,7 @@ void ComputerControlServer::showAccessControlMessage(VncServerClient* client)
 					m_failedAccessControlHosts.removeFirst();
 				}
 				m_failedAccessControlHosts += client->hostAddress();
+				l.unlock();
 
 				showClientMessage(client, tr("Access control error"),
 								  tr("User \"%1\" at host \"%2\" attempted to access this computer "
@@ -417,14 +420,37 @@ void ComputerControlServer::showClientMessage(VncServerClient* client, const QSt
 																  m_featureWorkerManager);
 	};
 
+	{
+		QMutexLocker locker(&m_dataMutex);
+		const auto resolvedHostName = m_resolvedHostNames.constFind(host);
+		if (resolvedHostName != m_resolvedHostNames.constEnd())
+		{
+			const auto hostName = *resolvedHostName;
+			locker.unlock();
+			showMessage(hostName);
+			return;
+		}
+	}
+
 	// A reverse lookup can take long (more than half a minute on macOS as long as access to the local
 	// network has not been granted, several seconds with an unreachable DNS server elsewhere), during
 	// which no client would be served, and a failed authentication of a peer that is not authenticated
-	// triggers it - so never resolve in the event loop
+	// triggers it - so never resolve in the event loop. The user is told about a connection while it
+	// starts, not when the lookup is through: without a name in time the message shows the address.
+	const auto shown = std::make_shared<bool>(false);
+	const auto showMessageOnce = [shown, showMessage](const QString& hostName) {
+		if (*shown == false)
+		{
+			*shown = true;
+			showMessage(hostName);
+		}
+	};
+
 	auto watcher = resolveFQDNs({host});
-	connect(watcher, &QFutureWatcher<QMap<QString, QString>>::finished, this, [watcher, host, showMessage]() {
-		showMessage(watcher->result().value(host, host));
+	connect(watcher, &QFutureWatcher<QMap<QString, QString>>::finished, this, [watcher, host, showMessageOnce]() {
+		showMessageOnce(watcher->result().value(host, host));
 	});
+	QTimer::singleShot(ClientMessageHostNameTimeout, this, [host, showMessageOnce]() { showMessageOnce(host); });
 }
 
 
