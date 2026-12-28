@@ -128,19 +128,22 @@ WindowsLogFileDirectory::Result WindowsLogFileDirectory::prepareSystemDirectory(
 			return {{}, QStringLiteral("could not create log directory %1: error %2").arg(path).arg(error)};
 		}
 
-		if (checkDirectory(path).isEmpty() == false || checkOwner(path).isEmpty() == false)
+		if (isForeignEntry(path))
 		{
 			// created by someone else while users could still write to the parent directory: keep it
-			// for inspection and continue with a new directory, otherwise nothing was logged for good
-			if (const auto error = moveAside(path); error.isEmpty() == false)
-			{
-				return {{}, error};
-			}
-
+			// for inspection and continue with a new directory, otherwise nothing was logged for good.
+			// Another privileged process may do the same at this moment: a directory it creates is
+			// owned by the Administrators group from the start and therefore never moved, and if it
+			// was faster, moving or creating fails here and the checks below decide.
+			const auto moveError = moveAside(path);
 			created = CreateDirectoryW(directoryPath.c_str(), &attributes) != FALSE;
-			if (created == false)
+			if (created == false && GetLastError() != ERROR_ALREADY_EXISTS)
 			{
 				return {{}, QStringLiteral("could not create log directory %1: error %2").arg(path).arg(GetLastError())};
+			}
+			if (created == false && isForeignEntry(path))
+			{
+				return {{}, moveError.isEmpty() ? checkOwner(path) : moveError};
 			}
 		}
 	}
@@ -249,6 +252,30 @@ QString WindowsLogFileDirectory::checkOwner(const QString& path)
 	}
 
 	return QStringLiteral("directory %1 is not owned by SYSTEM or the Administrators group").arg(path);
+}
+
+
+
+bool WindowsLogFileDirectory::isForeignEntry(const QString& path)
+{
+	// only what is known for sure: a failed query is no reason to rename anything
+	const auto attributes = GetFileAttributesW(nativePath(path).c_str());
+	if (attributes == INVALID_FILE_ATTRIBUTES)
+	{
+		return false;
+	}
+
+	if ((attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0 || (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
+	{
+		return true;
+	}
+
+	PSID owner = nullptr;
+	SmartSecurityDescriptor securityDescriptor;
+	return GetNamedSecurityInfoW(nativePath(path).c_str(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION, &owner, nullptr,
+								 nullptr, nullptr, securityDescriptor.put()) == ERROR_SUCCESS &&
+		owner != nullptr &&
+		IsWellKnownSid(owner, WinLocalSystemSid) == FALSE && IsWellKnownSid(owner, WinBuiltinAdministratorsSid) == FALSE;
 }
 
 

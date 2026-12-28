@@ -41,6 +41,8 @@ private:
 	[[nodiscard]] static QString checkDirectory(const QString& path);
 	[[nodiscard]] static QString checkCanonicalPath(const QString& path);
 	[[nodiscard]] static QString checkOwner(const QString& path);
+	// reparse point, file, or directory whose owner is neither SYSTEM nor the Administrators group
+	[[nodiscard]] static bool isForeignEntry(const QString& path);
 	[[nodiscard]] static QString moveAside(const QString& path);
 	[[nodiscard]] static QString createSecurityDescriptor(const QString& securityDescriptorString,
 														  SmartSecurityDescriptor& securityDescriptor);
