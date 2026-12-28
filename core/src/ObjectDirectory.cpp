@@ -140,6 +140,13 @@ DirectoryObject::ModelId ObjectDirectory::parentId(DirectoryObject::ModelId chil
 		return 0;
 	}
 
+	const auto parentIt = m_parentIds.constFind(child);
+	if (parentIt != m_parentIds.constEnd())
+	{
+		return parentIt.value();
+	}
+
+	// an object which is in several containers is only registered for one of them
 	for (auto it = m_objects.constBegin(); it != m_objects.constEnd(); ++it)
 	{
 		const auto& objectList = it.value();
@@ -333,6 +340,7 @@ void ObjectDirectory::addOrUpdateObject(const DirectoryObject& directoryObject, 
 		Q_EMIT objectsAboutToBeInserted(parent.modelId(), objectList.count(), 1);
 
 		objectList.append(completeDirectoryObject);
+		m_parentIds[completeDirectoryObject.modelId()] = parent.modelId();
 		if (completeDirectoryObject.isContainer())
 		{
 			m_objects[completeDirectoryObject.modelId()] = {};
@@ -372,6 +380,10 @@ void ObjectDirectory::removeObjects(const DirectoryObject& parent, const Directo
 			}
 
 			Q_EMIT objectsAboutToBeRemoved(parent.modelId(), index, 1);
+			if (m_parentIds.value(it->modelId()) == parent.modelId())
+			{
+				m_parentIds.remove(it->modelId());
+			}
 			it = objectList.erase(it);
 			Q_EMIT objectsRemoved();
 			propagateChildObjectChange(parent.modelId());
@@ -385,7 +397,25 @@ void ObjectDirectory::removeObjects(const DirectoryObject& parent, const Directo
 
 	for (const auto& groupId : groupsToRemove)
 	{
-		m_objects.remove(groupId);
+		removeChildObjects(groupId);
+	}
+}
+
+
+
+void ObjectDirectory::removeChildObjects(DirectoryObject::ModelId parentId)
+{
+	const auto children = m_objects.take(parentId);
+	for (const auto& child : children)
+	{
+		if (m_parentIds.value(child.modelId()) == parentId)
+		{
+			m_parentIds.remove(child.modelId());
+		}
+		if (child.isContainer())
+		{
+			removeChildObjects(child.modelId());
+		}
 	}
 }
 

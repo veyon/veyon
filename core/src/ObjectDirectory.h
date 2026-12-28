@@ -98,6 +98,7 @@ protected:
 	void replaceObjects(const DirectoryObjectList& objects, const DirectoryObject& parent);
 	void setObjectPopulated(const DirectoryObject& directoryObject);
 	void propagateChildObjectChange(DirectoryObject::ModelId objectId, int depth = 0);
+	void removeChildObjects(DirectoryObject::ModelId parentId);
 	void propagateChildObjectChanges();
 
 private:
@@ -106,6 +107,8 @@ private:
 	QTimer* m_updateTimer;
 	QTimer* m_propagateChangedObjectsTimer;
 	QHash<DirectoryObject::ModelId, DirectoryObjectList> m_objects;
+	// parent of every object, so that views do not have to search all objects for it
+	QHash<DirectoryObject::ModelId, DirectoryObject::ModelId> m_parentIds;
 	DirectoryObject m_invalidObject;
 	DirectoryObject m_rootObject;
 	DirectoryObjectList m_defaultObjectList;
