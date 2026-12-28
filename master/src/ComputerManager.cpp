@@ -482,9 +482,11 @@ void ComputerManager::updateCurrentLocation()
 	}
 
 	// all other directories provide their objects when asked for them
-	if (remoteDirectory && directoryComplete == false)
+	if (remoteDirectory && (directoryComplete == false || remoteDirectory->hasFailedFetches()))
 	{
-		// the objects requested by the search are still to come
+		// the objects requested by the search are still to come, or the objects of a location could not
+		// be received at all: whether the computer is in the directory is not known before a later
+		// update has succeeded in requesting them
 		m_locationDetection = LocationDetection::Pending;
 		m_directorySearchRequired = true;
 		return;
