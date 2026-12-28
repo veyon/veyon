@@ -187,6 +187,8 @@ Function ParametersContain
 	Exch $R9
 FunctionEnd
 
+Var ServiceTerminated
+
 # terminates all processes of a program; $R9 is set to 1 if there were any
 !macro TerminateProgram NAME
 nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM ${NAME}'
@@ -232,8 +234,22 @@ ${If} $0 != 0
 ${EndIf}
 # programs of the installed version which are still running keep their files open
 StrCpy $R9 0
-# also the service itself if it could not be stopped: it must not keep running with its files removed
-!insertmacro TerminateProgram "veyon-service.exe"
+# Also the service itself if it is still registered, i.e. could not be stopped and removed: it must
+# not keep running with its files removed. Only the process of the registered service is terminated,
+# after its failure actions have been reset: otherwise the service manager restarted it a few seconds
+# later, while the files are replaced. The service stays registered then, so the failure actions
+# are set again (as WindowsServiceControl::install() does) once the files are in place.
+StrCpy $ServiceTerminated 0
+nsExec::Exec '"$SYSDIR\sc.exe" query VeyonService'
+Pop $R8
+${If} $R8 == 0
+  nsExec::Exec '"$SYSDIR\sc.exe" failure VeyonService reset= 0 actions= ""'
+  Pop $R8
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /FI "SERVICES eq VeyonService"'
+  Pop $R8
+  StrCpy $ServiceTerminated 1
+  StrCpy $R9 1
+${EndIf}
 !insertmacro TerminateProgram "veyon-server.exe"
 !insertmacro TerminateProgram "veyon-worker.exe"
 !insertmacro TerminateProgram "veyon-master.exe"
@@ -289,6 +305,10 @@ System::Call 'wer::WerAddExcludedApplication(w "veyon-configurator.exe", i 1) i.
 # here: both follow reparse points)
 # configuration
 ExecWait '"$INSTDIR\veyon-wcli.exe" service register'
+${If} $ServiceTerminated == 1
+  nsExec::Exec '"$SYSDIR\sc.exe" failure VeyonService reset= 86400 actions= restart/10000/restart/30000/restart/60000'
+  Pop $R8
+${EndIf}
 ExecWait '"$INSTDIR\veyon-wcli.exe" config set Network/FirewallExceptionEnabled 1'
 ExecWait '"$INSTDIR\veyon-wcli.exe" config set Windows/SoftwareSASEnabled 1'
 # disable forced guest logon as otherwise logon authentication fails
