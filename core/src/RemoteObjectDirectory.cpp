@@ -222,7 +222,8 @@ void RemoteObjectDirectory::prioritizeFetch(DirectoryObject::Uid objectUid)
 
 bool RemoteObjectDirectory::hasPendingFetches() const
 {
-	if (m_pendingFetches.isEmpty() == false)
+	// all refreshes are pending requests
+	if (m_pendingFetches.size() > m_refreshFetches.size())
 	{
 		return true;
 	}
@@ -300,9 +301,13 @@ void RemoteObjectDirectory::fetchObjects(const DirectoryObject& object)
 
 
 
-void RemoteObjectDirectory::startFetch(const DirectoryObject& object, Priority priority)
+void RemoteObjectDirectory::startFetch(const DirectoryObject& object, Priority priority, bool refresh)
 {
 	m_pendingFetches.insert(object.uid());
+	if (refresh)
+	{
+		m_refreshFetches.insert(object.uid());
+	}
 
 	const QPointer<RemoteObjectDirectory> directory(this);
 	m_client->requestListAsync(Command::DirectoryFetchObjects, {{Key::ObjectUid, object.uid().toString()}},
@@ -321,6 +326,7 @@ void RemoteObjectDirectory::finishFetch(const DirectoryObject& object, const std
 										const DirectoryBrokerMessage::Reply& reply)
 {
 	m_pendingFetches.remove(object.uid());
+	m_refreshFetches.remove(object.uid());
 
 	// removed meanwhile, e.g. replaced by the error label
 	if (hasObject(object) == false)
@@ -380,7 +386,9 @@ void RemoteObjectDirectory::retryFetch(DirectoryObject::Uid objectUid)
 	const auto object = it->object;
 	if (hasObject(object) == false)
 	{
+		// nothing is pending for this object any longer
 		m_failedFetches.erase(it);
+		Q_EMIT fetchFinished();
 		return;
 	}
 
@@ -395,17 +403,24 @@ void RemoteObjectDirectory::retryFetch(DirectoryObject::Uid objectUid)
 void RemoteObjectDirectory::retryFailedFetches()
 {
 	const auto failedFetches = m_failedFetches;
+	auto objectsRemoved = false;
 	for (auto it = failedFetches.constBegin(), end = failedFetches.constEnd(); it != end; ++it)
 	{
 		if (hasObject(it->object) == false)
 		{
 			m_failedFetches.remove(it.key());
+			objectsRemoved = true;
 		}
 		else if (it->retryScheduled == false && m_pendingFetches.contains(it.key()) == false)
 		{
 			m_failedFetches[it.key()].attempts = 0;
 			startFetch(it->object);
 		}
+	}
+
+	if (objectsRemoved)
+	{
+		Q_EMIT fetchFinished();
 	}
 }
 
@@ -462,6 +477,12 @@ void RemoteObjectDirectory::showLabel(const QString& text)
 
 void RemoteObjectDirectory::fetchPopulatedObjects(const DirectoryObject& parent, Priority priority)
 {
+	// a refresh which takes longer than the time between two updates is not started over and over again
+	if (priority == Priority::Low && parent.type() == DirectoryObject::Type::Root && m_refreshFetches.isEmpty() == false)
+	{
+		return;
+	}
+
 	const auto children = objects(parent);
 	for (const auto& child : children)
 	{
@@ -476,7 +497,7 @@ void RemoteObjectDirectory::fetchPopulatedObjects(const DirectoryObject& parent,
 		if (child.isPopulated() && m_pendingFetches.contains(child.uid()) == false &&
 			m_failedFetches.value(child.uid()).retryScheduled == false)
 		{
-			startFetch(child, priority);
+			startFetch(child, priority, true);
 		}
 	}
 }

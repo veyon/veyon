@@ -53,11 +53,19 @@ public:
 	// waiting for them
 	void prioritizeFetch(DirectoryObject::Uid objectUid);
 
-	// whether objects of locations have been requested and neither arrived nor been given up yet
+	// whether objects of locations have been requested for the first time and neither arrived nor been
+	// given up yet; refreshing the objects of locations loaded before does not count
 	bool hasPendingFetches() const;
 
-	// whether the objects of all locations have been received
+	// whether the objects of all locations have been received (they may be refreshed at the moment)
 	bool isCompletelyLoaded() const;
+
+	// whether the objects of a location could not be received, so that it is shown without objects
+	// until a later update succeeds in requesting them
+	bool hasFailedFetches() const
+	{
+		return m_failedFetches.isEmpty() == false;
+	}
 
 	// whether an object with this UID has been received
 	bool containsObject(DirectoryObject::Uid objectUid) const;
@@ -113,7 +121,7 @@ private:
 
 	using Priority = DirectoryBrokerClient::Priority;
 
-	void startFetch(const DirectoryObject& object, Priority priority = Priority::Normal);
+	void startFetch(const DirectoryObject& object, Priority priority = Priority::Normal, bool refresh = false);
 	bool areObjectsPopulated(const DirectoryObject& parent) const;
 	void finishFetch(const DirectoryObject& object, const std::optional<DirectoryObjectList>& objects,
 					 const DirectoryBrokerMessage::Reply& reply);
@@ -134,6 +142,8 @@ private:
 	bool m_updatePending = false;
 	bool m_objectsLoaded = false;
 	QSet<DirectoryObject::Uid> m_pendingFetches;
+	// those of the pending requests which refresh the objects of locations loaded before
+	QSet<DirectoryObject::Uid> m_refreshFetches;
 	QHash<DirectoryObject::Uid, FailedFetch> m_failedFetches;
 	int m_fetchRetryDelay = DefaultFetchRetryDelay;
 	QString m_errorString;

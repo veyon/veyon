@@ -2137,6 +2137,22 @@ private Q_SLOTS:
 		}
 		QCOMPARE(sendOrder, (QStringList{QStringLiteral("high1"), QStringLiteral("high2"), QStringLiteral("low2"), QStringLiteral("normal1"), QStringLiteral("normal2"), QStringLiteral("low1")}));
 
+		// a request which is rejected for the rate does not hold up requests of a higher priority
+		enqueueFor(QStringLiteral("low"), Priority::Low);
+		QVERIFY(QTest::qWaitFor([&sentRequests]() { return sentRequests.size() == 1; }, 2000));
+		enqueueFor(QStringLiteral("normal"), Priority::Normal);
+		enqueueFor(QStringLiteral("otherLow"), Priority::Low);
+		complete(DirectoryBrokerMessage::error(sentRequests.takeFirst().requestId, Error::RateLimited));
+		sendOrder.clear();
+		while (queue.queuedRequests() > 0 || queue.requestsInFlight() > 0)
+		{
+			QVERIFY(QTest::qWaitFor([&sentRequests]() { return sentRequests.isEmpty() == false; }, 2000));
+			const auto request = sentRequests.takeFirst();
+			sendOrder.append(request.arguments.value(Key::Username).toString());
+			complete({request.requestId, QString(Command::UserGroupsGroupsOfUser), {{Key::Groups, QStringList{}}}});
+		}
+		QCOMPARE(sendOrder, (QStringList{QStringLiteral("normal"), QStringLiteral("low"), QStringLiteral("otherLow")}));
+
 		// requests wait for a lost transport again, and fail with it
 		replies.clear();
 		enqueue();
@@ -2295,6 +2311,45 @@ private Q_SLOTS:
 		QVERIFY(location(0).isPopulated());
 		QCOMPARE(directory.childCount(location(0).modelId()), 2);
 		QVERIFY(objectsRemoved.isEmpty());
+	}
+
+	// a location is removed from the directory while its objects are about to be requested again
+	void remoteDirectoryRemovedLocation()
+	{
+		DummyDirectoryPlugin plugin(2, 2);
+		auto service = createService(plugin);
+		const auto client = std::make_shared<TestBrokerClient>(service.get());
+
+		RemoteObjectDirectory directory(client, nullptr);
+		directory.setFetchRetryDelay(60000);
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&directory]() { return directory.status() == RemoteObjectDirectory::Status::Ready; }, 2000));
+		QSignalSpy fetchFinished(&directory, &RemoteObjectDirectory::fetchFinished);
+
+		auto locationRemoved = false;
+		client->intercept = [&locationRemoved](const QString& command) -> std::optional<Reply> {
+			if (command == Command::DirectoryFetchObjects)
+			{
+				return DirectoryBrokerMessage::error(0, Error::Timeout);
+			}
+			if (command == Command::DirectoryUpdate && locationRemoved)
+			{
+				return Reply{0, command, {{Key::Objects, QVariantList{DirectoryBrokerMessage::objectToVariant(DummyObjectDirectory::location(0))}}, {Key::Generation, 2}}};
+			}
+			return {};
+		};
+
+		directory.fetchObjects(directory.objects(directory.rootObject()).at(1));
+		QVERIFY(QTest::qWaitFor([&]() { return fetchFinished.count() == 1; }, 2000));
+		QVERIFY(directory.hasPendingFetches());
+
+		// nothing is pending any more, and the users of the directory are told so
+		locationRemoved = true;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(directory.rootId()) == 1; }, 2000));
+		QVERIFY(directory.hasPendingFetches() == false);
+		QVERIFY(directory.hasFailedFetches() == false);
+		QCOMPARE(fetchFinished.count(), 2);
 	}
 
 	// the objects of a location the user is waiting for and the state of the directory are not
