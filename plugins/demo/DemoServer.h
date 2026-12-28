@@ -41,9 +41,14 @@ public:
 	static constexpr int ConnectionLimitPerIpBurst = 64;
 	static constexpr int ConnectionLimitPerIpRefillSeconds = 1;
 	static constexpr int ConnectionLimitBackoffMaxSeconds = 0;
-	static constexpr int ConnectionLimitTrustedPerIpBurst = 256;
-	static constexpr int ConnectionLimitTrustedPerIpRefillPerSecond = 32;
-	static constexpr int ConnectionLimitPerIpPreAuthMax = 192;
+	// Sized for up to 500 viewers behind one address: they come back in rounds (the viewers retry
+	// every second) of at most ConnectionLimitPerIpPreAuthMax, which is all slots but a reserve for other
+	// addresses, and are complete within 5 s even from an empty bucket.
+	static constexpr int ConnectionLimitTrustedPerIpBurst = 512;
+	static constexpr int ConnectionLimitTrustedPerIpRefillPerSecond = 100;
+	static constexpr int ConnectionLimitOtherAddressesReserve = 32;
+	static constexpr int ConnectionLimitPerIpPreAuthMax = ConnectionLimitPreAuthMax - ConnectionLimitOtherAddressesReserve;
+	static constexpr int SupportedViewersPerAddress = 500;
 	static constexpr int MaximumPreAuthTimeoutSeconds = 300;
 	// what Qt buffers per demo client: before authentication the RFB handshake and the
 	// token message (at most VariantArrayMessage::MaxAuthenticationMessageSize), afterwards the

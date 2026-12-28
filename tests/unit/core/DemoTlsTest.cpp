@@ -1300,8 +1300,75 @@ private Q_SLOTS:
 				++admittedOthers;
 			}
 		}
-		QCOMPARE(admittedOthers, DemoServer::ConnectionLimitPerIpBurst);
+		QCOMPARE(admittedOthers, DemoServer::ConnectionLimitOtherAddressesReserve);
 		QCOMPARE(limiter.preAuthCount(), DemoServer::ConnectionLimitPreAuthMax);
+	}
+
+	// Several hundred viewers behind one address: after a restart they all connect in the same second
+	// and stay unauthenticated until the demo server has its connection to the VNC server again. Those
+	// that find no slot retry a second later. All of them must be back well within the 10 s after which
+	// the first messages of the stream are discarded, also for restarts that follow each other at once.
+	void connectionLimitsAdmitRestartsOfHundredsOfViewersFromOneAddress_data()
+	{
+		QTest::addColumn<int>("viewerCount");
+
+		QTest::newRow("250") << 250;
+		QTest::newRow("400") << 400;
+		QTest::newRow("supported maximum") << int(DemoServer::SupportedViewersPerAddress);
+	}
+
+	void connectionLimitsAdmitRestartsOfHundredsOfViewersFromOneAddress()
+	{
+		QFETCH(int, viewerCount);
+
+		static constexpr int RetryInterval = 1000;
+		static constexpr int MaximumRestartTime = 5000;
+
+		qint64 now = 1000;
+		ConnectionLimiter limiter(
+			DemoServer::connectionLimits(), [&now]() { return now; }, [](const QHostAddress&) { return false; });
+		const QHostAddress terminalServer(QStringLiteral("192.0.2.10"));
+
+		// one viewer authenticated before
+		QVERIFY(limiter.admit(terminalServer));
+		limiter.authenticated(terminalServer);
+
+		// returns the time until all viewers are authenticated
+		const auto restart = [&]() {
+			int waiting = viewerCount;
+			int elapsed = 0;
+			while (true)
+			{
+				int admitted = 0;
+				for (int i = 0; i < waiting; ++i)
+				{
+					if (limiter.admit(terminalServer))
+					{
+						++admitted;
+					}
+				}
+				// they authenticate together once the stream is there
+				for (int i = 0; i < admitted; ++i)
+				{
+					limiter.authenticated(terminalServer);
+				}
+				waiting -= admitted;
+				if (waiting == 0 || elapsed > 60000)
+				{
+					return elapsed;
+				}
+				now += RetryInterval;
+				elapsed += RetryInterval;
+			}
+		};
+
+		// each restart right after the previous one is complete, so from an empty bucket
+		for (int i = 0; i < 5; ++i)
+		{
+			const auto restartTime = restart();
+			QVERIFY2(restartTime <= MaximumRestartTime, qPrintable(QStringLiteral("restart %1 took %2 ms").arg(i).arg(restartTime)));
+		}
+		QCOMPARE(limiter.preAuthCount(), 0);
 	}
 
 	// the pre-auth timeout also applies once the socket was handed over to its connection thread
