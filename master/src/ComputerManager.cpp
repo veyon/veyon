@@ -26,6 +26,8 @@
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
 
+#include <algorithm>
+
 
 ComputerManager::ComputerManager(UserConfiguration& config, QObject* parent, ObjectDirectory* objectDirectory) :
 	QObject(parent),
@@ -335,8 +337,15 @@ void ComputerManager::scheduleCurrentLocationUpdate()
 
 void ComputerManager::checkInsertedObjects(const QModelIndex& parent, int first, int last)
 {
-	if (m_locationDetection == LocationDetection::Succeeded || m_detectedLocation.isEmpty() == false ||
-		parent.isValid() == false)
+	if (parent.isValid() == false)
+	{
+		return;
+	}
+
+	// only a location before the one known so far is of interest
+	const auto& knownLocationIndex = m_detectedLocationIndex.isValid() ? m_detectedLocationIndex : m_currentLocationIndex;
+	if (knownLocationIndex.isValid() ? isBefore(parent, knownLocationIndex) == false :
+									   m_locationDetection == LocationDetection::Succeeded)
 	{
 		return;
 	}
@@ -347,11 +356,33 @@ void ComputerManager::checkInsertedObjects(const QModelIndex& parent, int first,
 		if (isLocalComputer(model->index(row, 0, parent)))
 		{
 			// applied when all objects of the location have been inserted
-			m_detectedLocation = model->data(parent, DirectoryObjectModel::NameRole).toString();
-			scheduleCurrentLocationUpdate();
+			m_detectedLocationIndex = parent;
+			if (m_locationUpdateTimer.isActive() == false)
+			{
+				m_locationUpdateTimer.start();
+			}
 			return;
 		}
 	}
+}
+
+
+
+bool ComputerManager::isBefore(const QModelIndex& index, const QModelIndex& other)
+{
+	const auto rows = [](QModelIndex current) {
+		QList<int> path;
+		for (; current.isValid(); current = current.parent())
+		{
+			path.prepend(current.row());
+		}
+		return path;
+	};
+
+	const auto indexRows = rows(index);
+	const auto otherRows = rows(other);
+
+	return std::lexicographical_compare(indexRows.constBegin(), indexRows.constEnd(), otherRows.constBegin(), otherRows.constEnd());
 }
 
 
@@ -402,14 +433,16 @@ void ComputerManager::queryCurrentLocation()
 
 void ComputerManager::updateCurrentLocation()
 {
-	if (m_locationDetection == LocationDetection::Succeeded)
+	if (m_detectedLocationIndex.isValid())
 	{
+		const QModelIndex locationIndex = m_detectedLocationIndex;
+		m_detectedLocationIndex = QPersistentModelIndex();
+		setCurrentLocation(locationIndex);
 		return;
 	}
 
-	if (m_detectedLocation.isEmpty() == false)
+	if (m_locationDetection == LocationDetection::Succeeded)
 	{
-		setCurrentLocation(m_detectedLocation);
 		return;
 	}
 
@@ -444,7 +477,7 @@ void ComputerManager::updateCurrentLocation()
 	const auto locationIndex = findLocationOfComputer(m_localHostNames, m_localHostAddresses, {}, &directoryComplete);
 	if (locationIndex.isValid())
 	{
-		setCurrentLocation(directoryObjectModel()->data(locationIndex, DirectoryObjectModel::NameRole).toString());
+		setCurrentLocation(locationIndex);
 		return;
 	}
 
@@ -479,9 +512,12 @@ void ComputerManager::updateCurrentLocation()
 
 
 
-void ComputerManager::setCurrentLocation(const QString& location)
+void ComputerManager::setCurrentLocation(const QModelIndex& locationIndex)
 {
+	const auto location = directoryObjectModel()->data(locationIndex, DirectoryObjectModel::NameRole).toString();
 	const auto previousLocations = m_currentLocations;
+
+	m_currentLocationIndex = locationIndex;
 
 	m_locationDetection = LocationDetection::Succeeded;
 	m_locationUpdateTimer.stop();

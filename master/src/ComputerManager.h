@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QPersistentModelIndex>
 #include <QTimer>
 
 #include "CheckableItemProxyModel.h"
@@ -60,7 +61,9 @@ private:
 
 	// the location of this computer is looked up in the directory: at once if the directory has its
 	// objects already, otherwise as soon as they arrive (directories read through the directory
-	// service fill their locations asynchronously)
+	// service fill their locations asynchronously). If the computer is listed in several locations,
+	// the first one in the order of the directory object model is its location; a location found
+	// earlier is replaced when the computer turns up in a location before it.
 	enum class LocationDetection {
 		Pending,
 		Succeeded,
@@ -77,7 +80,8 @@ private:
 	void queryCurrentLocation();
 	bool isLocalComputer(const QModelIndex& index) const;
 	QJsonArray checkedDirectoryObjects() const;
-	void setCurrentLocation(const QString& location);
+	void setCurrentLocation(const QModelIndex& locationIndex);
+	static bool isBefore(const QModelIndex& index, const QModelIndex& other);
 	void selectComputersAtCurrentLocation();
 
 	// index of the location in the directory object model; directoryComplete is set to false if
@@ -114,8 +118,9 @@ private:
 	bool m_locationDetectionFailureReported = false;
 	bool m_selectingComputersAtCurrentLocation = false;
 	bool m_computerSelectionModified = false;
-	// name of the location in which the computer has been found among newly inserted objects
-	QString m_detectedLocation;
+	// the location in which the computer has been found among newly inserted objects
+	QPersistentModelIndex m_detectedLocationIndex;
+	QPersistentModelIndex m_currentLocationIndex;
 	// the directory object model has to be searched completely (only once unless it is reset)
 	bool m_directorySearchRequired = true;
 	bool m_currentLocationQueried = false;
