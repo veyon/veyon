@@ -194,6 +194,8 @@ if(WITH_TESTS AND VEYON_BUILD_LINUX)
 	)
 
 	add_test(NAME IpcServerTest COMMAND IpcServerTest)
+	# waits for the frame deadline in real time
+	set_tests_properties(IpcServerTest PROPERTIES TIMEOUT 180)
 
 	# LinuxServerHostKeyPolicyTest: TLS host key decision for session servers (T-PROC-02)
 	add_executable(LinuxServerHostKeyPolicyTest

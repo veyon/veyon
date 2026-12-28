@@ -80,7 +80,7 @@ bool IpcConnection::waitForEstablished(int timeout)
 		m_socket->flush();
 		if (m_socket->waitForReadyRead(int(qMin<qint64>(deadline.remainingTime(), HandshakeTimerInterval))) == false)
 		{
-			checkTimeout();
+			checkTimeoutAfterWait();
 		}
 	}
 
@@ -100,6 +100,9 @@ bool IpcConnection::waitForReadyRead(int timeout)
 
 	m_socket->flush();
 
+	// the time before this call, but not the time spent waiting for the peer below
+	creditBusyTime();
+
 	if (m_socket->bytesAvailable() > 0)
 	{
 		readData();
@@ -107,7 +110,7 @@ bool IpcConnection::waitForReadyRead(int timeout)
 	}
 
 	const auto result = m_socket->waitForReadyRead(timeout);
-	checkTimeout();
+	checkTimeoutAfterWait();
 
 	return result && m_closed == false;
 }
@@ -182,6 +185,25 @@ void IpcConnection::processOutputs(const IpcChannel::Outputs& outputs)
 
 void IpcConnection::checkTimeout()
 {
+	creditBusyTime();
+
+	processOutputs(m_channel.checkTimeout());
+}
+
+
+
+void IpcConnection::checkTimeoutAfterWait()
+{
+	// this thread was reading all the time: a peer which sent nothing gets no credit
+	m_timeoutCheckTimer.restart();
+
+	processOutputs(m_channel.checkTimeout());
+}
+
+
+
+void IpcConnection::creditBusyTime()
+{
 	// This thread did not get round to reading, e.g. during a blocking call without event loop:
 	// that time is not the sender's, whose data may be waiting in the socket.
 	if (m_timeoutCheckTimer.isValid())
@@ -196,6 +218,4 @@ void IpcConnection::checkTimeout()
 	{
 		m_timeoutCheckTimer.start();
 	}
-
-	processOutputs(m_channel.checkTimeout());
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QElapsedTimer>
 #include <QLocalSocket>
 #include <QSemaphore>
 #include <QTemporaryDir>
@@ -8,6 +9,7 @@
 #include <QTimer>
 #include <QtTest>
 
+#include "IpcChannel.h"
 #include "IpcClient.h"
 #include "IpcConnection.h"
 #include "IpcServer.h"
@@ -287,6 +289,127 @@ private Q_SLOTS:
 		QVERIFY(connected);
 		QCOMPARE(closedSignals, 1);
 		QVERIFY(connectedAfterwards == false);
+	}
+
+	// The deadline of a started frame as seen by a connection (real time, hence slow): a receiver
+	// which was busy still accepts the rest of the frame, a sender which stalls is disconnected.
+	void frameDeadline_data()
+	{
+		QTest::addColumn<bool>("receiverBusy");
+		QTest::newRow("receiver busy") << true;
+		QTest::newRow("sender stalls") << false;
+	}
+
+	void frameDeadline()
+	{
+		QFETCH(bool, receiverBusy);
+
+		QTemporaryDir directory;
+		IpcServer server(IpcProtocol::Role::SessionServer, SessionId);
+		QVERIFY(server.listen(directory.path(), ownPolicy()));
+		server.setExpectedProcessId(QCoreApplication::applicationPid());
+
+		int receivedMessages = 0;
+		bool closed = false;
+		connect(&server, &IpcServer::connectionEstablished, &server, [&](IpcConnection* connection) {
+			connect(connection, &IpcConnection::messageReceived, connection, [&]() { ++receivedMessages; });
+			connect(connection, &IpcConnection::closed, &server, [&]() { closed = true; });
+		});
+
+		auto credentials = std::make_shared<IpcEndpointCredentials>(parseLine(server));
+		const auto address = IpcServer::endpointAddress(directory.path(), server.endpointName());
+		QSemaphore frameStarted;
+		QSemaphore finish;
+		bool clientEstablished = false;
+
+		// a peer which sends the beginning of a frame and the rest later or never
+		std::unique_ptr<QThread> thread(QThread::create([&]() {
+			QLocalSocket socket;
+			socket.connectToServer(address);
+			if (socket.waitForConnected(1000) == false)
+			{
+				frameStarted.release();
+				return;
+			}
+
+			IpcChannel channel(IpcChannel::Side::Client, IpcProtocol::Role::SessionServer, SessionId,
+							   credentials->endpointName(), credentials->takeToken());
+			const auto send = [&socket](const IpcChannel::Outputs& outputs) {
+				for (const auto& output : outputs)
+				{
+					if (output.type == IpcChannel::Output::Type::Send)
+					{
+						socket.write(output.data);
+					}
+				}
+				socket.flush();
+			};
+			send(channel.start());
+			while (channel.isEstablished() == false && channel.hasFailed() == false && socket.waitForReadyRead(3000))
+			{
+				const auto data = socket.readAll();
+				send(channel.feed(Veyon::Crypto::ByteView(data.constData(), data.size())));
+			}
+
+			const auto frame = channel.encrypt(QByteArrayLiteral("message"));
+			if (channel.isEstablished() == false || frame.has_value() == false)
+			{
+				frameStarted.release();
+				return;
+			}
+			clientEstablished = true;
+
+			socket.write(frame->left(6));
+			socket.flush();
+			frameStarted.release();
+
+			if (receiverBusy)
+			{
+				QThread::msleep(1000);
+				socket.write(frame->mid(6));
+				socket.flush();
+			}
+
+			finish.acquire();
+		}));
+		thread->start();
+
+		const auto processEvents = [](int duration) {
+			QElapsedTimer timer;
+			timer.start();
+			while (timer.elapsed() < duration)
+			{
+				QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+			}
+		};
+
+		while (frameStarted.tryAcquire() == false)
+		{
+			QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+		}
+		// the connection has seen the beginning of the frame
+		processEvents(300);
+
+		if (receiverBusy)
+		{
+			// e.g. a blocking call: the rest of the frame arrives in time but is read too late
+			QThread::msleep(IpcProtocol::FrameTimeout + 1500);
+			processEvents(2500);
+		}
+		else
+		{
+			processEvents(IpcProtocol::FrameTimeout + 2500);
+		}
+
+		const auto receivedMessagesAfterwards = receivedMessages;
+		const auto closedAfterwards = closed;
+
+		finish.release();
+		thread->wait();
+
+		QVERIFY(clientEstablished);
+		QCOMPARE(receivedMessagesAfterwards, receiverBusy ? 1 : 0);
+		QCOMPARE(closedAfterwards, receiverBusy == false);
 	}
 
 	// DoD 3: neither the token nor message contents show up in log output

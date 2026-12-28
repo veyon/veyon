@@ -63,6 +63,8 @@ private:
 	void readData();
 	void processOutputs(const IpcChannel::Outputs& outputs);
 	void checkTimeout();
+	void checkTimeoutAfterWait();
+	void creditBusyTime();
 
 	QLocalSocket* m_socket;
 	IpcChannel m_channel;
