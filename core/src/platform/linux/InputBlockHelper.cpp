@@ -87,10 +87,13 @@ bool InputBlockHelper::block()
 	if (m_process == nullptr && start() == false)
 		return false;
 
-	const bool ok = sendCommand(QByteArrayLiteral("block"));
-	if (ok)
-		m_blocked = true;
-	return ok;
+	// "partial": not all devices could be grabbed (e.g. another process holds them), but the
+	// helper keeps trying
+	const auto answer = sendCommand(QByteArrayLiteral("block"));
+	m_blocked = answer == "ok" || answer == "partial";
+	if (answer != "ok")
+		vWarning() << "veyon-input-helper could not block all input devices:" << answer;
+	return answer == "ok";
 }
 
 bool InputBlockHelper::unblock()
@@ -102,13 +105,13 @@ bool InputBlockHelper::unblock()
 		return true;
 	}
 
-	const bool ok = sendCommand(QByteArrayLiteral("unblock"));
+	const bool ok = sendCommand(QByteArrayLiteral("unblock")) == "ok";
 	if (ok)
 		m_blocked = false;
 	return ok;
 }
 
-bool InputBlockHelper::sendCommand(const QByteArray& command)
+QByteArray InputBlockHelper::sendCommand(const QByteArray& command)
 {
 	// answers of commands which timed out
 	m_process->readAllStandardOutput();
@@ -120,9 +123,9 @@ bool InputBlockHelper::sendCommand(const QByteArray& command)
 		if (m_process->waitForReadyRead(CommandTimeout) == false)
 		{
 			vWarning() << "InputBlockHelper: no response";
-			return false;
+			return {};
 		}
 	}
 
-	return m_process->readLine().trimmed() == "ok";
+	return m_process->readLine().trimmed();
 }

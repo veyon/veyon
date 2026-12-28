@@ -35,7 +35,8 @@ private:
 	static constexpr auto StopTimeout = 3000;
 	static constexpr auto CommandTimeout = 3000;
 
-	bool sendCommand(const QByteArray& command);
+	// the answer of the helper, empty if there is none
+	QByteArray sendCommand(const QByteArray& command);
 
 	QString m_program;
 	QProcess* m_process{nullptr};

@@ -4,11 +4,25 @@
 // Grabs all input devices (EVIOCGRAB) for the Veyon process which started it, so that a session
 // with a compositor which offers no such function (Wayland) receives no input while it is locked.
 //
-// The program is installed setuid root and can thus be started by every user. It therefore
-// serves only its parent process, only through the descriptors inherited from it (commands on
-// stdin, answers on stdout) and only if the parent is a Veyon worker or server which descends
-// from the Veyon service of the system. The devices are released whenever the helper ends, also
-// when the parent is gone.
+// The program is installed setuid root and can thus be started by every user. It therefore serves
+// - only its parent process and only through the descriptors inherited from it (commands on
+//   stdin, answers on stdout),
+// - only if the parent is a Veyon worker or server which descends from the Veyon service of the
+//   system (see is_parent_trusted()),
+// - only while the user it was started by is the user of the active session of a seat, i.e.
+//   sits at this computer (see is_user_active()).
+// The devices are released whenever the helper ends, also when the parent is gone.
+//
+// What remains: a program which a Veyon server starts for the session user on request of a
+// teacher ("start application", session workers) is a child of that server and runs code chosen
+// by the user. It can execute the Veyon worker with code of its own (e.g. LD_PRELOAD) and then
+// passes the check of the parent. Such a user can block the input devices, but only those of
+// the computer the user sits at and only while the own session is the active one; users of
+// remote or background sessions are refused.
+//
+// Commands (one per line): "block" and "unblock". Answers: "ok", "partial" (blocking is in
+// effect, but not all devices could be grabbed yet; the helper keeps trying) and "err". While
+// blocking is in effect, devices which appear later are grabbed as well.
 
 #define _GNU_SOURCE
 
@@ -22,27 +36,45 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
+#include <sys/inotify.h>
 #include <sys/ioctl.h>
 #include <sys/prctl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 #define MAX_DEVICES 256
+#define MAX_DEVICE_NAME_LENGTH 32
 #define MAX_COMMAND_LENGTH 16
 #define POLL_INTERVAL 1000
 // worker (parent), server, service
 #define MAX_ANCESTORS 3
 
+struct device
+{
+	int fd;
+	int present;
+	char name[MAX_DEVICE_NAME_LENGTH];
+};
+
 static volatile sig_atomic_t g_running = 1;
-static int g_fds[MAX_DEVICES];
-static int g_fd_count = 0;
+static struct device g_devices[MAX_DEVICES];
+static int g_device_count = 0;
+// whether the parent wants the devices to be blocked
+static int g_blocking = 0;
 
 #ifdef VEYON_INPUT_HELPER_TEST
-// Test builds (never installed) take the device directory and the trusted program from the
-// environment, need no privileges and only open the "devices", which are regular files.
+// Test builds (never installed) take the directories and the trusted program from the
+// environment, need no privileges and lock the "devices", which are regular files, instead of
+// grabbing them.
 static const char* device_directory(void)
 {
 	return getenv("VEYON_INPUT_HELPER_TEST_DEVICE_DIRECTORY");
+}
+
+static const char* seat_directory(void)
+{
+	return getenv("VEYON_INPUT_HELPER_TEST_SEAT_DIRECTORY");
 }
 
 static const char* trusted_program(const char* path)
@@ -56,15 +88,30 @@ static uid_t service_user(void)
 	return getuid();
 }
 
+static int is_privileged_user(void)
+{
+	return 0;
+}
+
 static int grab_device(int fd)
 {
-	(void)fd;
-	return 0;
+	return flock(fd, LOCK_EX | LOCK_NB);
+}
+
+static int set_effective_user(uid_t user)
+{
+	(void)user;
+	return prctl(PR_SET_PDEATHSIG, SIGTERM);
 }
 #else
 static const char* device_directory(void)
 {
 	return "/dev/input";
+}
+
+static const char* seat_directory(void)
+{
+	return "/run/systemd/seats";
 }
 
 static const char* trusted_program(const char* path)
@@ -77,9 +124,24 @@ static uid_t service_user(void)
 	return 0;
 }
 
+static int is_privileged_user(void)
+{
+	return getuid() == 0;
+}
+
 static int grab_device(int fd)
 {
 	return ioctl(fd, EVIOCGRAB, (void*)1L);
+}
+
+// The kernel clears the parent death signal whenever the effective user ID changes, so it is
+// requested again each time.
+static int set_effective_user(uid_t user)
+{
+	if (seteuid(user) != 0 || geteuid() != user)
+		return -1;
+
+	return prctl(PR_SET_PDEATHSIG, SIGTERM);
 }
 #endif
 
@@ -96,9 +158,9 @@ static int open_process(pid_t pid)
 	return open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 }
 
-static ssize_t read_process_file(int process_fd, const char* name, char* buffer, size_t size)
+static ssize_t read_file(int directory_fd, const char* name, char* buffer, size_t size)
 {
-	const int fd = openat(process_fd, name, O_RDONLY | O_CLOEXEC);
+	const int fd = openat(directory_fd, name, O_RDONLY | O_CLOEXEC | O_NOCTTY);
 	if (fd < 0)
 		return -1;
 
@@ -138,7 +200,7 @@ static int runs_program(int process_fd, const char* path)
 static pid_t parent_of(int process_fd)
 {
 	char buffer[1024];
-	if (read_process_file(process_fd, "stat", buffer, sizeof(buffer)) <= 0)
+	if (read_file(process_fd, "stat", buffer, sizeof(buffer)) <= 0)
 		return -1;
 
 	// "pid (name) state ppid ...", where the name may contain spaces and parentheses
@@ -154,7 +216,7 @@ static pid_t parent_of(int process_fd)
 static int has_real_user(int process_fd, uid_t user)
 {
 	char buffer[4096];
-	if (read_process_file(process_fd, "status", buffer, sizeof(buffer)) <= 0)
+	if (read_file(process_fd, "status", buffer, sizeof(buffer)) <= 0)
 		return 0;
 
 	const char* line = strstr(buffer, "\nUid:");
@@ -216,59 +278,159 @@ static int is_parent_trusted(pid_t parent)
 	return trusted && getppid() == parent;
 }
 
-static void grab_devices(void)
+// Whether the user who started the helper is the user of the active session of a seat according
+// to the login manager, which keeps one file per seat with a line "ACTIVE_UID=<uid>". The files
+// are those read by sd_seat_get_active(); a library is deliberately not loaded into this program.
+// Sessions without seat (remote ones) and sessions in the background are never active.
+static int is_user_active(void)
 {
-	if (g_fd_count > 0)
-		return;
+	if (is_privileged_user())
+		return 1;
 
-	const char* directory = device_directory();
+	const char* directory = seat_directory();
 	if (directory == NULL)
-		return;
-
-	// privileges are only used for opening the devices
-	const uid_t user = geteuid();
-	if (seteuid(0) != 0 && getuid() == 0)
-		return;
+		return 0;
 
 	DIR* dir = opendir(directory);
-	if (dir != NULL)
+	if (dir == NULL)
+		return 0;
+
+	int active = 0;
+	struct dirent* entry;
+	while (active == 0 && (entry = readdir(dir)) != NULL)
 	{
-		struct dirent* entry;
-		char path[PATH_MAX];
+		if (entry->d_name[0] == '.')
+			continue;
 
-		while (g_fd_count < MAX_DEVICES && (entry = readdir(dir)) != NULL)
-		{
-			if (strncmp(entry->d_name, "event", 5) != 0)
-				continue;
+		char buffer[4096];
+		if (read_file(dirfd(dir), entry->d_name, buffer, sizeof(buffer)) <= 0)
+			continue;
 
-			snprintf(path, sizeof(path), "%s/%s", directory, entry->d_name);
-			const int fd = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
-			if (fd < 0)
-				continue;
+		const char* line = strncmp(buffer, "ACTIVE_UID=", 11) == 0 ? buffer : strstr(buffer, "\nACTIVE_UID=");
+		if (line == NULL)
+			continue;
 
-			if (grab_device(fd) < 0)
-			{
-				close(fd);
-				continue;
-			}
-
-			g_fds[g_fd_count++] = fd;
-		}
-
-		closedir(dir);
+		char* end = NULL;
+		const char* value = strchr(line, '=') + 1;
+		const unsigned long user = strtoul(value, &end, 10);
+		active = end != value && (*end == '\n' || *end == '\0') && user == (unsigned long)getuid();
 	}
+	closedir(dir);
 
-	if (seteuid(user) != 0)
-		_exit(1);
+	return active;
 }
 
 static void release_devices(void)
 {
 	// closing the descriptor releases the device
-	for (int i = 0; i < g_fd_count; i++)
-		close(g_fds[i]);
+	for (int i = 0; i < g_device_count; i++)
+		close(g_devices[i].fd);
 
-	g_fd_count = 0;
+	g_device_count = 0;
+}
+
+static struct device* find_device(const char* name)
+{
+	for (int i = 0; i < g_device_count; i++)
+	{
+		if (strcmp(g_devices[i].name, name) == 0)
+			return &g_devices[i];
+	}
+
+	return NULL;
+}
+
+// Brings the grabbed devices in line with what is wanted: nothing unless blocking is requested
+// and the user is active, otherwise all event devices which exist now. Returns whether that
+// state has been reached, i.e. no device is left out.
+static int update_devices(void)
+{
+	if (g_blocking == 0 || is_user_active() == 0)
+	{
+		release_devices();
+		return g_blocking == 0;
+	}
+
+	const char* directory = device_directory();
+	if (directory == NULL)
+		return 0;
+
+	// privileges are only used for opening the devices
+	const uid_t user = geteuid();
+	if (set_effective_user(0) != 0)
+		return 0;
+
+	int complete = 0;
+
+	DIR* dir = opendir(directory);
+	if (dir != NULL)
+	{
+		complete = 1;
+
+		for (int i = 0; i < g_device_count; i++)
+			g_devices[i].present = 0;
+
+		struct dirent* entry;
+		while ((entry = readdir(dir)) != NULL)
+		{
+			if (strncmp(entry->d_name, "event", 5) != 0)
+				continue;
+
+			struct device* device = find_device(entry->d_name);
+			if (device != NULL)
+			{
+				device->present = 1;
+				continue;
+			}
+
+			if (g_device_count >= MAX_DEVICES || strlen(entry->d_name) >= MAX_DEVICE_NAME_LENGTH)
+			{
+				complete = 0;
+				continue;
+			}
+
+			const int fd = openat(dirfd(dir), entry->d_name, O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW | O_NOCTTY);
+			if (fd < 0)
+			{
+				complete = 0;
+				continue;
+			}
+
+			// fails e.g. while another process has grabbed the device
+			if (grab_device(fd) < 0)
+			{
+				close(fd);
+				complete = 0;
+				continue;
+			}
+
+			device = &g_devices[g_device_count++];
+			device->fd = fd;
+			device->present = 1;
+			strcpy(device->name, entry->d_name);
+		}
+
+		closedir(dir);
+
+		// forget devices which were removed, so that one which appears under the same name
+		// again is grabbed
+		for (int i = 0; i < g_device_count;)
+		{
+			if (g_devices[i].present)
+			{
+				i++;
+				continue;
+			}
+
+			close(g_devices[i].fd);
+			g_devices[i] = g_devices[--g_device_count];
+		}
+	}
+
+	if (set_effective_user(user) != 0)
+		_exit(1);
+
+	return complete;
 }
 
 static int reply(const char* answer)
@@ -287,12 +449,20 @@ static int handle_command(const char* command)
 {
 	if (strcmp(command, "block") == 0)
 	{
-		grab_devices();
-		return reply(g_fd_count > 0 ? "ok\n" : "err\n");
+		if (is_user_active() == 0)
+		{
+			g_blocking = 0;
+			release_devices();
+			return reply("err\n");
+		}
+
+		g_blocking = 1;
+		return reply(update_devices() ? "ok\n" : "partial\n");
 	}
 
 	if (strcmp(command, "unblock") == 0)
 	{
+		g_blocking = 0;
 		release_devices();
 		return reply("ok\n");
 	}
@@ -300,8 +470,19 @@ static int handle_command(const char* command)
 	return reply("err\n");
 }
 
+static void discard_events(int fd)
+{
+	char buffer[4096];
+	while (read(fd, buffer, sizeof(buffer)) > 0)
+	{
+	}
+}
+
 int main(void)
 {
+	const uid_t user = getuid();
+	const pid_t parent = getppid();
+
 #ifndef VEYON_INPUT_HELPER_TEST
 	if (geteuid() != 0)
 	{
@@ -310,17 +491,17 @@ int main(void)
 	}
 #endif
 
-	const pid_t parent = getppid();
+	// processes of other users can only be examined with privileges
+	const int trusted = is_parent_trusted(parent);
 
-	// set here, since programs with changed credentials don't keep the setting of their parent
-	if (prctl(PR_SET_PDEATHSIG, SIGTERM) != 0 || is_parent_trusted(parent) == 0)
+	if (set_effective_user(user) != 0)
+		return 1;
+
+	if (trusted == 0)
 	{
 		fprintf(stderr, "veyon-input-helper: not started by a Veyon process of this system\n");
 		return 1;
 	}
-
-	if (seteuid(getuid()) != 0)
-		return 1;
 
 	signal(SIGPIPE, SIG_IGN);
 
@@ -331,17 +512,37 @@ int main(void)
 	sigaction(SIGINT, &sa, NULL);
 	sigaction(SIGHUP, &sa, NULL);
 
+	// wakes up the loop below when devices appear; it looks for them periodically anyway
+	const int notify_fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+	if (notify_fd >= 0 && device_directory() != NULL)
+		inotify_add_watch(notify_fd, device_directory(), IN_CREATE | IN_DELETE | IN_ATTRIB);
+
 	char command[MAX_COMMAND_LENGTH];
 	size_t command_length = 0;
 
-	// a parent which is gone closes stdin as well, unless another process inherited it
+	// The parent death signal ends the loop at once. A parent which is gone is also noticed by
+	// its changed ID and usually by the end of stdin (unless another process inherited it).
 	while (g_running && getppid() == parent)
 	{
-		struct pollfd pfd = {.fd = STDIN_FILENO, .events = POLLIN, .revents = 0};
-		const int ret = poll(&pfd, 1, POLL_INTERVAL);
+		struct pollfd fds[2] = {
+			{.fd = STDIN_FILENO, .events = POLLIN, .revents = 0},
+			{.fd = notify_fd, .events = POLLIN, .revents = 0},
+		};
+		const int ret = poll(fds, notify_fd >= 0 ? 2 : 1, POLL_INTERVAL);
 		if (ret < 0 && errno != EINTR)
 			break;
-		if (ret <= 0)
+		if (ret < 0)
+			continue;
+
+		if (fds[1].revents != 0)
+			discard_events(notify_fd);
+
+		// new and removed devices, a session which became active or inactive, devices released
+		// by another process
+		if (g_blocking && (ret == 0 || fds[1].revents != 0))
+			update_devices();
+
+		if (fds[0].revents == 0)
 			continue;
 
 		char c;

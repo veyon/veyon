@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 // veyon-input-helper and its client InputBlockHelper: the helper serves only a parent process
-// which was started by the service, takes commands from the inherited stdin only and releases
+// which was started by the service and only for the user of the active session of a seat, takes
+// commands from the inherited stdin only, also blocks devices which appear later and releases
 // the devices when it is told to, when stdin is closed and when its parent is gone.
 //
-// The test build of the helper takes the device directory (regular files) and the program it
-// trusts from the environment. This test is that program: the test process stands for the
+// The test build of the helper takes the device directory (regular files, locked instead of
+// grabbed), the directory with the seats of the login manager and the program it trusts from the
+// environment. This test is that program: the test process stands for the
 // service and starts itself again as the process using the helper.
 
 #include <QCoreApplication>
@@ -20,6 +22,7 @@
 #include "InputBlockHelper.h"
 
 #include <csignal>
+#include <cstdio>
 #include <iostream>
 #include <string>
 #include <unistd.h>
@@ -29,12 +32,13 @@ namespace {
 constexpr auto HelperVariable = "VEYON_INPUT_HELPER_TEST_BINARY";
 constexpr auto ProgramVariable = "VEYON_INPUT_HELPER_TEST_PROGRAM";
 constexpr auto DeviceDirectoryVariable = "VEYON_INPUT_HELPER_TEST_DEVICE_DIRECTORY";
+constexpr auto SeatDirectoryVariable = "VEYON_INPUT_HELPER_TEST_SEAT_DIRECTORY";
 constexpr auto DeviceLimit = 256;
 
 
 
 // the process using the helper through InputBlockHelper: executes the commands read from stdin
-// and reports "<result> <PID of the helper>"
+// and reports "<result> <PID of the helper> <whether blocking is in effect>"
 int runClient()
 {
 	InputBlockHelper helper;
@@ -57,7 +61,7 @@ int runClient()
 			helper.stop();
 			result = true;
 		}
-		std::cout << (result ? "ok " : "err ") << helper.helperProcessId() << std::endl;
+		std::cout << (result ? "ok " : "err ") << helper.helperProcessId() << (helper.isBlocked() ? " 1" : " 0") << std::endl;
 	}
 
 	return 0;
@@ -120,31 +124,82 @@ class InputBlockHelperTest : public QObject
 {
 	Q_OBJECT
 private:
-	QProcessEnvironment environment(const QString& deviceDirectory) const
+	struct Answer
 	{
-		auto environment = QProcessEnvironment::systemEnvironment();
-		environment.insert(QLatin1String(ProgramVariable), QCoreApplication::applicationFilePath());
-		environment.insert(QLatin1String(DeviceDirectoryVariable), deviceDirectory);
-		return environment;
-	}
+		QByteArray result;
+		qint64 helperPid = 0;
+		bool blocking = false;
+	};
 
-	static bool createDevices(const QString& directory, int count)
+	// devices and a seat whose active session belongs to the given user
+	struct Environment
 	{
-		for (int i = 0; i < count; ++i)
+		QTemporaryDir devices;
+		QTemporaryDir seats;
+
+		explicit Environment(int deviceCount, uid_t activeUser = ::getuid())
 		{
-			QFile device(QStringLiteral("%1/event%2").arg(directory).arg(i));
-			if (device.open(QFile::WriteOnly) == false)
+			for (int i = 0; i < deviceCount; ++i)
 			{
-				return false;
+				addDevice(i);
 			}
+			// not an event device
+			QFile other(devices.filePath(QStringLiteral("mouse0")));
+			(void)other.open(QFile::WriteOnly);
+			setActiveUser(activeUser);
 		}
-		// not an event device
-		QFile other(directory + QStringLiteral("/mouse0"));
-		return other.open(QFile::WriteOnly);
-	}
 
-	// result and PID of the helper
-	static std::pair<QByteArray, qint64> execute(QProcess& client, const QByteArray& command)
+		bool isValid() const
+		{
+			return devices.isValid() && seats.isValid();
+		}
+
+		bool addDevice(int index) const
+		{
+			QFile device(devices.filePath(QStringLiteral("event%1").arg(index)));
+			return device.open(QFile::WriteOnly);
+		}
+
+		bool removeDevice(int index) const
+		{
+			return QFile::remove(devices.filePath(QStringLiteral("event%1").arg(index)));
+		}
+
+		// like the login manager: a new file replaces the old one
+		bool setActiveUser(uid_t user) const
+		{
+			const auto seatFilePath = seats.filePath(QStringLiteral("seat0"));
+			QFile seat(seatFilePath + QStringLiteral(".new"));
+			return seat.open(QFile::WriteOnly) &&
+				seat.write("# This is private data. Do not parse.\nIS_SEAT0=1\nACTIVE=2\nACTIVE_UID=" +
+						   QByteArray::number(user) + "\nSESSIONS=2 c1\nUIDS=1 2\n") > 0 &&
+				seat.flush() &&
+				::rename(QFile::encodeName(seat.fileName()).constData(), QFile::encodeName(seatFilePath).constData()) == 0;
+		}
+
+		QProcessEnvironment processEnvironment() const
+		{
+			auto environment = QProcessEnvironment::systemEnvironment();
+			environment.insert(QLatin1String(ProgramVariable), QCoreApplication::applicationFilePath());
+			environment.insert(QLatin1String(DeviceDirectoryVariable), devices.path());
+			environment.insert(QLatin1String(SeatDirectoryVariable), seats.path());
+			return environment;
+		}
+
+		void start(QProcess& process, const QString& mode) const
+		{
+			process.setProcessEnvironment(processEnvironment());
+			process.setProcessChannelMode(QProcess::ForwardedErrorChannel);
+			process.start(QCoreApplication::applicationFilePath(), {mode});
+		}
+
+		int blockedCount(qint64 helperPid) const
+		{
+			return openDeviceCount(helperPid, devices.path());
+		}
+	};
+
+	static Answer execute(QProcess& client, const QByteArray& command)
 	{
 		client.write(command + '\n');
 		while (client.canReadLine() == false)
@@ -155,7 +210,13 @@ private:
 			}
 		}
 		const auto answer = client.readLine().trimmed().split(' ');
-		return {answer.value(0), answer.value(1).toLongLong()};
+		return {answer.value(0), answer.value(1).toLongLong(), answer.value(2) == "1"};
+	}
+
+	static qint64 childProcessId(qint64 pid)
+	{
+		QFile children(QStringLiteral("/proc/%1/task/%1/children").arg(pid));
+		return children.open(QFile::ReadOnly) ? children.readAll().trimmed().split(' ').value(0).toLongLong() : 0;
 	}
 
 private Q_SLOTS:
@@ -168,107 +229,231 @@ private Q_SLOTS:
 		}
 	}
 
-	void blocksAndUnblocks_data()
-	{
-		QTest::addColumn<int>("deviceCount");
-		QTest::addColumn<int>("blockedCount");
-		QTest::newRow("devices") << 3 << 3;
-		// more devices than the helper keeps track of, e.g. appearing while it scans
-		QTest::newRow("too many devices") << DeviceLimit + 50 << DeviceLimit;
-	}
-
 	void blocksAndUnblocks()
 	{
-		QFETCH(int, deviceCount);
-		QFETCH(int, blockedCount);
-
-		QTemporaryDir devices;
-		QVERIFY(devices.isValid());
-		QVERIFY(createDevices(devices.path(), deviceCount));
+		const Environment environment(3);
+		QVERIFY(environment.isValid());
 
 		QProcess client;
-		client.setProcessEnvironment(environment(devices.path()));
-		client.setProcessChannelMode(QProcess::ForwardedErrorChannel);
-		client.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--client")});
+		environment.start(client, QStringLiteral("--client"));
 		QVERIFY(client.waitForStarted());
 
 		// nothing to unblock, which starts no helper
-		QCOMPARE(execute(client, "unblock"), std::make_pair(QByteArray("ok"), qint64(0)));
+		auto answer = execute(client, "unblock");
+		QCOMPARE(answer.result, QByteArray("ok"));
+		QCOMPARE(answer.helperPid, qint64(0));
 
-		const auto blocked = execute(client, "block");
-		QCOMPARE(blocked.first, QByteArray("ok"));
-		const auto helperPid = blocked.second;
+		answer = execute(client, "block");
+		QCOMPARE(answer.result, QByteArray("ok"));
+		QVERIFY(answer.blocking);
+		const auto helperPid = answer.helperPid;
 		QVERIFY(helperPid > 0);
-		QCOMPARE(openDeviceCount(helperPid, devices.path()), blockedCount);
+		QCOMPARE(environment.blockedCount(helperPid), 3);
 
 		// idempotent
-		QCOMPARE(execute(client, "block"), std::make_pair(QByteArray("ok"), helperPid));
-		QCOMPARE(openDeviceCount(helperPid, devices.path()), blockedCount);
+		answer = execute(client, "block");
+		QCOMPARE(answer.result, QByteArray("ok"));
+		QCOMPARE(answer.helperPid, helperPid);
+		QCOMPARE(environment.blockedCount(helperPid), 3);
 
-		QCOMPARE(execute(client, "unblock"), std::make_pair(QByteArray("ok"), helperPid));
-		QCOMPARE(openDeviceCount(helperPid, devices.path()), 0);
+		answer = execute(client, "unblock");
+		QCOMPARE(answer.result, QByteArray("ok"));
+		QVERIFY(answer.blocking == false);
+		QCOMPARE(environment.blockedCount(helperPid), 0);
 
-		QCOMPARE(execute(client, "block"), std::make_pair(QByteArray("ok"), helperPid));
-		QCOMPARE(openDeviceCount(helperPid, devices.path()), blockedCount);
+		QCOMPARE(execute(client, "block").result, QByteArray("ok"));
+		QCOMPARE(environment.blockedCount(helperPid), 3);
 
 		// the helper ends with its stdin
-		QCOMPARE(execute(client, "stop").first, QByteArray("ok"));
+		QCOMPARE(execute(client, "stop").result, QByteArray("ok"));
 		QVERIFY(isGone(helperPid));
 
 		client.closeWriteChannel();
 		QVERIFY(client.waitForFinished());
 	}
 
-	void reportsFailureWithoutDevices()
+	// more devices than the helper keeps track of: no success is reported
+	void reportsDevicesLeftOut()
 	{
-		QTemporaryDir devices;
-		QVERIFY(devices.isValid());
+		const Environment environment(DeviceLimit + 50);
+		QVERIFY(environment.isValid());
 
 		QProcess client;
-		client.setProcessEnvironment(environment(devices.path()));
-		client.setProcessChannelMode(QProcess::ForwardedErrorChannel);
-		client.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--client")});
+		environment.start(client, QStringLiteral("--client"));
 		QVERIFY(client.waitForStarted());
 
-		QCOMPARE(execute(client, "block").first, QByteArray("err"));
+		const auto answer = execute(client, "block");
+		QCOMPARE(answer.result, QByteArray("err"));
+		QVERIFY(answer.blocking);
+		QCOMPARE(environment.blockedCount(answer.helperPid), DeviceLimit);
 
 		client.closeWriteChannel();
 		QVERIFY(client.waitForFinished());
 	}
 
-	void releasesDevicesWhenParentIsGone()
+	// a keyboard plugged in while the input is blocked must not work
+	void blocksDevicesAppearingLater()
 	{
-		QTemporaryDir devices;
-		QVERIFY(devices.isValid());
-		QVERIFY(createDevices(devices.path(), 2));
+		const Environment environment(0);
+		QVERIFY(environment.isValid());
 
 		QProcess client;
-		client.setProcessEnvironment(environment(devices.path()));
-		client.setProcessChannelMode(QProcess::ForwardedErrorChannel);
-		client.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--client")});
+		environment.start(client, QStringLiteral("--client"));
 		QVERIFY(client.waitForStarted());
 
-		const auto blocked = execute(client, "block");
-		QCOMPARE(blocked.first, QByteArray("ok"));
-		const auto helperPid = blocked.second;
-		QCOMPARE(openDeviceCount(helperPid, devices.path()), 2);
+		const auto answer = execute(client, "block");
+		QCOMPARE(answer.result, QByteArray("ok"));
+		const auto helperPid = answer.helperPid;
+		QCOMPARE(environment.blockedCount(helperPid), 0);
 
-		client.kill();
+		QVERIFY(environment.addDevice(0));
+		QVERIFY(environment.addDevice(1));
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 2, 5000);
+
+		// unplugged and plugged in again under the same name
+		QVERIFY(environment.removeDevice(1));
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 1, 5000);
+		QVERIFY(environment.addDevice(1));
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 2, 5000);
+
+		// not while the input is not blocked
+		QCOMPARE(execute(client, "unblock").result, QByteArray("ok"));
+		QVERIFY(environment.addDevice(2));
+		QTest::qWait(1500);
+		QCOMPARE(environment.blockedCount(helperPid), 0);
+
+		client.closeWriteChannel();
 		QVERIFY(client.waitForFinished());
+	}
+
+	// two processes blocking at the same time: the input stays blocked until both unblock
+	void secondHelperTakesOver()
+	{
+		const Environment environment(2);
+		QVERIFY(environment.isValid());
+
+		QProcess first;
+		environment.start(first, QStringLiteral("--client"));
+		QVERIFY(first.waitForStarted());
+		QProcess second;
+		environment.start(second, QStringLiteral("--client"));
+		QVERIFY(second.waitForStarted());
+
+		const auto firstAnswer = execute(first, "block");
+		QCOMPARE(firstAnswer.result, QByteArray("ok"));
+		QCOMPARE(environment.blockedCount(firstAnswer.helperPid), 2);
+
+		// the devices are taken, which is no success, but blocking is in effect
+		const auto secondAnswer = execute(second, "block");
+		QCOMPARE(secondAnswer.result, QByteArray("err"));
+		QVERIFY(secondAnswer.blocking);
+		QCOMPARE(environment.blockedCount(secondAnswer.helperPid), 0);
+
+		QCOMPARE(execute(first, "unblock").result, QByteArray("ok"));
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(secondAnswer.helperPid), 2, 5000);
+
+		QCOMPARE(execute(second, "unblock").result, QByteArray("ok"));
+		QCOMPARE(environment.blockedCount(secondAnswer.helperPid), 0);
+
+		for (auto* client : {&first, &second})
+		{
+			client->closeWriteChannel();
+			QVERIFY(client->waitForFinished());
+		}
+	}
+
+	// only the user sitting at the computer, and only as long as that is the case
+	void servesOnlyUserOfActiveSession()
+	{
+		const auto otherUser = ::getuid() + 1;
+		const Environment environment(2, otherUser);
+		QVERIFY(environment.isValid());
+
+		QProcess client;
+		environment.start(client, QStringLiteral("--client"));
+		QVERIFY(client.waitForStarted());
+
+		auto answer = execute(client, "block");
+		QCOMPARE(answer.result, QByteArray("err"));
+		QVERIFY(answer.blocking == false);
+		const auto helperPid = answer.helperPid;
+		QCOMPARE(environment.blockedCount(helperPid), 0);
+
+		// not later on either without another request
+		QVERIFY(environment.setActiveUser(::getuid()));
+		QTest::qWait(1500);
+		QCOMPARE(environment.blockedCount(helperPid), 0);
+
+		QCOMPARE(execute(client, "block").result, QByteArray("ok"));
+		QCOMPARE(environment.blockedCount(helperPid), 2);
+
+		// another session becomes the active one and gets its input devices back ...
+		QVERIFY(environment.setActiveUser(otherUser));
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 0, 5000);
+
+		// ... until the blocked session is the active one again
+		QVERIFY(environment.setActiveUser(::getuid()));
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 2, 5000);
+
+		// no seat at all, e.g. no login manager
+		QVERIFY(QFile::remove(environment.seats.filePath(QStringLiteral("seat0"))));
+		QTRY_COMPARE_WITH_TIMEOUT(environment.blockedCount(helperPid), 0, 5000);
+		QCOMPARE(execute(client, "block").result, QByteArray("err"));
+
+		client.closeWriteChannel();
+		QVERIFY(client.waitForFinished());
+	}
+
+	void releasesDevicesWhenParentIsGone_data()
+	{
+		QTest::addColumn<bool>("stdinStaysOpen");
+		// stdin of the helper ends with the parent
+		QTest::newRow("stdin closed") << false;
+		// stdin of the helper is a pipe of this process
+		QTest::newRow("stdin open") << true;
+	}
+
+	void releasesDevicesWhenParentIsGone()
+	{
+		QFETCH(bool, stdinStaysOpen);
+
+		const Environment environment(2);
+		QVERIFY(environment.isValid());
+
+		QProcess parent;
+		environment.start(parent, stdinStaysOpen ? QStringLiteral("--forwarder") : QStringLiteral("--client"));
+		QVERIFY(parent.waitForStarted());
+
+		qint64 helperPid = 0;
+		if (stdinStaysOpen)
+		{
+			parent.write("block\n");
+			QVERIFY(parent.waitForReadyRead(10000));
+			QCOMPARE(parent.readAllStandardOutput(), QByteArray("ok\n"));
+			helperPid = childProcessId(parent.processId());
+		}
+		else
+		{
+			const auto answer = execute(parent, "block");
+			QCOMPARE(answer.result, QByteArray("ok"));
+			helperPid = answer.helperPid;
+		}
+		QVERIFY(helperPid > 0);
+		QCOMPARE(environment.blockedCount(helperPid), 2);
+
+		::kill(pid_t(parent.processId()), SIGKILL);
 
 		QTRY_VERIFY_WITH_TIMEOUT(isGone(helperPid), 5000);
+		QVERIFY(parent.state() == QProcess::NotRunning || parent.waitForFinished());
 	}
 
 	void rejectsInvalidCommands()
 	{
-		QTemporaryDir devices;
-		QVERIFY(devices.isValid());
-		QVERIFY(createDevices(devices.path(), 1));
+		const Environment environment(1);
+		QVERIFY(environment.isValid());
 
 		QProcess forwarder;
-		forwarder.setProcessEnvironment(environment(devices.path()));
-		forwarder.setProcessChannelMode(QProcess::ForwardedErrorChannel);
-		forwarder.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--forwarder")});
+		environment.start(forwarder, QStringLiteral("--forwarder"));
 		QVERIFY(forwarder.waitForStarted());
 
 		forwarder.write("grab\n" + QByteArray(100, 'x') + "\nblock \nunblock\n");
@@ -291,11 +476,10 @@ private Q_SLOTS:
 	{
 		QFETCH(QString, trustedProgram);
 
-		QTemporaryDir devices;
-		QVERIFY(devices.isValid());
-		QVERIFY(createDevices(devices.path(), 1));
+		const Environment environment(1);
+		QVERIFY(environment.isValid());
 
-		auto helperEnvironment = environment(devices.path());
+		auto helperEnvironment = environment.processEnvironment();
 		helperEnvironment.insert(QLatin1String(ProgramVariable), trustedProgram);
 
 		QProcess helper;
