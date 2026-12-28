@@ -148,35 +148,32 @@ static int parentProcessId(int pid)
 
 
 
-static void sendSignalToChild(int pid, int expectedParentPid, int signal)
+// a descriptor of the process with the given ID if the kernel offers that, otherwise -1 with
+// descriptorsAvailable cleared
+static int openProcess(int pid, bool& descriptorsAvailable)
 {
 #if defined(SYS_pidfd_open) && defined(SYS_pidfd_send_signal)
 	const auto descriptor = int(syscall(SYS_pidfd_open, pid, 0U));
 	if (descriptor >= 0)
 	{
-		// The descriptor refers to one process whatever happens to its ID. If the process with
-		// this ID is a child of the expected parent now, it is that one (or it ended since, and
-		// the signal goes nowhere).
-		if (parentProcessId(pid) == expectedParentPid &&
-			syscall(SYS_pidfd_send_signal, descriptor, signal, nullptr, 0U) != 0 && errno != ESRCH)
-		{
-			vCritical() << "pidfd_send_signal() failed with" << errno;
-		}
-		close(descriptor);
-		return;
+		return descriptor;
 	}
 
-	if (errno != ENOSYS)
+	// old kernels, and sandboxes which filter system calls they don't know
+	if (errno == ENOSYS || errno == EPERM)
 	{
-		return;
+		if (errno == EPERM && descriptorsAvailable)
+		{
+			vWarning() << "pidfd_open() is not permitted - signalling descendants by process ID";
+		}
+		descriptorsAvailable = false;
 	}
+#else
+	Q_UNUSED(pid)
+	descriptorsAvailable = false;
 #endif
 
-	// old kernels: check as late as possible
-	if (parentProcessId(pid) == expectedParentPid && ::kill(pid, signal) < 0 && errno != ESRCH)
-	{
-		vCritical() << "kill() failed with" << errno;
-	}
+	return -1;
 }
 
 
@@ -215,9 +212,53 @@ void LinuxProcesses::sendSignalToProcessTree(int pid, int signal)
 		}
 	}
 
+	// First a descriptor for each descendant, parents before their children: the descriptor refers
+	// to one process whatever happens to its ID. If the process with this ID is a child of the
+	// expected parent now (which was not signalled yet), it is that one, or it ended since and the
+	// signal goes nowhere. Only then the signals, so that a parent ending at once on its signal
+	// does not hide its children, which get another parent then.
+	struct Target
+	{
+		int pid;
+		int parentPid;
+		int descriptor;
+	};
+	QList<Target> targets;
+	bool descriptorsAvailable = true;
+
 	for (const auto& descendant : std::as_const(descendants))
 	{
-		sendSignalToChild(descendant.first, descendant.second, signal);
+		const auto descriptor = descriptorsAvailable ? openProcess(descendant.first, descriptorsAvailable) : -1;
+		if (descriptor >= 0 && parentProcessId(descendant.first) != descendant.second)
+		{
+			close(descriptor);
+			continue;
+		}
+
+		if (descriptor >= 0 || descriptorsAvailable == false)
+		{
+			targets.append({descendant.first, descendant.second, descriptor});
+		}
+	}
+
+	// children before their parents: without descriptors the parent relation is checked right
+	// before the signal, which needs the parent alive
+	for (auto it = targets.crbegin(); it != targets.crend(); ++it)
+	{
+		if (it->descriptor >= 0)
+		{
+#if defined(SYS_pidfd_open) && defined(SYS_pidfd_send_signal)
+			if (syscall(SYS_pidfd_send_signal, it->descriptor, signal, nullptr, 0U) != 0 && errno != ESRCH)
+			{
+				vCritical() << "pidfd_send_signal() failed with" << errno;
+			}
+#endif
+			close(it->descriptor);
+		}
+		else if (parentProcessId(it->pid) == it->parentPid && ::kill(it->pid, signal) < 0 && errno != ESRCH)
+		{
+			vCritical() << "kill() failed with" << errno;
+		}
 	}
 
 	if (::kill(pid, signal) < 0 && errno != ESRCH)
