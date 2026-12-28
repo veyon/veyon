@@ -76,6 +76,7 @@ private:
 	void checkInsertedObjects(const QModelIndex& parent, int first, int last);
 	void queryCurrentLocation();
 	bool isLocalComputer(const QModelIndex& index) const;
+	QJsonArray checkedDirectoryObjects() const;
 	void setCurrentLocation(const QString& location);
 	void selectComputersAtCurrentLocation();
 

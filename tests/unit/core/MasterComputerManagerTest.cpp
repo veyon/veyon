@@ -12,6 +12,7 @@
 #include "Configuration/JsonStore.h"
 #include "DirectoryBrokerClient.h"
 #include "DirectoryObjectModel.h"
+#include "DirectoryTreeModel.h"
 #include "ModalDriver.h"
 #include "RemoteObjectDirectory.h"
 #include "UserConfiguration.h"
@@ -65,6 +66,25 @@ public:
 
 	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler) override
 	{
+		requestAsync(command, arguments, handler, Priority::Normal);
+	}
+
+	void raisePriority(const QString& command, const QVariantMap& arguments, Priority priority) override
+	{
+		if (command == Command::DirectoryFetchObjects && priority == Priority::High)
+		{
+			prioritizedFetches.append(arguments.value(Key::ObjectUid).toString());
+		}
+	}
+
+	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler, Priority priority) override
+	{
+		requests.append(command);
+		if (command == Command::DirectoryFetchObjects && priority == Priority::High)
+		{
+			prioritizedFetches.append(arguments.value(Key::ObjectUid).toString());
+		}
+
 		auto replyDelay = delay;
 		auto reply = DirectoryBrokerMessage::error(0, Error::BadRequest);
 
@@ -81,6 +101,20 @@ public:
 			}
 			reply = {0, command, {{Key::Objects, objects}, {Key::Generation, 1}}};
 		}
+		else if (command == Command::DirectoryQueryObjects)
+		{
+			QVariantList objects;
+			if (m_withLocalComputer && answerQueries &&
+				arguments.value(Key::Value).toString().compare(localComputer().hostAddress(), Qt::CaseInsensitive) == 0)
+			{
+				objects.append(DirectoryBrokerMessage::objectToVariant(localComputer()));
+			}
+			reply = {0, command, {{Key::Objects, objects}}};
+		}
+		else if (command == Command::DirectoryQueryParents)
+		{
+			reply = {0, command, {{Key::Objects, QVariantList{DirectoryBrokerMessage::objectToVariant(location(LocalComputerLocation))}}}};
+		}
 		else if (command == Command::DirectoryFetchObjects)
 		{
 			for (int locationIndex = 0; locationIndex < LocationCount; ++locationIndex)
@@ -89,6 +123,8 @@ public:
 				{
 					continue;
 				}
+
+				replyDelay = locationDelays.value(locationIndex, delay);
 
 				if (locationIndex == LocalComputerLocation)
 				{
@@ -110,6 +146,14 @@ public:
 				{
 					objects.append(DirectoryBrokerMessage::objectToVariant(localComputer()));
 				}
+				if (locationIndex == 0 && additionalComputer)
+				{
+					objects.append(DirectoryBrokerMessage::objectToVariant(host(0, HostsPerLocation)));
+				}
+				if (locationIndex == 0 && firstComputerRemoved)
+				{
+					objects.removeFirst();
+				}
 				reply = {0, command, {{Key::Objects, objects}}};
 			}
 		}
@@ -118,6 +162,15 @@ public:
 	}
 
 	bool available = true;
+	// whether the directory can tell the location of a computer without its locations being loaded
+	bool answerQueries = true;
+	// changes of the first location in the directory
+	bool additionalComputer = false;
+	bool firstComputerRemoved = false;
+	QHash<int, int> locationDelays;
+	QStringList requests;
+	// object UIDs
+	QStringList prioritizedFetches;
 	int delay = 50;
 	int localComputerLocationDelay = 50;
 	int localComputerLocationFailures = 0;
@@ -158,6 +211,35 @@ public:
 
 private:
 	const bool m_withLocalComputer;
+};
+
+
+
+// many locations with many computers
+class LargeDirectory : public ObjectDirectory
+{
+public:
+	static constexpr int LocationCount = 300;
+	static constexpr int HostsPerLocation = 30;
+
+	LargeDirectory() :
+		ObjectDirectory(nullptr)
+	{
+	}
+
+	void update() override
+	{
+		for (int locationIndex = 0; locationIndex < LocationCount; ++locationIndex)
+		{
+			const auto location = DelayedBrokerClient::location(locationIndex);
+			addOrUpdateObject(location, rootObject());
+			for (int hostIndex = 0; hostIndex < HostsPerLocation; ++hostIndex)
+			{
+				addOrUpdateObject(DelayedBrokerClient::host(locationIndex, hostIndex), location);
+			}
+			setObjectPopulated(location);
+		}
+	}
 };
 
 
@@ -548,6 +630,226 @@ private Q_SLOTS:
 			QVERIFY(model->setData(model->index(0, 0, model->index(0, 0)), Qt::Checked, Qt::CheckStateRole));
 		}
 		QCOMPARE(m_userConfiguration->checkedDirectoryObjects().size(), 2);
+	}
+
+	// reading the model must not depend on the number of all objects for every single object
+	void directoryModelWalk()
+	{
+		LargeDirectory directory;
+		QElapsedTimer timer;
+		timer.start();
+		directory.update();
+		const auto updateTime = timer.elapsed();
+
+		DirectoryTreeModel model(&directory);
+		timer.start();
+		int hosts = 0;
+		for (int locationRow = 0; locationRow < model.rowCount(); ++locationRow)
+		{
+			const auto locationIndex = model.index(locationRow, 0);
+			for (int hostRow = 0; hostRow < model.rowCount(locationIndex); ++hostRow)
+			{
+				const auto hostIndex = model.index(hostRow, 0, locationIndex);
+				hosts += model.data(hostIndex, DirectoryObjectModel::TypeRole).value<DirectoryObject::Type>() == DirectoryObject::Type::Host &&
+						model.data(hostIndex, DirectoryObjectModel::HostAddressRole).toString().isEmpty() == false &&
+						hostIndex.parent() == locationIndex ?
+					1 :
+					0;
+			}
+		}
+		const auto walkTime = timer.elapsed();
+		QCOMPARE(hosts, LargeDirectory::LocationCount * LargeDirectory::HostsPerLocation);
+		qWarning() << "filled in" << updateTime << "ms, walk over" << hosts << "computers in" << walkTime << "ms";
+		// far below the time needed with a search through all objects per object (also in slow test builds)
+		QVERIFY(walkTime < 3000);
+	}
+
+	// the directory object model is not searched as long as the directory has not answered, and not
+	// again and again while the directory is not available
+	void directorySearches()
+	{
+		VeyonCore::config().setShowCurrentLocationOnly(true);
+
+		const auto client = std::make_shared<DelayedBrokerClient>(false);
+		client->delay = 500;
+		RemoteObjectDirectory directory(client, nullptr);
+
+		QString message;
+		ModalDriver modalDriver({ModalDriver::answer(QMessageBox::Ok, &message)});
+		ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+		QTest::qWait(300);
+		QCOMPARE(directory.status(), RemoteObjectDirectory::Status::Connecting);
+		QCOMPARE(computerManager.directorySearches(), 0);
+
+		// once all locations have been loaded
+		QVERIFY(QTest::qWaitFor([&]() { return modalDriver.isDone(); }, Timeout));
+		QVERIFY(directory.isCompletelyLoaded());
+		const auto searches = computerManager.directorySearches();
+		QVERIFY(searches >= 1);
+		QVERIFY(searches <= 2);
+
+		// an outage with its label, retries and the recovery
+		client->delay = 20;
+		client->available = false;
+		QVERIFY(QTest::qWaitFor([&]() {
+			directory.update();
+			return directory.status() == RemoteObjectDirectory::Status::Failed;
+		}, Timeout));
+		for (int index = 0; index < 5; ++index)
+		{
+			directory.retry();
+			QTest::qWait(100);
+		}
+		QCOMPARE(computerManager.directorySearches(), searches);
+
+		client->available = true;
+		directory.retry();
+		QVERIFY(QTest::qWaitFor([&]() { return directory.isCompletelyLoaded(); }, Timeout));
+		QTest::qWait(200);
+		QCOMPARE(computerManager.directorySearches(), searches);
+
+		// objects added later are looked at on their own
+		client->additionalComputer = true;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return directory.childCount(directory.objects(directory.rootObject()).first().modelId()) == DelayedBrokerClient::HostsPerLocation + 1; }, Timeout));
+		QCOMPARE(computerManager.directorySearches(), searches);
+	}
+
+	// the computers of the own location and of locations the user asks for are requested first
+	void prioritizedLocations()
+	{
+		VeyonCore::config().setShowCurrentLocationOnly(true);
+
+		const auto client = std::make_shared<DelayedBrokerClient>(true);
+		client->localComputerLocationDelay = 500;
+		client->locationDelays[2] = 500;
+		RemoteObjectDirectory directory(client, nullptr);
+		ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+		const auto model = computerManager.computerTreeModel();
+
+		// the directory tells the location of this computer before its computers have arrived
+		const auto localComputerLocationUid = DelayedBrokerClient::location(DelayedBrokerClient::LocalComputerLocation).uid().toString();
+		QVERIFY(QTest::qWaitFor([&]() { return client->prioritizedFetches.contains(localComputerLocationUid); }, Timeout));
+		QVERIFY(rows(model).contains(localComputerLocation()) == false);
+		QVERIFY(client->requests.contains(QString(Command::DirectoryQueryObjects)));
+		QVERIFY(client->requests.contains(QString(Command::DirectoryQueryParents)));
+		QVERIFY(QTest::qWaitFor([&]() { return rows(model) == QStringList{localComputerLocation()}; }, Timeout));
+
+		// a location is expanded or selected in a view
+		const auto otherLocationUid = DelayedBrokerClient::location(0).uid().toString();
+		QVERIFY(client->prioritizedFetches.contains(otherLocationUid) == false);
+		computerManager.addLocation(DelayedBrokerClient::location(0).name());
+		client->prioritizedFetches.clear();
+		QVERIFY(QTest::qWaitFor([&]() { return rows(model).size() == 2; }, Timeout));
+		QVERIFY(client->prioritizedFetches.isEmpty());
+	}
+
+	void prioritizedLocationOfView()
+	{
+		const auto client = std::make_shared<DelayedBrokerClient>(true);
+		client->answerQueries = false;
+		client->locationDelays[2] = 1000;
+		RemoteObjectDirectory directory(client, nullptr);
+		ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+		const auto model = computerManager.computerTreeModel();
+
+		QVERIFY(QTest::qWaitFor([&]() { return rows(model).size() == DelayedBrokerClient::LocationCount; }, Timeout));
+		QTest::qWait(100);
+		// neither of the two settings needing the location is enabled
+		QVERIFY(client->requests.contains(QString(Command::DirectoryQueryObjects)) == false);
+
+		// like a view expanding the location or the check box of the location being checked
+		const auto locationIndex = model->index(2, 0);
+		QVERIFY(model->canFetchMore(locationIndex));
+		// (the model testers of test builds ask for all objects as well)
+		client->prioritizedFetches.clear();
+		model->fetchMore(locationIndex);
+		QCOMPARE(client->prioritizedFetches, QStringList{DelayedBrokerClient::location(2).uid().toString()});
+	}
+
+	// computers added to or removed from a location are noticed with the next update, the others stay
+	void changedLocation()
+	{
+		VeyonCore::config().setAutoSelectCurrentLocation(true);
+
+		const auto client = std::make_shared<DelayedBrokerClient>(true);
+		RemoteObjectDirectory directory(client, nullptr);
+		ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+		const auto model = computerManager.computerTreeModel();
+
+		QVERIFY(QTest::qWaitFor([&]() { return directory.isCompletelyLoaded() && computerManager.selectedComputers({}).size() == DelayedBrokerClient::HostsPerLocation + 1; }, Timeout));
+		const auto selectedComputers = names(computerManager.selectedComputers({}));
+		QCOMPARE(rows(model, model->index(0, 0)), (QStringList{QStringLiteral("pc0-0"), QStringLiteral("pc0-1")}));
+
+		QSignalSpy rowsRemoved(model, &QAbstractItemModel::rowsRemoved);
+		QSignalSpy selectionReset(&computerManager, &ComputerManager::computerSelectionReset);
+
+		client->additionalComputer = true;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return model->rowCount(model->index(0, 0)) == DelayedBrokerClient::HostsPerLocation + 1; }, Timeout));
+		QCOMPARE(rows(model, model->index(0, 0)), (QStringList{QStringLiteral("pc0-0"), QStringLiteral("pc0-1"), QStringLiteral("pc0-2")}));
+		QVERIFY(QTest::qWaitFor([&]() { return directory.hasPendingFetches() == false; }, Timeout));
+		QVERIFY(rowsRemoved.isEmpty());
+
+		client->firstComputerRemoved = true;
+		directory.update();
+		QVERIFY(QTest::qWaitFor([&]() { return model->rowCount(model->index(0, 0)) == DelayedBrokerClient::HostsPerLocation; }, Timeout));
+		QCOMPARE(rows(model, model->index(0, 0)), (QStringList{QStringLiteral("pc0-1"), QStringLiteral("pc0-2")}));
+		QVERIFY(QTest::qWaitFor([&]() { return directory.hasPendingFetches() == false; }, Timeout));
+		QCOMPARE(rowsRemoved.count(), 1);
+
+		QCOMPARE(names(computerManager.selectedComputers({})), selectedComputers);
+		QVERIFY(selectionReset.isEmpty());
+	}
+
+	// checked computers of locations which have not been loaded when the master is closed stay saved
+	void savedSelectionWithPartlyLoadedRemoteDirectory()
+	{
+		const QJsonArray checkedObjects{DelayedBrokerClient::host(0, 1).uid().toString(), DelayedBrokerClient::host(2, 1).uid().toString(),
+										QUuid::createUuid().toString()};
+		m_userConfiguration->setCheckedDirectoryObjects(checkedObjects);
+
+		const auto savedObjects = [this]() {
+			QStringList uids;
+			const auto objects = m_userConfiguration->checkedDirectoryObjects();
+			for (const auto& object : objects)
+			{
+				uids.append(object.toString());
+			}
+			uids.sort();
+			return uids;
+		};
+		const auto expectedObjects = savedObjects();
+
+		const auto client = std::make_shared<DelayedBrokerClient>(true);
+		client->locationDelays[2] = 60000;
+		RemoteObjectDirectory directory(client, nullptr);
+		{
+			ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+			QVERIFY(QTest::qWaitFor([&]() { return computerManager.selectedComputers({}).size() == 1; }, Timeout));
+			QVERIFY(directory.isCompletelyLoaded() == false);
+		}
+		QCOMPARE(savedObjects(), expectedObjects);
+
+		// a computer deselected meanwhile is not saved
+		{
+			ComputerManager computerManager(*m_userConfiguration, nullptr, &directory);
+			const auto model = computerManager.computerTreeModel();
+			QCOMPARE(computerManager.selectedComputers({}).size(), 1);
+			QVERIFY(model->setData(model->index(1, 0, model->index(0, 0)), Qt::Unchecked, Qt::CheckStateRole));
+		}
+		QCOMPARE(savedObjects().size(), 2);
+		QVERIFY(savedObjects().contains(DelayedBrokerClient::host(2, 1).uid().toString()));
+
+		// with all locations loaded only the computers of the directory are saved
+		m_userConfiguration->setCheckedDirectoryObjects(checkedObjects);
+		const auto completeClient = std::make_shared<DelayedBrokerClient>(true);
+		RemoteObjectDirectory completeDirectory(completeClient, nullptr);
+		{
+			ComputerManager computerManager(*m_userConfiguration, nullptr, &completeDirectory);
+			QVERIFY(QTest::qWaitFor([&]() { return completeDirectory.isCompletelyLoaded() && computerManager.selectedComputers({}).size() == 2; }, Timeout));
+		}
+		QCOMPARE(savedObjects().size(), 2);
 	}
 
 	// the selection of the last session is restored for objects which arrive later

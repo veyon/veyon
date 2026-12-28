@@ -77,8 +77,33 @@ ComputerManager::~ComputerManager()
 	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(m_objectDirectory);
 	if (remoteDirectory == nullptr || remoteDirectory->hasLoadedObjects())
 	{
-		m_config.setCheckedDirectoryObjects(m_computerTreeModel->saveStates());
+		m_config.setCheckedDirectoryObjects(checkedDirectoryObjects());
 	}
+}
+
+
+
+QJsonArray ComputerManager::checkedDirectoryObjects() const
+{
+	auto checkedObjects = m_computerTreeModel->saveStates();
+
+	// as long as locations of a directory read through the directory service have not been loaded,
+	// the computers saved before which are not in the model may be in one of these locations
+	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(m_objectDirectory);
+	if (remoteDirectory && remoteDirectory->isCompletelyLoaded() == false)
+	{
+		const auto previousObjects = m_config.checkedDirectoryObjects();
+		for (const auto& previousObject : previousObjects)
+		{
+			if (checkedObjects.contains(previousObject) == false &&
+				remoteDirectory->containsObject(QUuid(previousObject.toString())) == false)
+			{
+				checkedObjects.append(previousObject);
+			}
+		}
+	}
+
+	return checkedObjects;
 }
 
 
