@@ -11,9 +11,9 @@
 # Veyon::Crypto::initializeLibrary() and LdapClient), but the libraries it ships must not offer them
 # to other code either.
 #
-#   1. OPENSSLDIR, MODULESDIR and ENGINESDIR of every libcrypto-*.dll have to be absolute Windows
-#      paths (drive letter), e.g. C:\Program Files\Common Files\SSL
-#   2. no libsasl2-*.dll with a plugin directory starting with "/"
+#   1. OPENSSLDIR, MODULESDIR and ENGINESDIR of every libcrypto-*.dll have to be directories below
+#      C:\Program Files, C:\Program Files (x86) or C:\Windows, e.g. C:\Program Files\Common Files\SSL
+#   2. the same for the plugin directory of every libsasl2-*.dll
 #
 # All given directories are searched recursively. Exit status 1 if any rule is violated, 2 if no
 # OpenSSL library has been found at all.
@@ -24,6 +24,15 @@ if [ $# -eq 0 ] ; then
 	echo "Usage: $0 <directory>..." >&2
 	exit 2
 fi
+
+if ! command -v strings > /dev/null ; then
+	echo "ERROR: strings (binutils) is required" >&2
+	exit 2
+fi
+
+# only administrators can create or change these directories; any other location on a drive may be
+# one which users are allowed to create (e.g. C:\msys64, C:\OpenSSL)
+SAFE_DIRECTORY='^C:[\\/](Program Files( \(x86\))?|Windows)[\\/]'
 
 status=0
 checkedLibraries=0
@@ -41,16 +50,18 @@ while IFS= read -r library ; do
 		value=$(strings -a "$library" | sed -n -E "s/^$name: \"(.*)\"\$/\\1/p" | head -n 1)
 		if [ -z "$value" ] ; then
 			fail "$library: $name not found"
-		elif ! echo "$value" | grep -q -E '^[A-Za-z]:[\\/]' ; then
-			fail "$library: $name \"$value\" is not an absolute Windows path"
+		elif ! echo "$value" | grep -q -i -E "$SAFE_DIRECTORY" || echo "$value" | grep -q -F '..' ; then
+			fail "$library: $name \"$value\" is not a directory below C:\\Program Files or C:\\Windows"
 		fi
 	done
 done < <(find "$@" -type f -iname 'libcrypto-*.dll')
 
 while IFS= read -r library ; do
 	while IFS= read -r value ; do
-		fail "$library: plugin directory \"$value\" is not an absolute Windows path"
-	done < <(strings -a "$library" | grep -E '^/.*/sasl2(:|$)' || true)
+		if ! echo "$value" | grep -q -i -E "$SAFE_DIRECTORY" || echo "$value" | grep -q -F '..' ; then
+			fail "$library: plugin directory \"$value\" is not a directory below C:\\Program Files or C:\\Windows"
+		fi
+	done < <(strings -a "$library" | grep -E '[/\\]sasl2(:|;|$)' || true)
 done < <(find "$@" -type f -iname 'libsasl2-*.dll')
 
 if [ $checkedLibraries -eq 0 ] ; then
