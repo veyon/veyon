@@ -995,11 +995,8 @@ bool VncConnection::initFrameBuffer()
 	m_framebuffer = QImage(m_client->frameBuffer, m_client->width, m_client->height, QImage::Format_RGB32,
 						   framebufferCleanup, m_client->frameBuffer);
 	m_updatedRects.clear();
-	m_presentingCompleteUpdates = isControlFlagSet(ControlFlag::PresentCompleteUpdates);
-
-	m_imgLock.lockForWrite();
-	m_image = m_presentingCompleteUpdates ? m_framebuffer.copy() : m_framebuffer;
-	m_imgLock.unlock();
+	m_completeUpdatesUnavailable = false;
+	setPresentedImage(isControlFlagSet(ControlFlag::PresentCompleteUpdates));
 
 	// set up pixel format according to QImage
 	m_client->format.redShift = 16;
@@ -1092,18 +1089,28 @@ void VncConnection::presentFramebufferUpdate()
 	auto* target = m_image.bits();
 	const auto targetStride = m_image.bytesPerLine();
 
-	for (const auto& updatedRect : std::as_const(m_updatedRects))
+	if (target)
 	{
-		const auto rect = updatedRect.intersected(bounds);
-		const auto rowBytes = static_cast<size_t>(rect.width()) * RfbBytesPerPixel;
-		for (int y = rect.top(); y <= rect.bottom(); ++y)
+		for (const auto& updatedRect : std::as_const(m_updatedRects))
 		{
-			memcpy(target + y * targetStride + rect.left() * RfbBytesPerPixel,
-				   source + y * sourceStride + rect.left() * RfbBytesPerPixel, rowBytes);
+			const auto rect = updatedRect.intersected(bounds);
+			const auto rowBytes = static_cast<size_t>(rect.width()) * RfbBytesPerPixel;
+			for (int y = rect.top(); y <= rect.bottom(); ++y)
+			{
+				memcpy(target + y * targetStride + rect.left() * RfbBytesPerPixel,
+					   source + y * sourceStride + rect.left() * RfbBytesPerPixel, rowBytes);
+			}
 		}
 	}
 
 	m_imgLock.unlock();
+
+	if (target == nullptr)
+	{
+		// no memory to detach from the image a reader holds: show the buffer LibVNCClient decodes into
+		m_completeUpdatesUnavailable = true;
+		setPresentedImage(false);
+	}
 
 	for (const auto& rect : std::as_const(m_updatedRects))
 	{
@@ -1118,16 +1125,35 @@ void VncConnection::presentFramebufferUpdate()
 void VncConnection::updatePresentationMode()
 {
 	const auto requested = isControlFlagSet(ControlFlag::PresentCompleteUpdates);
-	if (requested == m_presentingCompleteUpdates || m_framebuffer.isNull())
+	if (requested == m_presentingCompleteUpdates || m_framebuffer.isNull() ||
+		(requested && m_completeUpdatesUnavailable))
 	{
 		return;
 	}
 
-	m_presentingCompleteUpdates = requested;
-
 	// called between framebuffer updates only, so the buffer holds a complete one
+	setPresentedImage(requested);
+}
+
+
+
+void VncConnection::setPresentedImage(bool completeUpdates)
+{
+	// the copy of a large framebuffer can fail; then the buffer itself is shown, as without complete
+	// updates, until the framebuffer is set up again
+	auto image = completeUpdates ? m_framebuffer.copy() : m_framebuffer;
+	if (completeUpdates && image.isNull() && m_framebuffer.isNull() == false)
+	{
+		vWarning() << "no memory for a second framebuffer of host" << host();
+		m_completeUpdatesUnavailable = true;
+		completeUpdates = false;
+		image = m_framebuffer;
+	}
+
+	m_presentingCompleteUpdates = completeUpdates;
+
 	m_imgLock.lockForWrite();
-	m_image = requested ? m_framebuffer.copy() : m_framebuffer;
+	m_image = image;
 	m_imgLock.unlock();
 }
 

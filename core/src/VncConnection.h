@@ -287,6 +287,7 @@ private:
 	void requestFrameufferUpdate(FramebufferUpdateType updateType);
 	void finishFrameBufferUpdate();
 	void presentFramebufferUpdate();
+	void setPresentedImage(bool completeUpdates);
 	void updatePresentationMode();
 
 	int fullFramebufferUpdateTimeout() const;
@@ -331,6 +332,8 @@ private:
 	std::atomic<FramebufferState> m_framebufferState;
 	// connection thread only
 	bool m_framebufferSizeRejected{false};
+	// the copy for complete updates could not be allocated for the current framebuffer
+	bool m_completeUpdatesUnavailable{false};
 	QAtomicInt m_controlFlags;
 
 	// connection parameters and data
