@@ -135,7 +135,8 @@ bool Screenshot::take(const ComputerController::Pointer& computerController)
 		// no empty or incomplete file in the list of screenshots
 		vCritical() << "could not write screenshot file" << m_fileName;
 		outputFile.close();
-		outputFile.remove();
+		// the file has been opened by its descriptor, so the QFile object does not know its name
+		QFile::remove(m_fileName);
 	}
 
 	Q_EMIT VeyonCore::paths().screenshotDirectoryModified();
