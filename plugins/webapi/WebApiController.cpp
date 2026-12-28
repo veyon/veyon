@@ -412,7 +412,7 @@ WebApiController::Response WebApiController::setFeatureStatus(const Request& req
 
 	// features whose master side reads or writes local files (distributing and collecting files,
 	// screenshots) would do so with the privileges of the WebAPI process (root/SYSTEM in
-	// veyon-service) for any client (security review S3)
+	// veyon-service) for any client
 	static const QStringList featuresWithLocalFileAccess{
 		QStringLiteral("DistributeFiles"),
 		QStringLiteral("FileCollect"),
