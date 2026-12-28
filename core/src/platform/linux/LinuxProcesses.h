@@ -25,6 +25,13 @@ public:
 	static void forEachChildProcess(int parentPid, bool visitParent, bool readEnvironment,
 									const std::function<bool(const ProcessInfo&)>& visitor);
 
+	// Sends the signal to the descendants of a process and then to the process itself, which has
+	// to be a child of the caller that was not waited for yet (its ID can't be reused then). A
+	// descendant is only signalled if it still is the child of the process it was found under,
+	// through a descriptor of the process where the kernel offers that: IDs of descendants which
+	// ended in the meantime may belong to other processes.
+	static void sendSignalToProcessTree(int pid, int signal);
+
 	// whether the process exited within the timeout (in milliseconds)
 	static bool waitForProcess(qint64 pid, int timeout, int sleepInterval);
 };

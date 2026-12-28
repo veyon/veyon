@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QDir>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QThread>
 
 #include "LinuxProcesses.h"
@@ -19,6 +22,10 @@
 #error Neither libproc2 nor libprocps available
 #endif
 
+#include <cerrno>
+#include <csignal>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include <vector>
 
 
@@ -120,6 +127,104 @@ void LinuxProcesses::forEachChildProcess(int parentPid, bool visitParent, bool r
 	closeproc(proc);
 }
 #endif
+
+
+
+static int parentProcessId(int pid)
+{
+	QFile statFile(QStringLiteral("/proc/%1/stat").arg(pid));
+	if (statFile.open(QFile::ReadOnly) == false)
+	{
+		return -1;
+	}
+
+	// "pid (name) state ppid ...", where the name may contain spaces and parentheses
+	const auto stat = statFile.readAll();
+	const auto fields = stat.mid(stat.lastIndexOf(')') + 1).simplified().split(' ');
+	bool ok = false;
+	const auto parent = fields.value(1).toInt(&ok);
+	return ok ? parent : -1;
+}
+
+
+
+static void sendSignalToChild(int pid, int expectedParentPid, int signal)
+{
+#if defined(SYS_pidfd_open) && defined(SYS_pidfd_send_signal)
+	const auto descriptor = int(syscall(SYS_pidfd_open, pid, 0U));
+	if (descriptor >= 0)
+	{
+		// The descriptor refers to one process whatever happens to its ID. If the process with
+		// this ID is a child of the expected parent now, it is that one (or it ended since, and
+		// the signal goes nowhere).
+		if (parentProcessId(pid) == expectedParentPid &&
+			syscall(SYS_pidfd_send_signal, descriptor, signal, nullptr, 0U) != 0 && errno != ESRCH)
+		{
+			vCritical() << "pidfd_send_signal() failed with" << errno;
+		}
+		close(descriptor);
+		return;
+	}
+
+	if (errno != ENOSYS)
+	{
+		return;
+	}
+#endif
+
+	// old kernels: check as late as possible
+	if (parentProcessId(pid) == expectedParentPid && ::kill(pid, signal) < 0 && errno != ESRCH)
+	{
+		vCritical() << "kill() failed with" << errno;
+	}
+}
+
+
+
+void LinuxProcesses::sendSignalToProcessTree(int pid, int signal)
+{
+	if (pid <= 0)
+	{
+		return;
+	}
+
+	// parents before their children
+	QList<QPair<int, int>> descendants;
+	QList<int> parents{pid};
+	const auto processes = QDir(QStringLiteral("/proc")).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+	QHash<int, int> parentIds;
+	for (const auto& process : processes)
+	{
+		bool isProcessId = false;
+		const auto processId = process.toInt(&isProcessId);
+		if (isProcessId && processId > 0)
+		{
+			parentIds[processId] = parentProcessId(processId);
+		}
+	}
+
+	for (int i = 0; i < parents.size(); ++i)
+	{
+		for (auto it = parentIds.constBegin(); it != parentIds.constEnd(); ++it)
+		{
+			if (it.value() == parents.at(i) && parents.contains(it.key()) == false)
+			{
+				descendants.append({it.key(), it.value()});
+				parents.append(it.key());
+			}
+		}
+	}
+
+	for (const auto& descendant : std::as_const(descendants))
+	{
+		sendSignalToChild(descendant.first, descendant.second, signal);
+	}
+
+	if (::kill(pid, signal) < 0 && errno != ESRCH)
+	{
+		vCritical() << "kill() failed with" << errno;
+	}
+}
 
 
 

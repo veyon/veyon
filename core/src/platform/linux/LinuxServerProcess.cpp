@@ -180,24 +180,6 @@ bool LinuxServerProcess::start()
 
 void LinuxServerProcess::stop()
 {
-	const auto sendSignalRecursively = [](pid_t pid, int sig) {
-		if (pid > 0)
-		{
-			LinuxProcesses::forEachChildProcess(pid, true, false, [=](const LinuxProcesses::ProcessInfo& process) {
-				if (process.pid > 0 && ::kill(process.pid, sig) < 0 && errno != ESRCH)
-				{
-					vCritical() << "kill() failed with" << errno;
-				}
-				return true;
-			});
-
-			if (::kill(pid, sig) < 0 && errno != ESRCH)
-			{
-				vCritical() << "kill() failed with" << errno;
-			}
-		}
-	};
-
 	// processId() still is the ID of a server which was reaped below, so never signal twice
 	// (stopping and destroying the object): the ID may belong to another process by then
 	const auto pid = m_started ? pid_t(processId()) : 0;
@@ -209,16 +191,16 @@ void LinuxServerProcess::stop()
 	if (pid > 0)
 	{
 		// tell x11vnc and child processes (in case spawned via catchsegv) to shutdown
-		sendSignalRecursively(pid, SIGINT);
+		LinuxProcesses::sendSignalToProcessTree(pid, SIGINT);
 
 		if (waitForExit(pid, ServerShutdownTimeout) == false)
 		{
-			sendSignalRecursively(pid, SIGTERM);
+			LinuxProcesses::sendSignalToProcessTree(pid, SIGTERM);
 
 			if (waitForExit(pid, ServerTerminateTimeout) == false)
 			{
 				vWarning() << "server for session" << m_sessionPath << "still running - killing now";
-				sendSignalRecursively(pid, SIGKILL);
+				LinuxProcesses::sendSignalToProcessTree(pid, SIGKILL);
 				waitForExit(pid, ServerKillTimeout);
 			}
 		}

@@ -18,6 +18,7 @@
 #include <QTimer>
 #include <QtTest>
 
+#include "LinuxProcesses.h"
 #include "LinuxUserProcess.h"
 #include "platform/CoreFunctions.h"
 
@@ -277,6 +278,44 @@ private Q_SLOTS:
 			QCOMPARE(process.exitStatus(), QProcess::NormalExit);
 			QCOMPARE(process.exitCode(), 126);
 			QVERIFY(QFileInfo::exists(markerFilePath) == false);
+		}
+	}
+
+	// stopping a server: its descendants are signalled as well
+	void signalsProcessTree()
+	{
+		QProcess parent;
+		parent.start(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), QStringLiteral("sleep 100 & sleep 100 & wait")});
+		QVERIFY(parent.waitForStarted());
+
+		const auto children = [&parent]() {
+			QFile file(QStringLiteral("/proc/%1/task/%1/children").arg(parent.processId()));
+			return file.open(QFile::ReadOnly) ? file.readAll().simplified().split(' ') : QList<QByteArray>{};
+		};
+		QTRY_COMPARE_WITH_TIMEOUT(int(children().size()), 2, 5000);
+		const auto childIds = children();
+
+		// gone or waiting to be reaped by this process, which adopts orphans
+		const auto isGone = [](const QByteArray& pid) {
+			QFile file(QStringLiteral("/proc/%1/stat").arg(QString::fromLatin1(pid)));
+			if (file.open(QFile::ReadOnly) == false)
+			{
+				return true;
+			}
+			const auto stat = file.readAll();
+			return stat.mid(stat.lastIndexOf(')') + 1).trimmed().startsWith('Z');
+		};
+		QVERIFY(isGone(childIds.at(0)) == false);
+		QVERIFY(isGone(childIds.at(1)) == false);
+
+		LinuxProcesses::sendSignalToProcessTree(int(parent.processId()), SIGTERM);
+
+		QVERIFY(parent.waitForFinished(5000));
+		QTRY_VERIFY_WITH_TIMEOUT(isGone(childIds.at(0)) && isGone(childIds.at(1)), 5000);
+
+		for (const auto& childId : childIds)
+		{
+			::waitpid(pid_t(childId.toLongLong()), nullptr, WNOHANG);
 		}
 	}
 
