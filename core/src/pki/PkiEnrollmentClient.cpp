@@ -586,11 +586,18 @@ PkiEnrollmentClient::Installed PkiEnrollmentClient::classify(const VeyonConfigur
 	if (normalizedSerial(*leaf) == m_state.renewalDeniedSerial && m_state.renewalDenials >= State::MaximumRenewalDenials)
 	{
 		// enroll instead; a renewal the server refused (not one an administrator denied) is tried
-		// again from time to time, but never while an enrollment request is pending
+		// again from time to time. A retried renewal that is pending now is polled like any other
+		// (enrolling instead would give up its request and key). The enrollment has to be out of the
+		// way first, since both use the same next key: no retry while an enrollment request is
+		// pending, or while the answer to the last one is unknown (network error; the server may have
+		// recorded the request, and the next enrollment attempt gets its stored answer)
 		const auto deniedAt = m_state.renewalDeniedAt;
 		const auto currentSeconds = now.toSecsSinceEpoch();
 		const auto retryDue = deniedAt > 0 && (currentSeconds < deniedAt || currentSeconds >= deniedAt + RenewalDenialRetrySeconds);
-		if (retryDue == false || m_state.isPending())
+		const auto renewalPending = m_state.isPending() && m_state.pendingRenewal;
+		const auto enrollmentUndecided = m_state.isPending() ||
+			(m_state.phase == State::Phase::Enrolling && m_state.backoff == State::Backoff::Network);
+		if (renewalPending == false && (retryDue == false || enrollmentUndecided))
 		{
 			return installed;
 		}

@@ -1195,6 +1195,103 @@ private Q_SLOTS:
 		QCOMPARE(restartedClient.state().renewalDeniedAt, 0);
 	}
 
+	void retriedRenewalPendingIsPolled()
+	{
+		// the renewal tried again a day later needs an approval (e.g. the CA was restored without its
+		// issue log meanwhile): the request and its key are kept and polled, nothing else is sent
+		configureEnrollment();
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		const auto first = *installedLeaf();
+
+		m_now = PkiEnrollmentClient::renewalTime(first, 180);
+		m_server->mode = FakeServer::Mode::Deny;
+		enrollmentClient.step(config());
+		m_now = m_now.addSecs(PkiEnrollmentClient::NetworkBackoffMinimumSeconds);
+		enrollmentClient.step(config());
+		QCOMPARE(enrollmentClient.state().renewalDenials, State::MaximumRenewalDenials);
+
+		m_server->mode = FakeServer::Mode::Pending;
+		m_server->pollResult = FakeServer::Mode::Pending;
+		m_now = m_now.addSecs(PkiEnrollmentClient::RenewalDenialRetrySeconds);
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", RenewPath), 3);
+		QVERIFY(enrollmentClient.state().isPending());
+		QVERIFY(enrollmentClient.state().pendingRenewal);
+		const auto reference = enrollmentClient.state().pendingReference;
+		const auto nextKey = secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret);
+		QVERIFY(nextKey.has_value());
+		const auto enrollments = m_server->count("POST", EnrollPath);
+		const auto requests = m_server->received.size();
+
+		for (int i = 0; i < 3; ++i)
+		{
+			m_now = m_now.addSecs(enrollmentClient.state().nextAttempt - m_now.toSecsSinceEpoch());
+			enrollmentClient.step(config());
+			QCOMPARE(m_server->received.size(), requests + i + 1);
+			QCOMPARE(m_server->received.constLast().method, QByteArray("GET"));
+			QCOMPARE(enrollmentClient.state().pendingReference, reference);
+			QCOMPARE(secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret)->publicKey(), nextKey->publicKey());
+		}
+		QCOMPARE(m_server->count("POST", RenewPath), 3);
+		QCOMPARE(m_server->count("POST", EnrollPath), enrollments);
+
+		// also after a restart of the service
+		auto restartedClient = client();
+		m_server->pollResult = FakeServer::Mode::Issue;
+		m_now = m_now.addSecs(enrollmentClient.state().nextAttempt - m_now.toSecsSinceEpoch());
+		restartedClient.step(config());
+		QCOMPARE(m_server->count("POST", RenewPath), 3);
+		QCOMPARE(m_server->count("POST", EnrollPath), enrollments);
+		QVERIFY(installedLeaf()->serialNumberHex() != first.serialNumberHex());
+		QCOMPARE(restartedClient.state().renewalDenials, 0);
+	}
+
+	void renewalRetryWaitsForEnrollmentAnswer()
+	{
+		// the answer to the last enrollment request got lost: the server may have recorded it for the
+		// next key, so the renewal is not tried with that key before an enrollment attempt was answered
+		configureEnrollment();
+		auto enrollmentClient = client();
+		enrollOnce(enrollmentClient);
+		const auto first = *installedLeaf();
+
+		m_now = PkiEnrollmentClient::renewalTime(first, 180);
+		m_server->mode = FakeServer::Mode::Deny;
+		enrollmentClient.step(config());
+		m_now = m_now.addSecs(PkiEnrollmentClient::NetworkBackoffMinimumSeconds);
+		enrollmentClient.step(config());
+		const auto challenges = m_server->count("GET", ChallengePath);
+
+		m_server->mode = FakeServer::Mode::TransportError;
+		m_now = m_now.addSecs(1);
+		enrollmentClient.step(config());
+		QCOMPARE(m_server->count("POST", EnrollPath), 2);
+		const auto nextKey = secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret);
+		QVERIFY(nextKey.has_value());
+
+		m_now = m_now.addSecs(PkiEnrollmentClient::RenewalDenialRetrySeconds);
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 3);
+		QCOMPARE(m_server->count("GET", ChallengePath), challenges);
+		QCOMPARE(secretKey(TlsHostCredentialInstaller::NextPrivateKeySecret)->publicKey(), nextKey->publicKey());
+
+		// answered (the token doesn't work any more): the renewal is tried again
+		m_server->mode = FakeServer::Mode::Error;
+		m_server->errorStatus = 401;
+		m_server->errorCode = Protocol::ErrorCode::InvalidToken;
+		m_now = m_now.addSecs(60 * 60);
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 4);
+		QCOMPARE(m_server->count("GET", ChallengePath), challenges);
+		m_server->mode = FakeServer::Mode::Issue;
+		m_now = m_now.addSecs(60 * 60);
+		enrollmentClient.step(config(), true);
+		QCOMPARE(m_server->count("POST", EnrollPath), 4);
+		QCOMPARE(m_server->count("GET", ChallengePath), challenges + 1);
+		QVERIFY(installedLeaf()->serialNumberHex() != first.serialNumberHex());
+	}
+
 	void renewalDeniedTwiceKeepsPendingEnrollment()
 	{
 		// the enrollment fallback has a pending request: no renewal attempt gives it up

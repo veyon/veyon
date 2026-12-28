@@ -45,8 +45,9 @@ class PrivateKey;
 //   retried once with a fresh challenge (the server also denies after losing the nonce), a second
 //   denial makes the client enroll with a new key; while that doesn't yield a request or a
 //   certificate (e.g. no valid token any more), the renewal is tried again once per
-//   RenewalDenialRetrySeconds, unless an administrator denied it; 180 days after notAfter it
-//   enrolls instead.
+//   RenewalDenialRetrySeconds, unless an administrator denied it or the answer to the last
+//   enrollment request is unknown (both use the next key); 180 days after notAfter it enrolls
+//   instead.
 // - An installed certificate of another computer (a cloned disk image or a renamed computer) is
 //   replaced with a new key: for a certificate installed by this client the host name recorded at
 //   installation decides (isSameHostName() with the current host name or FQDN), never the names of
