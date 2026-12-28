@@ -139,11 +139,16 @@ public:
 
 	void performAccessControl() override
 	{
-		++accessControlChecks;
-		client()->setAccessControlState(VncServerClient::AccessControlState::Successful);
+		// as VeyonServerProtocol: a pending check (confirmation dialog) is not started again
+		if (client()->accessControlState() == VncServerClient::AccessControlState::Init)
+		{
+			++accessControlChecks;
+			client()->setAccessControlState(accessControlResult);
+		}
 	}
 
 	int accessControlChecks = 0;
+	VncServerClient::AccessControlState accessControlResult = VncServerClient::AccessControlState::Successful;
 
 private:
 	ServerAuthenticationManager& m_authenticationManager;
@@ -959,6 +964,35 @@ private Q_SLOTS:
 		{
 			QVERIFY(server.isClosed());
 		}
+	}
+
+	// access control that waits for the user (confirmation dialog): started by the ClientInit message,
+	// finished without anything further from the peer
+	void serverPendingAccessControl()
+	{
+		VeyonCore::authenticationCredentials().setToken(AuthenticationCredentials::Token::fromByteArray(tokenValue()));
+		ServerAuthenticationManager authenticationManager(nullptr);
+		ServerConnection server(authenticationManager);
+		server.protocol->accessControlResult = VncServerClient::AccessControlState::Pending;
+
+		QVERIFY(server.startHandshake().has_value());
+		server.sendToServer(serverMessage({int(AuthType::Token), QString::fromLatin1(Username)}));
+		QCOMPARE(server.receiveFromServer(), QVariantList{});
+		server.sendToServer(serverMessage({tokenValue()}));
+		QCOMPARE(server.readFromServer(4), authResultOk());
+		QCOMPARE(server.protocol->accessControlChecks, 0);
+
+		server.sendToServer(QByteArray(1, 1));
+		QCOMPARE(server.protocol->accessControlChecks, 1);
+		QCOMPARE(server.protocol->state(), VncServerProtocol::State::AccessControl);
+		server.pump();
+		QCOMPARE(server.protocol->accessControlChecks, 1);
+		QCOMPARE(server.protocol->state(), VncServerProtocol::State::AccessControl);
+
+		// the user confirmed
+		server.client.setAccessControlState(VncServerClient::AccessControlState::Successful);
+		server.pump();
+		QCOMPARE(server.protocol->state(), VncServerProtocol::State::FramebufferInit);
 	}
 
 	// 4.11 master, logon authentication (up to the platform's password check)
