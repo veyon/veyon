@@ -80,6 +80,13 @@ SmartHandle WindowsProcesses::runProgramInSession(const QString& program,
 
 	const SmartWCharPtr fullEnvironment{appendToEnvironmentBlock(reinterpret_cast<const wchar_t*>(userEnvironment.get()), extraEnvironment)};
 
+	if (extraEnvironment.isEmpty() == false && fullEnvironment.isInvalid())
+	{
+		// never start the program with the variables of the user's environment in place of ours
+		vCritical() << "could not extend the environment";
+		return {};
+	}
+
 	SmartToken newToken;
 	if (DuplicateTokenEx(userProcessToken.get(), TOKEN_ASSIGN_PRIMARY | TOKEN_ALL_ACCESS, nullptr,
 						 SecurityImpersonation, TokenPrimary, newToken.put()) == false ||
