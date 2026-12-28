@@ -409,23 +409,21 @@ bool LinuxServerProcess::probeDesktopPortal(const QString& sessionPath, LinuxUse
 		return decide(false, "(answer too large)");
 	}
 
-	if (finished == false)
+	// An error is treated like no answer: right after login the bus of the user or the activation
+	// of the portal may fail once, which must not decide for the whole session.
+	const auto failed = finished && (probe.exitStatus() != QProcess::NormalExit || probe.exitCode() != 0);
+	if (finished == false || failed)
 	{
 		if (++state.unansweredProbes >= MaximumUnansweredPortalProbes)
 		{
-			return decide(false, "(no answer)");
+			return decide(false, failed ? "(query failed)" : "(no answer)");
 		}
-		vDebug() << "xdg-desktop-portal of session" << sessionPath << "did not answer in time";
+		vDebug() << "xdg-desktop-portal of session" << sessionPath
+				 << (failed ? "could not be queried" : "did not answer in time");
 		return false;
 	}
 
 	answer += probe.read(PortalProbeAnswerLimit + 1 - answer.size());
-
-	// an error is an answer as well, e.g. no portal installed
-	if (probe.exitStatus() != QProcess::NormalExit || probe.exitCode() != 0)
-	{
-		return decide(false, "(query failed)");
-	}
 
 	return decide(answer.contains("org.freedesktop.host.portal.Registry"), "");
 }
