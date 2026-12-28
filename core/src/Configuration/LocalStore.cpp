@@ -164,8 +164,6 @@ void LocalStore::flush(const Object* obj)
 	// everything first: the Windows registry is changed immediately, so a process starting meanwhile
 	// would read an empty or partial configuration (e.g. without access control rules) and keep it.
 	const auto previousKeys = s->allKeys();
-	saveSettingsTree(obj->data(), s);
-
 	QStringList savedKeys;
 	collectSettingsKeys(obj->data(), {}, savedKeys);
 #ifdef Q_OS_WIN
@@ -174,13 +172,29 @@ void LocalStore::flush(const Object* obj)
 #else
 	static constexpr auto KeyCaseSensitivity = Qt::CaseSensitive;
 #endif
+	const auto isObsolete = [&savedKeys](const QString& key) { return savedKeys.contains(key, KeyCaseSensitivity) == false; };
+	const auto isGroupNow = [&savedKeys](const QString& key) {
+		const auto prefix = key + QLatin1Char('/');
+		return std::any_of(savedKeys.cbegin(), savedKeys.cend(),
+						   [&prefix](const QString& savedKey) { return savedKey.startsWith(prefix, KeyCaseSensitivity); });
+	};
+
+	// QSettings::remove() also removes everything below the key: an obsolete value whose name is a
+	// group now goes before the group is written (left behind, it would replace the group at the
+	// next load)
 	for (const auto& previousKey : previousKeys)
 	{
-		// QSettings::remove() also removes everything below the key
-		const auto prefix = previousKey + QLatin1Char('/');
-		if (savedKeys.contains(previousKey, KeyCaseSensitivity) == false &&
-			std::none_of(savedKeys.cbegin(), savedKeys.cend(),
-						 [&prefix](const QString& savedKey) { return savedKey.startsWith(prefix, KeyCaseSensitivity); }))
+		if (isObsolete(previousKey) && isGroupNow(previousKey))
+		{
+			s->remove(previousKey);
+		}
+	}
+
+	saveSettingsTree(obj->data(), s);
+
+	for (const auto& previousKey : previousKeys)
+	{
+		if (isObsolete(previousKey) && isGroupNow(previousKey) == false)
 		{
 			s->remove(previousKey);
 		}

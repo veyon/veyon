@@ -604,6 +604,27 @@ private Q_SLOTS:
 		QCOMPARE(value(loaded, QStringLiteral("Value"), QStringLiteral("Kept/Sub")), QStringLiteral("y"));
 		QCOMPARE(loaded.value(QStringLiteral("Added"), QStringLiteral("New/Group"), {}).toBool(), true);
 
+		// a value whose name is a group now doesn't survive next to the group
+		{
+			QSettings settings(QSettings::NativeFormat, QSettings::UserScope, QCoreApplication::organizationName(),
+							   QCoreApplication::applicationName());
+			settings.setValue(QStringLiteral("Kept/Sub/Value"), QStringLiteral("z"));
+			settings.setValue(QStringLiteral("New"), QStringLiteral("stale"));
+			settings.setValue(QStringLiteral("Kept/Sub"), QStringLiteral("stale"));
+		}
+		store.flush(&second);
+		{
+			QSettings settings(QSettings::NativeFormat, QSettings::UserScope, QCoreApplication::organizationName(),
+							   QCoreApplication::applicationName());
+			QVERIFY(settings.contains(QStringLiteral("New")) == false);
+			QVERIFY(settings.contains(QStringLiteral("Kept/Sub")) == false);
+			QCOMPARE(settings.value(QStringLiteral("Kept/Sub/Value")).toString(), QStringLiteral("y"));
+		}
+		Configuration::Object reloaded;
+		store.load(&reloaded);
+		QCOMPARE(value(reloaded, QStringLiteral("Value"), QStringLiteral("Kept/Sub")), QStringLiteral("y"));
+		QCOMPARE(reloaded.value(QStringLiteral("Added"), QStringLiteral("New/Group"), {}).toBool(), true);
+
 		// an empty configuration removes everything
 		const Configuration::Object empty;
 		store.flush(&empty);
