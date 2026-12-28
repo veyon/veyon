@@ -34,10 +34,14 @@ public:
 		// failures of an address are forgotten after this long without one (after the end of its
 		// backoff); 0: kept until a successful authentication or the eviction of the address
 		int backoffDecaySeconds = 0;
-		// false: connections of an address with a successful authentication (TrustedPeerSeconds) take no
-		// token, only the cap of concurrent unauthenticated connections applies to them. For listeners
-		// whose clients all reconnect at the same moment and may share one address.
-		bool rateLimitTrustedPeers = true;
+		// Own bucket size and refill rate for the connections of a trusted peer (an address with a
+		// successful authentication, TrustedPeerSeconds); 0: as perIpBurst and perIpRefillSeconds. For
+		// listeners whose clients all reconnect at the same moment and may share one address.
+		int trustedPerIpBurst = 0;
+		int trustedPerIpRefillPerSecond = 0;
+		// cap of concurrent unauthenticated connections of one address, so that a single address cannot
+		// take all preAuthMax slots; 0: none
+		int perIpPreAuthMax = 0;
 	};
 
 	using Clock = std::function<qint64()>;
@@ -66,8 +70,7 @@ public:
 
 	// resets failures and reserves a budget for this address (TrustedPeerSeconds); for listeners
 	// whose peers have to pass a further check after authentication (access control) before their
-	// address is exempt from the backoff (and, with Config::rateLimitTrustedPeers disabled, from the
-	// rate limit)
+	// address is exempt from the backoff (and gets the bucket of Config::trustedPerIpBurst)
 	void trustPeer(const QHostAddress& address);
 
 	// frees the slot; on authentication failure doubles the backoff (base 1 s, capped by Config::backoffMaxSeconds)
@@ -91,6 +94,7 @@ private:
 		qint64 trustedUntilMs = 0;
 		qint64 blockedUntilMs = 0;
 		int failures = 0;
+		int preAuthCount = 0;
 	};
 
 	using EntryList = std::list<Entry>;
@@ -99,9 +103,11 @@ private:
 	static bool isLoopback(const QHostAddress& address);
 
 	Entry& entryFor(const QByteArray& key, qint64 now);
-	bool takeToken(Bucket& bucket, qint64 now) const;
+	bool takeToken(Bucket& bucket, qint64 now, int burst, qint64 refillMs) const;
+	int trustedBurst() const;
+	qint64 trustedRefillMs() const;
 	bool isTrusted(Entry& entry, qint64 now) const;
-	void releaseSlot();
+	void releaseSlot(const QHostAddress& address);
 	void trustPeerLocked(const QHostAddress& address);
 
 	const Config m_config;

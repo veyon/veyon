@@ -38,7 +38,9 @@ ConnectionLimiter::ConnectionLimiter(const Config& config, const Clock& nowMs, c
 			 std::max(config.perIpRefillSeconds, 1),
 			 std::max(config.backoffMaxSeconds, 0),
 			 std::max(config.backoffDecaySeconds, 0),
-			 config.rateLimitTrustedPeers},
+			 std::max(config.trustedPerIpBurst, 0),
+			 std::clamp(config.trustedPerIpRefillPerSecond, 0, 1000),
+			 std::max(config.perIpPreAuthMax, 0)},
 	m_nowMs(nowMs ? nowMs : Clock(steadyNow)),
 	m_isOnLink(isOnLink ? isOnLink : OnLinkResolver(isOnLinkOfLocalInterface))
 {
@@ -129,9 +131,15 @@ bool ConnectionLimiter::admit(const QHostAddress& address)
 	const auto now = m_nowMs();
 	auto& entry = entryFor(keyFor(address, m_isOnLink), now);
 
+	if (m_config.perIpPreAuthMax > 0 && entry.preAuthCount >= m_config.perIpPreAuthMax)
+	{
+		vDebug() << "refusing connection from" << address.toString() << "- too many pre-auth connections of this address";
+		return false;
+	}
+
 	if (isTrusted(entry, now))
 	{
-		if (m_config.rateLimitTrustedPeers && takeToken(entry.trustedBucket, now) == false)
+		if (takeToken(entry.trustedBucket, now, trustedBurst(), trustedRefillMs()) == false)
 		{
 			vDebug() << "refusing connection from" << address.toString() << "- trusted peer budget exhausted";
 			return false;
@@ -145,13 +153,14 @@ bool ConnectionLimiter::admit(const QHostAddress& address)
 			return false;
 		}
 
-		if (takeToken(entry.bucket, now) == false)
+		if (takeToken(entry.bucket, now, m_config.perIpBurst, static_cast<qint64>(m_config.perIpRefillSeconds) * 1000) == false)
 		{
 			vDebug() << "refusing connection from" << address.toString() << "- rate limit exceeded";
 			return false;
 		}
 	}
 
+	++entry.preAuthCount;
 	++m_preAuthCount;
 	return true;
 }
@@ -167,7 +176,7 @@ void ConnectionLimiter::authenticated(const QHostAddress& address, bool trustPee
 
 	QMutexLocker locker(&m_mutex);
 
-	releaseSlot();
+	releaseSlot(address);
 
 	if (trustPeer)
 	{
@@ -205,7 +214,7 @@ void ConnectionLimiter::trustPeerLocked(const QHostAddress& address)
 	{
 		// start with a full, separate bucket so that failures of other users of this address
 		// cannot have drained the budget of the authenticated peer
-		entry.trustedBucket = {m_config.perIpBurst, now};
+		entry.trustedBucket = {trustedBurst(), now};
 	}
 
 	entry.trustedUntilMs = now + static_cast<qint64>(TrustedPeerSeconds) * 1000;
@@ -224,7 +233,7 @@ void ConnectionLimiter::closed(const QHostAddress& address, bool authFailed)
 
 	QMutexLocker locker(&m_mutex);
 
-	releaseSlot();
+	releaseSlot(address);
 
 	if (authFailed == false || isLoopback(address) || m_config.backoffMaxSeconds <= 0)
 	{
@@ -361,11 +370,9 @@ ConnectionLimiter::Entry& ConnectionLimiter::entryFor(const QByteArray& key, qin
 
 
 
-bool ConnectionLimiter::takeToken(Bucket& bucket, qint64 now) const
+bool ConnectionLimiter::takeToken(Bucket& bucket, qint64 now, int burst, qint64 refillMs) const
 {
-	const qint64 refillMs = static_cast<qint64>(m_config.perIpRefillSeconds) * 1000;
-
-	if (bucket.tokens >= m_config.perIpBurst)
+	if (bucket.tokens >= burst)
 	{
 		// a full bucket does not accumulate partial refill time
 		bucket.lastRefillMs = now;
@@ -377,8 +384,8 @@ bool ConnectionLimiter::takeToken(Bucket& bucket, qint64 now) const
 
 		if (refilled > 0)
 		{
-			bucket.tokens = static_cast<int>(std::min<qint64>(m_config.perIpBurst, bucket.tokens + refilled));
-			bucket.lastRefillMs = bucket.tokens >= m_config.perIpBurst ? now : bucket.lastRefillMs + refilled * refillMs;
+			bucket.tokens = static_cast<int>(std::min<qint64>(burst, bucket.tokens + refilled));
+			bucket.lastRefillMs = bucket.tokens >= burst ? now : bucket.lastRefillMs + refilled * refillMs;
 		}
 	}
 
@@ -390,6 +397,22 @@ bool ConnectionLimiter::takeToken(Bucket& bucket, qint64 now) const
 	--bucket.tokens;
 
 	return true;
+}
+
+
+
+int ConnectionLimiter::trustedBurst() const
+{
+	return m_config.trustedPerIpBurst > 0 ? m_config.trustedPerIpBurst : m_config.perIpBurst;
+}
+
+
+
+qint64 ConnectionLimiter::trustedRefillMs() const
+{
+	return m_config.trustedPerIpRefillPerSecond > 0 ?
+		std::max<qint64>(1000 / m_config.trustedPerIpRefillPerSecond, 1) :
+		static_cast<qint64>(m_config.perIpRefillSeconds) * 1000;
 }
 
 
@@ -412,10 +435,20 @@ bool ConnectionLimiter::isTrusted(Entry& entry, qint64 now) const
 
 
 
-void ConnectionLimiter::releaseSlot()
+void ConnectionLimiter::releaseSlot(const QHostAddress& address)
 {
 	if (m_preAuthCount > 0)
 	{
 		--m_preAuthCount;
+	}
+
+	if (m_config.perIpPreAuthMax > 0 && isLoopback(address) == false)
+	{
+		// only an address that is still tracked: an evicted one starts at zero again
+		const auto it = m_index.constFind(keyFor(address, m_isOnLink));
+		if (it != m_index.constEnd() && it.value()->preAuthCount > 0)
+		{
+			--it.value()->preAuthCount;
+		}
 	}
 }

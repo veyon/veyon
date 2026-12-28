@@ -1239,37 +1239,69 @@ private Q_SLOTS:
 			DemoServer::connectionLimits(), [&now]() { return now; }, [](const QHostAddress&) { return false; });
 		const QHostAddress terminalServer(QStringLiteral("192.0.2.10"));
 
-		for (int restart = 0; restart < 4; ++restart)
+		const auto restart = [&limiter, &terminalServer](int viewerCount) {
+			int admitted = 0;
+			for (int i = 0; i < viewerCount; ++i)
+			{
+				if (limiter.admit(terminalServer))
+				{
+					limiter.authenticated(terminalServer);
+					++admitted;
+				}
+			}
+			return admitted;
+		};
+
+		// restarts in quick succession
+		QCOMPARE(restart(ViewerCount), ViewerCount);
+		for (int i = 0; i < 6; ++i)
 		{
-			for (int i = 0; i < ViewerCount; ++i)
-			{
-				QVERIFY2(limiter.admit(terminalServer), qPrintable(QStringLiteral("restart %1, viewer %2").arg(restart).arg(i)));
-			}
-			for (int i = 0; i < ViewerCount; ++i)
-			{
-				limiter.authenticated(terminalServer);
-			}
-			now += 10000;
+			now += 2000;
+			QCOMPARE(restart(ViewerCount), ViewerCount);
 		}
 
-		// the cap of unauthenticated connections still applies to such an address
+		// Someone else at this address who connects as fast as possible gets what the bucket holds,
+		// not more
+		now += 60000;
+		int churn = 0;
+		for (int i = 0; i < 10000; ++i)
+		{
+			if (limiter.admit(terminalServer))
+			{
+				limiter.closed(terminalServer, true);
+				++churn;
+			}
+		}
+		QCOMPARE(churn, DemoServer::ConnectionLimitTrustedPerIpBurst);
+		QVERIFY(limiter.admit(terminalServer) == false);
+
+		// Even from the empty bucket all viewers of a restart are back long before the first messages
+		// of the stream are discarded (10 s)
+		now += 2000;
+		QCOMPARE(restart(ViewerCount), ViewerCount);
+		now += 8000;
+		QCOMPARE(restart(DemoServer::ConnectionLimitPreAuthMax), DemoServer::ConnectionLimitPreAuthMax);
+
+		// one address never holds all slots for unauthenticated connections
+		now += 60000;
 		for (int i = 0; i < 2 * DemoServer::ConnectionLimitPreAuthMax; ++i)
 		{
 			(void)limiter.admit(terminalServer);
 		}
-		QCOMPARE(limiter.preAuthCount(), DemoServer::ConnectionLimitPreAuthMax);
+		QCOMPARE(limiter.preAuthCount(), DemoServer::ConnectionLimitPerIpPreAuthMax);
 
-		// and an address without an authenticated viewer keeps its bucket
+		// so that a viewer of another address still gets in; such an address keeps its own bucket
 		const QHostAddress other(QStringLiteral("198.51.100.1"));
-		for (int i = 0; i < DemoServer::ConnectionLimitPreAuthMax; ++i)
+		int admittedOthers = 0;
+		for (int i = 0; i < 2 * DemoServer::ConnectionLimitPerIpBurst; ++i)
 		{
-			limiter.closed(terminalServer, false);
+			if (limiter.admit(other))
+			{
+				++admittedOthers;
+			}
 		}
-		for (int i = 0; i < DemoServer::ConnectionLimitPerIpBurst; ++i)
-		{
-			QVERIFY(limiter.admit(other));
-		}
-		QVERIFY(limiter.admit(other) == false);
+		QCOMPARE(admittedOthers, DemoServer::ConnectionLimitPerIpBurst);
+		QCOMPARE(limiter.preAuthCount(), DemoServer::ConnectionLimitPreAuthMax);
 	}
 
 	// the pre-auth timeout also applies once the socket was handed over to its connection thread

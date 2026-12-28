@@ -33,13 +33,17 @@ public:
 
 	// own limits of the demo listener (05-tls.md §8): a whole class (or many viewers on one terminal
 	// server) starts at the same moment, no per-address backoff since the demo access token is the gate.
-	// All viewers reconnect whenever the stream is restarted (reconnectToVncServer()), so an address
-	// with an authenticated viewer is not rate limited at all: its viewers must be back before the
-	// first messages of the new stream are discarded.
+	// All viewers reconnect whenever the stream is restarted (reconnectToVncServer()) and must be back
+	// before the first messages of the new stream are discarded. An address with an authenticated
+	// viewer therefore gets a bucket that lets all its viewers in at once and again a few seconds
+	// later, even if it was empty. No address may hold all slots for unauthenticated connections.
 	static constexpr int ConnectionLimitPreAuthMax = 256;
 	static constexpr int ConnectionLimitPerIpBurst = 64;
 	static constexpr int ConnectionLimitPerIpRefillSeconds = 1;
 	static constexpr int ConnectionLimitBackoffMaxSeconds = 0;
+	static constexpr int ConnectionLimitTrustedPerIpBurst = 256;
+	static constexpr int ConnectionLimitTrustedPerIpRefillPerSecond = 32;
+	static constexpr int ConnectionLimitPerIpPreAuthMax = 192;
 	static constexpr int MaximumPreAuthTimeoutSeconds = 300;
 	// what Qt buffers per demo client (review F5): before authentication the RFB handshake and the
 	// token message (at most VariantArrayMessage::MaxAuthenticationMessageSize), afterwards the
@@ -56,7 +60,9 @@ public:
 	{
 		ConnectionLimiter::Config limits{ConnectionLimitPreAuthMax, ConnectionLimitPerIpBurst,
 										 ConnectionLimitPerIpRefillSeconds, ConnectionLimitBackoffMaxSeconds};
-		limits.rateLimitTrustedPeers = false;
+		limits.trustedPerIpBurst = ConnectionLimitTrustedPerIpBurst;
+		limits.trustedPerIpRefillPerSecond = ConnectionLimitTrustedPerIpRefillPerSecond;
+		limits.perIpPreAuthMax = ConnectionLimitPerIpPreAuthMax;
 		return limits;
 	}
 

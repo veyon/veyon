@@ -45,6 +45,9 @@ private Q_SLOTS:
 	void authenticationWithoutTrustKeepsBackoff();
 	void trustedPeerExpires();
 	void trustIsPerAddress();
+	void trustedPeerBucketHasOwnSizeAndRefill();
+	void perAddressPreAuthMaxLeavesSlotsForOthers();
+	void perAddressPreAuthCountSurvivesStrayReleases();
 	void demoConfigurationAdmits64ViewersFromOneAddress();
 	void configurationFactoryUsesNetworkConnectionLimitKeys();
 	void configurationDefaultsMatchSpecification();
@@ -760,6 +763,119 @@ void ConnectionLimiterTest::trustIsPerAddress()
 	QVERIFY(limiter.admit(student));
 	limiter.closed(student, true);
 	QVERIFY(limiter.admit(student) == false);
+}
+
+
+
+void ConnectionLimiterTest::trustedPeerBucketHasOwnSizeAndRefill()
+{
+	TestClock clock;
+	ConnectionLimiter::Config config{1000, 4, 10, 300};
+	config.trustedPerIpBurst = 20;
+	config.trustedPerIpRefillPerSecond = 5;
+	ConnectionLimiter limiter(config, clock.clock(), neverOnLink());
+	const QHostAddress address(QStringLiteral("192.168.1.10"));
+	const QHostAddress other(QStringLiteral("192.168.1.11"));
+
+	// the bucket of an address that never authenticated is not affected
+	for (int i = 0; i < 4; ++i)
+	{
+		QVERIFY(tryOnce(limiter, other));
+	}
+	QVERIFY(tryOnce(limiter, other) == false);
+
+	QVERIFY(limiter.admit(address));
+	limiter.authenticated(address);
+
+	for (int i = 0; i < 20; ++i)
+	{
+		QVERIFY2(tryOnce(limiter, address), qPrintable(QString::number(i)));
+	}
+	// still limited
+	QVERIFY(tryOnce(limiter, address) == false);
+
+	// five tokens per second
+	clock.nowMs += 200;
+	QVERIFY(tryOnce(limiter, address));
+	QVERIFY(tryOnce(limiter, address) == false);
+	clock.advanceSeconds(1);
+	for (int i = 0; i < 5; ++i)
+	{
+		QVERIFY(tryOnce(limiter, address));
+	}
+	QVERIFY(tryOnce(limiter, address) == false);
+
+	// never more than the bucket size
+	clock.advanceSeconds(60);
+	for (int i = 0; i < 20; ++i)
+	{
+		QVERIFY(tryOnce(limiter, address));
+	}
+	QVERIFY(tryOnce(limiter, address) == false);
+}
+
+
+
+void ConnectionLimiterTest::perAddressPreAuthMaxLeavesSlotsForOthers()
+{
+	TestClock clock;
+	ConnectionLimiter::Config config{8, 1000, 1, 0};
+	config.perIpPreAuthMax = 6;
+	ConnectionLimiter limiter(config, clock.clock(), neverOnLink());
+	const QHostAddress address(QStringLiteral("192.168.1.10"));
+	const QHostAddress other(QStringLiteral("192.168.1.11"));
+
+	// also for a trusted peer
+	QVERIFY(limiter.admit(address));
+	limiter.authenticated(address);
+
+	for (int i = 0; i < 6; ++i)
+	{
+		QVERIFY(limiter.admit(address));
+	}
+	QVERIFY(limiter.admit(address) == false);
+	QCOMPARE(limiter.preAuthCount(), 6);
+
+	// the remaining slots are for other addresses
+	QVERIFY(limiter.admit(other));
+	QVERIFY(limiter.admit(other));
+	QVERIFY(limiter.admit(other) == false);
+
+	// closed and authenticated connections free the slot of their address
+	limiter.closed(address, false);
+	limiter.authenticated(address);
+	limiter.closed(other, false);
+	limiter.closed(other, false);
+	QVERIFY(limiter.admit(address));
+	QVERIFY(limiter.admit(address));
+	QVERIFY(limiter.admit(address) == false);
+
+	// loopback is only subject to the global cap
+	const QHostAddress loopback(QHostAddress::LocalHost);
+	QVERIFY(limiter.admit(loopback));
+	QVERIFY(limiter.admit(loopback));
+	QVERIFY(limiter.admit(loopback) == false);
+	QCOMPARE(limiter.preAuthCount(), 8);
+}
+
+
+
+void ConnectionLimiterTest::perAddressPreAuthCountSurvivesStrayReleases()
+{
+	TestClock clock;
+	ConnectionLimiter::Config config{8, 1000, 1, 0};
+	config.perIpPreAuthMax = 2;
+	ConnectionLimiter limiter(config, clock.clock(), neverOnLink());
+	const QHostAddress address(QStringLiteral("192.168.1.10"));
+
+	// releases without admission neither underflow nor widen the cap
+	limiter.closed(address, false);
+	limiter.authenticated(address, false);
+	QCOMPARE(limiter.preAuthCount(), 0);
+
+	QVERIFY(limiter.admit(address));
+	QVERIFY(limiter.admit(address));
+	QVERIFY(limiter.admit(address) == false);
 }
 
 
