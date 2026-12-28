@@ -83,6 +83,43 @@ private Q_SLOTS:
 		QVERIFY(manager.listKeys().contains(QStringLiteral("imported/public")));
 	}
 
+	// a private key file is for its owner and the key group only, whatever the input file allows
+	void privateKeyFilePermissions()
+	{
+#ifdef Q_OS_UNIX
+		AuthKeysManager manager;
+		const auto privateInput = inputFile("private.pem");
+		QVERIFY(QFile::setPermissions(privateInput, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::WriteGroup | QFile::ReadOther));
+		QVERIFY2(manager.importKey(QStringLiteral("permissions"), QStringLiteral("private"), privateInput),
+				 qPrintable(manager.resultMessage()));
+		QVERIFY2(manager.createKeyPair(QStringLiteral("permissions-created")), qPrintable(manager.resultMessage()));
+
+		static constexpr auto NotAllowed = QFile::WriteGroup | QFile::ExeGroup | QFile::ReadOther | QFile::WriteOther |
+			QFile::ExeOther;
+		for (const auto& name : {QStringLiteral("permissions"), QStringLiteral("permissions-created")})
+		{
+			const auto permissions = QFile::permissions(VeyonCore::paths().privateKeyPath(name));
+			QVERIFY(permissions.testFlag(QFile::ReadOwner));
+			QVERIFY2((permissions & NotAllowed) == QFile::Permissions{}, qPrintable(name));
+		}
+#else
+		QSKIP("file modes on Unix only");
+#endif
+	}
+
+	// an input file that is no key leaves nothing behind
+	void invalidPrivateKeyIsNotImported()
+	{
+		AuthKeysManager manager;
+		QTemporaryFile input;
+		QVERIFY(input.open());
+		input.write(QByteArray(Veyon::Crypto::LegacyRsaPrivateKey::MaximumPemSize + 1, 'x'));
+		input.close();
+
+		QCOMPARE(manager.importKey(QStringLiteral("invalid"), QStringLiteral("private"), input.fileName()), false);
+		QVERIFY(QFileInfo::exists(VeyonCore::paths().privateKeyPath(QStringLiteral("invalid"))) == false);
+	}
+
 	void publicKeyExtractedAsByVeyon411()
 	{
 		AuthKeysManager manager;

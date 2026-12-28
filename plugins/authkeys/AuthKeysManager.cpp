@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QScopeGuard>
 
 #include "AuthKeysManager.h"
 #include "CommandLineIO.h"
@@ -34,9 +35,22 @@ static bool writeKeyFile(const QString& fileName, const char* data, qsizetype si
 static bool writePrivateKeyData(const QString& fileName, const char* data, qsizetype size)
 {
 	QFile file(fileName);
-	return VeyonCore::platform().filesystemFunctions().openFileSafely(
-			   &file, QFile::WriteOnly | QFile::NewOnly | QFile::Unbuffered, QFile::ReadOwner | QFile::WriteOwner) &&
-		file.write(data, size) == size;
+	if (VeyonCore::platform().filesystemFunctions().openFileSafely(
+			&file, QFile::WriteOnly | QFile::NewOnly | QFile::Unbuffered, QFile::ReadOwner | QFile::WriteOwner) == false)
+	{
+		return false;
+	}
+
+	if (file.write(data, size) != size)
+	{
+		// no incomplete key file, which would also be in the way of the next attempt (the file was
+		// created here)
+		file.close();
+		QFile::remove(fileName);
+		return false;
+	}
+
+	return true;
 }
 
 
@@ -181,10 +195,20 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 	}
 
 	QString keyFileName;
+	// the private key as it is checked and written (read once); cleared when done
+	QByteArray privateKeyData;
+	const auto clearPrivateKeyData = qScopeGuard([&privateKeyData]() { privateKeyData.fill(0); });
 
 	if (type == m_keyTypePrivate)
 	{
-		if (LegacyRsaPrivateKey::fromPemFile(inputFile).has_value() == false)
+		QFile input(inputFile);
+		if (input.open(QFile::ReadOnly | QFile::Unbuffered))
+		{
+			privateKeyData = input.read(LegacyRsaPrivateKey::MaximumPemSize + 1);
+		}
+
+		if (privateKeyData.size() > LegacyRsaPrivateKey::MaximumPemSize ||
+			LegacyRsaPrivateKey::fromPem(privateKeyData).has_value() == false)
 		{
 			m_resultMessage = tr("File \"%1\" does not contain a valid private key!").arg(inputFile);
 			return false;
@@ -224,13 +248,7 @@ bool AuthKeysManager::importKey(const QString& name, const QString& type, const 
 	if (type == m_keyTypePrivate)
 	{
 		// not QFile::copy(), which creates the file with the permissions of the input file
-		QFile input(inputFile);
-		if (input.open(QFile::ReadOnly | QFile::Unbuffered))
-		{
-			auto data = input.read(LegacyRsaPrivateKey::MaximumPemSize);
-			written = input.atEnd() && writePrivateKeyData(keyFileName, data.constData(), data.size());
-			data.fill(0);
-		}
+		written = writePrivateKeyData(keyFileName, privateKeyData.constData(), privateKeyData.size());
 	}
 	else
 	{
