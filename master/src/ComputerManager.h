@@ -45,6 +45,12 @@ public:
 	void updateSessionInfo(const ComputerController::Pointer& controlInterface) const;
 	void clearOverlayModelData(const ComputerController::Pointer& controlInterface) const;
 
+	// tests: how often the whole directory object model has been searched for this computer
+	int directorySearches() const
+	{
+		return m_directorySearches;
+	}
+
 Q_SIGNALS:
 	void computerSelectionReset();
 	void computerSelectionChanged();
@@ -67,6 +73,9 @@ private:
 	void updateLocationFilterList();
 	void updateCurrentLocation();
 	void scheduleCurrentLocationUpdate();
+	void checkInsertedObjects(const QModelIndex& parent, int first, int last);
+	void queryCurrentLocation();
+	bool isLocalComputer(const QModelIndex& index) const;
 	void setCurrentLocation(const QString& location);
 	void selectComputersAtCurrentLocation();
 
@@ -95,7 +104,8 @@ private:
 	CheckableItemProxyModel* m_computerTreeModel;
 	DirectoryFilterProxyModel* m_directoryFilterProxyModel;
 
-	static constexpr int LocationUpdateInterval = 250;
+	// host names and addresses the directory service is asked for to load the own location first
+	static constexpr int MaximumCurrentLocationQueries = 4;
 
 	QStringList m_currentLocations;
 	QStringList m_locationFilterList;
@@ -103,6 +113,12 @@ private:
 	bool m_locationDetectionFailureReported = false;
 	bool m_selectingComputersAtCurrentLocation = false;
 	bool m_computerSelectionModified = false;
+	// name of the location in which the computer has been found among newly inserted objects
+	QString m_detectedLocation;
+	// the directory object model has to be searched completely (only once unless it is reset)
+	bool m_directorySearchRequired = true;
+	bool m_currentLocationQueried = false;
+	int m_directorySearches = 0;
 	QTimer m_locationUpdateTimer;
 
 	QStringList m_localHostNames;

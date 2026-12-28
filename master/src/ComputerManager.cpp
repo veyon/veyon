@@ -270,12 +270,28 @@ void ComputerManager::initLocations()
 	}
 
 	m_locationUpdateTimer.setSingleShot(true);
-	m_locationUpdateTimer.setInterval(LocationUpdateInterval);
+	m_locationUpdateTimer.setInterval(0);
 	connect(&m_locationUpdateTimer, &QTimer::timeout, this, &ComputerManager::updateCurrentLocation);
 
-	// the computer may appear in the directory later
-	connect(directoryObjectModel(), &QAbstractItemModel::rowsInserted, this, &ComputerManager::scheduleCurrentLocationUpdate);
-	connect(directoryObjectModel(), &QAbstractItemModel::modelReset, this, &ComputerManager::scheduleCurrentLocationUpdate);
+	// the computer may appear in the directory later: only the new objects are looked at
+	connect(directoryObjectModel(), &QAbstractItemModel::rowsInserted, this, &ComputerManager::checkInsertedObjects);
+	connect(directoryObjectModel(), &QAbstractItemModel::modelReset, this, [this]() {
+		m_directorySearchRequired = true;
+		scheduleCurrentLocationUpdate();
+	});
+
+	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(m_objectDirectory);
+	if (remoteDirectory)
+	{
+		// whether the computer is unknown can be told when the directory is ready and all its locations
+		// have been loaded
+		connect(remoteDirectory, &RemoteObjectDirectory::statusChanged, this, &ComputerManager::scheduleCurrentLocationUpdate);
+		connect(remoteDirectory, &RemoteObjectDirectory::fetchFinished, this, &ComputerManager::scheduleCurrentLocationUpdate);
+
+		// locations the user opens or selects are not loaded behind all others
+		connect(m_directoryFilterProxyModel, &DirectoryFilterProxyModel::fetchRequested,
+				remoteDirectory, &RemoteObjectDirectory::prioritizeFetch);
+	}
 
 	updateCurrentLocation();
 }
@@ -292,12 +308,112 @@ void ComputerManager::scheduleCurrentLocationUpdate()
 
 
 
+void ComputerManager::checkInsertedObjects(const QModelIndex& parent, int first, int last)
+{
+	if (m_locationDetection == LocationDetection::Succeeded || m_detectedLocation.isEmpty() == false ||
+		parent.isValid() == false)
+	{
+		return;
+	}
+
+	const auto model = directoryObjectModel();
+	for (auto row = first; row <= last; ++row)
+	{
+		if (isLocalComputer(model->index(row, 0, parent)))
+		{
+			// applied when all objects of the location have been inserted
+			m_detectedLocation = model->data(parent, DirectoryObjectModel::NameRole).toString();
+			scheduleCurrentLocationUpdate();
+			return;
+		}
+	}
+}
+
+
+
+void ComputerManager::queryCurrentLocation()
+{
+	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(m_objectDirectory);
+	if (remoteDirectory == nullptr || m_currentLocationQueried ||
+		(VeyonCore::config().showCurrentLocationOnly() == false && VeyonCore::config().autoSelectCurrentLocation() == false))
+	{
+		return;
+	}
+
+	m_currentLocationQueried = true;
+
+	// where the directory can tell the location of this computer, the computers of this location are
+	// requested before those of all other locations; the location itself is still taken from the model
+	auto hosts = m_localHostNames;
+	for (const auto& address : std::as_const(m_localHostAddresses))
+	{
+		hosts.append(address.toString()); // clazy:exclude=reserve-candidates
+	}
+
+	const QPointer<RemoteObjectDirectory> directory(remoteDirectory);
+	for (const auto& host : hosts.mid(0, MaximumCurrentLocationQueries))
+	{
+		remoteDirectory->queryObjectsAsync(DirectoryObject::Type::Host, DirectoryObject::Attribute::HostAddress, host,
+										   [directory](const std::optional<DirectoryObjectList>& computers) {
+			if (directory.isNull() || computers.has_value() == false || computers->size() != 1)
+			{
+				return;
+			}
+
+			directory->queryParentsAsync(computers->constFirst(), [directory](const std::optional<DirectoryObjectList>& locations) {
+				if (directory && locations.has_value())
+				{
+					for (const auto& location : *locations)
+					{
+						directory->prioritizeFetch(location.uid());
+					}
+				}
+			});
+		});
+	}
+}
+
+
+
 void ComputerManager::updateCurrentLocation()
 {
 	if (m_locationDetection == LocationDetection::Succeeded)
 	{
 		return;
 	}
+
+	if (m_detectedLocation.isEmpty() == false)
+	{
+		setCurrentLocation(m_detectedLocation);
+		return;
+	}
+
+	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(m_objectDirectory);
+	if (remoteDirectory)
+	{
+		// neither the busy label nor the error label of a directory which is not available means that
+		// the computer is unknown; a change of the status gets here again
+		if (remoteDirectory->status() != RemoteObjectDirectory::Status::Ready)
+		{
+			return;
+		}
+
+		queryCurrentLocation();
+
+		// and so does every answer to a request for the objects of a location
+		if (remoteDirectory->hasPendingFetches())
+		{
+			return;
+		}
+	}
+
+	if (m_locationDetection == LocationDetection::Failed && m_directorySearchRequired == false)
+	{
+		return;
+	}
+
+	m_directorySearchRequired = false;
+	++m_directorySearches;
 
 	auto directoryComplete = true;
 	const auto locationIndex = findLocationOfComputer(m_localHostNames, m_localHostAddresses, {}, &directoryComplete);
@@ -307,24 +423,12 @@ void ComputerManager::updateCurrentLocation()
 		return;
 	}
 
-	const auto remoteDirectory = qobject_cast<RemoteObjectDirectory*>(m_objectDirectory);
-	if (remoteDirectory == nullptr)
+	// all other directories provide their objects when asked for them
+	if (remoteDirectory && directoryComplete == false)
 	{
-		// all other directories provide their objects when asked for them
-		directoryComplete = true;
-	}
-	else if (remoteDirectory->status() != RemoteObjectDirectory::Status::Ready)
-	{
-		// neither the busy label nor the error label of a directory which is not available means
-		// that the computer is unknown
-		directoryComplete = false;
-	}
-
-	if (directoryComplete == false)
-	{
-		// objects being marked as populated are not announced by the model
+		// the objects requested by the search are still to come
 		m_locationDetection = LocationDetection::Pending;
-		m_locationUpdateTimer.start();
+		m_directorySearchRequired = true;
 		return;
 	}
 
@@ -523,20 +627,30 @@ QModelIndex ComputerManager::findLocationOfComputer(const QStringList& hostNames
 				return locationIndex;
 			}
 		}
-		else if (objectType == DirectoryObject::Type::Host && parent.isValid())
+		else if (objectType == DirectoryObject::Type::Host && parent.isValid() && isLocalComputer(entryIndex))
 		{
-			QString currentHost = model->data(entryIndex, DirectoryObjectModel::HostAddressRole).toString().toLower();
-			QHostAddress currentHostAddress;
-
-			if (hostNames.contains(currentHost) ||
-				(currentHostAddress.setAddress(currentHost) && hostAddresses.contains(currentHostAddress)))
-			{
-				return parent;
-			}
+			return parent;
 		}
 	}
 
 	return {};
+}
+
+
+
+bool ComputerManager::isLocalComputer(const QModelIndex& index) const
+{
+	const auto model = index.model();
+	if (DirectoryObject::Type(model->data(index, DirectoryObjectModel::TypeRole).toInt()) != DirectoryObject::Type::Host)
+	{
+		return false;
+	}
+
+	const auto host = model->data(index, DirectoryObjectModel::HostAddressRole).toString().toLower();
+	QHostAddress hostAddress;
+
+	return m_localHostNames.contains(host) ||
+		(hostAddress.setAddress(host) && m_localHostAddresses.contains(hostAddress));
 }
 
 

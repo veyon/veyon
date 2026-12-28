@@ -57,6 +57,18 @@ void DirectoryFilterProxyModel::setComputersExcluded(bool enabled)
 
 
 
+void DirectoryFilterProxyModel::fetchMore(const QModelIndex& parent)
+{
+	QSortFilterProxyModel::fetchMore(parent);
+
+	if (parent.isValid())
+	{
+		Q_EMIT fetchRequested(data(parent, DirectoryObjectModel::UidRole).toUuid());
+	}
+}
+
+
+
 bool DirectoryFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
 {
 	const auto index = sourceModel()->index(sourceRow, 0, sourceParent);

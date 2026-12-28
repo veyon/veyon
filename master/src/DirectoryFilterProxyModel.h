@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QSortFilterProxyModel>
+#include <QUuid>
 
 class DirectoryFilterProxyModel : public QSortFilterProxyModel
 {
@@ -15,6 +16,12 @@ public:
 	void setComputerExcludeFilter(const QStringList& computerExcludeList);
 	void setEmptyGroupsExcluded(bool enabled);
 	void setComputersExcluded(bool enabled);
+
+	void fetchMore(const QModelIndex& parent) override;
+
+Q_SIGNALS:
+	// the objects of a container have been asked for by a view or by another model (not by this filter)
+	void fetchRequested(const QUuid& objectUid);
 
 protected:
 	bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
