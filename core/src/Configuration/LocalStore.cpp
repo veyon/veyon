@@ -13,6 +13,10 @@
 
 #include <algorithm>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 
 namespace Configuration {
 
@@ -155,6 +159,36 @@ static void collectSettingsKeys(const Object::DataMap& dataMap, const QString& p
 
 
 
+#ifdef Q_OS_WIN
+// deletes the value of the key without touching the registry key of the same path (a group); the
+// location is the one of createSettingsObject()
+static void removeRegistryValue(Store::Scope scope, const QString& key)
+{
+	const auto separator = key.lastIndexOf(QLatin1Char('/'));
+	auto path = QStringLiteral("Software\\%1\\%2").arg(QCoreApplication::organizationName(), QCoreApplication::applicationName());
+	if (separator > 0)
+	{
+		path += QLatin1Char('\\') + key.left(separator).replace(QLatin1Char('/'), QLatin1Char('\\'));
+	}
+	const auto valueName = key.mid(separator + 1);
+
+	HKEY handle = nullptr;
+	auto result = RegOpenKeyExW(scope == Store::Scope::System ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER,
+								reinterpret_cast<const wchar_t*>(path.utf16()), 0, KEY_SET_VALUE | KEY_WOW64_64KEY, &handle);
+	if (result == ERROR_SUCCESS)
+	{
+		result = RegDeleteValueW(handle, reinterpret_cast<const wchar_t*>(valueName.utf16()));
+		RegCloseKey(handle);
+	}
+	if (result != ERROR_SUCCESS && result != ERROR_FILE_NOT_FOUND)
+	{
+		vWarning() << "could not remove the obsolete configuration value" << key << "- error" << result;
+	}
+}
+#endif
+
+
+
 void LocalStore::flush(const Object* obj)
 {
 	auto s = createSettingsObject();
@@ -179,14 +213,19 @@ void LocalStore::flush(const Object* obj)
 						   [&prefix](const QString& savedKey) { return savedKey.startsWith(prefix, KeyCaseSensitivity); });
 	};
 
-	// QSettings::remove() also removes everything below the key: an obsolete value whose name is a
-	// group now goes before the group is written (left behind, it would replace the group at the
-	// next load)
+	// An obsolete value whose name is a group now would replace the group at the next load.
+	// QSettings::remove() also removes everything below the key, so it goes before the group is
+	// written. In the registry, which is changed at once, a group that exists next to the value
+	// already must not be missing even for a moment: only the value is deleted there.
 	for (const auto& previousKey : previousKeys)
 	{
 		if (isObsolete(previousKey) && isGroupNow(previousKey))
 		{
+#ifdef Q_OS_WIN
+			removeRegistryValue(scope(), previousKey);
+#else
 			s->remove(previousKey);
+#endif
 		}
 	}
 
