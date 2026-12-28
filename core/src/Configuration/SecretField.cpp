@@ -288,10 +288,12 @@ void PendingSecrets::set(const QString& secretKey, Veyon::Crypto::SecureBuffer&&
 
 
 
-void PendingSecrets::show(const QList<SecretField*>& fields) const
+void PendingSecrets::show(const QList<SecretField*>& fields)
 {
 	for (auto field : fields)
 	{
+		connect(field, &SecretField::pendingChangeChanged, this, &PendingSecrets::followField, Qt::UniqueConnection);
+
 		const auto secret = m_secrets.find(field->secretKey());
 		if (secret == m_secrets.end() || field->pendingChange() != SecretField::PendingChange::None)
 		{
@@ -310,26 +312,45 @@ void PendingSecrets::show(const QList<SecretField*>& fields) const
 
 
 
-bool PendingSecrets::apply(const QList<SecretField*>& fields)
+void PendingSecrets::followField()
 {
-	// a field with a pending change has the value to store, also if the user changed it again
-	for (auto field : fields)
+	const auto field = qobject_cast<SecretField*>(sender());
+	const auto secret = field ? m_secrets.find(field->secretKey()) : m_secrets.end();
+	if (secret == m_secrets.end())
 	{
-		if (field->pendingChange() != SecretField::PendingChange::None)
-		{
-			m_secrets.erase(field->secretKey());
-		}
+		return;
 	}
 
+	switch (field->pendingChange())
+	{
+	case SecretField::PendingChange::Store: secret->second = field->m_pendingSecret.clone(); break;
+	case SecretField::PendingChange::Remove: secret->second = {}; break;
+	// written by the field
+	case SecretField::PendingChange::None: m_secrets.erase(secret); break;
+	}
+}
+
+
+
+bool PendingSecrets::apply(const QList<SecretField*>& fields)
+{
+	// a field with a pending change has the value to store (the one held here, see followField());
+	// a secret is given up here once it has been written
 	for (auto field : fields)
 	{
+		const auto fieldHasChange = field->pendingChange() != SecretField::PendingChange::None;
+		const auto secretKey = field->secretKey();
 		if (field->applyPendingChange() == false)
 		{
 			return false;
 		}
+		if (fieldHasChange)
+		{
+			m_secrets.erase(secretKey);
+		}
 	}
 
-	// secrets without a field, or with one that was created after show()
+	// secrets without a field, or with one that was created since show()
 	while (m_secrets.empty() == false)
 	{
 		const auto secret = m_secrets.begin();

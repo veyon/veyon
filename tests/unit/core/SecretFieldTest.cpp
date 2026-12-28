@@ -324,8 +324,32 @@ private Q_SLOTS:
 		QCOMPARE(field->pendingChange(), SecretField::PendingChange::Store);
 		field->setPendingSecret(SecureBuffer::fromByteArray("entered by the user"));
 		pendingSecrets.show({field.get()});
+		// also if the field is replaced by a new one before the configuration is applied
+		field = std::make_unique<SecretField>();
+		Configuration::UiMapping::initWidgetFromProperty(*m_property, field.get());
+		pendingSecrets.show({field.get()});
+		QCOMPARE(field->pendingChange(), SecretField::PendingChange::Store);
+		// a failed write of the field keeps the secret here
+		m_secrets.m_failWrites = true;
+		QVERIFY(pendingSecrets.apply({field.get()}) == false);
+		QVERIFY(pendingSecrets.contains(SecretKey));
+		m_secrets.m_failWrites = false;
+		field = std::make_unique<SecretField>();
+		Configuration::UiMapping::initWidgetFromProperty(*m_property, field.get());
 		QVERIFY(pendingSecrets.apply({field.get()}));
 		QCOMPARE(storedValue(), QByteArray("entered by the user"));
+		QVERIFY(pendingSecrets.contains(SecretKey) == false);
+
+		// the same for a secret the user removes in the field
+		pendingSecrets.set(SecretKey, SecureBuffer::fromByteArray("third file"));
+		pendingSecrets.show({field.get()});
+		field->setPendingRemoval();
+		field = std::make_unique<SecretField>();
+		Configuration::UiMapping::initWidgetFromProperty(*m_property, field.get());
+		pendingSecrets.show({field.get()});
+		QCOMPARE(field->pendingChange(), SecretField::PendingChange::Remove);
+		QVERIFY(pendingSecrets.apply({field.get()}));
+		QVERIFY(m_secrets.m_secrets.find(SecretKey) == m_secrets.m_secrets.end());
 
 		// an empty password removes the secret; a failed write keeps it pending
 		pendingSecrets.set(SecretKey, SecureBuffer{});
