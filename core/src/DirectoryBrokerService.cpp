@@ -255,8 +255,7 @@ private:
 			// forwarded requests get a shorter execution budget, as they delay the session servers'
 			// own requests (access control) queued behind them
 			const DirectoryBrokerCurrentRequestScope currentRequest(
-				job.cancelled.get(), DirectoryBrokerMessage::isForwarded(job.request) ? QDeadlineTimer(m_forwardedExecutionBudget)
-																					 : QDeadlineTimer(QDeadlineTimer::Forever));
+				job.cancelled.get(), DirectoryBrokerMessage::isForwarded(job.request) ? QDeadlineTimer(m_forwardedExecutionBudget) : QDeadlineTimer(QDeadlineTimer::Forever));
 			const auto result = execute(job);
 			m_resultHandler(job.jobId, result);
 		}

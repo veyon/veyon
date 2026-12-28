@@ -1538,10 +1538,8 @@ bool PkiAuthorityPlugin::confirmOnTerminal(const QString& question)
 
 QString PkiAuthorityPlugin::keyTheftAlarmText(const PkiState::KeyTheftAlarm& alarm, DateTimeFormat format)
 {
-	const auto names = alarm.names.isEmpty() ? tr("an unknown computer")
-											 : TlsPinCollector::printable(alarm.names.join(QStringLiteral(", ")));
-	const auto source = alarm.sourceAddress.isEmpty() ? tr("unknown address")
-													  : TlsPinCollector::printable(alarm.sourceAddress);
+	const auto names = alarm.names.isEmpty() ? tr("an unknown computer") : TlsPinCollector::printable(alarm.names.join(QStringLiteral(", ")));
+	const auto source = alarm.sourceAddress.isEmpty() ? tr("unknown address") : TlsPinCollector::printable(alarm.sourceAddress);
 	auto text = tr("Possible key theft: a certificate renewal for %1 was attempted with the key of the replaced "
 				   "certificate %2 (from %3, first %4, last %5, at least %n attempt(s)). Someone else probably has "
 				   "a copy of the key of this computer, unless the computer lost the answer of a renewal.",

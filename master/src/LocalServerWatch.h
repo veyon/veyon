@@ -5,10 +5,10 @@
 
 #include <QTimer>
 
-#include <functional>
-
 #include "VncConnection.h"
 #include "pki/TlsError.h"
+
+#include <functional>
 
 // Decides when the master warns that the Veyon Server of this computer can't be used: only if the
 // connection still fails after a grace period, since the server may start a few seconds after the

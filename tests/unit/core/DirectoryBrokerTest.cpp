@@ -1121,9 +1121,7 @@ private Q_SLOTS:
 
 		directory->nestedEventLoop = true;
 		directory->gatedValue = QStringLiteral("own1");
-		directory->delayByValue = {{QStringLiteral("own1"), 0}, {QStringLiteral("forwarded"), 100}, {QStringLiteral("own2"), 100},
-								   {QStringLiteral("timeout"), 8000}, {QStringLiteral("next1"), 0},
-								   {QStringLiteral("budget"), 8000}, {QStringLiteral("next2"), 0}};
+		directory->delayByValue = {{QStringLiteral("own1"), 0}, {QStringLiteral("forwarded"), 100}, {QStringLiteral("own2"), 100}, {QStringLiteral("timeout"), 8000}, {QStringLiteral("next1"), 0}, {QStringLiteral("budget"), 8000}, {QStringLiteral("next2"), 0}};
 
 		QHash<QString, Reply> replies;
 		const auto request = [&service, &replies](const QString& value, bool forwarded) {

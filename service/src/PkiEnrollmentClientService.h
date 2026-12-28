@@ -6,10 +6,10 @@
 #include <QThread>
 #include <QTimer>
 
-#include <optional>
-
 #include "PkiLocalAuthority.h"
 #include "pki/PkiEnrollmentClient.h"
+
+#include <optional>
 
 // Enrollment client of veyon-service (06-pki.md §10, WP11e): runs PkiEnrollmentClient in a thread of
 // its own (the main thread of the service runs the platform's session management), at least once a

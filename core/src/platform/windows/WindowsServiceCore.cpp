@@ -327,9 +327,9 @@ void WindowsServiceCore::manageServersForAllSessions()
 	const auto anyServerRunning = [&serverProcesses](bool startingUpOnly) {
 		return std::any_of(serverProcesses.cbegin(), serverProcesses.cend(),
 						   [startingUpOnly](const VeyonServerProcess* serverProcess) {
-							   return serverProcess->isRunning() &&
-									  (startingUpOnly == false || serverProcess->uptime() < MinimumServerUptimeTime);
-						   });
+			return serverProcess->isRunning() &&
+				(startingUpOnly == false || serverProcess->uptime() < MinimumServerUptimeTime);
+		});
 	};
 
 	for (auto serverProcess : std::as_const(serverProcesses))

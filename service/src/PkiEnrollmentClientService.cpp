@@ -97,12 +97,11 @@ void PkiEnrollmentClientWorker::checkInstalledCertificate(const VeyonConfigurati
 {
 	// the certificate file is public; key, validity and fingerprint tell a replaced certificate
 	const auto installed = TlsHostCredentials::status(configuration, QDateTime::currentDateTimeUtc(), false);
-	const auto identity = installed.kind == TlsHostCredentials::CertificateKind::CaIssued
-							  ? QStringLiteral("%1 %2 %3")
-									.arg(installed.spkiFingerprint)
-									.arg(installed.notBefore.toSecsSinceEpoch())
-									.arg(installed.notAfter.toSecsSinceEpoch())
-							  : QString{};
+	const auto identity = installed.kind == TlsHostCredentials::CertificateKind::CaIssued ? QStringLiteral("%1 %2 %3")
+																								.arg(installed.spkiFingerprint)
+																								.arg(installed.notBefore.toSecsSinceEpoch())
+																								.arg(installed.notAfter.toSecsSinceEpoch()) :
+																							QString{};
 
 	// servers compare it with the certificate in use themselves: a further notification for a
 	// server that switched already (or after an enrollment of this service) does nothing

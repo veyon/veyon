@@ -407,7 +407,7 @@ private Q_SLOTS:
 		VERIFY2_ENGLISH(std::any_of(questionLines.cbegin(), questionLines.cend(), [&](const QString& line) {
 			return line.startsWith(serverLine) && line.contains(QStringLiteral("less secure"));
 		}),
-				 qPrintable(question));
+						qPrintable(question));
 		VERIFY2_ENGLISH(questionLines.contains(clientLine), qPrintable(question));
 		QVERIFY(question.contains(QStringLiteral("Bundle CA")));
 		// refused: nothing changed

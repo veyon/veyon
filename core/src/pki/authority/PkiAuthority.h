@@ -74,14 +74,17 @@ public:
 	static constexpr qint64 MaximumEnrollmentWindowSeconds = 30LL * 24 * 60 * 60;
 
 	enum class IssueKind {
-		New,	 // no valid issued or revoked certificate for any of the names yet (a revoked host
-				 // comes back only through Replace)
-		Replace, // approved replacement: earlier certificates of the names are revoked (06-pki.md §8)
-		Renew,	 // renewal with proof of the current key (checked by the caller, 06-pki.md §9):
-				 // the renewed serial must still be the current certificate of its names
-		Local,	 // the CA host's own host certificate (06-pki.md §11.1): supersedes earlier local
-				 // certificates of the names; refused while another host has a valid certificate
-				 // for one of them
+		// no valid issued or revoked certificate for any of the names yet (a revoked host comes back
+		// only through Replace)
+		New,
+		// approved replacement: earlier certificates of the names are revoked (06-pki.md §8)
+		Replace,
+		// renewal with proof of the current key (checked by the caller, 06-pki.md §9): the renewed
+		// serial must still be the current certificate of its names
+		Renew,
+		// the CA host's own host certificate (06-pki.md §11.1): supersedes earlier local certificates
+		// of the names; refused while another host has a valid certificate for one of them
+		Local,
 	};
 
 	struct CaParameters

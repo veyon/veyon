@@ -353,8 +353,8 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::revokeAndResetKeyTheftHos
 	{
 		const auto host = TlsPeerVerifier::normalizedHost(alarmName);
 		if (host.isEmpty() || inLog([&host](const PkiIssueLogEntry& entry) {
-				return entry.dnsNames.contains(host) || entry.ipAddresses.contains(host);
-			}) == false)
+			return entry.dnsNames.contains(host) || entry.ipAddresses.contains(host);
+		}) == false)
 		{
 			continue;
 		}
@@ -468,8 +468,8 @@ PkiAuthorityOperations::Result PkiAuthorityOperations::revoke(const QString& ser
 	}
 	else if (const auto alarms = m_authority.keyTheftAlarms();
 			 alarms.has_value() && std::any_of(alarms->cbegin(), alarms->cend(), [&serial](const PkiState::KeyTheftAlarm& alarm) {
-				 return alarm.serial == serial || alarm.currentSerial == serial;
-			 }))
+		return alarm.serial == serial || alarm.currentSerial == serial;
+	}))
 	{
 		// the superseded or the current serial of a key-theft alarm that the issue log lacks
 		// (compacted, restored without issue log): into TLS/RevokedSerials (06-pki.md §9)

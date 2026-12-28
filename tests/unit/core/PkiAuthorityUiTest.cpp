@@ -610,8 +610,7 @@ private Q_SLOTS:
 												QHostAddress(QStringLiteral("10.0.0.97"))));
 		tab.updateState();
 		QCOMPARE(shownAlarms().size(), 1);
-		VERIFY_ENGLISH(shownAlarms().constFirst()->findChild<QLabel*>(QStringLiteral("keyTheftAlarmLabel"))->text().contains(
-			QStringLiteral("revoke its certificates")));
+		VERIFY_ENGLISH(shownAlarms().constFirst()->findChild<QLabel*>(QStringLiteral("keyTheftAlarmLabel"))->text().contains(QStringLiteral("revoke its certificates")));
 	}
 
 	// 09-ui.md §2.3: "Restore CA from backup" on a computer without CA

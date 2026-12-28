@@ -20,8 +20,8 @@
 #include <QVBoxLayout>
 
 #include "CertificateAuthorityTab.h"
-#include "IssuedCertificatesTab.h"
 #include "Configuration/UiMapping.h"
+#include "IssuedCertificatesTab.h"
 #include "PkiAuthorityPlugin.h"
 #include "PkiAuthorityUi.h"
 #include "VeyonConfiguration.h"

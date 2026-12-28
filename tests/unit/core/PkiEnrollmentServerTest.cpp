@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <atomic>
-
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -21,6 +19,8 @@
 #include "PkiRequestStore.h"
 #include "pki/PkiEnrollmentClient.h"
 #include "pki/PkiEnrollmentHttpClient.h"
+
+#include <atomic>
 
 using Veyon::Crypto::Certificate;
 using Veyon::Crypto::CertificateRequest;

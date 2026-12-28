@@ -12,12 +12,6 @@
 #include <QSslServer>
 #endif
 
-#include <openssl/err.h>
-#include <openssl/pem.h>
-#include <openssl/x509.h>
-
-#include <memory>
-
 #include "HostAddress.h"
 #include "Logger.h"
 #include "Paths.h"
@@ -26,6 +20,11 @@
 #include "WebApiController.h"
 #include "WebApiHttpServer.h"
 #include "WebApiLogRedaction.h"
+
+#include <memory>
+#include <openssl/err.h>
+#include <openssl/pem.h>
+#include <openssl/x509.h>
 
 using WebApiLogRedaction::redactedHeaders;
 using WebApiLogRedaction::redactedRequestData;

@@ -146,7 +146,7 @@ void PinCollectTargets::bindNetworkRangeEntry(const NetworkRangeHosts& hosts, Tl
 	if (name.isEmpty() || isAddress(name))
 	{
 		offerUnchecked(tr("no name for this address, the pin applies only if Veyon Master connects "
-					   "to the address"));
+						  "to the address"));
 		return;
 	}
 

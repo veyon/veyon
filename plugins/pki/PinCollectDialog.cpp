@@ -227,8 +227,8 @@ void PinCollectDialog::scan()
 				QMetaObject::invokeMethod(
 					this,
 					[this, generation, entry, fromNetworkRange, reverseName]() {
-						addResult(generation, entry, fromNetworkRange, reverseName);
-					},
+					addResult(generation, entry, fromNetworkRange, reverseName);
+				},
 					Qt::QueuedConnection);
 			}
 		});

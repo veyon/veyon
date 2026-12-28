@@ -109,8 +109,7 @@ TlsPinCollector::Entry TlsPinCollector::probe(const QString& host, int port, int
 		{
 			return tr("cancelled");
 		}
-		return socket.error() == QAbstractSocket::UnknownSocketError ? tr("Socket operation timed out")
-																	  : socket.errorString();
+		return socket.error() == QAbstractSocket::UnknownSocketError ? tr("Socket operation timed out") : socket.errorString();
 	};
 
 	socket.connectToHost(VncClientTransport::isLocalHostName(host) ? QHostAddress(QHostAddress::LocalHost).toString() : host,

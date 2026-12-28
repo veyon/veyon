@@ -12,8 +12,8 @@
 
 #include "Configuration/Object.h"
 #include "Configuration/Property.h"
-#include "SecretField.h"
 #include "Configuration/SecretPropertyRegistry.h"
+#include "SecretField.h"
 #include "SecretStore.h"
 
 namespace Configuration {

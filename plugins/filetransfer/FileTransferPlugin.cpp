@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2018-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <algorithm>
-
 #include <QApplication>
 #include <QDesktopServices>
 #include <QEventLoop>
@@ -30,6 +28,8 @@
 #include "platform/CoreFunctions.h"
 #include "platform/FilesystemFunctions.h"
 #include "platform/Platform.h"
+
+#include <algorithm>
 
 
 // Resolve a path relative to the active user's home directory.
@@ -63,7 +63,7 @@ static void waitForUserInformationInCli(const ComputerControllerList& computerCo
 		return std::any_of(computerControllers.cbegin(), computerControllers.cend(),
 						   [](const ComputerController::Pointer& computerController) {
 			return computerController->state() == ComputerController::State::Connected &&
-				   computerController->userLoginName().isEmpty();
+				computerController->userLoginName().isEmpty();
 		});
 	};
 
