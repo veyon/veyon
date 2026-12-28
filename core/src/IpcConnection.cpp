@@ -195,7 +195,7 @@ void IpcConnection::checkTimeout()
 void IpcConnection::checkTimeoutAfterWait()
 {
 	// this thread was reading all the time: a peer which sent nothing gets no credit
-	m_timeoutCheckTimer.restart();
+	m_timeoutCheckTimer.start();
 
 	processOutputs(m_channel.checkTimeout());
 }
