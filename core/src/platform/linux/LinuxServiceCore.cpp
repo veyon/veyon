@@ -255,8 +255,16 @@ static bool isValidDBusSessionBusAddress(const QString& address, uint expectedUi
 // written to by the signal handler, read by the event loop of LinuxServiceCore::run()
 static std::array<int, 2> terminationSignalPipe{-1, -1};
 
+// set by LinuxServiceCore::run(): a forked child has the handler until it executes its program
+static pid_t terminationSignalProcessId = -1;
+
 static void handleTerminationSignal(int)
 {
+	if (getpid() != terminationSignalProcessId)
+	{
+		_exit(128 + SIGTERM);
+	}
+
 	const auto savedErrno = errno;
 	const char byte = 0;
 	(void)!::write(terminationSignalPipe[1], &byte, sizeof(byte));
@@ -331,6 +339,8 @@ void LinuxServiceCore::run()
 
 	if (terminationSignalPipe[0] >= 0)
 	{
+		terminationSignalProcessId = getpid();
+
 		struct sigaction action{};
 		action.sa_handler = handleTerminationSignal;
 		action.sa_flags = SA_RESTART;
