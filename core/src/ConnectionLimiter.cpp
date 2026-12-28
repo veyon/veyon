@@ -160,7 +160,11 @@ bool ConnectionLimiter::admit(const QHostAddress& address)
 		}
 	}
 
-	++entry.preAuthCount;
+	if (m_config.perIpPreAuthMax > 0)
+	{
+		// released under the same condition
+		++entry.preAuthCount;
+	}
 	++m_preAuthCount;
 	return true;
 }
