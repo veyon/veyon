@@ -272,7 +272,8 @@ public:
 	// for an issue log with entries from the future, written while the clock of the CA host was
 	// ahead (e.g. one renewal served with a wrong date): the admin declares the current clock right,
 	// and these entries no longer count as a clock rollback (PkiState::clockAcceptedIssueTime). An
-	// entry issued later than them counts again. Nothing changes if the clock is not rolled back.
+	// entry issued later than them counts again, and so does a clock earlier than the time of the
+	// acceptance (PkiState::clockAcceptedAt). Nothing changes if the clock is not rolled back.
 	[[nodiscard]] bool acceptClock();
 	// 06-pki.md §3/§5: window open and no clock rollback; an expired window is persisted as 0;
 	// std::nullopt if the state can't be locked, read or written (no statement about the window)

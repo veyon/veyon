@@ -2096,8 +2096,19 @@ private Q_SLOTS:
 
 		// nothing to accept
 		const auto state = *pki.state();
+		QCOMPARE(state.clockAcceptedAt, realTime.toSecsSinceEpoch());
 		QVERIFY(pki.acceptClock());
 		QCOMPARE(*pki.state(), state);
+
+		// the check stays alive while the accepted entry is in the future: a clock set back behind
+		// the acceptance (e.g. to revive an expired window) is a rollback
+		m_now = realTime.addSecs(-PkiAuthority::ClockRollbackToleranceSeconds - 1);
+		QVERIFY(pki.isClockRolledBack());
+		QVERIFY(pki.isEnrollmentWindowOpen() == false);
+		m_now = realTime.addSecs(-PkiAuthority::ClockRollbackToleranceSeconds);
+		QVERIFY(pki.isClockRolledBack() == false);
+		m_now = realTime;
+		QVERIFY(pki.isEnrollmentWindowOpen());
 
 		// a later issuance from the future counts again
 		m_now = realTime.addDays(80);

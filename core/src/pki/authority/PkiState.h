@@ -15,6 +15,7 @@
 // a re-applied configuration export or GPO can't roll it back (T-PKI-17):
 //   {"policy":"Auto|Approve|Closed","openUntil":<Unix s>,"tokenGeneration":<int>,
 //    "caBackupVerifiedAt":<Unix s>,"issueLogIncompleteSince":<Unix s>,"clockAcceptedIssueTime":<Unix s>,
+//    "clockAcceptedAt":<Unix s>,
 //    "keyTheftAlarms":[{"names":[…],"serial":"…","currentSerial":"…","sourceAddress":"…",
 //                       "time":<Unix s>,"lastTime":<Unix s>,"count":<int>}, …]}
 // Missing members take their defaults; members of other types or out of range make the state
@@ -67,6 +68,9 @@ struct PkiState
 	// than the current time: an admin declared the clock right after the CA host had issued with a
 	// clock that was ahead (PkiAuthority::acceptClock()), 0 = never
 	qint64 clockAcceptedIssueTime = 0;
+	// when the clock was accepted (by that clock): a later time earlier than this is a clock rollback
+	// again, also while the accepted entries are still in the future, 0 = never
+	qint64 clockAcceptedAt = 0;
 	// unacknowledged alarms, oldest first; a further attempt with the key of an alarm updates it, a
 	// new alarm beyond MaximumKeyTheftAlarms drops the oldest one
 	QList<KeyTheftAlarm> keyTheftAlarms;
@@ -92,7 +96,8 @@ struct PkiState
 		return policy == other.policy && openUntil == other.openUntil && tokenGeneration == other.tokenGeneration &&
 			caBackupVerifiedAt == other.caBackupVerifiedAt &&
 			issueLogIncompleteSince == other.issueLogIncompleteSince &&
-			clockAcceptedIssueTime == other.clockAcceptedIssueTime && keyTheftAlarms == other.keyTheftAlarms;
+			clockAcceptedIssueTime == other.clockAcceptedIssueTime && clockAcceptedAt == other.clockAcceptedAt &&
+			keyTheftAlarms == other.keyTheftAlarms;
 	}
 
 	bool operator!=(const PkiState& other) const

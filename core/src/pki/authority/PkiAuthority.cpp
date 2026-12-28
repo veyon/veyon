@@ -1049,7 +1049,10 @@ bool PkiAuthority::closeEnrollmentWindow()
 bool PkiAuthority::isClockRolledBack(const PkiIssueLog& log, const PkiState& state, qint64 currentSeconds)
 {
 	const auto newestIssueTime = log.newestIssueTime();
-	return currentSeconds < newestIssueTime - ClockRollbackToleranceSeconds && newestIssueTime > state.clockAcceptedIssueTime;
+	// accepted entries from the future don't switch the check off until their time has come: the
+	// clock must not go back behind the time it was accepted at either
+	return (currentSeconds < newestIssueTime - ClockRollbackToleranceSeconds && newestIssueTime > state.clockAcceptedIssueTime) ||
+		(state.clockAcceptedAt > 0 && currentSeconds < state.clockAcceptedAt - ClockRollbackToleranceSeconds);
 }
 
 
@@ -1091,6 +1094,7 @@ bool PkiAuthority::acceptClock()
 	}
 
 	state->clockAcceptedIssueTime = log->newestIssueTime();
+	state->clockAcceptedAt = currentSeconds;
 	if (writeState(*state) == false)
 	{
 		return false;
