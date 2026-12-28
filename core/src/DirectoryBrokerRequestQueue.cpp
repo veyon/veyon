@@ -196,8 +196,13 @@ void DirectoryBrokerRequestQueue::finish(const EntryPointer& entry, const Reply&
 	// requests of other users of the connection count against the limits of the server as well
 	if (reply.errorCode() == Error::RateLimited && entry->retryDeadline.remainingTime() > RateLimitRetryDelay)
 	{
-		// it has had its turn already
-		m_queue.push_front(entry);
+		// it has had its turn already, but must not hold up requests of higher priorities
+		auto position = m_queue.begin();
+		while (position != m_queue.end() && (*position)->priority > entry->priority)
+		{
+			++position;
+		}
+		m_queue.insert(position, entry);
 		m_sendNotBefore = m_clock.elapsed() + RateLimitRetryDelay;
 	}
 	else
