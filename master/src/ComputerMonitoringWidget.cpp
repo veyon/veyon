@@ -183,7 +183,8 @@ void ComputerMonitoringWidget::runFeatureFromMenu(const Feature& feature)
 		return;
 	}
 
-	// never fall back to all computers, and leave out those removed from the list meanwhile
+	// never fall back to all computers, and leave out those removed from the list meanwhile; after the
+	// list has been reloaded the same computers are represented by other objects
 	const auto& allComputerControllers = master()->computerControllerListModel().computerControllers();
 	ComputerControllerList computerControllers;
 	computerControllers.reserve(m_featureMenuComputerControllers.size());
@@ -192,6 +193,16 @@ void ComputerMonitoringWidget::runFeatureFromMenu(const Feature& feature)
 		if (allComputerControllers.contains(controlInterface))
 		{
 			computerControllers.append(controlInterface);
+			continue;
+		}
+
+		for (const auto& currentControlInterface : allComputerControllers)
+		{
+			if (currentControlInterface->computer() == controlInterface->computer())
+			{
+				computerControllers.append(currentControlInterface);
+				break;
+			}
 		}
 	}
 
