@@ -207,6 +207,8 @@ ${If} $0 != 0
 ${EndIf}
 # programs of the installed version which are still running keep their files open
 StrCpy $R9 0
+# also the service itself if it could not be stopped: it must not keep running with its files removed
+!insertmacro TerminateProgram "veyon-service.exe"
 !insertmacro TerminateProgram "veyon-server.exe"
 !insertmacro TerminateProgram "veyon-worker.exe"
 !insertmacro TerminateProgram "veyon-master.exe"
