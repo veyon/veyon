@@ -8,6 +8,8 @@
 #include "SecureBuffer.h"
 #include "VeyonCore.h"
 
+#include <map>
+
 class QLabel;
 class QPushButton;
 
@@ -111,6 +113,39 @@ private:
 	QLabel* m_stateLabel;
 	QPushButton* m_changeButton;
 	QPushButton* m_removeButton;
+};
+
+
+
+// Secrets an editor holds until the configuration is applied without having entered them in a
+// SecretField (configurator: the passwords of a loaded settings file), by secret key; an empty
+// secret stands for "no secret" (to be removed). The secret fields only show them: fields are created
+// and destroyed with their pages (e.g. when another VNC server plugin is selected), so the secrets
+// stay here, and apply() writes every one that no field has a pending change for.
+class VEYON_CORE_EXPORT PendingSecrets
+{
+public:
+	void set(const QString& secretKey, Veyon::Crypto::SecureBuffer&& secret);
+	void clear()
+	{
+		m_secrets.clear();
+	}
+	bool contains(const QString& secretKey) const
+	{
+		return m_secrets.find(secretKey) != m_secrets.end();
+	}
+
+	// sets the pending change of every field that has none and whose secret is held here; to be
+	// called again whenever fields have been created
+	void show(const QList<SecretField*>& fields) const;
+
+	// applies the pending changes of the fields and writes the secrets held here; a secret whose
+	// field has a pending change (shown by show(), or changed by the user since) is left to the
+	// field. False if a secret could not be written: the secrets not written yet stay pending.
+	[[nodiscard]] bool apply(const QList<SecretField*>& fields);
+
+private:
+	std::map<QString, Veyon::Crypto::SecureBuffer> m_secrets;
 };
 
 }

@@ -279,4 +279,77 @@ void SecretField::notifyConfigurationChanged()
 	}
 }
 
+
+
+void PendingSecrets::set(const QString& secretKey, Veyon::Crypto::SecureBuffer&& secret)
+{
+	m_secrets.insert_or_assign(secretKey, std::move(secret));
+}
+
+
+
+void PendingSecrets::show(const QList<SecretField*>& fields) const
+{
+	for (auto field : fields)
+	{
+		const auto secret = m_secrets.find(field->secretKey());
+		if (secret == m_secrets.end() || field->pendingChange() != SecretField::PendingChange::None)
+		{
+			continue;
+		}
+		if (secret->second.isEmpty())
+		{
+			field->setPendingRemoval();
+		}
+		else
+		{
+			field->setPendingSecret(secret->second.clone());
+		}
+	}
+}
+
+
+
+bool PendingSecrets::apply(const QList<SecretField*>& fields)
+{
+	// a field with a pending change has the value to store, also if the user changed it again
+	for (auto field : fields)
+	{
+		if (field->pendingChange() != SecretField::PendingChange::None)
+		{
+			m_secrets.erase(field->secretKey());
+		}
+	}
+
+	for (auto field : fields)
+	{
+		if (field->applyPendingChange() == false)
+		{
+			return false;
+		}
+	}
+
+	// secrets without a field, or with one that was created after show()
+	while (m_secrets.empty() == false)
+	{
+		const auto secret = m_secrets.begin();
+		const auto stored = secret->second.isEmpty() ? SecretStore::remove(secret->first) : SecretStore::write(secret->first, secret->second);
+		if (stored == false)
+		{
+			vCritical() << "failed to store secret" << secret->first;
+			return false;
+		}
+		for (auto field : fields)
+		{
+			if (field->secretKey() == secret->first)
+			{
+				field->reset();
+			}
+		}
+		m_secrets.erase(secret);
+	}
+
+	return true;
+}
+
 }

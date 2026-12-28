@@ -14,6 +14,7 @@
 #include "VeyonCore.h"
 
 #include <map>
+#include <memory>
 
 using Configuration::SecretField;
 using Configuration::SecretReference;
@@ -286,6 +287,62 @@ private Q_SLOTS:
 		QCOMPARE(field.pendingChange(), SecretField::PendingChange::None);
 		QVERIFY(field.applyPendingChange());
 		QVERIFY(m_secrets.m_secrets.empty());
+	}
+
+	// passwords of a loaded settings file held by the configurator: a field created after they were
+	// shown (e.g. the page of a plugin selected again) neither loses nor hides them
+	void pendingSecretsAndRecreatedField()
+	{
+		const auto otherKey = QStringLiteral("secretfieldtest/withoutField");
+		m_secrets.m_secrets[SecretKey] = SecureBuffer::fromByteArray("stored secret");
+
+		Configuration::PendingSecrets pendingSecrets;
+		pendingSecrets.set(SecretKey, SecureBuffer::fromByteArray("secret of the file"));
+		pendingSecrets.set(otherKey, SecureBuffer::fromByteArray("other secret"));
+
+		auto field = std::make_unique<SecretField>();
+		Configuration::UiMapping::initWidgetFromProperty(*m_property, field.get());
+		pendingSecrets.show({field.get()});
+		QCOMPARE(field->pendingChange(), SecretField::PendingChange::Store);
+
+		// the field is replaced by a new one
+		field = std::make_unique<SecretField>();
+		Configuration::UiMapping::initWidgetFromProperty(*m_property, field.get());
+		QCOMPARE(field->pendingChange(), SecretField::PendingChange::None);
+		QCOMPARE(storedValue(), QByteArray("stored secret"));
+
+		// applied without showing them again: written nevertheless, also the one without field
+		QVERIFY(pendingSecrets.apply({field.get()}));
+		QCOMPARE(storedValue(), QByteArray("secret of the file"));
+		QCOMPARE(m_secrets.m_secrets.at(otherKey).toUnprotectedByteArray(), QByteArray("other secret"));
+		QCOMPARE(field->state(), SecretField::State::StoredSecurely);
+		QVERIFY(pendingSecrets.contains(SecretKey) == false);
+
+		// shown again by the new field; a value the user enters afterwards wins
+		pendingSecrets.set(SecretKey, SecureBuffer::fromByteArray("second file"));
+		pendingSecrets.show({field.get()});
+		QCOMPARE(field->pendingChange(), SecretField::PendingChange::Store);
+		field->setPendingSecret(SecureBuffer::fromByteArray("entered by the user"));
+		pendingSecrets.show({field.get()});
+		QVERIFY(pendingSecrets.apply({field.get()}));
+		QCOMPARE(storedValue(), QByteArray("entered by the user"));
+
+		// an empty password removes the secret; a failed write keeps it pending
+		pendingSecrets.set(SecretKey, SecureBuffer{});
+		pendingSecrets.set(otherKey, SecureBuffer::fromByteArray("third secret"));
+		m_secrets.m_failWrites = true;
+		QVERIFY(pendingSecrets.apply({}) == false);
+		QVERIFY(pendingSecrets.contains(otherKey));
+		m_secrets.m_failWrites = false;
+		QVERIFY(pendingSecrets.apply({}));
+		QVERIFY(m_secrets.m_secrets.find(SecretKey) == m_secrets.m_secrets.end());
+		QCOMPARE(m_secrets.m_secrets.at(otherKey).toUnprotectedByteArray(), QByteArray("third secret"));
+
+		// dropped by a reset of the configurator
+		pendingSecrets.set(SecretKey, SecureBuffer::fromByteArray("dropped"));
+		pendingSecrets.clear();
+		QVERIFY(pendingSecrets.apply({field.get()}));
+		QVERIFY(m_secrets.m_secrets.find(SecretKey) == m_secrets.m_secrets.end());
 	}
 
 	// the password of a loaded settings file (configurator): pending in the field of its secret key,

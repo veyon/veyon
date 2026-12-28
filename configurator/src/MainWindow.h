@@ -6,9 +6,7 @@
 #include <QMainWindow>
 
 #include "Configuration/Object.h"
-#include "SecureBuffer.h"
-
-#include <map>
+#include "Configuration/SecretField.h"
 
 class QAbstractButton;
 class ConfigurationPage;
@@ -64,12 +62,9 @@ private:
 	static Configuration::Object::DataMap storedConfiguration();
 	Configuration::Object::DataMap m_storedConfiguration;
 
-	// passwords of a loaded settings file, by secret key (an empty one: no secret): written to the
-	// SecretStore when the configuration is applied, by their secret field if a page has one
-	// (showPendingSecrets()), otherwise by apply(); dropped by reset()
-	std::map<QString, Veyon::Crypto::SecureBuffer> m_pendingSecrets;
-	void showPendingSecrets();
-	bool applyPendingSecrets();
+	// passwords of a loaded settings file: shown by the secret fields and written to the SecretStore
+	// when the configuration is applied; dropped by reset()
+	Configuration::PendingSecrets m_pendingSecrets;
 
 	Ui::MainWindow* ui;
 	bool m_configChanged;

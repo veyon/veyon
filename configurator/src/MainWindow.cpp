@@ -64,6 +64,10 @@ MainWindow::MainWindow(QWidget* parent) :
 	{
 		page->connectWidgetsToProperties();
 		connect(page, &ConfigurationPage::widgetsChanged, this, &MainWindow::updateView);
+		// secret fields created anew (e.g. of another VNC server plugin) show the pending secrets of
+		// a loaded file as well
+		connect(page, &ConfigurationPage::widgetsChanged, this,
+				[this]() { m_pendingSecrets.show(findChildren<Configuration::SecretField*>()); });
 	}
 
 	connect(ui->buttonBox, &QDialogButtonBox::clicked, this, &MainWindow::resetOrApply);
@@ -153,19 +157,7 @@ void MainWindow::apply()
 
 	// changed or removed secrets are written now (09-ui.md §6.1); a failure keeps the configuration
 	// unsaved so that the user can retry
-	const auto secretFields = findChildren<Configuration::SecretField*>();
-	for (auto secretField : secretFields)
-	{
-		if (secretField->applyPendingChange() == false)
-		{
-			QMessageBox::critical(this, tr("Veyon Configurator"),
-								  tr("Could not save a secret in the secure secret storage. Secrets changed "
-									 "before it may already have been saved, the configuration was not saved. "
-									 "Please check the log file for details."));
-			return;
-		}
-	}
-	if (applyPendingSecrets() == false)
+	if (m_pendingSecrets.apply(findChildren<Configuration::SecretField*>()) == false)
 	{
 		QMessageBox::critical(this, tr("Veyon Configurator"),
 							  tr("Could not save a secret in the secure secret storage. Secrets changed "
@@ -209,58 +201,6 @@ void MainWindow::apply()
 	{
 		showError(configurationManager);
 	}
-}
-
-
-
-void MainWindow::showPendingSecrets()
-{
-	const auto secretFields = findChildren<Configuration::SecretField*>();
-	for (auto secretField : secretFields)
-	{
-		const auto pendingSecret = m_pendingSecrets.find(secretField->secretKey());
-		if (pendingSecret == m_pendingSecrets.end())
-		{
-			continue;
-		}
-		if (pendingSecret->second.isEmpty())
-		{
-			secretField->setPendingRemoval();
-		}
-		else
-		{
-			secretField->setPendingSecret(pendingSecret->second.clone());
-		}
-	}
-}
-
-
-
-bool MainWindow::applyPendingSecrets()
-{
-	// the secret fields have applied theirs (also if the user changed or removed them again since)
-	QStringList fieldKeys;
-	const auto secretFields = findChildren<Configuration::SecretField*>();
-	for (auto secretField : secretFields)
-	{
-		fieldKeys.append(secretField->secretKey());
-	}
-
-	for (auto it = m_pendingSecrets.begin(); it != m_pendingSecrets.end(); it = m_pendingSecrets.erase(it))
-	{
-		if (fieldKeys.contains(it->first))
-		{
-			continue;
-		}
-		const auto stored = it->second.isEmpty() ? SecretStore::remove(it->first) : SecretStore::write(it->first, it->second);
-		if (stored == false)
-		{
-			vCritical() << "failed to store secret" << it->first;
-			return false;
-		}
-	}
-
-	return true;
 }
 
 
@@ -383,13 +323,13 @@ void MainWindow::loadSettingsFromFile()
 
 			for (auto& secret : *secrets)
 			{
-				m_pendingSecrets.insert_or_assign(secret.secretKey, std::move(secret.secret));
+				m_pendingSecrets.set(secret.secretKey, std::move(secret.secret));
 			}
 		}
 
 		VeyonCore::config() += importedConfiguration;
 		reset(true);
-		showPendingSecrets();
+		m_pendingSecrets.show(findChildren<Configuration::SecretField*>());
 		configurationChanged(); // give user a chance to apply possible changes
 	}
 }
