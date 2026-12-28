@@ -24,13 +24,56 @@ DirectoryBrokerRequestQueue::DirectoryBrokerRequestQueue(DirectoryBrokerPendingR
 
 
 
-void DirectoryBrokerRequestQueue::enqueue(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler)
+void DirectoryBrokerRequestQueue::enqueue(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler,
+										  Priority priority)
 {
-	m_queue.push_back(std::make_shared<Entry>(Entry{command, arguments, handler,
-													QDeadlineTimer(DirectoryBrokerLimits::RequestTimeout)}));
+	const auto entry = std::make_shared<Entry>(Entry{command, arguments, handler,
+													 QDeadlineTimer(DirectoryBrokerLimits::RequestTimeout)});
+	entry->priority = priority;
+	insert(entry);
 
 	// never call the handler before returning
 	m_timer.start(0);
+}
+
+
+
+void DirectoryBrokerRequestQueue::raisePriority(const QString& command, const QVariantMap& arguments, Priority priority)
+{
+	std::deque<EntryPointer> entries;
+
+	for (auto it = m_queue.begin(); it != m_queue.end();)
+	{
+		if ((*it)->priority < priority && (*it)->command == command && (*it)->arguments == arguments)
+		{
+			entries.push_back(*it);
+			it = m_queue.erase(it);
+		}
+		else
+		{
+			++it;
+		}
+	}
+
+	for (const auto& entry : entries)
+	{
+		entry->priority = priority;
+		insert(entry);
+	}
+}
+
+
+
+void DirectoryBrokerRequestQueue::insert(const EntryPointer& entry)
+{
+	// behind the waiting requests of the same and of higher priorities
+	auto position = m_queue.begin();
+	while (position != m_queue.end() && (*position)->priority >= entry->priority)
+	{
+		++position;
+	}
+
+	m_queue.insert(position, entry);
 }
 
 
@@ -153,6 +196,7 @@ void DirectoryBrokerRequestQueue::finish(const EntryPointer& entry, const Reply&
 	// requests of other users of the connection count against the limits of the server as well
 	if (reply.errorCode() == Error::RateLimited && entry->retryDeadline.remainingTime() > RateLimitRetryDelay)
 	{
+		// it has had its turn already
 		m_queue.push_front(entry);
 		m_sendNotBefore = m_clock.elapsed() + RateLimitRetryDelay;
 	}

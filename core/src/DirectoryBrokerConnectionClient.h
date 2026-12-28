@@ -35,6 +35,9 @@ public:
 
 	Reply request(const QString& command, const QVariantMap& arguments) override;
 	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler) override;
+	void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler,
+					  Priority priority) override;
+	void raisePriority(const QString& command, const QVariantMap& arguments, Priority priority) override;
 
 private:
 	static constexpr int RateLimitRetryDelay = 100;

@@ -47,9 +47,10 @@ std::optional<QVariantList> DirectoryBrokerClient::requestList(const QString& co
 
 
 
-void DirectoryBrokerClient::requestListAsync(const QString& command, const QVariantMap& arguments, const ListHandler& handler)
+void DirectoryBrokerClient::requestListAsync(const QString& command, const QVariantMap& arguments, const ListHandler& handler,
+											 Priority priority)
 {
-	requestNextPage(command, arguments, {}, handler);
+	requestNextPage(command, arguments, {}, handler, priority);
 }
 
 
@@ -166,9 +167,9 @@ std::shared_ptr<DirectoryBrokerClient> DirectoryBrokerClient::configuredClient()
 
 
 void DirectoryBrokerClient::requestNextPage(const QString& command, const QVariantMap& arguments, const QVariantList& items,
-											const ListHandler& handler)
+											const ListHandler& handler, Priority priority)
 {
-	requestAsync(command, arguments, [this, command, arguments, items, handler](const Reply& reply) {
+	requestAsync(command, arguments, [this, command, arguments, items, handler, priority](const Reply& reply) {
 		auto allItems = items;
 		QString nextCursor;
 		if (appendPage(reply, DirectoryBrokerMessage::listKey(command), allItems, nextCursor) == false)
@@ -185,8 +186,8 @@ void DirectoryBrokerClient::requestNextPage(const QString& command, const QVaria
 
 		auto nextArguments = arguments;
 		nextArguments[Key::Cursor] = nextCursor;
-		requestNextPage(command, nextArguments, allItems, handler);
-	});
+		requestNextPage(command, nextArguments, allItems, handler, priority);
+	}, priority);
 }
 
 

@@ -134,6 +134,21 @@ DirectoryBrokerClient::Reply DirectoryBrokerConnectionClient::request(const QStr
 
 void DirectoryBrokerConnectionClient::requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler)
 {
+	requestAsync(command, arguments, handler, Priority::Normal);
+}
+
+
+
+void DirectoryBrokerConnectionClient::raisePriority(const QString& command, const QVariantMap& arguments, Priority priority)
+{
+	m_requestQueue->raisePriority(command, arguments, priority);
+}
+
+
+
+void DirectoryBrokerConnectionClient::requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler,
+												   Priority priority)
+{
 	if (m_isLocalHost == false)
 	{
 		QMetaObject::invokeMethod(this, [handler]() {
@@ -142,7 +157,7 @@ void DirectoryBrokerConnectionClient::requestAsync(const QString& command, const
 		return;
 	}
 
-	m_requestQueue->enqueue(command, arguments, handler);
+	m_requestQueue->enqueue(command, arguments, handler, priority);
 
 	start();
 }

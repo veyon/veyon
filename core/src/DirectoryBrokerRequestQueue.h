@@ -8,6 +8,7 @@
 #include <QObject>
 #include <QTimer>
 
+#include "DirectoryBrokerClient.h"
 #include "DirectoryBrokerLimits.h"
 #include "DirectoryBrokerPendingRequests.h"
 
@@ -33,6 +34,9 @@ public:
 	using ReplyHandler = std::function<void(const Reply&)>;
 	using SendFunction = std::function<void(const DirectoryBrokerMessage::Request&)>;
 
+	// requests of a higher priority are sent before all waiting requests of a lower one
+	using Priority = DirectoryBrokerClient::Priority;
+
 	enum class TransportState {
 		Connecting,
 		Ready,
@@ -48,7 +52,11 @@ public:
 	DirectoryBrokerRequestQueue(DirectoryBrokerPendingRequests& pendingRequests, const SendFunction& sendFunction,
 								const QString& timeoutMessage, QObject* parent = nullptr);
 
-	void enqueue(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler);
+	void enqueue(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler,
+				 Priority priority = Priority::Normal);
+
+	// moves waiting requests with this command and these arguments in front of those of a lower priority
+	void raisePriority(const QString& command, const QVariantMap& arguments, Priority priority);
 
 	// errorMessage: why requests cannot be sent (Connecting, Failed)
 	void setTransportState(TransportState state, const QString& errorMessage = {});
@@ -76,9 +84,11 @@ private:
 		// for sending the request again after it has been rejected as rate-limited
 		QDeadlineTimer retryDeadline{QDeadlineTimer::Forever};
 		bool sent = false;
+		Priority priority = Priority::Normal;
 	};
 	using EntryPointer = std::shared_ptr<Entry>;
 
+	void insert(const EntryPointer& entry);
 	void processQueue();
 	void send(const EntryPointer& entry);
 	void finish(const EntryPointer& entry, const Reply& reply);

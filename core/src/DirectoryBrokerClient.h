@@ -28,6 +28,13 @@ public:
 		Broker,
 	};
 
+	// order of asynchronous requests where they have to wait for their turn
+	enum class Priority {
+		Low,
+		Normal,
+		High,
+	};
+
 	virtual ~DirectoryBrokerClient() = default;
 
 	// synchronous request with the broker's request timeout
@@ -37,9 +44,28 @@ public:
 	// called exactly once in that thread, never before this function has returned
 	virtual void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler) = 0;
 
+	// clients which send their requests one after the other send those of a higher priority first; all
+	// others ignore the priority
+	virtual void requestAsync(const QString& command, const QVariantMap& arguments, const ReplyHandler& handler,
+							  Priority priority)
+	{
+		Q_UNUSED(priority)
+		requestAsync(command, arguments, handler);
+	}
+
+	// lets a request which is still waiting for its turn (identified by command and arguments) overtake
+	// the requests of lower priorities
+	virtual void raisePriority(const QString& command, const QVariantMap& arguments, Priority priority)
+	{
+		Q_UNUSED(command)
+		Q_UNUSED(arguments)
+		Q_UNUSED(priority)
+	}
+
 	// all pages of a list result (Objects or Groups), following NextCursor
 	std::optional<QVariantList> requestList(const QString& command, const QVariantMap& arguments, Reply* lastReply = nullptr);
-	void requestListAsync(const QString& command, const QVariantMap& arguments, const ListHandler& handler);
+	void requestListAsync(const QString& command, const QVariantMap& arguments, const ListHandler& handler,
+						  Priority priority = Priority::Normal);
 
 	// where a directory or user-groups backend is run in this process (04 §2)
 	static Placement placement(VeyonCore::Component component, VeyonCore::DirectoryBrokerMode mode,
@@ -57,7 +83,7 @@ public:
 
 private:
 	void requestNextPage(const QString& command, const QVariantMap& arguments, const QVariantList& items,
-						 const ListHandler& handler);
+						 const ListHandler& handler, Priority priority);
 
 	static bool appendPage(const Reply& reply, QLatin1String listKey, QVariantList& items, QString& nextCursor);
 };
