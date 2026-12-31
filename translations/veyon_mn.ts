@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="mn_MN" sourcelanguage="en_GB">
+<TS version="2.1" language="mn" sourcelanguage="en_GB">
 <context>
-    <name>AboutDialog</name>
-    <message>
-        <source>About Veyon</source>
-        <translation>Veyon-ы тухай</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>Тухай</translation>
-    </message>
-    <message>
-        <source>Version:</source>
-        <translation>Хувилбар:</translation>
-    </message>
-    <message>
-        <source>Website:</source>
-        <translation>Вебсайт:</translation>
-    </message>
-    <message>
-        <source>Support Veyon project with a donation</source>
-        <translation>Veyon төслийг хандиваар дэмжих</translation>
-    </message>
-    <message>
-        <source>Contributors</source>
-        <translation>Хамтран оролцогчид</translation>
-    </message>
-    <message>
-        <source>Translation</source>
-        <translation>Орчуулга</translation>
-    </message>
-    <message>
-        <source>Current language not translated yet (or native English).
+┆    <name>AboutDialog</name>
+┆    <message>
+┆┆        <source>About Veyon</source>
+┆┆        <translation>Veyon-ы тухай</translation>
+┆    </message>
+┆    <message>
+┆┆        <source>About</source>
+┆┆        <translation>Тухай</translation>
+┆    </message>
+┆    <message>
+┆┆        <source>Version:</source>
+┆┆        <translation>Хувилбар:</translation>
+┆    </message>
+┆    <message>
+┆┆        <source>Website:</source>
+┆┆        <translation>Вебсайт:</translation>
+┆    </message>
+┆    <message>
+┆┆        <source>Support Veyon project with a donation</source>
+┆┆        <translation>Veyon төслийг хандиваар дэмжих</translation>
+┆    </message>
+┆    <message>
+┆┆        <source>Contributors</source>
+┆┆        <translation>Хамтран оролцогчид</translation>
+┆    </message>
+┆    <message>
+┆┆        <source>Translation</source>
+┆┆        <translation>Орчуулга</translation>
+┆    </message>
+┆    <message>
+┆┆        <source>Current language not translated yet (or native English).
 
 If you&apos;re interested in translating Veyon into your local or another language or want to improve an existing translation, please contact a Veyon developer!</source>
         <translation>Монгол хэл рүү орчуулсан Б. Нямгарав
