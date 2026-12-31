@@ -1,9 +1,11 @@
-<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="mn">
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="mn_MN" sourcelanguage="en_GB">
 <context>
     <name>AboutDialog</name>
     <message>
         <source>About Veyon</source>
-        <translation type="unfinished"/>
+        <translation>Veyon-ы тухай</translation>
     </message>
     <message>
         <source>About</source>
@@ -11,19 +13,19 @@
     </message>
     <message>
         <source>Version:</source>
-        <translation type="unfinished"/>
+        <translation>Хувилбар:</translation>
     </message>
     <message>
         <source>Website:</source>
-        <translation type="unfinished"/>
+        <translation>Вебсайт:</translation>
     </message>
     <message>
         <source>Support Veyon project with a donation</source>
-        <translation type="unfinished"/>
+        <translation>Veyon төслийг хандиваар дэмжих</translation>
     </message>
     <message>
         <source>Contributors</source>
-        <translation type="unfinished"/>
+        <translation>Хамтран оролцогчид</translation>
     </message>
     <message>
         <source>Translation</source>
@@ -33,7 +35,10 @@
         <source>Current language not translated yet (or native English).
 
 If you&apos;re interested in translating Veyon into your local or another language or want to improve an existing translation, please contact a Veyon developer!</source>
-        <translation type="unfinished"/>
+        <translation>Монгол хэл рүү орчуулсан Б. Нямгарав
+garawaa@gmail.com.
+
+Хэрвээ та Veyon-ыг өөрийн эсвэл өөр хэл рүү орчуулах сонирхолтой бол эсвэл одоо байгаа орчуулгыг сайжруулахыг хүсэж байвал, Veyon хөгжүүлэгчтэй холбоо барина уу!</translation>
     </message>
     <message>
         <source>License</source>
@@ -41,18 +46,18 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>About Veyon %1</source>
-        <translation type="unfinished"/>
+        <translation>Veyon %1-ийн тухай</translation>
     </message>
 </context>
 <context>
     <name>AccessControlPage</name>
     <message>
         <source>Computer access control</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн хандалтын хяналт</translation>
     </message>
     <message>
         <source>Restrict access to members of specific user groups</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхой хэрэглэгчийн бүлгийн гишүүдэд нэвтрэх эрхийг хязгаарлах</translation>
     </message>
     <message>
         <source>Test</source>
@@ -60,89 +65,89 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>Process access control rules</source>
-        <translation type="unfinished"/>
+        <translation>Процессын хандалтын хяналтын дүрэм</translation>
     </message>
     <message>
         <source>Grant access to every authenticated user (default)</source>
-        <translation type="unfinished"/>
+        <translation>Баталгаажсан бүх хэрэглэгчид нэвтрэх эрх олгох (анхдагч)</translation>
     </message>
     <message>
         <source>User groups authorized for computer access</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерт нэвтрэх эрхтэй хэрэглэгчийн бүлгүүд</translation>
     </message>
     <message>
         <source>Please add the groups whose members should be authorized to access computers in your Veyon network.</source>
-        <translation type="unfinished"/>
+        <translation>Таны Veyon сүлжээнд компьютер рүү нэвтрэх эрх олгох ёстой гишүүдтэй бүлгүүдийг нэмнэ үү.</translation>
     </message>
     <message>
         <source>Authorized user groups</source>
-        <translation type="unfinished"/>
+        <translation>Зөвшөөрөгдсөн хэрэглэгчийн бүлгүүд</translation>
     </message>
     <message>
         <source>All groups</source>
-        <translation>Бүх групп</translation>
+        <translation>Бүх бүлгүүд</translation>
     </message>
     <message>
         <source>Access control rules</source>
-        <translation>Хандалт удирдах дүрмүүд</translation>
+        <translation>Нэвтрэх хяналтын дүрэм</translation>
     </message>
     <message>
         <source>Move selected rule up</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон дүрмийг дээш шилжүүлэх</translation>
     </message>
     <message>
         <source>Edit selected rule</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон дүрмийг засах</translation>
     </message>
     <message>
         <source>Add access control rule</source>
-        <translation type="unfinished"/>
+        <translation>Хандалтын хяналтын дүрэм нэмэх</translation>
     </message>
     <message>
         <source>Remove access control rule</source>
-        <translation type="unfinished"/>
+        <translation>Хандалтын хяналтын дүрмийг устгах</translation>
     </message>
     <message>
         <source>Move selected rule down</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон дүрмийг доош шилжүүлэх</translation>
     </message>
     <message>
         <source>Enter username</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэр оруулах</translation>
     </message>
     <message>
         <source>Please enter a user login name whose access permissions to test:</source>
-        <translation type="unfinished"/>
+        <translation>Тестлэх нэвтрэх эрхтэй хэрэглэгчийн нэвтрэх нэрийг оруулна уу:</translation>
     </message>
     <message>
         <source>Access allowed</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх зөвшөөрөгдсөн</translation>
     </message>
     <message>
         <source>The specified user is allowed to access computers with this configuration.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон хэрэглэгч энэ тохиргоотой компьютерт хандах эрхтэй.</translation>
     </message>
     <message>
         <source>Access denied</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх эрх олгоогүй</translation>
     </message>
     <message>
         <source>The specified user is not allowed to access computers with this configuration.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон хэрэглэгч энэ тохиргоотой компьютерт хандах эрхгүй байна.</translation>
     </message>
 </context>
 <context>
     <name>AccessControlProvider</name>
     <message>
         <source>Provider for access control features</source>
-        <translation type="unfinished"/>
+        <translation>Хандалтын хяналтын функцүүдэд зориулсан үйлчилгээ үзүүлэгч</translation>
     </message>
 </context>
 <context>
     <name>AccessControlRuleEditDialog</name>
     <message>
         <source>Edit access control rule</source>
-        <translation type="unfinished"/>
+        <translation>Хандалтын хяналтын дүрмийг засах</translation>
     </message>
     <message>
         <source>General</source>
@@ -150,508 +155,513 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>enter a short name for the rule here</source>
-        <translation type="unfinished"/>
+        <translation>дүрмийн товч нэрийг энд оруулна уу</translation>
     </message>
     <message>
         <source>Rule name:</source>
-        <translation type="unfinished"/>
+        <translation>Дүрэм нэр:</translation>
     </message>
     <message>
         <source>enter a description for the rule here</source>
-        <translation type="unfinished"/>
+        <translation>энд дүрэмтэй холбоотой тайлбарыг оруулна уу</translation>
     </message>
     <message>
         <source>Rule description:</source>
-        <translation type="unfinished"/>
+        <translation>Дүрэм тайлбар:</translation>
     </message>
     <message>
         <source>Invert all conditions (&quot;is/has&quot; interpreted as &quot;is/has not&quot;)</source>
-        <translation type="unfinished"/>
+        <translation>Бүх нөхцлийг урвуулах (&quot;байх/байхгүй&quot; гэж тайлбарлана)</translation>
     </message>
     <message>
         <source>Always process rule and ignore conditions</source>
-        <translation type="unfinished"/>
+        <translation>Үргэлж дүрмийг боловсруулж нөхцлийг үл тоомсорло</translation>
     </message>
     <message>
         <source>Conditions</source>
-        <translation type="unfinished"/>
+        <translation>Нөхцөлүүд</translation>
     </message>
     <message>
         <source>is member of group</source>
-        <translation type="unfinished"/>
+        <translation>бүлгийн гишүүн</translation>
     </message>
     <message>
         <source>If more than one condition is activated each condition has to meet in order to make the rule apply (logical AND). If only one of multiple conditions has to meet (logical OR) please create multiple access control rules.</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэв олон нөхцөл идэвхжсэн бол дүрэм хэрэгжихийн тулд тус бүрийн нөхцөл биелсэн байх ёстой (логик AND). Хэрэв олон нөхцөлөөс зөвхөн нэг нь биелэх ёстой бол (логик OR) олон нэвтрэх хяналтын дүрэм үүсгээрэй.</translation>
     </message>
     <message>
         <source>Accessing computer and local computer are at the same location</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер болон локал компьютер руу нэвтрэх нь ижил байршилд байна</translation>
     </message>
     <message>
         <source>No user logged on</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч нэвтрээгүй байна</translation>
     </message>
     <message>
         <source>is located at</source>
-        <translation type="unfinished"/>
+        <translation>байрладаг</translation>
     </message>
     <message>
         <source>Accessing computer is localhost</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерт нэвтрэх нь localhost юм</translation>
     </message>
     <message>
         <source>Accessing user has one or more groups in common with local (logged on) user</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтэрч буй хэрэглэгч нь локаль (нэвтэрсэн) хэрэглэгчтэй нэг буюу хэд хэдэн бүлгүүдэд нийтлэг байдаг</translation>
     </message>
     <message>
         <source>Accessing user is logged on user</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтэрч байгаа хэрэглэгч нь нэвтэрсэн хэрэглэгч байна</translation>
     </message>
     <message>
         <source>Accessing user is already connected</source>
-        <translation type="unfinished"/>
+        <translation>Холбогдсон хэрэглэгч рүү нэвтрэх</translation>
     </message>
     <message>
         <source>Action</source>
-        <translation type="unfinished"/>
+        <translation>Үйлдэл</translation>
     </message>
     <message>
         <source>Allow access</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх эрх олгох</translation>
     </message>
     <message>
         <source>Deny access</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх эрхийг хаах</translation>
     </message>
     <message>
         <source>Ask logged on user for permission</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтэрсэн хэрэглэгчээс зөвшөөрөл хүс</translation>
     </message>
     <message>
         <source>None (rule disabled)</source>
-        <translation type="unfinished"/>
+        <translation>Үгүй (дүрэм идэвхгүй)</translation>
     </message>
     <message>
         <source>Accessing user</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчид нэвтрэх</translation>
     </message>
     <message>
         <source>Accessing computer</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерт нэвтрэх</translation>
     </message>
     <message>
         <source>Local (logged on) user</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод (нэвтэрсэн) хэрэглэгч</translation>
     </message>
     <message>
         <source>Local computer</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод компьютер</translation>
     </message>
     <message>
         <source>Local computer is already being accessed</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод компьютер аль хэдийн хандалтанд орж байна</translation>
     </message>
 </context>
 <context>
     <name>AccessControlRulesTestDialog</name>
     <message>
         <source>Access control rules test</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх хяналтын дүрмийн туршилт</translation>
     </message>
     <message>
         <source>Accessing user:</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчид нэвтрэх:</translation>
     </message>
     <message>
         <source>Local computer:</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод компьютер:</translation>
     </message>
     <message>
         <source>Accessing computer:</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерт нэвтрэх:</translation>
     </message>
     <message>
         <source>Please enter the following user and computer information in order to test the configured ruleset.</source>
-        <translation type="unfinished"/>
+        <translation>Тохируулсан дүрмүүдийг туршихын тулд дараах хэрэглэгч болон компьютрийн мэдээллийг оруулаарай.</translation>
     </message>
     <message>
         <source>Local user:</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод хэрэглэгч:</translation>
     </message>
     <message>
         <source>Connected users:</source>
-        <translation type="unfinished"/>
+        <translation>Холбогдсон хэрэглэгчид:</translation>
     </message>
     <message>
         <source>The access in the given scenario is allowed.</source>
-        <translation type="unfinished"/>
+        <translation>Өгөгдсөн нөхцөлд нэвтрэх эрх олгогдсон байна.</translation>
     </message>
     <message>
         <source>The access in the given scenario is denied.</source>
-        <translation type="unfinished"/>
+        <translation>Өгөгдсөн нөхцөлд нэвтрэх эрхийг хаасан байна.</translation>
     </message>
     <message>
         <source>The access in the given scenario needs permission of the logged on user.</source>
-        <translation type="unfinished"/>
+        <translation>Өгөгдсөн нөхцөлд нэвтрэх эрх нь системд нэвтэрсэн хэрэглэгчийн зөвшөөрлийг шаарддаг.</translation>
     </message>
     <message>
         <source>Test result</source>
-        <translation type="unfinished"/>
+        <translation>Тестийн үр дүн</translation>
     </message>
     <message>
         <source>There is no matching rule with a valid action. The access is therefore denied.</source>
-        <translation type="unfinished"/>
+        <translation>Хүчин төгөлдөр үйлдэлтэй тохирох дүрэм байхгүй байна. Тиймээс нэвтрэх эрхийг хориглов.</translation>
     </message>
 </context>
 <context>
     <name>AuthKeysConfigurationPage</name>
     <message>
         <source>Authentication keys</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх түлхүүрүүд</translation>
     </message>
     <message>
         <source>Introduction</source>
-        <translation type="unfinished"/>
+        <translation>Оршил</translation>
     </message>
     <message>
         <source>Please perform the following steps to set up key file authentication:</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлын нэвтрэлт тохируулахын тулд дараах алхмуудыг гүйцэтгэнэ үү:</translation>
     </message>
     <message>
         <source>1) Create a key pair on the master computer.</source>
-        <translation type="unfinished"/>
+        <translation>1) Мастер компьютерт түлхүүрийн хос үүсгэ.</translation>
     </message>
     <message>
         <source>2) Set an access group whose members should be allowed to access other computers.</source>
-        <translation type="unfinished"/>
+        <translation>2) Хандалтын бүлэг тохируул. (нэмэлтээр).</translation>
     </message>
     <message>
         <source>3) Export the public key and import it on all client computers with the same name.</source>
-        <translation type="unfinished"/>
+        <translation>3) Public түлхүүрийг экспортлоод бүх клиент компьютеруудад нэг нэрээр импортлоно.</translation>
     </message>
     <message>
         <source>Please refer to the &lt;a href=&quot;https://veyon.readthedocs.io/en/latest/admin/index.html&quot;&gt;Veyon Administrator Manual&lt;/a&gt; for more information.</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэрэнгүй мэдээлэл авахын тулд &lt;a href=&quot;https://veyon.readthedocs.io/en/latest/admin/index.html&quot;&gt;Veyon Администратор гарын авлага&lt;/a&gt; руу хандана уу.</translation>
     </message>
     <message>
         <source>Key file directories</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлын хавтаснууд</translation>
     </message>
     <message>
         <source>Public key file base directory</source>
-        <translation>Нийтийн түлхүүрийг агуулсан сан</translation>
+        <translation>Нийтийн түлхүүр файл суурь директори</translation>
     </message>
     <message>
         <source>Private key file base directory</source>
-        <translation>Хувийн түлхүүрийг агуулсан сан</translation>
+        <translation>Хувийн түлхүүр файл суурь директори</translation>
     </message>
     <message>
         <source>Available authentication keys</source>
-        <translation type="unfinished"/>
+        <translation>Боломжтой баталгаажуулах түлхүүрүүд</translation>
     </message>
     <message>
         <source>An authentication key pair consist of two coupled cryptographic keys, a private and a public key.
 A private key allows users on the master computer to access client computers.
 It is important that only authorized users have read access to the private key file.
 The public key is used on client computers to authenticate incoming connection request.</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэлтийг баталгаажуулах түлхүүрийн хос нь хоёр холбогдсон нууцлалын түлхүүрээс бүрддэг, нэг нь хувийн түлхүүр, нөгөө нь олон нийтэд зориулсан түлхүүр юм.
+Хувийн түлхүүр нь мастер компьютер дээрх хэрэглэгчдэд клиент компьютерүүдэд нэвтрэх боломжийг олгодог.
+Зөвхөн зөвшөөрөгдсөн хэрэглэгчдэд хувийн түлхүүрийн файлыг унших эрхтэй байх нь чухал юм.
+Олон нийтэд зориулсан түлхүүрийг клиент компьютер дээр ирж буй холболтын хүсэлтийг баталгаажуулахад ашигладаг.</translation>
     </message>
     <message>
         <source>Create key pair</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүрийн хос үүсгэх</translation>
     </message>
     <message>
         <source>Delete key</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр устгах</translation>
     </message>
     <message>
         <source>Import key</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр импортлох</translation>
     </message>
     <message>
         <source>Export key</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файл гаргах</translation>
     </message>
     <message>
         <source>Set access group</source>
-        <translation type="unfinished"/>
+        <translation>Хандалтын бүлэг тохируулах</translation>
     </message>
     <message>
         <source>Key files (*.pem)</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн файлууд (*.pem)</translation>
     </message>
     <message>
         <source>Authentication key name</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх түлхүүрийн нэр</translation>
     </message>
     <message>
         <source>Please enter the name of the user group or role for which to create an authentication key pair:</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх түлхүүрийг үүсгэх хэрэглэгчийн бүлэг эсвэл үүргийн нэрийг оруулна уу:</translation>
     </message>
     <message>
         <source>Do you really want to delete authentication key &quot;%1/%2&quot;?</source>
-        <translation type="unfinished"/>
+        <translation>Та үнэхээр баталгаажуулах түлхүүрийг &quot;%1/%2&quot; устгахыг хүсч байна уу?</translation>
     </message>
     <message>
         <source>Please select a key to delete!</source>
-        <translation type="unfinished"/>
+        <translation>Устгах түлхүүрийг сонгоно уу!</translation>
     </message>
     <message>
         <source>Please select a key to export!</source>
-        <translation type="unfinished"/>
+        <translation>Экспортлох түлхүүрийг сонгоно уу!</translation>
     </message>
     <message>
         <source>Please select a user group which to grant access to key &quot;%1&quot;:</source>
-        <translation type="unfinished"/>
+        <translation>&quot;%1&quot; түлхүүрт хандах эрх олгох хэрэглэгчийн бүлгийг сонгоно уу:</translation>
     </message>
     <message>
         <source>Please select a key which to set the access group for!</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх бүлгийг тохируулах түлхүүрийг сонгоно уу!</translation>
     </message>
     <message>
         <source>Please enter the name of the user group or role for which to import the authentication key.
 
 Make sure that the names of the keys belonging to each other are identical on all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Аутентификцийн түлхүүрийг импортлох хэрэглэгчийн бүлэг эсвэл үүргийн нэрийг оруулаарай.
+
+Нэгэндээ харьяалагдах түлхүүрүүдийн нэрүүд бүх компьютерт ижил байна гэдэгт итгэлтэй байгаарай.</translation>
     </message>
 </context>
 <context>
     <name>AuthKeysManager</name>
     <message>
         <source>Please check your permissions.</source>
-        <translation type="unfinished"/>
+        <translation>Өөрийн эрхийг шалгана уу.</translation>
     </message>
     <message>
         <source>Key name contains invalid characters!</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүрийн нэр буруу тэмдэгт агуулж байна!</translation>
     </message>
     <message>
         <source>Invalid key type specified! Please specify &quot;%1&quot; or &quot;%2&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүрийн төрөл буруу заагдсан! &quot;%1&quot; эсвэл &quot;%2&quot;-г заана уу.</translation>
     </message>
     <message>
         <source>Specified key does not exist! Please use the &quot;list&quot; command to list all installed keys.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон түлхүүр байхгүй байна! Бүх суулгасан түлхүүрүүдийг жагсаахын тулд &quot;list&quot; командыг ашиглана уу.</translation>
     </message>
     <message>
         <source>One or more key files already exist! Please delete them using the &quot;delete&quot; command.</source>
-        <translation type="unfinished"/>
+        <translation>Нэг эсвэл хэд хэдэн түлхүүр файл аль хэдийн байгаа! Тэдгээрийг &quot;delete&quot; командыг ашиглан устгана уу.</translation>
     </message>
     <message>
         <source>Creating new key pair for &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>&quot;%1&quot;-ийн шинэ түлхүүрийг үүсгэж байна</translation>
     </message>
     <message>
         <source>Failed to create public or private key!</source>
-        <translation type="unfinished"/>
+        <translation>Олон нийтийн эсвэл олон улсын нууц түлхүүр үүсгэж чадсангүй!</translation>
     </message>
     <message>
         <source>Newly created key pair has been saved to &quot;%1&quot; and &quot;%2&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Шинээр үүсгэсэн түлхүүрийн хосыг &quot;%1&quot; ба &quot;%2&quot; гэж хадгалсан.</translation>
     </message>
     <message>
         <source>Could not remove key file &quot;%1&quot;!</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлыг &quot;%1&quot; устгаж чадсангүй!</translation>
     </message>
     <message>
         <source>Could not remove key file directory &quot;%1&quot;!</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлын хавтас &quot;%1&quot;-г устгаж чадсангүй!</translation>
     </message>
     <message>
         <source>Failed to create directory for output file.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын файлын хавтсыг үүсгэж чадсангүй.</translation>
     </message>
     <message>
         <source>File &quot;%1&quot; already exists.</source>
-        <translation type="unfinished"/>
+        <translation>Файл &quot;%1&quot; аль хэдийнэ байгаа.</translation>
     </message>
     <message>
         <source>Failed to write output file.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын файлыг бичихэд амжилтгүй боллоо.</translation>
     </message>
     <message>
         <source>Key &quot;%1/%2&quot; has been exported to &quot;%3&quot; successfully.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр &quot;%1/%2&quot; амжилттай &quot;%3&quot; руу экспортлогдлоо.</translation>
     </message>
     <message>
         <source>Failed read input file.</source>
-        <translation type="unfinished"/>
+        <translation>Оруулсан файлыг уншиж чадсангүй.</translation>
     </message>
     <message>
         <source>File &quot;%1&quot; does not contain a valid private key!</source>
-        <translation type="unfinished"/>
+        <translation>Файл &quot;%1&quot; хүчинтэй хувийн түлхүүр агуулдаггүй!</translation>
     </message>
     <message>
         <source>File &quot;%1&quot; does not contain a valid public key!</source>
-        <translation type="unfinished"/>
+        <translation>Файл &quot;%1&quot; хүчинтэй олон нийтийн түлхүүрийг агуулдаггүй!</translation>
     </message>
     <message>
         <source>Failed to create directory for key file.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлын хавтсыг үүсгэж чадсангүй.</translation>
     </message>
     <message>
         <source>Failed to write key file &quot;%1&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлыг &apos;%1&apos; бичиж чадсангүй.</translation>
     </message>
     <message>
         <source>Failed to set permissions for key file &quot;%1&quot;!</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлын &quot;%1&quot; зөвшөөрлийг тохируулахад амжилтгүй боллоо!</translation>
     </message>
     <message>
         <source>Key &quot;%1/%2&quot; has been imported successfully. Please check file permissions of &quot;%3&quot; in order to prevent unauthorized accesses.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр &quot;%1/%2&quot; амжилттай импортлогдсон. Зохиогүй нэвтрэлтээс сэргийлэхийн тулд &quot;%3&quot; файлын эрхийг шалгана уу.</translation>
     </message>
     <message>
         <source>Failed to convert private key to public key</source>
-        <translation type="unfinished"/>
+        <translation>Хувийн түлхүүрийг олон нийтийн түлхүүр рүү хөрвүүлэхэд амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Failed to create directory for private key file &quot;%1&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Хувийн түлхүүр файлд зориулсан хавтас үүсгэж чадсангүй &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Failed to save private key in file &quot;%1&quot;!</source>
-        <translation type="unfinished"/>
+        <translation>Хувийн түлхүүрийг &quot;%1&quot; файлд хадгалах боломжгүй боллоо!</translation>
     </message>
     <message>
         <source>Failed to set permissions for private key file &quot;%1&quot;!</source>
-        <translation type="unfinished"/>
+        <translation>Хувийн түлхүүр файлын &quot;%1&quot; зөвшөөрлийг тохируулах боломжгүй боллоо!</translation>
     </message>
     <message>
         <source>Failed to create directory for public key file &quot;%1&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Олон нийтийн түлхүүрийн файлын директорыг үүсгэж чадсангүй &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Failed to save public key in file &quot;%1&quot;!</source>
-        <translation type="unfinished"/>
+        <translation>Олон нийтийн түлхүүрийг &quot;%1&quot; файлд хадгалах боломжгүй боллоо!</translation>
     </message>
     <message>
         <source>Failed to set permissions for public key file &quot;%1&quot;!</source>
-        <translation type="unfinished"/>
+        <translation>&quot;%1&quot; нийтийн түлхүүр файлын зөвшөөрлийг тохируулахад амжилтгүй боллоо!</translation>
     </message>
     <message>
         <source>Failed to set owner of key file &quot;%1&quot; to &quot;%2&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлын &quot;%1&quot; эзэмшлийг &quot;%2&quot; болгоход амжилтгүй боллоо.</translation>
     </message>
     <message>
         <source>Failed to set permissions for key file &quot;%1&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файл &quot;%1&quot;-ийн зөвшөөрлийг тохируулахад амжилтгүй боллоо.</translation>
     </message>
     <message>
         <source>Key &quot;%1&quot; is now accessible by user group &quot;%2&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр &quot;%1&quot; одоо хэрэглэгчийн бүлэг &quot;%2&quot;-д нэвтрэх боломжтой боллоо.</translation>
     </message>
     <message>
         <source>&lt;N/A&gt;</source>
-        <translation type="unfinished"/>
+        <translation>&lt;N/A&gt;</translation>
     </message>
     <message>
         <source>Failed to read key file.</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр файлыг уншиж чадсангүй.</translation>
     </message>
 </context>
 <context>
     <name>AuthKeysPlugin</name>
     <message>
         <source>Create new authentication key pair</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ баталгаажуулах түлхүүр хос үүсгээрэй</translation>
     </message>
     <message>
         <source>Delete authentication key</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх түлхүүрийг устгах</translation>
     </message>
     <message>
         <source>List authentication keys</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх түлхүүрийг жагсаах</translation>
     </message>
     <message>
         <source>Import public or private key</source>
-        <translation type="unfinished"/>
+        <translation>Олон нийтийн эсвэл олон нийтийн биш түлхүүрийг импортлох</translation>
     </message>
     <message>
         <source>Export public or private key</source>
-        <translation type="unfinished"/>
+        <translation>Нийт эсвэл хувийн түлхүүр экспортлох</translation>
     </message>
     <message>
         <source>Extract public key from existing private key</source>
-        <translation type="unfinished"/>
+        <translation>Байгаа хувийн түлхүүрээс олон нийтийн түлхүүр авах</translation>
     </message>
     <message>
         <source>Set user group allowed to access a key</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүрт нэвтрэх зөвшөөрөлтэй хэрэглэгчийн бүлгийг тохируулах</translation>
     </message>
     <message>
         <source>Please specify the command to display help for.</source>
-        <translation type="unfinished"/>
+        <translation>Тусламжийг харуулах командыг зааж өгөхийг хүснэ үү.</translation>
     </message>
     <message>
         <source>NAME</source>
-        <translation type="unfinished"/>
+        <translation>НЭР</translation>
     </message>
     <message>
         <source>This command creates a new authentication key pair with name &lt;NAME&gt; and saves private and public key to the configured key directories. The parameter must be a name for the key, which may only contain letters.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү команд нь &lt;NAME&gt; нэртэй шинэ баталгаажуулах түлхүүр хосыг үүсгэж, хувийн болон олон нийтийн түлхүүрийг тохируулагдсан түлхүүрийн директорт хадгална. Параметр нь зөвхөн үсэг агуулж болох түлхүүрийн нэр байх ёстой.</translation>
     </message>
     <message>
         <source>KEY</source>
-        <translation type="unfinished"/>
+        <translation>Түлхүүр</translation>
     </message>
     <message>
         <source>This command deletes the authentication key &lt;KEY&gt; from the configured key directory. Please note that a key can&apos;t be recovered once it has been deleted.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү команд нь тохируулсан түлхүүрийн хавтснаас &lt;KEY&gt; баталгаажуулах түлхүүрийг устгана. Түлхүүр устгагдсаны дараа дахин сэргээж болохгүйг анхаарна уу.</translation>
     </message>
     <message>
         <source>FILE</source>
-        <translation type="unfinished"/>
+        <translation>ФАЙЛ</translation>
     </message>
     <message>
         <source>This command exports the authentication key &lt;KEY&gt; to &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ команд нь баталгаажуулах түлхүүрийг &lt;KEY&gt; &lt;FILE&gt; рүү экспортлоно. Хэрэв &lt;FILE&gt; заагдаагүй бол нэрийг &lt;KEY&gt;-ийн нэр ба төрлөөс бүтээнэ.</translation>
     </message>
     <message>
         <source>This command extracts the public key part from the private key &lt;KEY&gt; and saves it as the corresponding public key. When setting up another master computer, it is therefore sufficient to transfer the private key only. The public key can then be extracted.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү команд нь хувийн түлхүүр &lt;KEY&gt; -ийн олон нийтийн түлхүүр хэсгийг гаргаж авдаг бөгөөд үүнийг холбогдох олон нийтийн түлхүүр болгон хадгалдаг. Өөр мастер компьютерыг тохируулахад зөвхөн хувийн түлхүүрийг дамжуулах нь хангалттай. Дараа нь олон нийтийн түлхүүрийг гаргаж авч болно.</translation>
     </message>
     <message>
         <source>This command imports the authentication key &lt;KEY&gt; from &lt;FILE&gt;. If &lt;FILE&gt; is not specified a name will be constructed from name and type of &lt;KEY&gt;.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ команд нь &lt;FILE&gt; -ээс баталгаажуулах түлхүүр &lt;KEY&gt;-ийг импортолдог. Хэрэв &lt;FILE&gt; заагдаагүй бол &lt;KEY&gt; тохирох нэр ба төрөлөөс нэр бүтээгдэнэ.</translation>
     </message>
     <message>
         <source>This command lists all available authentication keys in the configured key directory. If the option &quot;%1&quot; is specified a table with key details will be displayed instead. Some details might be missing if a key is not accessible e.g. due to the lack of read permissions.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү команд нь тохируулсан түлхүүрийн хавтсанд байгаа бүх боломжит баталгаажуулах түлхүүрүүдийг жагсаадаг. Хэрэв &quot;%1&quot; сонголт заагдсан бол түлхүүрийн дэлгэрэнгүй мэдээлэл бүхий хүснэгт харуулагдана. Зарим дэлгэрэнгүй мэдээлэл нь түлхүүрт нэвтрэх боломжгүй бол алга байж болно, жишээлбэл унших зөвшөөрөл байхгүйгээс шалтгаалан.</translation>
     </message>
     <message>
         <source>ACCESS GROUP</source>
-        <translation type="unfinished"/>
+        <translation>НЭВТРЭХ БАГ</translation>
     </message>
     <message>
         <source>This command adjusts file access permissions to &lt;KEY&gt; such that only the user group &lt;ACCESS GROUP&gt; has read access to it.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ тушаал нь файлын хандалтын зөвшөөрлийг &lt;KEY&gt; дээр тохируулдаг бөгөөд зөвхөн &lt;ACCESS GROUP&gt; хэрэглэгчийн бүлэгт л унших эрхтэй болдог.</translation>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон команд байхгүй эсвэл түүнд зориулсан тусламж उपलब्धгүй байна.</translation>
     </message>
     <message>
         <source>Please specify the key name (e.g. &quot;teacher/public&quot;) as the first argument.</source>
-        <translation type="unfinished"/>
+        <translation>Эхний аргументаар түлхүүрийн нэрийг (жишээ нь &quot;teacher/public&quot;) заагаарай.</translation>
     </message>
     <message>
         <source>TYPE</source>
-        <translation type="unfinished"/>
+        <translation>ТӨРӨЛ</translation>
     </message>
     <message>
         <source>PAIR ID</source>
-        <translation type="unfinished"/>
+        <translation>Хослолын ID</translation>
     </message>
     <message>
         <source>Command line support for managing authentication keys</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэлт түлхүүрийг удирдах командын мөрийн дэмжлэг</translation>
     </message>
     <message>
         <source>Commands for managing authentication keys</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэлт түлхүүрийг удирдах командууд</translation>
     </message>
 </context>
 <context>
@@ -666,46 +676,46 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Access group</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх бүлэг</translation>
     </message>
     <message>
         <source>Pair ID</source>
-        <translation type="unfinished"/>
+        <translation>Хослолын ID</translation>
     </message>
 </context>
 <context>
     <name>BuiltinDirectoryConfigurationPage</name>
     <message>
         <source>Locations &amp; computers</source>
-        <translation type="unfinished"/>
+        <translation>Байршил ба компьютерууд</translation>
     </message>
     <message>
         <source>Builtin directory</source>
-        <translation type="unfinished"/>
+        <translation>Багтсан хавтас</translation>
     </message>
     <message>
         <source>Computers</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерууд</translation>
     </message>
     <message>
         <source>Locations</source>
-        <translation type="unfinished"/>
+        <translation>Байршлууд</translation>
     </message>
     <message>
         <source>Add new computer</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ компьютер нэмэх</translation>
     </message>
     <message>
         <source>Remove selected computer</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон компьютерыг устгах</translation>
     </message>
     <message>
         <source>Move selected computer up</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон компьютерийг дээш шилжүүлэх</translation>
     </message>
     <message>
         <source>Move selected computer down</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон компьютерийг доош шилжүүл</translation>
     </message>
     <message>
         <source>Name</source>
@@ -713,7 +723,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Host address/IP</source>
-        <translation type="unfinished"/>
+        <translation>Хостын хаяг/IP</translation>
     </message>
     <message>
         <source>MAC address</source>
@@ -721,178 +731,178 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Add new location</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ байршил нэмэх</translation>
     </message>
     <message>
         <source>Remove selected location</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон байршлыг устгах</translation>
     </message>
     <message>
         <source>Move selected location up</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон байрлалыг дээш татах</translation>
     </message>
     <message>
         <source>Move selected location down</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон байрлалыг доош шилжүүлэх</translation>
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
-        <translation type="unfinished"/>
+        <translation>CSV файлуудыг командын мөрийн интерфэйсээр импортлох боломжтой. Илүү дэлгэрэнгүй мэдээлэл авахыг хүсвэл &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;онлайн баримт бичиг&lt;/a&gt;-ийг үзнэ үү.</translation>
     </message>
     <message>
         <source>New location</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ байршил</translation>
     </message>
     <message>
         <source>New computer</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ компьютер</translation>
     </message>
 </context>
 <context>
     <name>BuiltinDirectoryPlugin</name>
     <message>
         <source>Show help for specific command</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхой командыг тусламжийг үзүүлэх</translation>
     </message>
     <message>
         <source>Add a location or computer</source>
-        <translation type="unfinished"/>
+        <translation>Байршил эсвэл компьютер нэмэх</translation>
     </message>
     <message>
         <source>Clear all locations and computers</source>
-        <translation type="unfinished"/>
+        <translation>Бүх байршил болон компьютеруудыг цэвэрлэх</translation>
     </message>
     <message>
         <source>Dump all or individual locations and computers</source>
-        <translation type="unfinished"/>
+        <translation>Бүх буюу тус бүрийн байршил, компьютеруудыг гаргах</translation>
     </message>
     <message>
         <source>List all locations and computers</source>
-        <translation type="unfinished"/>
+        <translation>Бүх байршил болон компьютеруудыг жагсаах</translation>
     </message>
     <message>
         <source>Remove a location or computer</source>
-        <translation type="unfinished"/>
+        <translation>Байршил эсвэл компьютерийг устгах</translation>
     </message>
     <message>
         <source>Import objects from given file</source>
-        <translation type="unfinished"/>
+        <translation>Өгөгдсөн файлаас объектуудыг импортлох</translation>
     </message>
     <message>
         <source>Export objects to given file</source>
-        <translation type="unfinished"/>
+        <translation>Объектуудыг өгөгдсөн файл руу экспортлох</translation>
     </message>
     <message>
         <source>FILE</source>
-        <translation type="unfinished"/>
+        <translation>ФАЙЛ</translation>
     </message>
     <message>
         <source>LOCATION</source>
-        <translation type="unfinished"/>
+        <translation>БАЙРШИЛ</translation>
     </message>
     <message>
         <source>FORMAT-STRING-WITH-PLACEHOLDERS</source>
-        <translation type="unfinished"/>
+        <translation>ФОРМАТ-ЭРЭЭ-БАЙРЛУУЛАГЧТАЙ</translation>
     </message>
     <message>
         <source>REGULAR-EXPRESSION-WITH-PLACEHOLDER</source>
-        <translation type="unfinished"/>
+        <translation>Тогтмол-илэрхийлэл-орлуулагчтай</translation>
     </message>
     <message>
         <source>Imports objects from the specified text file using the given format string or regular expression containing one or multiple placeholders. Valid placeholders are: %1</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон текст файлаас нэг эсвэл хэд хэдэн орлуулах тэмдэг агуулах өгөгдсөн форматын мөр эсвэл тогтмол илэрхийллийг ашиглан объектуудыг импортолдог. Зөв орлуулах тэмдэгүүд нь: %1</translation>
     </message>
     <message>
         <source>Import simple CSV file to a single room</source>
-        <translation type="unfinished"/>
+        <translation>Нэг өрөөнд энгийн CSV файлыг импортлох</translation>
     </message>
     <message>
         <source>Import CSV file with location name in first column</source>
-        <translation type="unfinished"/>
+        <translation>Байршлын нэрийг эхний багананд оруулсан CSV файлыг импортлох</translation>
     </message>
     <message>
         <source>Import text file with with key/value pairs using regular expressions</source>
-        <translation type="unfinished"/>
+        <translation>Текст файлыг түлхүүр/үнэтэй хослолуудыг ердийн илэрхийлэл ашиглан импортлох</translation>
     </message>
     <message>
         <source>Import arbitrarily formatted data</source>
-        <translation type="unfinished"/>
+        <translation>Аливаа хэлбэрийн өгөгдлийг импортлох</translation>
     </message>
     <message>
         <source>Exports objects to the specified text file using the given format string containing one or multiple placeholders. Valid placeholders are: %1</source>
-        <translation type="unfinished"/>
+        <translation>Объектуудыг нэг буюу хэд хэдэн орлуулалт агуулах өгөгдсөн форматын мөрийг ашиглан заасан текстийн файлаар экспортлодог. Зөв орлуулалт нь: %1</translation>
     </message>
     <message>
         <source>Export all objects to a CSV file</source>
-        <translation type="unfinished"/>
+        <translation>Бүх объектуудыг CSV файл руу экспортлох</translation>
     </message>
     <message>
         <source>Export all computers in a specific location to a CSV file</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхой байршилд байгаа бүх компьютерыг CSV файл руу экспортлох</translation>
     </message>
     <message>
         <source>TYPE</source>
-        <translation type="unfinished"/>
+        <translation>ТӨРӨЛ</translation>
     </message>
     <message>
         <source>NAME</source>
-        <translation type="unfinished"/>
+        <translation>НЭР</translation>
     </message>
     <message>
         <source>HOST ADDRESS</source>
-        <translation type="unfinished"/>
+        <translation>ХҮҮР СУВГИЙН ХАЯГ</translation>
     </message>
     <message>
         <source>MAC ADDRESS</source>
-        <translation type="unfinished"/>
+        <translation>MAC ХАЯГ</translation>
     </message>
     <message>
         <source>PARENT</source>
-        <translation type="unfinished"/>
+        <translation>ЭЦЭГ ЭМЭЭ</translation>
     </message>
     <message>
         <source>Adds an object where %1 can be one of &quot;%2&quot; or &quot;%3&quot;. %4 can be specified by name or UUID.</source>
-        <translation type="unfinished"/>
+        <translation>%1 нь &quot;%2&quot; эсвэл &quot;%3&quot;-ийн нэг байж болох объектыг нэмнэ. %4-ийг нэр эсвэл UUID-ээр зааж болно.</translation>
     </message>
     <message>
         <source>Add a room</source>
-        <translation type="unfinished"/>
+        <translation>Өрөө нэмэх</translation>
     </message>
     <message>
         <source>Add a computer to room %1</source>
-        <translation type="unfinished"/>
+        <translation>Өрөө %1-д компьютер нэмж оруулна уу</translation>
     </message>
     <message>
         <source>OBJECT</source>
-        <translation type="unfinished"/>
+        <translation>ОБЪЕКТ</translation>
     </message>
     <message>
         <source>Removes the specified object from the directory. %1 can be specified by name or UUID. Removing a location will also remove all related computers.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлсон объектыг хавтаснаас устгана. %1-г нэрээр эсвэл UUID-аар зааж болно. Байршлыг устгаснаар холбогдсон бүх компьютерууд ч мөн устах болно.</translation>
     </message>
     <message>
         <source>Remove a computer by name</source>
-        <translation type="unfinished"/>
+        <translation>Нэрээр компьютерийг устгах</translation>
     </message>
     <message>
         <source>Remove an object by UUID</source>
-        <translation type="unfinished"/>
+        <translation>UUID-аар объект устгах</translation>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлсон комманд байхгүй эсвэл түүнд зориулсан тусламж उपलब्धгүй байна.</translation>
     </message>
     <message>
         <source>Invalid type specified. Valid values are &quot;%1&quot; or &quot;%2&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Буруу төрөл заасан байна. Зөв утгууд нь &quot;%1&quot; эсвэл &quot;%2&quot; байна.</translation>
     </message>
     <message>
         <source>Object UUID</source>
-        <translation type="unfinished"/>
+        <translation>Обьектын UUID</translation>
     </message>
     <message>
         <source>Parent UUID</source>
-        <translation type="unfinished"/>
+        <translation>Эцэг эхийн UUID</translation>
     </message>
     <message>
         <source>Type</source>
@@ -904,7 +914,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Host address</source>
-        <translation type="unfinished"/>
+        <translation>Хостын хаяг</translation>
     </message>
     <message>
         <source>MAC address</source>
@@ -912,390 +922,390 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Specified object not found.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон объект олдсонгүй.</translation>
     </message>
     <message>
         <source>File &quot;%1&quot; does not exist!</source>
-        <translation type="unfinished"/>
+        <translation>Файл &quot;%1&quot; байхгүй байна!</translation>
     </message>
     <message>
         <source>Can&apos;t open file &quot;%1&quot; for reading!</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг &quot;%1&quot; уншихын тулд нээж чадахгүй!</translation>
     </message>
     <message>
         <source>Unknown argument &quot;%1&quot;.</source>
-        <translation type="unfinished"/>
+        <translation>Танихгүй аргумент &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No format string or regular expression specified!</source>
-        <translation type="unfinished"/>
+        <translation>Форматын мөр эсвэл тогтмол илэрхийлэл заагаагүй байна!</translation>
     </message>
     <message>
         <source>Can&apos;t open file &quot;%1&quot; for writing!</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг &quot;%1&quot; бичих зориулалтаар нээж чадахгүй!</translation>
     </message>
     <message>
         <source>No format string specified!</source>
-        <translation type="unfinished"/>
+        <translation>Форматын мөр заагаагүй байна!</translation>
     </message>
     <message>
         <source>Location &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Байршил &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Computer &quot;%1&quot; (host address: &quot;%2&quot; MAC address: &quot;%3&quot;)</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер &quot;%1&quot; (зочин хаяг: &quot;%2&quot; MAC хаяг: &quot;%3&quot;)</translation>
     </message>
     <message>
         <source>Unclassified object &quot;%1&quot; with ID &quot;%2&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Танилцуулгагүй объект &quot;%1&quot; ID &quot;%2&quot;-тай</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"/>
+        <translation>Хоосон</translation>
     </message>
     <message>
         <source>Invalid</source>
-        <translation type="unfinished"/>
+        <translation>Буруу</translation>
     </message>
     <message>
         <source>Error while parsing line %1.</source>
-        <translation type="unfinished"/>
+        <translation>Мөр %1-ийг задалж байх үед алдаа гарлаа.</translation>
     </message>
     <message>
         <source>Network object directory which stores objects in local configuration</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод тохиргооны объектуудыг хадгалдаг сүлжээний хавтас</translation>
     </message>
     <message>
         <source>Builtin (computers and locations in local configuration)</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод (компьютер болон дотоод тохиргооны байршилууд)</translation>
     </message>
     <message>
         <source>Commands for managing the builtin network object directory</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод сүлжээний объектын хавтасыг удирдах командууд</translation>
     </message>
     <message>
         <source>Location</source>
-        <translation type="unfinished"/>
+        <translation>Байршил</translation>
     </message>
     <message>
         <source>Computer</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер</translation>
     </message>
     <message>
         <source>Root</source>
-        <translation type="unfinished"/>
+        <translation>Үндэс</translation>
     </message>
     <message>
         <source>&quot;Room 01&quot;</source>
-        <translation type="unfinished"/>
+        <translation>01-р өрөө</translation>
     </message>
     <message>
         <source>&quot;Computer 01&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер 01</translation>
     </message>
     <message>
         <source>Location &quot;%1&quot; not found.</source>
-        <translation type="unfinished"/>
+        <translation>Байршил &quot;%1&quot; олдсонгүй.</translation>
     </message>
 </context>
 <context>
     <name>BuiltinUltraVncServer</name>
     <message>
         <source>Builtin VNC server (UltraVNC)</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод VNC сервер (UltraVNC)</translation>
     </message>
 </context>
 <context>
     <name>BuiltinX11VncServer</name>
     <message>
         <source>Builtin VNC server (x11vnc)</source>
-        <translation type="unfinished"/>
+        <translation>Оношилсон VNC сервер (x11vnc)</translation>
     </message>
 </context>
 <context>
     <name>ComputerControlListModel</name>
     <message>
         <source>Name: %1</source>
-        <translation type="unfinished"/>
+        <translation>Нэр: %1</translation>
     </message>
     <message>
         <source>Location: %1</source>
-        <translation type="unfinished"/>
+        <translation>Байршил: %1</translation>
     </message>
     <message>
         <source>Active features: %1</source>
-        <translation type="unfinished"/>
+        <translation>Идэвхтэй онцлогууд: %1</translation>
     </message>
     <message>
         <source>[no user]</source>
-        <translation type="unfinished"/>
+        <translation>[хэрэглэгчгүй]</translation>
     </message>
     <message>
         <source>Online and connected</source>
-        <translation type="unfinished"/>
+        <translation>Онлайн болон холбогдсон</translation>
     </message>
     <message>
         <source>Establishing connection</source>
-        <translation type="unfinished"/>
+        <translation>Холболт үүсгэж байна</translation>
     </message>
     <message>
         <source>Computer offline or switched off</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер оффлайн эсвэл унтраалттай</translation>
     </message>
     <message>
         <source>Veyon Server unreachable or not running</source>
-        <translation type="unfinished"/>
+        <translation>Veyon сервер холбогдож чадахгүй эсвэл ажиллаж байгаагүй</translation>
     </message>
     <message>
         <source>Authentication failed or access denied</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэлт амжилтгүй эсвэл хандалт татгалзсан</translation>
     </message>
     <message>
         <source>Disconnected</source>
-        <translation type="unfinished"/>
+        <translation>Тасарсан</translation>
     </message>
     <message>
         <source>No user logged on</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч нэвтрээгүй байна</translation>
     </message>
     <message>
         <source>Logged on user: %1</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтэрсэн хэрэглэгч: %1</translation>
     </message>
     <message>
         <source>Hostname: %1</source>
-        <translation type="unfinished"/>
+        <translation>Хост нэр: %1</translation>
     </message>
     <message>
         <source>unknown</source>
-        <translation>үл мэдэгдэх</translation>
+        <translation>мэдэгдээгүй</translation>
     </message>
     <message>
         <source>IP address: %1</source>
-        <translation type="unfinished"/>
+        <translation>IP хаяг: %1</translation>
     </message>
     <message>
         <source>Hostname could not be resolved</source>
-        <translation type="unfinished"/>
+        <translation>Хост нэрийг шийдвэрлэх боломжгүй байна</translation>
     </message>
     <message>
         <source>No features active</source>
-        <translation type="unfinished"/>
+        <translation>Үгүй шинж чанарууд идэвхгүй байна</translation>
     </message>
 </context>
 <context>
     <name>ComputerControlServer</name>
     <message>
         <source>Authentication error</source>
-        <translation>Баталгаажуулалтын алдаа</translation>
+        <translation>Нэвтрэх алдаа</translation>
     </message>
     <message>
         <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but could not authenticate successfully.</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч &quot;%1&quot; &quot;%2&quot; хост дээр энэ компьютерт нэвтрэхийг оролдсон боловч амжилттай танилт хийх боломжгүй болсон.</translation>
     </message>
     <message>
         <source>Remote access</source>
-        <translation type="unfinished"/>
+        <translation>Алсын хандалт</translation>
     </message>
     <message>
         <source>User &quot;%1&quot; at host &quot;%2&quot; is now accessing this computer.</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч &quot;%1&quot; хост &quot;%2&quot; дээр энэ компьютер рүү нэвтэрч байна.</translation>
     </message>
     <message>
         <source>Access control error</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх хяналтын алдаа</translation>
     </message>
     <message>
         <source>User &quot;%1&quot; at host &quot;%2&quot; attempted to access this computer but has been blocked due to access control settings.</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч &quot;%1&quot; хост &quot;%2&quot; дээр энэ компьютер рүү нэвтрэхийг оролдсон боловч нэвтрэх хяналтын тохиргооны улмаас хаагдсан байна.</translation>
     </message>
     <message>
         <source>Veyon Service %1 at %2:%3</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээ %1 дээр %2:%3</translation>
     </message>
     <message>
         <source>Active connections:</source>
-        <translation type="unfinished"/>
+        <translation>Идэвхтэй холболтууд:</translation>
     </message>
 </context>
 <context>
     <name>ComputerManager</name>
     <message>
         <source>User</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч</translation>
     </message>
     <message>
         <source>Logged in since</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтэрсэн хугацаа</translation>
     </message>
     <message>
         <source>Missing network object directory plugin</source>
-        <translation type="unfinished"/>
+        <translation>Сүлжээний объектын хавтас нэмэлт функц алга байна</translation>
     </message>
     <message>
         <source>No default network object directory plugin was found. Please check your installation or configure a different network object directory backend via Veyon Configurator.</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн сүлжээний объектын лавлах нэмэлт олдсонгүй. Таны суулгалтыг шалгах эсвэл Veyon Configurator ашиглан өөр сүлжээний объектын лавлах серверийг тохируулна уу.</translation>
     </message>
     <message>
         <source>Computer name;Hostname;User</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн нэр;Серверийн нэр;Хэрэглэгч</translation>
     </message>
     <message>
         <source>%1 days</source>
-        <translation type="unfinished"/>
+        <translation>%1 өдөр</translation>
     </message>
     <message>
         <source>1 day</source>
-        <translation type="unfinished"/>
+        <translation>1 өдөр</translation>
     </message>
     <message>
         <source>Location detection failed</source>
-        <translation type="unfinished"/>
+        <translation>Байршлыг илрүүлэхэд амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>The location of this computer could not be determined. This indicates a problem with the system configuration. No locations and computers will be displayed in the &quot;Locations &amp; computers&quot; panel.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ компьютертай холбоотой байршлыг тогтоож чадсангүй. Энэ нь системийн тохиргоотой холбоотой асуудлыг илэрхийлнэ. &quot;Байршлууд ба компьютерууд&quot; самбарт ямар ч байршил болон компьютерүүд харуулагдахгүй.</translation>
     </message>
     <message>
         <source>Unknown location</source>
-        <translation type="unfinished"/>
+        <translation>Үл мэдэгдэх байршил</translation>
     </message>
 </context>
 <context>
     <name>ComputerSelectPanel</name>
     <message>
         <source>Search computers</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер хайх</translation>
     </message>
     <message>
         <source>Add location</source>
-        <translation type="unfinished"/>
+        <translation>Байршлыг нэмэх</translation>
     </message>
     <message>
         <source>Save computer/user list</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер/хэрэглэгчийн жагсаалтыг хадгалах</translation>
     </message>
     <message>
         <source>Select output filename</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын файлын нэрийг сонгоно уу</translation>
     </message>
     <message>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished"/>
+        <translation>CSV файлууд (*.csv)</translation>
     </message>
     <message>
         <source>File error</source>
-        <translation type="unfinished"/>
+        <translation>Файлын алдаа</translation>
     </message>
     <message>
         <source>Could not write the computer and users list to %1! Please check the file access permissions.</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер болон хэрэглэгчдийн жагсаалтыг %1 хаягт бичиж чадсангүй! Файлын нэвтрэх эрхийг шалгана уу.</translation>
     </message>
 </context>
 <context>
     <name>ConfigCommands</name>
     <message>
         <source>Clear system-wide Veyon configuration</source>
-        <translation type="unfinished"/>
+        <translation>Системийн бүх Veyon тохиргоог арилгах</translation>
     </message>
     <message>
         <source>List all configuration keys and values</source>
-        <translation type="unfinished"/>
+        <translation>Бүх тохиргооны түлхүүр ба утгуудыг жагсаах</translation>
     </message>
     <message>
         <source>Import configuration from given file</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон файлнаас тохиргоог импортлох</translation>
     </message>
     <message>
         <source>Export configuration to given file</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргоог өгөгдсөн файл руу экспортлох</translation>
     </message>
     <message>
         <source>Read and output configuration value for given key</source>
-        <translation type="unfinished"/>
+        <translation>Өгөгдсөн түлхүүрийн тохиргооны утгыг уншиж гаргах</translation>
     </message>
     <message>
         <source>Write given value to given configuration key</source>
-        <translation type="unfinished"/>
+        <translation>Өгөгдсөн утгыг өгөгдсөн тохиргооны түлхүүрт бичнэ үү</translation>
     </message>
     <message>
         <source>Unset (remove) given configuration key</source>
-        <translation type="unfinished"/>
+        <translation>Өгөгдсөн тохиргооны түлхүүрийг устгах (арилгах)</translation>
     </message>
     <message>
         <source>Upgrade and save configuration of program and plugins</source>
-        <translation type="unfinished"/>
+        <translation>Программ болон нэмэлт үүсгүүрийн тохиргоог шинэчилж хадгалах</translation>
     </message>
     <message>
         <source>Please specify an existing configuration file to import.</source>
-        <translation type="unfinished"/>
+        <translation>Импорт хийхийн тулд одоо байгаа тохиргооны файлыг зааж өгнө үү.</translation>
     </message>
     <message>
         <source>Configuration file is not readable!</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргооны файл уншигдаж болохгүй байна!</translation>
     </message>
     <message>
         <source>Please specify a valid filename for the configuration export.</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргоог экспортлох боломжтой хүчин төгөлдөр файлын нэрийг зааж өгнө үү.</translation>
     </message>
     <message>
         <source>Output file is not writable!</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын файлд бичих боломжгүй байна!</translation>
     </message>
     <message>
         <source>Output directory is not writable!</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын хавтас дээр бичиж болохгүй байна!</translation>
     </message>
     <message>
         <source>Please specify a valid key.</source>
-        <translation type="unfinished"/>
+        <translation>Хүчингүй түлхүүрийг зааж өгөхгүйгээр зөв түлхүүрийг зааж өгнө үү.</translation>
     </message>
     <message>
         <source>Specified key does not exist in current configuration!</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлсон түлхүүр нь одоогийн тохиргоонд байхгүй байна!</translation>
     </message>
     <message>
         <source>Please specify a valid value.</source>
-        <translation type="unfinished"/>
+        <translation>Зөв утгыг тодорхойлно уу.</translation>
     </message>
     <message>
         <source>Configure Veyon at command line</source>
-        <translation type="unfinished"/>
+        <translation>Veyon-ийг командын мөрөнд тохируулах</translation>
     </message>
     <message>
         <source>Commands for managing the configuration of Veyon</source>
-        <translation type="unfinished"/>
+        <translation>Veyon-ийн тохиргоог удирдах командууд</translation>
     </message>
 </context>
 <context>
     <name>ConfigurationManager</name>
     <message>
         <source>Could not modify the autostart property for the Veyon Service.</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээний автозахиргааны шинж чанарыг өөрчилж чадсангүй.</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Server.</source>
-        <translation type="unfinished"/>
+        <translation>Veyon серверийн галт хана тохиргоог тохируулах боломжгүй байлаа.</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Worker.</source>
-        <translation type="unfinished"/>
+        <translation>Veyon ажилтны галын хана тохиргоог тохируулах боломжгүй боллоо.</translation>
     </message>
     <message>
         <source>Could not apply platform-specific configuration settings.</source>
-        <translation type="unfinished"/>
+        <translation>Тавцан тусгай тохиргооны тохиргоог хэрэгжүүлж чадсангүй.</translation>
     </message>
     <message>
         <source>Configuration is not writable. Please check your permissions!</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргоог бичиж болохгүй байна. Өөрийн эрхийг шалгана уу!</translation>
     </message>
 </context>
 <context>
     <name>DemoClient</name>
     <message>
         <source>Veyon Demo</source>
-        <translation type="unfinished"/>
+        <translation>Вейон Демо</translation>
     </message>
 </context>
 <context>
@@ -1306,148 +1316,148 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Tunables</source>
-        <translation type="unfinished"/>
+        <translation>Тохируулах боломжтой зүйлс</translation>
     </message>
     <message>
         <source> s</source>
-        <translation type="unfinished"/>
+        <translation> s</translation>
     </message>
     <message>
         <source>Update interval</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэц шинэчлэх завсрын хугацаа</translation>
     </message>
     <message>
         <source> MB</source>
-        <translation type="unfinished"/>
+        <translation> МБ</translation>
     </message>
     <message>
         <source> ms</source>
-        <translation type="unfinished"/>
+        <translation> мс</translation>
     </message>
     <message>
         <source>Slow down thumbnail updates while demo is running</source>
-        <translation type="unfinished"/>
+        <translation>Демо ажиллаж байх үед урьдчилсан зураг шинэчлэлтийг удаашруул</translation>
     </message>
     <message>
         <source>Memory limit</source>
-        <translation type="unfinished"/>
+        <translation>Санах ойн хязгаар</translation>
     </message>
     <message>
         <source>Key frame interval</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн хэсгийн хоорондын хугацаа</translation>
     </message>
     <message>
         <source>Bandwidth limit</source>
-        <translation type="unfinished"/>
+        <translation>Холболтын зурвасын өргөн хязгаар</translation>
     </message>
     <message>
         <source> MB/s</source>
-        <translation type="unfinished"/>
+        <translation> МБ/с</translation>
     </message>
 </context>
 <context>
     <name>DemoFeaturePlugin</name>
     <message>
         <source>Demo</source>
-        <translation type="unfinished"/>
+        <translation>Демо</translation>
     </message>
     <message>
         <source>Stop demo</source>
-        <translation type="unfinished"/>
+        <translation>Демо зогсоох</translation>
     </message>
     <message>
         <source>Share your screen or allow a user to share his screen with other users.</source>
-        <translation type="unfinished"/>
+        <translation>Өөрийн дэлгэцээ хуваалцах эсвэл хэрэглэгчид өөрийн дэлгэцээ бусад хэрэглэгчид хуваалцахыг зөвшөөрөх.</translation>
     </message>
     <message>
         <source>Full screen demo</source>
-        <translation type="unfinished"/>
+        <translation>Бүтэн дэлгэцийн демо</translation>
     </message>
     <message>
         <source>Window demo</source>
-        <translation>Дэлгэцээ харуулах</translation>
+        <translation>Цонхны демо</translation>
     </message>
     <message>
         <source>Share your own screen in fullscreen mode</source>
-        <translation type="unfinished"/>
+        <translation>Өөрийн дэлгэцийг бүтэн дэлгэцийн горимд хуваалцах</translation>
     </message>
     <message>
         <source>In this mode your screen is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ горимд таны дэлгэц бүх компьютер дээр бүрэн дэлгэцийн горимд харуулж байгаа бөгөөд хэрэглэгчдийн оролтын төхөөрөмжүүд бөглөрсөн байна.</translation>
     </message>
     <message>
         <source>Share your own screen in a window</source>
-        <translation type="unfinished"/>
+        <translation>Өөрийн дэлгэцийг цонхонд хуваалцах</translation>
     </message>
     <message>
         <source>In this mode your screen being displayed in a window on all computers. The users are able to switch to other windows as needed.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ горимд таны дэлгэц бүх компьютер дээр цонхны хэлбэрээр харагдана. Хэрэглэгчид шаардлагатай бол өөр цонх руу шилжих боломжтой.</translation>
     </message>
     <message>
         <source>Share selected user&apos;s screen in fullscreen mode</source>
-        <translation type="unfinished"/>
+        <translation>Сонгогдсон хэрэглэгчийн дэлгэцийг бүтэн дэлгэцийн горимд хуваалцах</translation>
     </message>
     <message>
         <source>In this mode the screen of the selected user is being displayed in full screen mode on all computers while the input devices of the users are locked.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ горимд сонгогдсон хэрэглэгчийн дэлгэцийг бүх компьютерт бүрэн дэлгэцийн горимд харуулж байгаа бөгөөд хэрэглэгчдийн оруулах төхөөрөмжүүдийг түгжсэн байна.</translation>
     </message>
     <message>
         <source>Share selected user&apos;s screen in a window</source>
-        <translation type="unfinished"/>
+        <translation>Сонгогдсон хэрэглэгчийн дэлгэцийг цонхонд хуваалцах</translation>
     </message>
     <message>
         <source>In this mode the screen of the selected user being displayed in a window on all computers. The users are able to switch to other windows as needed.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ горимд сонгогдсон хэрэглэгчийн дэлгэц бүх компьютер дээр цонхонд харуулагдана. Хэрэглэгчид шаардлагатай бол бусад цонх руу шилжих боломжтой.</translation>
     </message>
     <message>
         <source>Please select a user screen to share.</source>
-        <translation type="unfinished"/>
+        <translation>Хуваалцах хэрэглэгчийн дэлгэцийг сонгоно уу.</translation>
     </message>
     <message>
         <source>Please select only one user screen to share.</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн нэг хэрэглэгчийн дэлгэцийг хуваалцахыг сонгоно уу.</translation>
     </message>
     <message>
         <source>All screens</source>
-        <translation type="unfinished"/>
+        <translation>Бүх дэлгэцүүд</translation>
     </message>
     <message>
         <source>Give a demonstration by screen broadcasting</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцээр дамжуулан үзүүлэн хийж үзүүл</translation>
     </message>
 </context>
 <context>
     <name>DesktopAccessDialog</name>
     <message>
         <source>Desktop access dialog</source>
-        <translation type="unfinished"/>
+        <translation>Десктопын нэвтрэх цонх</translation>
     </message>
     <message>
         <source>Confirm desktop access</source>
-        <translation>Дэлгэцийн хандалтийг зөвшөөрөх</translation>
+        <translation>Десктопын нэвтрэлтийг баталгаажуулах</translation>
     </message>
     <message>
         <source>The user %1 at computer %2 wants to access your desktop. Do you want to grant access?</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер %2 дээрх %1 хэрэглэгч таны ширээний талбайд нэвтрэхийг хүсэж байна. Нэвтрэх эрхийг олгохыг хүсч байна уу?</translation>
     </message>
     <message>
         <source>Never for this session</source>
-        <translation>Хэзээ ч энэ горимд биш</translation>
+        <translation>Энэ удаад хэзээ ч биш</translation>
     </message>
     <message>
         <source>Always for this session</source>
-        <translation>Байнга энэ горимд</translation>
+        <translation>Энэ удаагийн хуралдаанд үргэлж</translation>
     </message>
 </context>
 <context>
     <name>DesktopServicesConfigurationPage</name>
     <message>
         <source>Applications &amp; websites</source>
-        <translation type="unfinished"/>
+        <translation>Програмууд ба вэбсайтууд</translation>
     </message>
     <message>
         <source>Predefined applications</source>
-        <translation type="unfinished"/>
+        <translation>Урьдчилан тодорхойлсон програмууд</translation>
     </message>
     <message>
         <source>Name</source>
@@ -1455,78 +1465,78 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Path</source>
-        <translation type="unfinished"/>
+        <translation>Зам</translation>
     </message>
     <message>
         <source>Add new application</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ програм нэмэх</translation>
     </message>
     <message>
         <source>Remove selected application</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон програмыг устгах</translation>
     </message>
     <message>
         <source>Predefined websites</source>
-        <translation type="unfinished"/>
+        <translation>Урьдчилан тодорхойлсон вэбсайтууд</translation>
     </message>
     <message>
         <source>Add new website</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ вэбсайт нэмэх</translation>
     </message>
     <message>
         <source>Remove selected website</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон вэбсайтыг устгах</translation>
     </message>
     <message>
         <source>URL</source>
-        <translation type="unfinished"/>
+        <translation>URL</translation>
     </message>
     <message>
         <source>New application</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ програм</translation>
     </message>
     <message>
         <source>New website</source>
-        <translation type="unfinished"/>
+        <translation>Шинэ вэбсайт</translation>
     </message>
 </context>
 <context>
     <name>DesktopServicesFeaturePlugin</name>
     <message>
         <source>Start application</source>
-        <translation type="unfinished"/>
+        <translation>Програм ажиллуулах</translation>
     </message>
     <message>
         <source>Click this button to start an application on all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ товчийг дарж бүх компьютерт програм ажиллуулна.</translation>
     </message>
     <message>
         <source>Open website</source>
-        <translation type="unfinished"/>
+        <translation>Вебсайт нээх</translation>
     </message>
     <message>
         <source>Click this button to open a website on all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ товчийг дарж бүх компьютерт вэбсайт нээнэ үү.</translation>
     </message>
     <message>
         <source>Start application &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Програм ажиллуулах &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Custom application</source>
-        <translation type="unfinished"/>
+        <translation>Бусад програм</translation>
     </message>
     <message>
         <source>Open website &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Вэбсайт &quot;%1&quot; нээх</translation>
     </message>
     <message>
         <source>Custom website</source>
-        <translation type="unfinished"/>
+        <translation>Бусад вэбсайт</translation>
     </message>
     <message>
         <source>Start apps and open websites in user sessions</source>
-        <translation type="unfinished"/>
+        <translation>Програмуудыг эхлүүлж, хэрэглэгчийн сессүүдэд вэбсайтуудыг нээнэ</translation>
     </message>
 </context>
 <context>
@@ -1537,140 +1547,140 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Room %1</source>
-        <translation type="unfinished"/>
+        <translation>Өрөө %1</translation>
     </message>
     <message>
         <source>generic-student-user</source>
-        <translation type="unfinished"/>
+        <translation>ерөнхий оюутан хэрэглэгч</translation>
     </message>
     <message>
         <source>Please complete all tasks within the next 5 minutes.</source>
-        <translation type="unfinished"/>
+        <translation>Дараагийн 5 минутын дотор бүх даалгаврыг гүйцээ.</translation>
     </message>
     <message>
         <source>Custom website</source>
-        <translation type="unfinished"/>
+        <translation>Бусад вэбсайт</translation>
     </message>
     <message>
         <source>Open file manager</source>
-        <translation type="unfinished"/>
+        <translation>Файлын менежерийг нээх</translation>
     </message>
     <message>
         <source>Start learning tool</source>
-        <translation type="unfinished"/>
+        <translation>Суралцах хэрэгслийг эхлүүлэх</translation>
     </message>
     <message>
         <source>Play tutorial video</source>
-        <translation type="unfinished"/>
+        <translation>Сургалтын видеог тоглуул</translation>
     </message>
     <message>
         <source>Custom application</source>
-        <translation type="unfinished"/>
+        <translation>Бусад програм</translation>
     </message>
     <message>
         <source>Handout</source>
-        <translation type="unfinished"/>
+        <translation>Тархамж</translation>
     </message>
     <message>
         <source>Texts to read</source>
-        <translation type="unfinished"/>
+        <translation>Унших текстүүд</translation>
     </message>
 </context>
 <context>
     <name>ExternalVncServer</name>
     <message>
         <source>External VNC server</source>
-        <translation type="unfinished"/>
+        <translation>Гадны VNC сервер</translation>
     </message>
 </context>
 <context>
     <name>ExternalVncServerConfigurationWidget</name>
     <message>
         <source>External VNC server configuration</source>
-        <translation type="unfinished"/>
+        <translation>Гадны VNC серверийн тохиргоо</translation>
     </message>
     <message>
         <source>Port:</source>
-        <translation type="unfinished"/>
+        <translation>Порт:</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"/>
+        <translation>Нууц үг:</translation>
     </message>
 </context>
 <context>
     <name>FeatureCommands</name>
     <message>
         <source>List names of all available features</source>
-        <translation type="unfinished"/>
+        <translation>Бүх боломжит онцлог шинж чанаруудын нэрсийг жагсаана уу</translation>
     </message>
     <message>
         <source>Show table with details of all available features</source>
-        <translation type="unfinished"/>
+        <translation>Бүх боломжит онцлогийн дэлгэрэнгүй мэдээлэлтэй хүснэгтийг харуулна уу</translation>
     </message>
     <message>
         <source>Start a feature on a remote host</source>
-        <translation type="unfinished"/>
+        <translation>Алсын сервер дээр шинж чанарыг эхлүүлнэ</translation>
     </message>
     <message>
         <source>Stop a feature on a remote host</source>
-        <translation type="unfinished"/>
+        <translation>Холбогдсон алслагдсан сервер дээрх онцлогийг зогсоох</translation>
     </message>
     <message>
         <source>Please specify the command to display help for.</source>
-        <translation type="unfinished"/>
+        <translation>Тусламжийг харуулах командыг зааж өгөөрэй.</translation>
     </message>
     <message>
         <source>Displays a list with the names of all available features.</source>
-        <translation type="unfinished"/>
+        <translation>Бүх боломжтой функцуудын нэрсийг агуулсан жагсаалтыг харуулна.</translation>
     </message>
     <message>
         <source>Displays a table with detailed information about all available features. This information include a description, the UID, the name of the plugin providing the respective feature and some other implementation-related details.</source>
-        <translation type="unfinished"/>
+        <translation>Бүх боломжтой функцуудын дэлгэрэнгүй мэдээлэл бүхий хүснэгтийг харуулна. Энэ мэдээлэлд тайлбар, UID, тухайн функцыг хангаж буй плагиний нэр болон бусад хэрэгжүүлэлтийн мэдээгүүд орно.</translation>
     </message>
     <message>
         <source>HOST ADDRESS</source>
-        <translation type="unfinished"/>
+        <translation>ХҮҮР СУВГИЙН ХАЯГ</translation>
     </message>
     <message>
         <source>FEATURE</source>
-        <translation type="unfinished"/>
+        <translation>Онцлог</translation>
     </message>
     <message>
         <source>ARGUMENTS</source>
-        <translation type="unfinished"/>
+        <translation>МАРГААН</translation>
     </message>
     <message>
         <source>Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон функцийг заасан хост дээр, алсаас ажиллаж байгаа Veyon сервертэй холбогдон эхлүүлнэ. Функцийг нэрээр эсвэл UID-аар зааж болно. Бүх боломжтой функцүүдийг харахын тулд ``show`` командыг ашиглана уу. Функцээс хамааран, нэг JSON мөр болгон кодлогдсон нэмэлт аргументуудыг (жишээ нь харуулах текстийн мессеж) заах шаардлагатай болно. Илүү дэлгэрэнгүй мэдээлэл авахын тулд хөгжүүлэгчийн баримт бичгийг үзнэ үү</translation>
     </message>
     <message>
         <source>Lock the screen</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийг түгжих</translation>
     </message>
     <message>
         <source>Display a text message</source>
-        <translation type="unfinished"/>
+        <translation>Текст мессеж харуулах</translation>
     </message>
     <message>
         <source>Test message</source>
-        <translation type="unfinished"/>
+        <translation>Тест мессеж</translation>
     </message>
     <message>
         <source>Start an application</source>
-        <translation type="unfinished"/>
+        <translation>Програм эхлүүлэх</translation>
     </message>
     <message>
         <source>Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон функцийг алсаас ажиллаж байгаа Veyon сервертэй холбогдож, тодорхойлогдсон хост дээр зогсооно. Функцийг нэрээр эсвэл UID-аар зааж болно. Бүх боломжит функцуудаа харахын тулд ``show`` командыг ашиглана уу.</translation>
     </message>
     <message>
         <source>Unlock the screen</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийг түгжээг нь тайл</translation>
     </message>
     <message>
         <source>The specified command does not exist or no help is available for it.</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлогдсон команд байхгүй эсвэл түүнд зориулсан тусламж олдохгүй байна.</translation>
     </message>
     <message>
         <source>Name</source>
@@ -1678,216 +1688,216 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Description</source>
-        <translation type="unfinished"/>
+        <translation>Тайлбар</translation>
     </message>
     <message>
         <source>Master</source>
-        <translation type="unfinished"/>
+        <translation>Мастер</translation>
     </message>
     <message>
         <source>Service</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээ</translation>
     </message>
     <message>
         <source>Worker</source>
-        <translation type="unfinished"/>
+        <translation>Ажилтан</translation>
     </message>
     <message>
         <source>UID</source>
-        <translation type="unfinished"/>
+        <translation>UID</translation>
     </message>
     <message>
         <source>Plugin</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэлт залгаас</translation>
     </message>
     <message>
         <source>Invalid feature name or UID specified</source>
-        <translation type="unfinished"/>
+        <translation>Буруу функцийн нэр эсвэл UID зааварлагдсан</translation>
     </message>
     <message>
         <source>Error parsing the JSON-encoded arguments: %1</source>
-        <translation type="unfinished"/>
+        <translation>JSON кодчилсон аргументуудыг задлахад алдаа гарлаа: %1</translation>
     </message>
     <message>
         <source>Failed to initialize credentials</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх мэдээллийг эхлүүлж чадсангүй</translation>
     </message>
     <message>
         <source>Could not establish a connection to host %1</source>
-        <translation type="unfinished"/>
+        <translation>Хост %1-тэй холболт үүсгэж чадсангүй</translation>
     </message>
     <message>
         <source>Failed to send feature control message to host %1</source>
-        <translation type="unfinished"/>
+        <translation>Функцын удирдлагын мессежийг хост %1 руу илгээж чадсангүй</translation>
     </message>
     <message>
         <source>Failed to control feature on host %1</source>
-        <translation type="unfinished"/>
+        <translation>Зочин %1 дээрх функцийг удирдах боломжгүй боллоо</translation>
     </message>
     <message>
         <source>Feature-related CLI operations</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн шинж чанартай CLI үйлдлүүд</translation>
     </message>
     <message>
         <source>Commands for controlling features</source>
-        <translation type="unfinished"/>
+        <translation>Функцүүдийг удирдах командууд</translation>
     </message>
 </context>
 <context>
     <name>FileCollectController</name>
     <message>
         <source>The collection was cancelled.</source>
-        <translation type="unfinished"/>
+        <translation>Цуглуулгыг цуцалсан.</translation>
     </message>
     <message>
         <source>The file transfer was interrupted.</source>
-        <translation type="unfinished"/>
+        <translation>Файлын дамжуулалт тасалдсан.</translation>
     </message>
     <message>
         <source>The announced file size is invalid.</source>
-        <translation type="unfinished"/>
+        <translation>Зарласан файл хэмжээ хүчин төгөлдөр бус байна.</translation>
     </message>
     <message>
         <source>The file name is not supported on this computer.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү компьютерт файлын нэр дэмжигдээгүй байна.</translation>
     </message>
     <message>
         <source>The output path contains a hidden directory.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын замд нууцлагдсан хавтасыг агуулсан байна.</translation>
     </message>
     <message>
         <source>The output directory could not be created.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын хавтас үүсгэж чадсангүй.</translation>
     </message>
     <message>
         <source>The output path is outside of the collection directory.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын зам цуглуулгын хавтасны гадна байгаа.</translation>
     </message>
     <message>
         <source>The output file already exists.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын файл аль хэдийн байгаа.</translation>
     </message>
     <message>
         <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын файлыг бичих зориулалтаар нээж чадсангүй. Энэ нь холбоос байж болох бөгөөд эсвэл өөр хэрэглэгчийнх байж болно.</translation>
     </message>
     <message>
         <source>The file is larger than announced.</source>
-        <translation type="unfinished"/>
+        <translation>Файл зарлагдсан хэмжээнээс том байна.</translation>
     </message>
     <message>
         <source>The output file could not be written.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын файлыг бичиж чадаагүй.</translation>
     </message>
     <message>
         <source>The file was skipped on the computer because it is still open in an application.</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг компьютер дээр алгассан нь учир нь энэ нь одоо ч нэг програм дээр нээлттэй байсан.</translation>
     </message>
     <message>
         <source>The file transfer was not started.</source>
-        <translation type="unfinished"/>
+        <translation>Файлын дамжуулалтыг эхлүүлээгүй байна.</translation>
     </message>
 </context>
 <context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
-        <translation type="unfinished"/>
+        <translation>Файлын цуглуулалт</translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргоо</translation>
     </message>
     <message>
         <source>Subfolder handling</source>
-        <translation type="unfinished"/>
+        <translation>Дэд хавтас тохируулах</translation>
     </message>
     <message>
         <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
-        <translation type="unfinished"/>
+        <translation>*.* эсвэл *.docx;*.pdf (бүх файлуудын хувьд хоосон орхино уу)</translation>
     </message>
     <message>
         <source>File pattern</source>
-        <translation type="unfinished"/>
+        <translation>Файлын загвар</translation>
     </message>
     <message>
         <source>Local destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод очих хавтас</translation>
     </message>
     <message>
         <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
-        <translation type="unfinished"/>
+        <translation>Харьцангуй (Баримт бичгүүд/) эсвэл абсолют (/tmp/ эсвэл C:\TMP) эсвэл тохируулагдсан хавтасны хувьд хоосон</translation>
     </message>
     <message>
         <source>Source directory on remote computers</source>
-        <translation type="unfinished"/>
+        <translation>Эх хавтас</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"/>
+        <translation>Анхдагч</translation>
     </message>
     <message>
         <source>Files in source directory only</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн эх хавтсанд байгаа файлууд</translation>
     </message>
     <message>
         <source>Files in source directory and subdirectories</source>
-        <translation type="unfinished"/>
+        <translation>Эх хавтас болон дэд хавтсанд байгаа файлууд</translation>
     </message>
     <message>
         <source>Collected files</source>
-        <translation type="unfinished"/>
+        <translation>Цуглуулсан файлууд</translation>
     </message>
     <message>
         <source>Overall progress</source>
-        <translation type="unfinished"/>
+        <translation>Нийт явц</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"/>
+        <translation>Эхлэх</translation>
     </message>
     <message>
         <source>Select destination directory</source>
-        <translation>Очих санг сонгох</translation>
+        <translation>Очих хавтсаа сонгоно уу</translation>
     </message>
     <message>
         <source>Open output directory</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын хавтас нээх</translation>
     </message>
     <message>
         <source>Enter collection name</source>
-        <translation type="unfinished"/>
+        <translation>Цуглуулгын нэр оруулах</translation>
     </message>
     <message>
         <source>Please enter a name for this file collection:</source>
-        <translation type="unfinished"/>
+        <translation>Энэ файл цуглуулгад нэрийг оруул:</translation>
     </message>
     <message>
         <source>Output directory creation failed</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын хавтас үүсгэх боломжгүй боллоо</translation>
     </message>
     <message>
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
-        <translation type="unfinished"/>
+        <translation>Гаралтын хавтас &quot;%1&quot; байхгүй байна бөгөөд үүнийг үүсгэж чадахгүй байна. Тохиргоог болон тохируулсан зорилтот хавтасны файл эрхийг шалгана уу.</translation>
     </message>
     <message>
         <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
-        <translation type="unfinished"/>
+        <translation>&lt;b&gt;Анхааруулга:&lt;/b&gt; Цуглуулгыг цуцалсан. Цуглуулаагүй файлуудыг дээрх жагсаалтад тэмдэглэсэн.</translation>
     </message>
     <message>
         <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
+        <translation>&lt;b&gt;Анхаар:&lt;/b&gt; 1 файлыг цуглуулж чадсангүй. Энэ нь дээрх жагсаалтад тэмдэглэгдсэн бөгөөд шалтгаан нь үсрэн гарч буй зөвлөмж дээр харуулсан байна.</translation>
     </message>
     <message>
         <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
-        <translation type="unfinished"/>
+        <translation>&lt;b&gt;Анхаар:&lt;/b&gt; %1 файлыг цуглуулж чадсангүй. Эдгээр нь дээрх жагсаалтад тэмдэглэгдсэн бөгөөд шалтгааныг зурвасаар харуулсан байна.</translation>
     </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
     <message>
         <source>Progress</source>
-        <translation type="unfinished"/>
+        <translation>Ахиц дэвшил</translation>
     </message>
     <message>
         <source>Name</source>
@@ -1895,283 +1905,283 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Number of files</source>
-        <translation type="unfinished"/>
+        <translation>Файлын тоо</translation>
     </message>
     <message>
         <source>1 file could not be collected.</source>
-        <translation type="unfinished"/>
+        <translation>1 файлыг цуглуулж чадсангүй.</translation>
     </message>
     <message>
         <source>%1 files could not be collected.</source>
-        <translation type="unfinished"/>
+        <translation>%1 файлыг цуглуулж чадсангүй.</translation>
     </message>
     <message>
         <source>%1 (%2 not collected)</source>
-        <translation type="unfinished"/>
+        <translation>%1 (%2 цуглуулаагүй)</translation>
     </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
     <message>
         <source>File transfer</source>
-        <translation type="unfinished"/>
+        <translation>Файлын дамжуулалт</translation>
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation type="unfinished"/>
+        <translation>Файлуудыг тараах тохиргоо</translation>
     </message>
     <message>
         <source>Allow master to choose the destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Мастер-д очих хавтсыг сонгох боломж олго</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation type="unfinished"/>
+        <translation>Файлуудыг цуглуулах тохиргоо</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"/>
+        <translation>Үгүй</translation>
     </message>
     <message>
         <source>Prefix filenames with grouping attribute</source>
-        <translation type="unfinished"/>
+        <translation>Файлын нэрийг бүлэглэх шинж чанараар эхлүүлэх</translation>
     </message>
     <message>
         <source>Store files in subdirectories based on the grouping attribute</source>
-        <translation type="unfinished"/>
+        <translation>Файлуудыг бүлэглэх шинж чанараар дэд хавтсанд хадгалах</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"/>
+        <translation>Хоосон</translation>
     </message>
     <message>
         <source>First part of user name</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэрний эхний хэсэг</translation>
     </message>
     <message>
         <source>Last part of user name</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэрний сүүлийн хэсэг</translation>
     </message>
     <message>
         <source>Collect all files from configured source directory</source>
-        <translation type="unfinished"/>
+        <translation>Тохируулагдсан эх сурвалжийн хавтаснаас бүх файлыг цуглуулна уу</translation>
     </message>
     <message>
         <source>Prompt user for folder to collect</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчээс цуглуулах хавтасыг асуу</translation>
     </message>
     <message>
         <source>Prompt user for files to collect</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчээс цуглуулах файлуудыг асуух</translation>
     </message>
     <message>
         <source>Grouping attribute 3:</source>
-        <translation type="unfinished"/>
+        <translation>Бүлэглэх шинж чанар 3:</translation>
     </message>
     <message>
         <source>Destination directory:</source>
-        <translation type="unfinished"/>
+        <translation>Очих хавтас:</translation>
     </message>
     <message>
         <source>Store collected files in:</source>
-        <translation type="unfinished"/>
+        <translation>Цуглуулсан файлуудыг хадгалах газар:</translation>
     </message>
     <message>
         <source>Group collected files:</source>
-        <translation type="unfinished"/>
+        <translation>Бүлгээр цуглуулсан файлууд:</translation>
     </message>
     <message>
         <source>Grouping attribute 1:</source>
-        <translation type="unfinished"/>
+        <translation>Бүлэглэх шинж чанар 1:</translation>
     </message>
     <message>
         <source>Grouping attribute 2:</source>
-        <translation type="unfinished"/>
+        <translation>Бүлэглэх шинж чанар 2:</translation>
     </message>
     <message>
         <source>Directly in the destination directory</source>
-        <translation type="unfinished"/>
+        <translation>Зорилтот хавтас дотор шууд</translation>
     </message>
     <message>
         <source>Subdirectory based on date &amp; time</source>
-        <translation type="unfinished"/>
+        <translation>Огноо ба цаг дээр суурилсан дэд хавтас</translation>
     </message>
     <message>
         <source>Subdirectory with name entered by the collecting user</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн оруулсан нэртэй дэд хавтас</translation>
     </message>
     <message>
         <source>Files to collect:</source>
-        <translation type="unfinished"/>
+        <translation>Цуглуулах файлууд:</translation>
     </message>
     <message>
         <source>Files to exclude:</source>
-        <translation type="unfinished"/>
+        <translation>Алгасах файлууд:</translation>
     </message>
     <message>
         <source>e.g. *.lnk or *.desktop</source>
-        <translation type="unfinished"/>
+        <translation>жнь *.lnk эсвэл *.desktop</translation>
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation type="unfinished"/>
+        <translation>Файлуудыг дахин давтамжтай цуглуулах</translation>
     </message>
     <message>
         <source>Destination directory (remote):</source>
-        <translation type="unfinished"/>
+        <translation>Очих хавтас (алсын):</translation>
     </message>
     <message>
         <source>Default source directory:</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн эх үүсвэрийн хавтас:</translation>
     </message>
     <message>
         <source>Source directory (remote):</source>
-        <translation type="unfinished"/>
+        <translation>Эх хавтас (алсын):</translation>
     </message>
     <message>
         <source>User login name</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэвтрэх нэр</translation>
     </message>
     <message>
         <source>Full name of user</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн бүрэн нэр</translation>
     </message>
     <message>
         <source>Device name</source>
-        <translation type="unfinished"/>
+        <translation>Төхөөрөмжийн нэр</translation>
     </message>
     <message>
         <source>Remember last source directory</source>
-        <translation type="unfinished"/>
+        <translation>Сүүлд ашигласан эх санг санаж байх</translation>
     </message>
     <message>
         <source>Create destination directory if it does not exist</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэв очих хавтас байхгүй бол шинээр үүсгэх</translation>
     </message>
 </context>
 <context>
     <name>FileTransferController</name>
     <message>
         <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг уншихын тулд %1-г нээж чадсангүй. Та зөвшөөрлийг шалгана уу. Энэ файлыг алгасаад, үлдсэн файлуудыг дамжуулсаар байх болно.</translation>
     </message>
 </context>
 <context>
     <name>FileTransferDialog</name>
     <message>
         <source>File transfer</source>
-        <translation type="unfinished"/>
+        <translation>Файлын дамжуулах</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished"/>
+        <translation>Сонголтууд</translation>
     </message>
     <message>
         <source>Destination directory on remote computers:</source>
-        <translation type="unfinished"/>
+        <translation>Холбогдсон компьютерууд дээрх чиглүүлэх хавтас:</translation>
     </message>
     <message>
         <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
-        <translation type="unfinished"/>
+        <translation>Харьцангуй (Desktop/) эсвэл абсолют (/tmp/ эсвэл C:\TMP) эсвэл тохируулагдсан директорийн хувьд хоосон</translation>
     </message>
     <message>
         <source>Overwrite existing files</source>
-        <translation type="unfinished"/>
+        <translation>Байгаа файлуудыг давхар бичих</translation>
     </message>
     <message>
         <source>Transfer only</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн дамжуулах</translation>
     </message>
     <message>
         <source>Transfer and open file(s) with associated program</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг дамжуулж, холбогдсон програмаар нээх</translation>
     </message>
     <message>
         <source>Transfer and open destination folder</source>
-        <translation type="unfinished"/>
+        <translation>Дамжуулаад очих хавтсыг нээх</translation>
     </message>
     <message>
         <source>Files</source>
-        <translation type="unfinished"/>
+        <translation>Файлууд</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"/>
+        <translation>Эхлэх</translation>
     </message>
     <message>
         <source>File transfer error</source>
-        <translation type="unfinished"/>
+        <translation>Файлын дамжуулалтын алдаа</translation>
     </message>
 </context>
 <context>
     <name>FileTransferPlugin</name>
     <message>
         <source>Distribute</source>
-        <translation type="unfinished"/>
+        <translation>Файл дамжуулах</translation>
     </message>
     <message>
         <source>Click this button to distribute files from your computer to all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ товчийг дарж компьютерийнхээ файлуудыг бүх компьютерт дамжуулна.</translation>
     </message>
     <message>
         <source>Collect</source>
-        <translation type="unfinished"/>
+        <translation>Файл цуглуулах</translation>
     </message>
     <message>
         <source>Click this button to collect files from all computers to your computer.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ товчийг дарж бүх компьютероос файлуудыг өөрийн компьютертээ цуглуулна.</translation>
     </message>
     <message>
         <source>Select one or more files to transfer</source>
-        <translation type="unfinished"/>
+        <translation>Дамжуулах файлуудыг нэг буюу хэд хэдийг сонгоно уу</translation>
     </message>
     <message>
         <source>File transfer</source>
-        <translation type="unfinished"/>
+        <translation>Файлын дамжуулах</translation>
     </message>
     <message>
         <source>Received file %1.</source>
-        <translation type="unfinished"/>
+        <translation>Файл %1 хүлээн авсан.</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in an application.</source>
-        <translation type="unfinished"/>
+        <translation>Файл %1 цуглуулж болохоор байна, гэхдээ одоо ч нэг програмд нээлттэй байна.</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in the application &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation type="unfinished"/>
+        <translation>Файл %1 цуглуулж болох боловч одоо ч &lt;b&gt;%2&lt;/b&gt; програмд нээлттэй байна.</translation>
     </message>
     <message>
         <source>Please save your changes and close the program so that the transfer can be completed.</source>
-        <translation type="unfinished"/>
+        <translation>Шинэчлэлүүдээ хадгалаад програмыг хаагаарай, ингэснээр шилжүүлэг дуусах боломжтой болно.</translation>
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"/>
+        <translation>Та %1 файлыг дамжуулахыг алгасахыг үнэхээр хүсэж байна уу?</translation>
     </message>
     <message>
         <source>Could not receive the file because the destination directory is invalid.</source>
-        <translation type="unfinished"/>
+        <translation>Очих хавтас буруу байсны улмаас файлыг хүлээн авч чадсангүй.</translation>
     </message>
     <message>
         <source>Could not receive the file because the destination directory could not be created.</source>
-        <translation type="unfinished"/>
+        <translation>Очих хавтсыг үүсгэж чадаагүй учир файлыг хүлээн авч чадсангүй.</translation>
     </message>
     <message>
         <source>Could not receive the file because its name is invalid.</source>
-        <translation type="unfinished"/>
+        <translation>Файлын нэр буруу учраас файлыг хүлээн авч чадсангүй.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг %1 авах боломжгүй, учир нь тэр аль хэдийнэ байна.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it could not be opened for writing!</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг %1 хүлээн авч чадсангүй, учир нь бичихэд нээж чадсангүй!</translation>
     </message>
     <message>
         <source>Transfer files between computers</source>
-        <translation type="unfinished"/>
+        <translation>Компьютеруудын хооронд файлуудыг дамжуулах</translation>
     </message>
 </context>
 <context>
@@ -2182,7 +2192,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Use system language setting</source>
-        <translation type="unfinished"/>
+        <translation>Системийн хэлний тохиргоог ашиглах</translation>
     </message>
     <message>
         <source>Language:</source>
@@ -2190,23 +2200,23 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Style:</source>
-        <translation type="unfinished"/>
+        <translation>Хэв маяг:</translation>
     </message>
     <message>
         <source>Native</source>
-        <translation type="unfinished"/>
+        <translation>Уугуул</translation>
     </message>
     <message>
         <source>Authentication</source>
-        <translation>Баталгаажуулалт</translation>
+        <translation>Нэвтрэлтийг баталгаажуулах</translation>
     </message>
     <message>
         <source>Method:</source>
-        <translation type="unfinished"/>
+        <translation>Арга:</translation>
     </message>
     <message>
         <source>Logon authentication</source>
-        <translation>Нэвтрэлт танилт</translation>
+        <translation>Нэвтрэх эрхээр баталгаажуулах</translation>
     </message>
     <message>
         <source>Key file authentication</source>
@@ -2218,15 +2228,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Network object directory</source>
-        <translation type="unfinished"/>
+        <translation>Сүлжээний объектын хавтас</translation>
     </message>
     <message>
         <source>Backend:</source>
-        <translation type="unfinished"/>
+        <translation>Бэкэнд:</translation>
     </message>
     <message>
         <source>Update interval:</source>
-        <translation type="unfinished"/>
+        <translation>Шинэчлэх давтамж:</translation>
     </message>
     <message>
         <source> seconds</source>
@@ -2234,91 +2244,91 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Logging</source>
-        <translation>Бүргэж байна</translation>
+        <translation>Тэмдэглэл хөтлөх</translation>
     </message>
     <message>
         <source>Log file directory</source>
-        <translation>Нэвтрэх файлын сан</translation>
+        <translation>Тэмдэглэлийн файлын хавтас</translation>
     </message>
     <message>
         <source>Log level</source>
-        <translation>Нэвтрэх түвшин</translation>
+        <translation>Тэмдэглэх түвшин</translation>
     </message>
     <message>
         <source>Nothing</source>
-        <translation>Идэвхгүй</translation>
+        <translation>Юу ч биш</translation>
     </message>
     <message>
         <source>Only critical messages</source>
-        <translation>Зөвхөн чухал мессежүүд</translation>
+        <translation>Зөвхөн чухал мэдэгдлүүд</translation>
     </message>
     <message>
         <source>Errors and critical messages</source>
-        <translation>Алдаанууд болон чухал мессежүүд</translation>
+        <translation>Алдаанууд ба чухал мэдэгдлүүд</translation>
     </message>
     <message>
         <source>Warnings and errors</source>
-        <translation>Анхааруулгууд ба алдаанууд</translation>
+        <translation>Анхааруулга ба алдаа</translation>
     </message>
     <message>
         <source>Information, warnings and errors</source>
-        <translation>Мэдээллүүд, анхааруулгууд болон алдаанууд</translation>
+        <translation>Мэдээлэл, анхааруулга ба алдаа</translation>
     </message>
     <message>
         <source>Debug messages and everything else</source>
-        <translation>Алдааны репорт болон бүх зүйл</translation>
+        <translation>Алдааг шалгах мессежүүд болон бусад бүх зүйл</translation>
     </message>
     <message>
         <source>x</source>
-        <translation type="unfinished"/>
+        <translation>x</translation>
     </message>
     <message>
         <source>Rotate log files</source>
-        <translation type="unfinished"/>
+        <translation>Тэмдэглэлийн файлуудыг эргүүлэх</translation>
     </message>
     <message>
         <source> MB</source>
-        <translation type="unfinished"/>
+        <translation> МБ</translation>
     </message>
     <message>
         <source>Limit log file size</source>
-        <translation>Бүртгэлийн файлын хэмжээний хязгаар</translation>
+        <translation>Лог файл хэмжээ хязгаарлах</translation>
     </message>
     <message>
         <source>Log to standard error output</source>
-        <translation>Нэвтрэх үеийн энгийн алдааны гаралт</translation>
+        <translation>Стандарт алдааны гаралт руу бүртгэх</translation>
     </message>
     <message>
         <source>Write to logging system of operating system</source>
-        <translation type="unfinished"/>
+        <translation>Үйлдлийн системийн бүртгэлийн системд бичих</translation>
     </message>
     <message>
         <source>Clear all log files</source>
-        <translation>Бүх бүртгэлийн файлыг устгах</translation>
+        <translation>Бүх бүртгэлийн файлуудыг цэвэрлэх</translation>
     </message>
     <message>
         <source>Authentication is set up properly on this computer.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү компьютерт баталгаажуулалт зөв тохируулагдсан байна.</translation>
     </message>
     <message>
         <source>Authentication keys are not set up properly on this computer.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү компьютер дээр баталгаажуулах түлхүүрүүдийг зөв тохируулсангүй.</translation>
     </message>
     <message>
         <source>Veyon service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээ</translation>
     </message>
     <message>
         <source>The Veyon service needs to be stopped temporarily in order to remove the log files. Continue?</source>
-        <translation type="unfinished"/>
+        <translation>Лог файлуудыг устгахын тулд Veyon үйлчилгээ түр хугацаагаар зогсоох хэрэгтэй. Үргэлжлүүлэх үү?</translation>
     </message>
     <message>
         <source>Log files cleared</source>
-        <translation>Нэвтрэх файлууд устгагдсан</translation>
+        <translation>Тэмдэглэлийн файлуудыг цэвэрлэв</translation>
     </message>
     <message>
         <source>All log files were cleared successfully.</source>
-        <translation>Бүх нэвтрэх файлууд амжилттай устгагдлаа.</translation>
+        <translation>Бүх бүртгэлийн файлуудыг амжилттай устгалаа.</translation>
     </message>
     <message>
         <source>Error</source>
@@ -2330,63 +2340,63 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Authentication test</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэлтийн тест</translation>
     </message>
     <message>
         <source>User groups</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчдийн бүлгүүд</translation>
     </message>
     <message>
         <source>Include user groups from domain</source>
-        <translation type="unfinished"/>
+        <translation>Доменээс хэрэглэгчийн бүлгүүдийг оруулах</translation>
     </message>
     <message>
         <source>Missing user groups backend</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн бүлгүүдийн backend алга байна</translation>
     </message>
     <message>
         <source>No user groups plugin was found. Please check your installation!</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн бүлгийн залгаас олдсонгүй. Та суулгалтаа шалгана уу!</translation>
     </message>
     <message>
         <source>Color scheme:</source>
-        <translation type="unfinished"/>
+        <translation>Өнгөний схем:</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"/>
+        <translation>Цагаан</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished"/>
+        <translation>Хар</translation>
     </message>
 </context>
 <context>
     <name>HeadlessVncServer</name>
     <message>
         <source>Headless VNC server</source>
-        <translation type="unfinished"/>
+        <translation>Толгойгүй VNC сервер</translation>
     </message>
 </context>
 <context>
     <name>LdapBrowseDialog</name>
     <message>
         <source>Browse LDAP</source>
-        <translation type="unfinished"/>
+        <translation>LDAP-ийг үзэх</translation>
     </message>
 </context>
 <context>
     <name>LdapClient</name>
     <message>
         <source>LDAP error description: %1</source>
-        <translation type="unfinished"/>
+        <translation>LDAP алдааны тайлбар: %1</translation>
     </message>
 </context>
 <context>
     <name>LdapConfigurationPage</name>
     <message>
         <source>Basic settings</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн тохиргоо</translation>
     </message>
     <message>
         <source>General</source>
@@ -2394,331 +2404,331 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Anonymous bind</source>
-        <translation type="unfinished"/>
+        <translation>Нэргүй холбох</translation>
     </message>
     <message>
         <source>Use bind credentials</source>
-        <translation type="unfinished"/>
+        <translation>Байгуулалтын нэвтрэлт ашиглах</translation>
     </message>
     <message>
         <source>Query timeout</source>
-        <translation type="unfinished"/>
+        <translation>Асуулгын завсрын хугацаа</translation>
     </message>
     <message>
         <source>Bind DN</source>
-        <translation type="unfinished"/>
+        <translation>DN-д холбох</translation>
     </message>
     <message>
         <source> ms</source>
-        <translation type="unfinished"/>
+        <translation> мс</translation>
     </message>
     <message>
         <source>LDAP server and port</source>
-        <translation type="unfinished"/>
+        <translation>LDAP сервер ба порт</translation>
     </message>
     <message>
         <source>Bind password</source>
-        <translation type="unfinished"/>
+        <translation>Нууц үгийг холбох</translation>
     </message>
     <message>
         <source>Connection security</source>
-        <translation type="unfinished"/>
+        <translation>Холболтын аюулгүй байдал</translation>
     </message>
     <message>
         <source>TLS certificate verification</source>
-        <translation type="unfinished"/>
+        <translation>TLS гэрчилгээний баталгаажуулалт</translation>
     </message>
     <message>
         <source>Encryption protocol</source>
-        <translation type="unfinished"/>
+        <translation>Шифрлэлийн протокол</translation>
     </message>
     <message>
         <source>System defaults</source>
-        <translation type="unfinished"/>
+        <translation>Системийн анхдагч тохиргоо</translation>
     </message>
     <message>
         <source>Never (insecure!)</source>
-        <translation type="unfinished"/>
+        <translation>Хэзээ ч үгүй (найдвартай биш!)</translation>
     </message>
     <message>
         <source>Custom CA certificate file</source>
-        <translation type="unfinished"/>
+        <translation>Бусад CA гэрчилгээний файл</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"/>
+        <translation>Хоосон</translation>
     </message>
     <message>
         <source>TLS</source>
-        <translation type="unfinished"/>
+        <translation>TLS</translation>
     </message>
     <message>
         <source>SSL</source>
-        <translation type="unfinished"/>
+        <translation>SSL</translation>
     </message>
     <message>
         <source>Base DN</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн DN</translation>
     </message>
     <message>
         <source>Discover base DN by naming context</source>
-        <translation type="unfinished"/>
+        <translation>Нэр томьёоны хүрээгээр үндсэн DN-г олж мэдэх</translation>
     </message>
     <message>
         <source>e.g. namingContexts or defaultNamingContext</source>
-        <translation type="unfinished"/>
+        <translation>жнь. namingContexts эсвэл defaultNamingContext</translation>
     </message>
     <message>
         <source>Fixed base DN</source>
-        <translation type="unfinished"/>
+        <translation>Тогтсон суурийн DN</translation>
     </message>
     <message>
         <source>e.g. dc=example,dc=org</source>
-        <translation type="unfinished"/>
+        <translation>жнь. dc=example,dc=org</translation>
     </message>
     <message>
         <source>Environment settings</source>
-        <translation type="unfinished"/>
+        <translation>Орчны тохиргоо</translation>
     </message>
     <message>
         <source>Object trees</source>
-        <translation type="unfinished"/>
+        <translation>Обьект моднууд</translation>
     </message>
     <message>
         <source>(only if different from group tree)</source>
-        <translation type="unfinished"/>
+        <translation>(зөвхөн бүлгийн модоос ялгаатай бол)</translation>
     </message>
     <message>
         <source>Computer tree</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер мод</translation>
     </message>
     <message>
         <source>Perform recursive search operations in object trees</source>
-        <translation type="unfinished"/>
+        <translation>Объектын моднууд дээр давтагдсан хайлтын үйлдлүүдийг гүйцэтгэх</translation>
     </message>
     <message>
         <source>User tree</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн мод</translation>
     </message>
     <message>
         <source>e.g. OU=Computers</source>
-        <translation type="unfinished"/>
+        <translation>жнь. OU=Компьютерүүд</translation>
     </message>
     <message>
         <source>Group tree</source>
-        <translation type="unfinished"/>
+        <translation>Бүлгийн мод</translation>
     </message>
     <message>
         <source>Computer group tree</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн бүлгийн мод</translation>
     </message>
     <message>
         <source>e.g. OU=Users</source>
-        <translation type="unfinished"/>
+        <translation>жишээ нь OU=Users</translation>
     </message>
     <message>
         <source>e.g. OU=Groups</source>
-        <translation type="unfinished"/>
+        <translation>жишээ нь OU=Бүлгүүд</translation>
     </message>
     <message>
         <source>Object attributes</source>
-        <translation type="unfinished"/>
+        <translation>Обьектын шинж чанарууд</translation>
     </message>
     <message>
         <source>e.g. name, ou or description</source>
-        <translation type="unfinished"/>
+        <translation>жишээ нь нэр, байгууллага эсвэл тайлбар</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
-        <translation type="unfinished"/>
+        <translation>Нэрийн серверүүдийг бүрэн тодорхойлогдсон домайн нэрүүдээр (FQDN, жишээ нь myhost.example.org) хадгална</translation>
     </message>
     <message>
         <source>e.g. room or computerLab</source>
-        <translation type="unfinished"/>
+        <translation>жнь. өрөө эсвэл компьютерийн лаборатори</translation>
     </message>
     <message>
         <source>User login name attribute</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэвтрэх нэрийн шинж чанар</translation>
     </message>
     <message>
         <source>Computer location attribute</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерын байршлын шинж чанар</translation>
     </message>
     <message>
         <source>e.g. member or memberUid</source>
-        <translation type="unfinished"/>
+        <translation>жнь. гишүүн эсвэл memberUid</translation>
     </message>
     <message>
         <source>Group member attribute</source>
-        <translation type="unfinished"/>
+        <translation>Бүлгийн гишүүний шинж чанар</translation>
     </message>
     <message>
         <source>e.g. hwAddress</source>
-        <translation type="unfinished"/>
+        <translation>жишээ нь hwAddress</translation>
     </message>
     <message>
         <source>Computer MAC address attribute</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн MAC хаягийн шинж чанар</translation>
     </message>
     <message>
         <source>e.g. dNSHostName</source>
-        <translation type="unfinished"/>
+        <translation>жнь. dNSHostName</translation>
     </message>
     <message>
         <source>e.g. uid or sAMAccountName</source>
-        <translation type="unfinished"/>
+        <translation>жнь. uid эсвэл sAMAccountName</translation>
     </message>
     <message>
         <source>Computer display name attribute</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн дэлгэцийн нэрийн атрибут</translation>
     </message>
     <message>
         <source>Computer hostname attribute</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн хост нэрийн шинж чанар</translation>
     </message>
     <message>
         <source>Location name attribute</source>
-        <translation type="unfinished"/>
+        <translation>Байршлын нэрийн атрибут</translation>
     </message>
     <message>
         <source>e.g. cn or displayName</source>
-        <translation type="unfinished"/>
+        <translation>жнь. cn эсвэл displayName</translation>
     </message>
     <message>
         <source>Advanced settings</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэлт тохиргоо</translation>
     </message>
     <message>
         <source>Optional object filters</source>
-        <translation type="unfinished"/>
+        <translation>Сонголтот объект шүүлтүүрүүд</translation>
     </message>
     <message>
         <source>Filter for computer groups</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн бүлгүүдэд шүүлтүүр тавих</translation>
     </message>
     <message>
         <source>e.g. (objectClass=computer)</source>
-        <translation type="unfinished"/>
+        <translation>жнь. (objectClass=computer)</translation>
     </message>
     <message>
         <source>e.g. (objectClass=group)</source>
-        <translation type="unfinished"/>
+        <translation>жнь. (objectClass=group)</translation>
     </message>
     <message>
         <source>e.g. (objectClass=person)</source>
-        <translation type="unfinished"/>
+        <translation>жнь. (objectClass=person)</translation>
     </message>
     <message>
         <source>Filter for users</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчдийг шүүх</translation>
     </message>
     <message>
         <source>Filter for computers</source>
-        <translation type="unfinished"/>
+        <translation>Компьютеруудын шүлэг</translation>
     </message>
     <message>
         <source>Filter for user groups</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн бүлгүүдэд шүүлтүүр хийх</translation>
     </message>
     <message>
         <source>e.g. (objectClass=room) or (objectClass=computerLab)</source>
-        <translation type="unfinished"/>
+        <translation>жишээ нь (objectClass=room) эсвэл (objectClass=computerLab)</translation>
     </message>
     <message>
         <source>Filter for computer containers</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн савуудыг шүүх</translation>
     </message>
     <message>
         <source>e.g. (objectClass=container) or (objectClass=organizationalUnit)</source>
-        <translation type="unfinished"/>
+        <translation>жнь. (objectClass=container) эсвэл (objectClass=organizationalUnit)</translation>
     </message>
     <message>
         <source>Query options</source>
-        <translation type="unfinished"/>
+        <translation>Асуулт хийх сонголтууд</translation>
     </message>
     <message>
         <source>Query user groups from user attribute</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн шинж чанараас хэрэглэгчийн бүлгүүдийг асуух</translation>
     </message>
     <message>
         <source>Query nested user groups (supported by AD only)</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтэрсэн хэрэглэгчийн бүлгүүдийг лавлах (зөвхөн AD-д дэмжигдсэн)</translation>
     </message>
     <message>
         <source>Group member identification</source>
-        <translation type="unfinished"/>
+        <translation>Бүлгийн гишүүний тодорхойлолт</translation>
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation type="unfinished"/>
+        <translation>Тэргүүлэх нэр (Samba/AD/FreeIPA)</translation>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэвтрэх нэр эсвэл компьютерийн сүлжээний нэр (OpenLDAP)-ийн тохируулсан шинж чанар</translation>
     </message>
     <message>
         <source>Computer locations identification</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерын байршлыг тодорхойлох</translation>
     </message>
     <message>
         <source>Identify computer locations (e.g. rooms) via:</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн байршлыг (жишээ нь өрөөнүүд) дараах аргаар тодорхойлно:</translation>
     </message>
     <message>
         <source>Computer groups</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн бүлгүүд</translation>
     </message>
     <message>
         <source>Computer containers or OUs</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн савнууд эсвэл OU-ууд</translation>
     </message>
     <message>
         <source>Location attribute in computer objects</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн объект дахь байршлын шинж чанар</translation>
     </message>
     <message>
         <source>Integration tests</source>
-        <translation type="unfinished"/>
+        <translation>Тест командууд</translation>
     </message>
     <message>
         <source>User groups</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчдийн бүлгүүд</translation>
     </message>
     <message>
         <source>List all user groups</source>
-        <translation type="unfinished"/>
+        <translation>Бүх хэрэглэгчийн бүлгүүдийг жагсаах</translation>
     </message>
     <message>
         <source>List all groups of a user</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн бүх бүлгийг жагсаах</translation>
     </message>
     <message>
         <source>Locations</source>
-        <translation type="unfinished"/>
+        <translation>Байршлууд</translation>
     </message>
     <message>
         <source>List all computers at a specific location</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхой байршилд байгаа бүх компьютеруудыг жагсаах</translation>
     </message>
     <message>
         <source>Computers</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерууд</translation>
     </message>
     <message>
         <source>List all groups of a computer</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн бүх бүлгийг жагсаа</translation>
     </message>
     <message>
         <source>Get computer object by IP address</source>
-        <translation type="unfinished"/>
+        <translation>IP хаягаар компьютерийн объект авах</translation>
     </message>
     <message>
         <source>List all locations</source>
-        <translation type="unfinished"/>
+        <translation>Бүх байршлыг жагсаах</translation>
     </message>
     <message>
         <source>Browse</source>
-        <translation type="unfinished"/>
+        <translation>Хайх</translation>
     </message>
     <message>
         <source>Test</source>
@@ -2726,456 +2736,474 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>LDAP base DN test failed</source>
-        <translation type="unfinished"/>
+        <translation>LDAP үндсэн DN туршилт амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Could not query the configured base DN. Please check the base DN parameter.
 
 %1</source>
-        <translation type="unfinished"/>
+        <translation>Тохируулсан үндсэн DN-ийг лавлаж чадаагүй. Үндсэн DN параметрийг шалгана уу.
+
+%1</translation>
     </message>
     <message>
         <source>LDAP base DN test successful</source>
-        <translation type="unfinished"/>
+        <translation>LDAP үндсэн DN туршилт амжилттай боллоо</translation>
     </message>
     <message>
         <source>The LDAP base DN has been queried successfully. The following entries were found:
 
 %1</source>
-        <translation type="unfinished"/>
+        <translation>LDAP үндсэн DN амжилттай асуув. Дараах бүртгэлүүдийг оллоо:
+
+%1</translation>
     </message>
     <message>
         <source>LDAP naming context test failed</source>
-        <translation type="unfinished"/>
+        <translation>LDAP нэрлэх контекстийн туршилт амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Could not query the base DN via naming contexts. Please check the naming context attribute parameter.
 
 %1</source>
-        <translation type="unfinished"/>
+        <translation>Нэрийн контекстүүдээр үндсэн DN-ийг лавлаж чадсангүй. Нэрийн контекстийн атрибутын параметрийг шалгана уу.
+
+%1</translation>
     </message>
     <message>
         <source>LDAP naming context test successful</source>
-        <translation type="unfinished"/>
+        <translation>LDAP нэрлэх контекстийн туршилт амжилттай боллоо</translation>
     </message>
     <message>
         <source>The LDAP naming context has been queried successfully. The following base DN was found:
 %1</source>
-        <translation type="unfinished"/>
+        <translation>LDAP нэрлэх контентыг амжилттай лавлаж авлаа. Доорхи үндсэн DN олдлоо: %1</translation>
     </message>
     <message>
         <source>user tree</source>
-        <translation type="unfinished"/>
+        <translation>хэрэглэгч мод</translation>
     </message>
     <message>
         <source>group tree</source>
-        <translation type="unfinished"/>
+        <translation>бүлгийн мод</translation>
     </message>
     <message>
         <source>computer tree</source>
-        <translation type="unfinished"/>
+        <translation>компьютер мод</translation>
     </message>
     <message>
         <source>computer group tree</source>
-        <translation type="unfinished"/>
+        <translation>компьютер бүлэг мод</translation>
     </message>
     <message>
         <source>Enter username</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэр оруулах</translation>
     </message>
     <message>
         <source>Please enter a user login name (wildcards allowed) which to query:</source>
-        <translation type="unfinished"/>
+        <translation>Асуулт хийх хэрэглэгчийн нэвтрэх нэрийг оруулна уу (тодорхойгүй тэмдэгт ашиглаж болно):</translation>
     </message>
     <message>
         <source>user objects</source>
-        <translation type="unfinished"/>
+        <translation>хэрэглэгч эсэргүүцэж байна</translation>
     </message>
     <message>
         <source>Enter group name</source>
-        <translation type="unfinished"/>
+        <translation>Бүлгийн нэр оруулна уу</translation>
     </message>
     <message>
         <source>Please enter a group name whose members to query:</source>
-        <translation type="unfinished"/>
+        <translation>Асуулга илгээхийг хүссэн гишүүдийн бүлгийн нэрийг оруулна уу:</translation>
     </message>
     <message>
         <source>group members</source>
-        <translation type="unfinished"/>
+        <translation>багийн гишүүд</translation>
     </message>
     <message>
         <source>Group not found</source>
-        <translation type="unfinished"/>
+        <translation>Бүлэг олдсонгүй</translation>
     </message>
     <message>
         <source>Could not find a group with the name &quot;%1&quot;. Please check the group name or the group tree parameter.</source>
-        <translation type="unfinished"/>
+        <translation>“%1” нэртэй бүлгийг олж чадаагүй. Бүлгийн нэр эсвэл бүлгийн модны параметрийг шалгана уу.</translation>
     </message>
     <message>
         <source>Enter computer display name</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн дэлгэцийн нэрийг оруулна уу</translation>
     </message>
     <message>
         <source>Please enter a computer display name to query:</source>
-        <translation type="unfinished"/>
+        <translation>Асуулга хийх компьютерийн дэлгэцийн нэрийг оруулна уу:</translation>
     </message>
     <message>
         <source>computer objects</source>
-        <translation type="unfinished"/>
+        <translation>компьютерийн объектууд</translation>
     </message>
     <message>
         <source>Enter computer name</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн нэр оруулах</translation>
     </message>
     <message>
         <source>Please enter a computer hostname to query:</source>
-        <translation type="unfinished"/>
+        <translation>Асуулга илгээх компьютерийн хост нэрийг оруулаарай:</translation>
     </message>
     <message>
         <source>Invalid hostname</source>
-        <translation type="unfinished"/>
+        <translation>Буруу хост нэр</translation>
     </message>
     <message>
         <source>You configured computer hostnames to be stored as fully qualified domain names (FQDN) but entered a hostname without domain.</source>
-        <translation type="unfinished"/>
+        <translation>Та компьютерын хостын нэрийг бүрэн тохируулагдсан домэйны нэр (FQDN) болгон хадгалахаар тохируулсан боловч домэйнгүй хостын нэр оруулсан байна.</translation>
     </message>
     <message>
         <source>You configured computer hostnames to be stored as simple hostnames without a domain name but entered a hostname with a domain name part.</source>
-        <translation type="unfinished"/>
+        <translation>Та компьютерийн хостын нэрийг домэйн нэргүй энгийн хостын нэрээр хадгалахаар тохируулсан боловч домэйн нэрийн хэсэгтэй хостын нэр оруулсан байна.</translation>
     </message>
     <message>
         <source>Enter computer DN</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн DN оруулна уу</translation>
     </message>
     <message>
         <source>Please enter the DN of a computer whose MAC address to query:</source>
-        <translation type="unfinished"/>
+        <translation>Асуулга илгээх гэж байгаа компьютерийн MAC хаягийг тодорхойлох DN-ийг оруулна уу:</translation>
     </message>
     <message>
         <source>computer MAC addresses</source>
-        <translation type="unfinished"/>
+        <translation>компьютерийн MAC хаягууд</translation>
     </message>
     <message>
         <source>Enter computer location name</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерын байрлалын нэрийг оруулна уу</translation>
     </message>
     <message>
         <source>Please enter the name of a computer location (wildcards allowed):</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерын байршлын нэр оруулна уу (тэмдэглэгээг ашиглаж болно):</translation>
     </message>
     <message>
         <source>computer locations</source>
-        <translation type="unfinished"/>
+        <translation>компьютерийн байршлууд</translation>
     </message>
     <message>
         <source>Enter location name</source>
-        <translation type="unfinished"/>
+        <translation>Байршлын нэр оруулна уу</translation>
     </message>
     <message>
         <source>users</source>
-        <translation type="unfinished"/>
+        <translation>хэрэглэгчид</translation>
     </message>
     <message>
         <source>user groups</source>
-        <translation type="unfinished"/>
+        <translation>хэрэглэгчдийн бүлгүүд</translation>
     </message>
     <message>
         <source>computers</source>
-        <translation type="unfinished"/>
+        <translation>компьютерууд</translation>
     </message>
     <message>
         <source>computer groups</source>
-        <translation type="unfinished"/>
+        <translation>компьютерийн бүлгүүд</translation>
     </message>
     <message>
         <source>computer containers</source>
-        <translation type="unfinished"/>
+        <translation>компьютерийн савууд</translation>
     </message>
     <message>
         <source>Please enter a user login name whose group memberships to query:</source>
-        <translation type="unfinished"/>
+        <translation>Асуулга илгээх бүлгийн гишүүнчлэлүүдийг шалгах хэрэглэгчийн нэвтрэх нэрийг оруулаач:</translation>
     </message>
     <message>
         <source>groups of user</source>
-        <translation type="unfinished"/>
+        <translation>хэрэглэгчдийн бүлгүүд</translation>
     </message>
     <message>
         <source>User not found</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч олдсонгүй</translation>
     </message>
     <message>
         <source>Could not find a user with the name &quot;%1&quot;. Please check the username or the user tree parameter.</source>
-        <translation type="unfinished"/>
+        <translation>“%1” нэртэй хэрэглэгчийг олох боломжгүй. Хэрэглэгчийн нэр эсвэл хэрэглэгчийн модны параметрийг шалгана уу.</translation>
     </message>
     <message>
         <source>Enter hostname</source>
-        <translation type="unfinished"/>
+        <translation>Хост нэрийг оруулна уу</translation>
     </message>
     <message>
         <source>Please enter a computer hostname whose group memberships to query:</source>
-        <translation type="unfinished"/>
+        <translation>Асуулга илгээх бүлгийн гишүүнчлэлүүдийг нь шалгах компьютерийн нэрийг оруул:</translation>
     </message>
     <message>
         <source>groups of computer</source>
-        <translation type="unfinished"/>
+        <translation>компьютерийн бүлгүүд</translation>
     </message>
     <message>
         <source>Computer not found</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер олдсонгүй</translation>
     </message>
     <message>
         <source>Could not find a computer with the hostname &quot;%1&quot;. Please check the hostname or the computer tree parameter.</source>
-        <translation type="unfinished"/>
+        <translation>“%1” нэртэй компьютертэй тааралдсангүй. Компьютерийн нэр эсвэл компьютерийн модны параметрийг шалгана уу.</translation>
     </message>
     <message>
         <source>Enter computer IP address</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн IP хаяг оруулна уу</translation>
     </message>
     <message>
         <source>Please enter a computer IP address which to resolve to an computer object:</source>
-        <translation type="unfinished"/>
+        <translation>Шалгах компьютерын IP хаягийг оруулна уу:</translation>
     </message>
     <message>
         <source>Hostname lookup failed</source>
-        <translation type="unfinished"/>
+        <translation>Хост нэрийг хайхад амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Could not lookup hostname for IP address %1. Please check your DNS server settings.</source>
-        <translation type="unfinished"/>
+        <translation>IP хаяг %1-ийн хувьд hostname-ийг олох боломжгүй. DNS серверийн тохиргоогоо шалгана уу.</translation>
     </message>
     <message>
         <source>Please enter the name of a location whose entries to query:</source>
-        <translation type="unfinished"/>
+        <translation>Асуулга илгээх байршлын нэрийг оруулна уу:</translation>
     </message>
     <message>
         <source>location entries</source>
-        <translation type="unfinished"/>
+        <translation>байршлын бичлэгүүд</translation>
     </message>
     <message>
         <source>Certificate files (*.pem)</source>
-        <translation type="unfinished"/>
+        <translation>Гэрчилгээний файлууд (*.pem)</translation>
     </message>
     <message>
         <source>LDAP connection failed</source>
-        <translation type="unfinished"/>
+        <translation>LDAP холболт амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Could not connect to the LDAP server. Please check the server parameters.
 
 %1</source>
-        <translation type="unfinished"/>
+        <translation>LDAP серверт холбогдож чадсангүй. Серверийн параметрүүдийг шалгана уу.
+
+%1</translation>
     </message>
     <message>
         <source>LDAP bind failed</source>
-        <translation type="unfinished"/>
+        <translation>LDAP холбоо амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Could not bind to the LDAP server. Please check the server parameters and bind credentials.
 
 %1</source>
-        <translation type="unfinished"/>
+        <translation>LDAP сервертэй холбогдож чадсангүй. Серверийн параметрүүд болон холболтын баталгаажуулалтыг шалгана уу.
+
+%1</translation>
     </message>
     <message>
         <source>LDAP bind successful</source>
-        <translation type="unfinished"/>
+        <translation>LDAP холбоо амжилттай болсон</translation>
     </message>
     <message>
         <source>Successfully connected to the LDAP server and performed an LDAP bind. The basic LDAP settings are configured correctly.</source>
-        <translation type="unfinished"/>
+        <translation>LDAP серверт амжилттай холбогдож, LDAP bind гүйцэтгэлээ. Үндсэн LDAP тохиргоо зөв тохируулагдсан байна.</translation>
     </message>
     <message>
         <source>LDAP %1 test failed</source>
-        <translation type="unfinished"/>
+        <translation>LDAP %1 шалгалт амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Could not query any entries in configured %1. Please check the parameter &quot;%2&quot;.
 
 %3</source>
-        <translation type="unfinished"/>
+        <translation>Тохируулсан %1-д ямар ч бичлэг асууж чадсангүй. &quot;%2&quot; параметрийг шалгана уу. 
+
+%3</translation>
     </message>
     <message>
         <source>LDAP %1 test successful</source>
-        <translation type="unfinished"/>
+        <translation>LDAP %1 шалгалт амжилттай боллоо</translation>
     </message>
     <message>
         <source>The %1 has been queried successfully and %2 entries were found.</source>
-        <translation type="unfinished"/>
+        <translation>%1 амжилттай асуувал шалгагдсан ба %2 бичлэг олдсон.</translation>
     </message>
     <message>
         <source>LDAP test failed</source>
-        <translation type="unfinished"/>
+        <translation>LDAP шалгалт амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Could not query any %1. Please check the parameter(s) %2 and enter the name of an existing object.
 
 %3</source>
-        <translation type="unfinished"/>
+        <translation>Ямар ч %1-ийг зааж асууж чадсангүй. Илгээгч параметр(үүд) %2-ийг шалгаж, байгаа объектын нэрийг оруулаарай.
+
+%3</translation>
     </message>
     <message>
         <source>and</source>
-        <translation type="unfinished"/>
+        <translation>болон</translation>
     </message>
     <message>
         <source>LDAP test successful</source>
-        <translation type="unfinished"/>
+        <translation>LDAP шалгалт амжилттай боллоо</translation>
     </message>
     <message>
         <source>%1 %2 have been queried successfully:
 
 %3</source>
-        <translation type="unfinished"/>
+        <translation>%1 %2 амжилттай асуулт хийгдлээ:
+
+%3</translation>
     </message>
     <message>
         <source>LDAP filter test failed</source>
-        <translation type="unfinished"/>
+        <translation>LDAP шүүлтүүрийн туршилт амжилтгүй боллоо</translation>
     </message>
     <message>
         <source>Could not query any %1 using the configured filter. Please check the LDAP filter for %1.
 
 %2</source>
-        <translation type="unfinished"/>
+        <translation>Тохируулсан шүүлтүүрийг ашиглан ямар ч %1-ийг лавлаж чадаагүй. %1-ийн LDAP шүүлтүүрийг шалгаарай.
+
+%2</translation>
     </message>
     <message>
         <source>LDAP filter test successful</source>
-        <translation type="unfinished"/>
+        <translation>LDAP шүүлтүүрийн туршилт амжилттай боллоо</translation>
     </message>
     <message>
         <source>%1 %2 have been queried successfully using the configured filter.</source>
-        <translation type="unfinished"/>
+        <translation>%1 %2-ийг тохируулсан шүүлтүүрээр амжилттай асуув.</translation>
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation type="unfinished"/>
+        <translation>Сав/ОУ-ийн бүтцийг байршилтай 1:1 харьцаагаар зураглах</translation>
     </message>
 </context>
 <context>
     <name>LdapPlugin</name>
     <message>
         <source>Auto-configure the base DN via naming context</source>
-        <translation type="unfinished"/>
+        <translation>Нэрийн контекстээр үндсэн DN-г автоматаар тохируулна</translation>
     </message>
     <message>
         <source>Query objects from LDAP directory</source>
-        <translation type="unfinished"/>
+        <translation>LDAP деректоороос объектуудыг лавлах</translation>
     </message>
     <message>
         <source>Show help about command</source>
-        <translation type="unfinished"/>
+        <translation>Коммандын талаар тусламжийг харуулах</translation>
     </message>
     <message>
         <source>Please specify a valid LDAP url following the schema &quot;ldap[s]://[user[:password]@]hostname[:port]&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Лавлах схемийн дагуу хүчинтэй LDAP URL-г зааж өгнө үү: &quot;ldap[s]://[user[:password]@]hostname[:port]&quot;</translation>
     </message>
     <message>
         <source>No naming context attribute name given - falling back to configured value.</source>
-        <translation type="unfinished"/>
+        <translation>Нэрлэх контекстын атрибутын нэр өгөгдсөнгүй - тохируулагдсан утгад буцааж байна.</translation>
     </message>
     <message>
         <source>Could not query base DN. Please check your LDAP configuration.</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн DN-ийг лавлаж чадахгүй байна. LDAP тохиргоогоо шалгана уу.</translation>
     </message>
     <message>
         <source>Configuring %1 as base DN and disabling naming context queries.</source>
-        <translation type="unfinished"/>
+        <translation>%1-ийг үндсэн DN болгон тохируулах болон нэрлэх контекст асууж байгааг идэвхгүй болгох.</translation>
     </message>
     <message>
         <source>Commands for configuring and testing LDAP/AD integration</source>
-        <translation type="unfinished"/>
+        <translation>LDAP/AD интеграцчлалыг тохируулах, турших командууд</translation>
     </message>
     <message>
         <source>%1 (load computers and locations from LDAP/AD)</source>
-        <translation type="unfinished"/>
+        <translation>%1 (компьютер болон байршлуудыг LDAP/AD-аас ачаалах)</translation>
     </message>
     <message>
         <source>%1 (load users and groups from LDAP/AD)</source>
-        <translation type="unfinished"/>
+        <translation>%1 (LDAP/AD-аас хэрэглэгчид болон бүлгүүдийг ачааллах)</translation>
     </message>
     <message>
         <source>LDAP/AD support for Veyon</source>
-        <translation type="unfinished"/>
+        <translation>Veyon-д LDAP/AD дэмжлэг</translation>
     </message>
 </context>
 <context>
     <name>LinuxPlatformConfigurationPage</name>
     <message>
         <source>Linux</source>
-        <translation type="unfinished"/>
+        <translation>Линукс</translation>
     </message>
     <message>
         <source>User authentication</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийг баталгаажуулах</translation>
     </message>
     <message>
         <source>Custom PAM service for user authentication</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэвтрэлтэд зориулсан өөрчлөн тохируулсан PAM үйлчилгээ</translation>
     </message>
     <message>
         <source>User sessions</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн хуралдаанууд</translation>
     </message>
     <message>
         <source>Minimum session lifetime before server start</source>
-        <translation type="unfinished"/>
+        <translation>Сервер эхлэхээс өмнөх хамгийн бага хуралдах хугацаа</translation>
     </message>
     <message>
         <source>User login</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч нэвтрэх</translation>
     </message>
     <message>
         <source>Login key sequence</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх түлхүүрийн дараалал</translation>
     </message>
     <message>
         <source>Input start delay</source>
-        <translation type="unfinished"/>
+        <translation>Оролтын эхлэх саатал</translation>
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation type="unfinished"/>
+        <translation>Текст оруулах үед түлхүүрийг дарах завсарлага</translation>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation type="unfinished"/>
+        <translation>Оролтын талбаруудыг удирдах товчны даралтын интервал</translation>
     </message>
 </context>
 <context>
     <name>LinuxPlatformPlugin</name>
     <message>
         <source>Plugin implementing abstract functions for the Linux platform</source>
-        <translation type="unfinished"/>
+        <translation>Линукс платформын хувьд абстракт функцүүдийг хэрэгжүүлдэг плагин</translation>
     </message>
 </context>
 <context>
     <name>LocationDialog</name>
     <message>
         <source>Select location</source>
-        <translation type="unfinished"/>
+        <translation>Байрлалыг сонгоно уу</translation>
     </message>
     <message>
         <source>enter search filter...</source>
-        <translation type="unfinished"/>
+        <translation>хайх шүүлтүүр оруулах...</translation>
     </message>
 </context>
 <context>
     <name>MainToolBar</name>
     <message>
         <source>Configuration</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргоо</translation>
     </message>
     <message>
         <source>Disable tooltips</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэгслийн зөвлөмжийг идэвхгүй болгох</translation>
     </message>
     <message>
         <source>Show icons only</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн дүрсийг харуулах</translation>
     </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
         <source>Veyon Configurator</source>
-        <translation type="unfinished"/>
+        <translation>Veyon тохируулах програм</translation>
     </message>
     <message>
         <source>General</source>
@@ -3183,15 +3211,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Service</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээ</translation>
     </message>
     <message>
         <source>Master</source>
-        <translation type="unfinished"/>
+        <translation>Мастер</translation>
     </message>
     <message>
         <source>Access control</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх хяналт</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -3203,7 +3231,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>&amp;View</source>
-        <translation type="unfinished"/>
+        <translation>&amp;Үзэх</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -3215,7 +3243,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>&amp;Save settings to file</source>
-        <translation type="unfinished"/>
+        <translation>&amp;Тохиргоог файлд хадгалах</translation>
     </message>
     <message>
         <source>Save settings to file</source>
@@ -3223,43 +3251,43 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Ctrl+Shift+S</source>
-        <translation type="unfinished"/>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
-        <translation>Т&amp;охиргоог файлаас унших</translation>
+        <translation>Ф&amp;айлаас тохиргоог ачааллах</translation>
     </message>
     <message>
         <source>Ctrl+O</source>
-        <translation>CTRL+O</translation>
+        <translation>Ctrl+O</translation>
     </message>
     <message>
         <source>About Veyon</source>
-        <translation type="unfinished"/>
+        <translation>Вейоны тухай</translation>
     </message>
     <message>
         <source>About Qt</source>
-        <translation>Qt-ын тухай</translation>
+        <translation>Qt-ийн тухай</translation>
     </message>
     <message>
         <source>Reset configuration</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргоог дахин тохируулах</translation>
     </message>
     <message>
         <source>&amp;Standard</source>
-        <translation type="unfinished"/>
+        <translation>&amp;Стандарт</translation>
     </message>
     <message>
         <source>&amp;Advanced</source>
-        <translation type="unfinished"/>
+        <translation>&amp;Өргөтгөсөн</translation>
     </message>
     <message>
         <source>Adjust size of computer icons automatically</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерын дүрсийн хэмжээг автоматаар тохируулна</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="unfinished"/>
+        <translation>Машин</translation>
     </message>
     <message>
         <source>About</source>
@@ -3267,71 +3295,71 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Search users and computers</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчид ба компьютеруудыг хайх</translation>
     </message>
     <message>
         <source>Align computers to grid</source>
-        <translation type="unfinished"/>
+        <translation>Компьютеруудыг торны дагуу байрлуул</translation>
     </message>
     <message>
         <source>Only show powered on computers</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн асаалттай компьютерүүдийг харуул</translation>
     </message>
     <message>
         <source>Locations &amp;&amp; computers</source>
-        <translation type="unfinished"/>
+        <translation>Байршлууд &amp;&amp; компьютерууд</translation>
     </message>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийн зурагнууд</translation>
     </message>
     <message>
         <source>Slideshow</source>
-        <translation type="unfinished"/>
+        <translation>Слайд шоу</translation>
     </message>
     <message>
         <source>Spotlight</source>
-        <translation type="unfinished"/>
+        <translation>Спотлайт</translation>
     </message>
     <message>
         <source>Only show computers with logged on users</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн нэвтэрсэн хэрэглэгчтэй компьютеруудыг харуулна</translation>
     </message>
     <message>
         <source>Veyon Configurator %1</source>
-        <translation type="unfinished"/>
+        <translation>Veyon тохируулах програм %1</translation>
     </message>
     <message>
         <source>Apply configuration (%1)</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргоог хэрэгжүүлэх (%1)</translation>
     </message>
     <message>
         <source>Load settings from file</source>
-        <translation>Тохиргоог файлаас унших</translation>
+        <translation>Файлаас тохиргоог ачаалах</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
-        <translation type="unfinished"/>
+        <translation>JSON файлууд (*.json)</translation>
     </message>
     <message>
         <source>Could not open the file %1 for reading: %2</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг уншихын тулд %1-г нээж чадсангүй: %2</translation>
     </message>
     <message>
         <source>The file %1 does not contain valid settings.</source>
-        <translation type="unfinished"/>
+        <translation>Файл %1 хүчинтэй тохиргоо агуулдаггүй.</translation>
     </message>
     <message>
         <source>Could not open the file %1 for writing: %2</source>
-        <translation type="unfinished"/>
+        <translation>Файлыг бичих зориулалтаар нээж чадсангүй %1: %2</translation>
     </message>
     <message>
         <source>Could not write the settings to the file %1.</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргоог %1 файлуудад бичиж чадсангүй.</translation>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
-        <translation type="unfinished"/>
+        <translation>Та үнэхээр дотоод тохиргоог дахин тохируулж, бүх тохиргоог анхны хэвэнд нь оруулахыг хүсэж байна уу?</translation>
     </message>
     <message>
         <source>Unsaved settings</source>
@@ -3339,476 +3367,477 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>There are unsaved settings. Quit anyway?</source>
-        <translation>Тохиргоо хадгалагдаагүй байна. Шууд гарах уу?</translation>
+        <translation>Хадгалагдаагүй тохиргоонууд байна. Ямар ч байсан гарах уу?</translation>
     </message>
     <message>
         <source>Insufficient privileges</source>
-        <translation type="unfinished"/>
+        <translation>Хангалттай эрхгүй</translation>
     </message>
     <message>
         <source>Could not start with administrative privileges. Please make sure a sudo-like program is installed for your desktop environment! The program will be run with normal user privileges.</source>
-        <translation type="unfinished"/>
+        <translation>Административ эрхтэйгээр эхлүүлж чадсангүй. Та ширээний орчиндоо sudo шиг програм суулгасан эсэхийг шалгаарай! Програмыг энгийн хэрэглэгчийн эрхээр ажиллуулна.</translation>
     </message>
     <message>
         <source>Configuration not writable</source>
-        <translation>Тохиргоо бичигдэх боломжгүй</translation>
+        <translation>Тохиргоог бичиж болохгүй</translation>
     </message>
     <message>
         <source>The local configuration backend reported that the configuration is not writable! Please run Veyon Configurator with higher privileges.</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод тохиргооны арын систем тохиргооны файлыг бичиж чадахгүй гэж мэдээлсэн байна! Veyon Configurator програмыг илүү өндөр эрхтэйгээр ажиллуулна уу.</translation>
     </message>
     <message>
         <source>Authentication impossible</source>
-        <translation>Өөрийгөө таниулан нэвтэрч чадахгүй байна</translation>
+        <translation>Нэвтрэх боломжгүй</translation>
     </message>
     <message>
         <source>No authentication key files were found or your current ones are outdated. Please create new key files using Veyon Configurator. Alternatively set up logon authentication using Veyon Configurator. Otherwise you won&apos;t be able to access computers using Veyon.</source>
-        <translation type="unfinished"/>
+        <translation>Нууцлалын түлхүүр файл олдсонгүй эсвэл таны одоогийн файлууд хуучирсан байна. Veyon Configurator ашиглан шинэ түлхүүр файлууд үүсгээрэй. Мөн Veyon Configurator ашиглан нэвтрэх нууцлалын тохиргоог хийж болно. Үгүй бол та Veyon ашиглан компьютерт хандаж чадахгүй.</translation>
     </message>
     <message>
         <source>Access denied</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх эрх олгоогүй</translation>
     </message>
     <message>
         <source>According to the local configuration you&apos;re not allowed to access computers in the network. Please log in with a different account or let your system administrator check the local configuration.</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод тохиргооны дагуу та сүлжээнд байгаа компьютерууд руу нэвтрэх эрхгүй байна. Өөр дансаар нэвтрэх эсвэл таны системийн админд дотоод тохиргоог шалгуулахыг хүснэ үү.</translation>
     </message>
     <message>
         <source>Feature active</source>
-        <translation type="unfinished"/>
+        <translation>Функц идэвхтэй</translation>
     </message>
     <message>
         <source>The feature &quot;%1&quot; is still active. Please stop it before closing Veyon.</source>
-        <translation type="unfinished"/>
+        <translation>“%1” функц нь одоогоор идэвхтэй байна. Veyon-ийг хаахаас өмнө үүнийг зогсоогоорой.</translation>
     </message>
     <message>
         <source>Use custom computer arrangement.
 
 Press and hold to load arrangement from a file or save current arrangement to a file.</source>
-        <translation type="unfinished"/>
+        <translation>Бусад компьютер цэгцлэх тохиргоог ашиглах.
+Файлаас тохиргоог ачаалах эсвэл одоогийн тохиргоог файлд хадгалахыг хийхийн тулд мауз дарж барина уу.</translation>
     </message>
     <message>
         <source>Load computer positions</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн байрлалыг ачаалах</translation>
     </message>
     <message>
         <source>Save computer positions</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн байрлалыг хадгалах</translation>
     </message>
 </context>
 <context>
     <name>MasterConfigurationPage</name>
     <message>
         <source>Basic settings</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн тохиргоо</translation>
     </message>
     <message>
         <source>Directories</source>
-        <translation>Каталоги</translation>
+        <translation>Мэдээллийн сангууд</translation>
     </message>
     <message>
         <source>User configuration</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн тохиргоо</translation>
     </message>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийн зурагнууд</translation>
     </message>
     <message>
         <source>Text color</source>
-        <translation type="unfinished"/>
+        <translation>Текстийн өнгө</translation>
     </message>
     <message>
         <source> ms</source>
-        <translation type="unfinished"/>
+        <translation> мс</translation>
     </message>
     <message>
         <source>Background color</source>
-        <translation type="unfinished"/>
+        <translation>Дэвсгэрийн өнгө</translation>
     </message>
     <message>
         <source> px</source>
-        <translation type="unfinished"/>
+        <translation> пиксел</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="unfinished"/>
+        <translation>Машин</translation>
     </message>
     <message>
         <source>Computer and user name</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер ба хэрэглэгчийн нэр</translation>
     </message>
     <message>
         <source>Only user name</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн хэрэглэгчийн нэр</translation>
     </message>
     <message>
         <source>Only last part of user name</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн хэрэглэгчийн нэрийн сүүлийн хэсэг</translation>
     </message>
     <message>
         <source>Only computer name</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн компьютерын нэр</translation>
     </message>
     <message>
         <source>User and computer name</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч ба компьютерийн нэр</translation>
     </message>
     <message>
         <source>Sort order</source>
-        <translation type="unfinished"/>
+        <translation>Эрэмбэний дараалал</translation>
     </message>
     <message>
         <source>Highest</source>
-        <translation type="unfinished"/>
+        <translation>Хамгийн дээд</translation>
     </message>
     <message>
         <source>High</source>
-        <translation type="unfinished"/>
+        <translation>Өндөр</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"/>
+        <translation>Дунд</translation>
     </message>
     <message>
         <source>Low</source>
-        <translation type="unfinished"/>
+        <translation>Бага</translation>
     </message>
     <message>
         <source>Lowest</source>
-        <translation type="unfinished"/>
+        <translation>Хамгийн бага</translation>
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"/>
+        <translation>Зочин сэшинд хэрэглэгчдийг тодорхойлох</translation>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"/>
+        <translation>Хэзээ ч үгүй</translation>
     </message>
     <message>
         <source>If login name matches</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэв нэвтрэх нэр тохирч байвал</translation>
     </message>
     <message>
         <source>If full name matches</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэв бүрэн нэр тохирч байвал</translation>
     </message>
     <message>
         <source>Guest</source>
-        <translation type="unfinished"/>
+        <translation>Зочин</translation>
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"/>
+        <translation>Зочин хэрэглэгчийн таних тэмдгийн өргөтгөл</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"/>
+        <translation>Хоосон</translation>
     </message>
     <message>
         <source>Prefix</source>
-        <translation type="unfinished"/>
+        <translation>Урьдчилсан тэмдэгт</translation>
     </message>
     <message>
         <source>Suffix</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэлт</translation>
     </message>
     <message>
         <source>Behaviour</source>
-        <translation type="unfinished"/>
+        <translation>Үйлдэл</translation>
     </message>
     <message>
         <source>Program start</source>
-        <translation type="unfinished"/>
+        <translation>Программ эхлэх</translation>
     </message>
     <message>
         <source>Perform access control</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх хяналтыг хэрэгжүүлэх</translation>
     </message>
     <message>
         <source>Automatically select current location</source>
-        <translation type="unfinished"/>
+        <translation>Одоогийн байршлыг автоматаар сонгох</translation>
     </message>
     <message>
         <source>Automatically adjust computer icon size</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн дүрсний хэмжээг автоматаар тохируулна</translation>
     </message>
     <message>
         <source>Automatically open computer select panel</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн сонголтын дэлгэцийг автоматаар нээх</translation>
     </message>
     <message>
         <source>Computer locations</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн байршил</translation>
     </message>
     <message>
         <source>Show current location only</source>
-        <translation type="unfinished"/>
+        <translation>Зөвхөн одоогийн байршлыг харуулах</translation>
     </message>
     <message>
         <source>Allow adding hidden locations manually</source>
-        <translation type="unfinished"/>
+        <translation>Нуугдсан байршлуудыг гар аргаар нэмэхийг зөвшөөрөх</translation>
     </message>
     <message>
         <source>Hide local computer</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод компьютерыг нуух</translation>
     </message>
     <message>
         <source>Hide local session</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод сессийг нуух</translation>
     </message>
     <message>
         <source>Hide empty locations</source>
-        <translation type="unfinished"/>
+        <translation>Хоосон байршлуудыг нуух</translation>
     </message>
     <message>
         <source>Hide computer filter field</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн шүүлтүүр талбарыг нуух</translation>
     </message>
     <message>
         <source>Modes and features</source>
-        <translation type="unfinished"/>
+        <translation>Горимууд ба онцлогууд</translation>
     </message>
     <message>
         <source>Enforce selected mode for client computers</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон горимыг клиент компьютеруудад хүчээр мөрдүүлэх</translation>
     </message>
     <message>
         <source>Actions such as rebooting or powering down computers</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийг дахин асаах эсвэл унтраах зэрэг үйлдлүүд</translation>
     </message>
     <message>
         <source>Show confirmation dialog for potentially unsafe actions</source>
-        <translation type="unfinished"/>
+        <translation>Болзошгүй аюултай үйлдлүүдэд баталгаажуулах цонхийг харуулах</translation>
     </message>
     <message>
         <source>Feature on computer double click:</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер дээр давхар товших үйлдэл:</translation>
     </message>
     <message>
         <source>Open feature windows on the same screen as the main window</source>
-        <translation type="unfinished"/>
+        <translation>Үндсэн цонхтой ижил дэлгэц дээр онцлог цонхыг нээнэ үү</translation>
     </message>
     <message>
         <source>Features</source>
-        <translation type="unfinished"/>
+        <translation>Боломжууд</translation>
     </message>
     <message>
         <source>All features</source>
-        <translation type="unfinished"/>
+        <translation>Идэвхитэй бүх боломжууд</translation>
     </message>
     <message>
         <source>Disabled features</source>
-        <translation type="unfinished"/>
+        <translation>Идэвхгүй болгосон боломжууд</translation>
     </message>
     <message>
         <source>&lt;no feature&gt;</source>
-        <translation type="unfinished"/>
+        <translation>Аль нь ч биш</translation>
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation type="unfinished"/>
+        <translation>Бүх байршлыг үргэлж дэлгэн харуулах</translation>
     </message>
     <message>
         <source>Configuration templates</source>
-        <translation type="unfinished"/>
+        <translation>Тохиргооны загварууд</translation>
     </message>
     <message>
         <source>Monitoring view</source>
-        <translation type="unfinished"/>
+        <translation>Хяналтын харагдах байдал</translation>
     </message>
     <message>
         <source>Visibility mode</source>
-        <translation type="unfinished"/>
+        <translation>Үзэгдэх байдлын горим</translation>
     </message>
     <message>
         <source>Aspect ratio</source>
-        <translation type="unfinished"/>
+        <translation>Харьцаа</translation>
     </message>
     <message>
         <source>Normal</source>
-        <translation type="unfinished"/>
+        <translation>Энгийн</translation>
     </message>
     <message>
         <source>Blurred</source>
-        <translation type="unfinished"/>
+        <translation>Бэржгэр</translation>
     </message>
     <message>
         <source>Hidden</source>
-        <translation type="unfinished"/>
+        <translation>Нууц</translation>
     </message>
     <message>
         <source>Grid spacing</source>
-        <translation type="unfinished"/>
+        <translation>Сүлжээний зай</translation>
     </message>
     <message>
         <source>Image quality</source>
-        <translation type="unfinished"/>
+        <translation>Зургийн чанар</translation>
     </message>
     <message>
         <source>Display label</source>
-        <translation type="unfinished"/>
+        <translation>Тэмдэглэгээг харуулах</translation>
     </message>
     <message>
         <source>Refresh rate</source>
-        <translation type="unfinished"/>
+        <translation>Сэргээх хурд</translation>
     </message>
     <message>
         <source>Grid sizing mode</source>
-        <translation type="unfinished"/>
+        <translation>Сүлжээний хэмжээ тохируулах горим</translation>
     </message>
     <message>
         <source>Full-length labels (scales down all thumbnails)</source>
-        <translation type="unfinished"/>
+        <translation>Бүтэн уртын шошго (бүх бяцхан дүрсийг багасгана)</translation>
     </message>
     <message>
         <source>Maximized thumbnails (truncated labels)</source>
-        <translation type="unfinished"/>
+        <translation>Дээд зэргийн бяцхан дүрсүүд (түгээгдсэн шошгууд)</translation>
     </message>
     <message>
         <source>Remote access</source>
-        <translation type="unfinished"/>
+        <translation>Алсын хандалт</translation>
     </message>
     <message>
         <source>Advanced</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэлт тохиргоо</translation>
     </message>
     <message>
         <source>Computer name source</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн нэрийн эх сурвалж</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"/>
+        <translation>Анхдагч</translation>
     </message>
     <message>
         <source>Host address</source>
-        <translation type="unfinished"/>
+        <translation>Хостын хаяг</translation>
     </message>
     <message>
         <source>Session client address</source>
-        <translation type="unfinished"/>
+        <translation>Сессийн клиентийн хаяг</translation>
     </message>
     <message>
         <source>Session client name</source>
-        <translation type="unfinished"/>
+        <translation>Сессийн клиентийн нэр</translation>
     </message>
     <message>
         <source>Session host name</source>
-        <translation type="unfinished"/>
+        <translation>Сессийн хостын нэр</translation>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation type="unfinished"/>
+        <translation>Сессийн мета өгөгдөл</translation>
     </message>
     <message>
         <source>Full name of user</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн бүрэн нэр</translation>
     </message>
     <message>
         <source>User login name</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн нэвтрэх нэр</translation>
     </message>
     <message>
         <source>Computer UID role</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн UID үүрэг</translation>
     </message>
     <message>
         <source>Session meta data hash</source>
-        <translation type="unfinished"/>
+        <translation>Сессийн мета өгөгдлийн хэш</translation>
     </message>
 </context>
 <context>
     <name>MonitoringMode</name>
     <message>
         <source>Monitoring</source>
-        <translation type="unfinished"/>
+        <translation>Ажиглах</translation>
     </message>
     <message>
         <source>This mode allows you to monitor all computers at one or more locations.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ горим нь танд нэг эсвэл хэд хэдэн байршил дахь бүх компьютерийг хянах боломжийг олгоно.</translation>
     </message>
     <message>
         <source>Query application version of the server</source>
-        <translation type="unfinished"/>
+        <translation>Серверийн програмын хувилбарыг лавлах</translation>
     </message>
     <message>
         <source>Query active features</source>
-        <translation type="unfinished"/>
+        <translation>Идэвхтэй функцүүдийг асуух</translation>
     </message>
     <message>
         <source>Query properties of remotely available screens</source>
-        <translation type="unfinished"/>
+        <translation>Холоос ашиглах боломжтой дэлгэцүүдийн шинж чанаруудыг асуух</translation>
     </message>
     <message>
         <source>Identify users</source>
-        <translation type="unfinished"/>
+        <translation>Нэр оруулахыг хүсэх</translation>
     </message>
     <message>
         <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
-        <translation type="unfinished"/>
+        <translation>Сонгогдсон компьютерууд дээрх зочны сессийн хэрэглэгчдээс нэрээ дахин оруулахыг хүсэхдээ энэ товчийг дарна уу.</translation>
     </message>
     <message>
         <source>Identification request</source>
-        <translation type="unfinished"/>
+        <translation>Таних өргөдөл</translation>
     </message>
     <message>
         <source>Please enter your name:</source>
-        <translation type="unfinished"/>
+        <translation>Өөрийнхөө нэрийг оруулаач:</translation>
     </message>
     <message>
         <source>First name + last name</source>
-        <translation type="unfinished"/>
+        <translation>Нэр + овог</translation>
     </message>
     <message>
         <source>Builtin monitoring mode</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод хяналтын горим</translation>
     </message>
 </context>
 <context>
     <name>NetworkObjectTreeModel</name>
     <message>
         <source>Locations/Computers</source>
-        <translation type="unfinished"/>
+        <translation>Байршлууд/Компьютерууд</translation>
     </message>
 </context>
 <context>
     <name>OpenWebsiteDialog</name>
     <message>
         <source>Open website</source>
-        <translation type="unfinished"/>
+        <translation>Вебсайт нээх</translation>
     </message>
     <message>
         <source>e.g. Veyon</source>
-        <translation type="unfinished"/>
+        <translation>жишээ нь Veyon</translation>
     </message>
     <message>
         <source>Remember and add to website menu</source>
-        <translation type="unfinished"/>
+        <translation>Санаж, вэбсайтын цэсэнд нэмэх</translation>
     </message>
     <message>
         <source>e.g. www.veyon.io</source>
-        <translation type="unfinished"/>
+        <translation>жишээ нь www.veyon.io</translation>
     </message>
     <message>
         <source>Please enter the URL of the website to open:</source>
-        <translation type="unfinished"/>
+        <translation>Нээх вэбсайтын URL хаягийг оруулна уу:</translation>
     </message>
     <message>
         <source>Name:</source>
-        <translation type="unfinished"/>
+        <translation>Нэр:</translation>
     </message>
 </context>
 <context>
     <name>PasswordDialog</name>
     <message>
         <source>Veyon Logon</source>
-        <translation type="unfinished"/>
+        <translation>Вейон Лого</translation>
     </message>
     <message>
         <source>Please enter your username and password in order to access computers.</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерт нэвтрэхийн тулд хэрэглэгчийн нэр болон нууц үгээ оруулна уу.</translation>
     </message>
     <message>
         <source>Username</source>
@@ -3820,44 +3849,44 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Authentication error</source>
-        <translation>Баталгаажуулалтын алдаа</translation>
+        <translation>Нэвтрэх эрх баталгаажуулахад алдаа</translation>
     </message>
     <message>
         <source>Logon failed with given username and password. Please try again!</source>
-        <translation type="unfinished"/>
+        <translation>Өгөгдсөн хэрэглэгчийн нэр ба нууц үгээр нэвтрэх амжилтгүй боллоо. Дахин оролдоно уу!</translation>
     </message>
 </context>
 <context>
     <name>PipeWireVncConfigurationWidget</name>
     <message>
         <source>PipeWire VNC server configuration</source>
-        <translation type="unfinished"/>
+        <translation>PipeWire VNC серверийн тохиргоо</translation>
     </message>
     <message>
         <source>Remember the screen sharing approval across restarts</source>
-        <translation type="unfinished"/>
+        <translation>Дахин эхлүүлэх үед дэлгэц хуваалцах зөвшөөрлийг санах</translation>
     </message>
     <message>
         <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
-        <translation type="unfinished"/>
+        <translation>Зөвшөөрлийн токен нь хэрэглэгчийн статуст хадгалагдана. Адил хэрэглэгчээр ажиллаж буй ямар ч програм үүнийг уншиж, дэлгэцийг зөвшөөрөлгүй хуваалцаж болно.</translation>
     </message>
 </context>
 <context>
     <name>PipeWireVncServer</name>
     <message>
         <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
-        <translation type="unfinished"/>
+        <translation>Wayland VNC сервер (PipeWire/XDG Desktop Portal)</translation>
     </message>
 </context>
 <context>
     <name>PluginCommands</name>
     <message>
         <source>List names of all installed plugins</source>
-        <translation type="unfinished"/>
+        <translation>Суурилуулсан бүх залгаасны нэрсийг жагсаа</translation>
     </message>
     <message>
         <source>Show table with details of all installed plugins</source>
-        <translation type="unfinished"/>
+        <translation>Суурилуулсан бүх залгаасны дэлгэрэнгүй мэдээлэл бүхий хүснэгт үзүүлэх</translation>
     </message>
     <message>
         <source>Name</source>
@@ -3865,193 +3894,195 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Description</source>
-        <translation type="unfinished"/>
+        <translation>Тодорхойлолт</translation>
     </message>
     <message>
         <source>Version</source>
-        <translation type="unfinished"/>
+        <translation>Хувилбар</translation>
     </message>
     <message>
         <source>UID</source>
-        <translation type="unfinished"/>
+        <translation>UID</translation>
     </message>
     <message>
         <source>Plugin-related CLI operations</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэлттэй холбоотой CLI үйлдлүүд</translation>
     </message>
     <message>
         <source>Commands for managing plugins</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэлтүүдийг удирдах командууд</translation>
     </message>
 </context>
 <context>
     <name>PowerControlFeaturePlugin</name>
     <message>
         <source>Power on a computer via Wake-on-LAN (WOL)</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерыг Wake-on-LAN (WOL) ашиглан асаах</translation>
     </message>
     <message>
         <source>Power on</source>
-        <translation>Асаах</translation>
+        <translation>Комп асаах</translation>
     </message>
     <message>
         <source>Click this button to power on all computers. This way you do not have to power on each computer by hand.</source>
-        <translation type="unfinished"/>
+        <translation>Бүх компьютерыг асаахын тулд энэ товчийг дарна уу. Ингэснээр та нэг бүрчлэн компьютерыг гараар асаах шаардлагагүй болно.</translation>
     </message>
     <message>
         <source>Reboot</source>
-        <translation>Дахин ачааллах</translation>
+        <translation>Дахин асаах</translation>
     </message>
     <message>
         <source>Click this button to reboot all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Бүх компьютерыг дахин асаахын тулд энэ товчийг дарна уу.</translation>
     </message>
     <message>
         <source>Power down</source>
-        <translation>Унтраах</translation>
+        <translation>Комп унтраах</translation>
     </message>
     <message>
         <source>Click this button to power down all computers. This way you do not have to power down each computer by hand.</source>
-        <translation type="unfinished"/>
+        <translation>Бүх компьютерыг унтраахын тулд энэ товчийг дарна уу. Ингэснээр та бүх компьютерийг гараараа унтраах шаардлагагүй болно.</translation>
     </message>
     <message>
         <source>Power down now</source>
-        <translation type="unfinished"/>
+        <translation>Одоо шууд унтраах</translation>
     </message>
     <message>
         <source>Install updates and power down</source>
-        <translation type="unfinished"/>
+        <translation>Шинэчлэлт суулгаад унтраах</translation>
     </message>
     <message>
         <source>Power down after user confirmation</source>
-        <translation type="unfinished"/>
+        <translation>Баталгаажуулж унтраах</translation>
     </message>
     <message>
         <source>Power down after timeout</source>
-        <translation type="unfinished"/>
+        <translation>Хүлээлэгтэй унтраах</translation>
     </message>
     <message>
         <source>MAC ADDRESS</source>
-        <translation type="unfinished"/>
+        <translation>MAC ХАЯГ</translation>
     </message>
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү команд нь өгөгдсөн MAC хаягтай компьютерийг асаахын тулд Wake-on-LAN (WOL) пакетыг сүлжээнд дамжуулдаг.</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
-        <translation type="unfinished"/>
+        <translation>Дахин асаахыг асуух</translation>
     </message>
     <message>
         <source>Do you really want to reboot &lt;b&gt;ALL&lt;/b&gt; computers?</source>
-        <translation type="unfinished"/>
+        <translation>Та үнэхээр бүх компьютеруудыг дахин асаахыг хүсэж байна уу?</translation>
     </message>
     <message>
         <source>Do you really want to reboot the selected computers?</source>
-        <translation type="unfinished"/>
+        <translation>Та сонгосон компьютеруудыг үнэхээр дахин асаахыг хүсэж байна уу?</translation>
     </message>
     <message>
         <source>Confirm power down</source>
-        <translation type="unfinished"/>
+        <translation>Цахилгааныг унтраахыг баталгаажуулах</translation>
     </message>
     <message>
         <source>Do you really want to power down &lt;b&gt;ALL&lt;/b&gt; computers?</source>
-        <translation type="unfinished"/>
+        <translation>Та үнэхээр бүх компьютерыг унтраахыг хүсэж байна уу?</translation>
     </message>
     <message>
         <source>Do you really want to power down the selected computers?</source>
-        <translation type="unfinished"/>
+        <translation>Та сонгосон компьютеруудыг үнэхээр унтраахыг хүсэж байна уу?</translation>
     </message>
     <message>
         <source>Invalid MAC address specified!</source>
-        <translation type="unfinished"/>
+        <translation>Буруу MAC хаяг заагдсан!</translation>
     </message>
     <message>
         <source>The computer was remotely requested to power down. Do you want to power down the computer now?</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийг алсаас унтраах хүсэлт тавигдсан. Та одоо компьютераа унтраахыг хүсэж байна уу?</translation>
     </message>
     <message>
         <source>The computer will be powered down in %1 minutes, %2 seconds.
 
 Please save your work and close all programs.</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер %1 минут, %2 секундийн дараа унтарна.
+
+Ажлаа хадгалаад бүх програмыг хаана уу.</translation>
     </message>
     <message>
         <source>Power on/down or reboot a computer</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерыг асаах/унтраах эсвэл дахин асаах</translation>
     </message>
     <message>
         <source>Commands for controlling power status of computers</source>
-        <translation type="unfinished"/>
+        <translation>Компьютеруудын эрчим хүчний статусыг удирдах командууд</translation>
     </message>
 </context>
 <context>
     <name>PowerDownTimeInputDialog</name>
     <message>
         <source>Power down</source>
-        <translation>Унтраах</translation>
+        <translation>Комп унтраах</translation>
     </message>
     <message>
         <source>Please specify a timeout for powering down the selected computers:</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон компьютеруудыг унтраахын тулд хүлээгдэх хугацааг зааж өгнө үү:</translation>
     </message>
     <message>
         <source>minutes</source>
-        <translation type="unfinished"/>
+        <translation>минут</translation>
     </message>
     <message>
         <source>seconds</source>
-        <translation type="unfinished"/>
+        <translation>секунд</translation>
     </message>
 </context>
 <context>
     <name>RemoteAccessFeaturePlugin</name>
     <message>
         <source>Remote view</source>
-        <translation type="unfinished"/>
+        <translation>Алсаас ажих</translation>
     </message>
     <message>
         <source>Open a remote view for a computer without interaction.</source>
-        <translation type="unfinished"/>
+        <translation>Компьютертэй харилцалгүйгээр алсаас ажих цонх нээх.</translation>
     </message>
     <message>
         <source>Remote control</source>
-        <translation>Алсын удирдлага</translation>
+        <translation>Алсаас удирдах</translation>
     </message>
     <message>
         <source>Open a remote control window for a computer.</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн алсын удирдлагын цонх нээх.</translation>
     </message>
     <message>
         <source>Exchange clipboard contents</source>
-        <translation type="unfinished"/>
+        <translation>Түр санах ой дээрх агуулгыг солилцох</translation>
     </message>
     <message>
         <source>Show help about command</source>
-        <translation type="unfinished"/>
+        <translation>Коммандын талаар тусламжийг харуулах</translation>
     </message>
     <message>
         <source>Remote access</source>
-        <translation type="unfinished"/>
+        <translation>Алсын нэвтрэлт</translation>
     </message>
     <message>
         <source>No computer has been selected so you can enter a hostname or IP address of a computer for manual access:</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер сонгогдоогүй байна, тиймээс гараар нэвтрэхийн тулд компьютерийн нэр эсвэл IP хаягийг оруулж болно:</translation>
     </message>
     <message>
         <source>Remote view or control a computer</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерыг алсаас харах эсвэл удирдах</translation>
     </message>
 </context>
 <context>
     <name>RemoteAccessWidget</name>
     <message>
         <source>%1 - Veyon Remote Access</source>
-        <translation type="unfinished"/>
+        <translation>%1 - Veyon Алсын Хандалт</translation>
     </message>
     <message>
         <source>%1 - %2 - Veyon Remote Access</source>
-        <translation type="unfinished"/>
+        <translation>%1 - %2 - Veyon алсын хандалт</translation>
     </message>
 </context>
 <context>
@@ -4062,23 +4093,23 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Remote control</source>
-        <translation>Алсын удирдлага</translation>
+        <translation>Алсаас удирдах</translation>
     </message>
     <message>
         <source>Select screen</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэц сонгох</translation>
     </message>
     <message>
         <source>Send shortcut</source>
-        <translation type="unfinished"/>
+        <translation>Богино замыг илгээх</translation>
     </message>
     <message>
         <source>Screenshot</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийн зураг</translation>
     </message>
     <message>
         <source>Fullscreen</source>
-        <translation>Бүтэн дэлгэц</translation>
+        <translation>Дэлгэц бүрэн</translation>
     </message>
     <message>
         <source>Window</source>
@@ -4086,39 +4117,39 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished"/>
+        <translation>Гарах</translation>
     </message>
     <message>
         <source>Ctrl+Alt+Del</source>
-        <translation type="unfinished"/>
+        <translation>Ctrl+Alt+Del</translation>
     </message>
     <message>
         <source>Ctrl+Esc</source>
-        <translation type="unfinished"/>
+        <translation>Ctrl+Esc</translation>
     </message>
     <message>
         <source>Alt+Tab</source>
-        <translation type="unfinished"/>
+        <translation>Alt+Tab</translation>
     </message>
     <message>
         <source>Alt+F4</source>
-        <translation type="unfinished"/>
+        <translation>Alt+F4</translation>
     </message>
     <message>
         <source>Win+Tab</source>
-        <translation type="unfinished"/>
+        <translation>Win+Tab</translation>
     </message>
     <message>
         <source>Win</source>
-        <translation type="unfinished"/>
+        <translation>Ялах</translation>
     </message>
     <message>
         <source>Menu</source>
-        <translation type="unfinished"/>
+        <translation>Цэс</translation>
     </message>
     <message>
         <source>Alt+Ctrl+F1</source>
-        <translation type="unfinished"/>
+        <translation>Alt+Ctrl+F1</translation>
     </message>
     <message>
         <source>Connected.</source>
@@ -4126,91 +4157,91 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Connecting...</source>
-        <translation type="unfinished"/>
+        <translation>Холбогдож байна...</translation>
     </message>
     <message>
         <source>All screens</source>
-        <translation type="unfinished"/>
+        <translation>Бүх дэлгэцүүд</translation>
     </message>
 </context>
 <context>
     <name>ScreenLockFeaturePlugin</name>
     <message>
         <source>Lock</source>
-        <translation type="unfinished"/>
+        <translation>Түгжих</translation>
     </message>
     <message>
         <source>Unlock</source>
-        <translation type="unfinished"/>
+        <translation>Нээх</translation>
     </message>
     <message>
         <source>To reclaim all user&apos;s full attention you can lock their computers using this button. In this mode all input devices are locked and the screens are blacked.</source>
-        <translation type="unfinished"/>
+        <translation>Бүх хэрэглэгчийн анхаарлыг сэргээхийн тулд та энэ товчийг ашиглан тэдний компьютерыг түгжиж болно. Энэ горимд бүх оролтын төхөөрөмжүүд түгжигдэж, дэлгэцүүд харлана.</translation>
     </message>
     <message>
         <source>Lock input devices</source>
-        <translation type="unfinished"/>
+        <translation>Оруулалтын төхөөрөмжүүдийг түгжих</translation>
     </message>
     <message>
         <source>Unlock input devices</source>
-        <translation type="unfinished"/>
+        <translation>Оруулалтын төхөөрөмжүүдийг онгойлгох</translation>
     </message>
     <message>
         <source>To reclaim all user&apos;s full attention you can lock their computers using this button. In this mode all input devices are locked while the desktop is still visible.</source>
-        <translation type="unfinished"/>
+        <translation>Бүх хэрэглэгчийн анхаарлыг сэргээхийн тулд та энэ товчийг ашиглан тэдний компьютерыг түгжиж болно. Энэ горимд бүх оролтын төхөөрөмжүүд түгжигдсэн байх боловч ширээний компьютер харагдсаар байна.</translation>
     </message>
     <message>
         <source>Lock screen and input devices of a computer</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн дэлгэц болон оролтын төхөөрөмжүүдийг түгжих</translation>
     </message>
 </context>
 <context>
     <name>Screenshot</name>
     <message>
         <source>unknown</source>
-        <translation>үл мэдэгдэх</translation>
+        <translation>мэдэгдээгүй</translation>
     </message>
     <message>
         <source>Could not take a screenshot as directory %1 doesn&apos;t exist and couldn&apos;t be created.</source>
-        <translation type="unfinished"/>
+        <translation>Директори %1 байхгүй байгаа тул болон үүсгэж чадахгүй байгаа тул дэлгэцийн зураг авч чадсангүй.</translation>
     </message>
     <message>
         <source>Screenshot</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийн зураг</translation>
     </message>
     <message>
         <source>Could not open screenshot file %1 for writing.</source>
-        <translation type="unfinished"/>
+        <translation>Скриншот файлыг бичих зориулалтаар %1 нээж чадсангүй.</translation>
     </message>
 </context>
 <context>
     <name>ScreenshotFeaturePlugin</name>
     <message>
         <source>Screenshot</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийн зураг</translation>
     </message>
     <message>
         <source>Use this function to take a screenshot of selected computers.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү функцийг сонгосон компьютеруудын дэлгэцийн зургыг авахад ашиглана уу.</translation>
     </message>
     <message>
         <source>Screenshots taken</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийн зураг авсан</translation>
     </message>
     <message>
         <source>Screenshot of %1 computer have been taken successfully.</source>
-        <translation type="unfinished"/>
+        <translation>%1 компьютероор дэлгэцийн зураг амжилттай авлаа.</translation>
     </message>
     <message>
         <source>Take screenshots of computers and save them locally.</source>
-        <translation type="unfinished"/>
+        <translation>Компьютерийн дэлгэцийн зургуудыг авч, локальд хадгалаарай.</translation>
     </message>
 </context>
 <context>
     <name>ScreenshotManagementPanel</name>
     <message>
         <source>All screenshots taken by you are listed here. You can take screenshots by clicking the &quot;Screenshot&quot; item in the context menu of a computer. The screenshots can be managed using the buttons below.</source>
-        <translation type="unfinished"/>
+        <translation>Таны авсан бүх дэлгэцийн зурагнууд энд жагсаагдсан байна. Та компьютертэх хамааралтай цэснээс &quot;Дэлгэцийн зураг&quot; гэсэн зүйл дээр дарж дэлгэцийн зураг авч болно. Дэлгэцийн зургуудыг доорхи товчлууруудыг ашиглан удирдлагад оруулж болно.</translation>
     </message>
     <message>
         <source>User:</source>
@@ -4218,7 +4249,7 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Computer:</source>
-        <translation type="unfinished"/>
+        <translation>Компьютер:</translation>
     </message>
     <message>
         <source>Date:</source>
@@ -4226,11 +4257,11 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Time:</source>
-        <translation>Хугацаа:</translation>
+        <translation>Цаг:</translation>
     </message>
     <message>
         <source>Show</source>
-        <translation>Харах</translation>
+        <translation>Үзүүлэх</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -4238,42 +4269,42 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Screenshot</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийн зураг</translation>
     </message>
     <message>
         <source>Do you really want to delete all selected screenshots?</source>
-        <translation type="unfinished"/>
+        <translation>Та сонгосон бүх дэлгэцийн зурагнуудыг үнэхээр устгахыг хүсч байна уу?</translation>
     </message>
 </context>
 <context>
     <name>ServerAccessControlManager</name>
     <message>
         <source>Requested authentication method not available</source>
-        <translation type="unfinished"/>
+        <translation>Хүссэн баталгаажуулах арга боломжгүй байна</translation>
     </message>
     <message>
         <source>Access allowed by rule &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Хандалт дүрмээр зөвшөөрөгдсөн &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Access denied by rule &quot;%1&quot;</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод дүрмийн улмаас хандалт татгалзав &quot;%1&quot;</translation>
     </message>
     <message>
         <source>No rule allowed access</source>
-        <translation type="unfinished"/>
+        <translation>Хууль дүрэм нэвтрэхийг зөвшөөрдөггүй</translation>
     </message>
     <message>
         <source>Accessing user not member of an authorized user group</source>
-        <translation type="unfinished"/>
+        <translation>Оношилогдсон хэрэглэгчийн бүлгийн гишүүн биш хэрэглэгчид хандах</translation>
     </message>
     <message>
         <source>User has denied access</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч нэвтрэх эрхийг татгалзсан</translation>
     </message>
     <message>
         <source>User confirmed access</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч нэвтрэх эрхийг баталгаажуулсан</translation>
     </message>
 </context>
 <context>
@@ -4284,27 +4315,27 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Show notification when an unauthorized access is blocked</source>
-        <translation type="unfinished"/>
+        <translation>Зөвшөөрөгдөөгүй хандалт блоклосон үед мэдэгдэл харуулах</translation>
     </message>
     <message>
         <source>Show notification on remote connection</source>
-        <translation type="unfinished"/>
+        <translation>Алсын комп дээр мэдэгдэл харуулах</translation>
     </message>
     <message>
         <source>Maximum simultaneous server connections</source>
-        <translation type="unfinished"/>
+        <translation>Хамгийн их зэрэгцэн сервертэй холболт</translation>
     </message>
     <message>
         <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
-        <translation type="unfinished"/>
+        <translation>Нөөц дуусахаас серверийг хамгаалах үүднээс нэгэн зэрэг холбогдох алсын хандалтыг хязгаарлана.</translation>
     </message>
     <message>
         <source>Hide tray icon</source>
-        <translation>Тавиурын дүрсийг нуух</translation>
+        <translation>Systray дүрсийг нуух</translation>
     </message>
     <message>
         <source>Autostart</source>
-        <translation>Автоматаар эхлэх</translation>
+        <translation>Автоматаар эхлүүлэх</translation>
     </message>
     <message>
         <source>State:</source>
@@ -4316,58 +4347,60 @@ Please save your work and close all programs.</source>
     </message>
     <message>
         <source>Start service</source>
-        <translation>Сервисийг эхлүүлэх</translation>
+        <translation>Үйлчилгээг эхлүүлэх</translation>
     </message>
     <message>
         <source>Stop service</source>
-        <translation>Сервисийг зогсоох</translation>
+        <translation>Үйлчилгээг зогсоох</translation>
     </message>
     <message>
         <source>Session mode</source>
-        <translation type="unfinished"/>
+        <translation>Сэшин горим</translation>
     </message>
     <message>
         <source>Local session mode (single server instance for primary local session)</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод сэшин горим (үндсэн дотоод сэшинд нэг серверийн сэшин үүсгэх)</translation>
     </message>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
 Typically this is required to support terminal servers.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ сонголтыг идэвхжүүлснээр үйлчилгээ нь компьютер дээрх бүх интерактив сессийн хувьд серверийн процесс гаргаж эхэлнэ. Ихэвчлэн энэ нь терминал серверүүдийг дэмжих шаардлагатай байдаг.</translation>
     </message>
     <message>
         <source>Enter the full path of a registry value to read in the context of the session user.
 
 Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
-        <translation type="unfinished"/>
+        <translation>Сессийн хэрэглэгчийн хүрээнд унших бүртгэлийн утгын бүрэн замыг оруулна уу.
+
+Жишээ: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
-        <translation type="unfinished"/>
+        <translation>Идэвхтэй сэшин горим (идэвхтэй дотоод эсвэл алсын сэшинд нэг серверийн сэшин үүсгэх)</translation>
     </message>
     <message>
         <source>Multi session mode (distinct server instance for each local and remote desktop session)</source>
-        <translation type="unfinished"/>
+        <translation>Олон удаагийн сэшин горим (дотоод ба алсын сесшн бүрт тусдаа серверийн сэшин үүсгэх)</translation>
     </message>
     <message>
         <source>Maximum session count</source>
-        <translation type="unfinished"/>
+        <translation>Хамгийн их сэшиний тоо</translation>
     </message>
     <message>
         <source>Network port numbers</source>
-        <translation type="unfinished"/>
+        <translation>Сүлжээний портын дугаарууд</translation>
     </message>
     <message>
         <source>Veyon server</source>
-        <translation type="unfinished"/>
+        <translation>Veyon сервер</translation>
     </message>
     <message>
         <source>Internal VNC server</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод VNC сервер</translation>
     </message>
     <message>
         <source>Feature manager</source>
-        <translation type="unfinished"/>
+        <translation>Онцлогын менежер</translation>
     </message>
     <message>
         <source>Demo server</source>
@@ -4375,301 +4408,301 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Miscellaneous settings</source>
-        <translation type="unfinished"/>
+        <translation>Бусад тохиргоо</translation>
     </message>
     <message>
         <source>Enable firewall exception</source>
-        <translation>Онцгой хамгаалалтыг идэвхжүүлэх</translation>
+        <translation>Firewall-р нэвтэрч гарахыг зөвшөөрөх</translation>
     </message>
     <message>
         <source>Allow connections from localhost only</source>
-        <translation>Зөвхөн дотоод холболтууддаа зөвшөөрөх</translation>
+        <translation>Зөвхөн localhost-аас холболт хийхийг зөвшөөрөх</translation>
     </message>
     <message>
         <source>Disable clipboard synchronization</source>
-        <translation type="unfinished"/>
+        <translation>Хуулах самбарын синхрончлолыг идэвхгүй болгох</translation>
     </message>
     <message>
         <source>VNC server</source>
-        <translation type="unfinished"/>
+        <translation>VNC сервер</translation>
     </message>
     <message>
         <source>Plugin:</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэлт залгаас:</translation>
     </message>
     <message>
         <source>Restart Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээг дахин эхлүүлэх</translation>
     </message>
     <message>
         <source>All settings were saved successfully. In order to take effect the Veyon service needs to be restarted. Restart it now?</source>
-        <translation type="unfinished"/>
+        <translation>Бүх тохиргоог амжилттай хадгаллаа. Идэвхжүүллэхийн тулд Veyon үйлчилгээг дахин эхлүүлэх шаардлагатай. Одоо дахин эхлүүлэх үү?</translation>
     </message>
     <message>
         <source>Running</source>
-        <translation>Ажиллуулах</translation>
+        <translation>Ажиллаж байна</translation>
     </message>
     <message>
         <source>Session metadata</source>
-        <translation type="unfinished"/>
+        <translation>Сессийн мета өгөгдөл</translation>
     </message>
     <message>
         <source>Content</source>
-        <translation type="unfinished"/>
+        <translation>Агуулга</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"/>
+        <translation>Хоосон</translation>
     </message>
     <message>
         <source>Value of an environment variable</source>
-        <translation type="unfinished"/>
+        <translation>Орчны хувьсагчийн утга</translation>
     </message>
     <message>
         <source>Value of a registry key</source>
-        <translation type="unfinished"/>
+        <translation>Бүртгэлийн түлхүүрийн утга</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
-        <translation type="unfinished"/>
+        <translation>Одоо идэвхитэй сессийн хувьд нэг Veyon Server серверийг эхлүүлэх шаардлагатай бол идэвхжүүлнэ, локаль эсвэл холын хамааралгүй.</translation>
     </message>
     <message>
         <source>Environment variable name</source>
-        <translation type="unfinished"/>
+        <translation>Орчны хувьсагчийн нэр</translation>
     </message>
     <message>
         <source>Registry key name</source>
-        <translation type="unfinished"/>
+        <translation>Бүртгэлийн түлхүүрийн нэр</translation>
     </message>
 </context>
 <context>
     <name>ServiceControl</name>
     <message>
         <source>Service control</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээний хяналт</translation>
     </message>
     <message>
         <source>Starting %1</source>
-        <translation type="unfinished"/>
+        <translation>%1-аас эхэлж</translation>
     </message>
     <message>
         <source>Stopping %1</source>
-        <translation type="unfinished"/>
+        <translation>%1-г зогсоож байна</translation>
     </message>
     <message>
         <source>Restarting %1</source>
-        <translation type="unfinished"/>
+        <translation>%1-г дахин эхлүүлж байна</translation>
     </message>
     <message>
         <source>Registering %1</source>
-        <translation type="unfinished"/>
+        <translation>%1-г бүртгэж байна</translation>
     </message>
     <message>
         <source>Unregistering %1</source>
-        <translation type="unfinished"/>
+        <translation>%1-г бүртгэлээс хасаж байна</translation>
     </message>
 </context>
 <context>
     <name>ServiceControlCommands</name>
     <message>
         <source>Register Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээ бүртгүүлэх</translation>
     </message>
     <message>
         <source>Unregister Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээний бүртгэлийг цуцлах</translation>
     </message>
     <message>
         <source>Start Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээ эхлүүлэх</translation>
     </message>
     <message>
         <source>Stop Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээ зогсоох</translation>
     </message>
     <message>
         <source>Restart Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээ дахин эхлүүлэх</translation>
     </message>
     <message>
         <source>Query status of Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээний төлөвийг лавлах</translation>
     </message>
     <message>
         <source>Service is running</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээ ажиллаж байна</translation>
     </message>
     <message>
         <source>Service is not running</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээ ажиллахгүй байна</translation>
     </message>
     <message>
         <source>Configure and control Veyon service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээ тохируулах ба удирдах</translation>
     </message>
     <message>
         <source>Commands for configuring and controlling Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Veyon үйлчилгээ тохируулах болон удирдах командууд</translation>
     </message>
 </context>
 <context>
     <name>ShellCommands</name>
     <message>
         <source>Run command file</source>
-        <translation type="unfinished"/>
+        <translation>Комманд файл ажиллуул</translation>
     </message>
     <message>
         <source>File &quot;%1&quot; does not exist!</source>
-        <translation type="unfinished"/>
+        <translation>Файл &quot;%1&quot; байхгүй байна!</translation>
     </message>
     <message>
         <source>Interactive shell and script execution for Veyon CLI</source>
-        <translation type="unfinished"/>
+        <translation>Veyon CLI-д зориулсан интерактив хавтас ба скрипт ажиллуулах</translation>
     </message>
     <message>
         <source>Commands for shell functionalities</source>
-        <translation type="unfinished"/>
+        <translation>Shell үйлдлүүдийн командууд</translation>
     </message>
 </context>
 <context>
     <name>SlideshowPanel</name>
     <message>
         <source>Previous</source>
-        <translation type="unfinished"/>
+        <translation>Өмнөх</translation>
     </message>
     <message>
         <source>Start/pause</source>
-        <translation type="unfinished"/>
+        <translation>Эхлүүлэх/түр зогсоох</translation>
     </message>
     <message>
         <source>Next</source>
-        <translation type="unfinished"/>
+        <translation>Дараагийн</translation>
     </message>
     <message>
         <source>Duration:</source>
-        <translation type="unfinished"/>
+        <translation>Үргэлжлэх хугацаа:</translation>
     </message>
     <message>
         <source>View in separate window</source>
-        <translation type="unfinished"/>
+        <translation>Тусад цонхонд үзэх</translation>
     </message>
     <message>
         <source>Veyon Master – Slideshow</source>
-        <translation type="unfinished"/>
+        <translation>Veyon Master – Слайд шоу</translation>
     </message>
 </context>
 <context>
     <name>SpotlightPanel</name>
     <message>
         <source>Add computers by clicking with the middle mouse button or clicking the first button below.</source>
-        <translation type="unfinished"/>
+        <translation>Компьютеруудыг нэмэхийн тулд дунд товчтой хулганы товшилтоор эсвэл доорх анхны товчийг дарна уу.</translation>
     </message>
     <message>
         <source>Add selected computers</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон компьютеруудыг нэмэх</translation>
     </message>
     <message>
         <source>Remove selected computers</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон компьютеруудыг устгах</translation>
     </message>
     <message>
         <source>Update computers in realtime</source>
-        <translation type="unfinished"/>
+        <translation>Компьютеруудыг бодит цаг хугацаанд шинэчлэх</translation>
     </message>
     <message>
         <source>Spotlight</source>
-        <translation type="unfinished"/>
+        <translation>Spotlight</translation>
     </message>
     <message>
         <source>Please select at least one computer to add.</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэхийн тулд дор хаяж нэг компьютерыг сонгоно уу.</translation>
     </message>
     <message>
         <source>Please select at least one computer to remove.</source>
-        <translation type="unfinished"/>
+        <translation>Устгах компьютерээс дор хаяж нэгийг сонгоно уу.</translation>
     </message>
 </context>
 <context>
     <name>StartAppDialog</name>
     <message>
         <source>Start application</source>
-        <translation type="unfinished"/>
+        <translation>Програм ажиллуулах</translation>
     </message>
     <message>
         <source>Name:</source>
-        <translation type="unfinished"/>
+        <translation>Нэр:</translation>
     </message>
     <message>
         <source>e.g. &quot;C:\Program Files\VideoLAN\VLC\vlc.exe&quot;</source>
-        <translation type="unfinished"/>
+        <translation>жнь. &quot;C:\Program Files\VideoLAN\VLC\vlc.exe&quot;</translation>
     </message>
     <message>
         <source>Remember and add to application menu</source>
-        <translation type="unfinished"/>
+        <translation>Санаж, програмын цэсэнд нэмэх</translation>
     </message>
     <message>
         <source>e.g. VLC</source>
-        <translation type="unfinished"/>
+        <translation>жишээ нь VLC</translation>
     </message>
     <message>
         <source>Please enter the applications to start on the selected computers. You can separate multiple applications by line.</source>
-        <translation type="unfinished"/>
+        <translation>Сонгосон компьютерууд дээр ажиллуулах програмуудыг оруулна уу. Та нэгээс олон программыг мөрөөр тусгаарлаж бичиж болно.</translation>
     </message>
 </context>
 <context>
     <name>SystemTrayIcon</name>
     <message>
         <source>System tray icon</source>
-        <translation type="unfinished"/>
+        <translation>Системийн тавиурын дүрс</translation>
     </message>
 </context>
 <context>
     <name>SystemUserGroupsPlugin</name>
     <message>
         <source>User groups backend for system user groups</source>
-        <translation type="unfinished"/>
+        <translation>Системийн хэрэглэгчийн бүлгүүдэд зориулсан хэрэглэгчийн бүлгүүдийн арын хэсэг</translation>
     </message>
     <message>
         <source>Default (system user groups)</source>
-        <translation type="unfinished"/>
+        <translation>Анхдагч (системийн хэрэглэгчийн бүлгүүд)</translation>
     </message>
 </context>
 <context>
     <name>TestingCommandLinePlugin</name>
     <message>
         <source>Test internal Veyon components and functions</source>
-        <translation type="unfinished"/>
+        <translation>Veyon дотоод бүрэлдэхүүн хэсгүүд болон функцийг туршина уу</translation>
     </message>
     <message>
         <source>Commands for testing internal components and functions of Veyon</source>
-        <translation type="unfinished"/>
+        <translation>Veyon-ийн дотоод бүрэлдэхүүн хэсэг, функцийг турших командууд</translation>
     </message>
 </context>
 <context>
     <name>TextMessageDialog</name>
     <message>
         <source>Send text message</source>
-        <translation>Текст мессеж явуулах</translation>
+        <translation>Текст мессеж илгээх</translation>
     </message>
     <message>
         <source>Use the field below to type your message which will be sent to all selected users.</source>
-        <translation>Доорх талбарт бүх сонгогдсон хэрэглэгчдэд илгээх мессежээ бичнэ.</translation>
+        <translation>Доорх талбарыг ашиглан бүх сонгогдсон хэрэглэгчдэд илгээгдэх мессежээ бичнэ үү.</translation>
     </message>
     <message>
         <source>Title:</source>
-        <translation type="unfinished"/>
+        <translation>Гарчиг:</translation>
     </message>
     <message>
         <source>Optional custom title for the message window</source>
-        <translation type="unfinished"/>
+        <translation>Зурвасны цонхонд зориулсан нэмэлт өөрчилж болох гарчиг</translation>
     </message>
     <message>
         <source>Message from teacher</source>
-        <translation>Багшаас мессеж ирлээ</translation>
+        <translation>Багшийн илгээсэн мессеж</translation>
     </message>
     <message>
         <source>Message from %1</source>
-        <translation type="unfinished"/>
+        <translation>%1-аас ирсэн мессеж</translation>
     </message>
 </context>
 <context>
@@ -4680,57 +4713,57 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use this function to send a text message to all users e.g. to assign them new tasks.</source>
-        <translation type="unfinished"/>
+        <translation>Энэхүү функцийг бүх хэрэглэгчдэд мессеж илгээхэд ашиглаарай, жишээлбэл тэдэнд шинэ даалгавар хуваарилах.</translation>
     </message>
     <message>
         <source>Message from teacher</source>
-        <translation>Багшаас мессеж ирлээ</translation>
+        <translation>Багшийн илгээсэн мессеж</translation>
     </message>
     <message>
         <source>Send a message to a user</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчид мессеж илгээх</translation>
     </message>
 </context>
 <context>
     <name>UltraVncConfigurationWidget</name>
     <message>
         <source>Builtin UltraVNC server configuration</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод UltraVNC серверийн тохиргоо</translation>
     </message>
     <message>
         <source>Maximum CPU usage</source>
-        <translation type="unfinished"/>
+        <translation>Хамгийн их CPU ашиглалт</translation>
     </message>
     <message>
         <source>Low accuracy (turbo mode)</source>
-        <translation>Бага нарийвчлал (өндөр хурдтай)</translation>
+        <translation>Бага нарийвчлал (турбо горим)</translation>
     </message>
     <message>
         <source>Poll full screen (leave this enabled per default)</source>
-        <translation>Бүтэн дэлгэцээрх санал асуулга(үүнийг идэвхтэйгээр орхих хэрэгтэй)</translation>
+        <translation>Бүтэн дэлгэцээр гаргах (энэ тохиргоог анхны хэвээр нь хадгалах)</translation>
     </message>
     <message>
         <source>Enable Desktop Duplication Engine on Windows 8 and newer</source>
-        <translation type="unfinished"/>
+        <translation>Windows 8 ба шинэ хувилбаруудад Desktop Duplication Engine-ийг идэвхжүүлнэ үү</translation>
     </message>
     <message>
         <source>Enable multi monitor support</source>
-        <translation type="unfinished"/>
+        <translation>Олон дэлгэцийн дэмжлэгийг идэвхжүүлэх</translation>
     </message>
     <message>
         <source>Enable capturing of layered (semi-transparent) windows</source>
-        <translation>Үечилсэн бичилтийг идэвхжүүлэх(хагас-тодорхой)</translation>
+        <translation>Давхарласан (хагас тунгалаг) цонхны зураг авахыг идэвхжүүлэх</translation>
     </message>
 </context>
 <context>
     <name>UserLoginDialog</name>
     <message>
         <source>User login</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч нэвтрэх</translation>
     </message>
     <message>
         <source>Please enter a username and password for automatic login on all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Бүх компьютер дээр автоматаар нэвтрэхийн тулд хэрэглэгчийн нэр болон нууц үгээ оруулна уу.</translation>
     </message>
     <message>
         <source>Username</source>
@@ -4745,139 +4778,139 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     <name>UserSessionControlPlugin</name>
     <message>
         <source>Log in</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх</translation>
     </message>
     <message>
         <source>Click this button to log in a specific user on all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ товчийг дарж бүх компьютерт тодорхой хэрэглэгчээр нэвтэрнэ үү.</translation>
     </message>
     <message>
         <source>Log off</source>
-        <translation type="unfinished"/>
+        <translation>Системээс гарах</translation>
     </message>
     <message>
         <source>Click this button to log off users from all computers.</source>
-        <translation type="unfinished"/>
+        <translation>Энэ товчийг дарж бүх компьютероос хэрэглэгчдийг гаргаарай.</translation>
     </message>
     <message>
         <source>Confirm user logoff</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн гарахыг баталгаажуулах</translation>
     </message>
     <message>
         <source>Do you really want to log off &lt;b&gt;ALL&lt;/b&gt; users?</source>
-        <translation type="unfinished"/>
+        <translation>Та үнэхээр бүх хэрэглэгчийн &lt;b&gt;БҮГДИЙГ&lt;/b&gt; системээс гаргахыг хүсэж байна уу?</translation>
     </message>
     <message>
         <source>Do you really want to log off the selected users?</source>
-        <translation type="unfinished"/>
+        <translation>Сонгогдсон хэрэглэгчдийг гарахыг та үнэхээр хүсэж байна уу?</translation>
     </message>
     <message>
         <source>User session control</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийн сесcийн хяналт</translation>
     </message>
 </context>
 <context>
     <name>VeyonCore</name>
     <message>
         <source>[OK]</source>
-        <translation type="unfinished"/>
+        <translation>[Зөвшөөрсөн]</translation>
     </message>
     <message>
         <source>[FAIL]</source>
-        <translation type="unfinished"/>
+        <translation>[АЛДАА]</translation>
     </message>
     <message>
         <source>Invalid arguments given</source>
-        <translation type="unfinished"/>
+        <translation>Буруу параметрүүд өгөгдсөн</translation>
     </message>
     <message>
         <source>Not enough arguments given - use &quot;%1 help&quot; for more information</source>
-        <translation type="unfinished"/>
+        <translation>Хангалттай аргумент өгөгдөөгүй байна - дэлгэрэнгүй мэдээлэл авахын тулд &quot;%1 help&quot; командыг ашиглана уу</translation>
     </message>
     <message>
         <source>No command given</source>
-        <translation type="unfinished"/>
+        <translation>Комманд өгөөгүй байна</translation>
     </message>
     <message>
         <source>Invalid command given</source>
-        <translation type="unfinished"/>
+        <translation>Буруу тушаал өгсөн</translation>
     </message>
     <message>
         <source>Plugin not licensed</source>
-        <translation type="unfinished"/>
+        <translation>Нэмэлт лицензгүй</translation>
     </message>
     <message>
         <source>Available commands:</source>
-        <translation type="unfinished"/>
+        <translation>Боломжтой командууд:</translation>
     </message>
     <message>
         <source>Unknown command result</source>
-        <translation type="unfinished"/>
+        <translation>Танихгүй командыг гүйцэтгэсэн үр дүн</translation>
     </message>
     <message>
         <source>Available modules:</source>
-        <translation type="unfinished"/>
+        <translation>Боломжтой модулууд:</translation>
     </message>
     <message>
         <source>No module specified or module not found - available modules are:</source>
-        <translation type="unfinished"/>
+        <translation>Модуль тодорхойлоогүй эсвэл модуль олдсонгүй - боломжтой модулиуд нь:</translation>
     </message>
     <message>
         <source>INFO</source>
-        <translation type="unfinished"/>
+        <translation>Мэдээлэл</translation>
     </message>
     <message>
         <source>WARNING</source>
-        <translation type="unfinished"/>
+        <translation>АНХААРУУЛГА</translation>
     </message>
     <message>
         <source>ERROR</source>
-        <translation type="unfinished"/>
+        <translation>АЛДАА</translation>
     </message>
     <message>
         <source>USAGE</source>
-        <translation type="unfinished"/>
+        <translation>ХЭРЭГЛЭЭ</translation>
     </message>
     <message>
         <source>DESCRIPTION</source>
-        <translation type="unfinished"/>
+        <translation>ТОДОРХОЙЛОЛТ</translation>
     </message>
     <message>
         <source>EXAMPLES</source>
-        <translation type="unfinished"/>
+        <translation>ЖИШЭЭ</translation>
     </message>
     <message>
         <source>Screen %1</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэц %1</translation>
     </message>
     <message>
         <source>Guest</source>
-        <translation type="unfinished"/>
+        <translation>Зочин</translation>
     </message>
 </context>
 <context>
     <name>VeyonMaster</name>
     <message>
         <source>No write access</source>
-        <translation>Бичих эрх байхгүй</translation>
+        <translation>Бичих эрхгүй</translation>
     </message>
     <message>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
-        <translation type="unfinished"/>
+        <translation>Таны хувийн тохиргоог хадгалах боломжгүй байна! Veyon Configurator ашиглан хэрэглэгчийн тохиргооны файлын замыг шалгана уу.</translation>
     </message>
 </context>
 <context>
     <name>VeyonServiceControl</name>
     <message>
         <source>Veyon Service</source>
-        <translation type="unfinished"/>
+        <translation>Вейон үйлчилгээ</translation>
     </message>
 </context>
 <context>
     <name>WebApiConfigurationPage</name>
     <message>
         <source>Web API</source>
-        <translation type="unfinished"/>
+        <translation>Веб API</translation>
     </message>
     <message>
         <source>General</source>
@@ -4885,51 +4918,51 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Network port</source>
-        <translation type="unfinished"/>
+        <translation>Сүлжээний порт</translation>
     </message>
     <message>
         <source>Enable WebAPI server</source>
-        <translation type="unfinished"/>
+        <translation>WebAPI серверийг идэвхжүүлэх</translation>
     </message>
     <message>
         <source>Connection settings</source>
-        <translation type="unfinished"/>
+        <translation>Холболтын тохиргоо</translation>
     </message>
     <message>
         <source>Lifetime</source>
-        <translation type="unfinished"/>
+        <translation>Lifetime</translation>
     </message>
     <message>
         <source> h</source>
-        <translation type="unfinished"/>
+        <translation> х</translation>
     </message>
     <message>
         <source> s</source>
-        <translation type="unfinished"/>
+        <translation> s</translation>
     </message>
     <message>
         <source>Idle timeout</source>
-        <translation type="unfinished"/>
+        <translation>Идэвхгүй хүлээлгийн хугацаа</translation>
     </message>
     <message>
         <source>Authentication timeout</source>
-        <translation type="unfinished"/>
+        <translation>Нэвтрэх хүлээлгийн хугацаа</translation>
     </message>
     <message>
         <source>Maximum number of open connections</source>
-        <translation type="unfinished"/>
+        <translation>Нээлттэй холболтын хамгийн их тоо</translation>
     </message>
     <message>
         <source>Connection encryption</source>
-        <translation type="unfinished"/>
+        <translation>Холболтын шифрлэл</translation>
     </message>
     <message>
         <source>TLS certificate file</source>
-        <translation type="unfinished"/>
+        <translation>TLS гэрчилгээний файл</translation>
     </message>
     <message>
         <source>TLS private key file</source>
-        <translation type="unfinished"/>
+        <translation>TLS хувийн түлхүүрийн файл</translation>
     </message>
     <message>
         <source>...</source>
@@ -4937,52 +4970,52 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Use HTTPS with TLS 1.3 instead of HTTP</source>
-        <translation type="unfinished"/>
+        <translation>HTTP-ийн оронд TLS 1.3-тэй HTTPS ашигла</translation>
     </message>
 </context>
 <context>
     <name>WebApiPlugin</name>
     <message>
         <source>Show help about command</source>
-        <translation type="unfinished"/>
+        <translation>Коммандын талаар тусламжийг харуулах</translation>
     </message>
     <message>
         <source>Run WebAPI server</source>
-        <translation type="unfinished"/>
+        <translation>WebAPI сервер ажиллуул</translation>
     </message>
     <message>
         <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
-        <translation type="unfinished"/>
+        <translation>Програмыг зогсоох хүртэл тохируулах тохиргоотойгоор WebAPI серверийг урд талд ажиллуулна.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
-        <translation type="unfinished"/>
+        <translation>Порт %1 дээр WebAPI сервер эхлүүлэх боломжгүй боллоо</translation>
     </message>
     <message>
         <source>WebAPI server running at port %1</source>
-        <translation type="unfinished"/>
+        <translation>WebAPI сервер %1 портоор ажиллаж байна</translation>
     </message>
     <message>
         <source>Provide access to a computer via HTTP</source>
-        <translation type="unfinished"/>
+        <translation>HTTP-ийн дамжуулан компьютерт нэвтрэх боломж олгох</translation>
     </message>
     <message>
         <source>Commands for running the WebAPI server</source>
-        <translation type="unfinished"/>
+        <translation>WebAPI сервер ажиллуулах командууд</translation>
     </message>
 </context>
 <context>
     <name>WindowsPlatformConfiguration</name>
     <message>
         <source>Could not change the setting for SAS generation by software. Sending Ctrl+Alt+Del via remote control will not work!</source>
-        <translation type="unfinished"/>
+        <translation>Програм хангамжаар SAS үүсгэх тохиргоог өөрчилж чадсангүй. Удалгүй удирдлагаар Ctrl+Alt+Del илгээх нь ажиллахгүй!</translation>
     </message>
 </context>
 <context>
     <name>WindowsPlatformConfigurationPage</name>
     <message>
         <source>Windows</source>
-        <translation type="unfinished"/>
+        <translation>Цонхнууд</translation>
     </message>
     <message>
         <source>General</source>
@@ -4990,148 +5023,148 @@ Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
     </message>
     <message>
         <source>Enable SAS generation by software (Ctrl+Alt+Del)</source>
-        <translation type="unfinished"/>
+        <translation>SAS үүсгэлийг програм хангамжаар идэвхжүүлэх (Ctrl+Alt+Del)</translation>
     </message>
     <message>
         <source>User authentication</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийг баталгаажуулах</translation>
     </message>
     <message>
         <source>Use alternative user authentication mechanism</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгчийг баталгаажуулах бусад механизм ашиглах</translation>
     </message>
     <message>
         <source>User login</source>
-        <translation type="unfinished"/>
+        <translation>Хэрэглэгч нэвтрэх</translation>
     </message>
     <message>
         <source>Input start delay</source>
-        <translation type="unfinished"/>
+        <translation>Оролтын эхлэх саатал</translation>
     </message>
     <message>
         <source>Simulated key presses interval</source>
-        <translation type="unfinished"/>
+        <translation>Давхардсан товч даралтын интервал</translation>
     </message>
     <message>
         <source>Confirm legal notice (message displayed before user logs in)</source>
-        <translation type="unfinished"/>
+        <translation>Хууль ёсны мэдэгдлийг баталгаажуулах (хэрэглэгчид нэвтрэхээс өмнө харагдах мессеж)</translation>
     </message>
     <message>
         <source>Screen lock</source>
-        <translation type="unfinished"/>
+        <translation>Дэлгэцийн түгжээ</translation>
     </message>
     <message>
         <source>Hide taskbar</source>
-        <translation type="unfinished"/>
+        <translation>Ажлын самбарыг нуух</translation>
     </message>
     <message>
         <source>Hide start menu</source>
-        <translation type="unfinished"/>
+        <translation>Эхлэх цэсийг нуух</translation>
     </message>
     <message>
         <source>Hide desktop</source>
-        <translation type="unfinished"/>
+        <translation>Десктопыг нуух</translation>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation type="unfinished"/>
+        <translation>Хүчдэл болон унтах товчлууруудыг идэвхгүй болгосон хүчдэлийн схем ашиглах</translation>
     </message>
     <message>
         <source>Use input device interception driver</source>
-        <translation type="unfinished"/>
+        <translation>Оролтын төхөөрөмжийн саатуулах драйверыг ашиглах</translation>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation type="unfinished"/>
+        <translation>Тачпад болон мэдрэгчтэй дэлгэцийг идэвхгүй болгох</translation>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation type="unfinished"/>
+        <translation>Товчлуурт гарын төхөөрөмжүүдийг идэвхгүй болгох</translation>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation type="unfinished"/>
+        <translation>Хулгана ба заагч төхөөрөмжүүдийг идэвхгүй болгох</translation>
     </message>
     <message>
         <source>Handling of interfering windows</source>
-        <translation type="unfinished"/>
+        <translation>Хөндөгдсөн цонхтой харьцах</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"/>
+        <translation>Хоосон</translation>
     </message>
     <message>
         <source>Fix window attributes</source>
-        <translation type="unfinished"/>
+        <translation>Цонхны шинж чанаруудыг засах</translation>
     </message>
     <message>
         <source>Terminate related process</source>
-        <translation type="unfinished"/>
+        <translation>Холбогдох процессыг дуусгах</translation>
     </message>
     <message>
         <source>Close session</source>
-        <translation type="unfinished"/>
+        <translation>Сэшин хаах</translation>
     </message>
 </context>
 <context>
     <name>WindowsPlatformPlugin</name>
     <message>
         <source>Internal display</source>
-        <translation type="unfinished"/>
+        <translation>Дотоод дэлгэц</translation>
     </message>
     <message>
         <source>Plugin implementing abstract functions for the Windows platform</source>
-        <translation type="unfinished"/>
+        <translation>Windows платформд зориулсан абстракт функцийг хэрэгжүүлэх залгаас</translation>
     </message>
 </context>
 <context>
     <name>WindowsServiceControl</name>
     <message>
         <source>The service &quot;%1&quot; is already installed.</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээ «%1» аль хэдийн суусан байна.</translation>
     </message>
     <message>
         <source>The service &quot;%1&quot; could not be installed (error %2).</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээ «%1»-ийг суулгаж чадсангүй (алдаа %2).</translation>
     </message>
     <message>
         <source>Could not change the failure actions config for service &quot;%1&quot; (error %2).</source>
-        <translation type="unfinished"/>
+        <translation>&quot;%1&quot; үйлчилгээний алдааны үйлдлийн тохиргоог өөрчилж чадаагүй (алдаа %2).</translation>
     </message>
     <message>
         <source>The service &quot;%1&quot; has been installed successfully.</source>
-        <translation type="unfinished"/>
+        <translation>“%1” үйлчилгээ амжилттай суулгэгдлээ.</translation>
     </message>
     <message>
         <source>The service &quot;%1&quot; could not be uninstalled (error %2).</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээ &quot;%1&quot; суулгалтаас устгах боломжгүй байна (алдаа %2).</translation>
     </message>
     <message>
         <source>The service &quot;%1&quot; has been uninstalled successfully.</source>
-        <translation type="unfinished"/>
+        <translation>“%1” үйлчилгээ амжилттай устгагдлаа.</translation>
     </message>
     <message>
         <source>The start type of service &quot;%1&quot; could not be changed (error %2).</source>
-        <translation type="unfinished"/>
+        <translation>&quot;%1&quot; үйлчилгээний эхлэх төрлийг өөрчилж чадаагүй (алдаа %2).</translation>
     </message>
     <message>
         <source>Service &quot;%1&quot; could not be found.</source>
-        <translation type="unfinished"/>
+        <translation>Үйлчилгээ «%1»-ийг олж илэрсэнгүй.</translation>
     </message>
 </context>
 <context>
     <name>X11VncConfigurationWidget</name>
     <message>
         <source>Builtin x11vnc server configuration</source>
-        <translation type="unfinished"/>
+        <translation>Builtin x11vnc серверийн тохиргоо</translation>
     </message>
     <message>
         <source>Custom x11vnc parameters:</source>
-        <translation type="unfinished"/>
+        <translation>Бусад x11vnc параметрүүд:</translation>
     </message>
     <message>
         <source>Do not use X Damage extension</source>
-        <translation type="unfinished"/>
+        <translation>X гэмтлийн өргөтгөлийг битгий ашигла</translation>
     </message>
 </context>
 </TS>
